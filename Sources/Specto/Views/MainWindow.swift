@@ -402,6 +402,11 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                 self.playerService.reloadCurrentTrackForAuthDataStoreChange(usesCookieFreeDataStore: true)
                 self.youtubePlayerService.reloadCurrentVideoForAuthDataStoreChange(usesCookieFreeDataStore: true)
             }
+            .onChange(of: self.settings.appSource) { _, source in
+                guard source == .video else { return }
+                self.playerService.showLyrics = false
+                self.playerService.showQueue = false
+            }
             .onChange(of: self.playerService.showVideo) { _, showVideo in
                 DiagnosticsLogger.player.debug("showVideo onChange triggered: \(showVideo)")
                 if showVideo {
@@ -1039,7 +1044,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     /// Right sidebar overlay showing either lyrics or queue as glass panels (mutually exclusive).
     @ViewBuilder
     private func rightSidebarOverlay(client: any YTMusicClientProtocol) -> some View {
-        let showRightSidebar = self.playerService.showLyrics || self.playerService.showQueue
+        let showRightSidebar = self.settings.appSource == .music
+            && (self.playerService.showLyrics || self.playerService.showQueue)
 
         if self.settings.appSource == .video, self.youtubePlayerService.showsQueue {
             YouTubeQueuePanel()
