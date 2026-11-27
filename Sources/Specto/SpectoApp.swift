@@ -70,6 +70,8 @@ struct SpectoApp: App {
 
     @State private var textInputFocusState = TextInputFocusState()
 
+    @State private var playbackSpaceKeyMonitor = PlaybackSpaceKeyMonitor()
+
     @State private var sidebarNavigationReselectGenerations: [NavigationItem: Int] = [:]
 
     /// Current navigation selection for keyboard navigation.
@@ -225,7 +227,7 @@ struct SpectoApp: App {
     }
 
     var body: some Scene {
-        Window("Specto", id: "main") {
+        Window("Specto", id: MainWindowLayout.sceneIdentifier) {
             // Skip UI during unit tests to prevent window spam
             if UITestConfig.isRunningUnitTests, !UITestConfig.isUITestMode {
                 Color.clear
@@ -275,6 +277,10 @@ struct SpectoApp: App {
                 .onAppear {
                     DiagnosticsLogger.app.info("SpectoApp: App content appeared")
                     self.textInputFocusState.startMonitoring()
+                    self.playbackSpaceKeyMonitor.start(
+                        isPlaybackCommandEnabled: { !self.shouldDisablePlaybackCommand },
+                        onPlayPause: { self.performPlayPause() }
+                    )
                     // Wire up PlayerService to AppDelegate for dock menu and AppleScript actions
                     // This runs synchronously so AppleScript commands can access playerService immediately
                     self.appDelegate.playerService = self.playerService
@@ -421,13 +427,7 @@ struct SpectoApp: App {
             CommandMenu("Playback") {
                 // Play/Pause - Space
                 Button(self.activePlayerIsPlaying ? "Pause" : "Play") {
-                    if self.playbackArbiter.routesMediaKeysToVideo {
-                        self.youtubePlayerService.playPause()
-                    } else {
-                        Task {
-                            await self.playerService.playPause()
-                        }
-                    }
+                    self.performPlayPause()
                 }
                 .keyboardShortcut(self.playbackShortcut(.space, modifiers: []))
                 .disabled(self.shouldDisablePlaybackCommand)
@@ -710,7 +710,7 @@ struct SpectoApp: App {
     private func showMainWindow() {
         guard !self.focusExistingMainWindow() else { return }
 
-        self.openWindow(id: "main")
+        self.openWindow(id: MainWindowLayout.sceneIdentifier)
         NSApplication.shared.activate(ignoringOtherApps: true)
 
         Task { @MainActor in
@@ -805,6 +805,18 @@ struct SpectoApp: App {
                 isVideo: false,
                 isAd: playerService.isShowingAd
             )
+        }
+    }
+
+    /// Plays or pauses the routed player: the Playback menu's Play/Pause and
+    /// Space over a track list.
+    private func performPlayPause() {
+        if self.playbackArbiter.routesMediaKeysToVideo {
+            self.youtubePlayerService.playPause()
+        } else {
+            Task {
+                await self.playerService.playPause()
+            }
         }
     }
 
