@@ -6,17 +6,10 @@ import Foundation
 /// on the bar, in the toolbar, or in the video settings menu.
 extension YouTubePlayerService {
     /// Pops the video out and makes it full screen, or toggles full screen
-    /// on the floating window.
+    /// on the floating window; ignored while full screen is still opening or
+    /// closing.
     func openFullView() {
-        if self.surfaceLocation == .inline {
-            self.popOutToWindow()
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(250))
-                YouTubeVideoWindowController.shared.toggleFullscreen(returnInlineOnExit: true)
-            }
-        } else {
-            YouTubeVideoWindowController.shared.toggleFullscreen()
-        }
+        YouTubeVideoWindowController.shared.toggleFullView(for: self)
     }
 
     /// Pops the video out to the floating window, or docks it back.

@@ -70,6 +70,14 @@ enum YouTubeVideoWindowFullscreenPhase: Equatable {
     var blocksWindowedControls: Bool {
         self != .windowed
     }
+
+    var isTransitioning: Bool {
+        self == .entering || self == .exiting
+    }
+
+    static func settled(isFullScreen: Bool) -> Self {
+        isFullScreen ? .fullscreen : .windowed
+    }
 }
 
 // MARK: - YouTubeVideoWindowController
@@ -88,6 +96,8 @@ final class YouTubeVideoWindowController {
     private var hostingView: NSHostingView<AnyView>?
     private weak var youtubePlayerService: YouTubePlayerService?
     private var isClosing = false
+    /// True while an inline video pops out on its way to full view.
+    private var isPoppingOutToFullView = false
     private let frameAutosaveKey = "SpectoYouTubeVideoWindow"
 
     /// Floor for the video content area. Below roughly this size the macOS 26
@@ -158,6 +168,9 @@ final class YouTubeVideoWindowController {
             minContentSize: Self.minContentSize,
             onDidFailToEnterFullScreen: { [weak self] window in
                 self?.handleFailedFullscreenEntry(window)
+            },
+            onDidFailToExitFullScreen: { [weak self] window in
+                self?.handleFailedFullscreenExit(window)
             }
         )
         self.resizeGuard = resizeGuard
@@ -298,6 +311,12 @@ final class YouTubeVideoWindowController {
         self.youtubePlayerService?.windowFullscreenPhase = .windowed
     }
 
+    private func handleFailedFullscreenExit(_ window: NSWindow) {
+        self.youtubePlayerService?.windowFullscreenPhase = .settled(
+            isFullScreen: window.styleMask.contains(.fullScreen)
+        )
+    }
+
     private func applyFrameAutosaveTransition(
         _ transition: YouTubeVideoWindowFrameAutosaveState.Transition,
         to window: NSWindow
@@ -325,6 +344,23 @@ final class YouTubeVideoWindowController {
             }
         }
         window.toggleFullScreen(nil)
+    }
+
+    func toggleFullView(for player: YouTubePlayerService) {
+        guard !self.isPoppingOutToFullView,
+              !player.windowFullscreenPhase.isTransitioning
+        else { return }
+        if player.surfaceLocation == .inline {
+            player.popOutToWindow()
+            self.isPoppingOutToFullView = true
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(250))
+                self.isPoppingOutToFullView = false
+                self.toggleFullscreen(returnInlineOnExit: true)
+            }
+        } else {
+            self.toggleFullscreen()
+        }
     }
 
     /// Shows/hides the traffic lights with the hover overlay so the video
@@ -502,22 +538,30 @@ struct YouTubeVideoWindowFrameAutosaveState: Equatable {
 final class YouTubeVideoWindowResizeGuard: NSObject, NSWindowDelegate {
     private let minContentSize: NSSize
     private var onDidFailToEnterFullScreen: ((NSWindow) -> Void)?
+    private var onDidFailToExitFullScreen: ((NSWindow) -> Void)?
 
     init(
         minContentSize: NSSize,
-        onDidFailToEnterFullScreen: ((NSWindow) -> Void)? = nil
+        onDidFailToEnterFullScreen: ((NSWindow) -> Void)? = nil,
+        onDidFailToExitFullScreen: ((NSWindow) -> Void)? = nil
     ) {
         self.minContentSize = minContentSize
         self.onDidFailToEnterFullScreen = onDidFailToEnterFullScreen
+        self.onDidFailToExitFullScreen = onDidFailToExitFullScreen
         super.init()
     }
 
     func invalidate() {
         self.onDidFailToEnterFullScreen = nil
+        self.onDidFailToExitFullScreen = nil
     }
 
     func windowDidFailToEnterFullScreen(_ window: NSWindow) {
         self.onDidFailToEnterFullScreen?(window)
+    }
+
+    func windowDidFailToExitFullScreen(_ window: NSWindow) {
+        self.onDidFailToExitFullScreen?(window)
     }
 
     /// Floors a proposed content size and snaps it to 16:9. Pure function so

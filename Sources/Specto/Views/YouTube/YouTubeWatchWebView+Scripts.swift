@@ -544,6 +544,31 @@ extension YouTubeWatchWebView {
         """
     }
 
+    static var fullscreenRedirectScript: String {
+        """
+        (function() {
+            'use strict';
+            const bridge = window.webkit.messageHandlers.youtubePlayer;
+            function redirect() {
+                const activation = window.navigator && window.navigator.userActivation;
+                if (activation && !activation.isActive) {
+                    return Promise.reject(new TypeError('Full screen requires a user gesture'));
+                }
+                bridge.postMessage({
+                    type: 'TOGGLE_FULLSCREEN',
+                    documentGeneration: window.__spectoDocumentGeneration
+                });
+                return Promise.resolve();
+            }
+            ['requestFullscreen', 'webkitRequestFullscreen', 'webkitRequestFullScreen'].forEach(function(name) {
+                if (typeof Element.prototype[name] === 'function') {
+                    Element.prototype[name] = redirect;
+                }
+            });
+        })();
+        """
+    }
+
     /// Document-start blackout: the page is black from its very first paint
     /// so YouTube's layout never flashes before extraction runs. Uses
     /// element selectors only, so the extraction script's class-based
