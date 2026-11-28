@@ -47,9 +47,12 @@ final class ToolbarBackNavigation {
         self.anchors.last { $0.view?.window != nil }?.view?.action
     }
 
+    /// Only pushed pages carry an anchor, so one in a window means there's a
+    /// page to go back from. Not `canGoBack()`: a page pushed by a
+    /// `NavigationLink` joins the window before the stack's path takes it.
     private func update() {
         self.anchors.removeAll { $0.view?.window == nil }
-        let canGoBack = self.currentAction?.canGoBack() ?? false
+        let canGoBack = !self.anchors.isEmpty
         if canGoBack != self.canGoBack {
             self.canGoBack = canGoBack
         }
