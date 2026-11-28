@@ -99,10 +99,14 @@ struct YouTubePlayerBarDetails: Codable, Equatable {
         }
     }
 
-    /// The fields that the details blocks on `layout` show.
-    func fields(on layout: PlayerBarConfiguration<YouTubePlayerBarItem>) -> Set<YouTubePlayerBarDetailField> {
+    /// The fields that the details blocks in `areas` of `layout` show, the
+    /// bar's own by default.
+    func fields(
+        on layout: PlayerBarConfiguration<YouTubePlayerBarItem>,
+        in areas: [PlayerBarArea] = [.leading, .center, .trailing]
+    ) -> Set<YouTubePlayerBarDetailField> {
         var fields = Set<YouTubePlayerBarDetailField>()
-        for area in [PlayerBarArea.leading, .center, .trailing] {
+        for area in areas {
             for item in layout.items(in: area) {
                 fields.formUnion(self.lines(for: item)?.fields ?? [])
             }

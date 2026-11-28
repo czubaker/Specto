@@ -12,6 +12,12 @@ struct YouTubePlayerBarDetailsBlock: View {
         case text(String, identity: String, action: (() -> Void)? = nil)
         /// The channel name as a link (second line only).
         case link(String, isEnabled: Bool, action: () -> Void)
+
+        var text: String {
+            switch self {
+            case let .text(text, _, _), let .link(text, _, _): text
+            }
+        }
     }
 
     let first: Line
@@ -19,6 +25,11 @@ struct YouTubePlayerBarDetailsBlock: View {
     let second: Line?
     /// The bar's width by default; the toolbar has more room.
     var width: CGFloat = YouTubePlayerBarMetrics.titleWidth
+    /// How narrow it may get when there isn't room for `width`, where the
+    /// first line scrolls; nil keeps it at `width`.
+    var minWidth: CGFloat?
+    /// The width it asks for, `width` by default.
+    var idealWidth: CGFloat?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -33,7 +44,26 @@ struct YouTubePlayerBarDetailsBlock: View {
                     .frame(height: 11)
             }
         }
-        .frame(width: self.width, height: 29, alignment: .leading)
+        .frame(
+            minWidth: min(self.minWidth ?? self.width, self.width),
+            idealWidth: min(self.idealWidth ?? self.width, self.width),
+            maxWidth: self.width,
+            minHeight: 29,
+            maxHeight: 29,
+            alignment: .leading
+        )
+    }
+
+    /// The width that shows both lines whole: the first in the 13pt title
+    /// font, the second in the 12pt detail font.
+    static func fittingWidth(first: Line, second: Line?) -> CGFloat {
+        func width(_ text: String, size: CGFloat) -> CGFloat {
+            (text as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: size)]).width
+        }
+        let firstWidth = width(first.text, size: 13)
+        let secondWidth = second.map { width($0.text, size: 12) } ?? 0
+        // A little over, so the marquee's overflow check never trips on rounding.
+        return (max(firstWidth, secondWidth) + 2).rounded(.up)
     }
 
     @ViewBuilder

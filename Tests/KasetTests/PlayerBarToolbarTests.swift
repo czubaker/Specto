@@ -184,6 +184,21 @@ struct PlayerBarToolbarTests {
         ])
     }
 
+    @Test("Toolbar details ask for the width that shows both lines whole")
+    @MainActor
+    func detailsFittingWidth() {
+        typealias Block = YouTubePlayerBarDetailsBlock
+        let short = Block.fittingWidth(first: .text("Short", identity: "a"), second: nil)
+        let long = Block.fittingWidth(first: .text(String(repeating: "Long title ", count: 10), identity: "b"), second: nil)
+        let longSecond = Block.fittingWidth(
+            first: .text("Short", identity: "a"),
+            second: .text(String(repeating: "Channel ", count: 10), identity: "c")
+        )
+        #expect(short > 0 && short < 60)
+        #expect(long > 400)
+        #expect(longSecond > short)
+    }
+
     @Test("Every item belongs to a palette group")
     func categories() {
         #expect(YouTubePlayerBarItem.thumbnail.category == .nowPlaying)

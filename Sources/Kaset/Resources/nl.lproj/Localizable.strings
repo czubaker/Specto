@@ -991,3 +991,8 @@
 // Toolbar Back and Separator
 "Back" = "Vorige";
 "Separator" = "Scheiding";
+
+// Watch page: hide what the toolbar shows
+"Hide What the Toolbar Shows" = "Verberg wat de knoppenbalk toont";
+"For example, the video's title leaves the page once its details are in the toolbar." = "Zo verdwijnt de videotitel van de pagina zodra de details in de knoppenbalk staan.";
+"In the toolbar" = "In de knoppenbalk";

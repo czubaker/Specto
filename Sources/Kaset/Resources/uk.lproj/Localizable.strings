@@ -991,3 +991,8 @@
 // Toolbar Back and Separator
 "Back" = "Назад";
 "Separator" = "Роздільник";
+
+// Watch page: hide what the toolbar shows
+"Hide What the Toolbar Shows" = "Приховувати те, що є на панелі інструментів";
+"For example, the video's title leaves the page once its details are in the toolbar." = "Наприклад, назва відео зникає зі сторінки, коли подробиці є на панелі інструментів.";
+"In the toolbar" = "На панелі інструментів";

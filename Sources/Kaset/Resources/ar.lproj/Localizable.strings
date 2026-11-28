@@ -991,3 +991,8 @@
 // Toolbar Back and Separator
 "Back" = "رجوع";
 "Separator" = "فاصل";
+
+// Watch page: hide what the toolbar shows
+"Hide What the Toolbar Shows" = "إخفاء ما يعرضه شريط الأدوات";
+"For example, the video's title leaves the page once its details are in the toolbar." = "على سبيل المثال، يختفي عنوان الفيديو من الصفحة عند إضافة تفاصيله إلى شريط الأدوات.";
+"In the toolbar" = "في شريط الأدوات";

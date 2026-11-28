@@ -991,3 +991,8 @@
 // Toolbar Back and Separator
 "Back" = "뒤로";
 "Separator" = "구분자";
+
+// Watch page: hide what the toolbar shows
+"Hide What the Toolbar Shows" = "도구 막대에 표시되는 항목 숨기기";
+"For example, the video's title leaves the page once its details are in the toolbar." = "예를 들어 세부 정보를 도구 막대에 두면 동영상 제목이 페이지에서 사라집니다.";
+"In the toolbar" = "도구 막대에 있음";

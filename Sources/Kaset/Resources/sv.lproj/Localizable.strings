@@ -991,3 +991,8 @@
 // Toolbar Back and Separator
 "Back" = "Bakåt";
 "Separator" = "Avgränsare";
+
+// Watch page: hide what the toolbar shows
+"Hide What the Toolbar Shows" = "Dölj det som verktygsfältet visar";
+"For example, the video's title leaves the page once its details are in the toolbar." = "Till exempel försvinner videons titel från sidan när detaljerna finns i verktygsfältet.";
+"In the toolbar" = "I verktygsfältet";

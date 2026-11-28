@@ -991,3 +991,8 @@
 // Toolbar Back and Separator
 "Back" = "Kembali";
 "Separator" = "Pemisah";
+
+// Watch page: hide what the toolbar shows
+"Hide What the Toolbar Shows" = "Sembunyikan yang Ditampilkan Bar Alat";
+"For example, the video's title leaves the page once its details are in the toolbar." = "Misalnya, judul video hilang dari halaman setelah detailnya ada di bar alat.";
+"In the toolbar" = "Di bar alat";

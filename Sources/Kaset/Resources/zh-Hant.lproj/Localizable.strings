@@ -989,3 +989,8 @@
 // Toolbar Back and Separator
 "Back" = "返回";
 "Separator" = "分隔符號";
+
+// Watch page: hide what the toolbar shows
+"Hide What the Toolbar Shows" = "隱藏工具列顯示的內容";
+"For example, the video's title leaves the page once its details are in the toolbar." = "例如，詳細資訊放到工具列後，影片標題就會從頁面上消失。";
+"In the toolbar" = "在工具列中";

@@ -151,6 +151,19 @@ struct YouTubeWatchPageCustomizationEditor: View {
                         .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+
+                Toggle(isOn: self.$settings.youtubeWatchPage.hidesToolbarItems) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Hide What the Toolbar Shows", comment: "Watch page customization option")
+                        Text(
+                            "For example, the video's title leaves the page once its details are in the toolbar.",
+                            comment: "Explains the watch page option that hides what the window toolbar shows"
+                        )
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
             .frame(maxWidth: 380, alignment: .leading)
         }
@@ -166,6 +179,10 @@ struct YouTubeWatchPageCustomizationEditor: View {
                     Text("On the player bar", comment: "Marks a watch page element the player bar shows instead")
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                } else if self.isInToolbar(element) {
+                    Text("In the toolbar", comment: "Marks a watch page element the window toolbar shows instead")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             }
         }
@@ -175,6 +192,16 @@ struct YouTubeWatchPageCustomizationEditor: View {
     private func isOnPlayerBar(_ element: YouTubeWatchPageElement) -> Bool {
         self.settings.youtubeWatchPage.hidesPlayerBarItems
             && YouTubeWatchPageLayout.playerBarShows(
+                element,
+                playerBar: self.settings.youtubePlayerBar,
+                details: self.settings.youtubePlayerBarDetails
+            )
+    }
+
+    /// Whether the page leaves `element` out because the toolbar shows it.
+    private func isInToolbar(_ element: YouTubeWatchPageElement) -> Bool {
+        self.settings.youtubeWatchPage.hidesToolbarItems
+            && YouTubeWatchPageLayout.toolbarShows(
                 element,
                 playerBar: self.settings.youtubePlayerBar,
                 details: self.settings.youtubePlayerBarDetails

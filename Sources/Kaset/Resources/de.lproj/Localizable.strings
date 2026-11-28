@@ -991,3 +991,8 @@
 // Toolbar Back and Separator
 "Back" = "Zurück";
 "Separator" = "Trenner";
+
+// Watch page: hide what the toolbar shows
+"Hide What the Toolbar Shows" = "Ausblenden, was die Symbolleiste zeigt";
+"For example, the video's title leaves the page once its details are in the toolbar." = "Der Videotitel verschwindet zum Beispiel von der Seite, sobald die Details in der Symbolleiste sind.";
+"In the toolbar" = "In der Symbolleiste";

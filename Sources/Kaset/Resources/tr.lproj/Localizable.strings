@@ -991,3 +991,8 @@
 // Toolbar Back and Separator
 "Back" = "Geri";
 "Separator" = "Ayırıcı";
+
+// Watch page: hide what the toolbar shows
+"Hide What the Toolbar Shows" = "Araç Çubuğunun Gösterdiklerini Gizle";
+"For example, the video's title leaves the page once its details are in the toolbar." = "Örneğin, video başlığı ayrıntılar araç çubuğuna eklendiğinde sayfadan kalkar.";
+"In the toolbar" = "Araç çubuğunda";

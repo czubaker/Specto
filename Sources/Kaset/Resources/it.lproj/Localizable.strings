@@ -991,3 +991,8 @@
 // Toolbar Back and Separator
 "Back" = "Indietro";
 "Separator" = "Separatore";
+
+// Watch page: hide what the toolbar shows
+"Hide What the Toolbar Shows" = "Nascondi ciò che mostra la barra strumenti";
+"For example, the video's title leaves the page once its details are in the toolbar." = "Ad esempio, il titolo del video scompare dalla pagina quando i suoi dettagli sono nella barra strumenti.";
+"In the toolbar" = "Nella barra strumenti";

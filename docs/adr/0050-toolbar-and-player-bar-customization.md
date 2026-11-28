@@ -26,7 +26,13 @@ and can't share a layout with the bars.
   submenus); volume, Subscribe, and spaces stay out of the menu. Media details
   blocks (artwork, title, thumbnail, avatar, details, the Subscribe button) go
   on the bar's sides or in the toolbar, where they sit without a glass
-  background and the details block is wider. Mix tracks and Float on Top
+  background. There the details block is as wide as its lines need, so a
+  title shows whole, and narrows (its title scrolling) only when the
+  toolbar runs out of room: AppKit overflows an item it can't fit rather
+  than narrowing it unless the item has a minimum and maximum size, so
+  `ToolbarItemFlexibleWidth` sets those (deprecated, but still what AppKit
+  goes by), starting the block at its narrowest so it's never in the
+  overflow menu, where its content isn't drawn. Mix tracks and Float on Top
   (detached window only) stay on the bar. The toolbar's own buttons are
   items too, allowed only there: Back, Command Bar, and Customize for YouTube
   Music; Back, Refresh, Notifications, Zoom, Customize Watch Page, and
@@ -72,8 +78,10 @@ and can't share a layout with the bars.
   sidebar section (View → Customize Sidebar…, or right-click the sidebar);
   ⌘-dragging in the sidebar still works.
 - The toolbar's Zoom is two plain buttons: as a `ControlGroup` it became an
-  AppKit item group whose buttons AppKit validated and kept disabled. The watch page's "Hide What the Player Bar
-  Shows" looks only at the bar's areas.
+  AppKit item group whose buttons AppKit validated and kept disabled.
+- The watch page's "Hide What the Player Bar Shows" looks only at the bar's
+  areas; a separate "Hide What the Toolbar Shows" does the same for the
+  toolbar, so either can be on alone.
 - Back is a toolbar item like the others. Pushed pages hide the navigation
   stack's own back button (`navigationBarBackButtonHidden`), which macOS put
   after any leading items. Each pushed page carries an anchor view that tells

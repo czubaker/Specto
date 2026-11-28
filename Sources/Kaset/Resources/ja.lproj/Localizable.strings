@@ -986,3 +986,8 @@
 // Toolbar Back and Separator
 "Back" = "戻る";
 "Separator" = "区切り";
+
+// Watch page: hide what the toolbar shows
+"Hide What the Toolbar Shows" = "ツールバーに表示されるものを隠す";
+"For example, the video's title leaves the page once its details are in the toolbar." = "たとえば、詳細をツールバーに置くと動画のタイトルがページから消えます。";
+"In the toolbar" = "ツールバーにあり";
