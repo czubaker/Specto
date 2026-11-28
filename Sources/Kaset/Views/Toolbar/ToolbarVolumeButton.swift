@@ -20,18 +20,13 @@ struct ToolbarVolumeButton: View {
             }
         )
         .popover(isPresented: self.$isPresented, arrowEdge: .bottom) {
-            HStack(spacing: 10) {
-                Image(systemName: "speaker.fill")
-                    .foregroundStyle(.secondary)
-                Slider(
-                    value: Binding(get: { self.volume }, set: { self.setVolume($0) }),
-                    in: 0 ... 1
-                )
-                .frame(width: 160)
-                .accessibilityLabel(String(localized: "Volume"))
-                Image(systemName: "speaker.wave.3.fill")
-                    .foregroundStyle(.secondary)
-            }
+            // Just the slider: the button already shows the speaker.
+            Slider(
+                value: Binding(get: { self.volume }, set: { self.setVolume($0) }),
+                in: 0 ... 1
+            )
+            .frame(width: 180)
+            .accessibilityLabel(String(localized: "Volume"))
             .padding(14)
         }
     }

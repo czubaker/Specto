@@ -334,7 +334,7 @@ private final class PlayerBarVolumeOverlayAnchorView: NSView {
 // MARK: - PlayerBarVolumeOverlayMetrics
 
 private enum PlayerBarVolumeOverlayMetrics {
-    static let contentSize = CGSize(width: 46, height: 168)
+    static let contentSize = CGSize(width: 46, height: 142)
     static let horizontalOutset: CGFloat = 22
     static let topOutset: CGFloat = 22
     static let bottomOutset: CGFloat = 8

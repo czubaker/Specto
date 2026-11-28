@@ -564,12 +564,9 @@ struct YouTubePlayerBar: View {
 
     private var youtubeVolumeOverlay: some View {
         CompatGlassContainer(spacing: 0) {
+            // Just the slider: the button that opened it already shows the
+            // speaker.
             VStack(spacing: 10) {
-                Image(systemName: self.volumeIcon)
-                    .font(.system(size: 15, weight: .regular))
-                    .frame(width: 16, height: 16)
-                    .foregroundStyle(.primary)
-
                 PlayerBarVerticalSlider(
                     value: self.$volumeValue,
                     accent: Self.brandAccent,
@@ -593,7 +590,7 @@ struct YouTubePlayerBar: View {
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 16)
-            .frame(width: 46, height: 168)
+            .frame(width: 46, height: 142)
             .background {
                 Capsule()
                     .fill(self.volumeOverlayFill)
