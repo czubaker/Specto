@@ -1892,6 +1892,8 @@ extension YouTubePlayerService {
     }
 
     private func invalidateAudioTrackRead() {
+        self.audioTracks = []
+        self.activeAudioTrackID = nil
         self.audioOptionsVideoId = nil
         self.audioReadSession &+= 1
     }
