@@ -120,6 +120,14 @@ final class RemoteMusicCommandIngress: @unchecked Sendable {
 /// WebKit publishes the rich card during confirmed playback; Specto publishes tagged minimal
 /// metadata during paused or loading gaps so media keys continue routing to the active source.
 @MainActor
+protocol NowPlayingInfoPublishing: AnyObject {
+    var nowPlayingInfo: [String: Any]? { get set }
+    var playbackState: MPNowPlayingPlaybackState { get set }
+}
+
+extension MPNowPlayingInfoCenter: NowPlayingInfoPublishing {}
+
+@MainActor
 @Observable
 final class NowPlayingManager {
     /// Shared singleton instance. Must be configured with `configure(playerService:)` before use.
@@ -130,7 +138,7 @@ final class NowPlayingManager {
     private var isConfigured = false
     /// True while Specto is asserting a tagged native Now Playing claim.
     /// The tag lets release logic distinguish our metadata from a newer WebKit card.
-    private var isAssertingNativeClaim = false
+    private var nativeOwnership: NativeNowPlayingOwnership = .none
     @ObservationIgnored private var nowPlayingObservationGeneration: UInt64 = 0
 
     /// YouTube video routing (optional; absent in music-only flows).
@@ -151,6 +159,13 @@ final class NowPlayingManager {
     enum NativeClaimPlaybackState: Equatable, Sendable {
         case playing
         case paused
+
+        var mediaPlayerPlaybackState: MPNowPlayingPlaybackState {
+            switch self {
+            case .playing: .playing
+            case .paused: .paused
+            }
+        }
     }
 
     /// What Specto should tell the system Now Playing center for the current player state.
@@ -158,15 +173,21 @@ final class NowPlayingManager {
     /// `release` clears a native claim only when no resumable media remains.
     enum NowPlayingClaim: Equatable {
         case handsOff
+        case stateOnly(NativeClaimPlaybackState)
         case release
         case claim(title: String, artist: String, playbackState: NativeClaimPlaybackState)
+    }
+
+    enum NativeNowPlayingOwnership: Equatable {
+        case none
+        case stateOnly
+        case claim
     }
 
     struct ActiveVideoClaim: Equatable, Sendable {
         let title: String
         let artist: String
         let playbackState: NativeClaimPlaybackState
-        let isPlaybackConfirmed: Bool
     }
 
     /// Pure decision: given the active source and its playback state, what claim do we want?
@@ -175,38 +196,33 @@ final class NowPlayingManager {
     /// keeps the equivalent music claim so the Play key resumes Specto instead of Apple Music.
     nonisolated static func desiredClaim(
         state: PlayerService.PlaybackState,
-        track: (title: String, artist: String)?,
+        hasTrack: Bool,
         activeVideo: ActiveVideoClaim?
     ) -> NowPlayingClaim {
         if let activeVideo {
-            guard activeVideo.isPlaybackConfirmed else {
-                return .claim(
-                    title: activeVideo.title,
-                    artist: activeVideo.artist,
-                    playbackState: activeVideo.playbackState
-                )
-            }
-            return .handsOff
+            return .claim(
+                title: activeVideo.title,
+                artist: activeVideo.artist,
+                playbackState: activeVideo.playbackState
+            )
         }
 
         switch state {
-        case .playing, .buffering, .loading:
+        case .playing:
+            return .stateOnly(.playing)
+        case .buffering, .loading:
             return .handsOff
         case .idle, .paused, .ended, .error:
-            guard let track else { return .release }
-            return .claim(title: track.title, artist: track.artist, playbackState: .paused)
+            return hasTrack ? .stateOnly(.paused) : .release
         }
     }
 
     /// Reads current player state and pushes the desired claim to the system center.
     private func updateNowPlayingClaim() {
         guard let player = self.playerService else { return }
-        let track = player.currentTrack.map { song in
-            (title: song.title, artist: song.artists.map(\.name).joined(separator: ", "))
-        }
         let claim = Self.desiredClaim(
             state: player.state,
-            track: track,
+            hasTrack: player.currentTrack != nil,
             activeVideo: self.activeVideoClaimInput
         )
         self.applyNowPlayingClaim(claim)
@@ -214,23 +230,52 @@ final class NowPlayingManager {
 
     /// Maps a claim onto `MPNowPlayingInfoCenter`. Hands-off only clears info we still own.
     private func applyNowPlayingClaim(_ claim: NowPlayingClaim) {
-        let center = MPNowPlayingInfoCenter.default()
+        self.nativeOwnership = Self.apply(
+            claim,
+            to: MPNowPlayingInfoCenter.default(),
+            ownership: self.nativeOwnership
+        )
+    }
+
+    static func apply(
+        _ claim: NowPlayingClaim,
+        to center: any NowPlayingInfoPublishing,
+        ownership: NativeNowPlayingOwnership
+    ) -> NativeNowPlayingOwnership {
         switch claim {
         case .handsOff:
-            guard self.isAssertingNativeClaim else { return }
-            guard Self.isNativeClaim(center.nowPlayingInfo) else {
-                self.isAssertingNativeClaim = false
-                return
+            switch ownership {
+            case .none:
+                return .none
+            case .stateOnly:
+                center.playbackState = .playing
+                return .stateOnly
+            case .claim:
+                guard self.isNativeClaim(center.nowPlayingInfo) else { return .none }
+                center.playbackState = .playing
+                return .claim
             }
             // Preserve the fallback until WebKit atomically replaces the app-wide metadata.
             // A non-destructive state update cannot clear a concurrently published WebKit card.
-            center.playbackState = .playing
+        case let .stateOnly(playbackState):
+            if self.isNativeClaim(center.nowPlayingInfo) {
+                center.nowPlayingInfo = nil
+            }
+            center.playbackState = playbackState.mediaPlayerPlaybackState
+            return .stateOnly
         case .release:
-            guard self.isAssertingNativeClaim else { return }
-            self.isAssertingNativeClaim = false
-            guard Self.isNativeClaim(center.nowPlayingInfo) else { return }
-            center.playbackState = .stopped
-            center.nowPlayingInfo = nil
+            switch ownership {
+            case .none:
+                return .none
+            case .stateOnly:
+                center.playbackState = .stopped
+                return .none
+            case .claim:
+                guard self.isNativeClaim(center.nowPlayingInfo) else { return .none }
+                center.playbackState = .stopped
+                center.nowPlayingInfo = nil
+                return .none
+            }
         case let .claim(title, artist, playbackState):
             var info: [String: Any] = [
                 MPMediaItemPropertyTitle: title,
@@ -240,11 +285,8 @@ final class NowPlayingManager {
                 info[MPMediaItemPropertyArtist] = artist
             }
             center.nowPlayingInfo = info
-            center.playbackState = switch playbackState {
-            case .playing: .playing
-            case .paused: .paused
-            }
-            self.isAssertingNativeClaim = true
+            center.playbackState = playbackState.mediaPlayerPlaybackState
+            return .claim
         }
     }
 
@@ -263,8 +305,7 @@ final class NowPlayingManager {
         return ActiveVideoClaim(
             title: video.title,
             artist: video.channelName ?? "",
-            playbackState: youtube.isPlaying || youtube.isPlaybackLoading ? .playing : .paused,
-            isPlaybackConfirmed: youtube.isPlaying && !youtube.isPlaybackLoading
+            playbackState: youtube.isPlaying || youtube.isPlaybackLoading ? .playing : .paused
         )
     }
 
