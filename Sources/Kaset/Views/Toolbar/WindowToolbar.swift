@@ -156,7 +156,11 @@ struct WindowToolbar<ZoomControl: View>: ToolbarContent {
         return segments.enumerated().flatMap { index, segment in
             let placement = Self.placement(ofSegment: index, count: segments.count)
             let isLeading = Self.region(ofSegment: index, count: segments.count) == .leading
-            let slots = ToolbarSpacing.slots(segment.map { Self.spacingKind(of: $0.item) }, atLeadingEnd: isLeading)
+            let slots = ToolbarSpacing.slots(
+                segment.map { Self.spacingKind(of: $0.item) },
+                atLeadingEnd: isLeading,
+                hasLiquidGlass: Self.hasLiquidGlass
+            )
             return zip(segment, slots).compactMap { element, slot in
                 slot == .absorbed ? nil : Entry(
                     id: "\(element.offset)-\(element.item.rawValue)",
@@ -166,6 +170,13 @@ struct WindowToolbar<ZoomControl: View>: ToolbarContent {
                 )
             }
         }
+    }
+
+    private static var hasLiquidGlass: Bool {
+        if #available(macOS 26.0, *) {
+            return true
+        }
+        return false
     }
 
     private static func spacingKind(of item: some PlayerBarItemKind) -> ToolbarSpacing.Kind {

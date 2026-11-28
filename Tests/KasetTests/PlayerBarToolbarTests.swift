@@ -174,6 +174,13 @@ struct PlayerBarToolbarTests {
         #expect(Spacing.slots([.separator, .glass], atLeadingEnd: false) == [.spacer, .item(leading: 0, trailing: 0)])
     }
 
+    @Test("Before Liquid Glass, items keep AppKit's spacing and separators draw nothing")
+    func toolbarSpacingBeforeLiquidGlass() {
+        #expect(ToolbarSpacing.slots([.glass, .separator, .plain, .plain], atLeadingEnd: true, hasLiquidGlass: false) == [
+            .item(leading: 0, trailing: 0), .spacer, .item(leading: 0, trailing: 0), .item(leading: 0, trailing: 0),
+        ])
+    }
+
     @Test("Every item belongs to a palette group")
     func categories() {
         #expect(YouTubePlayerBarItem.thumbnail.category == .nowPlaying)

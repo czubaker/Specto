@@ -49,8 +49,15 @@ enum ToolbarSpacing {
     static let separator: CGFloat = 8
 
     /// The slots for one stretch of the toolbar between Flexible Spaces.
-    /// - Parameter atLeadingEnd: whether it's the stretch at the leading end.
-    static func slots(_ kinds: [Kind], atLeadingEnd: Bool) -> [Slot] {
+    /// - Parameters:
+    ///   - atLeadingEnd: whether it's the stretch at the leading end.
+    ///   - hasLiquidGlass: whether the toolbar is macOS 26's, which these
+    ///     gaps are measured against. Before it, items keep AppKit's own
+    ///     spacing and separators draw nothing.
+    static func slots(_ kinds: [Kind], atLeadingEnd: Bool, hasLiquidGlass: Bool = true) -> [Slot] {
+        guard hasLiquidGlass else {
+            return kinds.map { $0 == .separator ? .spacer : .item(leading: 0, trailing: 0) }
+        }
         var leading = [CGFloat](repeating: 0, count: kinds.count)
         var trailing = [CGFloat](repeating: 0, count: kinds.count)
         var separators = [Slot](repeating: .absorbed, count: kinds.count)

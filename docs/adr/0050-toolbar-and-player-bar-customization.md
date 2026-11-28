@@ -51,7 +51,9 @@ and can't share a layout with the bars.
   background it adds 8pt of padding to it, so separators work as small,
   stackable spaces. At the leading end AppKit ignores the fixed space, so a
   separator between two buttons there is a clear item, about as wide as
-  Space (AppKit doesn't make toolbar items narrower than 44pt). Items that draw nothing right now
+  Space (AppKit doesn't make toolbar items narrower than 44pt). All of this
+  is measured on macOS 26; earlier toolbars keep AppKit's own spacing, and
+  separators draw nothing there. Items that draw nothing right now
   (rating when signed out, captions without tracks, Command Bar without Apple
   Intelligence) are left out, as on the bars.
 - Bar buttons render through `PlayerBarIconButton`/`PlayerBarIconMenu`, which
