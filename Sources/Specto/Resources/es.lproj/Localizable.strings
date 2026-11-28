@@ -1023,3 +1023,8 @@
 
 // Toolbar navigation
 "Forward" = "Adelante";
+"Applying..." = "Aplicando...";
+"Remove Suggested Tracks" = "Eliminar pistas sugeridas";
+"This playlist cannot be edited." = "No se puede editar esta playlist.";
+"Selected tracks cannot be removed from this playlist." = "Las pistas seleccionadas no se pueden eliminar de esta playlist.";
+"Could not remove all suggested tracks from the playlist." = "No se pudieron eliminar todas las pistas sugeridas de la playlist.";

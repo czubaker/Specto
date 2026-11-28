@@ -1023,3 +1023,8 @@
 
 // Toolbar navigation
 "Forward" = "Вперед";
+"Applying..." = "Применение...";
+"Remove Suggested Tracks" = "Удалить предложенные треки";
+"This playlist cannot be edited." = "Этот плейлист нельзя редактировать.";
+"Selected tracks cannot be removed from this playlist." = "Выбранные треки нельзя удалить из этого плейлиста.";
+"Could not remove all suggested tracks from the playlist." = "Не удалось удалить все предложенные треки из плейлиста.";

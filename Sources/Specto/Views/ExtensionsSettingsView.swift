@@ -337,26 +337,31 @@ struct ExtensionsSettingsView: View {
         }
     }
 
+    static func restartHelperArguments(pid: Int32, bundleURL: URL) -> [String] {
+        [
+            "-c",
+            "pid=\"$1\"; app=\"$2\"; while kill -0 \"$pid\" 2>/dev/null; do sleep 0.05; done; exec /usr/bin/open -n \"$app\"",
+            "specto-restart",
+            String(pid),
+            bundleURL.path,
+        ]
+    }
+
     private func restartApp() {
         DiagnosticsLogger.extensions.info("Restarting app...")
         let url = Bundle.main.bundleURL
-        // Use a shell script to wait a second after we terminate, ensuring we don't
-        // conflict with the existing process during re-launch.
-        let shellScript = "sleep 0.5; open '\(url.path)'"
+        // A helper shell waits until this process has exited, then opens a
+        // new instance, so the relaunch never races the quitting one.
+        let pid = ProcessInfo.processInfo.processIdentifier
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/bin/sh")
-        task.arguments = ["-c", shellScript]
+        task.arguments = Self.restartHelperArguments(pid: pid, bundleURL: url)
         do {
             try task.run()
             NSApplication.shared.terminate(nil)
         } catch {
             DiagnosticsLogger.extensions.error("Failed to run restart script: \(error.localizedDescription)")
-            // Fallback to simple open
-            let fallbackTask = Process()
-            fallbackTask.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-            fallbackTask.arguments = [url.path]
-            try? fallbackTask.run()
-            NSApplication.shared.terminate(nil)
+            self.extensionError = error.localizedDescription
         }
     }
 }

@@ -1023,3 +1023,8 @@
 
 // Toolbar navigation
 "Forward" = "İleri";
+"Applying..." = "Uygulanıyor...";
+"Remove Suggested Tracks" = "Önerilen Parçaları Kaldır";
+"This playlist cannot be edited." = "Bu çalma listesi düzenlenemez.";
+"Selected tracks cannot be removed from this playlist." = "Seçilen parçalar bu çalma listesinden kaldırılamaz.";
+"Could not remove all suggested tracks from the playlist." = "Önerilen parçaların tümü çalma listesinden kaldırılamadı.";

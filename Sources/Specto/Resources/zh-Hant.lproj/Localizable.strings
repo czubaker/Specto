@@ -1021,3 +1021,8 @@
 
 // Toolbar navigation
 "Forward" = "前進";
+"Applying..." = "正在套用...";
+"Remove Suggested Tracks" = "移除建議曲目";
+"This playlist cannot be edited." = "無法編輯此播放清單。";
+"Selected tracks cannot be removed from this playlist." = "無法從此播放清單中移除所選曲目。";
+"Could not remove all suggested tracks from the playlist." = "無法從播放清單中移除所有建議曲目。";
