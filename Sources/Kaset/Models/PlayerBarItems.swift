@@ -32,12 +32,17 @@ enum MusicPlayerBarItem: String, PlayerBarItemKind {
     case video
     case miniPlayer
     case sleepTimer
+    /// Toolbar only: goes back to the previous page.
+    case back
     /// Toolbar only: opens the Command Bar.
     case commandBar
     /// Toolbar only: opens this customization sheet.
     case customize
     case space
     case flexibleSpace
+    /// Toolbar only: keeps the buttons on either side from sharing one glass
+    /// capsule, without the gap of a space.
+    case separator
 
     var title: String {
         switch self {
@@ -58,10 +63,12 @@ enum MusicPlayerBarItem: String, PlayerBarItemKind {
         case .video: String(localized: "Video")
         case .miniPlayer: String(localized: "Mini Player")
         case .sleepTimer: String(localized: "Sleep Timer")
+        case .back: String(localized: "Back")
         case .commandBar: String(localized: "Command Bar")
         case .customize: String(localized: "Customize")
         case .space: String(localized: "Space")
         case .flexibleSpace: String(localized: "Flexible Space")
+        case .separator: String(localized: "Separator")
         }
     }
 
@@ -84,10 +91,12 @@ enum MusicPlayerBarItem: String, PlayerBarItemKind {
         case .video: "pip.enter"
         case .miniPlayer: "rectangle.inset.bottomright.filled"
         case .sleepTimer: "moon.zzz"
+        case .back: "chevron.backward"
         case .commandBar: "sparkles"
         case .customize: "slider.horizontal.3"
         case .space: "square.dashed"
         case .flexibleSpace: "arrow.left.and.right"
+        case .separator: "poweron"
         }
     }
 
@@ -95,13 +104,13 @@ enum MusicPlayerBarItem: String, PlayerBarItemKind {
         switch self {
         case .artwork, .songInfo: blockAreas
         case .mixTracks: barAreas
-        case .commandBar, .customize: toolbarOnly
+        case .back, .commandBar, .customize, .separator: toolbarOnly
         default: barAndToolbar
         }
     }
 
     var isRepeatable: Bool {
-        self == .space || self == .flexibleSpace
+        self == .space || self == .flexibleSpace || self == .separator
     }
 
     var isDetailsBlock: Bool {
@@ -114,13 +123,15 @@ enum MusicPlayerBarItem: String, PlayerBarItemKind {
         case .like, .dislike: .library
         case .mixTracks, .airPlay, .shuffle, .previous, .playPause, .next, .repeatMode, .volume, .sleepTimer: .playback
         case .lyrics, .queue, .video, .miniPlayer: .panels
-        case .commandBar, .customize: .toolbar
-        case .space, .flexibleSpace: .spacing
+        case .back, .commandBar, .customize: .toolbar
+        case .space, .flexibleSpace, .separator: .spacing
         }
     }
 
+    /// Back at the leading end, where the system put it, and the rest at
+    /// the trailing end.
     static var standardToolbar: [Self] {
-        [.commandBar]
+        [.back, .flexibleSpace, .commandBar]
     }
 }
 
@@ -169,6 +180,8 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
     case pictureInPicture
     case queue
     case sleepTimer
+    /// Toolbar only: goes back to the previous page.
+    case back
     /// Toolbar only: reloads the page on screen.
     case refresh
     /// Toolbar only: the notifications inbox.
@@ -181,6 +194,9 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
     case customize
     case space
     case flexibleSpace
+    /// Toolbar only: keeps the buttons on either side from sharing one glass
+    /// capsule, without the gap of a space.
+    case separator
 
     var title: String {
         switch self {
@@ -220,6 +236,7 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
         case .pictureInPicture: String(localized: "Picture in Picture")
         case .queue: String(localized: "Queue")
         case .sleepTimer: String(localized: "Sleep Timer")
+        case .back: String(localized: "Back")
         case .refresh: String(localized: "Refresh")
         case .notifications: String(localized: "Notifications")
         case .zoom: String(localized: "Zoom")
@@ -227,6 +244,7 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
         case .customize: String(localized: "Customize")
         case .space: String(localized: "Space")
         case .flexibleSpace: String(localized: "Flexible Space")
+        case .separator: String(localized: "Separator")
         }
     }
 
@@ -261,6 +279,7 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
         case .pictureInPicture: "pip.enter"
         case .queue: "list.bullet"
         case .sleepTimer: "moon.zzz"
+        case .back: "chevron.backward"
         case .refresh: "arrow.clockwise"
         case .notifications: "bell"
         case .zoom: "plus.magnifyingglass"
@@ -268,6 +287,7 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
         case .customize: "slider.horizontal.3"
         case .space: "square.dashed"
         case .flexibleSpace: "arrow.left.and.right"
+        case .separator: "poweron"
         }
     }
 
@@ -279,7 +299,7 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
             // Only the detached video window shows it, on its bar or in the
             // gear menu.
             barAreas.union([.settingsMenu])
-        case .refresh, .notifications, .zoom, .customizeWatchPage, .customize:
+        case .back, .refresh, .notifications, .zoom, .customizeWatchPage, .customize, .separator:
             toolbarOnly
         case .subscribeIcon, .volume, .settingsMenu, .space, .flexibleSpace:
             barAndToolbar
@@ -291,7 +311,7 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
     }
 
     var isRepeatable: Bool {
-        self == .space || self == .flexibleSpace
+        self == .space || self == .flexibleSpace || self == .separator
     }
 
     var isDetailsBlock: Bool {
@@ -311,13 +331,15 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
             .playback
         case .captions, .settingsMenu, .quality, .playbackSpeed, .audioTrack: .videoSettings
         case .fullView, .floatOnTop, .pictureInPicture, .queue: .panels
-        case .refresh, .notifications, .zoom, .customizeWatchPage, .customize: .toolbar
-        case .space, .flexibleSpace: .spacing
+        case .back, .refresh, .notifications, .zoom, .customizeWatchPage, .customize: .toolbar
+        case .space, .flexibleSpace, .separator: .spacing
         }
     }
 
+    /// Back at the leading end, where the system put it, and the rest at
+    /// the trailing end.
     static var standardToolbar: [Self] {
-        [.refresh, .notifications]
+        [.back, .flexibleSpace, .refresh, .notifications]
     }
 
     /// Whether the item is a details block whose two lines the user picks.

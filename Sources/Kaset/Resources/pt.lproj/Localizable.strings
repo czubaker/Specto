@@ -987,3 +987,7 @@
 // Toolbar context menu
 "Icon and Text" = "Ícone e Texto";
 "Icon Only" = "Somente Ícone";
+
+// Toolbar Back and Separator
+"Back" = "Voltar";
+"Separator" = "Separador";

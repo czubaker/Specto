@@ -987,3 +987,7 @@
 // Toolbar context menu
 "Icon and Text" = "Symbool en tekst";
 "Icon Only" = "Alleen symbool";
+
+// Toolbar Back and Separator
+"Back" = "Vorige";
+"Separator" = "Scheiding";

@@ -987,3 +987,7 @@
 // Toolbar context menu
 "Icon and Text" = "الأيقونة والنص";
 "Icon Only" = "الأيقونة فقط";
+
+// Toolbar Back and Separator
+"Back" = "رجوع";
+"Separator" = "فاصل";

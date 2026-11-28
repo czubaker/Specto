@@ -28,11 +28,11 @@ and can't share a layout with the bars.
   on the bar's sides or in the toolbar, where they sit without a glass
   background and the details block is wider. Mix tracks and Float on Top
   (detached window only) stay on the bar. The toolbar's own buttons are
-  items too, allowed only there: Command Bar and Customize for YouTube Music;
-  Refresh, Notifications, Zoom, Customize Watch Page, and Customize for
-  YouTube.
-- `PlayerBarItemKind.standardToolbar` is the toolbar as it was (Command Bar;
-  Refresh and Notifications). A layout saved before this change decodes with
+  items too, allowed only there: Back, Command Bar, and Customize for YouTube
+  Music; Back, Refresh, Notifications, Zoom, Customize Watch Page, and
+  Customize for YouTube; Separator for both.
+- `PlayerBarItemKind.standardToolbar` is the toolbar as it was (Back, a
+  Flexible Space, then Command Bar; or Refresh and Notifications). A layout saved before this change decodes with
   it, so nothing moves until the user customizes; an emptied toolbar stays
   empty.
 - The window draws `WindowToolbar`, the toolbar area's items in order, each a
@@ -41,7 +41,10 @@ and can't share a layout with the bars.
   between two go to the middle (`.principal`), and the rest to the trailing
   end (`.automatic`), where everything sits when there is none. Space is a
   clear 18pt item without a glass background, so it shows as a gap and splits
-  Liquid Glass groups. Items that draw nothing right now
+  Liquid Glass groups. Separator is a `ToolbarSpacer(.fixed)`: it only keeps
+  the buttons on either side from sharing one glass capsule, with a much
+  narrower gap than Space (AppKit leaves about 44pt around any item without a
+  background, so Space can't be made that narrow). Items that draw nothing right now
   (rating when signed out, captions without tracks, Command Bar without Apple
   Intelligence) are left out, as on the bars.
 - Bar buttons render through `PlayerBarIconButton`/`PlayerBarIconMenu`, which
@@ -52,8 +55,9 @@ and can't share a layout with the bars.
   `YouTubeToolbarItem`); volume becomes a slider in a popover.
 - The sheet (View → Customize Toolbar and Player Bar…, the bar's context menu,
   the YouTube gear menu, and the Customize toolbar item) shows the toolbar as
-  a strip above the bar preview, its items at the trailing end as in the
-  window, and one palette for both, grouped by what items do (Now Playing,
+  a strip above the bar preview, laid out as in the window (Flexible Space
+  stretches; without one, the items sit at the trailing end), and one palette
+  for both, grouped by what items do (Now Playing,
   Playback, Video Settings, Library and Sharing, Panels and Windows, Toolbar
   Buttons, Spacing). For YouTube it has a Sidebar tab too, which reorders each
   sidebar section (View → Customize Sidebar…, or right-click the sidebar);
@@ -61,6 +65,19 @@ and can't share a layout with the bars.
 - The toolbar's Zoom is two plain buttons: as a `ControlGroup` it became an
   AppKit item group whose buttons AppKit validated and kept disabled. The watch page's "Hide What the Player Bar
   Shows" looks only at the bar's areas.
+- Back is a toolbar item like the others. Pushed pages hide the navigation
+  stack's own back button (`navigationBarBackButtonHidden`), which macOS put
+  after any leading items. Each pushed page carries an anchor view that tells
+  `ToolbarBackNavigation` when it's in the window (a covered page's views are
+  detached), so Back dims on a section's root page. The standard toolbars,
+  and any layout saved before Back existed, start with Back and a Flexible
+  Space, so the other items stay at the trailing end. The layout records
+  every item its version knew (`knownItems`), so removing Back sticks.
+- The toolbar is applied to the detail column and to each pushed page (whose
+  toolbar replaces the column's), from a `WindowToolbar` the split view puts
+  in the environment, not to the split view: a toolbar on the split view
+  places every `ToolbarSpacer` at the toolbar's start, before the sidebar
+  toggle, so Separator split nothing.
 - AppKit's toolbar customization is gone, and its saved configuration no
   longer applies. A right-click (or Control-click) anywhere in the title bar
   offers Customize Toolbar…, which opens this sheet. Keyboard shortcuts that

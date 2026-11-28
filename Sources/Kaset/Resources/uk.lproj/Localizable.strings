@@ -987,3 +987,7 @@
 // Toolbar context menu
 "Icon and Text" = "Значок і текст";
 "Icon Only" = "Лише значок";
+
+// Toolbar Back and Separator
+"Back" = "Назад";
+"Separator" = "Роздільник";

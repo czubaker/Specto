@@ -987,3 +987,7 @@
 // Toolbar context menu
 "Icon and Text" = "Symbol und Text";
 "Icon Only" = "Nur Symbol";
+
+// Toolbar Back and Separator
+"Back" = "Zurück";
+"Separator" = "Trenner";

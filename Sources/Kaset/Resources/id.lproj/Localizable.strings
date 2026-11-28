@@ -987,3 +987,7 @@
 // Toolbar context menu
 "Icon and Text" = "Ikon dan Teks";
 "Icon Only" = "Ikon Saja";
+
+// Toolbar Back and Separator
+"Back" = "Kembali";
+"Separator" = "Pemisah";

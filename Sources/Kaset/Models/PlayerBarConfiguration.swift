@@ -38,6 +38,10 @@ protocol PlayerBarItemKind: RawRepresentable, CaseIterable, Hashable, Sendable w
     var isDetailsBlock: Bool { get }
     /// The palette group the item is listed under.
     var category: PlayerBarItemCategory { get }
+    /// The toolbar's Back button.
+    static var back: Self { get }
+    /// The toolbar's Flexible Space.
+    static var flexibleSpace: Self { get }
 }
 
 // MARK: - PlayerBarItemCategory
@@ -85,7 +89,9 @@ enum PlayerBarItemCategory: Int, CaseIterable, Comparable {
 /// Persisted as item raw values per area, so items added or removed in later
 /// versions decode without failing: unknown ones are dropped, and new ones
 /// stay off the bar until the user adds them. A layout saved before the
-/// toolbar was part of it gets the standard toolbar.
+/// toolbar was part of it gets the standard toolbar, and one saved before
+/// Back was an item gets Back at the toolbar's leading end, where the system
+/// used to put it.
 struct PlayerBarConfiguration<Item: PlayerBarItemKind>: Equatable, Sendable {
     private(set) var leading: [Item] = []
     private(set) var center: [Item] = []
@@ -209,6 +215,9 @@ extension PlayerBarConfiguration: Codable {
         case trailing
         case settingsMenu
         case toolbar
+        /// Every item the saving version knew, so the decoder can tell an
+        /// item that version didn't have from one the user took away.
+        case knownItems
     }
 
     init(from decoder: any Decoder) throws {
@@ -217,13 +226,30 @@ extension PlayerBarConfiguration: Codable {
             let rawValues = try container.decodeIfPresent([String].self, forKey: key) ?? []
             return rawValues.compactMap(Item.init(rawValue:))
         }
+        var toolbar = Item.standardToolbar
+        if container.contains(.toolbar) {
+            toolbar = try decode(.toolbar)
+            let known = try container.decodeIfPresent([String].self, forKey: .knownItems) ?? []
+            if !known.contains(Item.back.rawValue) {
+                toolbar = Self.addingBack(to: toolbar)
+            }
+        }
         try self.init(
             leading: decode(.leading),
             center: decode(.center),
             trailing: decode(.trailing),
             settingsMenu: decode(.settingsMenu),
-            toolbar: container.contains(.toolbar) ? decode(.toolbar) : Item.standardToolbar
+            toolbar: toolbar
         )
+    }
+
+    /// The toolbar with Back first, followed by a Flexible Space when it has
+    /// none, so the items that were there stay at the trailing end.
+    static func addingBack(to toolbar: [Item]) -> [Item] {
+        guard !toolbar.contains(Item.back) else { return toolbar }
+        return toolbar.contains(Item.flexibleSpace)
+            ? [Item.back] + toolbar
+            : [Item.back, Item.flexibleSpace] + toolbar
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -233,5 +259,6 @@ extension PlayerBarConfiguration: Codable {
         try container.encode(self.trailing.map(\.rawValue), forKey: .trailing)
         try container.encode(self.settingsMenu.map(\.rawValue), forKey: .settingsMenu)
         try container.encode(self.toolbar.map(\.rawValue), forKey: .toolbar)
+        try container.encode(Item.allCases.map(\.rawValue), forKey: .knownItems)
     }
 }

@@ -985,3 +985,7 @@
 // Toolbar context menu
 "Icon and Text" = "图标和文本";
 "Icon Only" = "仅图标";
+
+// Toolbar Back and Separator
+"Back" = "返回";
+"Separator" = "分隔符";

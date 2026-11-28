@@ -11,20 +11,20 @@ struct PlayerBarToolbarTests {
     private typealias Music = PlayerBarConfiguration<MusicPlayerBarItem>
     private typealias YouTube = PlayerBarConfiguration<YouTubePlayerBarItem>
 
-    @Test("The standard layouts keep the toolbar as it was")
+    @Test("The standard layouts keep the toolbar as it was: Back at the leading end, the rest at the trailing end")
     func standardToolbar() {
-        #expect(Music.standard.items(in: .toolbar) == [.commandBar])
-        #expect(YouTube.standard.items(in: .toolbar) == [.refresh, .notifications])
+        #expect(Music.standard.items(in: .toolbar) == [.back, .flexibleSpace, .commandBar])
+        #expect(YouTube.standard.items(in: .toolbar) == [.back, .flexibleSpace, .refresh, .notifications])
     }
 
     @Test("A layout saved before the toolbar was part of it gets the standard toolbar; an emptied one stays empty")
     func decodesMissingToolbar() throws {
         let saved = #"{"leading":["artwork"],"center":["playPause"],"trailing":["lyrics"],"settingsMenu":[]}"#
         let old = try JSONDecoder().decode(Music.self, from: Data(saved.utf8))
-        #expect(old.items(in: .toolbar) == [.commandBar])
+        #expect(old.items(in: .toolbar) == Music.standard.items(in: .toolbar))
         #expect(old.items(in: .center) == [.playPause])
 
-        let emptied = #"{"leading":[],"center":[],"trailing":[],"settingsMenu":[],"toolbar":[]}"#
+        let emptied = #"{"leading":[],"center":[],"trailing":[],"settingsMenu":[],"toolbar":[],"knownItems":["back"]}"#
         #expect(try JSONDecoder().decode(Music.self, from: Data(emptied.utf8)).items(in: .toolbar).isEmpty)
 
         var layout = YouTube.standard
@@ -33,12 +33,50 @@ struct PlayerBarToolbarTests {
         #expect(try JSONDecoder().decode(YouTube.self, from: data) == layout)
     }
 
+    @Test("A toolbar saved before Back was an item gets it once, at the leading end")
+    func addsBackToOlderToolbars() throws {
+        func decoded(_ toolbar: String, known: String? = nil) throws -> [YouTubePlayerBarItem] {
+            let knownItems = known.map { #","knownItems":\#($0)"# } ?? ""
+            let json = #"{"leading":[],"center":[],"trailing":[],"settingsMenu":[],"toolbar":\#(toolbar)\#(knownItems)}"#
+            return try JSONDecoder().decode(YouTube.self, from: Data(json.utf8)).items(in: .toolbar)
+        }
+        #expect(try decoded(#"["refresh","notifications"]"#) == [.back, .flexibleSpace, .refresh, .notifications])
+        #expect(try decoded(#"["thumbnail","flexibleSpace","refresh"]"#) == [.back, .thumbnail, .flexibleSpace, .refresh])
+        #expect(try decoded("[]") == [.back, .flexibleSpace])
+
+        // Once saved by a version that has Back, taking it away sticks.
+        var layout = YouTube.standard
+        layout.remove(from: .toolbar, at: 0)
+        let data = try JSONEncoder().encode(layout)
+        #expect(try JSONDecoder().decode(YouTube.self, from: data).items(in: .toolbar) == [.flexibleSpace, .refresh, .notifications])
+    }
+
+    @Test("Back and Separator stay in the toolbar; Separator can repeat")
+    func backAndSeparator() {
+        var youtube = YouTube.standard
+        let backDown = youtube.add(.back, to: .leading)
+        let separatorDown = youtube.add(.separator, to: .center)
+        #expect(!backDown && !separatorDown)
+
+        youtube.add(.separator, to: .toolbar, at: 3)
+        youtube.add(.separator, to: .toolbar)
+        #expect(youtube.items(in: .toolbar) == [.back, .flexibleSpace, .refresh, .separator, .notifications, .separator])
+        #expect(youtube.paletteItems.contains(.separator))
+        #expect(!youtube.paletteItems.contains(.back))
+
+        var music = Music.standard
+        music.remove(from: .toolbar, at: 0)
+        #expect(music.paletteItems.contains(.back))
+        #expect(MusicPlayerBarItem.separator.category == .spacing)
+        #expect(MusicPlayerBarItem.back.category == .toolbar)
+    }
+
     @Test("Buttons move between the bar and the toolbar; details blocks and window buttons stay where they belong")
     func placementRules() {
         var music = Music.standard
         let movedUp = music.add(.playPause, to: .toolbar)
         #expect(movedUp)
-        #expect(music.items(in: .toolbar) == [.commandBar, .playPause])
+        #expect(music.items(in: .toolbar) == [.back, .flexibleSpace, .commandBar, .playPause])
         #expect(!music.items(in: .center).contains(.playPause))
         #expect(music.contains(.playPause) && !music.isOnBar(.playPause))
 
@@ -58,7 +96,7 @@ struct PlayerBarToolbarTests {
         youtube.add(.flexibleSpace, to: .toolbar)
         youtube.add(.flexibleSpace, to: .toolbar)
         #expect(captionsUp)
-        #expect(youtube.items(in: .toolbar).filter { $0 == .flexibleSpace }.count == 2)
+        #expect(youtube.items(in: .toolbar).filter { $0 == .flexibleSpace }.count == 3)
 
         let thumbnailUp = youtube.add(.thumbnail, to: .toolbar)
         let detailsUp = youtube.add(.channelInfo, to: .toolbar)

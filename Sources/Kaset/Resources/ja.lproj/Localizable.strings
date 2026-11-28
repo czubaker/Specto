@@ -982,3 +982,7 @@
 // Toolbar context menu
 "Icon and Text" = "アイコンとテキスト";
 "Icon Only" = "アイコンのみ";
+
+// Toolbar Back and Separator
+"Back" = "戻る";
+"Separator" = "区切り";

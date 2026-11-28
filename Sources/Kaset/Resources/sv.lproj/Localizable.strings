@@ -987,3 +987,7 @@
 // Toolbar context menu
 "Icon and Text" = "Symbol och text";
 "Icon Only" = "Endast symbol";
+
+// Toolbar Back and Separator
+"Back" = "Bakåt";
+"Separator" = "Avgränsare";

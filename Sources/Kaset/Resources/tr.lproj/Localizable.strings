@@ -987,3 +987,7 @@
 // Toolbar context menu
 "Icon and Text" = "Simge ve Metin";
 "Icon Only" = "Yalnızca Simge";
+
+// Toolbar Back and Separator
+"Back" = "Geri";
+"Separator" = "Ayırıcı";

@@ -236,7 +236,7 @@ struct YouTubePlayerBar: View {
             YouTubePlayerBarQueueButton()
         case .sleepTimer:
             SleepTimerBarButton()
-        case .refresh, .notifications, .zoom, .customizeWatchPage, .customize:
+        case .back, .refresh, .notifications, .zoom, .customizeWatchPage, .customize, .separator:
             // Toolbar only.
             EmptyView()
         case .space, .flexibleSpace:

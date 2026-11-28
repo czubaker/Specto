@@ -987,3 +987,7 @@
 // Toolbar context menu
 "Icon and Text" = "아이콘 및 텍스트";
 "Icon Only" = "아이콘만";
+
+// Toolbar Back and Separator
+"Back" = "뒤로";
+"Separator" = "구분자";

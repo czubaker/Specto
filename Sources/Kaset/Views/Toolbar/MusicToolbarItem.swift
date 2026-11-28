@@ -16,7 +16,7 @@ struct MusicToolbarItem: View {
     static func isShown(_ item: MusicPlayerBarItem, hasPersonalAccount: Bool) -> Bool {
         switch item {
         case .like, .dislike: hasPersonalAccount
-        case .artwork, .songInfo, .mixTracks, .commandBar, .customize, .space, .flexibleSpace: false
+        case .artwork, .songInfo, .mixTracks, .back, .commandBar, .customize, .space, .flexibleSpace, .separator: false
         default: true
         }
     }
@@ -110,7 +110,7 @@ struct MusicToolbarItem: View {
             ) { _ = player.toggleMiniPlayer(mode: .switchFromMainWindow) }
         case .sleepTimer:
             SleepTimerBarButton()
-        case .artwork, .songInfo, .mixTracks, .commandBar, .customize, .space, .flexibleSpace:
+        case .artwork, .songInfo, .mixTracks, .back, .commandBar, .customize, .space, .flexibleSpace, .separator:
             EmptyView()
         }
     }

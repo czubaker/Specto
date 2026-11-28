@@ -26,7 +26,8 @@ struct YouTubeToolbarItem: View {
         case .captions, .quality, .playbackSpeed, .audioTrack:
             return YouTubePlayerBarMenu.isShown(item, player: player)
         case .thumbnail, .channelAvatar, .videoInfo, .channelInfo, .subscribe, .floatOnTop,
-             .refresh, .notifications, .zoom, .customizeWatchPage, .customize, .space, .flexibleSpace:
+             .back, .refresh, .notifications, .zoom, .customizeWatchPage, .customize,
+             .space, .flexibleSpace, .separator:
             return false
         default:
             return true
@@ -128,7 +129,8 @@ struct YouTubeToolbarItem: View {
         case .sleepTimer:
             SleepTimerBarButton()
         case .thumbnail, .channelAvatar, .videoInfo, .channelInfo, .subscribe, .floatOnTop,
-             .refresh, .notifications, .zoom, .customizeWatchPage, .customize, .space, .flexibleSpace:
+             .back, .refresh, .notifications, .zoom, .customizeWatchPage, .customize,
+             .space, .flexibleSpace, .separator:
             EmptyView()
         }
     }

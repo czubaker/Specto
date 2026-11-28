@@ -339,40 +339,47 @@ private struct PlayerBarDropZone<Item: PlayerBarItemKind>: View {
 
     var body: some View {
         let items = self.configuration.items(in: self.area)
+        // In the toolbar, as in the window, Flexible Space takes the room
+        // left over; without one, the items sit at the trailing end.
+        let stretchesFlexibleSpace = self.area == .toolbar && items.contains(Item.flexibleSpace)
         HStack(spacing: 4) {
-            // The toolbar's items sit at its trailing end, so its free space
-            // comes first and takes drops that go before them.
+            // The free space before the toolbar's items takes drops that go
+            // before them.
             if self.area == .toolbar {
-                self.freeSpace(insertingAt: 0, isFlexible: true, isEmpty: items.isEmpty)
+                self.freeSpace(insertingAt: 0, isFlexible: !stretchesFlexibleSpace, isEmpty: items.isEmpty)
             }
 
             // By position: spaces can repeat.
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                PlayerBarItemChip(item: item, showsTitle: false)
-                    .overlay(alignment: .leading) {
-                        if self.targetedIndex == index {
-                            Capsule()
-                                .fill(Color.accentColor)
-                                .frame(width: 3)
-                                .offset(x: -4.5)
-                        }
+                PlayerBarItemChip(
+                    item: item,
+                    showsTitle: false,
+                    stretches: stretchesFlexibleSpace && item == Item.flexibleSpace
+                )
+                .overlay(alignment: .leading) {
+                    if self.targetedIndex == index {
+                        Capsule()
+                            .fill(Color.accentColor)
+                            .frame(width: 3)
+                            .offset(x: -4.5)
                     }
-                    .draggable(PlayerBarDragPayload.placed(area: self.area, index: index).encoded) {
-                        PlayerBarItemChip(item: item, showsTitle: true)
+                }
+                .draggable(PlayerBarDragPayload.placed(area: self.area, index: index).encoded) {
+                    PlayerBarItemChip(item: item, showsTitle: true)
+                }
+                .dropDestination(for: String.self) { payloads, _ in
+                    payloads.first.map { self.configuration.drop($0, in: self.area, at: index) } ?? false
+                } isTargeted: { targeted in
+                    if targeted {
+                        self.targetedIndex = index
+                    } else if self.targetedIndex == index {
+                        self.targetedIndex = nil
                     }
-                    .dropDestination(for: String.self) { payloads, _ in
-                        payloads.first.map { self.configuration.drop($0, in: self.area, at: index) } ?? false
-                    } isTargeted: { targeted in
-                        if targeted {
-                            self.targetedIndex = index
-                        } else if self.targetedIndex == index {
-                            self.targetedIndex = nil
-                        }
-                    }
-                    .contextMenu {
-                        PlayerBarItemMenu(item: item, placement: (self.area, index), configuration: self.$configuration)
-                    }
-                    .modifier(DetailLinesPopover(item: item, index: index, editedIndex: self.$editedDetailsIndex))
+                }
+                .contextMenu {
+                    PlayerBarItemMenu(item: item, placement: (self.area, index), configuration: self.$configuration)
+                }
+                .modifier(DetailLinesPopover(item: item, index: index, editedIndex: self.$editedDetailsIndex))
             }
 
             // Free space after the items; takes drops that append. The
@@ -609,13 +616,16 @@ private struct PlayerBarItemChip<Item: PlayerBarItemKind>: View {
     /// Palette chips show the name below a larger tile; bar chips are
     /// compact, so a full bar fits the preview.
     let showsTitle: Bool
+    /// Takes the room left over, like Flexible Space in the toolbar.
+    var stretches = false
 
     var body: some View {
         VStack(spacing: 5) {
             Image(systemName: self.item.systemImage)
                 .font(.system(size: self.showsTitle ? 14 : 12, weight: .regular))
                 .foregroundStyle(.primary)
-                .frame(width: self.tileWidth, height: self.tileHeight)
+                .frame(minWidth: self.tileWidth, maxWidth: self.stretches ? .infinity : self.tileWidth)
+                .frame(height: self.tileHeight)
                 .background(.background.opacity(0.8), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 7, style: .continuous)

@@ -584,19 +584,28 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                     )
                 }
             } detail: {
-                if self.settings.appSource == .music {
-                    self.detailView(
-                        for: self.navigationSelection,
-                        pinnedItem: self.selectedSidebarPinnedItem,
-                        client: self.client
-                    )
-                } else {
-                    YouTubeContentView(
-                        selection: self.youtubeNavigationSelection,
-                        store: self.youtubeStore
-                    )
+                Group {
+                    if self.settings.appSource == .music {
+                        self.detailView(
+                            for: self.navigationSelection,
+                            pinnedItem: self.selectedSidebarPinnedItem,
+                            client: self.client
+                        )
+                    } else {
+                        YouTubeContentView(
+                            selection: self.youtubeNavigationSelection,
+                            store: self.youtubeStore
+                        )
+                    }
                 }
+                // Root pages show the toolbar from here; pushed pages show
+                // their own (see `windowToolbar()`).
+                .windowToolbar()
             }
+            // The toolbar's items come from the same layout as the player
+            // bar's, edited together in Customize Toolbar and Player Bar (View
+            // menu, or a right-click on the toolbar).
+            .environment(\.windowToolbar, self.windowToolbar)
             .id(self.contentResetID)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
@@ -615,10 +624,6 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         .animation(.easeInOut(duration: 0.25), value: self.youtubePlayerService.showsQueue)
         .toolbar(self.isShowingFullScreenPlayer ? .hidden : .automatic, for: .windowToolbar)
         .frame(minWidth: MainWindowLayout.minimumWidth, minHeight: MainWindowLayout.minimumHeight)
-        // The toolbar's items come from the same layout as the player bar's,
-        // edited together in Customize Toolbar and Player Bar (View menu, or
-        // a right-click on the toolbar).
-        .toolbar { self.windowToolbar }
         .background {
             ToolbarContextMenu {
                 PlayerBarCustomization.shared.present(for: SettingsManager.shared.appSource)
@@ -628,7 +633,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         }
     }
 
-    private var windowToolbar: some ToolbarContent {
+    private var windowToolbar: WindowToolbar<AnyView> {
         WindowToolbar(
             source: self.settings.appSource,
             youtubePlayer: self.youtubePlayerService,
@@ -637,7 +642,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             hasPersonalAccount: self.authService.hasPersonalAccount,
             supportsCommandBar: self.supportsCommandBarUI,
             presentCommandBar: { self.presentCommandBarIfAvailable() },
-            zoomControl: { self.gridZoomControl }
+            zoomControl: { AnyView(self.gridZoomControl) }
         )
     }
 

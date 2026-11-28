@@ -7,7 +7,8 @@ import SwiftUI
 /// player bar items moved up from the bar. As in Finder, Flexible Space takes
 /// the room left over: items before the first one sit at the leading end,
 /// items between two sit in the middle, and the rest at the trailing end.
-/// Space leaves a gap between buttons.
+/// Space leaves a gap between buttons; Separator only keeps the buttons on
+/// either side from sharing one glass capsule.
 struct WindowToolbar<ZoomControl: View>: ToolbarContent {
     let source: AppSource
     let youtubePlayer: YouTubePlayerService
@@ -41,7 +42,7 @@ struct WindowToolbar<ZoomControl: View>: ToolbarContent {
     private var youtubeItems: [YouTubePlayerBarItem] {
         SettingsManager.shared.youtubePlayerBar.items(in: .toolbar).filter { item in
             switch item {
-            case .refresh, .zoom, .customizeWatchPage, .customize, .space, .flexibleSpace: true
+            case .back, .refresh, .zoom, .customizeWatchPage, .customize, .space, .flexibleSpace, .separator: true
             case .notifications: self.hasPersonalAccount
             case .thumbnail, .channelAvatar, .videoInfo, .channelInfo: self.youtubePlayer.currentVideo != nil
             case .subscribe:
@@ -54,7 +55,7 @@ struct WindowToolbar<ZoomControl: View>: ToolbarContent {
     private var musicItems: [MusicPlayerBarItem] {
         SettingsManager.shared.musicPlayerBar.items(in: .toolbar).filter { item in
             switch item {
-            case .customize, .space, .flexibleSpace: true
+            case .back, .customize, .space, .flexibleSpace, .separator: true
             case .commandBar: self.supportsCommandBar
             case .artwork, .songInfo: self.musicPlayer?.currentTrack != nil
             default: MusicToolbarItem.isShown(item, hasPersonalAccount: self.hasPersonalAccount)
@@ -65,6 +66,8 @@ struct WindowToolbar<ZoomControl: View>: ToolbarContent {
     @ViewBuilder
     private func youtubeView(_ item: YouTubePlayerBarItem) -> some View {
         switch item {
+        case .back:
+            ToolbarBackButton()
         case .refresh:
             // Reloads the page on screen like a browser's.
             Button {
@@ -99,6 +102,8 @@ struct WindowToolbar<ZoomControl: View>: ToolbarContent {
     @ViewBuilder
     private func musicView(_ item: MusicPlayerBarItem) -> some View {
         switch item {
+        case .back:
+            ToolbarBackButton()
         case .commandBar:
             Button {
                 self.presentCommandBar()
@@ -179,7 +184,9 @@ struct WindowToolbar<ZoomControl: View>: ToolbarContent {
 
     @ToolbarContentBuilder
     private func toolbarEntry(_ entry: Entry<some PlayerBarItemKind>, @ViewBuilder content: () -> some View) -> some ToolbarContent {
-        if entry.item.rawValue == "space" {
+        if entry.item.rawValue == "separator" {
+            self.separator(placement: entry.placement)
+        } else if entry.item.rawValue == "space" {
             // A clear gap, without a glass capsule of its own.
             self.backgroundless(placement: entry.placement) {
                 Color.clear
@@ -193,6 +200,15 @@ struct WindowToolbar<ZoomControl: View>: ToolbarContent {
             ToolbarItem(placement: entry.placement) {
                 content()
             }
+        }
+    }
+
+    /// Ends one glass capsule and starts the next. Before Liquid Glass,
+    /// buttons had no shared capsule to split, so it draws nothing there.
+    @ToolbarContentBuilder
+    private func separator(placement: ToolbarItemPlacement) -> some ToolbarContent {
+        if #available(macOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: placement)
         }
     }
 
@@ -211,6 +227,40 @@ struct WindowToolbar<ZoomControl: View>: ToolbarContent {
             ToolbarItem(placement: placement) {
                 content()
             }
+        }
+    }
+}
+
+// MARK: - Window Toolbar on Pages
+
+extension EnvironmentValues {
+    /// The main window's toolbar, set on its split view for the pages to show.
+    @Entry var windowToolbar: WindowToolbar<AnyView>?
+}
+
+extension View {
+    /// Shows the main window's toolbar from the environment.
+    ///
+    /// Applied to the detail column, which covers each section's root page,
+    /// and to every pushed page, whose toolbar replaces the column's. Not to
+    /// the split view itself: a toolbar there puts the ToolbarSpacer that
+    /// Separator draws at the toolbar's start, so the buttons around it stay
+    /// in one glass capsule.
+    func windowToolbar() -> some View {
+        self.modifier(WindowToolbarModifier())
+    }
+}
+
+// MARK: - WindowToolbarModifier
+
+private struct WindowToolbarModifier: ViewModifier {
+    @Environment(\.windowToolbar) private var toolbar
+
+    func body(content: Content) -> some View {
+        if let toolbar = self.toolbar {
+            content.toolbar { toolbar }
+        } else {
+            content
         }
     }
 }
