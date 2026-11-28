@@ -171,7 +171,10 @@ struct PlayerBarToolbarTests {
         #expect(Spacing.slots([.glass, .separator, .glass], atLeadingEnd: true) == [
             .item(leading: 0, trailing: 0), .gap, .item(leading: 0, trailing: 0),
         ])
-        #expect(Spacing.slots([.separator, .glass], atLeadingEnd: false) == [.spacer, .item(leading: 0, trailing: 0)])
+        // Nothing on one side, as when the details beside it are hidden: nothing to separate.
+        #expect(Spacing.slots([.separator, .glass], atLeadingEnd: false) == [.absorbed, .item(leading: 0, trailing: 0)])
+        #expect(Spacing.slots([.glass, .separator], atLeadingEnd: true) == [.item(leading: 0, trailing: 0), .absorbed])
+        #expect(Spacing.slots([.plain, .separator], atLeadingEnd: false) == [.item(leading: 0, trailing: 0), .absorbed])
     }
 
     @Test("Before Liquid Glass, items keep AppKit's spacing and separators draw nothing")

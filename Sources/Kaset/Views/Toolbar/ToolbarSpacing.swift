@@ -16,7 +16,9 @@ import CoreGraphics
 /// Beside an item without a background it adds 8pt of padding to that item
 /// instead, so separators work as small spaces and stack. At the leading
 /// end AppKit ignores the fixed space, so a separator between two buttons
-/// there is a clear item of no width.
+/// there is a clear item of no width. A separator with nothing on one side
+/// (its neighbors there are hidden right now, or it's at the end of its
+/// stretch) has nothing to separate and draws nothing.
 enum ToolbarSpacing {
     enum Kind: Equatable {
         /// A button or menu on glass.
@@ -80,10 +82,14 @@ enum ToolbarSpacing {
             while end < kinds.count, kinds[end] == .separator {
                 end += 1
             }
+            guard start > 0, end < kinds.count else {
+                start = end
+                continue
+            }
             let room = CGFloat(end - start) * Self.separator
-            if end < kinds.count, kinds[end] == .plain {
+            if kinds[end] == .plain {
                 leading[end] += room
-            } else if start > 0, kinds[start - 1] == .plain {
+            } else if kinds[start - 1] == .plain {
                 trailing[start - 1] += room
             } else {
                 for index in start ..< end {
