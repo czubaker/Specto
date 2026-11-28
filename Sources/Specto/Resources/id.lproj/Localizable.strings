@@ -699,6 +699,7 @@
 "Manage" = "Kelola";
 "Review and delete YouTube search history in your Google Account" = "Tinjau dan hapus histori penelusuran YouTube di Akun Google Anda";
 "Remove from search history" = "Hapus dari histori penelusuran";
+"Remove “%@” from search history" = "Hapus “%@” dari histori penelusuran";
 "Couldn't update YouTube search history." = "Tidak dapat memperbarui histori penelusuran YouTube.";
 
 // YouTube video settings
