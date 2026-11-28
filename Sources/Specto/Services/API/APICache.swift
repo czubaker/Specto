@@ -190,9 +190,14 @@ final class APICache {
     /// Generates a stable, deterministic cache key from endpoint, request body, and brand ID.
     /// Uses SHA256 hash of sorted JSON to ensure consistency.
     /// Including brandId ensures cache isolation between accounts.
-    static func stableCacheKey(endpoint: String, body: [String: Any], brandId: String = "") -> String {
         // Use JSONSerialization with .sortedKeys for deterministic output
         // This is more efficient than custom recursive string building
+    static func stableCacheKey(endpoint: String, body: [String: Any], brandId: String = "") -> String? {
+        guard JSONSerialization.isValidJSONObject(body) else {
+            self.logger.error("APICache: Skipping cache key for non-JSON-serializable body on \(endpoint)")
+            return nil
+        }
+
         let jsonData: Data
         do {
             // .sortedKeys available since macOS 10.13, we target macOS 26+
@@ -201,7 +206,7 @@ final class APICache {
             // Log the error and use endpoint-only key to avoid collisions
             Self.logger.error("APICache: Failed to serialize body for cache key: \(error.localizedDescription)")
             // Return endpoint-only key with error marker to avoid collisions
-            return "\(endpoint):serialization_error_\(body.count)"
+            return nil
         }
 
         // Include brand ID in hash to isolate cache between accounts

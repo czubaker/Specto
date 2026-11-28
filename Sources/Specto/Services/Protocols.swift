@@ -287,7 +287,7 @@ protocol YTMusicClientProtocol: Sendable {
     func getAddToPlaylistOptions(videoId: String) async throws -> AddToPlaylistMenu
 
     /// Adds a song to an existing playlist.
-    func addSongToPlaylist(videoId: String, playlistId: String, allowDuplicate: Bool) async throws
+    func addSongToPlaylist(videoId: String, playlistId: String) async throws
 
     /// Removes a song from a playlist.
     /// - Parameter setVideoId: The playlist-item-specific identifier (from `Song.playlistSetVideoId`)
