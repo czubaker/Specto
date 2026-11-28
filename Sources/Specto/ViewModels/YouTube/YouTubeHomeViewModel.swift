@@ -236,7 +236,7 @@ final class YouTubeHomeViewModel {
             // inserted at the front once history resolves; remaining topic chips
             // stay queued for explicit demand instead of cold-launch fanout.
             if !shelves.isEmpty {
-                self.sections = self.dismissals.filtered(shelves)
+                self.sections = self.dismissals.filteredReplacing(shelves)
                 if !gridReady {
                     self.loadingState = .loaded // any content clears the skeleton
                 }
@@ -381,7 +381,7 @@ final class YouTubeHomeViewModel {
                 slots[index] = section
                 let resolved = slots.compactMap(\.self)
                 if !resolved.isEmpty {
-                    self.sections = self.dismissals.filtered(resolved)
+                    self.sections = self.dismissals.filteredReplacing(resolved)
                     self.loadingState = .loaded
                 }
             }
@@ -423,7 +423,7 @@ final class YouTubeHomeViewModel {
             }
             next.append(contentsOf: shelves)
             next.append(contentsOf: topicSlot.compactMap(\.self))
-            self.sections = self.dismissals.filtered(next)
+            self.sections = self.dismissals.filteredReplacing(next)
             // Only clear the skeleton once there is actual content. The first
             // group result is often history returning nil (no resumable watch
             // history); flipping `.loaded` then — with topics still pending and
@@ -826,7 +826,7 @@ final class YouTubeHomeViewModel {
         if let fresh {
             rebuilt.insert(fresh, at: 0) // Continue Watching always leads.
         }
-        self.sections = self.dismissals.filtered(rebuilt)
+        self.sections = self.dismissals.filteredReplacing(rebuilt)
         return .updated
     }
 
