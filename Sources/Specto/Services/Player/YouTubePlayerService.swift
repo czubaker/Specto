@@ -500,6 +500,7 @@ final class YouTubePlayerService {
         // Defer the seek to load completion: the new <video> element does not
         // exist until the reloaded document finishes, so seeking now would be a
         // no-op against the old/torn-down page.
+        self.invalidateAudioTrackRead()
         self.playbackController.reloadVideo(
             videoId: currentVideo.videoId,
             resumeAt: resumeAt
@@ -609,6 +610,7 @@ final class YouTubePlayerService {
             return
         }
 
+        self.invalidateAudioTrackRead()
         self.playbackController.reloadVideo(videoId: currentVideo.videoId, resumeAt: resumeAt)
         self.isPlaying = false
         self.isIdentityReloadInFlight = true
@@ -724,6 +726,7 @@ final class YouTubePlayerService {
             playerService: self,
             usesCookieFreeDataStore: self.usesCookieFreePlaybackDataStore
         )
+        self.invalidateAudioTrackRead()
         self.playbackController.reloadVideo(videoId: currentVideo.videoId, resumeAt: resumeAt)
         self.desiredPlaybackIntent = .playing
         self.isExplicitPauseIntentActive = false
@@ -1881,11 +1884,16 @@ extension YouTubePlayerService {
                 self.playbackController.setPlaybackRate(self.playbackRate)
             }
 
-            if !audioTracks.isEmpty || attempt == 2 {
+            if (!audioTracks.isEmpty && activeAudioTrackID != nil) || attempt == 2 {
                 return
             }
             try? await Task.sleep(for: .milliseconds(1500))
         }
+    }
+
+    private func invalidateAudioTrackRead() {
+        self.audioOptionsVideoId = nil
+        self.audioReadSession &+= 1
     }
 
     /// Switches the current video to an audio track (original or a dub).
