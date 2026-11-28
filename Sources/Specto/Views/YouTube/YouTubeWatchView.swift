@@ -949,7 +949,7 @@ private struct CommentThread: View {
                 CommentReplyField(
                     draft: self.$replyDraft,
                     avatarURL: self.replyAuthor?.avatarURL,
-                    isPosting: self.viewModel.postingReplyThreads.contains(self.comment.id),
+                    isPosting: self.isPostingReply,
                     canPost: self.canPostReply,
                     onCancel: self.cancelReply,
                     onPost: self.postReply
@@ -981,11 +981,16 @@ private struct CommentThread: View {
             onReply: comment.replyParams == nil ? nil : {
                 self.startReply(to: comment)
             },
-            allowsActions: self.allowsActions
+            allowsActions: self.allowsActions,
+            allowsReply: !self.isPostingReply
         )
     }
 
     // MARK: Replying
+
+    private var isPostingReply: Bool {
+        self.viewModel.postingReplyThreads.contains(self.comment.id)
+    }
 
     private var canPostReply: Bool {
         CommentReplyDraft.canPost(self.replyDraft, replyingTo: self.replyTarget)
@@ -995,6 +1000,8 @@ private struct CommentThread: View {
     /// field's comment closes it unless something was typed. Moving the field
     /// to another comment keeps typed text and swaps the mention.
     private func startReply(to comment: YouTubeComment) {
+        // The field stays on its comment while its reply posts.
+        guard !self.isPostingReply else { return }
         if self.replyTarget?.id == comment.id {
             if CommentReplyDraft.isUntouched(self.replyDraft, replyingTo: self.replyTarget) {
                 self.cancelReply()
@@ -1149,6 +1156,8 @@ private struct CommentRow: View {
     /// Opens the reply field; nil when the comment takes no replies.
     let onReply: (() -> Void)?
     let allowsActions: Bool
+    /// False while this thread's reply posts, so its target can't move.
+    let allowsReply: Bool
 
     @Environment(YouTubePlayerService.self) private var youtubePlayer
 
@@ -1217,7 +1226,7 @@ private struct CommentRow: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .disabled(!self.allowsActions)
+                        .disabled(!self.allowsActions || !self.allowsReply)
                         .accessibilityLabel(String(localized: "Reply to comment"))
                     }
                 }
