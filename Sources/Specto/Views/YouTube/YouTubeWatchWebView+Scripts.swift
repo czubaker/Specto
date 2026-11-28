@@ -203,7 +203,18 @@ extension YouTubeWatchWebView {
                 const isReplacementElement = !hasBoundOccurrence && mediaGeneration > 0;
                 const previousMediaVideoId = mediaVideoId;
                 const sourceChanged = hasBoundOccurrence && source !== mediaSource;
-                const mediaTimeReset = hasBoundOccurrence && currentTime + 2 < lastMediaCurrentTime;
+                const activePendingSeekRecovery = window.__spectoPendingSeekAttempt != null
+                    && (
+                        (window.__spectoPendingSeekInFlightAttempt != null
+                            && window.__spectoPendingSeekInFlightAttempt === window.__spectoPendingSeekAttempt)
+                        || (window.__spectoPendingSeekMonitoringAttempt != null
+                            && window.__spectoPendingSeekMonitoringAttempt === window.__spectoPendingSeekAttempt)
+                    )
+                    && !sourceChanged
+                    && (!resolvedVideoId || !mediaVideoId || resolvedVideoId === mediaVideoId);
+                const mediaTimeReset = hasBoundOccurrence
+                    && !activePendingSeekRecovery
+                    && currentTime + 2 < lastMediaCurrentTime;
                 const identityChanged = !!resolvedVideoId
                     && !!mediaVideoId
                     && resolvedVideoId !== mediaVideoId;
@@ -313,7 +324,8 @@ extension YouTubeWatchWebView {
                 const seekAttempt = window.__spectoPendingSeekAttempt || 0;
                 window.__spectoPendingSeekAttempt = seekAttempt;
                 if (window.__spectoPendingSeekInFlightAttempt === seekAttempt) { return; }
-                window.__spectoPendingSeekInFlightAttempt = seekAttempt;
+                    window.__spectoPendingSeekInFlightAttempt = seekAttempt;
+                    window.__spectoPendingSeekMonitoringAttempt = seekAttempt;
                 try {
                     const seekMediaGeneration = video.__spectoMediaGeneration || 0;
                     const seekSource = video.currentSrc;
@@ -333,17 +345,43 @@ extension YouTubeWatchWebView {
                     // A rewindable live stream's positions count from its
                     // seekable window's start (see sendUpdate), whether or
                     // not the element reports a finite duration.
-                    const isLiveWindow = typeof window.__spectoLiveWindowStart === 'number';
-                    const resolvedTarget = isLiveWindow
-                        ? Math.min(Math.max(firstSeekable + target, firstSeekable), lastSeekable)
-                        : hasFiniteDuration
-                            ? Math.min(Math.max(target, 0), video.duration)
-                            : Math.min(Math.max(target, firstSeekable), lastSeekable);
+                    const resolvedTarget = hasFiniteDuration
+                        ? Math.min(Math.max(target, 0), video.duration)
+                        : Math.min(Math.max(target, firstSeekable), lastSeekable);
                     window.__spectoPendingSeekWaits = 0;
-                    video.currentTime = resolvedTarget;
+                    window.__spectoPendingSeekRetried = false;
+                    window.__spectoPendingSeekResolvedTarget = resolvedTarget;
+                    window.__spectoPendingSeekMediaGeneration = seekMediaGeneration;
+                    window.__spectoPendingSeekSource = seekSource;
+                    window.__spectoPendingSeekExpectedVideoId = expectedVideoId;
+                    let recoverySettled = false;
+                    let recoveryConfirmed = false;
+                    let deadlineTimer = null;
+                    function clearPendingSeekConfirmation() {
+                        if (deadlineTimer !== null && typeof clearTimeout === 'function') {
+                            clearTimeout(deadlineTimer);
+                        }
+                        deadlineTimer = null;
+                        if (window.__spectoPendingSeekConfirmHandler === handleSeekObservation) {
+                            window.__spectoPendingSeekConfirmHandler = null;
+                            if (window.__spectoPendingSeekMonitoringAttempt === seekAttempt) {
+                                window.__spectoPendingSeekMonitoringAttempt = null;
+                            }
+                        }
+                    }
+                    function stillMatchesRecoveryMedia() {
+                        return video === videoEl()
+                            && (video.__spectoBoundVideoId || '') === (expectedVideoId || '')
+                            && (video.__spectoMediaGeneration || 0) === seekMediaGeneration
+                            && video.currentSrc === seekSource
+                            && window.__spectoPendingSeekAttempt === seekAttempt;
+                    }
                     function reportSeekResult() {
+                        if (recoverySettled) return;
+                        recoverySettled = true;
+                        clearPendingSeekConfirmation();
                         if (!stillOwnsSeekOperation()) return;
-                        if (Math.abs(video.currentTime - resolvedTarget) <= 1.5) {
+                        if (!video.seeking && Math.abs(video.currentTime - resolvedTarget) <= 1.5) {
                             window.__spectoPendingSeek = null;
                             window.__spectoPendingSeekVideoId = null;
                             window.__spectoPendingSeekWaits = 0;
@@ -369,18 +407,86 @@ extension YouTubeWatchWebView {
                     }
                     // Re-assert once if the player clobbers currentTime back near 0,
                     // then wait again before reporting success.
-                    setTimeout(function() {
-                        if (!stillOwnsSeekOperation()) return;
-                        if (Math.abs(video.currentTime - resolvedTarget) > 1.5) {
+                    function handleSeekObservation(observedVideo) {
+                        if (recoverySettled) return;
+                        if (observedVideo && observedVideo !== video) return;
+                        if (recoveryConfirmed) {
+                            if (!stillMatchesRecoveryMedia()) {
+                                recoverySettled = true;
+                                clearPendingSeekConfirmation();
+                                return;
+                            }
+                            if (!video.seeking
+                                && video.currentTime < resolvedTarget - 1.5
+                                && !window.__spectoPendingSeekRetried) {
+                                window.__spectoPendingSeekRetried = true;
+                                try { video.currentTime = resolvedTarget; } catch (e) {}
+                                recoverySettled = true;
+                                clearPendingSeekConfirmation();
+                            }
+                            return;
+                        }
+                        if (!stillOwnsSeekOperation()) {
+                            recoverySettled = true;
+                            clearPendingSeekConfirmation();
+                            return;
+                        }
+                        if (video.seeking) return;
+                        if (Math.abs(video.currentTime - resolvedTarget) <= 1.5) {
+                            recoveryConfirmed = true;
+                            window.__spectoPendingSeek = null;
+                            window.__spectoPendingSeekVideoId = null;
+                            window.__spectoPendingSeekWaits = 0;
+                            window.__spectoPendingSeekApplied = true;
+                            window.__spectoPendingSeekResultTarget = target;
+                            window.__spectoPendingSeekResultVideoId = expectedVideoId
+                                || currentVideoId()
+                                || video.__spectoBoundVideoId
+                                || '';
+                            window.__spectoPendingSeekInFlightAttempt = null;
+                            sendUpdate(true);
+                            return;
+                        }
+                        if (!window.__spectoPendingSeekRetried) {
+                            window.__spectoPendingSeekRetried = true;
                             try { video.currentTime = resolvedTarget; } catch (e) {}
-                            setTimeout(reportSeekResult, 400);
+                        }
+                    }
+                    window.__spectoPendingSeekConfirmHandler = handleSeekObservation;
+                    video.currentTime = resolvedTarget;
+                    deadlineTimer = setTimeout(function() {
+                        if (recoverySettled) return;
+                        if (recoveryConfirmed) {
+                            if (stillMatchesRecoveryMedia()
+                                && !video.seeking
+                                && video.currentTime < resolvedTarget - 1.5
+                                && !window.__spectoPendingSeekRetried) {
+                                window.__spectoPendingSeekRetried = true;
+                                try { video.currentTime = resolvedTarget; } catch (e) {}
+                            }
+                            recoverySettled = true;
+                            clearPendingSeekConfirmation();
+                            return;
+                        }
+                        if (!stillOwnsSeekOperation()) {
+                            recoverySettled = true;
+                            clearPendingSeekConfirmation();
+                            return;
+                        }
+                        if (Math.abs(video.currentTime - resolvedTarget) > 1.5 && !window.__spectoPendingSeekRetried) {
+                            window.__spectoPendingSeekRetried = true;
+                            try { video.currentTime = resolvedTarget; } catch (e) {}
+                            deadlineTimer = setTimeout(reportSeekResult, 400);
                             return;
                         }
                         reportSeekResult();
-                    }, 400);
+                    }, 1500);
                 } catch (e) {
                     if (window.__spectoPendingSeekInFlightAttempt === seekAttempt) {
                         window.__spectoPendingSeekInFlightAttempt = null;
+                    }
+                    if (window.__spectoPendingSeekMonitoringAttempt === seekAttempt) {
+                        window.__spectoPendingSeekMonitoringAttempt = null;
                     }
                 }
             }
@@ -422,6 +528,9 @@ extension YouTubeWatchWebView {
                 if (event && (event.type === 'seeked' || event.type === 'loadedmetadata'
                     || event.type === 'canplay')) {
                     armEndedOccurrence(video);
+                    if (typeof window.__spectoPendingSeekConfirmHandler === 'function') {
+                        window.__spectoPendingSeekConfirmHandler(video);
+                    }
                 }
                 sendUpdate(true);
             }
@@ -430,6 +539,9 @@ extension YouTubeWatchWebView {
                 const video = eventVideo(event);
                 if (!video) return;
                 bindVideoIdentity(video, false);
+                if (typeof window.__spectoPendingSeekConfirmHandler === 'function') {
+                    window.__spectoPendingSeekConfirmHandler(video);
+                }
                 applyPendingSeek(video);
                 if (!video.paused && !video.ended) {
                     sendUpdate(false);

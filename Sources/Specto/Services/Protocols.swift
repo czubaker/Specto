@@ -162,6 +162,9 @@ protocol YTMusicClientProtocol: Sendable {
     /// Fetches the history page content (initial sections only for fast display).
     func getHistory() async throws -> HomeResponse
 
+    /// The first History page, read without moving the client's continuation cursor.
+    func getHistoryFirstPageSnapshot() async throws -> HomeResponse
+
     /// Fetches the next batch of history sections via continuation.
     func getHistoryContinuation() async throws -> [HomeSection]?
 

@@ -20,6 +20,10 @@ final class YouTubeHomeViewModel {
     /// Whether more feed pages are available.
     private(set) var hasMoreVideos = true
 
+    /// Moves when `loadMore()` advanced the feed's cursor without adding a
+    /// video, so the grid's sentinel `.task` runs again (upstream Kaset #632).
+    private(set) var paginationCursorGeneration = 0
+
     /// Whether more personalized topic rails are queued behind explicit user demand.
     private(set) var hasMoreTopicRails = false
 
@@ -139,6 +143,9 @@ final class YouTubeHomeViewModel {
     /// from fresh history instead of leaving the rail on pre-watch progress.
     private var inFlightRefreshGeneration: Int?
 
+    /// Continuation tokens this feed has served; a repeat means a stalled cursor.
+    private var seenContinuationTokens: Set<String> = []
+
     let client: any YouTubeClientProtocol
     private let logger = DiagnosticsLogger.api
 
@@ -223,6 +230,10 @@ final class YouTubeHomeViewModel {
             // keep the loading state until they resolve to avoid flashing the
             // empty placeholder.
             self.videos = self.dismissals.filteredAppending(gridVideos, to: [])
+            self.seenContinuationTokens = []
+            if let initialContinuation = bundle.feed.continuation {
+                self.seenContinuationTokens.insert(initialContinuation)
+            }
             self.hasMoreVideos = self.client.hasMoreHomeFeed
             let gridReady = !gridVideos.isEmpty
             if gridReady {
@@ -610,6 +621,7 @@ final class YouTubeHomeViewModel {
 
         self.loadingState = .loadingMore
         do {
+            var didAdvanceCursor = false
             // A continuation page can filter to nothing (all its videos already
             // appear in the grid or in a shelf rail) while more pages remain.
             // The only pagination trigger is the grid's `ProgressView` sentinel,
@@ -629,12 +641,25 @@ final class YouTubeHomeViewModel {
                 }
                 let newVideos = self.dismissals.filteredAppending(page, to: self.videos)
                 self.videos.append(contentsOf: newVideos)
+
+                // A cursor the feed already served would loop: stop there.
+                if let token = feed.continuation {
+                    if !self.seenContinuationTokens.insert(token).inserted {
+                        self.hasMoreVideos = false
+                        break
+                    }
+                    didAdvanceCursor = true
+                }
+
                 self.hasMoreVideos = self.client.hasMoreHomeFeed
                 // Stop once this page added something, or there is nothing left
                 // to try (a fully-filtered page with no further continuation).
                 if !newVideos.isEmpty || !self.hasMoreVideos {
                     break
                 }
+            }
+            if didAdvanceCursor, self.hasMoreVideos {
+                self.paginationCursorGeneration &+= 1
             }
             self.loadingState = .loaded
         } catch {
