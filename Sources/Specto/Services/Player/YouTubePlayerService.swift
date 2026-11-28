@@ -1094,21 +1094,6 @@ final class YouTubePlayerService {
         }
     }
 
-    /// Selects a caption track (nil turns captions off).
-    func selectCaptionTrack(languageCode: String?) {
-        self.activeCaptionLanguageCode = languageCode
-        self.playbackController.setCaptionTrack(languageCode: languageCode)
-        HapticService.toggle()
-    }
-
-    /// Selects a playback quality level.
-    func selectQuality(_ level: String) {
-        self.currentQuality = level
-        self.userPinnedQuality = level == "auto" ? nil : level
-        self.playbackController.setQualityLevel(level)
-        HapticService.toggle()
-    }
-
     // MARK: - AirPlay
 
     /// Shows the system AirPlay picker for the video element.
@@ -1896,6 +1881,21 @@ extension YouTubePlayerService {
         self.activeAudioTrackID = nil
         self.audioOptionsVideoId = nil
         self.audioReadSession &+= 1
+    }
+
+    /// Selects a caption track (nil turns captions off).
+    func selectCaptionTrack(languageCode: String?) {
+        self.activeCaptionLanguageCode = languageCode
+        self.playbackController.setCaptionTrack(languageCode: languageCode)
+        HapticService.toggle()
+    }
+
+    /// Selects a playback quality level.
+    func selectQuality(_ level: String) {
+        self.currentQuality = level
+        self.userPinnedQuality = level == "auto" ? nil : level
+        self.playbackController.setQualityLevel(level)
+        HapticService.toggle()
     }
 
     /// Switches the current video to an audio track (original or a dub).
