@@ -217,6 +217,10 @@ final class YouTubeSearchViewModel {
         return await task.value
     }
 
+    func markAccountSearchHistoryStale() {
+        self.accountHistoryLoadedAt = nil
+    }
+
     /// Removes a query from Specto's recent searches only; the account's
     /// history is managed in its own section.
     func removeRecentSearch(_ entry: String) {

@@ -9,6 +9,7 @@ struct YouTubeSearchView: View {
     @State private var showsHistoryFailure = false
     /// Set by the toolbar's Search button and ⌘F to put the cursor in the field.
     @Environment(\.searchFocusTrigger) private var searchFocusTrigger
+    @State private var activationCount = 0
 
     /// Google's page for reviewing and deleting YouTube search history.
     private static let manageHistoryURL = URL(string: "https://myactivity.google.com/product/youtube")
@@ -52,9 +53,12 @@ struct YouTubeSearchView: View {
                 await self.viewModel.search()
             }
         }
-        .task(id: self.isIdle) {
+        .task(id: HistoryRefreshKey(isIdle: self.isIdle, activationCount: self.activationCount)) {
             guard self.isIdle else { return }
             await self.viewModel.loadAccountSearchHistory()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            self.activationCount += 1
         }
         .onChange(of: self.searchFocusTrigger.wrappedValue, initial: true) { _, focus in
             guard focus else { return }
@@ -82,6 +86,11 @@ struct YouTubeSearchView: View {
         .onChange(of: self.viewModel.searchHistoryFailureCount) { _, _ in
             self.showsHistoryFailure = true
         }
+    }
+
+    private struct HistoryRefreshKey: Equatable {
+        let isIdle: Bool
+        let activationCount: Int
     }
 
     private var isIdle: Bool {
@@ -181,6 +190,10 @@ struct YouTubeSearchView: View {
                             } else if let url = Self.manageHistoryURL {
                                 Link(String(localized: "Manage"), destination: url)
                                     .help(String(localized: "Review and delete YouTube search history in your Google Account"))
+                                    .environment(\.openURL, OpenURLAction { url in
+                                        self.viewModel.markAccountSearchHistoryStale()
+                                        return .systemAction(url)
+                                    })
                             }
                         }
                         .padding(.top, recent.isEmpty ? 0 : 12)
