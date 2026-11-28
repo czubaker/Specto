@@ -983,3 +983,7 @@
 "Sidebar" = "الشريط الجانبي";
 "In the sidebar itself, hold ⌘ and drag an item to move it." = "في الشريط الجانبي نفسه، اضغط مع الاستمرار على ⌘ واسحب عنصرًا لنقله.";
 "Customize Toolbar…" = "تخصيص شريط الأدوات…";
+
+// Toolbar context menu
+"Icon and Text" = "الأيقونة والنص";
+"Icon Only" = "الأيقونة فقط";

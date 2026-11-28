@@ -156,7 +156,9 @@ struct WindowToolbar<ZoomControl: View>: ToolbarContent {
         switch self.region(ofSegment: index, count: count) {
         case .leading: .navigation
         case .middle: .principal
-        case .trailing: .primaryAction
+        // Not .primaryAction: on macOS that can land at the leading end,
+        // beside the back button.
+        case .trailing: .automatic
         }
     }
 

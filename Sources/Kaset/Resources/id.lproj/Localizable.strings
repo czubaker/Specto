@@ -983,3 +983,7 @@
 "Sidebar" = "Bar Samping";
 "In the sidebar itself, hold ⌘ and drag an item to move it." = "Di bar samping, tahan ⌘ lalu seret item untuk memindahkannya.";
 "Customize Toolbar…" = "Sesuaikan Bar Alat…";
+
+// Toolbar context menu
+"Icon and Text" = "Ikon dan Teks";
+"Icon Only" = "Ikon Saja";

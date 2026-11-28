@@ -983,3 +983,7 @@
 "Sidebar" = "Seitenleiste";
 "In the sidebar itself, hold ⌘ and drag an item to move it." = "In der Seitenleiste selbst ⌘ gedrückt halten und ein Objekt ziehen, um es zu bewegen.";
 "Customize Toolbar…" = "Symbolleiste anpassen …";
+
+// Toolbar context menu
+"Icon and Text" = "Symbol und Text";
+"Icon Only" = "Nur Symbol";

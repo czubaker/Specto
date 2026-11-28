@@ -983,3 +983,7 @@
 "Sidebar" = "Sidofält";
 "In the sidebar itself, hold ⌘ and drag an item to move it." = "I själva sidofältet håller du ned ⌘ och drar ett objekt för att flytta det.";
 "Customize Toolbar…" = "Anpassa verktygsfältet …";
+
+// Toolbar context menu
+"Icon and Text" = "Symbol och text";
+"Icon Only" = "Endast symbol";

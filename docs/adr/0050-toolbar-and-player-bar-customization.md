@@ -39,7 +39,7 @@ and can't share a layout with the bars.
   plain `ToolbarItem`. As in Finder, Flexible Space takes the room left over:
   the items before the first one go to the leading end (`.navigation`), items
   between two go to the middle (`.principal`), and the rest to the trailing
-  end (`.primaryAction`), where everything sits when there is none. Space is a
+  end (`.automatic`), where everything sits when there is none. Space is a
   clear 18pt item without a glass background, so it shows as a gap and splits
   Liquid Glass groups. Items that draw nothing right now
   (rating when signed out, captions without tracks, Command Bar without Apple

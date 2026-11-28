@@ -983,3 +983,7 @@
 "Sidebar" = "Navigatiekolom";
 "In the sidebar itself, hold ⌘ and drag an item to move it." = "Houd in de navigatiekolom zelf ⌘ ingedrukt en sleep een onderdeel om het te verplaatsen.";
 "Customize Toolbar…" = "Pas knoppenbalk aan…";
+
+// Toolbar context menu
+"Icon and Text" = "Symbool en tekst";
+"Icon Only" = "Alleen symbool";

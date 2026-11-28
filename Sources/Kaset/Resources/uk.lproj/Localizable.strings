@@ -983,3 +983,7 @@
 "Sidebar" = "Бічна панель";
 "In the sidebar itself, hold ⌘ and drag an item to move it." = "У самій бічній панелі затисніть ⌘ і перетягніть пункт, щоб перемістити його.";
 "Customize Toolbar…" = "Налаштувати панель інструментів…";
+
+// Toolbar context menu
+"Icon and Text" = "Значок і текст";
+"Icon Only" = "Лише значок";

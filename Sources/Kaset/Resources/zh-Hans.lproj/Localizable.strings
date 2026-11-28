@@ -981,3 +981,7 @@
 "Sidebar" = "边栏";
 "In the sidebar itself, hold ⌘ and drag an item to move it." = "在边栏中，按住 ⌘ 并拖移项目也可移动它。";
 "Customize Toolbar…" = "自定工具栏…";
+
+// Toolbar context menu
+"Icon and Text" = "图标和文本";
+"Icon Only" = "仅图标";

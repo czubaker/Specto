@@ -983,3 +983,7 @@
 "Sidebar" = "Barre latérale";
 "In the sidebar itself, hold ⌘ and drag an item to move it." = "Dans la barre latérale elle-même, maintenez ⌘ et faites glisser un élément pour le déplacer.";
 "Customize Toolbar…" = "Personnaliser la barre d’outils…";
+
+// Toolbar context menu
+"Icon and Text" = "Icône et texte";
+"Icon Only" = "Icône seulement";

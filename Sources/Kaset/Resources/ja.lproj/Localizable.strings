@@ -978,3 +978,7 @@
 "Sidebar" = "サイドバー";
 "In the sidebar itself, hold ⌘ and drag an item to move it." = "サイドバーで⌘キーを押しながら項目をドラッグしても移動できます。";
 "Customize Toolbar…" = "ツールバーをカスタマイズ…";
+
+// Toolbar context menu
+"Icon and Text" = "アイコンとテキスト";
+"Icon Only" = "アイコンのみ";

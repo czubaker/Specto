@@ -983,3 +983,7 @@
 "Sidebar" = "Pasek boczny";
 "In the sidebar itself, hold ⌘ and drag an item to move it." = "W samym pasku bocznym przytrzymaj ⌘ i przeciągnij element, aby go przenieść.";
 "Customize Toolbar…" = "Dostosuj pasek narzędzi…";
+
+// Toolbar context menu
+"Icon and Text" = "Ikona i tekst";
+"Icon Only" = "Tylko ikona";

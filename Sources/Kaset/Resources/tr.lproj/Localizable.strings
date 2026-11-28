@@ -983,3 +983,7 @@
 "Sidebar" = "Kenar Çubuğu";
 "In the sidebar itself, hold ⌘ and drag an item to move it." = "Kenar çubuğunun kendisinde ⌘ tuşunu basılı tutup bir öğeyi sürükleyerek taşıyın.";
 "Customize Toolbar…" = "Araç Çubuğunu Özelleştir…";
+
+// Toolbar context menu
+"Icon and Text" = "Simge ve Metin";
+"Icon Only" = "Yalnızca Simge";
