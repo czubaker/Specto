@@ -136,12 +136,14 @@ struct WindowToolbar<ZoomControl: View>: ToolbarContent {
         let id: String
         let item: Item
         let placement: ToolbarItemPlacement
+        /// How it's drawn and padded (see ``ToolbarSpacing``).
+        let slot: ToolbarSpacing.Slot
     }
 
     /// The items with their places: Flexible Space splits the toolbar into
     /// its leading end, its middle, and its trailing end, and isn't drawn
     /// itself. Without one, everything sits at the trailing end, as the
-    /// toolbar always has.
+    /// toolbar always has. Within each, ``ToolbarSpacing`` evens out the gaps.
     private static func entries<Item: PlayerBarItemKind>(_ items: [Item]) -> [Entry<Item>] {
         var segments: [[(offset: Int, item: Item)]] = [[]]
         for (offset, item) in items.enumerated() {
@@ -153,7 +155,24 @@ struct WindowToolbar<ZoomControl: View>: ToolbarContent {
         }
         return segments.enumerated().flatMap { index, segment in
             let placement = Self.placement(ofSegment: index, count: segments.count)
-            return segment.map { Entry(id: "\($0.offset)-\($0.item.rawValue)", item: $0.item, placement: placement) }
+            let isLeading = Self.region(ofSegment: index, count: segments.count) == .leading
+            let slots = ToolbarSpacing.slots(segment.map { Self.spacingKind(of: $0.item) }, atLeadingEnd: isLeading)
+            return zip(segment, slots).compactMap { element, slot in
+                slot == .absorbed ? nil : Entry(
+                    id: "\(element.offset)-\(element.item.rawValue)",
+                    item: element.item,
+                    placement: placement,
+                    slot: slot
+                )
+            }
+        }
+    }
+
+    private static func spacingKind(of item: some PlayerBarItemKind) -> ToolbarSpacing.Kind {
+        switch item.rawValue {
+        case "separator": .separator
+        case "space": .space
+        default: item.isDetailsBlock || self.isImage(item) ? .plain : .glass
         }
     }
 
@@ -185,7 +204,7 @@ struct WindowToolbar<ZoomControl: View>: ToolbarContent {
     @ToolbarContentBuilder
     private func toolbarEntry(_ entry: Entry<some PlayerBarItemKind>, @ViewBuilder content: () -> some View) -> some ToolbarContent {
         if entry.item.rawValue == "separator" {
-            self.separator(placement: entry.placement)
+            self.separator(placement: entry.placement, asGap: entry.slot == .gap)
         } else if entry.item.rawValue == "space" {
             // A clear gap, without a glass capsule of its own.
             self.backgroundless(placement: entry.placement) {
@@ -195,7 +214,15 @@ struct WindowToolbar<ZoomControl: View>: ToolbarContent {
             }
         } else if entry.item.isDetailsBlock || Self.isImage(entry.item) {
             // Text and pictures sit on the toolbar itself, not on glass.
-            self.backgroundless(placement: entry.placement, content: content)
+            self.backgroundless(placement: entry.placement) {
+                if case let .item(leading, trailing) = entry.slot {
+                    content()
+                        .padding(.leading, leading)
+                        .padding(.trailing, trailing)
+                } else {
+                    content()
+                }
+            }
         } else {
             ToolbarItem(placement: entry.placement) {
                 content()
@@ -206,9 +233,18 @@ struct WindowToolbar<ZoomControl: View>: ToolbarContent {
     /// Ends one glass capsule and starts the next. Before Liquid Glass,
     /// buttons had no shared capsule to split, so it draws nothing there.
     @ToolbarContentBuilder
-    private func separator(placement: ToolbarItemPlacement) -> some ToolbarContent {
+    private func separator(placement: ToolbarItemPlacement, asGap: Bool) -> some ToolbarContent {
         if #available(macOS 26.0, *) {
-            ToolbarSpacer(.fixed, placement: placement)
+            if asGap {
+                ToolbarItem(placement: placement) {
+                    Color.clear
+                        .frame(width: 0, height: 10)
+                        .accessibilityHidden(true)
+                }
+                .sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarSpacer(.fixed, placement: placement)
+            }
         }
     }
 

@@ -41,10 +41,17 @@ and can't share a layout with the bars.
   between two go to the middle (`.principal`), and the rest to the trailing
   end (`.automatic`), where everything sits when there is none. Space is a
   clear 18pt item without a glass background, so it shows as a gap and splits
-  Liquid Glass groups. Separator is a `ToolbarSpacer(.fixed)`: it only keeps
-  the buttons on either side from sharing one glass capsule, with a much
-  narrower gap than Space (AppKit leaves about 44pt around any item without a
-  background, so Space can't be made that narrow). Items that draw nothing right now
+  Liquid Glass groups. AppKit leaves 16pt between the sidebar's section and
+  the first button but only 4pt between a button and an item without a
+  background (thumbnail, avatar, details), and none between two of those, so
+  those items take the difference as padding (`ToolbarSpacing`): 16pt beside
+  a button, 10pt between two, as on the player bar. Separator keeps the
+  buttons on either side from sharing one glass capsule: between two buttons
+  it's a `ToolbarSpacer(.fixed)` (8pt each); beside an item without a
+  background it adds 8pt of padding to it, so separators work as small,
+  stackable spaces. At the leading end AppKit ignores the fixed space, so a
+  separator between two buttons there is a clear item, about as wide as
+  Space (AppKit doesn't make toolbar items narrower than 44pt). Items that draw nothing right now
   (rating when signed out, captions without tracks, Command Bar without Apple
   Intelligence) are left out, as on the bars.
 - Bar buttons render through `PlayerBarIconButton`/`PlayerBarIconMenu`, which

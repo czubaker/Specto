@@ -131,6 +131,49 @@ struct PlayerBarToolbarTests {
         #expect(Toolbar.region(ofSegment: 3, count: 4) == .trailing)
     }
 
+    @Test("Items without a background get even gaps: 16pt beside a button, 10pt between two")
+    func toolbarSpacing() {
+        typealias Spacing = ToolbarSpacing
+        #expect(Spacing.slots([.glass, .plain, .plain, .glass], atLeadingEnd: false) == [
+            .item(leading: 0, trailing: 0),
+            .item(leading: 12, trailing: 5),
+            .item(leading: 5, trailing: 12),
+            .item(leading: 0, trailing: 0),
+        ])
+        // After the sidebar's section, where AppKit leaves 12pt instead of 16.
+        #expect(Spacing.slots([.plain, .plain], atLeadingEnd: true) == [
+            .item(leading: 4, trailing: 5),
+            .item(leading: 5, trailing: 0),
+        ])
+        #expect(Spacing.slots([.plain], atLeadingEnd: false) == [.item(leading: 0, trailing: 0)])
+    }
+
+    @Test("Separators add 8pt each beside an item without a background, and split buttons elsewhere")
+    func toolbarSeparators() {
+        typealias Spacing = ToolbarSpacing
+        #expect(Spacing.slots([.glass, .separator, .plain, .separator, .separator, .plain], atLeadingEnd: true) == [
+            .item(leading: 0, trailing: 0),
+            .absorbed,
+            .item(leading: 20, trailing: 5),
+            .absorbed,
+            .absorbed,
+            .item(leading: 21, trailing: 0),
+        ])
+        #expect(Spacing.slots([.plain, .separator, .glass], atLeadingEnd: false) == [
+            .item(leading: 0, trailing: 20),
+            .absorbed,
+            .item(leading: 0, trailing: 0),
+        ])
+        #expect(Spacing.slots([.glass, .separator, .separator, .glass], atLeadingEnd: false) == [
+            .item(leading: 0, trailing: 0), .spacer, .spacer, .item(leading: 0, trailing: 0),
+        ])
+        // AppKit ignores the fixed space at the leading end.
+        #expect(Spacing.slots([.glass, .separator, .glass], atLeadingEnd: true) == [
+            .item(leading: 0, trailing: 0), .gap, .item(leading: 0, trailing: 0),
+        ])
+        #expect(Spacing.slots([.separator, .glass], atLeadingEnd: false) == [.spacer, .item(leading: 0, trailing: 0)])
+    }
+
     @Test("Every item belongs to a palette group")
     func categories() {
         #expect(YouTubePlayerBarItem.thumbnail.category == .nowPlaying)
