@@ -104,6 +104,7 @@ private struct YouTubeAudioTrackPicker: View {
                 Text(track.displayName).tag(track.id)
             }
         }
+        .disabled(self.player.isShowingAd)
         .accessibilityIdentifier(AccessibilityID.YouTubeContent.audioTrackMenu)
         switch self.style {
         case .inline:
