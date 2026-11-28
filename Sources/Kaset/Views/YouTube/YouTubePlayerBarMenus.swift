@@ -210,12 +210,15 @@ struct YouTubePlayerBarMenu: View {
 
 /// The gear menu, in the spirit of YouTube's own: Customize Player Bar…
 /// first (always there, so the bar can be set up from the bar itself), then
-/// the layout's settings menu items as submenus and the quality levels right
-/// in the menu.
+/// the layout's settings menu items: the pickers as submenus, the quality
+/// levels right in the menu, and any buttons placed there as menu items.
 struct YouTubeVideoSettingsMenu: View {
     let items: [YouTubePlayerBarItem]
 
     @Environment(YouTubePlayerService.self) private var player
+    @Environment(AuthService.self) private var authService
+    @State private var airPlayAnchor = AirPlayPickerAnchor()
+    @State private var membership = YouTubePlaylistMembership()
 
     private static var brandAccent: Color {
         PackageResourceLookup.brandAccent
@@ -252,7 +255,7 @@ struct YouTubeVideoSettingsMenu: View {
                             YouTubeQualityPicker()
                         }
                     default:
-                        EmptyView()
+                        YouTubeSettingsMenuItem(item: item, airPlayAnchor: self.airPlayAnchor, membership: self.membership)
                     }
                 }
             }
@@ -263,10 +266,35 @@ struct YouTubeVideoSettingsMenu: View {
                 .frame(width: 16, height: 16)
                 .foregroundStyle(self.isSelected ? AnyShapeStyle(Self.brandAccent) : AnyShapeStyle(.primary))
         }
+        // AirPlay's picker opens at the gear.
+        .background {
+            AirPlayPickerAnchorView(anchor: self.airPlayAnchor)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+        // Save to Playlist's checkmarks, loaded as each video starts.
+        .task(id: self.showsSaveToPlaylist ? MembershipKey(
+            videoId: self.player.currentVideo?.videoId,
+            generation: YouTubeVideoActions.shared.membershipGeneration
+        ) : nil) {
+            guard self.showsSaveToPlaylist, let video = self.player.currentVideo else { return }
+            await self.membership.load(for: video)
+        }
+    }
+
+    /// Save to Playlist is in the menu and shows (it needs an account).
+    private var showsSaveToPlaylist: Bool {
+        self.authService.hasPersonalAccount && self.items.contains(.saveToPlaylist)
     }
 
     private var shownItems: [YouTubePlayerBarItem] {
-        self.items.filter { YouTubePlayerBarMenu.isShown($0, player: self.player) }
+        let hasAccount = self.authService.hasPersonalAccount
+        return self.items.filter { item in
+            switch item {
+            case .like, .dislike, .watchLater, .saveToPlaylist: hasAccount
+            default: YouTubePlayerBarMenu.isShown(item, player: self.player)
+            }
+        }
     }
 
     /// Accented while a non-default speed is set from inside it.

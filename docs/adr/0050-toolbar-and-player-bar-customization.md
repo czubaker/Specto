@@ -20,9 +20,14 @@ and can't share a layout with the bars.
   (`PlayerBarArea.toolbar`). An item still appears at most once (spaces
   repeat), so moving a button up takes it off the bar.
 - Items say where they may go. Buttons that read well as toolbar buttons may
-  go in the toolbar or on the bar. Media details blocks (artwork, title,
-  thumbnail, avatar, details, the Subscribe button), Mix tracks, and Float on
-  Top (detached window only) stay on the bar. The toolbar's own buttons are
+  go in the toolbar or on the bar, and most of them in YouTube's video
+  settings (gear) menu too, where they become menu items (AirPlay…, Share…,
+  Like and Watch Later as checkmarks, Save to Playlist and Sleep Timer as
+  submenus); volume, Subscribe, and spaces stay out of the menu. Media details
+  blocks (artwork, title, thumbnail, avatar, details, the Subscribe button) go
+  on the bar's sides or in the toolbar, where they sit without a glass
+  background and the details block is wider. Mix tracks and Float on Top
+  (detached window only) stay on the bar. The toolbar's own buttons are
   items too, allowed only there: Command Bar and Customize for YouTube Music;
   Refresh, Notifications, Zoom, Customize Watch Page, and Customize for
   YouTube.
@@ -31,9 +36,12 @@ and can't share a layout with the bars.
   it, so nothing moves until the user customizes; an emptied toolbar stays
   empty.
 - The window draws `WindowToolbar`, the toolbar area's items in order, each a
-  plain `ToolbarItem`. Space is a fixed `ToolbarSpacer` (a gap between Liquid
-  Glass groups) and Flexible Space a flexible one; macOS 15 has no toolbar
-  spacers, so spaces are skipped there. Items that draw nothing right now
+  plain `ToolbarItem`. As in Finder, Flexible Space takes the room left over:
+  the items before the first one go to the leading end (`.navigation`), items
+  between two go to the middle (`.principal`), and the rest to the trailing
+  end (`.primaryAction`), where everything sits when there is none. Space is a
+  clear 18pt item without a glass background, so it shows as a gap and splits
+  Liquid Glass groups. Items that draw nothing right now
   (rating when signed out, captions without tracks, Command Bar without Apple
   Intelligence) are left out, as on the bars.
 - Bar buttons render through `PlayerBarIconButton`/`PlayerBarIconMenu`, which
@@ -45,10 +53,17 @@ and can't share a layout with the bars.
 - The sheet (View → Customize Toolbar and Player Bar…, the bar's context menu,
   the YouTube gear menu, and the Customize toolbar item) shows the toolbar as
   a strip above the bar preview, its items at the trailing end as in the
-  window, and one palette for both. The watch page's "Hide What the Player Bar
+  window, and one palette for both, grouped by what items do (Now Playing,
+  Playback, Video Settings, Library and Sharing, Panels and Windows, Toolbar
+  Buttons, Spacing). For YouTube it has a Sidebar tab too, which reorders each
+  sidebar section (View → Customize Sidebar…, or right-click the sidebar);
+  ⌘-dragging in the sidebar still works.
+- The toolbar's Zoom is two plain buttons: as a `ControlGroup` it became an
+  AppKit item group whose buttons AppKit validated and kept disabled. The watch page's "Hide What the Player Bar
   Shows" looks only at the bar's areas.
-- AppKit's toolbar customization is gone: the right-click Customize Toolbar…
-  menu and its saved configuration no longer apply. Keyboard shortcuts that
+- AppKit's toolbar customization is gone, and its saved configuration no
+  longer applies. A right-click (or Control-click) anywhere in the title bar
+  offers Customize Toolbar…, which opens this sheet. Keyboard shortcuts that
   toolbar buttons carried live in the menus (⇧⌘R Refresh, ⌘K Command Bar).
 
 ## Consequences

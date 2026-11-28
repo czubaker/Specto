@@ -43,4 +43,12 @@ struct YouTubeSidebarOrderTests {
         let expected: [YouTubeNavigationItem] = [.playlists, .history, .likedVideos, .watchLater]
         #expect(order.items(in: .collection) == expected)
     }
+
+    @Test("A list's reordering moves items within their section")
+    func movesByOffsets() {
+        var order = YouTubeSidebarOrder.standard
+        order.move(fromOffsets: IndexSet(integer: 3), toOffset: 0, in: .collection)
+        #expect(order.items(in: .collection) == [.playlists, .likedVideos, .watchLater, .history])
+        #expect(order.items(in: .main) == YouTubeSidebarSection.main.standardItems)
+    }
 }

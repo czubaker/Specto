@@ -958,3 +958,28 @@
 "Find Lyrics Automatically" = "Cari Lirik Secara Otomatis";
 "Videos you queue with Play Next or Add to Queue play first, with or without Autoplay." = "Video yang Anda antrekan dengan Putar Berikutnya atau Tambahkan ke Antrean diputar lebih dulu, dengan atau tanpa Putar Otomatis.";
 "Lyrics come from LRCLib, a public lyrics site, which gets each video’s title when Kaset looks its song up." = "Lirik berasal dari LRCLib, situs lirik publik, yang menerima judul setiap video saat Kaset mencari lagunya.";
+
+// Toolbar, gear menu, lyrics timing, and sidebar customization
+"Video Settings" = "Pengaturan Video";
+"Library and Sharing" = "Perpustakaan dan Berbagi";
+"Panels and Windows" = "Panel dan Jendela";
+"Toolbar Buttons" = "Tombol Bar Alat";
+"Spacing" = "Jarak";
+"On the bar’s sides or in the toolbar" = "Di sisi bar atau di bar alat";
+"Only in the toolbar" = "Hanya di bar alat";
+"Zoom Out (⌘−)" = "Perkecil (⌘−)";
+"Zoom In (⌘+)" = "Perbesar (⌘+)";
+"Share…" = "Bagikan…";
+"AirPlay…" = "AirPlay…";
+"Show Queue" = "Tampilkan Antrean";
+"Show Lines Earlier" = "Tampilkan Baris Lebih Awal";
+"Show Lines Later" = "Tampilkan Baris Lebih Lambat";
+"Lyrics Timing (click to reset)" = "Waktu Lirik (klik untuk mengatur ulang)";
+"%@%@ s" = "%1$@%2$@ dtk";
+"Main" = "Utama";
+"Customize Sidebar…" = "Sesuaikan Bar Samping…";
+"Customize Sidebar" = "Sesuaikan Bar Samping";
+"Drag items to change their order within each section." = "Seret item untuk mengubah urutannya di setiap bagian.";
+"Sidebar" = "Bar Samping";
+"In the sidebar itself, hold ⌘ and drag an item to move it." = "Di bar samping, tahan ⌘ lalu seret item untuk memindahkannya.";
+"Customize Toolbar…" = "Sesuaikan Bar Alat…";

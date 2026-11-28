@@ -958,3 +958,28 @@
 "Find Lyrics Automatically" = "Şarkı Sözlerini Otomatik Bul";
 "Videos you queue with Play Next or Add to Queue play first, with or without Autoplay." = "“Sonra Çal” veya “Sıraya Ekle” ile sıraya aldığınız videolar, otomatik oynatma açık olsun ya da olmasın önce oynatılır.";
 "Lyrics come from LRCLib, a public lyrics site, which gets each video’s title when Kaset looks its song up." = "Şarkı sözleri herkese açık bir site olan LRCLib’den gelir; Kaset şarkıyı ararken videonun başlığı LRCLib’e gönderilir.";
+
+// Toolbar, gear menu, lyrics timing, and sidebar customization
+"Video Settings" = "Video Ayarları";
+"Library and Sharing" = "Arşiv ve Paylaşma";
+"Panels and Windows" = "Paneller ve Pencereler";
+"Toolbar Buttons" = "Araç Çubuğu Düğmeleri";
+"Spacing" = "Boşluk";
+"On the bar’s sides or in the toolbar" = "Çubuğun yanlarında veya araç çubuğunda";
+"Only in the toolbar" = "Yalnızca araç çubuğunda";
+"Zoom Out (⌘−)" = "Uzaklaştır (⌘−)";
+"Zoom In (⌘+)" = "Yakınlaştır (⌘+)";
+"Share…" = "Paylaş…";
+"AirPlay…" = "AirPlay…";
+"Show Queue" = "Sırayı Göster";
+"Show Lines Earlier" = "Satırları Daha Erken Göster";
+"Show Lines Later" = "Satırları Daha Geç Göster";
+"Lyrics Timing (click to reset)" = "Şarkı Sözü Zamanlaması (sıfırlamak için tıklayın)";
+"%@%@ s" = "%1$@%2$@ sn";
+"Main" = "Ana";
+"Customize Sidebar…" = "Kenar Çubuğunu Özelleştir…";
+"Customize Sidebar" = "Kenar Çubuğunu Özelleştir";
+"Drag items to change their order within each section." = "Her bölümdeki sırayı değiştirmek için öğeleri sürükleyin.";
+"Sidebar" = "Kenar Çubuğu";
+"In the sidebar itself, hold ⌘ and drag an item to move it." = "Kenar çubuğunun kendisinde ⌘ tuşunu basılı tutup bir öğeyi sürükleyerek taşıyın.";
+"Customize Toolbar…" = "Araç Çubuğunu Özelleştir…";

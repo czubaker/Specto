@@ -75,11 +75,12 @@ struct YouTubeLyricsTests {
         ])
         #expect(YouTubeLyricsLookup.bestMatch(in: chain, duration: 200)?.trackName == "Exact")
 
-        // An intro makes the video longer: the lyrics show, but not synced.
+        // An intro makes the video longer: still synced, for the panel's
+        // timing offset to line up.
         let intro = try #require(YouTubeLyricsLookup.bestMatch(in: chain, duration: 210))
         #expect(intro.trackName == "Far synced")
-        guard case .plain = intro.lyrics else {
-            Issue.record("Expected plain lyrics for a song 5 s shorter than the video")
+        guard case .synced = intro.lyrics else {
+            Issue.record("Expected synced lyrics for a song 5 s shorter than the video")
             return
         }
 
@@ -162,6 +163,42 @@ struct YouTubeLyricsTests {
         #expect(YouTubeLyricsPanel.seconds(fromLength: "3:33") == 213)
         #expect(YouTubeLyricsPanel.seconds(fromLength: "1:02:03") == 3723)
         #expect(YouTubeLyricsPanel.seconds(fromLength: "LIVE") == nil)
+    }
+}
+
+extension YouTubeLyricsTests {
+    @Test("The timing offset moves in half seconds within a minute and is remembered per video")
+    func timingOffset() {
+        let name = "YouTubeLyricsTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name) ?? .standard
+        defer { defaults.removePersistentDomain(forName: name) }
+        let offsets = YouTubeLyricsOffsets(defaults: defaults)
+
+        let model = YouTubeLyricsViewModel(videoId: "v1", title: "Artist - Song", channelName: nil, offsets: offsets)
+        #expect(model.offset == 0)
+        model.adjustOffset(by: 0.5)
+        model.adjustOffset(by: 0.5)
+        model.adjustOffset(by: 0.5)
+        #expect(model.offset == 1.5)
+        model.adjustOffset(by: 100)
+        #expect(model.offset == 60)
+
+        let again = YouTubeLyricsViewModel(videoId: "v1", title: "Artist - Song", channelName: nil, offsets: offsets)
+        #expect(again.offset == 60)
+        let other = YouTubeLyricsViewModel(videoId: "v2", title: "Artist - Song", channelName: nil, offsets: offsets)
+        #expect(other.offset == 0)
+
+        again.resetOffset()
+        #expect(YouTubeLyricsViewModel(videoId: "v1", title: "", channelName: nil, offsets: offsets).offset == 0)
+    }
+
+    @Test("Offsets read with a sign and seconds")
+    func offsetText() {
+        // The decimal separator follows the locale.
+        let oneAndAHalf = 1.5.formatted(.number.precision(.fractionLength(0 ... 1)))
+        #expect(YouTubeLyricsPanel.offsetText(1.5) == "+\(oneAndAHalf) s")
+        #expect(YouTubeLyricsPanel.offsetText(-2) == "−2 s")
+        #expect(YouTubeLyricsPanel.offsetText(0) == "0 s")
     }
 }
 

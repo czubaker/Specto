@@ -28,14 +28,14 @@ struct PlayerBarConfigurationTests {
             leading: [.thumbnail, .thumbnail, .space],
             center: [.videoInfo, .playPause, .space, .space],
             trailing: [.playPause],
-            settingsMenu: [.fullView, .quality]
+            settingsMenu: [.volume, .quality]
         )
 
         #expect(layout.items(in: .leading) == [.thumbnail, .space])
         // The title block can't sit above the timeline.
         #expect(layout.items(in: .center) == [.playPause, .space, .space])
         #expect(layout.items(in: .trailing).isEmpty)
-        // Only the pickers can go in the settings menu.
+        // A slider can't go in the settings menu.
         #expect(layout.items(in: .settingsMenu) == [.quality])
     }
 

@@ -86,7 +86,7 @@ struct YouTubeToolbarItem: View {
             ToolbarVolumeButton(volume: player.volume) { player.volume = $0 }
         case .fullView:
             ToolbarButton(title: String(localized: "Full view"), systemImage: "arrow.up.left.and.arrow.down.right") {
-                self.openFullView()
+                player.openFullView()
             }
             .disabled(!hasVideo)
         case .watchLater:
@@ -121,7 +121,7 @@ struct YouTubeToolbarItem: View {
                     : String(localized: "Picture in Picture"),
                 systemImage: player.surfaceLocation == .floating ? "pip.exit" : "pip.enter",
                 isSelected: player.surfaceLocation == .floating
-            ) { self.togglePictureInPicture() }
+            ) { player.togglePictureInPicture() }
                 .disabled(!hasVideo || player.isWindowFullscreen)
         case .queue:
             YouTubePlayerBarQueueButton()
@@ -137,27 +137,5 @@ struct YouTubeToolbarItem: View {
         let player = self.youtubePlayer
         let isLive = player.currentVideo?.isLive == true
         return player.duration > 0 && !player.isShowingAd && (!isLive || player.isLiveSeekable)
-    }
-
-    /// As the bar's Full View: pops the video out and makes it full screen.
-    private func openFullView() {
-        if self.youtubePlayer.surfaceLocation == .inline {
-            self.youtubePlayer.popOutToWindow()
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(250))
-                YouTubeVideoWindowController.shared.toggleFullscreen(returnInlineOnExit: true)
-            }
-        } else {
-            YouTubeVideoWindowController.shared.toggleFullscreen()
-        }
-    }
-
-    private func togglePictureInPicture() {
-        guard !self.youtubePlayer.isWindowFullscreen else { return }
-        if self.youtubePlayer.surfaceLocation == .floating {
-            self.youtubePlayer.requestPopIn()
-        } else {
-            self.youtubePlayer.popOutToWindow()
-        }
     }
 }

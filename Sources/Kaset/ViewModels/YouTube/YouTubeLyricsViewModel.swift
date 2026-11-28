@@ -19,6 +19,9 @@ final class YouTubeLyricsViewModel {
     }
 
     private(set) var state: State = .idle
+    /// How much later than LRCLib's timestamps the lines come in this video,
+    /// for intros and the like; remembered per video.
+    private(set) var offset: TimeInterval = 0
     /// What the lookup searches for; editable.
     var query: YouTubeLyricsQuery
 
@@ -28,10 +31,38 @@ final class YouTubeLyricsViewModel {
     private var generation = 0
     private let logger = DiagnosticsLogger.player
 
-    init(videoId: String, title: String, channelName: String?, lookup: YouTubeLyricsLookup = YouTubeLyricsLookup()) {
+    private let offsets: YouTubeLyricsOffsets
+
+    init(
+        videoId: String,
+        title: String,
+        channelName: String?,
+        lookup: YouTubeLyricsLookup = YouTubeLyricsLookup(),
+        offsets: YouTubeLyricsOffsets = YouTubeLyricsOffsets()
+    ) {
         self.videoId = videoId
         self.query = YouTubeLyricsQuery(videoTitle: title, channelName: channelName)
         self.lookup = lookup
+        self.offsets = offsets
+        self.offset = offsets.offset(for: videoId)
+    }
+
+    /// The step of the panel's Earlier and Later buttons.
+    static let offsetStep: TimeInterval = 0.5
+
+    /// Moves the lines later (positive) or earlier, within a minute.
+    func adjustOffset(by delta: TimeInterval) {
+        self.setOffset(self.offset + delta)
+    }
+
+    func resetOffset() {
+        self.setOffset(0)
+    }
+
+    private func setOffset(_ value: TimeInterval) {
+        let stepped = (min(max(value, -60), 60) / Self.offsetStep).rounded() * Self.offsetStep
+        self.offset = stepped
+        self.offsets.setOffset(stepped, for: self.videoId)
     }
 
     /// Takes the full title and channel once the watch page has them, while
@@ -86,5 +117,38 @@ final class YouTubeLyricsViewModel {
             self.logger.error("YouTube lyrics lookup failed: \(error.localizedDescription)")
             self.state = .failed
         }
+    }
+}
+
+// MARK: - YouTubeLyricsOffsets
+
+/// Each video's lyrics timing offset, newest first, the last few hundred.
+struct YouTubeLyricsOffsets {
+    private struct Entry: Codable {
+        let videoId: String
+        let offset: TimeInterval
+    }
+
+    static let key = "youtube.lyrics.offsets"
+    static let limit = 300
+
+    var defaults: UserDefaults = .standard
+
+    func offset(for videoId: String) -> TimeInterval {
+        self.entries.first { $0.videoId == videoId }?.offset ?? 0
+    }
+
+    func setOffset(_ offset: TimeInterval, for videoId: String) {
+        var entries = self.entries.filter { $0.videoId != videoId }
+        if offset != 0 {
+            entries.insert(Entry(videoId: videoId, offset: offset), at: 0)
+        }
+        let data = try? JSONEncoder().encode(Array(entries.prefix(Self.limit)))
+        self.defaults.set(data, forKey: Self.key)
+    }
+
+    private var entries: [Entry] {
+        guard let data = self.defaults.data(forKey: Self.key) else { return [] }
+        return (try? JSONDecoder().decode([Entry].self, from: data)) ?? []
     }
 }

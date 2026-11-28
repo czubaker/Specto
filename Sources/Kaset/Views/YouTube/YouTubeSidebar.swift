@@ -47,6 +47,11 @@ struct YouTubeSidebar: View {
             }
             .listStyle(.sidebar)
             .accessibilityIdentifier(AccessibilityID.YouTubeSidebar.container)
+            .contextMenu {
+                Button(String(localized: "Customize Sidebar…")) {
+                    PlayerBarCustomization.shared.presentSidebar()
+                }
+            }
 
             SidebarFooterView()
         }

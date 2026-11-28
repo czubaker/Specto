@@ -17,6 +17,8 @@ struct YouTubePlayerBarDetailsBlock: View {
     let first: Line
     /// Nil leaves the second line empty, as while a chapter preview shows.
     let second: Line?
+    /// The bar's width by default; the toolbar has more room.
+    var width: CGFloat = YouTubePlayerBarMetrics.titleWidth
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -31,7 +33,7 @@ struct YouTubePlayerBarDetailsBlock: View {
                     .frame(height: 11)
             }
         }
-        .frame(width: YouTubePlayerBarMetrics.titleWidth, height: 29, alignment: .leading)
+        .frame(width: self.width, height: 29, alignment: .leading)
     }
 
     @ViewBuilder

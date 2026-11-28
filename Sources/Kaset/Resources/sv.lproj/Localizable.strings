@@ -958,3 +958,28 @@
 "Find Lyrics Automatically" = "Sök efter låttexter automatiskt";
 "Videos you queue with Play Next or Add to Queue play first, with or without Autoplay." = "Videor du köar med ”Spela upp härnäst” eller ”Lägg till i kö” spelas först, med eller utan Autouppspelning.";
 "Lyrics come from LRCLib, a public lyrics site, which gets each video’s title when Kaset looks its song up." = "Låttexterna kommer från LRCLib, en öppen låttextsajt, som får varje videos titel när Kaset söker efter låten.";
+
+// Toolbar, gear menu, lyrics timing, and sidebar customization
+"Video Settings" = "Videoinställningar";
+"Library and Sharing" = "Bibliotek och delning";
+"Panels and Windows" = "Paneler och fönster";
+"Toolbar Buttons" = "Knappar i verktygsfältet";
+"Spacing" = "Avstånd";
+"On the bar’s sides or in the toolbar" = "På fältets sidor eller i verktygsfältet";
+"Only in the toolbar" = "Endast i verktygsfältet";
+"Zoom Out (⌘−)" = "Zooma ut (⌘−)";
+"Zoom In (⌘+)" = "Zooma in (⌘+)";
+"Share…" = "Dela …";
+"AirPlay…" = "AirPlay …";
+"Show Queue" = "Visa kö";
+"Show Lines Earlier" = "Visa rader tidigare";
+"Show Lines Later" = "Visa rader senare";
+"Lyrics Timing (click to reset)" = "Låttextens timing (klicka för att återställa)";
+"%@%@ s" = "%1$@%2$@ s";
+"Main" = "Huvud";
+"Customize Sidebar…" = "Anpassa sidofältet …";
+"Customize Sidebar" = "Anpassa sidofältet";
+"Drag items to change their order within each section." = "Dra objekt för att ändra ordningen inom varje avsnitt.";
+"Sidebar" = "Sidofält";
+"In the sidebar itself, hold ⌘ and drag an item to move it." = "I själva sidofältet håller du ned ⌘ och drar ett objekt för att flytta det.";
+"Customize Toolbar…" = "Anpassa verktygsfältet …";

@@ -102,7 +102,7 @@ struct YouTubeLyricsPanel: View {
         VStack(alignment: .leading, spacing: 0) {
             switch match.lyrics {
             case let .synced(synced):
-                YouTubeSyncedLyrics(lyrics: synced, videoId: self.model.videoId)
+                YouTubeSyncedLyrics(lyrics: synced, videoId: self.model.videoId, offset: self.model.offset)
             case let .plain(plain):
                 ScrollView {
                     Text(plain.text)
@@ -122,6 +122,9 @@ struct YouTubeLyricsPanel: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 Spacer(minLength: 4)
+                if case .synced = match.lyrics {
+                    self.offsetControls
+                }
                 Menu {
                     Button(String(localized: "Search Again…")) {
                         self.searchText = self.model.query.text
@@ -139,6 +142,46 @@ struct YouTubeLyricsPanel: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
         }
+    }
+
+    /// Earlier / the offset / Later, for videos whose intro shifts the lines.
+    private var offsetControls: some View {
+        HStack(spacing: 2) {
+            Button {
+                self.model.adjustOffset(by: -YouTubeLyricsViewModel.offsetStep)
+            } label: {
+                Image(systemName: "minus")
+            }
+            .help(String(localized: "Show Lines Earlier"))
+            .accessibilityLabel(String(localized: "Show Lines Earlier"))
+
+            Button {
+                self.model.resetOffset()
+            } label: {
+                Text(Self.offsetText(self.model.offset))
+                    .font(.caption.monospacedDigit())
+                    .frame(minWidth: 42)
+            }
+            .help(String(localized: "Lyrics Timing (click to reset)"))
+            .disabled(self.model.offset == 0)
+
+            Button {
+                self.model.adjustOffset(by: YouTubeLyricsViewModel.offsetStep)
+            } label: {
+                Image(systemName: "plus")
+            }
+            .help(String(localized: "Show Lines Later"))
+            .accessibilityLabel(String(localized: "Show Lines Later"))
+        }
+        .buttonStyle(.borderless)
+        .controlSize(.small)
+    }
+
+    /// "+1.5 s", "−0.5 s", "0 s".
+    static func offsetText(_ offset: TimeInterval) -> String {
+        let value = abs(offset).formatted(.number.precision(.fractionLength(0 ... 1)))
+        let sign = offset > 0 ? "+" : offset < 0 ? "−" : ""
+        return String(localized: "\(sign)\(value) s")
     }
 
     private var searchField: some View {
@@ -197,6 +240,8 @@ struct YouTubeLyricsPanel: View {
 private struct YouTubeSyncedLyrics: View {
     let lyrics: SyncedLyrics
     let videoId: String
+    /// Seconds the lines come later in the video than LRCLib says.
+    let offset: TimeInterval
 
     @Environment(YouTubePlayerService.self) private var youtubePlayer
 
@@ -208,13 +253,13 @@ private struct YouTubeSyncedLyrics: View {
             displayTimeMs: timeMs,
             onSeek: { lineMs in
                 guard self.youtubePlayer.currentVideo?.videoId == self.videoId else { return }
-                self.youtubePlayer.seek(to: Double(lineMs) / 1000)
+                self.youtubePlayer.seek(to: max(0, Double(lineMs) / 1000 + self.offset))
             }
         )
     }
 
     private var timeMs: Int? {
         guard self.youtubePlayer.currentVideo?.videoId == self.videoId else { return nil }
-        return Int(self.youtubePlayer.progress * 1000)
+        return Int((self.youtubePlayer.progress - self.offset) * 1000)
     }
 }

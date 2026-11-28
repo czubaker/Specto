@@ -16,10 +16,6 @@ struct YouTubeLyricsLookup {
     /// A song this much shorter or longer than the video still counts:
     /// music videos often add an intro or an outro.
     static let durationTolerance: TimeInterval = 20
-    /// Synced lines follow the video only when the song is this close to its
-    /// length; further off (an intro), they would run ahead, so the lyrics
-    /// show as plain text.
-    static let syncTolerance: TimeInterval = 3
 
     var fetch: @Sendable (URL) async throws -> Data = { url in
         var request = URLRequest(url: url)
@@ -83,16 +79,14 @@ struct YouTubeLyricsLookup {
             best = usable.first { $0.syncedLyrics?.isEmpty == false } ?? usable.first
         }
         guard let best else { return nil }
+        // Synced lines even when the video runs longer than the song (an
+        // intro): the panel's timing offset lines them up.
         let parsed = best.syncedLyrics.flatMap(LRCParser.parse).flatMap { $0.isEmpty ? nil : $0 }
-        let followsVideo = duration.map { abs((best.duration ?? 0) - $0) <= Self.syncTolerance } ?? true
         let lyrics: LyricResult
-        if let parsed, followsVideo {
+        if let parsed {
             lyrics = .synced(SyncedLyrics(lines: parsed.lines, source: "LRCLib"))
         } else if let plain = best.plainLyrics, !plain.isEmpty {
             lyrics = .plain(Lyrics(text: plain, source: "LRCLib"))
-        } else if let parsed {
-            let text = parsed.lines.map(\.text).filter { !$0.isEmpty }.joined(separator: "\n")
-            lyrics = .plain(Lyrics(text: text, source: "LRCLib"))
         } else {
             return nil
         }

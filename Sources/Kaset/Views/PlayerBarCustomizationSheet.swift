@@ -21,6 +21,7 @@ final class PlayerBarCustomization {
     enum Page: Hashable {
         case playerBar
         case watchPage
+        case sidebar
     }
 
     var isPresented = false
@@ -41,6 +42,10 @@ final class PlayerBarCustomization {
     func presentWatchPage() {
         self.present(for: .video, page: .watchPage)
     }
+
+    func presentSidebar() {
+        self.present(for: .video, page: .sidebar)
+    }
 }
 
 // MARK: - PlayerBarCustomizationCommands
@@ -56,6 +61,11 @@ struct PlayerBarCustomizationCommands: Commands {
             Button(String(localized: "Customize Watch Page…")) {
                 PlayerBarCustomization.shared.presentWatchPage()
             }
+            // Only the YouTube sidebar can be rearranged.
+            Button(String(localized: "Customize Sidebar…")) {
+                PlayerBarCustomization.shared.presentSidebar()
+            }
+            .disabled(SettingsManager.shared.appSource != .video)
         }
     }
 }
@@ -91,10 +101,17 @@ struct PlayerBarCustomizationSheet: View {
                         )
                         .font(.callout)
                         .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                     case .watchPage:
                         Text("Customize Watch Page", comment: "Title of the watch page customization sheet")
                             .font(.title2.bold())
                         Text("Choose what shows around the video.", comment: "Watch page customization instructions")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    case .sidebar:
+                        Text("Customize Sidebar", comment: "Title of the sidebar customization sheet")
+                            .font(.title2.bold())
+                        Text("Drag items to change their order within each section.", comment: "Sidebar customization instructions")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
@@ -104,6 +121,7 @@ struct PlayerBarCustomizationSheet: View {
                     Picker(String(localized: "Customize"), selection: self.$customization.page) {
                         Text("Toolbar and Player Bar", comment: "Customization sheet tab").tag(PlayerBarCustomization.Page.playerBar)
                         Text("Watch Page", comment: "Customization sheet tab").tag(PlayerBarCustomization.Page.watchPage)
+                        Text("Sidebar", comment: "Customization sheet tab").tag(PlayerBarCustomization.Page.sidebar)
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
@@ -120,6 +138,8 @@ struct PlayerBarCustomizationSheet: View {
                 }
             case (.video, .watchPage):
                 YouTubeWatchPageCustomizationEditor()
+            case (.video, .sidebar):
+                YouTubeSidebarCustomizationEditor()
             }
 
             HStack {
@@ -133,6 +153,8 @@ struct PlayerBarCustomizationSheet: View {
                             self.settings.youtubePlayerBarDetails = .standard
                         case (.video, .watchPage):
                             self.settings.youtubeWatchPage = .standard
+                        case (.video, .sidebar):
+                            self.settings.youtubeSidebarOrder = .standard
                         }
                     }
                 }
@@ -440,18 +462,40 @@ private struct PlayerBarPalette<Item: PlayerBarItemKind>: View {
             Text("Available Items", comment: "Header of the player bar customization palette")
                 .font(.headline)
 
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 8)], spacing: 12) {
-                ForEach(self.configuration.paletteItems, id: \.self) { item in
-                    PlayerBarItemChip(item: item, showsTitle: true)
-                        .draggable(PlayerBarDragPayload.palette(rawValue: item.rawValue).encoded) {
-                            PlayerBarItemChip(item: item, showsTitle: true)
+            // Grouped by what the items do, so the palette reads at a glance;
+            // it scrolls rather than pushing the sheet off a small screen.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(self.groups, id: \.category) { group in
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text(group.category.title)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                                if let note = group.category.note {
+                                    Text(note)
+                                        .font(.caption)
+                                        .foregroundStyle(.tertiary)
+                                }
+                            }
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 8)], alignment: .leading, spacing: 12) {
+                                ForEach(group.items, id: \.self) { item in
+                                    PlayerBarItemChip(item: item, showsTitle: true)
+                                        .draggable(PlayerBarDragPayload.palette(rawValue: item.rawValue).encoded) {
+                                            PlayerBarItemChip(item: item, showsTitle: true)
+                                        }
+                                        .contextMenu {
+                                            PlayerBarItemMenu(item: item, placement: nil, configuration: self.$configuration)
+                                        }
+                                }
+                            }
                         }
-                        .contextMenu {
-                            PlayerBarItemMenu(item: item, placement: nil, configuration: self.$configuration)
-                        }
+                    }
                 }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(12)
+            .frame(maxHeight: 380)
             .frame(maxWidth: .infinity)
             .background {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -464,6 +508,22 @@ private struct PlayerBarPalette<Item: PlayerBarItemKind>: View {
                 self.configuration.remove(from: area, at: index)
                 return true
             } isTargeted: { self.isTargeted = $0 }
+        }
+    }
+}
+
+private extension PlayerBarPalette {
+    struct Group {
+        let category: PlayerBarItemCategory
+        let items: [Item]
+    }
+
+    /// The palette's items by category, in category order.
+    var groups: [Group] {
+        let items = self.configuration.paletteItems
+        return PlayerBarItemCategory.allCases.compactMap { category in
+            let members = items.filter { $0.category == category }
+            return members.isEmpty ? nil : Group(category: category, items: members)
         }
     }
 }
@@ -581,7 +641,7 @@ private struct PlayerBarItemChip<Item: PlayerBarItemKind>: View {
 
     /// Media details blocks are wider on the real bar, so their tiles are too.
     private var tileWidth: CGFloat {
-        let isBlock = self.item.allowedAreas.isSubset(of: [.leading, .trailing])
+        let isBlock = self.item.isDetailsBlock
         switch (isBlock, self.showsTitle) {
         case (true, true): return 64
         case (true, false): return 48

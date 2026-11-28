@@ -34,6 +34,48 @@ protocol PlayerBarItemKind: RawRepresentable, CaseIterable, Hashable, Sendable w
     var isRepeatable: Bool { get }
     /// The window toolbar as it was before it was customized here.
     static var standardToolbar: [Self] { get }
+    /// A media details block (artwork, title, avatar, ...), wider than a button.
+    var isDetailsBlock: Bool { get }
+    /// The palette group the item is listed under.
+    var category: PlayerBarItemCategory { get }
+}
+
+// MARK: - PlayerBarItemCategory
+
+/// How the customization sheet's palette groups items.
+enum PlayerBarItemCategory: Int, CaseIterable, Comparable {
+    case nowPlaying
+    case playback
+    case videoSettings
+    case library
+    case panels
+    case toolbar
+    case spacing
+
+    var title: String {
+        switch self {
+        case .nowPlaying: String(localized: "Now Playing")
+        case .playback: String(localized: "Playback")
+        case .videoSettings: String(localized: "Video Settings")
+        case .library: String(localized: "Library and Sharing")
+        case .panels: String(localized: "Panels and Windows")
+        case .toolbar: String(localized: "Toolbar Buttons")
+        case .spacing: String(localized: "Spacing")
+        }
+    }
+
+    /// Where the group's items can go, when that's not everywhere.
+    var note: String? {
+        switch self {
+        case .nowPlaying: String(localized: "On the bar’s sides or in the toolbar")
+        case .toolbar: String(localized: "Only in the toolbar")
+        default: nil
+        }
+    }
+
+    static func < (lhs: Self, rhs: Self) -> Bool {
+        lhs.rawValue < rhs.rawValue
+    }
 }
 
 // MARK: - PlayerBarConfiguration

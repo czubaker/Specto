@@ -958,3 +958,28 @@
 "Find Lyrics Automatically" = "Songtexte automatisch suchen";
 "Videos you queue with Play Next or Add to Queue play first, with or without Autoplay." = "Videos, die du mit „Als Nächstes abspielen“ oder „Zur Warteschlange hinzufügen“ einreihst, laufen zuerst – mit oder ohne Autoplay.";
 "Lyrics come from LRCLib, a public lyrics site, which gets each video’s title when Kaset looks its song up." = "Songtexte stammen von LRCLib, einer öffentlichen Songtext-Website, die den Titel jedes Videos erhält, wenn Kaset nach dem Song sucht.";
+
+// Toolbar, gear menu, lyrics timing, and sidebar customization
+"Video Settings" = "Videoeinstellungen";
+"Library and Sharing" = "Mediathek und Teilen";
+"Panels and Windows" = "Seitenleisten und Fenster";
+"Toolbar Buttons" = "Symbolleistentasten";
+"Spacing" = "Abstände";
+"On the bar’s sides or in the toolbar" = "An den Seiten der Leiste oder in der Symbolleiste";
+"Only in the toolbar" = "Nur in der Symbolleiste";
+"Zoom Out (⌘−)" = "Verkleinern (⌘−)";
+"Zoom In (⌘+)" = "Vergrößern (⌘+)";
+"Share…" = "Teilen …";
+"AirPlay…" = "AirPlay …";
+"Show Queue" = "Warteschlange einblenden";
+"Show Lines Earlier" = "Zeilen früher anzeigen";
+"Show Lines Later" = "Zeilen später anzeigen";
+"Lyrics Timing (click to reset)" = "Songtext-Timing (zum Zurücksetzen klicken)";
+"%@%@ s" = "%1$@%2$@ s";
+"Main" = "Hauptbereich";
+"Customize Sidebar…" = "Seitenleiste anpassen …";
+"Customize Sidebar" = "Seitenleiste anpassen";
+"Drag items to change their order within each section." = "Ziehe Objekte, um ihre Reihenfolge innerhalb jedes Abschnitts zu ändern.";
+"Sidebar" = "Seitenleiste";
+"In the sidebar itself, hold ⌘ and drag an item to move it." = "In der Seitenleiste selbst ⌘ gedrückt halten und ein Objekt ziehen, um es zu bewegen.";
+"Customize Toolbar…" = "Symbolleiste anpassen …";

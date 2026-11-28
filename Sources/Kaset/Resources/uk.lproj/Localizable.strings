@@ -958,3 +958,28 @@
 "Find Lyrics Automatically" = "Шукати тексти пісень автоматично";
 "Videos you queue with Play Next or Add to Queue play first, with or without Autoplay." = "Відео, додані через «Відтворити наступним» або «Додати до черги», грають першими — з автовідтворенням чи без.";
 "Lyrics come from LRCLib, a public lyrics site, which gets each video’s title when Kaset looks its song up." = "Тексти беруться з LRCLib — відкритого сайту з текстами пісень; коли Kaset шукає пісню, він передає туди назву відео.";
+
+// Toolbar, gear menu, lyrics timing, and sidebar customization
+"Video Settings" = "Налаштування відео";
+"Library and Sharing" = "Бібліотека й поширення";
+"Panels and Windows" = "Панелі й вікна";
+"Toolbar Buttons" = "Кнопки панелі інструментів";
+"Spacing" = "Проміжки";
+"On the bar’s sides or in the toolbar" = "По краях панелі плеєра або на панелі інструментів";
+"Only in the toolbar" = "Лише на панелі інструментів";
+"Zoom Out (⌘−)" = "Зменшити (⌘−)";
+"Zoom In (⌘+)" = "Збільшити (⌘+)";
+"Share…" = "Поширити…";
+"AirPlay…" = "AirPlay…";
+"Show Queue" = "Показати чергу";
+"Show Lines Earlier" = "Показувати рядки раніше";
+"Show Lines Later" = "Показувати рядки пізніше";
+"Lyrics Timing (click to reset)" = "Зсув тексту (натисніть, щоб скинути)";
+"%@%@ s" = "%1$@%2$@ с";
+"Main" = "Основне";
+"Customize Sidebar…" = "Налаштувати бічну панель…";
+"Customize Sidebar" = "Налаштування бічної панелі";
+"Drag items to change their order within each section." = "Перетягуйте пункти, щоб змінювати їхній порядок у розділі.";
+"Sidebar" = "Бічна панель";
+"In the sidebar itself, hold ⌘ and drag an item to move it." = "У самій бічній панелі затисніть ⌘ і перетягніть пункт, щоб перемістити його.";
+"Customize Toolbar…" = "Налаштувати панель інструментів…";

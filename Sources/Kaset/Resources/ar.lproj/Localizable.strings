@@ -958,3 +958,28 @@
 "Find Lyrics Automatically" = "البحث عن الكلمات تلقائيًا";
 "Videos you queue with Play Next or Add to Queue play first, with or without Autoplay." = "تُشغَّل الفيديوهات التي تضيفها عبر ”تشغيل التالي“ أو ”إضافة إلى قائمة الانتظار“ أولًا، سواء أكان التشغيل التلقائي مفعّلًا أم لا.";
 "Lyrics come from LRCLib, a public lyrics site, which gets each video’s title when Kaset looks its song up." = "تأتي الكلمات من LRCLib، وهو موقع كلمات عام، ويتلقى عنوان كل فيديو عندما يبحث Kaset عن أغنيته.";
+
+// Toolbar, gear menu, lyrics timing, and sidebar customization
+"Video Settings" = "إعدادات الفيديو";
+"Library and Sharing" = "المكتبة والمشاركة";
+"Panels and Windows" = "اللوحات والنوافذ";
+"Toolbar Buttons" = "أزرار شريط الأدوات";
+"Spacing" = "المسافات";
+"On the bar’s sides or in the toolbar" = "على جانبي الشريط أو في شريط الأدوات";
+"Only in the toolbar" = "في شريط الأدوات فقط";
+"Zoom Out (⌘−)" = "تصغير (⌘−)";
+"Zoom In (⌘+)" = "تكبير (⌘+)";
+"Share…" = "مشاركة…";
+"AirPlay…" = "AirPlay…";
+"Show Queue" = "إظهار قائمة الانتظار";
+"Show Lines Earlier" = "إظهار السطور أبكر";
+"Show Lines Later" = "إظهار السطور لاحقًا";
+"Lyrics Timing (click to reset)" = "توقيت الكلمات (انقر لإعادة التعيين)";
+"%@%@ s" = "%1$@%2$@ ث";
+"Main" = "الرئيسية";
+"Customize Sidebar…" = "تخصيص الشريط الجانبي…";
+"Customize Sidebar" = "تخصيص الشريط الجانبي";
+"Drag items to change their order within each section." = "اسحب العناصر لتغيير ترتيبها داخل كل قسم.";
+"Sidebar" = "الشريط الجانبي";
+"In the sidebar itself, hold ⌘ and drag an item to move it." = "في الشريط الجانبي نفسه، اضغط مع الاستمرار على ⌘ واسحب عنصرًا لنقله.";
+"Customize Toolbar…" = "تخصيص شريط الأدوات…";

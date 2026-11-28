@@ -21,9 +21,11 @@ free-form title instead of a song and an artist, and most videos aren't songs.
 - **What counts.** `YouTubeLyricsLookup` searches LRCLib by artist and song,
   then by free text, and keeps only songs within 20 seconds of the video's
   length (videos add intros and outros), taking the closest and preferring
-  synced lyrics within two seconds of it. Synced lines are used only when the
-  song is within three seconds of the video; further off, an intro would make
-  them run ahead, so the lyrics show as plain text. A video
+  synced lyrics within two seconds of it.
+- **Timing.** An intro or a skit shifts the lines against the video, so the
+  panel has a timing offset: Earlier and Later in half seconds (up to a
+  minute either way), clicking the value resets it, and each video's offset
+  is remembered (the last 300). Synced lines show whenever LRCLib has them. A video
   that isn't a song finds nothing instead of someone else's lyrics.
 - **When.** A Lyrics panel sits beside the video, above Related, as a watch
   page element. It looks lyrics up when the user clicks Find Lyrics, or for
@@ -41,4 +43,4 @@ free-form title instead of a song and an artist, and most videos aren't songs.
 - One or two LRCLib requests per lookup; none unless the user asks or turns
   on Find Automatically.
 - Covers, remixes, and live versions of other lengths find nothing until the
-  user searches by hand, and music videos with long intros get plain lyrics.
+  user searches by hand; videos with an intro need the offset set once.

@@ -8,6 +8,15 @@ enum YouTubeSidebarSection: String, CaseIterable {
     case discover
     case collection
 
+    /// The section's name in the customization sheet.
+    var title: String {
+        switch self {
+        case .main: String(localized: "Main")
+        case .discover: String(localized: "Discover")
+        case .collection: String(localized: "Collection")
+        }
+    }
+
     /// The section's items in their standard order.
     var standardItems: [YouTubeNavigationItem] {
         switch self {
@@ -20,8 +29,8 @@ enum YouTubeSidebarSection: String, CaseIterable {
 
 // MARK: - YouTubeSidebarOrder
 
-/// The order of the YouTube sidebar's items, which the user changes by
-/// dragging them with ⌘ held. Stored as item IDs per section; an item a later
+/// The order of the YouTube sidebar's items, which the user changes in the
+/// customization sheet's Sidebar tab, or by dragging them with ⌘ held. Stored as item IDs per section; an item a later
 /// version adds goes to the end of its section, and an unknown ID is dropped.
 struct YouTubeSidebarOrder: Codable, Equatable {
     private var orders: [String: [String]] = [:]
@@ -55,6 +64,14 @@ struct YouTubeSidebarOrder: Codable, Equatable {
         items.insert(item, at: to)
         self.orders[section.rawValue] = items.map(\.id)
         return true
+    }
+
+    /// Moves the section's items at `source` to before `destination`, as a
+    /// list's reordering reports it.
+    mutating func move(fromOffsets source: IndexSet, toOffset destination: Int, in section: YouTubeSidebarSection) {
+        var items = self.items(in: section)
+        items.move(fromOffsets: source, toOffset: destination)
+        self.orders[section.rawValue] = items.map(\.id)
     }
 
     /// The section `item` belongs to, if any.

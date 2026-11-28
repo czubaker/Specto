@@ -953,3 +953,28 @@
 "Find Lyrics Automatically" = "歌詞を自動的に検索";
 "Videos you queue with Play Next or Add to Queue play first, with or without Autoplay." = "「次に再生」または「キューに追加」で追加したビデオは、自動再生のオン／オフにかかわらず先に再生されます。";
 "Lyrics come from LRCLib, a public lyrics site, which gets each video’s title when Kaset looks its song up." = "歌詞は公開の歌詞サイト LRCLib から取得します。Kaset が曲を検索するとき、各ビデオのタイトルが LRCLib に送られます。";
+
+// Toolbar, gear menu, lyrics timing, and sidebar customization
+"Video Settings" = "ビデオ設定";
+"Library and Sharing" = "ライブラリと共有";
+"Panels and Windows" = "パネルとウインドウ";
+"Toolbar Buttons" = "ツールバーボタン";
+"Spacing" = "スペース";
+"On the bar’s sides or in the toolbar" = "バーの左右またはツールバー";
+"Only in the toolbar" = "ツールバーのみ";
+"Zoom Out (⌘−)" = "縮小（⌘−）";
+"Zoom In (⌘+)" = "拡大（⌘+）";
+"Share…" = "共有…";
+"AirPlay…" = "AirPlay…";
+"Show Queue" = "キューを表示";
+"Show Lines Earlier" = "行を早めに表示";
+"Show Lines Later" = "行を遅めに表示";
+"Lyrics Timing (click to reset)" = "歌詞のタイミング（クリックでリセット）";
+"%@%@ s" = "%1$@%2$@秒";
+"Main" = "メイン";
+"Customize Sidebar…" = "サイドバーをカスタマイズ…";
+"Customize Sidebar" = "サイドバーをカスタマイズ";
+"Drag items to change their order within each section." = "項目をドラッグすると、各セクション内の順序を変更できます。";
+"Sidebar" = "サイドバー";
+"In the sidebar itself, hold ⌘ and drag an item to move it." = "サイドバーで⌘キーを押しながら項目をドラッグしても移動できます。";
+"Customize Toolbar…" = "ツールバーをカスタマイズ…";

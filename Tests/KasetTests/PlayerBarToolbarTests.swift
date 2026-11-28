@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import Kaset
 
@@ -41,10 +42,12 @@ struct PlayerBarToolbarTests {
         #expect(!music.items(in: .center).contains(.playPause))
         #expect(music.contains(.playPause) && !music.isOnBar(.playPause))
 
+        // Details blocks fit the toolbar; Mix tracks and window buttons don't move.
         let artworkUp = music.add(.artwork, to: .toolbar)
         let mixTracksUp = music.add(.mixTracks, to: .toolbar)
         let commandBarDown = music.add(.commandBar, to: .center)
-        #expect(!artworkUp && !mixTracksUp && !commandBarDown)
+        let artworkCenter = music.add(.songInfo, to: .center)
+        #expect(artworkUp && !mixTracksUp && !commandBarDown && !artworkCenter)
         #expect(music.items(in: .toolbar).contains(.commandBar))
 
         var youtube = YouTube.standard
@@ -56,6 +59,48 @@ struct PlayerBarToolbarTests {
         youtube.add(.flexibleSpace, to: .toolbar)
         #expect(captionsUp)
         #expect(youtube.items(in: .toolbar).filter { $0 == .flexibleSpace }.count == 2)
+
+        let thumbnailUp = youtube.add(.thumbnail, to: .toolbar)
+        let detailsUp = youtube.add(.channelInfo, to: .toolbar)
+        #expect(thumbnailUp && detailsUp)
+    }
+
+    @Test("Buttons can go in the video settings menu too; sliders, blocks, and spaces can't")
+    func settingsMenuRules() {
+        var youtube = YouTube.standard
+        let airPlayIn = youtube.add(.airPlay, to: .settingsMenu)
+        let shareIn = youtube.add(.share, to: .settingsMenu)
+        let sleepIn = youtube.add(.sleepTimer, to: .settingsMenu)
+        #expect(airPlayIn && shareIn && sleepIn)
+        #expect(!youtube.isOnBar(.share) || youtube.items(in: .settingsMenu).contains(.share))
+        #expect(!youtube.items(in: .trailing).contains(.airPlay))
+
+        let volumeIn = youtube.add(.volume, to: .settingsMenu)
+        let thumbnailIn = youtube.add(.thumbnail, to: .settingsMenu)
+        let spaceIn = youtube.add(.space, to: .settingsMenu)
+        let refreshIn = youtube.add(.refresh, to: .settingsMenu)
+        #expect(!volumeIn && !thumbnailIn && !spaceIn && !refreshIn)
+    }
+
+    @Test("Flexible Space splits the toolbar into its leading end, middle, and trailing end")
+    func toolbarRegions() {
+        typealias Toolbar = WindowToolbar<EmptyView>
+        #expect(Toolbar.region(ofSegment: 0, count: 1) == .trailing)
+        #expect(Toolbar.region(ofSegment: 0, count: 2) == .leading)
+        #expect(Toolbar.region(ofSegment: 1, count: 2) == .trailing)
+        #expect(Toolbar.region(ofSegment: 1, count: 3) == .middle)
+        #expect(Toolbar.region(ofSegment: 2, count: 4) == .middle)
+        #expect(Toolbar.region(ofSegment: 3, count: 4) == .trailing)
+    }
+
+    @Test("Every item belongs to a palette group")
+    func categories() {
+        #expect(YouTubePlayerBarItem.thumbnail.category == .nowPlaying)
+        #expect(YouTubePlayerBarItem.airPlay.category == .playback)
+        #expect(YouTubePlayerBarItem.captions.category == .videoSettings)
+        #expect(YouTubePlayerBarItem.refresh.category == .toolbar)
+        #expect(MusicPlayerBarItem.lyrics.category == .panels)
+        #expect(MusicPlayerBarItem.flexibleSpace.category == .spacing)
     }
 
     @Test("The watch page's Hide What the Player Bar Shows ignores the toolbar")

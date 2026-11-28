@@ -4,8 +4,10 @@ private let barAreas: Set<PlayerBarArea> = [.leading, .center, .trailing]
 /// Buttons that look at home in the window toolbar too.
 private let barAndToolbar: Set<PlayerBarArea> = barAreas.union([.toolbar])
 /// Media details blocks are two lines tall, so they can't sit in the row
-/// above the timeline, and they don't belong in the toolbar.
-private let sideAreas: Set<PlayerBarArea> = [.leading, .trailing]
+/// above the timeline; the toolbar has room for them.
+private let blockAreas: Set<PlayerBarArea> = [.leading, .trailing, .toolbar]
+/// Buttons that also work as items of YouTube's video settings (gear) menu.
+private let everywhere: Set<PlayerBarArea> = barAndToolbar.union([.settingsMenu])
 /// The toolbar's own buttons, which act on the window rather than playback.
 private let toolbarOnly: Set<PlayerBarArea> = [.toolbar]
 
@@ -91,7 +93,7 @@ enum MusicPlayerBarItem: String, PlayerBarItemKind {
 
     var allowedAreas: Set<PlayerBarArea> {
         switch self {
-        case .artwork, .songInfo: sideAreas
+        case .artwork, .songInfo: blockAreas
         case .mixTracks: barAreas
         case .commandBar, .customize: toolbarOnly
         default: barAndToolbar
@@ -100,6 +102,21 @@ enum MusicPlayerBarItem: String, PlayerBarItemKind {
 
     var isRepeatable: Bool {
         self == .space || self == .flexibleSpace
+    }
+
+    var isDetailsBlock: Bool {
+        self == .artwork || self == .songInfo
+    }
+
+    var category: PlayerBarItemCategory {
+        switch self {
+        case .artwork, .songInfo: .nowPlaying
+        case .like, .dislike: .library
+        case .mixTracks, .airPlay, .shuffle, .previous, .playPause, .next, .repeatMode, .volume, .sleepTimer: .playback
+        case .lyrics, .queue, .video, .miniPlayer: .panels
+        case .commandBar, .customize: .toolbar
+        case .space, .flexibleSpace: .spacing
+        }
     }
 
     static var standardToolbar: [Self] {
@@ -257,21 +274,46 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
     var allowedAreas: Set<PlayerBarArea> {
         switch self {
         case .thumbnail, .channelAvatar, .videoInfo, .channelInfo, .subscribe:
-            sideAreas
-        case .captions, .quality, .playbackSpeed, .audioTrack:
-            barAndToolbar.union([.settingsMenu])
+            blockAreas
         case .floatOnTop:
-            // Only the detached video window's bar shows it.
-            barAreas
+            // Only the detached video window shows it, on its bar or in the
+            // gear menu.
+            barAreas.union([.settingsMenu])
         case .refresh, .notifications, .zoom, .customizeWatchPage, .customize:
             toolbarOnly
-        default:
+        case .subscribeIcon, .volume, .settingsMenu, .space, .flexibleSpace:
             barAndToolbar
+        default:
+            // The pickers and the plain buttons can also be items of the gear
+            // menu.
+            everywhere
         }
     }
 
     var isRepeatable: Bool {
         self == .space || self == .flexibleSpace
+    }
+
+    var isDetailsBlock: Bool {
+        switch self {
+        case .thumbnail, .videoInfo, .channelInfo, .subscribe: true
+        default: false
+        }
+    }
+
+    var category: PlayerBarItemCategory {
+        switch self {
+        case .thumbnail, .channelAvatar, .videoInfo, .channelInfo: .nowPlaying
+        case .subscribe, .subscribeIcon, .like, .dislike, .watchLater, .saveToPlaylist, .share: .library
+        case .previousVideo, .skipBack, .playPause, .skipForward, .nextVideo, .skipBack5, .skipForward5,
+             .skipBack10, .skipForward10, .skipBack15, .skipForward15, .skipBack60, .skipForward60,
+             .volume, .airPlay, .sleepTimer:
+            .playback
+        case .captions, .settingsMenu, .quality, .playbackSpeed, .audioTrack: .videoSettings
+        case .fullView, .floatOnTop, .pictureInPicture, .queue: .panels
+        case .refresh, .notifications, .zoom, .customizeWatchPage, .customize: .toolbar
+        case .space, .flexibleSpace: .spacing
+        }
     }
 
     static var standardToolbar: [Self] {

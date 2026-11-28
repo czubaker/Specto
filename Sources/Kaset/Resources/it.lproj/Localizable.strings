@@ -958,3 +958,28 @@
 "Find Lyrics Automatically" = "Cerca i testi automaticamente";
 "Videos you queue with Play Next or Add to Queue play first, with or without Autoplay." = "I video messi in coda con “Riproduci dopo” o “Aggiungi alla coda” vengono riprodotti prima, con o senza riproduzione automatica.";
 "Lyrics come from LRCLib, a public lyrics site, which gets each video’s title when Kaset looks its song up." = "I testi provengono da LRCLib, un sito pubblico di testi, che riceve il titolo di ogni video quando Kaset ne cerca il brano.";
+
+// Toolbar, gear menu, lyrics timing, and sidebar customization
+"Video Settings" = "Impostazioni video";
+"Library and Sharing" = "Libreria e condivisione";
+"Panels and Windows" = "Pannelli e finestre";
+"Toolbar Buttons" = "Pulsanti della barra strumenti";
+"Spacing" = "Spaziatura";
+"On the bar’s sides or in the toolbar" = "Ai lati della barra o nella barra strumenti";
+"Only in the toolbar" = "Solo nella barra strumenti";
+"Zoom Out (⌘−)" = "Riduci (⌘−)";
+"Zoom In (⌘+)" = "Ingrandisci (⌘+)";
+"Share…" = "Condividi…";
+"AirPlay…" = "AirPlay…";
+"Show Queue" = "Mostra coda";
+"Show Lines Earlier" = "Mostra le righe prima";
+"Show Lines Later" = "Mostra le righe dopo";
+"Lyrics Timing (click to reset)" = "Sincronizzazione del testo (clic per ripristinare)";
+"%@%@ s" = "%1$@%2$@ s";
+"Main" = "Principale";
+"Customize Sidebar…" = "Personalizza barra laterale…";
+"Customize Sidebar" = "Personalizza barra laterale";
+"Drag items to change their order within each section." = "Trascina gli elementi per cambiarne l’ordine in ogni sezione.";
+"Sidebar" = "Barra laterale";
+"In the sidebar itself, hold ⌘ and drag an item to move it." = "Nella barra laterale, tieni premuto ⌘ e trascina un elemento per spostarlo.";
+"Customize Toolbar…" = "Personalizza barra strumenti…";

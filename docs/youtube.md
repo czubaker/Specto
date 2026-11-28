@@ -163,10 +163,13 @@ The bottom Liquid Glass bar adapts to the active source. In YouTube mode
   highlights it as a small glass bead, temporarily shows the chapter name/time
   in the player metadata title area, and release-near-chapter scrubs snap to
   that chapter.
-- View → Customize Toolbar and Player Bar… arranges the window toolbar and
-  the bar Finder-style, in one sheet: buttons drag between the toolbar and
-  the bar (details blocks stay on the bar; Refresh, Notifications, Zoom, and
-  the Customize buttons stay in the toolbar). Beyond the standard items, the
+- View → Customize Toolbar and Player Bar… (or right-click the toolbar)
+  arranges the window toolbar and the bar Finder-style, in one sheet: buttons
+  drag between the toolbar, the bar, and the gear menu; the thumbnail, avatar,
+  and details blocks go on the bar's sides or in the toolbar; Refresh,
+  Notifications, Zoom, and the Customize buttons stay in the toolbar. Flexible
+  Space in the toolbar sends what's before it to the leading end. The Sidebar
+  tab reorders the sidebar. Beyond the standard items, the
   palette offers skip buttons for 5, 10, 15, and 60 seconds each way
   (alongside the standard 30), Previous Video and Next Video (as the media
   keys), Share (the video's YouTube link, Copy Link first), a Small Subscribe

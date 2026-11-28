@@ -616,8 +616,16 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         .toolbar(self.isShowingFullScreenPlayer ? .hidden : .automatic, for: .windowToolbar)
         .frame(minWidth: MainWindowLayout.minimumWidth, minHeight: MainWindowLayout.minimumHeight)
         // The toolbar's items come from the same layout as the player bar's,
-        // edited together in Customize Toolbar and Player Bar (View menu).
+        // edited together in Customize Toolbar and Player Bar (View menu, or
+        // a right-click on the toolbar).
         .toolbar { self.windowToolbar }
+        .background {
+            ToolbarContextMenu {
+                PlayerBarCustomization.shared.present(for: SettingsManager.shared.appSource)
+            }
+            .frame(width: 0, height: 0)
+            .accessibilityHidden(true)
+        }
     }
 
     private var windowToolbar: some ToolbarContent {
@@ -625,6 +633,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             source: self.settings.appSource,
             youtubePlayer: self.youtubePlayerService,
             youtubeStore: self.youtubeStore,
+            musicPlayer: self.playerService,
             hasPersonalAccount: self.authService.hasPersonalAccount,
             supportsCommandBar: self.supportsCommandBarUI,
             presentCommandBar: { self.presentCommandBarIfAvailable() },
@@ -636,12 +645,16 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     private var gridZoomControl: some View {
         let isGridOnScreen = YouTubeGridZoom.isGridOnScreen(selection: self.youtubeNavigationSelection)
         let zoom = self.settings.youtubeGridZoom
-        return ControlGroup {
+        // Two plain buttons rather than a ControlGroup: in the toolbar a
+        // ControlGroup becomes an AppKit item group whose buttons AppKit
+        // validates on its own and keeps disabled.
+        return HStack(spacing: 2) {
             Button {
                 YouTubeGridZoom.zoomOut()
             } label: {
                 Label(String(localized: "Zoom Out"), systemImage: "minus.magnifyingglass")
             }
+            .help(String(localized: "Zoom Out (⌘−)"))
             .disabled(!isGridOnScreen || YouTubeGridZoom.zoomedOut(from: zoom) == nil)
 
             Button {
@@ -649,11 +662,10 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             } label: {
                 Label(String(localized: "Zoom In"), systemImage: "plus.magnifyingglass")
             }
+            .help(String(localized: "Zoom In (⌘+)"))
             .disabled(!isGridOnScreen || YouTubeGridZoom.zoomedIn(from: zoom) == nil)
-        } label: {
-            Label(String(localized: "Zoom"), systemImage: "plus.magnifyingglass")
         }
-        .help(String(localized: "Zoom Videos (⌘+ / ⌘−)"))
+        .labelStyle(.iconOnly)
     }
 
     /// Resets YouTube's account-scoped state. A sidebar playlist belongs to the

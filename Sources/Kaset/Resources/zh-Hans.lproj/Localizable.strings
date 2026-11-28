@@ -956,3 +956,28 @@
 "Find Lyrics Automatically" = "自动查找歌词";
 "Videos you queue with Play Next or Add to Queue play first, with or without Autoplay." = "通过“接下来播放”或“添加到队列”加入的视频会优先播放，无论是否开启自动播放。";
 "Lyrics come from LRCLib, a public lyrics site, which gets each video’s title when Kaset looks its song up." = "歌词来自公开歌词网站 LRCLib；Kaset 查找歌曲时会把视频标题发送给它。";
+
+// Toolbar, gear menu, lyrics timing, and sidebar customization
+"Video Settings" = "视频设置";
+"Library and Sharing" = "资料库与共享";
+"Panels and Windows" = "面板与窗口";
+"Toolbar Buttons" = "工具栏按钮";
+"Spacing" = "间距";
+"On the bar’s sides or in the toolbar" = "播放器栏两侧或工具栏";
+"Only in the toolbar" = "仅在工具栏中";
+"Zoom Out (⌘−)" = "缩小（⌘−）";
+"Zoom In (⌘+)" = "放大（⌘+）";
+"Share…" = "共享…";
+"AirPlay…" = "隔空播放…";
+"Show Queue" = "显示队列";
+"Show Lines Earlier" = "提前显示歌词行";
+"Show Lines Later" = "延后显示歌词行";
+"Lyrics Timing (click to reset)" = "歌词时间偏移（点按以重置）";
+"%@%@ s" = "%1$@%2$@ 秒";
+"Main" = "主要";
+"Customize Sidebar…" = "自定边栏…";
+"Customize Sidebar" = "自定边栏";
+"Drag items to change their order within each section." = "拖移项目以更改其在各部分中的顺序。";
+"Sidebar" = "边栏";
+"In the sidebar itself, hold ⌘ and drag an item to move it." = "在边栏中，按住 ⌘ 并拖移项目也可移动它。";
+"Customize Toolbar…" = "自定工具栏…";
