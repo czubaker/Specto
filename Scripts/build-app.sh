@@ -513,7 +513,15 @@ if [[ "$SKIP_MAIN_ASSETS" == "1" ]]; then
 elif [[ -d "$ICON_SOURCE" ]] && [[ -d "$APP_ASSET_CATALOG" ]] && command -v xcrun &>/dev/null; then
   echo "🎨 Compiling main asset catalog..."
   ICON_PARTIAL_PLIST="$BUILD_DIR/AppIconPartialInfo.plist"
-  xcrun actool "$ICON_SOURCE" "$APP_ASSET_CATALOG" \
+  # actool's Icon Composer export caches its rendering by the document's path,
+  # so an edited icon compiled from the same path comes out as the old one.
+  # Compile a copy in a folder named after the icon's contents instead.
+  ICON_HASH=$(cd "$ICON_SOURCE" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum | shasum | cut -c1-12)
+  ICON_COMPILE_SOURCE="$BUILD_DIR/app-icon-$ICON_HASH/AppIcon.icon"
+  rm -rf "$(dirname "$ICON_COMPILE_SOURCE")"
+  mkdir -p "$(dirname "$ICON_COMPILE_SOURCE")"
+  cp -R "$ICON_SOURCE" "$ICON_COMPILE_SOURCE"
+  xcrun actool "$ICON_COMPILE_SOURCE" "$APP_ASSET_CATALOG" \
     --compile "$APP_BUNDLE/Contents/Resources" \
     --notices --warnings --errors \
     --output-partial-info-plist "$ICON_PARTIAL_PLIST" \
