@@ -171,33 +171,11 @@ struct LibraryView: View {
     }
 
     private var filterChips: some View {
-        HStack(spacing: 8) {
-            ForEach(LibraryFilter.allCases) { filter in
-                self.filterChip(filter)
-            }
-            Spacer()
-        }
-    }
-
-    private func filterChip(_ filter: LibraryFilter) -> some View {
-        let isSelected = self.selectedFilter == filter
-
-        return Button {
-            withAnimation(.easeInOut(duration: 0.2)) {
-                self.selectedFilter = filter
-            }
-        } label: {
-            Text(filter.displayName)
-                .font(.system(size: 13, weight: .medium))
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background {
-                    Capsule()
-                        .fill(isSelected ? Color.accentColor : Color.secondary.opacity(0.15))
-                }
-                .foregroundStyle(isSelected ? .white : .primary)
-        }
-        .buttonStyle(.plain)
+        ChipBar(
+            String(localized: "Filter"),
+            selection: self.$selectedFilter.animation(.easeInOut(duration: 0.2)),
+            options: LibraryFilter.allCases
+        ) { $0.displayName }
     }
 
     /// All library items combined and filtered.
