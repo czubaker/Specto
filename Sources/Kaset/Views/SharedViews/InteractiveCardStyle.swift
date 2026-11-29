@@ -60,7 +60,7 @@ struct InteractiveCardStyle: ButtonStyle {
 /// A button style for list rows with hover background highlight.
 struct InteractiveRowStyle: ButtonStyle {
     /// Corner radius for the hover background.
-    var cornerRadius: CGFloat = 8
+    var cornerRadius: CGFloat = CornerRadius.medium
 
     /// Hover background color.
     var hoverColor: Color = .primary.opacity(0.06)
@@ -195,7 +195,7 @@ struct ThumbnailHoverLift<S: Shape>: ViewModifier {
 extension ThumbnailHoverLift where S == RoundedRectangle {
     /// Artwork in the cards' usual 8 pt rounded rectangle.
     init(isHovering: Bool) {
-        self.init(isHovering: isHovering, shape: RoundedRectangle(cornerRadius: 8))
+        self.init(isHovering: isHovering, shape: RoundedRectangle(cornerRadius: CornerRadius.medium, style: .continuous))
     }
 }
 
@@ -217,7 +217,7 @@ extension View {
 
     /// Lifts this artwork while the pointer is over its card, as Home's cards do.
     func cardArtworkHoverLift() -> some View {
-        self.modifier(CardArtworkHoverLiftModifier(shape: RoundedRectangle(cornerRadius: 8)))
+        self.modifier(CardArtworkHoverLiftModifier(shape: RoundedRectangle(cornerRadius: CornerRadius.medium, style: .continuous)))
     }
 
     /// Lifts this artwork, drawn in `shape`, while the pointer is over its card.

@@ -34,22 +34,6 @@ struct HistoryView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .localizedNavigationTitle("Listening History")
-            .toolbar {
-                ToolbarItem(placement: .automatic) {
-                    Button {
-                        Task { await self.performRefresh() }
-                    } label: {
-                        Image(systemName: "arrow.clockwise")
-                            .rotationEffect(.degrees(self.isRefreshing ? 360 : 0))
-                            .animation(
-                                self.isRefreshing ? .linear(duration: 0.8).repeatForever(autoreverses: false) : .default,
-                                value: self.isRefreshing
-                            )
-                    }
-                    .help(String(localized: "Refresh"))
-                    .disabled(self.isRefreshing)
-                }
-            }
             .navigationDestinations(client: self.viewModel.client)
             .playerBarMusicNavigation(path: self.$navigationPath)
         }
@@ -118,6 +102,24 @@ struct HistoryView: View {
             }
 
             Spacer()
+
+            // In the header rather than the toolbar, whose trailing end
+            // belongs to the window (Search and the account menu).
+            Button {
+                Task { await self.performRefresh() }
+            } label: {
+                Label(String(localized: "Refresh"), systemImage: "arrow.clockwise")
+                    .labelStyle(.iconOnly)
+                    .rotationEffect(.degrees(self.isRefreshing ? 360 : 0))
+                    .animation(
+                        self.isRefreshing ? .linear(duration: 0.8).repeatForever(autoreverses: false) : .default,
+                        value: self.isRefreshing
+                    )
+            }
+            .compatGlassButton()
+            .buttonBorderShape(.circle)
+            .help(String(localized: "Refresh"))
+            .disabled(self.isRefreshing)
         }
     }
 

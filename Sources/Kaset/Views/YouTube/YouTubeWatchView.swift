@@ -20,6 +20,7 @@ struct YouTubeWatchView: View {
     @Environment(AuthService.self) private var authService
     @Environment(AccountService.self) private var accountService
     @Environment(YouTubePlayerService.self) private var youtubePlayer
+    @Environment(YouTubeViewModelStore.self) private var youtubeStore: YouTubeViewModelStore?
     @State private var viewModel: YouTubeWatchViewModel
 
     init(video: YouTubeVideo, client: any YouTubeClientProtocol) {
@@ -149,11 +150,13 @@ struct YouTubeWatchView: View {
         .navigationTitle(String(localized: ""))
         // Let the ambient reach under the nav bar, like the other accent pages.
         .toolbarBackgroundVisibility(.hidden, for: .automatic)
-        .toolbar {
-            if self.viewModel.ask.isAvailable {
-                ToolbarItem(placement: .primaryAction) {
-                    YouTubeAskToolbarButton(viewModel: self.viewModel.ask)
-                }
+        // The window's toolbar shows the Ask button beside Search.
+        .onAppear {
+            self.youtubeStore?.watchPageAsk = self.viewModel.ask
+        }
+        .onDisappear {
+            if self.youtubeStore?.watchPageAsk === self.viewModel.ask {
+                self.youtubeStore?.watchPageAsk = nil
             }
         }
         .overlay {

@@ -185,7 +185,7 @@ struct PlaylistDetailView: View {
             // No `.fadeIn`: the header lives in the lazy stack, so it would replay on
             // every scroll back to the top. CachedAsyncImage already fades in a fresh load.
             .frame(width: 180, height: 180)
-            .clipShape(.rect(cornerRadius: 8))
+            .clipShape(.rounded(CornerRadius.large))
 
             // Info
             VStack(alignment: .leading, spacing: 8) {

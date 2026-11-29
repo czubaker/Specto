@@ -46,8 +46,8 @@ struct TabBarCustomizationEditor<Tab: TabBarTab>: View {
             .scrollContentBackground(.hidden)
             .scrollDisabled(true)
             .frame(height: CGFloat(self.layout.order.count) * Self.rowHeight + 16)
-            .background(Color.secondary.opacity(0.06), in: .rect(cornerRadius: 14, style: .continuous))
-            .clipShape(.rect(cornerRadius: 14, style: .continuous))
+            .background(Color.secondary.opacity(0.06), in: .rounded(CornerRadius.medium))
+            .clipShape(.rounded(CornerRadius.medium))
             .frame(maxWidth: 420)
             .frame(maxWidth: .infinity)
         }

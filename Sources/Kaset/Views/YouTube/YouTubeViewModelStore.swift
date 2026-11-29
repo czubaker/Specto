@@ -23,6 +23,10 @@ final class YouTubeViewModelStore {
     private(set) var history: YouTubeHistoryViewModel
     private(set) var playlists: YouTubePlaylistsViewModel
     private(set) var notifications: YouTubeNotificationsViewModel
+    /// The Ask Gemini conversation of the watch page on screen, for the
+    /// window's toolbar to show its button beside Search (a page's own
+    /// toolbar items would land after the account menu).
+    var watchPageAsk: YouTubeAskViewModel?
 
     init(client: any YouTubeClientProtocol) {
         self.client = client

@@ -22,6 +22,8 @@ struct MainWindowToolbar: ToolbarContent {
     let selectMusicTab: (NavigationItem) -> Void
     let selectYouTubeTab: (YouTubeNavigationItem) -> Void
     let search: () -> Void
+    /// The Ask Gemini conversation of the YouTube watch page on screen.
+    let watchPageAsk: YouTubeAskViewModel?
     /// YouTube's notifications inbox, for a personal account.
     let notifications: YouTubeNotificationsViewModel?
     let openNotification: (YouTubeVideo) -> Void
@@ -62,6 +64,16 @@ struct MainWindowToolbar: ToolbarContent {
                 selectMusicTab: self.selectMusicTab,
                 selectYouTubeTab: self.selectYouTubeTab
             )
+        }
+
+        // A page's own items would land after the account menu, so the
+        // watch page's Ask button is drawn here, first in the trailing group
+        // (the tab bar leaves room for it).
+        if let ask = self.watchPageAsk, ask.isAvailable {
+            ToolbarItem(placement: .automatic) {
+                YouTubeAskToolbarButton(viewModel: ask)
+            }
+            self.gap
         }
 
         // Not .primaryAction: on macOS that can land at the leading end.

@@ -612,6 +612,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             selectMusicTab: { self.selectMusicTab($0) },
             selectYouTubeTab: { self.selectYouTubeTab($0) },
             search: { self.openSearch() },
+            watchPageAsk: self.settings.appSource == .video ? self.youtubeStore.watchPageAsk : nil,
             notifications: self.settings.appSource == .video && self.hasPersonalAccount
                 ? self.youtubeStore.notifications
                 : nil,
@@ -680,6 +681,11 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                 self.youtubeStore.navigationPath = []
             } else {
                 self.youtubeNavigationSelection = .search
+            }
+            // After the page is on screen, as for music.
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(100))
+                self.searchFocusTrigger.wrappedValue = true
             }
         }
         HapticService.navigation()

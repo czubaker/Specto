@@ -7,6 +7,8 @@ struct YouTubeSearchView: View {
     @Bindable var viewModel: YouTubeSearchViewModel
     @FocusState private var isSearchFieldFocused: Bool
     @State private var showsHistoryFailure = false
+    /// Set by the toolbar's Search button and ⌘F to put the cursor in the field.
+    @Environment(\.searchFocusTrigger) private var searchFocusTrigger
 
     /// Google's page for reviewing and deleting YouTube search history.
     private static let manageHistoryURL = URL(string: "https://myactivity.google.com/product/youtube")
@@ -53,6 +55,11 @@ struct YouTubeSearchView: View {
         .task(id: self.isIdle) {
             guard self.isIdle else { return }
             await self.viewModel.loadAccountSearchHistory()
+        }
+        .onChange(of: self.searchFocusTrigger.wrappedValue, initial: true) { _, focus in
+            guard focus else { return }
+            self.isSearchFieldFocused = true
+            self.searchFocusTrigger.wrappedValue = false
         }
         .overlay(alignment: .top) {
             if self.showsHistoryFailure {

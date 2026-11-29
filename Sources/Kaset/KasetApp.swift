@@ -570,6 +570,10 @@ struct KasetApp: App {
                 Button(String(localized: "Search")) {
                     if self.settings.appSource == .video {
                         self.youtubeNavigationSelection = .search
+                        Task { @MainActor in
+                            try? await Task.sleep(for: .milliseconds(100))
+                            self.searchFocusTrigger = true
+                        }
                         return
                     }
                     self.activateMusicSearch()
