@@ -81,7 +81,7 @@ Write throwaway traces to `NSTemporaryDirectory()`, `synchronize()` after each l
 Every build keeps its secrets in files in its container's Application Support, not in the Keychain ([ADR-0058](docs/adr/0058-secrets-in-the-app-container.md)): the sign-in backup in `Specto/cookies.dat` (restore policy in `cookies.dat.restore-policy`) and the Last.fm credentials in `Specto/scrobbling-credentials.json`. Builds without a Developer ID have no Team ID, so the login Keychain asks for the user's password after every update, and sandboxed ad-hoc builds can hang inside `SecItemCopyMatching`. Don't add Keychain storage while releases are ad-hoc signed.
 
 - Packaged debug builds use the bundle ID `com.czubaker.Specto.debug`, which gives them their own container, UserDefaults, and WebKit cookie jar. Don't package a debug build with the release bundle ID: each build's startup would overwrite the other's session.
-- Release builds move the Keychain items that Specto 1.0.0 and 1.0.1 wrote into those files, once. Debug builds move only the Last.fm items: the cookie items belong to the release, and the Keychain is shared.
+- Release builds move the Keychain items that Specto 1.0.0 and 1.0.1 wrote into those files, once. The Keychain is shared and the items belong to the release, so debug builds only copy the Last.fm items and leave the cookie items alone.
 - Debug builds have their own sign-out tombstone key (`authCookieBackupInvalidated.debugFileStorage`). Debug-only auth state must not write the release key.
 
 ## Code Review

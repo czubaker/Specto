@@ -156,11 +156,9 @@ struct LegacyKeychainMigrationTests {
         var savedPolicy: Bool?
         var savedArchive: Data?
         let items = LegacyKeychainCookieMigration.items(
-            policyResult: { .notFound },
             savePolicy: { savedPolicy = $0
                 return true
             },
-            archiveResult: { .notFound },
             saveArchive: { savedArchive = $0
                 return true
             }
@@ -187,9 +185,7 @@ struct LegacyKeychainMigrationTests {
         ]
         var savedArchive: Data?
         let items = LegacyKeychainCookieMigration.items(
-            policyResult: { .notFound },
             savePolicy: { _ in true },
-            archiveResult: { .notFound },
             saveArchive: { savedArchive = $0
                 return true
             }
@@ -201,29 +197,24 @@ struct LegacyKeychainMigrationTests {
         #expect(keychain.deletes.isEmpty)
     }
 
-    @Test("Existing backup files win over the Keychain copies, which are deleted")
-    func existingFilesWin() throws {
+    @Test("An allowed restore policy moves as allowed")
+    func allowedPolicyMovesAsAllowed() throws {
         let defaults = try Self.makeDefaults()
         let keychain = FakeKeychain()
         keychain.items = [
             "com.czubaker.specto.auth-cookies/youtube-music-cookies-restore-policy": .data(Data([1])),
-            "com.czubaker.specto.auth-cookies/youtube-music-cookies": .data(Data([0x42])),
         ]
-        var didSave = false
+        var savedPolicy: Bool?
         let items = LegacyKeychainCookieMigration.items(
-            policyResult: { .denied },
-            savePolicy: { _ in didSave = true
+            savePolicy: { savedPolicy = $0
                 return true
             },
-            archiveResult: { .data(Data([0x43])) },
-            saveArchive: { _ in didSave = true
-                return true
-            }
+            saveArchive: { _ in true }
         )
 
         Self.run(items, keychain: keychain, defaults: defaults)
 
-        #expect(!didSave)
+        #expect(savedPolicy == true)
         #expect(keychain.items.isEmpty)
     }
 
@@ -236,9 +227,7 @@ struct LegacyKeychainMigrationTests {
             "com.czubaker.specto.auth-cookies/youtube-music-cookies": .data(Data([0x42])),
         ]
         let items = LegacyKeychainCookieMigration.items(
-            policyResult: { .notFound },
             savePolicy: { _ in true },
-            archiveResult: { .notFound },
             saveArchive: { _ in true }
         )
 
@@ -262,12 +251,14 @@ struct LegacyKeychainMigrationTests {
         defer { try? FileManager.default.removeItem(at: fileURL.deletingLastPathComponent()) }
         let store = ScrobblingCredentialStore(fileURL: fileURL)
 
-        store.migrateLegacyKeychainItems(
+        let didStore = ScrobblingCredentialStore.migrateLegacyKeychainItems(
+            to: fileURL,
             defaults: defaults,
             read: keychain.read(service:account:),
             delete: keychain.delete(service:account:)
         )
 
+        #expect(didStore)
         #expect(store.getLastFMSessionKey() == "mock-session-key")
         #expect(store.getLastFMUsername() == "testuser")
         #expect(keychain.items.isEmpty)
@@ -287,12 +278,14 @@ struct LegacyKeychainMigrationTests {
         let store = ScrobblingCredentialStore(fileURL: fileURL)
         try store.saveLastFMSessionKey("mock-session-key")
 
-        store.migrateLegacyKeychainItems(
+        let didStore = ScrobblingCredentialStore.migrateLegacyKeychainItems(
+            to: fileURL,
             defaults: defaults,
             read: keychain.read(service:account:),
             delete: keychain.delete(service:account:)
         )
 
+        #expect(!didStore)
         #expect(store.getLastFMSessionKey() == "mock-session-key")
         #expect(keychain.items.isEmpty)
     }

@@ -206,7 +206,7 @@ struct SpectoApp: App {
 
         // Create the scrobbling coordinator with the shared parser. Its classification lifecycle is
         // intentionally independent from the current-item UI provider.
-        let lastFMService = LastFMService(credentialStore: .live())
+        let lastFMService = LastFMService(credentialStore: ScrobblingCredentialStore())
         let scrobblingCoordinator = ScrobblingCoordinator(
             playerService: player,
             services: [lastFMService],
@@ -214,6 +214,7 @@ struct SpectoApp: App {
         )
         scrobblingCoordinator.restoreAuthState()
         scrobblingCoordinator.startMonitoring()
+        ScrobblingCredentialStore.migrateLegacyKeychainItems(thenRestore: scrobblingCoordinator.restoreAuthState)
         _scrobblingCoordinator = State(initialValue: scrobblingCoordinator)
 
         // Wire up PlayerService to AppDelegate immediately (not in onAppear)

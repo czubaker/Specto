@@ -44,9 +44,11 @@ another app reads an app's container.
   `scrobbling-credentials.json`. Debug builds already used the two cookie files.
 - **The Keychain items move once.** The first release build with this change reads the restore
   policy, then the cookie archive, during the startup restore and before the policy decides
-  anything. It writes each to its file unless that file already exists, then deletes the item. The
-  Last.fm items move the same way when the credential store is created; debug builds move them
-  too, because they read the same items.
+  anything. It writes each to its file, replacing any file already there (release builds never
+  wrote these files before), then deletes the item. The Last.fm items move on a background thread
+  right after launch, and a value already in the file wins. Debug builds copy the Last.fm items
+  but leave them in the Keychain for the release build, which reads the same items, and leave the
+  cookie items alone.
 - **The move is never repeated.** A UserDefaults key records that it ran before the first read, so
   a prompt the user denies or quits doesn't come back at the next launch. An item that can't be read
   or stored stops the items after it, so a cookie archive never arrives without the restore policy
@@ -74,7 +76,9 @@ another app reads an app's container.
 - People who installed 1.0.0 or 1.0.1 see macOS ask one last time, for each item, when the first
   release with this change starts. If they deny it, they stay signed in through WebKit's own
   cookie store, a Last.fm connection has to be made again, and the old items stay in the Keychain
-  until they delete them in Keychain Access.
+  until they delete them in Keychain Access. Signing out of Specto doesn't remove them: deleting an
+  item an older build wrote can ask for the password too, and the sign-out cleanup runs again at
+  every launch while the backup may not be restored.
 - The Last.fm session key, which can scrobble to the user's account, is now unencrypted in the
   container, like the Google cookies already were. It can be revoked on Last.fm.
 - Like the rest of the container, the files are in the user's Time Machine backups.

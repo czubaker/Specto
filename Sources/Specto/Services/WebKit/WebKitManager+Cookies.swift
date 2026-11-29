@@ -411,9 +411,7 @@ enum LegacyKeychainCookieMigration {
         LegacyKeychainMigration.runOnce(
             completionKey: self.completionKey,
             items: self.items(
-                policyResult: { CookieRestorePolicyStorage.loadResult() },
                 savePolicy: { CookieRestorePolicyStorage.save($0) },
-                archiveResult: { AuthCookieStorage.loadArchiveResult() },
                 saveArchive: { AuthCookieStorage.saveArchiveData($0, cookieCount: 0) }
             ),
             logger: DiagnosticsLogger.webKit
@@ -422,40 +420,25 @@ enum LegacyKeychainCookieMigration {
 
     /// The restore policy moves first, so the archive never arrives without the
     /// policy that may deny restoring it (an interrupted login leaves it denied).
-    /// A file that already exists is newer than the Keychain item and stays.
+    /// The Keychain copies replace any files there: release builds wrote neither
+    /// file before this migration, so a file found now is a stale one.
     static func items(
-        policyResult: @escaping () -> CookieRestorePolicyLoadResult,
         savePolicy: @escaping (Bool) -> Bool,
-        archiveResult: @escaping () -> CookieArchiveLoadResult,
         saveArchive: @escaping (Data) -> Bool
     ) -> [LegacyKeychainMigration.Item] {
         [
             LegacyKeychainMigration.Item(service: self.service, account: self.policyAccount) { data in
-                switch policyResult() {
-                case .allowed, .denied:
-                    true
-                case .failure:
+                switch CookieRestorePolicyStorage.decode(data) {
+                case .allowed:
+                    savePolicy(true)
+                case .denied:
+                    savePolicy(false)
+                case .notFound, .failure:
                     false
-                case .notFound:
-                    switch CookieRestorePolicyStorage.decode(data) {
-                    case .allowed:
-                        savePolicy(true)
-                    case .denied:
-                        savePolicy(false)
-                    case .notFound, .failure:
-                        false
-                    }
                 }
             },
             LegacyKeychainMigration.Item(service: self.service, account: self.archiveAccount) { data in
-                switch archiveResult() {
-                case .data:
-                    true
-                case .failure:
-                    false
-                case .notFound:
-                    saveArchive(data)
-                }
+                saveArchive(data)
             },
         ]
     }

@@ -16,8 +16,8 @@ final class ScrobblingCredentialStore {
 
     /// Where Specto 1.0.0 and 1.0.1 kept the credentials: generic passwords of this
     /// service, with accounts `<service>.<key>`.
-    private static let legacyKeychainService = "com.czubaker.Specto"
-    static let legacyKeychainMigrationKey = "scrobblingCredentialsKeychainMigrationCompleted"
+    nonisolated static let legacyKeychainService = "com.czubaker.Specto"
+    nonisolated static let legacyKeychainMigrationKey = "scrobblingCredentialsKeychainMigrationCompleted"
 
     private let fileURL: URL?
     private let logger = DiagnosticsLogger.scrobbling
@@ -33,46 +33,35 @@ final class ScrobblingCredentialStore {
             .appendingPathComponent("scrobbling-credentials.json")
     }
 
-    /// The app's store. First moves the credentials that Specto 1.0.0 or 1.0.1
-    /// kept in the Keychain into the file, once, except under tests, which must
-    /// leave the developer's own items alone.
-    static func live() -> ScrobblingCredentialStore {
-        let store = ScrobblingCredentialStore()
-        if !UITestConfig.isRunningUnitTests, !UITestConfig.isUITestMode {
-            store.migrateLegacyKeychainItems()
-        }
-        return store
-    }
-
     // MARK: - Public API
 
     /// Saves the Last.fm session key.
     func saveLastFMSessionKey(_ sessionKey: String) throws {
-        try self.set(sessionKey, for: Key.lastFMSessionKey)
+        try ScrobblingCredentialsFile.set(sessionKey, for: Key.lastFMSessionKey, in: self.fileURL)
     }
 
     /// Retrieves the stored Last.fm session key, if any.
     func getLastFMSessionKey() -> String? {
-        self.values()[Key.lastFMSessionKey]
+        ScrobblingCredentialsFile.values(in: self.fileURL)[Key.lastFMSessionKey]
     }
 
     /// Saves the Last.fm username.
     func saveLastFMUsername(_ username: String) throws {
-        try self.set(username, for: Key.lastFMUsername)
+        try ScrobblingCredentialsFile.set(username, for: Key.lastFMUsername, in: self.fileURL)
     }
 
     /// Retrieves the stored Last.fm username, if any.
     func getLastFMUsername() -> String? {
-        self.values()[Key.lastFMUsername]
+        ScrobblingCredentialsFile.values(in: self.fileURL)[Key.lastFMUsername]
     }
 
     /// Removes all Last.fm credentials.
     func removeLastFMCredentials() {
-        var values = self.values()
+        var values = ScrobblingCredentialsFile.values(in: self.fileURL)
         values[Key.lastFMSessionKey] = nil
         values[Key.lastFMUsername] = nil
         do {
-            try self.write(values)
+            try ScrobblingCredentialsFile.write(values, to: self.fileURL)
         } catch {
             self.logger.error("Failed to remove Last.fm credentials: \(error.localizedDescription)")
         }
@@ -80,23 +69,49 @@ final class ScrobblingCredentialStore {
 
     // MARK: - Legacy Keychain Items
 
-    /// Moves the Keychain items of Specto 1.0.0 and 1.0.1 into the file, once.
-    /// Debug builds run it too: they read the same Keychain items.
-    func migrateLegacyKeychainItems(
+    /// Moves the app's Last.fm credentials out of the Keychain of Specto 1.0.0 and
+    /// 1.0.1, once, on a background thread: a read can wait on a password prompt.
+    /// Calls `restore` when any arrived. Tests skip it, so they never take the
+    /// developer's own items.
+    static func migrateLegacyKeychainItems(thenRestore restore: @escaping @MainActor () -> Void) {
+        guard !UITestConfig.isRunningUnitTests, !UITestConfig.isUITestMode else { return }
+        Task {
+            let didStore = await Task.detached(priority: .utility) {
+                #if DEBUG
+                    // Release builds read the same items, so a debug build copies them
+                    // and leaves them for the release to move.
+                    Self.migrateLegacyKeychainItems(to: Self.defaultFileURL, delete: { _, _ in true })
+                #else
+                    Self.migrateLegacyKeychainItems(to: Self.defaultFileURL)
+                #endif
+            }.value
+            if didStore {
+                restore()
+            }
+        }
+    }
+
+    /// Moves the items into `fileURL`; a value already in the file wins.
+    /// Returns true when it stored any.
+    @discardableResult
+    nonisolated static func migrateLegacyKeychainItems(
+        to fileURL: URL?,
         defaults: UserDefaults = .standard,
         read: (_ service: String, _ account: String) -> LegacyKeychainItem.ReadResult
             = LegacyKeychainItem.read(service:account:),
         delete: (_ service: String, _ account: String) -> Bool
             = LegacyKeychainItem.delete(service:account:)
-    ) {
+    ) -> Bool {
         let service = Self.legacyKeychainService
+        var didStore = false
         // The session key moves first: a username without it is no use.
         let items = [Key.lastFMSessionKey, Key.lastFMUsername].map { key in
             LegacyKeychainMigration.Item(service: service, account: "\(service).\(key)") { data in
-                guard self.values()[key] == nil else { return true }
+                guard ScrobblingCredentialsFile.values(in: fileURL)[key] == nil else { return true }
                 guard let value = String(data: data, encoding: .utf8) else { return false }
                 do {
-                    try self.set(value, for: key)
+                    try ScrobblingCredentialsFile.set(value, for: key, in: fileURL)
+                    didStore = true
                     return true
                 } catch {
                     return false
@@ -106,35 +121,39 @@ final class ScrobblingCredentialStore {
         LegacyKeychainMigration.runOnce(
             completionKey: Self.legacyKeychainMigrationKey,
             items: items,
-            logger: self.logger,
+            logger: DiagnosticsLogger.scrobbling,
             defaults: defaults,
             read: read,
             delete: delete
         )
+        return didStore
     }
+}
 
-    // MARK: - File
+// MARK: - ScrobblingCredentialsFile
 
+/// Reads and writes the credentials file from any thread.
+private enum ScrobblingCredentialsFile {
     /// The stored values; empty when there's no file or it can't be read.
-    private func values() -> [String: String] {
-        guard let fileURL = self.fileURL else { return [:] }
+    static func values(in fileURL: URL?) -> [String: String] {
+        guard let fileURL else { return [:] }
         do {
             guard let data = try OwnerOnlyFile.read(at: fileURL) else { return [:] }
             return try JSONDecoder().decode([String: String].self, from: data)
         } catch {
-            self.logger.error("Failed to read scrobbling credentials: \(error.localizedDescription)")
+            DiagnosticsLogger.scrobbling.error("Failed to read scrobbling credentials: \(error.localizedDescription)")
             return [:]
         }
     }
 
-    private func set(_ value: String, for key: String) throws {
-        var values = self.values()
+    static func set(_ value: String, for key: String, in fileURL: URL?) throws {
+        var values = Self.values(in: fileURL)
         values[key] = value
-        try self.write(values)
+        try Self.write(values, to: fileURL)
     }
 
-    private func write(_ values: [String: String]) throws {
-        guard let fileURL = self.fileURL else { throw CocoaError(.fileNoSuchFile) }
+    static func write(_ values: [String: String], to fileURL: URL?) throws {
+        guard let fileURL else { throw CocoaError(.fileNoSuchFile) }
         if values.isEmpty {
             try OwnerOnlyFile.remove(at: fileURL)
         } else {
