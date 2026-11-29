@@ -47,7 +47,8 @@ struct ExtensionOptionsView: NSViewRepresentable {
         return webView
     }
 
-    /// Tiny delay to ensure WebKit's internal extension registry has catch up with the ID
+    /// Loads the page again only when it changed; `Coordinator.load` waits (up to 5 s) until
+    /// WebKit's extension registry knows the extension before loading.
     func updateNSView(_ webView: WKWebView, context: Context) {
         let coordinator = context.coordinator
         guard coordinator.loadedPageID != self.page.id || coordinator.loadedURL != self.page.url else {

@@ -1,3 +1,4 @@
+// swiftlint:disable file_length
 import Foundation
 import JavaScriptCore
 import Testing
@@ -294,6 +295,26 @@ struct YouTubeWatchScriptTests {
         #expect(context.evaluateScript("window.__spectoPendingSeekVideoId === null").toBool())
     }
 
+    @Test("A rewindable live stream's pending seek counts from its seekable window's start")
+    func pendingSeekOnLiveWindowIsWindowRelative() throws {
+        let context = try self.makeGenerationObserverContext(
+            videoId: "",
+            pendingSeek: 300,
+            pendingSeekVideoId: "abc",
+            setup: """
+            video.duration = Infinity;
+            video.seekable.start = function() { return 1000; };
+            video.seekable.end = function() { return 1600; };
+            window.__spectoLiveWindowStart = 1000;
+            """
+        )
+
+        context.evaluateScript("runNextTimeout();")
+
+        #expect(context.evaluateScript("video.currentTime").toDouble() == 1300)
+        #expect(context.evaluateScript("window.__spectoPendingSeekResolvedTarget").toDouble() == 1300)
+    }
+
     @Test("Pending-seek cancellation only mutates the matching document generation")
     func pendingSeekCancellationIsGenerationGated() throws {
         let context = try #require(JSContext())
@@ -513,7 +534,8 @@ struct YouTubeWatchScriptTests {
     private func makeGenerationObserverContext(
         videoId: String,
         pendingSeek: Double? = nil,
-        pendingSeekVideoId: String? = nil
+        pendingSeekVideoId: String? = nil,
+        setup: String = ""
     ) throws -> JSContext {
         let context = try #require(JSContext())
         let videoIdLiteral = YouTubeWatchWebView.jsStringLiteral(videoId)
@@ -589,6 +611,7 @@ struct YouTubeWatchScriptTests {
             window.__spectoDocumentGeneration = 7;
             \(pendingSeekScript)
             \(pendingSeekVideoIdScript)
+            \(setup)
             """
         )
         context.evaluateScript(YouTubeWatchWebView.observerScript)

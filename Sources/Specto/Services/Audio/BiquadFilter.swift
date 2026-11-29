@@ -1,6 +1,22 @@
 import Foundation
 import Synchronization
 
+// MARK: - BiquadFilter
+
+/// Real-time-safe biquad filter (RBJ cookbook) supporting peaking, low-shelf
+/// and high-shelf modes with **per-sample coefficient smoothing**.
+///
+/// Designed for use inside a Core Audio render callback:
+/// - No allocation during `process(...)`
+/// - No locking: the main thread publishes coefficient targets through a
+///   triple buffer, so the render thread always reads one complete set, and
+///   the per-sample smoothing one-pole turns a slider sweep into a slew, not
+///   a click.
+/// - State is kept per channel so stereo processing doesn't leak between
+///   left and right.
+///
+/// Implemented as **Transposed Direct Form II** for better numerical
+/// stability at low frequencies than Direct Form I.
 final class BiquadFilter {
     /// One set of coefficient targets. The main actor publishes them and the
     /// render thread slews the live coefficients toward them each sample.
@@ -14,6 +30,11 @@ final class BiquadFilter {
         static let identity = Self(b0: 1, b1: 0, b2: 0, a1: 0, a2: 0)
     }
 
+    // MARK: - Coefficients (current, ramped toward target each sample)
+
+    // Coefficients are `Double` so round-off doesn't leak into the cascade
+    // quantization noise. Only the per-sample Float ↔ Double conversion at
+    // the input/output of the biquad happens at Float precision.
     private var b0: Double = 1
     private var b1: Double = 0
     private var b2: Double = 0
@@ -30,8 +51,21 @@ final class BiquadFilter {
     private var writerSlotIndex = 0
     private var renderTarget = TargetCoefficients.identity
 
+    /// One-pole smoothing coefficient.
+    ///
+    /// `α ≈ 1 - exp(-1 / (τ · sampleRate))`. With τ = 5 ms at 48 kHz that's
+    /// roughly 0.0042. Hard-coded to keep the render loop allocation-free
+    /// (we don't know the SR at construction); the constant is tuned for
+    /// 44.1–96 kHz and stays inaudible across that range.
     private let smoothingAlpha: Double = 0.004
 
+    // MARK: - State (z^-1, z^-2 per channel)
+
+    // State variables are `Double` rather than `Float` so round-off
+    // error doesn't accumulate audibly across a 6-biquad cascade. Input
+    // and output samples stay `Float` — only the feedback state (where
+    // accumulation happens) benefits from the extra precision, and the
+    // widening happens inside the inner loop below.
     private var leftZ1: Double = 0
     private var leftZ2: Double = 0
     private var rightZ1: Double = 0
@@ -47,6 +81,9 @@ final class BiquadFilter {
         self.targetSlots.deallocate()
     }
 
+    // MARK: - Coefficient setters (call from main thread)
+
+    /// Updates coefficients for a peaking EQ section.
     func setPeakingEQ(frequency: Float, q: Float, gainDB: Float, sampleRate: Float) {
         guard let terms = Self.commonTerms(frequency: frequency, gainDB: gainDB, sampleRate: sampleRate),
               q > 0
@@ -65,18 +102,25 @@ final class BiquadFilter {
         ))
     }
 
+    /// Updates coefficients for a low-shelf section. `slope` is RBJ's `S`
+    /// parameter; 1.0 yields a Butterworth-like 12 dB/oct shelf.
     func setLowShelf(frequency: Float, slope: Float, gainDB: Float, sampleRate: Float) {
         self.setShelf(kind: .low, frequency: frequency, slope: slope, gainDB: gainDB, sampleRate: sampleRate)
     }
 
+    /// Updates coefficients for a high-shelf section.
     func setHighShelf(frequency: Float, slope: Float, gainDB: Float, sampleRate: Float) {
         self.setShelf(kind: .high, frequency: frequency, slope: slope, gainDB: gainDB, sampleRate: sampleRate)
     }
 
+    /// Shelf type used by ``setShelf``: low- or high-shelf differ only by
+    /// the sign of the `(A−1)·cos(ω)` term in the RBJ cookbook formulae.
     private enum ShelfKind {
         case low
         case high
 
+        /// Sign that flips the cosine-coupled term: `+1` for low-shelf,
+        /// `-1` for high-shelf.
         var sign: Double {
             switch self {
             case .low: 1
@@ -85,6 +129,11 @@ final class BiquadFilter {
         }
     }
 
+    /// Shared shelf-coefficient solver. Low- and high-shelf differ only by
+    /// the sign of the `(A−1)·cos(ω)` term in the RBJ Audio EQ Cookbook
+    /// (Bristow-Johnson) — `sign = +1` reproduces the cookbook's low-shelf,
+    /// `sign = −1` the high-shelf. Same swap applies to the matched terms
+    /// in `b₁`, `a₀`, `a₁`, `a₂`.
     private func setShelf(
         kind: ShelfKind,
         frequency: Float,
@@ -96,6 +145,10 @@ final class BiquadFilter {
               slope > 0
         else { return }
 
+        // Clamp to (0, 1]: above 1 the cookbook's `(1/slope − 1)` term goes
+        // negative, which can drive the radicand below zero and produce NaN
+        // alphas at high gain. The default bands stay below this; the clamp
+        // protects API callers that don't.
         let safeSlope = min(Double(slope), 1)
         let capitalA = terms.capitalA
         let sqrtA = sqrt(capitalA)
@@ -116,6 +169,10 @@ final class BiquadFilter {
         ))
     }
 
+    // MARK: - Render
+
+    /// Processes `frameCount` frames of non-interleaved stereo audio in
+    /// place, slewing coefficients toward their targets per sample.
     func processNonInterleavedStereo(
         left: UnsafeMutablePointer<Float>,
         right: UnsafeMutablePointer<Float>,
@@ -132,6 +189,7 @@ final class BiquadFilter {
         var rz1 = self.rightZ1, rz2 = self.rightZ2
 
         for index in 0 ..< frameCount {
+            // Slew coefficients toward target.
             b0 += (tb0 - b0) * alpha
             b1 += (tb1 - b1) * alpha
             b2 += (tb2 - b2) * alpha
@@ -162,6 +220,7 @@ final class BiquadFilter {
         self.rightZ2 = rz2
     }
 
+    /// Mono variant.
     func processMono(
         samples: UnsafeMutablePointer<Float>,
         frameCount: Int
@@ -177,6 +236,7 @@ final class BiquadFilter {
         var z2 = self.leftZ2
 
         for index in 0 ..< frameCount {
+            // Slew coefficients toward target.
             b0 += (tb0 - b0) * alpha
             b1 += (tb1 - b1) * alpha
             b2 += (tb2 - b2) * alpha
@@ -199,6 +259,9 @@ final class BiquadFilter {
         self.leftZ2 = z2
     }
 
+    // MARK: - Private
+
+    /// Pre-normalised RBJ terms shared by every coefficient setter.
     private struct CommonTerms {
         let capitalA: Double
         let cosOmega: Double
@@ -215,6 +278,7 @@ final class BiquadFilter {
         )
     }
 
+    /// Raw RBJ-cookbook coefficient set, normalised by `installTargets`.
     private struct Coefficients {
         let b0: Double
         let b1: Double
@@ -247,6 +311,10 @@ final class BiquadFilter {
     }
 
     private func installTargets(_ coeffs: Coefficients) {
+        // Pathological inputs (e.g. frequency near Nyquist with extreme Q)
+        // can drive a0 to zero, which would publish ±∞ targets to the render
+        // thread and permanently poison the slewed coefficients. Bail before
+        // dividing.
         guard coeffs.a0.isFinite, abs(coeffs.a0) > 1e-10 else { return }
         let inverseA0 = 1 / coeffs.a0
         let snapshot = TargetCoefficients(

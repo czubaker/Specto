@@ -222,8 +222,8 @@ final class HistoryViewModel {
             guard generation == self.loadGeneration else { return false }
 
             // Compare only the refreshed first page against the last successful first page.
-            // `getHistory()` rewinds the continuation cursor, so preserving already-loaded
-            // continuation pages requires skipping those pages when background loading restarts.
+            // `getHistory()` rewinds the continuation cursor, so this path starts over from the
+            // first page; loaded pages are kept only by the snapshot check above.
             if !self.sectionsChanged(self.initialSections, comparedTo: response.sections) {
                 self.initialSections = response.sections
                 self.sections = response.sections

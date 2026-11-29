@@ -324,8 +324,8 @@ extension YouTubeWatchWebView {
                 const seekAttempt = window.__spectoPendingSeekAttempt || 0;
                 window.__spectoPendingSeekAttempt = seekAttempt;
                 if (window.__spectoPendingSeekInFlightAttempt === seekAttempt) { return; }
-                    window.__spectoPendingSeekInFlightAttempt = seekAttempt;
-                    window.__spectoPendingSeekMonitoringAttempt = seekAttempt;
+                window.__spectoPendingSeekInFlightAttempt = seekAttempt;
+                window.__spectoPendingSeekMonitoringAttempt = seekAttempt;
                 try {
                     const seekMediaGeneration = video.__spectoMediaGeneration || 0;
                     const seekSource = video.currentSrc;
@@ -345,9 +345,12 @@ extension YouTubeWatchWebView {
                     // A rewindable live stream's positions count from its
                     // seekable window's start (see sendUpdate), whether or
                     // not the element reports a finite duration.
-                    const resolvedTarget = hasFiniteDuration
-                        ? Math.min(Math.max(target, 0), video.duration)
-                        : Math.min(Math.max(target, firstSeekable), lastSeekable);
+                    const isLiveWindow = typeof window.__spectoLiveWindowStart === 'number';
+                    const resolvedTarget = isLiveWindow
+                        ? Math.min(Math.max(firstSeekable + target, firstSeekable), lastSeekable)
+                        : hasFiniteDuration
+                            ? Math.min(Math.max(target, 0), video.duration)
+                            : Math.min(Math.max(target, firstSeekable), lastSeekable);
                     window.__spectoPendingSeekWaits = 0;
                     window.__spectoPendingSeekRetried = false;
                     window.__spectoPendingSeekResolvedTarget = resolvedTarget;

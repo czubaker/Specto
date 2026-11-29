@@ -116,9 +116,8 @@ final class RemoteMusicCommandIngress: @unchecked Sendable {
 
 // MARK: - NowPlayingInfoPublishing
 
-/// Manages remote-command routing and the app's Now Playing ownership.
-/// WebKit publishes the rich card during confirmed playback; Specto publishes tagged minimal
-/// metadata during paused or loading gaps so media keys continue routing to the active source.
+/// The parts of `MPNowPlayingInfoCenter` a Now Playing claim writes, so tests can check the
+/// transitions against a fake center.
 @MainActor
 protocol NowPlayingInfoPublishing: AnyObject {
     var nowPlayingInfo: [String: Any]? { get set }
@@ -131,6 +130,10 @@ extension MPNowPlayingInfoCenter: NowPlayingInfoPublishing {}
 
 // MARK: - NowPlayingManager
 
+/// Manages remote-command routing and the app's Now Playing ownership (ADR-0057). For music,
+/// WebKit's card is the single Specto entry: Specto publishes playback state only, which keeps
+/// the Play key on Specto after a pause. A YouTube video, which gets no WebKit card, publishes a
+/// tagged minimal entry (title and channel).
 @MainActor
 @Observable
 final class NowPlayingManager {
@@ -195,9 +198,9 @@ final class NowPlayingManager {
     }
 
     /// Pure decision: given the active source and its playback state, what claim do we want?
-    /// Confirmed playback stays hands-off so WebKit owns the rich Control Center card. A paused or
-    /// loading video keeps a minimal video claim until WebKit reports playback, while inactive music
-    /// keeps the equivalent music claim so the Play key resumes Specto instead of Apple Music.
+    /// Music publishes playback state only, playing or paused, so WebKit's card stays the one
+    /// entry; a loading track keeps whatever is published (hands-off), and music without a track
+    /// releases it. A video keeps its tagged minimal claim.
     nonisolated static func desiredClaim(
         state: PlayerService.PlaybackState,
         hasTrack: Bool,
@@ -232,7 +235,7 @@ final class NowPlayingManager {
         self.applyNowPlayingClaim(claim)
     }
 
-    /// Maps a claim onto `MPNowPlayingInfoCenter`. Hands-off only clears info we still own.
+    /// Maps a claim onto `MPNowPlayingInfoCenter`.
     private func applyNowPlayingClaim(_ claim: NowPlayingClaim) {
         self.nativeOwnership = Self.apply(
             claim,
@@ -259,8 +262,8 @@ final class NowPlayingManager {
                 center.playbackState = .playing
                 return .claim
             }
-        // Preserve the fallback until WebKit atomically replaces the app-wide metadata.
-        // A non-destructive state update cannot clear a concurrently published WebKit card.
+        // State only: drop Specto's own tagged metadata, never WebKit's card, so the card is
+        // the one entry while the playback state keeps the media keys on Specto.
         case let .stateOnly(playbackState):
             if self.isNativeClaim(center.nowPlayingInfo) {
                 center.nowPlayingInfo = nil
