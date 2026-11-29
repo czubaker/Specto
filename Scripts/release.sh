@@ -2,8 +2,8 @@
 # Builds Specto's release DMG (see docs/releasing.md).
 #
 # Specto has no Developer ID, so the app is ad-hoc signed and not notarized.
-# Sparkle reads appcast.xml from czubaker/Specto's main branch with automatic
-# checks off (build-app.sh's defaults).
+# Sparkle reads appcast.xml from czubaker/Specto's main branch once a day and
+# accepts updates signed with Specto's EdDSA key (build-app.sh's defaults).
 #
 # Usage: Scripts/release.sh VERSION BUILD_NUMBER
 #   e.g. Scripts/release.sh 1.0.0 1
@@ -43,7 +43,6 @@ printf 'MARKETING_VERSION=%s\nBUILD_NUMBER=%s\n' "$VERSION" "$BUILD_NUMBER" > ve
 
 SPECTO_SIGNING=adhoc \
 ARCHES="arm64 x86_64" \
-SPECTO_SPARKLE_AUTOMATIC_UPDATES=false \
   Scripts/build-app.sh release
 
 APP=".build/app/Specto.app"
@@ -52,6 +51,16 @@ Scripts/verify-release-app.sh "$APP"
 ARCHS=$(lipo -archs "$APP/Contents/MacOS/Specto")
 if [[ "$ARCHS" != *x86_64* || "$ARCHS" != *arm64* ]]; then
   echo "ERROR: not a universal binary (found: $ARCHS)" >&2
+  exit 1
+fi
+# Every release must take updates: without the key Sparkle rejects them all,
+# and without automatic checks people never hear of them.
+if [[ -z "$(/usr/libexec/PlistBuddy -c "Print SUPublicEDKey" "$APP/Contents/Info.plist" 2>/dev/null)" ]]; then
+  echo "ERROR: the app has no SUPublicEDKey, so it could not install any update" >&2
+  exit 1
+fi
+if [[ "$(/usr/libexec/PlistBuddy -c "Print SUEnableAutomaticChecks" "$APP/Contents/Info.plist" 2>/dev/null)" != "true" ]]; then
+  echo "ERROR: SUEnableAutomaticChecks isn't true; unset SPECTO_SPARKLE_AUTOMATIC_UPDATES for a release" >&2
   exit 1
 fi
 BUILT_VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP/Contents/Info.plist")

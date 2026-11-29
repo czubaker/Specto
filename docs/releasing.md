@@ -20,7 +20,7 @@ Specto has no Apple Developer ID, so releases are ad-hoc signed and not notarize
    Scripts/release.sh 1.0.0 1
    ```
 
-   It builds a universal (`arm64` and `x86_64`), ad-hoc signed release app, checks it with `Scripts/verify-release-app.sh`, writes `.build/release/Specto-1.0.0.dmg`, and prints its SHA-256 and the `gh release create` command for it.
+   It builds a universal (`arm64` and `x86_64`), ad-hoc signed release app, checks it with `Scripts/verify-release-app.sh` and makes sure it has the update key and daily update checks, writes `.build/release/Specto-1.0.0.dmg`, and prints its SHA-256 and the `gh release create` command for it.
 3. Push the commit the DMG was built from, write the release notes, and run the printed command, for example:
 
    ```bash
