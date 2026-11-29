@@ -2,8 +2,9 @@
 
 Kaset can present two parallel experiences over the same Google login: the
 YouTube Music client (default) and a native client for regular YouTube.
-The source switcher beside Back in the toolbar (♪ / ▶, shown when the app
-shows both), the account menu, and View → Switch to… (⇧⌘Y) flip between them. This document covers the YouTube side's
+The toolbar's button to the other source, beside Search (♪ on the YouTube
+side, ▶ on the YouTube Music side, shown when the app shows both), the account
+menu, and View → Switch to… (⇧⌘Y) flip between them. This document covers the YouTube side's
 architecture; the music side is documented in [architecture.md](architecture.md)
 and [playback.md](playback.md).
 

@@ -29,34 +29,71 @@ customization and pinning playlists to the sidebar, which the user gave up.
   page's Ask is drawn by the window's toolbar (below). The Settings window
   has the same tab capsule instead of its sidebar (ADR-0051), and the
   player bar moved out of the pages into the window (ADR-0054).
-- **The toolbar is fixed.** Leading: Back (`ToolbarBackButton`, as before,
-  dimmed on a section's first page), then, when the app mode shows both
-  experiences, the source switcher (♪ / ▶). On macOS 26 AppKit puts both in
-  one glass capsule — it ignores a fixed space at the leading end, and a clear
-  item to split them is at least 44pt wide — so the switcher starts with a
-  thin divider, like a back/forward pair. Middle: the section tabs
+- **The toolbar is fixed.** Leading: Back and Forward
+  (`ToolbarBackButton`, `ToolbarForwardButton`), which AppKit puts in one
+  glass capsule, as in Safari; Back dims on a section's first page, Forward
+  until Back has closed something (below). Middle: the section tabs
   (`ToolbarTabBar`) as text in one glass capsule, the selected tab on a soft
   grey pill, thin separators between the others; picking the selected tab
   again pops its stack, as reselecting a sidebar row did. Trailing: the
   watch page's Ask Gemini while a watch page is on top (each watch page
   registers its conversation with `YouTubeViewModelStore`, and the toolbar
   takes the one for the route on top of the path, since a covered page gets
-  no `onDisappear`), Search (⌘F), YouTube's notifications with a personal
-  account, and the account avatar. No window title (`.toolbar(removing: .title)`); pages keep
+  no `onDisappear`), then, when the app mode shows both experiences, the
+  button to the other source (`ToolbarSourceButton`: YouTube's ▶ on the
+  YouTube Music side, ♪ on the YouTube side, "Switch to YouTube" or "Switch
+  to YouTube Music"), Search, YouTube's notifications with a personal
+  account, and the account avatar, each in a circle of its own. The source
+  button replaced a ♪ / ▶ switcher beside Back, which looked glued to it: at
+  the leading end AppKit puts every item in Back's capsule — it ignores a
+  fixed space there, and a clear item to split them is at least 44pt wide —
+  so it sits before Search, after Ask, which comes and goes without moving
+  it. No window title (`.toolbar(removing: .title)`); pages keep
   `navigationTitle` for the Window menu.
-- **Glass.** The tab capsule and the switcher use the toolbar's own Liquid
-  Glass item background on macOS 26, as its buttons do, and draw a
-  `compatGlass` capsule only before it (`toolbarItemBackground()`). A
+- **Back and Forward** (`NavigationHistory`). Back goes back from the pushed
+  page on top, found by an anchor view each pushed page carries (SwiftUI
+  detaches a covered page's views from the window). Forward opens again what
+  Back closed: Back keeps a step for each page it pops — or, for All Episodes,
+  which a flag pushes, for the page it closes — and Forward replays them,
+  newest first. The toolbar's buttons, View → Back and Forward (⌘[ and ⌘]),
+  and the trackpad's page swipe (right to go back, left to go forward, which
+  the main window's content tracks, with its chevron at the trailing edge)
+  all go through it. Any other navigation clears Forward, as in a browser:
+  each stack reports its path changes (`navigationSwipeBack(path:)`), and a
+  step whose path no longer matches is stale; a step for a stack that went
+  away is stale too; and the main window clears Forward when the section or
+  the source changes, since the music stacks start over then.
+- **Search toggles.** The Search button opens Search and puts the cursor in
+  its field; on Search, a second click leaves it the way it came: back to the
+  tab Search covered and the page that was on it. Each section's stack notes
+  its path as it changes (the main window names the stack with
+  `navigationStackKey`), Search notes the section it covers however it opens
+  (the button, ⌘F, the command bar), and leaving puts the path back: a music
+  section's new stack takes it when it appears, YouTube's shared path when
+  `YouTubeContentView` changes section, which would otherwise empty it. With
+  nothing noted (Search on screen from launch) it goes to the first tab. ⌘F
+  only opens Search, or on Search goes back to its first page.
+- **Refresh is a command, not a gesture.** View → Refresh, the account menu's
+  Refresh (both sources), ⌘R in YouTube, and ⇧⌘R refresh the page on screen.
+  Pull to refresh is gone, with its spinner at the top of Home; the YouTube
+  Music pages that had it, or `.refreshable`, offer their refresh with
+  `musicPageRefreshable(_:)` instead (`MusicPageRefresh`): the pushed page on
+  top, or the section's page when nothing is pushed, and Refresh dims on a
+  page without one. YouTube's pages already refreshed through
+  `YouTubePageRefresh`.
+- **Glass.** The tab capsule uses the toolbar's own Liquid Glass item
+  background on macOS 26, as its buttons do, and draws a `compatGlass`
+  capsule only before it (`toolbarItemBackground()`). A
   control's own `glassEffect` inside a toolbar item adapted its text to the
   wrong appearance in renders, and two layers would stack. The avatar photo
   hides the shared background; the person symbol (signed out, guest, loading)
   sits on it like the other buttons.
 - **Tabs that don't fit go into More ›**, last first. The toolbar centers the
   tab capsule in the window, so `ToolbarTabBarLayout` gives it the window's
-  width less twice the wider end (window buttons, Back, the switcher; Search,
-  notifications, the avatar, and room for one page button), measured on
-  macOS 26, and fits as many tabs as that allows beside More. The standard
-  tabs fit the narrowest window (980pt) in English.
+  width less twice the wider end (window buttons, Back and Forward; the
+  source button, Search, notifications, the avatar, and room for one page
+  button), measured on macOS 26, and fits as many tabs as that allows beside
+  More. The standard tabs fit the narrowest window (980pt) in English.
 - **Tabs per source.** `TabBarLayout<Tab>` stores every tab's order and which
   are hidden, with the tabs the saving version knew (`knownTabs`), so a tab a
   later version adds starts as it does by default. One tab always stays;
@@ -83,7 +120,7 @@ customization and pinning playlists to the sidebar, which the user gave up.
   Out through `AccountSwitcherSignOutFlow` with its Sign Out Incomplete alert,
   or Sign In when signed out, and Retry when the accounts failed to load; then
   Settings…, Tabs in Bar ›, Switch to YouTube / YouTube Music (mode both),
-  Appearance ›; then YouTube's Refresh, Zoom In, and Zoom Out, or YouTube
+  Appearance ›; then Refresh, and YouTube's Zoom In and Zoom Out, or YouTube
   Music's Command Bar (Apple Intelligence) and New Playlist… (the sidebar's
   Playlists header had it); then Customize Player Bar… and Customize Watch
   Page… (YouTube). Each of these stays in the menu bar's menus where it was.
@@ -108,11 +145,16 @@ customization and pinning playlists to the sidebar, which the user gave up.
   lists the accounts that have taken them.
 - **Accessibility identifiers move with their controls**: the sidebars' row
   identifiers are on the tabs (`sidebar.home`, `youtubeSidebar.Home`, …) and on
-  Search, the profile identifiers on the avatar, the source toggle's on the
-  switcher, and the account switcher's on the menu items.
-- **Shortcuts are unchanged.** ⌘1/⌘2/⌘3 still open Home, Explore, and Library
-  (Playlists on YouTube), whether or not they are tabs; ⌘F, ⇧⌘R, ⇧⌘Y, ⌘K,
-  and the zoom shortcuts work as before.
+  Search, the profile identifiers on the avatar, the source toggle's segment
+  identifier for the source the source button opens on that button
+  (`sidebar.sourceToggle.video` on the YouTube Music side), and the account
+  switcher's on the menu items. Back and Forward are `mainWindow.back` and
+  `mainWindow.forward`.
+- **Shortcuts.** ⌘1/⌘2/⌘3 still open Home, Explore, and Library (Playlists on
+  YouTube), whether or not they are tabs; ⌘F, ⇧⌘R, ⇧⌘Y, ⌘K, and the zoom
+  shortcuts work as before. ⌘[ and ⌘] are Back and Forward. In YouTube, ⌘R
+  refreshes the page, as a browser reloads, and Repeat (still ⌘R in YouTube
+  Music) gives it up there; ⇧⌘R refreshes in both.
 
 ## Consequences
 
@@ -122,5 +164,9 @@ customization and pinning playlists to the sidebar, which the user gave up.
   into `MainWindowToolbar`, or into the account menu, with its width counted
   in `ToolbarTabBarLayout`.
 - A button a page adds to the toolbar sits after the avatar.
+- A new navigation stack applies `navigationSwipeBack(path:)` for Back,
+  Forward, and Search's way back, and a new page with a refresh applies
+  `musicPageRefreshable(_:)` (YouTube Music) or `youtubePageRefreshable(_:)`
+  (YouTube) rather than `.refreshable`, which View → Refresh can't reach.
 - UI tests that opened the account popover from the sidebar's profile button
   need updating for the menu.

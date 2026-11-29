@@ -1016,7 +1016,7 @@ The app uses Apple's **Liquid Glass** design language introduced in macOS 26 whe
 | Component | Glass Pattern |
 |-----------|---------------|
 | `PlayerBar` | `.glassEffect(.regular.interactive(), in: .capsule)` |
-| Toolbar tabs, source switcher | The toolbar's own Liquid Glass capsule on macOS 26; `compatGlass` capsule before (ADR-0052) |
+| Toolbar tabs | The toolbar's own Liquid Glass capsule on macOS 26; `compatGlass` capsule before (ADR-0052) |
 | `QueueView` / `LyricsView` | `.glassEffectTransition(.materialize)` |
 | Search field | `.glassEffect(.regular, in: .capsule)` |
 | Search suggestions | `.glassEffect(.regular, in: .rect(cornerRadius: 8))` |
@@ -1174,9 +1174,11 @@ Spotlight-style command palette triggered by ⌘K:
 
 **File**: `Sources/Kaset/Views/YouTube/YouTubePageRefresh.swift`
 
-In YouTube mode, the account menu has Refresh where Music has Command Bar.
-It and View → Refresh (⇧⌘R) reload the page on screen, the way a browser
-does.
+In YouTube mode, the account menu's Refresh and View → Refresh (⌘R, as in a
+browser, or ⇧⌘R) reload the page on screen. YouTube Music's pages do the same
+through `MusicPageRefresh` and `.musicPageRefreshable { … }`: the pushed page
+on top, or the section's page when nothing is pushed, and Refresh dims on a
+page without one. There's no pull to refresh.
 
 - Both call `YouTubePageRefresh.shared.request()`. Each YouTube page attaches
   `.youtubePageRefreshable { … }` with its own reload.
@@ -1336,11 +1338,17 @@ mini player is on screen (`PlayerBarVisibility`). YouTube pages keep a bar
 each, inside the stack (see [youtube.md](youtube.md)), with the same
 visibility rules.
 
-### Swipe to Go Back
+### Swipe to Go Back and Forward
 
 A trackpad swipe to the right pops the current navigation stack one level, with
 a chevron that follows the fingers and fills once letting go would go back
-(`Views/SharedViews/NavigationSwipeBack.swift`). Two pieces wire it up:
+(`Views/SharedViews/NavigationSwipeBack.swift`); a swipe to the left goes
+forward, with the chevron at the trailing edge. Back, wherever it comes from
+(the swipe, the toolbar, ⌘[), goes through `NavigationHistory`, which keeps a
+step for each page it closes so Forward (⌘], the toolbar, the swipe) can open
+it again. Each stack reports its path changes, and any change that isn't Back
+or Forward clears Forward, as does another section or source. Two pieces wire
+it up:
 
 - Every `NavigationStack` that has a path applies `.navigationSwipeBack(path:)`,
   next to `.popsNavigationStackOnSidebarReselect` where a stack has it. It puts
@@ -1354,7 +1362,7 @@ a chevron that follows the fingers and fills once letting go would go back
   The target also puts the action back into the pushed page's environment, so
   destinations the page declares itself get it too. A page pushed with
   `navigationDestination(isPresented:)` isn't on the path: give it a target
-  whose action clears its flag.
+  whose action clears its flag, and sets it again for Forward.
 - Neither half works alone. Inside a `NavigationSplitView`, pushed pages take
   the split view's environment, not the stack's, so they can't read the action
   themselves. And the stack can't carry the target: SwiftUI detaches a covered
@@ -1364,16 +1372,16 @@ a chevron that follows the fingers and fills once letting go would go back
 How a swipe is recognized:
 
 - One app-wide local event monitor, `NavigationSwipeMonitor`, routes each
-  gesture to the innermost pushed page under the pointer.
+  swipe back to the innermost pushed page under the pointer, and each swipe
+  forward to the main window's content (`navigationSwipeForwardTarget()`).
 - It follows the "Swipe between pages" setting in System Settings → Trackpad:
   two-finger swipes arrive as phased scroll events and are tracked by the pure
   `NavigationSwipeTracker`; three-finger swipes arrive as one `.swipe` event.
 - The view-tree search for a scroller runs only while a gesture's direction is
   undecided, so ordinary scrolling doesn't pay for it.
 - A horizontal scroller under the pointer (a shelf, a carousel) keeps the
-  swipe while it can still scroll that way, toward its leading edge with
-  natural scrolling and its trailing edge without; the swipe goes back only
-  from that edge.
+  swipe while it can still scroll the way the swipe moves it; the swipe goes
+  back or forward only from that edge.
 - Settings → General → Swipe to Go Back turns it off.
 
 ### Window Toolbar and Tabs
@@ -1384,18 +1392,22 @@ There is no sidebar (ADR-0052). The section on screen fills the window, and
 the toolbar holds the navigation:
 
 ```
-[● ● ●] [‹ | ♪ ▶]      ( Home  Subscriptions | Watch Later | … | More ˅ )      (🔍) (🔔) (avatar)
+[● ● ●] [‹ ›]      ( Home  Subscriptions | Watch Later | … | More ˅ )      (♪) (🔍) (🔔) (avatar)
 ```
 
-- Leading: Back (`ToolbarBackButton`), then the source switcher
-  (`ToolbarSourceSwitcher`) when the app shows both experiences; on macOS 26
-  they share one glass capsule.
+- Leading: Back and Forward (`ToolbarBackButton`, `ToolbarForwardButton`),
+  which share one glass capsule on macOS 26; both go through
+  `NavigationHistory` (see Swipe to Go Back and Forward).
 - Middle: `ToolbarTabBar`, the source's tabs from `SettingsManager.musicTabs` /
   `youtubeTabs` (`TabBarLayout`: order and visibility, at least one tab).
   Tabs that don't fit the window go into More (`ToolbarTabBarLayout`).
   Picking the selected tab again pops its stack.
-- Trailing: Search (⌘F), YouTube's notifications with a personal account, and
-  the account menu (`AccountMenuButton`, contents in `AccountMenuContent`).
+- Trailing: the watch page's Ask while one is on top; the button to the
+  other source (`ToolbarSourceButton`, ♪ on the YouTube side, ▶ on the
+  YouTube Music side) when the app shows both experiences; Search (⌘F), which
+  on a second click goes back to the tab and page it covered; YouTube's
+  notifications with a personal account; and the account menu
+  (`AccountMenuButton`, contents in `AccountMenuContent`).
 - No window title (`.toolbar(removing: .title)`); pages keep
   `navigationTitle` for the Window menu.
 
