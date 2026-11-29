@@ -19,18 +19,24 @@ RELEASE_BUNDLE_ID="com.czubaker.Specto"
 # app's WebKit cookie jar, saved sign-in data, or preferences.
 if [[ "$(printf '%s' "$CONF" | tr '[:upper:]' '[:lower:]')" == "debug" ]]; then
   BUNDLE_ID="${RELEASE_BUNDLE_ID}.debug"
+  DEFAULT_SPARKLE_AUTOMATIC_UPDATES=false
 else
   BUNDLE_ID="$RELEASE_BUNDLE_ID"
+  DEFAULT_SPARKLE_AUTOMATIC_UPDATES=true
 fi
 DEVELOPMENT_LOCALIZATION="en"
 # Sparkle update feed: appcast.xml on the main branch of czubaker/Specto
-# (docs/releasing.md). Specto has no EdDSA key yet, so SUPublicEDKey is only
-# written when SPECTO_SPARKLE_PUBLIC_ED_KEY is set; until then Sparkle falls
-# back to Apple code signing checks. Automatic checks stay off unless a build
-# opts in.
+# (docs/releasing.md). SUPublicEDKey is Specto's EdDSA public key; its private
+# key lives in the maintainer's Keychain (account "specto"). It can't change
+# once a build ships with it, or that build stops accepting updates. An empty
+# SPECTO_SPARKLE_PUBLIC_ED_KEY leaves the key out. Release builds check the
+# feed once a day and offer each update (SUAllowsAutomaticUpdates only shows
+# the "install automatically" checkbox); debug builds don't check unless
+# SPECTO_SPARKLE_AUTOMATIC_UPDATES=true, so a developer build is never replaced
+# by a release.
 SPARKLE_FEED_URL=${SPECTO_SPARKLE_FEED_URL:-https://raw.githubusercontent.com/czubaker/Specto/main/appcast.xml}
-SPARKLE_PUBLIC_ED_KEY=${SPECTO_SPARKLE_PUBLIC_ED_KEY:-}
-SPARKLE_AUTOMATIC_UPDATES=${SPECTO_SPARKLE_AUTOMATIC_UPDATES:-false}
+SPARKLE_PUBLIC_ED_KEY=${SPECTO_SPARKLE_PUBLIC_ED_KEY-AwSF44mxXosKC6TFqSs5G8AtJpKNgg4K+NSsh8wBa0E=}
+SPARKLE_AUTOMATIC_UPDATES=${SPECTO_SPARKLE_AUTOMATIC_UPDATES:-$DEFAULT_SPARKLE_AUTOMATIC_UPDATES}
 if [[ "$SPARKLE_AUTOMATIC_UPDATES" != "true" && "$SPARKLE_AUTOMATIC_UPDATES" != "false" ]]; then
   echo "ERROR: SPECTO_SPARKLE_AUTOMATIC_UPDATES must be true or false" >&2
   exit 1

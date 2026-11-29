@@ -58,7 +58,7 @@ Specto puts YouTube and YouTube Music in one Mac app that looks and behaves like
 
 ### Private by design
 
-Specto has no analytics and no telemetry. You sign in on Google's own page inside the app; your session stays on your Mac, in the Keychain. Nothing is sent anywhere except to the services you use.
+Specto has no analytics and no telemetry. You sign in on Google's own page inside the app; your session stays on your Mac, in the Keychain. Nothing is sent anywhere except to the services you use, and to GitHub once a day when Specto looks for a new version (it downloads the list of releases and sends nothing about you; turn it off in Settings → General → Updates).
 
 ## Requirements
 
@@ -79,6 +79,10 @@ Specto isn't notarized by Apple yet, so the first launch shows a warning that th
   ```bash
   xattr -dr com.apple.quarantine /Applications/Specto.app
   ```
+
+### Updates
+
+Specto checks for a new version once a day. When there is one, it shows what's new and offers to install it: click **Install Update** and Specto restarts on the new version, with no second security warning. You can also check any time with **Specto → Check for Updates**, or have updates installed automatically from the update window. Every update is signed, and Specto installs only updates signed with its own key.
 
 ## Building from source
 

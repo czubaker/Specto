@@ -3,7 +3,7 @@
     <channel>
         <title>Specto Updates</title>
         <link>https://github.com/czubaker/Specto/releases</link>
-        <description>Update feed for Specto, a native macOS client for YouTube Music and YouTube. Releases aren't listed here until Specto has its own update signing key (docs/releasing.md); download new versions from the Releases page.</description>
+        <description>Update feed for Specto, a native macOS client for YouTube Music and YouTube.</description>
         <language>en</language>
     </channel>
 </rss>

@@ -28,7 +28,7 @@ Specto has no Apple Developer ID, so releases are ad-hoc signed and not notarize
      --target <commit> --title "Specto 1.0.0" --notes-file notes.md
    ```
 
-4. Once Specto has its own update key (below), sign the DMG and add it to `appcast.xml`.
+4. Sign the DMG and add it to `appcast.xml` (see [Signing a release](#signing-a-release)).
 
 ## Updates (Sparkle)
 
@@ -38,29 +38,29 @@ The app reads its update feed from `appcast.xml` on `main`:
 https://raw.githubusercontent.com/czubaker/Specto/main/appcast.xml
 ```
 
-`Scripts/build-app.sh` writes that URL into `SUFeedURL` (override with `SPECTO_SPARKLE_FEED_URL`). Automatic checks and automatic installs are off (`SUEnableAutomaticChecks` and `SUAllowsAutomaticUpdates` are false; `SPECTO_SPARKLE_AUTOMATIC_UPDATES=true` turns both on for a build). People can still check by hand in Settings → General → Updates.
+`Scripts/build-app.sh` writes that URL into `SUFeedURL` (override with `SPECTO_SPARKLE_FEED_URL`). Release builds check it once a day (`SUEnableAutomaticChecks`, `SUScheduledCheckInterval` 86400) and show Sparkle's update window, with Install, Skip, and Remind Me Later, when a newer build is listed. `SUAllowsAutomaticUpdates` adds that window's checkbox for installing future updates without asking; it's off until someone ticks it. People can turn the daily check off, or check by hand, in Settings → General → Updates and with Specto → Check for Updates. Debug builds don't check unless they're built with `SPECTO_SPARKLE_AUTOMATIC_UPDATES=true` (`false` turns checks off for a release build).
 
-The feed is empty for now. Sparkle needs an EdDSA key to accept an ad-hoc signed update: without one it falls back to Apple code signing, which no two ad-hoc builds satisfy. Kaset's public key was removed in the rename because only Kaset's maintainer holds its private key.
+Sparkle accepts an update only if its EdDSA signature matches `SUPublicEDKey` in the running app. Specto's public key is the default of `SPECTO_SPARKLE_PUBLIC_ED_KEY` in `Scripts/build-app.sh` (it isn't a secret), and every build since 1.0.0 ships with it. The key can't change: a build only takes updates signed with the key it shipped with.
 
-### TODO: give Specto its own EdDSA key
+The private key is in the maintainer's login Keychain under the Sparkle account `specto`. Keep a backup outside the repository (`.build/artifacts/sparkle/Sparkle/bin/generate_keys --account specto -x <file>`), and never commit it or paste it anywhere public: whoever holds it can ship updates to every Specto install.
 
-Do this before publishing 1.0.0 if possible: a build that ships without the public key can't take any Sparkle update, so its users would have to download the next version by hand.
+### Signing a release
 
-1. Build once (`swift build`) so SwiftPM downloads Sparkle's tools, then generate the key pair:
+After `swift build` has downloaded Sparkle's tools, sign the DMG with the key from the Keychain:
 
-   ```bash
-   .build/artifacts/sparkle/Sparkle/bin/generate_keys
-   ```
+```bash
+.build/artifacts/sparkle/Sparkle/bin/sign_update --account specto .build/release/Specto-1.0.0.dmg
+```
 
-   The private key goes into your login Keychain and the public key is printed. Back up the private key (`generate_keys -x <file>`) somewhere safe outside the repository. Never commit it or paste it anywhere public: whoever holds it can ship updates to every Specto install.
-2. Make the public key the default of `SPECTO_SPARKLE_PUBLIC_ED_KEY` in `Scripts/build-app.sh`. The public key isn't a secret. Once a build ships with it, the key can't change without breaking updates for that build.
-3. For each release, sign the DMG with the key from the Keychain:
+(`Scripts/sign-update.sh` does the same with a key file or `SPARKLE_PRIVATE_KEY`, but looks for `sign_update` only in Xcode's DerivedData and on `PATH`.) Then add an `<item>` at the top of the channel in `appcast.xml` with:
 
-   ```bash
-   .build/artifacts/sparkle/Sparkle/bin/sign_update .build/release/Specto-1.0.0.dmg
-   ```
+- `sparkle:edSignature` and `length` as `sign_update` prints them
+- `sparkle:version` set to the build number and `sparkle:shortVersionString` to the version
+- the release asset's URL, `https://github.com/czubaker/Specto/releases/download/1.0.0/Specto-1.0.0.dmg`
+- `<sparkle:minimumSystemVersion>15.4</sparkle:minimumSystemVersion>`
+- `<sparkle:releaseNotesLink>` pointing at the GitHub release
 
-   (`Scripts/sign-update.sh` does the same with a key file or `SPARKLE_PRIVATE_KEY`, but looks for `sign_update` only in Xcode's DerivedData and on `PATH`.) Then add an `<item>` to `appcast.xml` with the printed `sparkle:edSignature` and `length`, `sparkle:version` set to the build number, `sparkle:shortVersionString` set to the version, the release asset's URL (`https://github.com/czubaker/Specto/releases/download/1.0.0/Specto-1.0.0.dmg`), and `<sparkle:minimumSystemVersion>15.4</sparkle:minimumSystemVersion>`. Commit it to `main`; Sparkle sees it within minutes.
+Commit it to `main` after the release is published (the asset must exist first); Sparkle sees it within minutes.
 
 ## CI
 
