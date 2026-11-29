@@ -221,8 +221,9 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
         }
         let paginationEpoch = self.homePaginationEpoch
 
-        let data = try await self.request("browse", body: ["continuation": continuation])
-        let feed = YouTubeFeedParser.parseContinuation(data)
+        let feed = try await self.requestParsed("browse", body: ["continuation": continuation]) {
+            YouTubeFeedParser.parseContinuation($0)
+        }
         guard paginationEpoch == self.homePaginationEpoch else {
             self.logger.info("Discarding stale YouTube home continuation after feed reload")
             return nil
@@ -264,13 +265,14 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
         // the continuation token via the request body) so returning to Home
         // shows its rails immediately instead of re-fetching every topic over
         // the network — which made the rows "snap" in well after the grid.
-        let data = try await self.request(
+        try await self.requestParsed(
             "browse",
             body: ["continuation": continuation],
             ttl: APICache.TTL.home,
             bypassCache: forceRefresh
-        )
-        return YouTubeFeedParser.parseContinuation(data)
+        ) {
+            YouTubeFeedParser.parseContinuation($0)
+        }
     }
 
     // MARK: - Search
@@ -283,8 +285,9 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
             body["params"] = params
         }
 
-        let data = try await self.request("search", body: body, ttl: APICache.TTL.search)
-        var response = YouTubeSearchParser.parse(data)
+        var response = try await self.requestParsed("search", body: body, ttl: APICache.TTL.search) {
+            YouTubeSearchParser.parse($0)
+        }
         self.searchContinuation = response.continuation
         response.continuation = self.searchContinuation
         self.logger.info(
@@ -306,8 +309,9 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     }
 
     func getSearchContinuation(continuation: String) async throws -> YouTubeSearchResponse? {
-        let data = try await self.request("search", body: ["continuation": continuation])
-        return YouTubeSearchParser.parseContinuation(data)
+        try await self.requestParsed("search", body: ["continuation": continuation]) {
+            YouTubeSearchParser.parseContinuation($0)
+        }
     }
 
     // MARK: - Watch
@@ -315,8 +319,9 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     func getWatchNext(videoId: String) async throws -> WatchNextData {
         self.logger.info("Fetching watch-next data")
 
-        let data = try await self.request("next", body: ["videoId": videoId])
-        return WatchNextParser.parse(data)
+        return try await self.requestParsed("next", body: ["videoId": videoId]) {
+            WatchNextParser.parse($0)
+        }
     }
 
     func getWatchPage(videoId: String) async throws -> YouTubeWatchPage {
@@ -330,11 +335,13 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
             body: ["videoId": videoId],
             requestAuth: requestAuth
         )
-        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw YTMusicError.parseError(message: "Watch response is not a JSON object")
-        }
-
-        let watchData = WatchNextParser.parse(json)
+        // Off the main actor: the watch response is one of the largest.
+        let watchData = try await Task.detached(priority: .userInitiated) {
+            guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                throw YTMusicError.parseError(message: "Watch response is not a JSON object")
+            }
+            return WatchNextParser.parse(json)
+        }.value
         guard requestAuth.authenticated,
               let authenticationGeneration = requestAuth.authIdentityGeneration,
               let accountBinding,
@@ -378,8 +385,9 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     func getComments(continuation: String) async throws -> YouTubeCommentsPage {
         self.logger.info("Fetching YouTube comments page")
 
-        let data = try await self.request("next", body: ["continuation": continuation])
-        return YouTubeCommentsParser.parse(data)
+        return try await self.requestParsed("next", body: ["continuation": continuation]) {
+            YouTubeCommentsParser.parse($0)
+        }
     }
 
     func postComment(text: String, createCommentParams: String) async throws {
@@ -414,64 +422,71 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     func getChannel(channelId: String) async throws -> YouTubeChannelDetail {
         self.logger.info("Fetching YouTube channel page")
 
-        let data = try await self.request(
+        return try await self.requestParsed(
             "browse",
             body: ["browseId": channelId],
             ttl: APICache.TTL.artist
-        )
-        guard let detail = ChannelPageParser.parse(data, channelId: channelId) else {
-            throw YTMusicError.parseError(message: "Could not parse channel page")
+        ) { json in
+            guard let detail = ChannelPageParser.parse(json, channelId: channelId) else {
+                throw YTMusicError.parseError(message: "Could not parse channel page")
+            }
+            return detail
         }
-        return detail
     }
 
     func getChannelTab(channelId: String, params: String) async throws -> YouTubeChannelTabPage {
         self.logger.info("Fetching a YouTube channel tab")
-        let data = try await self.request(
+        return try await self.requestParsed(
             "browse",
             body: ["browseId": channelId, "params": params],
             ttl: APICache.TTL.artist
-        )
-        return ChannelTabParser.parsePage(data)
+        ) {
+            ChannelTabParser.parsePage($0)
+        }
     }
 
     func getChannelTabContinuation(_ continuation: String) async throws -> YouTubeChannelTabPage {
-        let data = try await self.request("browse", body: ["continuation": continuation])
-        return ChannelTabParser.parseContinuation(data)
+        try await self.requestParsed("browse", body: ["continuation": continuation]) {
+            ChannelTabParser.parseContinuation($0)
+        }
     }
 
     func getPlaylist(playlistId: String) async throws -> YouTubePlaylistDetail {
         self.logger.info("Fetching YouTube playlist page")
 
         let browseId = playlistId.hasPrefix("VL") ? playlistId : "VL\(playlistId)"
-        let data = try await self.request(
+        let id = playlistId.hasPrefix("VL") ? String(playlistId.dropFirst(2)) : playlistId
+        return try await self.requestParsed(
             "browse",
             body: ["browseId": browseId],
             ttl: APICache.TTL.playlist
-        )
-        let id = playlistId.hasPrefix("VL") ? String(playlistId.dropFirst(2)) : playlistId
-        return YouTubePlaylistPageParser.parse(data, playlistId: id)
+        ) {
+            YouTubePlaylistPageParser.parse($0, playlistId: id)
+        }
     }
 
     func getDestinationFeed(_ destination: YouTubeDestination) async throws -> YouTubeFeed {
         self.logger.info("Fetching YouTube destination feed: \(destination.rawValue)")
 
-        let data = try await self.request(
+        return try await self.requestParsed(
             "browse",
             body: ["browseId": destination.browseId],
             ttl: APICache.TTL.home
-        )
-        return YouTubeFeedParser.parse(data)
+        ) {
+            YouTubeFeedParser.parse($0)
+        }
     }
 
     func getFeedContinuation(continuation: String) async throws -> YouTubeFeed {
-        let data = try await self.request("browse", body: ["continuation": continuation])
-        return YouTubeFeedParser.parseContinuation(data)
+        try await self.requestParsed("browse", body: ["continuation": continuation]) {
+            YouTubeFeedParser.parseContinuation($0)
+        }
     }
 
     func getPrivateFeedContinuation(continuation: String) async throws -> YouTubeFeed {
-        let data = try await self.request("browse", body: ["continuation": continuation], authPolicy: .required)
-        return YouTubeFeedParser.parseContinuation(data)
+        try await self.requestParsed("browse", body: ["continuation": continuation], authPolicy: .required) {
+            YouTubeFeedParser.parseContinuation($0)
+        }
     }
 
     func getShorts() async throws -> [YouTubeVideo] {
@@ -510,8 +525,9 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     }
 
     private func searchShortsFallback() async throws -> [YouTubeVideo] {
-        let data = try await self.request("search", body: ["query": "#shorts"], ttl: APICache.TTL.search)
-        let feed = YouTubeFeedParser.parse(data)
+        let feed = try await self.requestParsed("search", body: ["query": "#shorts"], ttl: APICache.TTL.search) {
+            YouTubeFeedParser.parse($0)
+        }
         var seen = Set<String>()
         return feed.shorts.filter { seen.insert($0.videoId).inserted }
     }
@@ -521,12 +537,13 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     func getSubscriptionsFeed() async throws -> YouTubeFeed {
         self.logger.info("Fetching YouTube subscriptions feed")
 
-        let data = try await self.request(
+        return try await self.requestParsed(
             "browse",
             body: ["browseId": "FEsubscriptions"],
             ttl: APICache.TTL.home
-        )
-        return YouTubeFeedParser.parse(data)
+        ) {
+            YouTubeFeedParser.parse($0)
+        }
     }
 
     func getSubscribedChannels() async throws -> [YouTubeChannel] {
@@ -539,24 +556,26 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     func getHistory(forceRefresh: Bool) async throws -> YouTubeFeed {
         self.logger.info("Fetching YouTube watch history\(forceRefresh ? " (forced)" : "")")
 
-        let data = try await self.request(
+        return try await self.requestParsed(
             "browse",
             body: ["browseId": "FEhistory"],
             ttl: APICache.TTL.search,
             bypassCache: forceRefresh
-        )
-        return YouTubeFeedParser.parse(data)
+        ) {
+            YouTubeFeedParser.parse($0)
+        }
     }
 
     func getUserPlaylists() async throws -> [YouTubePlaylist] {
         self.logger.info("Fetching YouTube user playlists")
 
-        let data = try await self.request(
+        return try await self.requestParsed(
             "browse",
             body: ["browseId": "FEplaylist_aggregation"],
             ttl: APICache.TTL.library
-        )
-        return YouTubeFeedParser.collectPlaylists(data)
+        ) {
+            YouTubeFeedParser.collectPlaylists($0)
+        }
     }
 
     // MARK: - Actions
@@ -615,8 +634,9 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     }
 
     func getLiveChat(continuation: String) async throws -> YouTubeLiveChatPage {
-        let data = try await self.request("live_chat/get_live_chat", body: ["continuation": continuation])
-        return LiveChatParser.parse(data)
+        try await self.requestParsed("live_chat/get_live_chat", body: ["continuation": continuation]) {
+            LiveChatParser.parse($0)
+        }
     }
 
     func sendLiveChatMessage(text: String, params: String) async throws {
@@ -1193,6 +1213,86 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
             body: body,
             brandId: Self.cacheScope(accountIdentity: scopeIdentity, brandId: brandId)
         )
+    }
+
+    /// Like `request()`, but deserializes the response and runs `parse` on it
+    /// off the main actor, and caches the response's bytes rather than its
+    /// JSON tree. For the calls behind scrolling and opening pages (feeds,
+    /// their continuations, watch pages, comments, search, channels,
+    /// playlists): their responses run to megabytes, and deserializing and
+    /// walking one on the main actor stalls the UI for a frame or many.
+    private func requestParsed<Parsed: Sendable>(
+        _ endpoint: String,
+        body: [String: Any],
+        ttl: TimeInterval? = nil,
+        bypassCache: Bool = false,
+        authPolicy explicitAuthPolicy: RequestAuthPolicy? = nil,
+        parse: @escaping @Sendable ([String: Any]) throws -> Parsed
+    ) async throws -> Parsed {
+        // Capture generation and logical request order before auth-header awaits
+        // so invalidations and later requests still reject stale writes.
+        let cacheGeneration = self.cache.generation
+        let cacheWriteTicket = ttl.flatMap { _ in
+            self.cache.prepareWrite(cacheGeneration: cacheGeneration)
+        }
+        defer {
+            if let cacheWriteTicket {
+                self.cache.finishWrite(cacheWriteTicket)
+            }
+        }
+        let authPolicy = explicitAuthPolicy ?? self.authPolicy(forEndpoint: endpoint, body: body)
+        let requestAuth = try await self.buildRequestHeaders(authPolicy: authPolicy)
+
+        var fullBody = body
+        fullBody["context"] = self.buildContext(authenticated: requestAuth.authenticated)
+        let cacheKey = self.cacheKey(
+            forEndpoint: Self.cachePrefix + "data:" + endpoint,
+            body: fullBody,
+            ttl: ttl,
+            authenticated: requestAuth.authenticated
+        )
+        if let cacheKey, !bypassCache, let cached = self.cache.getData(key: cacheKey) {
+            self.logger.debug("Cache hit (data) for \(Self.cachePrefix)\(endpoint)")
+            let parsed = try await Self.parseOffMain(cached, parse: parse)
+            try self.validateAuthIdentity(
+                authenticated: requestAuth.authenticated,
+                generation: requestAuth.authIdentityGeneration
+            )
+            return parsed
+        }
+
+        let cacheWrite = cacheKey.flatMap { key in
+            cacheWriteTicket.flatMap { self.cache.beginWrite(for: key, ticket: $0) }
+        }
+
+        let data = try await self.requestData(endpoint, body: body, requestAuth: requestAuth)
+        // Parsing throws on a non-JSON 200, so bytes that don't parse are
+        // never cached.
+        let parsed = try await Self.parseOffMain(data, parse: parse)
+        try self.validateAuthIdentity(
+            authenticated: requestAuth.authenticated,
+            generation: requestAuth.authIdentityGeneration
+        )
+        try Task.checkCancellation()
+
+        // Only cache if no account switch / sign-out happened during the request.
+        if let ttl, let cacheKey, let cacheWrite {
+            self.cache.setDataIfCurrent(key: cacheKey, data: data, ttl: ttl, reservation: cacheWrite)
+        }
+        return parsed
+    }
+
+    /// Deserializes a response and parses it on a detached task.
+    private static func parseOffMain<Parsed: Sendable>(
+        _ data: Data,
+        parse: @escaping @Sendable ([String: Any]) throws -> Parsed
+    ) async throws -> Parsed {
+        try await Task.detached(priority: .userInitiated) {
+            guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                throw YTMusicError.parseError(message: "Response is not a JSON object")
+            }
+            return try parse(json)
+        }.value
     }
 
     /// Like `request()`, but returns the raw response bytes instead of a
