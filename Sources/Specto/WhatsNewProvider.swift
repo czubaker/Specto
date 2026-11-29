@@ -103,22 +103,21 @@ enum WhatsNewProvider {
         return nil
     }
 
-    /// Returns semantically equivalent tag spellings without considering another app version.
+    /// Returns semantically equivalent tag spellings without considering another app version:
+    /// Specto's plain tags (`1.0.0`) first, then the same spellings with a `v` prefix.
     private static func releaseTags(for version: WhatsNew.Version) -> [String] {
         let canonicalCore = "\(version.major).\(version.minor).\(version.patch)"
         let suffix = version.description.dropFirst(canonicalCore.count)
-        var tags = ["v\(version.description)"]
+        var spellings = [version.description]
 
-        guard version.patch == 0 else {
-            return tags
+        if version.patch == 0 {
+            spellings.append("\(version.major).\(version.minor)\(suffix)")
+            if version.minor == 0 {
+                spellings.append("\(version.major)\(suffix)")
+            }
         }
 
-        tags.append("v\(version.major).\(version.minor)\(suffix)")
-        if version.minor == 0 {
-            tags.append("v\(version.major)\(suffix)")
-        }
-
-        return tags
+        return spellings + spellings.map { "v\($0)" }
     }
 
     /// Fetches a release by tag — useful for testing a specific version.

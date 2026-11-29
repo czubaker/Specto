@@ -447,6 +447,58 @@ struct WhatsNewProviderTests {
         #expect(result == nil)
     }
 
+    @Test("Fetches a release tagged with the plain version, without a v")
+    func fetchesPlainVersionTag() async {
+        let session = MockURLProtocol.makeMockSession()
+
+        MockURLProtocol.setRequestHandler(for: session) { request in
+            guard let url = request.url else {
+                throw URLError(.badURL)
+            }
+
+            let body: [String: Any]
+            let statusCode: Int
+
+            if url.path == "/repos/czubaker/Specto/releases/tags/1.0.0" {
+                body = [
+                    "tag_name": "1.0.0",
+                    "name": "Specto 1.0.0",
+                    "body": "Plain-tag release notes",
+                    "html_url": "https://github.com/czubaker/Specto/releases/tag/1.0.0",
+                ]
+                statusCode = 200
+            } else {
+                body = [:]
+                statusCode = 404
+            }
+
+            let data = try JSONSerialization.data(withJSONObject: body)
+            guard let response = HTTPURLResponse(
+                url: url,
+                statusCode: statusCode,
+                httpVersion: nil,
+                headerFields: ["Content-Type": "application/json"]
+            ) else {
+                throw URLError(.badServerResponse)
+            }
+
+            return (response, data)
+        }
+        defer {
+            MockURLProtocol.reset(session: session)
+        }
+
+        let result = await WhatsNewProvider.fetchWhatsNew(
+            for: "1.0.0",
+            store: WhatsNewVersionStore(defaults: self.defaults),
+            session: session
+        )
+
+        #expect(result?.version == "1.0.0")
+        #expect(result?.title == "Specto 1.0.0")
+        #expect(result?.releaseNotes == "Plain-tag release notes")
+    }
+
     @Test("Fetches an exact short-form release tag")
     func fetchesExactShortFormTag() async {
         let session = MockURLProtocol.makeMockSession()
