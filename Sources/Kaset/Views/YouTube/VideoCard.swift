@@ -14,10 +14,15 @@ struct VideoCard: View {
             VideoThumbnailView(video: self.video, targetSize: self.thumbnailSize)
 
             VStack(alignment: .leading, spacing: 3) {
+                // Both title lines are always reserved, so every card in a
+                // grid row or shelf is the same height: a one-line title sits
+                // where a two-line one starts, and a lazy shelf, which sizes
+                // its height from the cards it has built, never squeezes a
+                // card's thumbnail or title.
                 Text(self.video.title)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.primary)
-                    .lineLimit(2)
+                    .lineLimit(2, reservesSpace: true)
                     .multilineTextAlignment(.leading)
 
                 if let channelName = self.video.channelName {

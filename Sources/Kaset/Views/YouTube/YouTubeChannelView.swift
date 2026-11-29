@@ -190,8 +190,7 @@ struct YouTubeChannelView: View {
                 Label(String(localized: "No videos"), systemImage: "rectangle.portrait.on.rectangle.portrait.angled")
             }
         } else {
-            let zoom = self.gridSettings.youtubeGridZoom
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150 * zoom, maximum: 220 * zoom), spacing: 14)], spacing: 20) {
+            LazyVGrid(columns: YouTubeGridZoom.shortsColumns(zoom: self.gridSettings.youtubeGridZoom), spacing: 20) {
                 ForEach(shorts) { short in
                     NavigationLink(value: YouTubeRoute.watch(short)) {
                         YouTubeShortCard(video: short)
@@ -320,7 +319,7 @@ struct YouTubeShortCard: View {
             Text(self.video.title)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.primary)
-                .lineLimit(2)
+                .lineLimit(2, reservesSpace: true)
                 .multilineTextAlignment(.leading)
 
             if let views = self.video.viewCountText {

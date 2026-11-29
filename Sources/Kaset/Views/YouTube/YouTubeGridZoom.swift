@@ -30,9 +30,16 @@ enum YouTubeGridZoom {
 
     // MARK: Layout
 
-    /// The adaptive grid every YouTube card page uses, scaled.
+    /// The adaptive grid every YouTube card page uses, scaled. Cards sit at
+    /// the top of their row (a grid centres each cell in its row by default),
+    /// so a card's thumbnail never drops when its neighbour is taller.
     static func columns(zoom: Double) -> [GridItem] {
-        [GridItem(.adaptive(minimum: 210 * zoom, maximum: 320 * zoom), spacing: 16)]
+        [GridItem(.adaptive(minimum: 210 * zoom, maximum: 320 * zoom), spacing: 16, alignment: .top)]
+    }
+
+    /// The narrower grid of a channel's vertical Shorts cards, scaled.
+    static func shortsColumns(zoom: Double) -> [GridItem] {
+        [GridItem(.adaptive(minimum: 150 * zoom, maximum: 220 * zoom), spacing: 14, alignment: .top)]
     }
 
     /// Rail cards match the music video card width at the standard zoom.

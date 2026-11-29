@@ -39,7 +39,7 @@ struct ArtistDiscographyView: View {
     private var gridView: some View {
         ScrollView {
             LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 160), spacing: 16)],
+                columns: [GridItem(.adaptive(minimum: 160), spacing: 16, alignment: .top)],
                 spacing: 20
             ) {
                 ForEach(self.viewModel.albums) { album in
@@ -89,7 +89,7 @@ struct ArtistDiscographyView: View {
 
             Text(album.title)
                 .font(.system(size: 13, weight: .medium))
-                .lineLimit(2)
+                .lineLimit(2, reservesSpace: true)
                 .multilineTextAlignment(.leading)
                 .frame(width: 160, alignment: .leading)
 

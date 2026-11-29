@@ -200,6 +200,8 @@ struct CarouselShelfPagingControls: ViewModifier {
 // MARK: - CarouselShelfSection
 
 /// A reusable section that renders a header and a horizontal ``CarouselShelf`` of items.
+/// Items sit at the top of the shelf, so a card with a one-line title starts
+/// where its two-line neighbour does (cards also reserve both title lines).
 struct CarouselShelfSection<Items: RandomAccessCollection, ID: Hashable, Header: View, ItemContent: View>: View {
     let accessibilityLabel: String
     let items: Items
@@ -220,7 +222,7 @@ struct CarouselShelfSection<Items: RandomAccessCollection, ID: Hashable, Header:
         items: Items,
         id: KeyPath<Items.Element, ID>,
         sectionSpacing: CGFloat = 12,
-        itemAlignment: VerticalAlignment = .center,
+        itemAlignment: VerticalAlignment = .top,
         itemSpacing: CGFloat = 16,
         pageFraction: CGFloat = 0.85,
         showsControls: Bool = true,
@@ -275,7 +277,7 @@ extension CarouselShelfSection where Items.Element: Identifiable, ID == Items.El
         accessibilityLabel: String,
         items: Items,
         sectionSpacing: CGFloat = 12,
-        itemAlignment: VerticalAlignment = .center,
+        itemAlignment: VerticalAlignment = .top,
         itemSpacing: CGFloat = 16,
         pageFraction: CGFloat = 0.85,
         showsControls: Bool = true,

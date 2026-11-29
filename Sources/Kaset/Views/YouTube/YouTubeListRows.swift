@@ -151,7 +151,7 @@ struct YouTubePlaylistCard: View {
                 Text(self.playlist.title)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.primary)
-                    .lineLimit(2)
+                    .lineLimit(2, reservesSpace: true)
                     .multilineTextAlignment(.leading)
 
                 if let channelName = self.playlist.channelName {

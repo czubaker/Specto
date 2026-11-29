@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import Kaset
 
@@ -47,5 +48,13 @@ struct YouTubeGridZoomTests {
         #expect(YouTubeGridZoom.thumbnailSize(zoom: 1.15) == large)
         #expect(YouTubeGridZoom.thumbnailSize(zoom: 2) == large)
         #expect(YouTubeGridZoom.railCardWidth(zoom: 1) == 284)
+    }
+
+    @Test("Cards sit at the top of their grid row, so a one-line title starts where a two-line one does")
+    func cardsAlignToRowTop() {
+        for zoom in YouTubeGridZoom.levels {
+            let columns = YouTubeGridZoom.columns(zoom: zoom) + YouTubeGridZoom.shortsColumns(zoom: zoom)
+            #expect(columns.allSatisfy { $0.alignment == .top })
+        }
     }
 }

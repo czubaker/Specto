@@ -505,7 +505,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             // Title
             Text(album.title)
                 .font(.system(size: 12, weight: .medium))
-                .lineLimit(2)
+                .lineLimit(2, reservesSpace: true)
                 .multilineTextAlignment(.leading)
                 .frame(width: 140, alignment: .leading)
 
@@ -540,7 +540,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
 
             Text(playlist.title)
                 .font(.system(size: 12, weight: .medium))
-                .lineLimit(2)
+                .lineLimit(2, reservesSpace: true)
                 .multilineTextAlignment(.leading)
                 .frame(width: 140, alignment: .leading)
 
@@ -580,7 +580,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
 
             Text(artist.name)
                 .font(.system(size: 12, weight: .medium))
-                .lineLimit(2)
+                .lineLimit(2, reservesSpace: true)
                 .multilineTextAlignment(.center)
                 .frame(width: 140, alignment: .center)
 
@@ -698,7 +698,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
 
             Text(episode.title)
                 .font(.system(size: 12, weight: .medium))
-                .lineLimit(2)
+                .lineLimit(2, reservesSpace: true)
                 .multilineTextAlignment(.leading)
                 .frame(width: 220, alignment: .leading)
 
@@ -763,7 +763,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
 
                     Text(playlist.title)
                         .font(.system(size: 12, weight: .medium))
-                        .lineLimit(2)
+                        .lineLimit(2, reservesSpace: true)
                         .multilineTextAlignment(.leading)
                         .frame(width: 140, alignment: .leading)
                 }
@@ -818,7 +818,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
 
             Text(show.title)
                 .font(.system(size: 12, weight: .medium))
-                .lineLimit(2)
+                .lineLimit(2, reservesSpace: true)
                 .multilineTextAlignment(.leading)
                 .frame(width: 140, alignment: .leading)
         }
@@ -866,7 +866,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
 
             Text(artist.name)
                 .font(.system(size: 12, weight: .medium))
-                .lineLimit(2)
+                .lineLimit(2, reservesSpace: true)
                 .multilineTextAlignment(.center)
                 .frame(width: 120, alignment: .center)
         }

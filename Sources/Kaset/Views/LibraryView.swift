@@ -217,7 +217,7 @@ struct LibraryView: View {
             self.emptyStateView
         } else {
             LazyVGrid(columns: [
-                GridItem(.adaptive(minimum: self.libraryItemSize, maximum: 200), spacing: self.libraryItemSpacing),
+                GridItem(.adaptive(minimum: self.libraryItemSize, maximum: 200), spacing: self.libraryItemSpacing, alignment: .top),
             ], spacing: 24) {
                 ForEach(self.filteredItems) { item in
                     switch item {

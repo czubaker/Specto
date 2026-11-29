@@ -156,7 +156,7 @@ private struct PodcastShowCard: View {
                 Text(self.show.title)
                     .font(.subheadline)
                     .fontWeight(.medium)
-                    .lineLimit(2)
+                    .lineLimit(2, reservesSpace: true)
                     .multilineTextAlignment(.leading)
 
                 // Author
@@ -210,7 +210,7 @@ private struct PodcastEpisodeCard: View {
                 Text(self.episode.title)
                     .font(.subheadline)
                     .fontWeight(.medium)
-                    .lineLimit(2)
+                    .lineLimit(2, reservesSpace: true)
                     .multilineTextAlignment(.leading)
 
                 // Show name and date

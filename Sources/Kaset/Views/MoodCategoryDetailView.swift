@@ -216,7 +216,7 @@ private struct ItemCardContent: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(self.item.title)
                 .font(.system(size: 13, weight: .medium))
-                .lineLimit(2)
+                .lineLimit(2, reservesSpace: true)
                 .multilineTextAlignment(.leading)
                 .frame(width: Self.cardWidth, alignment: .leading)
 

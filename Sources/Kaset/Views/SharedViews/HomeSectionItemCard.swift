@@ -280,10 +280,12 @@ struct HomeSectionItemCard: View, Equatable {
 
     private var titleAndSubtitle: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
+            // Both title lines reserved, so the shelf's cards share one
+            // height; the explicit badge sits on the first line.
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(self.item.title)
                     .font(.system(size: 13, weight: .medium))
-                    .lineLimit(2)
+                    .lineLimit(2, reservesSpace: true)
                     .multilineTextAlignment(.leading)
 
                 if case let .song(song) = self.item, song.isExplicit == true {

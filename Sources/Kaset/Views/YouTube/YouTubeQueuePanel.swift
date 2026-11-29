@@ -110,7 +110,8 @@ private struct YouTubeQueueRow: View {
 
     var body: some View {
         Button(action: self.action) {
-            HStack(spacing: 10) {
+            // Top-aligned, so a one-line title starts level with a two-line one.
+            HStack(alignment: .top, spacing: 10) {
                 CachedAsyncImage(url: self.video.thumbnailURL, targetSize: CGSize(width: 96, height: 54)) { image in
                     image
                         .resizable()
