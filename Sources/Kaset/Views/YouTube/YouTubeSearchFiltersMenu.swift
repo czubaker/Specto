@@ -33,15 +33,13 @@ struct YouTubeSearchFiltersMenu: View {
                 }
             }
         } label: {
-            Label(
-                String(localized: "Filters"),
-                systemImage: self.viewModel.hasSearchFilters
-                    ? "line.3.horizontal.decrease.circle.fill"
-                    : "line.3.horizontal.decrease.circle"
-            )
+            ChipMenuLabel(title: String(localized: "Filters"), systemImage: "line.3.horizontal.decrease")
         }
-        .menuStyle(.button)
-        .fixedSize()
+        // Drawn as a chip beside the result-kind chips, filled while filters
+        // are in effect.
+        .chipMenuStyle(isActive: self.viewModel.hasSearchFilters)
+        .accessibilityLabel(String(localized: "Filters"))
+        .accessibilityAddTraits(self.viewModel.hasSearchFilters ? .isSelected : [])
         .help(String(localized: "Filters"))
     }
 }

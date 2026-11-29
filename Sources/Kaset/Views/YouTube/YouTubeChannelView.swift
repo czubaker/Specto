@@ -55,7 +55,12 @@ struct YouTubeChannelView: View {
                 self.header(for: detail.channel)
 
                 if detail.tabs.count > 1 {
-                    self.tabPicker(detail.tabs)
+                    HStack(spacing: 12) {
+                        self.tabPicker(detail.tabs)
+                        if let sortOptions = self.selectedTabSortOptions {
+                            self.sortPicker(sortOptions)
+                        }
+                    }
                 }
 
                 if let tab = self.viewModel.selectedTab, tab.kind != .home {
@@ -72,31 +77,35 @@ struct YouTubeChannelView: View {
     }
 
     /// Home, Videos, Shorts, Live, Playlists, as the channel names them.
+    @ViewBuilder
     private func tabPicker(_ tabs: [YouTubeChannelTab]) -> some View {
-        Picker(String(localized: "Channel Section"), selection: Binding(
-            get: { self.viewModel.selectedTab ?? tabs.first },
-            set: { tab in
-                guard let tab else { return }
-                Task { await self.viewModel.select(tab) }
-            }
-        )) {
-            ForEach(tabs) { tab in
-                Text(tab.title).tag(Optional(tab))
-            }
+        if let firstTab = tabs.first {
+            ChipBar(
+                String(localized: "Channel Section"),
+                selection: Binding(
+                    get: { self.viewModel.selectedTab ?? firstTab },
+                    set: { tab in
+                        Task { await self.viewModel.select(tab) }
+                    }
+                ),
+                options: tabs
+            ) { $0.title }
         }
-        .pickerStyle(.segmented)
-        .labelsHidden()
-        .fixedSize()
+    }
+
+    /// The sorts the tab on screen offers, once its first page is in; shown
+    /// beside the tabs.
+    private var selectedTabSortOptions: [YouTubeChannelSortOption]? {
+        guard let tab = self.viewModel.selectedTab, tab.kind != .home,
+              let options = self.viewModel.page(for: tab)?.sortOptions, !options.isEmpty
+        else { return nil }
+        return options
     }
 
     @ViewBuilder
     private func tabContent(for tab: YouTubeChannelTab) -> some View {
         if let page = self.viewModel.page(for: tab) {
             VStack(alignment: .leading, spacing: 16) {
-                if !page.sortOptions.isEmpty {
-                    self.sortPicker(page.sortOptions)
-                }
-
                 if self.viewModel.loadingTabs.contains(tab.params) {
                     ProgressView()
                         .frame(maxWidth: .infinity)
@@ -128,22 +137,30 @@ struct YouTubeChannelView: View {
         }
     }
 
-    /// Latest, Popular, Oldest.
+    /// Latest, Popular, Oldest, as a pull-down chip.
     private func sortPicker(_ options: [YouTubeChannelSortOption]) -> some View {
-        Picker(String(localized: "Sort Order"), selection: Binding(
-            get: { options.first(where: \.isSelected)?.title ?? options.first?.title ?? "" },
-            set: { title in
-                guard let option = options.first(where: { $0.title == title }) else { return }
-                Task { await self.viewModel.selectSort(option) }
+        let selectedTitle = options.first(where: \.isSelected)?.title ?? options.first?.title ?? ""
+        return Menu {
+            Picker(String(localized: "Sort Order"), selection: Binding(
+                get: { selectedTitle },
+                set: { title in
+                    guard let option = options.first(where: { $0.title == title }) else { return }
+                    Task { await self.viewModel.selectSort(option) }
+                }
+            )) {
+                ForEach(options) { option in
+                    Text(option.title).tag(option.title)
+                }
             }
-        )) {
-            ForEach(options) { option in
-                Text(option.title).tag(option.title)
-            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } label: {
+            ChipMenuLabel(title: selectedTitle, systemImage: "arrow.up.arrow.down")
         }
-        .pickerStyle(.segmented)
-        .labelsHidden()
-        .fixedSize()
+        .chipMenuStyle()
+        .accessibilityLabel(String(localized: "Sort Order"))
+        .accessibilityValue(selectedTitle)
+        .help(String(localized: "Sort Order"))
     }
 
     @ViewBuilder

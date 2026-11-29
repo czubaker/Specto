@@ -122,14 +122,12 @@ struct YouTubeSearchView: View {
             .compatGlass(in: Capsule())
 
             HStack(spacing: 10) {
-                Picker(String(localized: "Filter"), selection: self.$viewModel.selectedFilter) {
-                    ForEach(YouTubeSearchFilter.allCases) { filter in
-                        Text(filter.displayName).tag(filter)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .accessibilityIdentifier(AccessibilityID.YouTubeContent.searchFilter)
+                ChipBar(
+                    String(localized: "Filter"),
+                    selection: self.$viewModel.selectedFilter,
+                    options: YouTubeSearchFilter.allCases
+                ) { $0.displayName }
+                    .accessibilityIdentifier(AccessibilityID.YouTubeContent.searchFilter)
 
                 if !self.viewModel.filterGroups.isEmpty {
                     YouTubeSearchFiltersMenu(viewModel: self.viewModel)

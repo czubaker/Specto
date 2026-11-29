@@ -16,17 +16,15 @@ struct YouTubeExploreView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker(String(localized: "Category"), selection: self.$viewModel.selectedDestination) {
-                ForEach(YouTubeDestination.allCases) { destination in
-                    Text(destination.displayName).tag(destination)
-                }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
-            .padding(.bottom, 12)
-            .accessibilityIdentifier(AccessibilityID.YouTubeContent.exploreCategory)
+            ChipBar(
+                String(localized: "Category"),
+                selection: self.$viewModel.selectedDestination,
+                options: YouTubeDestination.allCases
+            ) { $0.displayName }
+                .padding(.horizontal, DetailContentLayout.horizontalInset)
+                .padding(.top, 16)
+                .padding(.bottom, 12)
+                .accessibilityIdentifier(AccessibilityID.YouTubeContent.exploreCategory)
 
             Group {
                 switch self.viewModel.loadingState {
