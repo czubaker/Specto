@@ -85,7 +85,7 @@ struct ArtistDiscographyView: View {
 
             Text(album.title)
                 .font(.system(size: 13, weight: .medium))
-                .lineLimit(2, reservesSpace: true)
+                .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .frame(width: 160, alignment: .leading)
 

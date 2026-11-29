@@ -146,12 +146,12 @@ struct YouTubePlaylistCard: View {
             YouTubePlaylistThumbnail(playlist: self.playlist, targetSize: CGSize(width: 320, height: 180), iconSize: 24)
 
             VStack(alignment: .leading, spacing: 3) {
-                // Both lines reserved, as in `VideoCard`, so cards in a grid
-                // row share one height and their titles one top.
+                // The channel follows the title directly; the grid
+                // top-aligns its cards, as with `VideoCard`.
                 Text(self.playlist.title)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.primary)
-                    .lineLimit(2, reservesSpace: true)
+                    .lineLimit(2)
                     .multilineTextAlignment(.leading)
 
                 if let channelName = self.playlist.channelName {

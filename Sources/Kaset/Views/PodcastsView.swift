@@ -147,20 +147,24 @@ private struct PodcastShowCard: View {
                 .clipShape(.rounded(CornerRadius.medium))
                 .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
-                // Title
-                Text(self.show.title)
-                    .font(.subheadline)
-                    .fontWeight(.medium)
-                    .lineLimit(2, reservesSpace: true)
-                    .multilineTextAlignment(.leading)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(self.show.title)
+                        .font(.subheadline)
+                        .fontWeight(.medium)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
 
-                // Author
-                if let author = show.author {
-                    Text(author)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                    if let author = show.author {
+                        Text(author)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
                 }
+                .shelfCardHeight(spacing: 8, lines: [
+                    ShelfCardLine(font: .subheadline.weight(.medium), lines: 2),
+                    ShelfCardLine(font: .caption),
+                ])
             }
             .frame(width: 160)
         }
@@ -201,34 +205,42 @@ private struct PodcastEpisodeCard: View {
                 }
                 .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
-                // Title
-                Text(self.episode.title)
-                    .font(.subheadline)
-                    .fontWeight(.medium)
-                    .lineLimit(2, reservesSpace: true)
-                    .multilineTextAlignment(.leading)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(self.episode.title)
+                        .font(.subheadline)
+                        .fontWeight(.medium)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
 
-                // Show name and date
-                HStack(spacing: 4) {
-                    if let showTitle = episode.showTitle {
-                        Text(showTitle)
-                            .lineLimit(1)
+                    // Show name and date
+                    HStack(spacing: 4) {
+                        if let showTitle = episode.showTitle {
+                            Text(showTitle)
+                                .lineLimit(1)
+                        }
+                        if self.episode.showTitle != nil, self.episode.publishedDate != nil {
+                            Text(String(localized: "•"))
+                        }
+                        if let date = episode.publishedDate {
+                            Text(date)
+                        }
                     }
-                    if self.episode.showTitle != nil, self.episode.publishedDate != nil {
-                        Text(String(localized: "•"))
-                    }
-                    if let date = episode.publishedDate {
-                        Text(date)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                    // Progress bar (Apple Podcasts style)
+                    if self.episode.playbackProgress > 0 {
+                        ProgressView(value: self.episode.playbackProgress)
+                            .tint(self.episode.isPlayed ? .secondary : .accentColor)
                     }
                 }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-                // Progress bar (Apple Podcasts style)
-                if self.episode.playbackProgress > 0 {
-                    ProgressView(value: self.episode.playbackProgress)
-                        .tint(self.episode.isPlayed ? .secondary : .accentColor)
-                }
+                // The last line stands in for the progress bar, which is
+                // shorter than a line of text.
+                .shelfCardHeight(spacing: 8, lines: [
+                    ShelfCardLine(font: .subheadline.weight(.medium), lines: 2),
+                    ShelfCardLine(font: .caption),
+                    ShelfCardLine(font: .caption),
+                ])
             }
             .frame(width: 200)
         }

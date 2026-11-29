@@ -201,7 +201,8 @@ struct CarouselShelfPagingControls: ViewModifier {
 
 /// A reusable section that renders a header and a horizontal ``CarouselShelf`` of items.
 /// Items sit at the top of the shelf, so a card with a one-line title starts
-/// where its two-line neighbour does (cards also reserve both title lines).
+/// where its two-line neighbour does; cards keep one height with
+/// `shelfCardHeight(spacing:lines:alignment:)`.
 struct CarouselShelfSection<Items: RandomAccessCollection, ID: Hashable, Header: View, ItemContent: View>: View {
     let accessibilityLabel: String
     let items: Items
@@ -300,6 +301,46 @@ extension CarouselShelfSection where Items.Element: Identifiable, ID == Items.El
             header: header,
             itemContent: itemContent
         )
+    }
+}
+
+// MARK: - ShelfCardLine
+
+/// A line of a shelf card's text, for
+/// `shelfCardHeight(spacing:lines:alignment:)`: its font
+/// and the most lines it can take.
+struct ShelfCardLine {
+    let font: Font
+    var lines = 1
+}
+
+extension View {
+    /// Keeps a card's text block in a shelf as tall as it is with every line
+    /// filled (`lines`, stacked `spacing` apart), while the text itself stays
+    /// packed at the top: a one-line title is followed directly by the line
+    /// under it, and the spare line goes below the card's last line.
+    ///
+    /// A lazy shelf sizes its height from the cards it has built, so a later
+    /// card taller than those would be squeezed (its title cut to one line,
+    /// its thumbnail shrunk). Cards of one height never are.
+    func shelfCardHeight(
+        spacing: CGFloat,
+        lines: [ShelfCardLine],
+        alignment: HorizontalAlignment = .leading
+    ) -> some View {
+        ZStack(alignment: Alignment(horizontal: alignment, vertical: .top)) {
+            VStack(spacing: spacing) {
+                ForEach(lines.indices, id: \.self) { index in
+                    Text(verbatim: " ")
+                        .font(lines[index].font)
+                        .lineLimit(lines[index].lines, reservesSpace: true)
+                }
+            }
+            .hidden()
+            .accessibilityHidden(true)
+
+            self
+        }
     }
 }
 

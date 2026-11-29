@@ -278,14 +278,15 @@ struct HomeSectionItemCard: View, Equatable {
         )
     }
 
+    /// The title (up to two lines) with the subtitle right under it; the card
+    /// keeps the height of both title lines, so the shelf's cards share one.
     private var titleAndSubtitle: some View {
         VStack(alignment: .leading, spacing: 4) {
-            // Both title lines reserved, so the shelf's cards share one
-            // height; the explicit badge sits on the first line.
+            // The explicit badge sits on the title's first line.
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(self.item.title)
                     .font(.system(size: 13, weight: .medium))
-                    .lineLimit(2, reservesSpace: true)
+                    .lineLimit(2)
                     .multilineTextAlignment(.leading)
 
                 if case let .song(song) = self.item, song.isExplicit == true {
@@ -302,6 +303,10 @@ struct HomeSectionItemCard: View, Equatable {
                     .frame(width: self.cardWidth, alignment: .leading)
             }
         }
+        .shelfCardHeight(spacing: 4, lines: [
+            ShelfCardLine(font: .system(size: 13, weight: .medium), lines: 2),
+            ShelfCardLine(font: .system(size: 11)),
+        ])
     }
 
     private var cardWidth: CGFloat {

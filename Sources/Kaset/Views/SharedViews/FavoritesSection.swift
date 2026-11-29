@@ -243,11 +243,13 @@ private struct FavoriteItemCard: View {
         )
     }
 
+    /// The title (up to two lines) with the subtitle right under it; the card
+    /// keeps the height of both title lines, so the shelf's cards share one.
     private var titleAndSubtitle: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(self.item.title)
                 .font(.system(size: 13, weight: .medium))
-                .lineLimit(2, reservesSpace: true)
+                .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .frame(width: Self.cardWidth, alignment: .leading)
 
@@ -259,6 +261,10 @@ private struct FavoriteItemCard: View {
                     .frame(width: Self.cardWidth, alignment: .leading)
             }
         }
+        .shelfCardHeight(spacing: 4, lines: [
+            ShelfCardLine(font: .system(size: 13, weight: .medium), lines: 2),
+            ShelfCardLine(font: .system(size: 11)),
+        ])
     }
 }
 

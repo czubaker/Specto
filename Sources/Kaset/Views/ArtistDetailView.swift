@@ -477,6 +477,17 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
         )
     }
 
+    // MARK: - Shelf Cards
+
+    private static let shelfTitleFont = Font.system(size: 12, weight: .medium)
+    private static let shelfDetailFont = Font.system(size: 11)
+    /// A shelf card's title (up to two lines) and the line under it: the
+    /// height every card in the shelf keeps.
+    private static let shelfCardLines = [
+        ShelfCardLine(font: Self.shelfTitleFont, lines: 2),
+        ShelfCardLine(font: Self.shelfDetailFont),
+    ]
+
     private func albumCard(_ album: Album) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             // Thumbnail
@@ -497,20 +508,21 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             .clipShape(.rounded(CornerRadius.medium))
             .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
-            // Title
-            Text(album.title)
-                .font(.system(size: 12, weight: .medium))
-                .lineLimit(2, reservesSpace: true)
-                .multilineTextAlignment(.leading)
-                .frame(width: 140, alignment: .leading)
-
-            // Year
-            if let year = album.year {
-                Text(year)
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(album.title)
+                    .font(Self.shelfTitleFont)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
                     .frame(width: 140, alignment: .leading)
+
+                if let year = album.year {
+                    Text(year)
+                        .font(Self.shelfDetailFont)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 140, alignment: .leading)
+                }
             }
+            .shelfCardHeight(spacing: 8, lines: Self.shelfCardLines)
         }
     }
 
@@ -533,24 +545,27 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             .clipShape(.rounded(CornerRadius.medium))
             .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
-            Text(playlist.title)
-                .font(.system(size: 12, weight: .medium))
-                .lineLimit(2, reservesSpace: true)
-                .multilineTextAlignment(.leading)
-                .frame(width: 140, alignment: .leading)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(playlist.title)
+                    .font(Self.shelfTitleFont)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .frame(width: 140, alignment: .leading)
 
-            if let authorName = playlist.author?.name, !authorName.isEmpty {
-                Text(authorName)
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .frame(width: 140, alignment: .leading)
-            } else if let trackCount = playlist.trackCount {
-                Text(trackCount == 1 ? "1 song" : "\(trackCount) songs")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 140, alignment: .leading)
+                if let authorName = playlist.author?.name, !authorName.isEmpty {
+                    Text(authorName)
+                        .font(Self.shelfDetailFont)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .frame(width: 140, alignment: .leading)
+                } else if let trackCount = playlist.trackCount {
+                    Text(trackCount == 1 ? "1 song" : "\(trackCount) songs")
+                        .font(Self.shelfDetailFont)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 140, alignment: .leading)
+                }
             }
+            .shelfCardHeight(spacing: 8, lines: Self.shelfCardLines)
         }
     }
 
@@ -573,20 +588,27 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             .clipShape(.circle)
             .cardArtworkHoverLift(in: .circle)
 
-            Text(artist.name)
-                .font(.system(size: 12, weight: .medium))
-                .lineLimit(2, reservesSpace: true)
-                .multilineTextAlignment(.center)
-                .frame(width: 140, alignment: .center)
-
-            if let subtitle = artist.subtitle {
-                Text(subtitle)
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .center, spacing: 8) {
+                Text(artist.name)
+                    .font(Self.shelfTitleFont)
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
                     .frame(width: 140, alignment: .center)
+
+                if let subtitle = artist.subtitle {
+                    Text(subtitle)
+                        .font(Self.shelfDetailFont)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .frame(width: 140, alignment: .center)
+                }
             }
+            .shelfCardHeight(
+                spacing: 8,
+                lines: [ShelfCardLine(font: Self.shelfTitleFont, lines: 2), ShelfCardLine(font: Self.shelfDetailFont, lines: 2)],
+                alignment: .center
+            )
         }
     }
 
@@ -691,18 +713,21 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             }
             .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
-            Text(episode.title)
-                .font(.system(size: 12, weight: .medium))
-                .lineLimit(2, reservesSpace: true)
-                .multilineTextAlignment(.leading)
-                .frame(width: 220, alignment: .leading)
-
-            if let subtitle = episode.subtitle {
-                Text(subtitle)
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(episode.title)
+                    .font(Self.shelfTitleFont)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
                     .frame(width: 220, alignment: .leading)
+
+                if let subtitle = episode.subtitle {
+                    Text(subtitle)
+                        .font(Self.shelfDetailFont)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 220, alignment: .leading)
+                }
             }
+            .shelfCardHeight(spacing: 8, lines: Self.shelfCardLines)
         }
     }
 
@@ -757,10 +782,11 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                     .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
                     Text(playlist.title)
-                        .font(.system(size: 12, weight: .medium))
-                        .lineLimit(2, reservesSpace: true)
+                        .font(Self.shelfTitleFont)
+                        .lineLimit(2)
                         .multilineTextAlignment(.leading)
                         .frame(width: 140, alignment: .leading)
+                        .shelfCardHeight(spacing: 8, lines: [ShelfCardLine(font: Self.shelfTitleFont, lines: 2)])
                 }
             }
             .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
@@ -812,10 +838,11 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
             Text(show.title)
-                .font(.system(size: 12, weight: .medium))
-                .lineLimit(2, reservesSpace: true)
+                .font(Self.shelfTitleFont)
+                .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .frame(width: 140, alignment: .leading)
+                .shelfCardHeight(spacing: 8, lines: [ShelfCardLine(font: Self.shelfTitleFont, lines: 2)])
         }
     }
 
@@ -860,10 +887,11 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             .cardArtworkHoverLift(in: .circle)
 
             Text(artist.name)
-                .font(.system(size: 12, weight: .medium))
-                .lineLimit(2, reservesSpace: true)
+                .font(Self.shelfTitleFont)
+                .lineLimit(2)
                 .multilineTextAlignment(.center)
                 .frame(width: 120, alignment: .center)
+                .shelfCardHeight(spacing: 8, lines: [ShelfCardLine(font: Self.shelfTitleFont, lines: 2)], alignment: .center)
         }
     }
 

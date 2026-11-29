@@ -8,35 +8,30 @@ struct VideoCard: View {
     let video: YouTubeVideo
     /// The thumbnail's decode size; larger for zoomed-in Home cards.
     var thumbnailSize = CGSize(width: 320, height: 180)
+    /// In a shelf every card keeps the height of a two-line title, below its
+    /// last line, so the lazy shelf never squeezes a later, taller card.
+    var isInShelf = false
+
+    private static let detailsSpacing: CGFloat = 3
+    private static let titleFont = Font.system(size: 13, weight: .semibold)
+    private static let detailFont = Font.system(size: 11)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             VideoThumbnailView(video: self.video, targetSize: self.thumbnailSize)
 
-            VStack(alignment: .leading, spacing: 3) {
-                // Both title lines are always reserved, so every card in a
-                // grid row or shelf is the same height: a one-line title sits
-                // where a two-line one starts, and a lazy shelf, which sizes
-                // its height from the cards it has built, never squeezes a
-                // card's thumbnail or title.
-                Text(self.video.title)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.primary)
-                    .lineLimit(2, reservesSpace: true)
-                    .multilineTextAlignment(.leading)
-
-                if let channelName = self.video.channelName {
-                    Text(channelName)
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-
-                if let metaText = self.metaText {
-                    Text(metaText)
-                        .font(.system(size: 11))
-                        .foregroundStyle(.tertiary)
-                        .lineLimit(1)
+            Group {
+                if self.isInShelf {
+                    self.details.shelfCardHeight(
+                        spacing: Self.detailsSpacing,
+                        lines: [
+                            ShelfCardLine(font: Self.titleFont, lines: 2),
+                            ShelfCardLine(font: Self.detailFont),
+                            ShelfCardLine(font: Self.detailFont),
+                        ]
+                    )
+                } else {
+                    self.details
                 }
             }
             .padding(.horizontal, 2)
@@ -44,6 +39,33 @@ struct VideoCard: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(self.accessibilityText)
+    }
+
+    /// The title, up to two lines, with the channel and metadata lines right
+    /// under it. Cards are top-aligned in their grid row, so a one-line title
+    /// starts where a two-line one does.
+    private var details: some View {
+        VStack(alignment: .leading, spacing: Self.detailsSpacing) {
+            Text(self.video.title)
+                .font(Self.titleFont)
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+
+            if let channelName = self.video.channelName {
+                Text(channelName)
+                    .font(Self.detailFont)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+
+            if let metaText = self.metaText {
+                Text(metaText)
+                    .font(Self.detailFont)
+                    .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+            }
+        }
     }
 
     private var metaText: String? {

@@ -322,11 +322,10 @@ struct YouTubeShortCard: View {
                 }
                 .clipShape(.rounded(CornerRadius.medium))
 
-            // Both lines reserved, as in `VideoCard`.
             Text(self.video.title)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.primary)
-                .lineLimit(2, reservesSpace: true)
+                .lineLimit(2)
                 .multilineTextAlignment(.leading)
 
             if let views = self.video.viewCountText {

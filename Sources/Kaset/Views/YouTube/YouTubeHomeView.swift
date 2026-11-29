@@ -141,7 +141,7 @@ struct YouTubeHomeView: View {
             NavigationLink(value: YouTubeRoute.watch(video)) {
                 // VideoCard has no intrinsic width; pin it for the horizontal
                 // LazyHStack (matches the music video card width).
-                VideoCard(video: video, thumbnailSize: self.thumbnailSize)
+                VideoCard(video: video, thumbnailSize: self.thumbnailSize, isInShelf: true)
                     .frame(width: self.railCardWidth)
             }
             .buttonStyle(.interactiveCard)
