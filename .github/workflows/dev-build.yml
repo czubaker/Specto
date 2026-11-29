@@ -11,7 +11,7 @@ on:
       - "**.swift"
       - "Package.swift"
       - "Info.plist"
-      - "Kaset.entitlements"
+      - "Specto.entitlements"
       - "Sources/**"
       - "Tests/**"
       - "Scripts/**"
@@ -21,7 +21,7 @@ on:
       - "**.swift"
       - "Package.swift"
       - "Info.plist"
-      - "Kaset.entitlements"
+      - "Specto.entitlements"
       - "Sources/**"
       - "Tests/**"
       - "Scripts/**"
@@ -62,7 +62,7 @@ jobs:
       - name: Build app
         env:
           # Ad-hoc builds list App Intents in Shortcuts but macOS will not run them.
-          KASET_SIGNING: adhoc
+          SPECTO_SIGNING: adhoc
           ARCHES: "arm64 x86_64"
         run: |
           # Override version for dev builds
@@ -71,14 +71,14 @@ jobs:
           Scripts/build-app.sh release
 
       - name: Verify packaged app
-        run: Scripts/verify-release-app.sh .build/app/Kaset.app
+        run: Scripts/verify-release-app.sh .build/app/Specto.app
 
       - name: Create DMG
         run: |
-          APP_PATH=".build/app/Kaset.app"
+          APP_PATH=".build/app/Specto.app"
 
           if [ ! -d "$APP_PATH" ]; then
-            echo "Error: Could not find Kaset.app"
+            echo "Error: Could not find Specto.app"
             exit 1
           fi
 
@@ -89,15 +89,15 @@ jobs:
           cp -R "$APP_PATH" dmg_contents/
 
           # Create DMG
-          hdiutil create -volname "Kaset-dev" \
+          hdiutil create -volname "Specto-dev" \
             -srcfolder dmg_contents \
             -ov -format UDZO \
-            kaset-dev.dmg
+            specto-dev.dmg
 
       - name: Upload DMG
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4
         if: github.event_name != 'pull_request'
         with:
-          name: kaset-dev-${{ steps.slug.outputs.sha_short }}
-          path: kaset-dev.dmg
+          name: specto-dev-${{ steps.slug.outputs.sha_short }}
+          path: specto-dev.dmg
           retention-days: 30
