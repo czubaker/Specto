@@ -50,8 +50,7 @@ struct YouTubeLyricsPanel: View {
             self.content
         }
         .frame(height: self.isShowingLyrics ? 420 : nil)
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .clipShape(.rect(cornerRadius: 12, style: .continuous))
+        .youtubeWatchPanel()
         .onChange(of: "\(self.title)|\(self.channelName ?? "")", initial: true) {
             self.model.updateQuery(title: self.title, channelName: self.channelName)
         }
@@ -75,6 +74,7 @@ struct YouTubeLyricsPanel: View {
                 Button(String(localized: "Find Lyrics")) {
                     self.model.find(duration: self.duration)
                 }
+                .compatGlassButton()
                 .controlSize(.small)
                 self.autoFindToggle
             }

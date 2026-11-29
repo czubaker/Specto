@@ -118,7 +118,8 @@ struct YouTubeSearchView: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(.quaternary.opacity(0.5), in: Capsule())
+            // Glass, like the music search field.
+            .compatGlass(in: Capsule())
 
             HStack(spacing: 10) {
                 Picker(String(localized: "Filter"), selection: self.$viewModel.selectedFilter) {

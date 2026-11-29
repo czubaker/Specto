@@ -34,8 +34,22 @@ struct YouTubeWatchDescription: View {
             .buttonStyle(.plain)
         }
         .padding(12)
-        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .youtubeWatchPanel()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Description"))
+    }
+}
+
+// MARK: - Watch Page Panels
+
+extension View {
+    /// The well under the watch page's in-page panels (description, summary,
+    /// live chat, lyrics), so they read as one family. They scroll with the
+    /// page, so they are content, not glass; the queue and Ask Gemini panels
+    /// that float over the page are the glass ones.
+    func youtubeWatchPanel() -> some View {
+        self
+            .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
+            .clipShape(.rect(cornerRadius: 12))
     }
 }

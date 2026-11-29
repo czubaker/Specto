@@ -266,6 +266,8 @@ struct YouTubeWatchView: View {
                         .tint(.white)
                         .accessibilityIdentifier(AccessibilityID.YouTubeContent.watchMoveHere)
                     }
+                    // Over the black plate, in either appearance.
+                    .environment(\.colorScheme, .dark)
                 }
                 .clipShape(.rect(cornerRadius: 12))
                 .accessibilityIdentifier(AccessibilityID.YouTubeContent.watchSurface)
@@ -620,13 +622,8 @@ struct YouTubeWatchView: View {
                 } label: {
                     Text("Show more comments", comment: "Load more comments button")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 6)
-                        .background(Self.brandAccent, in: Capsule())
-                        .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .compatGlassButton()
             }
         }
         .accessibilityIdentifier(AccessibilityID.YouTubeContent.commentsSection)
@@ -816,7 +813,7 @@ private struct CommentThread: View {
                         systemImage: self.showsReplies ? "chevron.up" : "chevron.down"
                     )
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(.tint)
                 }
                 .buttonStyle(.plain)
                 .padding(.leading, Self.replyIndent)
@@ -1121,7 +1118,7 @@ private struct CommentRow: View {
                                 Text("Reply", comment: "Button under a comment that opens a field to reply to it")
                                     .font(.system(size: 11, weight: .semibold))
                             }
-                            .foregroundStyle(self.isReplying ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.tertiary))
+                            .foregroundStyle(self.isReplying ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -1235,7 +1232,8 @@ struct YouTubeChaptersSection: View {
                             } label: {
                                 ChapterCard(chapter: chapter, isActive: self.isActiveChapter(chapter))
                             }
-                            .buttonStyle(.interactiveRow)
+                            // The hover fill follows the card's corners.
+                            .buttonStyle(.interactiveRow(cornerRadius: 12))
                             .accessibilityLabel(
                                 String(localized: "Jump to chapter: \(chapter.title)")
                             )
@@ -1278,7 +1276,7 @@ private struct ChapterCard: View {
         .padding(8)
         .frame(width: 176, alignment: .leading)
         .background(self.isActive ? YouTubeWatchView.brandAccent.opacity(0.14) : Color.secondary.opacity(0.08), in: .rect(cornerRadius: 12))
-        .contentShape(.rect(cornerRadius: 10))
+        .contentShape(.rect(cornerRadius: 12))
     }
 
     private var thumbnail: some View {

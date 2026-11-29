@@ -76,5 +76,8 @@ struct YouTubeAutoplayCountdownOverlay: View {
             .frame(maxWidth: 440)
         }
         .animation(.linear(duration: 1), value: remaining)
+        // Over the dimmed video, in either appearance: the Cancel glass (or
+        // the macOS 15 material) stays dark under its white label.
+        .environment(\.colorScheme, .dark)
     }
 }

@@ -70,8 +70,7 @@ struct YouTubeLiveChatPanel: View {
             }
         }
         .frame(height: 460)
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .clipShape(.rect(cornerRadius: 12, style: .continuous))
+        .youtubeWatchPanel()
         .task(id: "\(self.continuation)|\(self.attempt)") {
             let model = YouTubeLiveChatViewModel(client: self.client)
             self.model = model
@@ -89,6 +88,7 @@ struct YouTubeLiveChatPanel: View {
                 Button(String(localized: "Try Again")) {
                     self.attempt += 1
                 }
+                .compatGlassButton()
             }
         } else if let model = self.model, model.isFinished {
             Text("The chat has ended.", comment: "Live chat panel after the chat stops")

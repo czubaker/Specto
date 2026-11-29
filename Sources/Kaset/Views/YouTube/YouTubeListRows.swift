@@ -126,7 +126,7 @@ struct YouTubePlaylistRowView: View {
             .overlay(alignment: .bottomTrailing) {
                 if let videoCountText = self.playlist.videoCountText {
                     Text(videoCountText)
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.system(size: 10, weight: .semibold).monospacedDigit())
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
                         .background(.black.opacity(0.75), in: .rect(cornerRadius: 4))
@@ -191,7 +191,7 @@ struct YouTubePlaylistCard: View {
             .overlay(alignment: .bottomTrailing) {
                 if let videoCountText = self.playlist.videoCountText {
                     Text(videoCountText)
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.system(size: 10, weight: .semibold).monospacedDigit())
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
                         .background(.black.opacity(0.75), in: .rect(cornerRadius: 4))

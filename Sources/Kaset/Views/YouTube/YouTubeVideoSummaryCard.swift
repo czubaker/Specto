@@ -28,6 +28,7 @@ struct YouTubeVideoSummaryCard: View {
                     Button(self.buttonTitle) {
                         self.model.summarize(title: self.title)
                     }
+                    .compatGlassButton()
                     .controlSize(.small)
                 }
             }
@@ -35,7 +36,7 @@ struct YouTubeVideoSummaryCard: View {
             self.content
         }
         .padding(12)
-        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .youtubeWatchPanel()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Summary"))
         .onDisappear {

@@ -416,7 +416,7 @@ struct YouTubeAskPanelView: View {
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
-                .background(Color.accentColor.opacity(0.12), in: .rect(cornerRadius: 10))
+                .background(.tint.opacity(0.12), in: .rect(cornerRadius: 10))
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .accessibilityLabel(
                     String(
