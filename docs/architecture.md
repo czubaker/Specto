@@ -83,7 +83,7 @@ Ask Gemini uses a route-owned, memory-only state machine. Visible messages and l
 Manages WebKit infrastructure for the app:
 
 - Owns a persistent `WKWebsiteDataStore` for runtime cookie storage
-- Backs up auth cookies to **macOS Keychain** for persistence across app updates
+- Backs up auth cookies to an owner-only file in the app's container, `Application Support/Specto/cookies.dat` ([ADR-0058](adr/0058-secrets-in-the-app-container.md))
 - Provides cookie access via `getAllCookies()`
 - Observes cookie changes via `WKHTTPCookieStoreObserver`
 - Creates WebView configurations with shared data store

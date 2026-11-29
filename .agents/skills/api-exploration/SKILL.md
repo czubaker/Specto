@@ -33,4 +33,4 @@ swift run api-explorer action search '{"query":"never gonna give you up"}'
 - `docs/api-discovery.md`
 - `Tests/SpectoTests/Fixtures/`
 
-Authenticated exploration reads the debug cookie export from `~/Library/Application Support/Specto/cookies.dat`.
+Authenticated exploration reads the app's cookie backup, `Application Support/Specto/cookies.dat`, from the packaged debug build's container first, then the release build's, then `~/Library/Application Support` for unsandboxed runs.

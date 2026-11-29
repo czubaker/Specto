@@ -29,7 +29,7 @@ protocol ScrobbleServiceProtocol: Sendable {
     /// Returns `true` if the session is valid, `false` if re-authentication is needed.
     func validateSession() async throws -> Bool
 
-    /// Restores authentication state from persistent storage (e.g., Keychain).
+    /// Restores authentication state from persistent storage.
     /// Called on app launch to resume previous sessions without user interaction.
     func restoreSession()
 }

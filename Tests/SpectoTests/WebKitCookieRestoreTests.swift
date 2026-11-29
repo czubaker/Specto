@@ -258,7 +258,7 @@ struct WebKitCookieRestoreTests {
             .path: "/",
         ]))
         let webKitManager = WebKitManager.makeTestInstance()
-        let archive = try #require(KeychainCookieStorage.makeArchiveData(from: [expectedCookie]))
+        let archive = try #require(AuthCookieStorage.makeArchiveData(from: [expectedCookie]))
 
         _ = await webKitManager.clearAllData()
         let generation = await webKitManager.cookieArchiveQueue.reserveGeneration()
@@ -351,7 +351,7 @@ struct WebKitCookieRestoreTests {
             .domain: ".youtube.com",
             .path: "/",
         ]))
-        let archive = try #require(KeychainCookieStorage.makeArchiveData(from: [cookie]))
+        let archive = try #require(AuthCookieStorage.makeArchiveData(from: [cookie]))
         var migratedArchives: [Data] = []
 
         let decision = CookieArchiveRestorePolicy.resolveRestoreDecision(
@@ -360,7 +360,7 @@ struct WebKitCookieRestoreTests {
             archiveResult: { .data(archive.data) },
             migrateLegacyArchive: { archiveData in
                 migratedArchives.append(archiveData)
-                return KeychainCookieStorage.isRestorableArchiveData(archiveData)
+                return AuthCookieStorage.isRestorableArchiveData(archiveData)
                     ? .allowed
                     : .denied
             }
@@ -368,7 +368,7 @@ struct WebKitCookieRestoreTests {
 
         #expect(decision == .allowed)
         #expect(migratedArchives == [archive.data])
-        #expect(!KeychainCookieStorage.isRestorableArchiveData(Data([0x01])))
+        #expect(!AuthCookieStorage.isRestorableArchiveData(Data([0x01])))
     }
 
     @Test("Legacy restore-policy migration rejects a stale generation")
@@ -379,7 +379,7 @@ struct WebKitCookieRestoreTests {
             .domain: ".youtube.com",
             .path: "/",
         ]))
-        let archive = try #require(KeychainCookieStorage.makeArchiveData(from: [cookie]))
+        let archive = try #require(AuthCookieStorage.makeArchiveData(from: [cookie]))
         let staleGeneration = CookieArchiveRestorePolicy.generation
         _ = CookieArchiveRestorePolicy.invalidateAndAdvanceGeneration()
         var saveCount = 0
@@ -443,18 +443,14 @@ struct WebKitCookieRestoreTests {
         ) == .unavailable)
     }
 
-    @Test("Debug file storage keeps its invalidation tombstone separate from Keychain storage")
-    func debugFileStorageUsesSeparateInvalidationTombstone() {
-        let keychainKey = CookieArchiveRestorePolicy.invalidationTombstoneKey(
-            usesDebugFileStorage: false
-        )
-        let debugFileKey = CookieArchiveRestorePolicy.invalidationTombstoneKey(
-            usesDebugFileStorage: true
-        )
+    @Test("Debug builds keep their own invalidation tombstone")
+    func debugBuildsUseSeparateInvalidationTombstone() {
+        let releaseKey = CookieArchiveRestorePolicy.invalidationTombstoneKey(isDebugBuild: false)
+        let debugKey = CookieArchiveRestorePolicy.invalidationTombstoneKey(isDebugBuild: true)
 
-        // Shipped builds already persist this key; renaming it would drop existing sign-outs.
-        #expect(keychainKey == "authCookieBackupInvalidated")
-        #expect(debugFileKey != keychainKey)
+        // Shipped builds already persist these keys; renaming one would drop existing sign-outs.
+        #expect(releaseKey == "authCookieBackupInvalidated")
+        #expect(debugKey == "authCookieBackupInvalidated.debugFileStorage")
     }
 
     @Test("Cookie restore policy storage rejects malformed representations")

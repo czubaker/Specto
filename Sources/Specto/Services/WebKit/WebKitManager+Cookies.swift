@@ -1,6 +1,5 @@
 import Foundation
 import os
-import Security
 import WebKit
 
 // MARK: - CookieArchiveWriteCoordinator
@@ -87,31 +86,19 @@ enum CookieArchiveEncodingResult: Equatable, Sendable {
     case failure
 }
 
-// MARK: - KeychainCookieStorage
+// MARK: - AuthCookieStorage
 
-/// Stores auth cookie backups in the configured backing store.
+/// Stores the auth cookie backup in a file in the app's sandbox container,
+/// `Application Support/Specto/cookies.dat`, readable only by its owner.
 ///
-/// Release builds use the macOS Keychain for encryption at rest and app-specific
-/// access control. DEBUG builds default to a sandboxed file to avoid local
-/// ad-hoc signing hangs inside Security.framework; set
-/// `SPECTO_DEBUG_COOKIE_STORAGE=keychain` to exercise the Keychain path locally.
-enum KeychainCookieStorage {
+/// The backup isn't in the login Keychain. Specto's releases are ad-hoc signed, so
+/// the Keychain can't tell one build from the next by anything but its code hash,
+/// and it asked for the user's password after every update. WebKit keeps the whole
+/// cookie jar in the same container anyway, so the Keychain only protected a copy
+/// of part of it (ADR-0058).
+enum AuthCookieStorage {
     private static let logger = DiagnosticsLogger.webKit
     private static let writeCoordinator = CookieArchiveWriteCoordinator()
-
-    /// Keychain service identifier for cookie storage.
-    fileprivate static let service = "com.czubaker.specto.auth-cookies"
-
-    /// Keychain account identifier.
-    private static let account = "youtube-music-cookies"
-
-    #if DEBUG
-        private static let debugCookieStorageEnvironmentKey = "SPECTO_DEBUG_COOKIE_STORAGE"
-
-        static var usesDebugFileStorage: Bool {
-            ProcessInfo.processInfo.environment[debugCookieStorageEnvironmentKey]?.lowercased() != "keychain"
-        }
-    #endif
 
     /// Explicit YouTube/Google session-cookie allowlist used for native API auth.
     static let authCookieNames = Set([
@@ -246,26 +233,14 @@ enum KeychainCookieStorage {
         return (data: data, cookieCount: cookieCount)
     }
 
-    /// Saves YouTube auth cookies to the active cookie backup store.
-    static func saveCookies(_ cookies: [HTTPCookie]) {
-        guard let archive = makeArchiveData(from: cookies) else { return }
-
-        _ = Self.saveArchiveData(archive.data, cookieCount: archive.cookieCount)
-    }
-
-    fileprivate static var debugCookieFileURL: URL? {
-        guard let appSupport = FileManager.default.urls(
-            for: .applicationSupportDirectory,
-            in: .userDomainMask
-        ).first else {
-            return nil
-        }
-        return appSupport
+    /// The backup file. Sandboxed builds resolve it inside their own container.
+    static var archiveFileURL: URL? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
             .appendingPathComponent("Specto", isDirectory: true)
             .appendingPathComponent("cookies.dat")
     }
 
-    /// Saves an already-serialized cookie archive to the active cookie backup store.
+    /// Saves an already-serialized cookie archive to the backup file.
     @discardableResult
     static func saveArchiveData(_ data: Data, cookieCount: Int) -> Bool {
         guard self.writeCoordinator.beginSaveIfNeeded(data) else {
@@ -273,163 +248,43 @@ enum KeychainCookieStorage {
             return false
         }
 
-        #if DEBUG
-            if self.usesDebugFileStorage {
-                return self.saveArchiveDataToDebugFile(data, cookieCount: cookieCount)
-            }
-        #endif
-
-        // Update existing item or add new one (atomic upsert)
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Self.service,
-            kSecAttrAccount as String: Self.account,
-        ]
-
-        let attributes: [String: Any] = [
-            kSecValueData as String: data,
-            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlocked,
-        ]
-
-        var status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
-
-        if status == errSecItemNotFound {
-            var newQuery = query
-            for (key, value) in attributes {
-                newQuery[key] = value
-            }
-            status = SecItemAdd(newQuery as CFDictionary, nil)
+        guard let fileURL = self.archiveFileURL else {
+            self.logger.error("Cookie backup file location is unavailable")
+            self.writeCoordinator.finishSave(data, success: false)
+            return false
         }
 
-        let didSave = status == errSecSuccess
-        self.writeCoordinator.finishSave(data, success: didSave)
-
-        if didSave {
-            Self.logger.debug("Saved \(cookieCount) auth cookies to Keychain")
+        do {
+            try OwnerOnlyFile.write(data, to: fileURL)
+            self.writeCoordinator.finishSave(data, success: true)
+            Self.logger.debug("Saved \(cookieCount) auth cookies to the cookie backup file")
             return true
-        } else {
-            Self.logger.error("Failed to save cookies to Keychain: \(status)")
+        } catch {
+            self.writeCoordinator.finishSave(data, success: false)
+            Self.logger.error("Failed to save the cookie backup file: \(error.localizedDescription)")
             return false
         }
     }
 
-    #if DEBUG
-        private static func saveArchiveDataToDebugFile(_ data: Data, cookieCount: Int) -> Bool {
-            guard let fileURL = debugCookieFileURL else {
-                self.logger.error("Debug cookie file storage is unavailable")
-                self.writeCoordinator.finishSave(data, success: false)
-                return false
-            }
-
-            do {
-                try FileManager.default.createDirectory(
-                    at: fileURL.deletingLastPathComponent(),
-                    withIntermediateDirectories: true
-                )
-                try data.write(to: fileURL, options: .atomic)
-                try FileManager.default.setAttributes(
-                    [.posixPermissions: 0o600],
-                    ofItemAtPath: fileURL.path
-                )
-                self.writeCoordinator.finishSave(data, success: true)
-                Self.logger.info("Saved \(cookieCount) auth cookies to debug file storage")
-                return true
-            } catch {
-                self.writeCoordinator.finishSave(data, success: false)
-                Self.logger.error("Failed to save debug cookies file: \(error.localizedDescription)")
-                return false
-            }
-        }
-    #endif
-
-    /// Returns `true` if a cookie backup exists in the active backing store.
-    static func hasCookieItem() -> Bool {
-        #if DEBUG
-            if self.usesDebugFileStorage {
-                guard let fileURL = self.debugCookieFileURL else { return false }
-                return FileManager.default.fileExists(atPath: fileURL.path)
-            }
-        #endif
-
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Self.service,
-            kSecAttrAccount as String: Self.account,
-            kSecReturnData as String: false,
-            kSecMatchLimit as String: kSecMatchLimitOne,
-        ]
-
-        let status = SecItemCopyMatching(query as CFDictionary, nil)
-        return status == errSecSuccess
-    }
-
-    /// Loads the raw serialized cookie archive data from the active backing store.
-    static func loadArchiveData() -> Data? {
-        guard case let .data(data) = self.loadArchiveResult() else { return nil }
-        return data
-    }
-
     static func loadArchiveResult() -> CookieArchiveLoadResult {
-        #if DEBUG
-            if self.usesDebugFileStorage {
-                return self.loadArchiveResultFromDebugFile()
-            }
-        #endif
-
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Self.service,
-            kSecAttrAccount as String: Self.account,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne,
-        ]
-
-        var result: AnyObject?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
-
-        guard status == errSecSuccess else {
-            if status == errSecItemNotFound {
-                Self.writeCoordinator.seedPersistedArchive(nil)
-                Self.logger.info("No cookies found in Keychain (first run or signed out)")
-                return .notFound
-            } else {
-                Self.logger.error("Failed to load cookies from Keychain: \(status)")
-                return .failure
-            }
-        }
-
-        guard let data = result as? Data else {
-            Self.logger.error("Loaded Keychain cookie item had an unexpected type")
+        guard let fileURL = self.archiveFileURL else {
+            self.logger.error("Cookie backup file location is unavailable")
             return .failure
         }
 
-        Self.writeCoordinator.seedPersistedArchive(data)
-        return .data(data)
-    }
-
-    #if DEBUG
-        private static func loadArchiveResultFromDebugFile() -> CookieArchiveLoadResult {
-            guard let fileURL = self.debugCookieFileURL else {
-                self.logger.error("Debug cookie file storage is unavailable")
-                return .failure
-            }
-
-            guard FileManager.default.fileExists(atPath: fileURL.path) else {
-                Self.logger.info("No debug cookies file found")
+        do {
+            guard let data = try OwnerOnlyFile.read(at: fileURL) else {
                 self.writeCoordinator.seedPersistedArchive(nil)
+                Self.logger.info("No cookie backup file (first run or signed out)")
                 return .notFound
             }
-
-            guard let data = try? Data(contentsOf: fileURL) else {
-                Self.logger.error("Failed to load debug cookies file")
-                return .failure
-            }
-
             self.writeCoordinator.seedPersistedArchive(data)
-            Self.logger.info("Loaded cookies from debug file storage")
             return .data(data)
+        } catch {
+            Self.logger.error("Failed to read the cookie backup file: \(error.localizedDescription)")
+            return .failure
         }
-    #endif
+    }
 
     /// Decodes cookies from a serialized archive created by `makeArchiveData(from:)`.
     static func decodeCookies(from archiveData: Data) -> [HTTPCookie] {
@@ -471,115 +326,46 @@ enum KeychainCookieStorage {
         return true
     }
 
-    /// Retrieves YouTube auth cookies from the active cookie backup store.
-    /// Returns the cookies if found, nil otherwise.
-    static func loadCookies() -> [HTTPCookie]? {
-        guard let archiveData = loadArchiveData() else { return nil }
-        let cookies = Self.decodeCookies(from: archiveData)
-        return cookies.isEmpty ? nil : cookies
-    }
-
-    /// Deletes cookies from the active cookie backup store.
-    /// Returns true when no persisted archive remains in the active store.
+    /// Deletes the backup file.
+    /// Returns true when no backup remains.
     @discardableResult
     static func deleteCookies() -> Bool {
-        #if DEBUG
-            if self.usesDebugFileStorage {
-                return self.deleteDebugCookieFile()
-            }
-
-            // When explicitly testing the Keychain path in DEBUG, also clear
-            // the default debug file so switching backends cannot resurrect a
-            // session the developer just signed out from.
-            let didDeleteDebugFile = self.deleteDebugCookieFile()
-        #endif
-
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Self.service,
-            kSecAttrAccount as String: Self.account,
-        ]
-
-        let status = SecItemDelete(query as CFDictionary)
-        let didDeleteKeychainItem = status == errSecSuccess || status == errSecItemNotFound
-        if didDeleteKeychainItem {
-            Self.writeCoordinator.seedPersistedArchive(nil)
+        guard let fileURL = self.archiveFileURL else {
+            self.logger.error("Cookie backup file location is unavailable")
+            return false
         }
 
-        if status == errSecSuccess {
-            Self.logger.info("Deleted cookies from Keychain")
-        } else if status != errSecItemNotFound {
-            Self.logger.error("Failed to delete cookies from Keychain: \(status)")
+        do {
+            try OwnerOnlyFile.remove(at: fileURL)
+            self.writeCoordinator.seedPersistedArchive(nil)
+            Self.logger.info("Deleted the cookie backup file")
+            return true
+        } catch {
+            Self.logger.error("Failed to delete the cookie backup file: \(error.localizedDescription)")
+            return false
         }
-
-        #if DEBUG
-            return didDeleteKeychainItem && didDeleteDebugFile
-        #else
-            return didDeleteKeychainItem
-        #endif
     }
-
-    #if DEBUG
-        @discardableResult
-        private static func deleteDebugCookieFile() -> Bool {
-            guard let fileURL = self.debugCookieFileURL else {
-                self.logger.error("Debug cookie file storage is unavailable")
-                return false
-            }
-
-            do {
-                if FileManager.default.fileExists(atPath: fileURL.path) {
-                    try FileManager.default.removeItem(at: fileURL)
-                    Self.logger.info("Deleted cookies from debug file storage")
-                }
-                self.writeCoordinator.seedPersistedArchive(nil)
-                return true
-            } catch {
-                Self.logger.warning("Failed to delete debug cookies file: \(error.localizedDescription)")
-                return false
-            }
-        }
-    #endif
 }
 
 // MARK: - CookieRestorePolicyStorage
 
+/// Whether the backup may be restored, in a one-byte file next to it.
 enum CookieRestorePolicyStorage {
     private static let logger = DiagnosticsLogger.webKit
-    private static let keychainAccount = "youtube-music-cookies-restore-policy"
+
+    private static var fileURL: URL? {
+        AuthCookieStorage.archiveFileURL?.appendingPathExtension("restore-policy")
+    }
 
     static func loadResult() -> CookieRestorePolicyLoadResult {
-        #if DEBUG
-            if KeychainCookieStorage.usesDebugFileStorage {
-                guard let url = self.debugFileURL else { return .failure }
-                guard FileManager.default.fileExists(atPath: url.path) else { return .notFound }
-                do {
-                    return try self.decode(Data(contentsOf: url))
-                } catch {
-                    self.logger.error("Failed to read cookie restore policy: \(error.localizedDescription)")
-                    return .failure
-                }
-            }
-        #endif
-
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: KeychainCookieStorage.service,
-            kSecAttrAccount as String: self.keychainAccount,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne,
-        ]
-        var result: AnyObject?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
-        guard status == errSecSuccess else {
-            if status == errSecItemNotFound {
-                return .notFound
-            }
-            self.logger.error("Failed to read cookie restore policy from Keychain: \(status)")
+        guard let url = self.fileURL else { return .failure }
+        do {
+            guard let data = try OwnerOnlyFile.read(at: url) else { return .notFound }
+            return self.decode(data)
+        } catch {
+            self.logger.error("Failed to read cookie restore policy: \(error.localizedDescription)")
             return .failure
         }
-        guard let data = result as? Data else { return .failure }
-        return self.decode(data)
     }
 
     static func decode(_ data: Data) -> CookieRestorePolicyLoadResult {
@@ -596,228 +382,81 @@ enum CookieRestorePolicyStorage {
 
     @discardableResult
     static func save(_ allowed: Bool) -> Bool {
-        let data = Data([allowed ? 1 : 0])
-        #if DEBUG
-            if KeychainCookieStorage.usesDebugFileStorage {
-                guard let url = self.debugFileURL else { return false }
-                do {
-                    try FileManager.default.createDirectory(
-                        at: url.deletingLastPathComponent(),
-                        withIntermediateDirectories: true
-                    )
-                    try data.write(to: url, options: .atomic)
-                    try FileManager.default.setAttributes(
-                        [.posixPermissions: 0o600],
-                        ofItemAtPath: url.path
-                    )
-                    return true
-                } catch {
-                    self.logger.error("Failed to persist cookie restore policy: \(error.localizedDescription)")
-                    return false
-                }
-            }
-        #endif
-
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: KeychainCookieStorage.service,
-            kSecAttrAccount as String: self.keychainAccount,
-        ]
-        let attributes: [String: Any] = [
-            kSecValueData as String: data,
-            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlocked,
-        ]
-        var status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
-        if status == errSecItemNotFound {
-            var insertion = query
-            for (key, value) in attributes {
-                insertion[key] = value
-            }
-            status = SecItemAdd(insertion as CFDictionary, nil)
-        }
-        return status == errSecSuccess
-    }
-
-    #if DEBUG
-        private static var debugFileURL: URL? {
-            KeychainCookieStorage.debugCookieFileURL?
-                .appendingPathExtension("restore-policy")
-        }
-    #endif
-}
-
-// MARK: - LegacyCookieMigration
-
-/// Handles one-time migration from file-based cookie storage to Keychain.
-/// This ensures existing users don't lose their login session.
-enum LegacyCookieMigration {
-    private static let logger = DiagnosticsLogger.webKit
-
-    /// Returns the URL for the legacy cookie backup file.
-    private static var legacyFileURL: URL? {
-        guard let appSupport = FileManager.default.urls(
-            for: .applicationSupportDirectory,
-            in: .userDomainMask
-        ).first else {
-            return nil
-        }
-        return appSupport
-            .appendingPathComponent("Specto", isDirectory: true)
-            .appendingPathComponent("cookies.dat")
-    }
-
-    /// Migrates cookies from the legacy file to Keychain if needed.
-    /// Returns true if migration occurred, false if no migration was needed.
-    @discardableResult
-    static func migrateIfNeeded() -> Bool {
-        // If Keychain already has cookies, do not repeatedly migrate on every startup.
-        guard !KeychainCookieStorage.hasCookieItem() else { return false }
-
-        guard let fileURL = legacyFileURL,
-              FileManager.default.fileExists(atPath: fileURL.path)
-        else {
-            // No legacy file exists, nothing to migrate
-            return false
-        }
-
-        self.logger.info("Found legacy cookie file, migrating to Keychain...")
-
-        // Read cookies from legacy file
-        guard let data = try? Data(contentsOf: fileURL),
-              let cookieDataArray = try? NSKeyedUnarchiver.unarchivedObject(
-                  ofClasses: [NSArray.self, NSData.self],
-                  from: data
-              ) as? [Data]
-        else {
-            self.logger.error("Failed to read legacy cookie file for migration")
-            // Delete corrupted file
-            _ = Self.deleteLegacyFileIfPresent()
-            return false
-        }
-
-        let cookies = cookieDataArray.compactMap { cookieData -> HTTPCookie? in
-            guard let stringProperties = try? NSKeyedUnarchiver.unarchivedObject(
-                ofClasses: [NSDictionary.self, NSString.self, NSDate.self, NSNumber.self],
-                from: cookieData
-            ) as? [String: Any] else {
-                return nil
-            }
-
-            var convertedProperties: [HTTPCookiePropertyKey: Any] = [:]
-            for (key, value) in stringProperties {
-                convertedProperties[HTTPCookiePropertyKey(key)] = value
-            }
-            return HTTPCookie(properties: convertedProperties)
-        }
-
-        let now = Date()
-        let validCookies = cookies.filter { cookie in
-            KeychainCookieStorage.isValidAuthCookie(cookie, now: now)
-        }
-
-        guard !validCookies.isEmpty else {
-            self.logger.info("Legacy file contained no valid cookies")
-            #if !DEBUG
-                _ = Self.deleteLegacyFileIfPresent()
-            #endif
-            return false
-        }
-
-        // Save to Keychain
-        KeychainCookieStorage.saveCookies(validCookies)
-
-        // Verify migration succeeded by checking if cookies were actually saved
-        // Note: loadCookies() returns nil if Keychain access fails (e.g., unsigned builds)
-        guard let savedCookies = KeychainCookieStorage.loadCookies(), !savedCookies.isEmpty else {
-            self.logger.error("Migration verification failed - keeping legacy file as backup")
-            // Don't delete the file - Keychain may not be accessible
-            return false
-        }
-
-        self.logger.info("✓ Successfully migrated \(validCookies.count) cookies to Keychain")
-        #if !DEBUG
-            _ = Self.deleteLegacyFileIfPresent()
-        #endif
-        return true
-    }
-
-    /// Deletes the legacy cookie file when present.
-    @discardableResult
-    static func deleteLegacyFileIfPresent() -> Bool {
-        guard let fileURL = legacyFileURL else { return false }
-        guard FileManager.default.fileExists(atPath: fileURL.path) else { return true }
-
+        guard let url = self.fileURL else { return false }
         do {
-            try FileManager.default.removeItem(at: fileURL)
-            self.logger.info("Deleted legacy cookie file")
-            return !FileManager.default.fileExists(atPath: fileURL.path)
+            try OwnerOnlyFile.write(Data([allowed ? 1 : 0]), to: url)
+            return true
         } catch {
-            self.logger.warning("Failed to delete legacy cookie file: \(error.localizedDescription)")
+            self.logger.error("Failed to persist cookie restore policy: \(error.localizedDescription)")
             return false
         }
     }
 }
 
-#if DEBUG
+// MARK: - LegacyKeychainCookieMigration
 
-    // MARK: - DebugCookieFileExporter
+/// Moves the cookie backup that Specto 1.0.0 and 1.0.1 kept in the login Keychain
+/// into the backup files, once, and deletes the Keychain items.
+///
+/// Only release builds run it: debug builds kept their backup in a file already,
+/// and the Keychain is shared, so a debug build would take the release's items.
+enum LegacyKeychainCookieMigration {
+    static let completionKey = "authCookieKeychainMigrationCompleted"
 
-    /// Debug-only cookie export to the legacy `cookies.dat` file used by `Tools/api-explorer.swift`.
-    ///
-    /// In release builds we store cookies only in Keychain and do not export to disk.
-    enum DebugCookieFileExporter {
-        private static let logger = DiagnosticsLogger.webKit
+    private static let service = "com.czubaker.specto.auth-cookies"
+    private static let archiveAccount = "youtube-music-cookies"
+    private static let policyAccount = "youtube-music-cookies-restore-policy"
 
-        private static var fileURL: URL? {
-            guard let appSupport = FileManager.default.urls(
-                for: .applicationSupportDirectory,
-                in: .userDomainMask
-            ).first else {
-                return nil
-            }
-
-            let appFolder = appSupport.appendingPathComponent("Specto", isDirectory: true)
-
-            do {
-                try FileManager.default.createDirectory(
-                    at: appFolder,
-                    withIntermediateDirectories: true
-                )
-            } catch {
-                Self.logger.error("Failed to create Specto folder: \(error.localizedDescription)")
-                return nil
-            }
-
-            return appFolder.appendingPathComponent("cookies.dat")
-        }
-
-        @discardableResult
-        static func deleteExport() -> Bool {
-            guard let destinationURL = fileURL else { return false }
-            do {
-                if FileManager.default.fileExists(atPath: destinationURL.path) {
-                    try FileManager.default.removeItem(at: destinationURL)
-                }
-                return true
-            } catch {
-                Self.logger.warning("Failed to delete cookies.dat debug export: \(error.localizedDescription)")
-                return false
-            }
-        }
-
-        static func exportAuthCookiesArchiveData(_ archiveData: Data) {
-            guard let destinationURL = fileURL else { return }
-
-            do {
-                try archiveData.write(to: destinationURL, options: .atomic)
-                // Restrict permissions: owner read/write only.
-                try FileManager.default.setAttributes(
-                    [.posixPermissions: 0o600],
-                    ofItemAtPath: destinationURL.path
-                )
-            } catch {
-                Self.logger.warning("Failed to export cookies.dat for debug tools: \(error.localizedDescription)")
-            }
-        }
+    static func runIfNeeded() {
+        LegacyKeychainMigration.runOnce(
+            completionKey: self.completionKey,
+            items: self.items(
+                policyResult: { CookieRestorePolicyStorage.loadResult() },
+                savePolicy: { CookieRestorePolicyStorage.save($0) },
+                archiveResult: { AuthCookieStorage.loadArchiveResult() },
+                saveArchive: { AuthCookieStorage.saveArchiveData($0, cookieCount: 0) }
+            ),
+            logger: DiagnosticsLogger.webKit
+        )
     }
-#endif
+
+    /// The restore policy moves first, so the archive never arrives without the
+    /// policy that may deny restoring it (an interrupted login leaves it denied).
+    /// A file that already exists is newer than the Keychain item and stays.
+    static func items(
+        policyResult: @escaping () -> CookieRestorePolicyLoadResult,
+        savePolicy: @escaping (Bool) -> Bool,
+        archiveResult: @escaping () -> CookieArchiveLoadResult,
+        saveArchive: @escaping (Data) -> Bool
+    ) -> [LegacyKeychainMigration.Item] {
+        [
+            LegacyKeychainMigration.Item(service: self.service, account: self.policyAccount) { data in
+                switch policyResult() {
+                case .allowed, .denied:
+                    true
+                case .failure:
+                    false
+                case .notFound:
+                    switch CookieRestorePolicyStorage.decode(data) {
+                    case .allowed:
+                        savePolicy(true)
+                    case .denied:
+                        savePolicy(false)
+                    case .notFound, .failure:
+                        false
+                    }
+                }
+            },
+            LegacyKeychainMigration.Item(service: self.service, account: self.archiveAccount) { data in
+                switch archiveResult() {
+                case .data:
+                    true
+                case .failure:
+                    false
+                case .notFound:
+                    saveArchive(data)
+                }
+            },
+        ]
+    }
+}

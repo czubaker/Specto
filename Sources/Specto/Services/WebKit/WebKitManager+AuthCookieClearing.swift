@@ -42,11 +42,11 @@ enum LiveAuthCookieStoreClearer {
     ) async -> LiveAuthCookieClearResult {
         for _ in 0 ..< max(maximumDeletePasses, 0) {
             let cookies = await operations.readCookies()
-            for cookie in cookies where KeychainCookieStorage.isLoginSessionCookie(cookie) {
+            for cookie in cookies where AuthCookieStorage.isLoginSessionCookie(cookie) {
                 await operations.deleteCookie(cookie)
             }
             let remainingCookies = await operations.readCookies()
-            if !remainingCookies.contains(where: KeychainCookieStorage.isLoginSessionCookie) {
+            if !remainingCookies.contains(where: AuthCookieStorage.isLoginSessionCookie) {
                 return LiveAuthCookieClearResult(
                     didClear: true,
                     usedCookieStoreFallback: false
@@ -61,7 +61,7 @@ enum LiveAuthCookieStoreClearer {
         await operations.removeAllCookies()
         let remainingCookies = await operations.readCookies()
         return LiveAuthCookieClearResult(
-            didClear: !remainingCookies.contains(where: KeychainCookieStorage.isLoginSessionCookie),
+            didClear: !remainingCookies.contains(where: AuthCookieStorage.isLoginSessionCookie),
             usedCookieStoreFallback: true
         )
     }

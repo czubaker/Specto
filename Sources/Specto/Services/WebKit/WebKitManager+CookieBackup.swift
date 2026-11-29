@@ -36,8 +36,8 @@ struct CookieArchiveSnapshot: Equatable, Sendable {
     }
 
     static func make(from cookies: [HTTPCookie]) -> CookieArchiveSnapshot? {
-        let validCookies = cookies.filter { KeychainCookieStorage.isValidAuthCookie($0) }
-        guard let archive = KeychainCookieStorage.makeArchiveData(from: validCookies) else {
+        let validCookies = cookies.filter { AuthCookieStorage.isValidAuthCookie($0) }
+        guard let archive = AuthCookieStorage.makeArchiveData(from: validCookies) else {
             return nil
         }
 
@@ -78,7 +78,7 @@ enum CookieArchiveVerificationState: Sendable {
     case invalid
 
     static func make(from cookies: [HTTPCookie]) -> CookieArchiveVerificationState {
-        let validCookies = cookies.filter { KeychainCookieStorage.isValidAuthCookie($0) }
+        let validCookies = cookies.filter { AuthCookieStorage.isValidAuthCookie($0) }
         guard !validCookies.isEmpty else { return .noValidAuthCookies }
         guard let snapshot = CookieArchiveSnapshot.make(from: validCookies) else { return .invalid }
         return .snapshot(snapshot)
@@ -137,7 +137,7 @@ private struct LoginCookieVerificationState: Equatable, Sendable {
     ) -> LoginCookieVerificationState {
         let entries = cookies
             .filter { cookie in
-                guard KeychainCookieStorage.isLoginDomainCookie(cookie) else { return false }
+                guard AuthCookieStorage.isLoginDomainCookie(cookie) else { return false }
                 guard let expiresDate = cookie.expiresDate else { return true }
                 return expiresDate > expirationCutoff
             }
@@ -352,13 +352,13 @@ extension WebKitManager {
               !Task.isCancelled
         else { return nil }
 
-        let authCookies = allLiveCookies.filter(KeychainCookieStorage.isAuthCookie)
-        let loginCookies = allLiveCookies.filter(KeychainCookieStorage.isLoginDomainCookie)
+        let authCookies = allLiveCookies.filter(AuthCookieStorage.isAuthCookie)
+        let loginCookies = allLiveCookies.filter(AuthCookieStorage.isLoginDomainCookie)
         // A partial Google session cannot form a native API archive, but its
         // complete cookie jar still provides a valid in-memory rollback baseline.
         // The observer keeps the archive through a missing primary cookie, so
         // rollback restores that archive rather than deleting it.
-        if case .noPrimarySession = KeychainCookieStorage.makeArchiveResult(from: authCookies) {
+        if case .noPrimarySession = AuthCookieStorage.makeArchiveResult(from: authCookies) {
             return LoginCookieBackupBaseline(
                 liveBaseline: .persistedArchive,
                 authSnapshot: nil,
@@ -411,7 +411,7 @@ extension WebKitManager {
         expectedLoginCookies: [HTTPCookie],
         currentCookies: [HTTPCookie]
     ) -> Bool {
-        let currentAuthCookies = currentCookies.filter(KeychainCookieStorage.isAuthCookie)
+        let currentAuthCookies = currentCookies.filter(AuthCookieStorage.isAuthCookie)
         let currentAuthSnapshot = CookieArchiveSnapshot.make(from: currentAuthCookies)
         let authSnapshotMatches = expectedAuthSnapshot?.stabilityFingerprint
             == currentAuthSnapshot?.stabilityFingerprint
@@ -556,7 +556,7 @@ extension WebKitManager {
                 return nil
             }
             guard !self.forcedCookieBackupDirty else { continue }
-            let cookies = KeychainCookieStorage.decodeCookies(from: archiveData)
+            let cookies = AuthCookieStorage.decodeCookies(from: archiveData)
             return CookieArchiveSnapshot.make(from: cookies)
         }
         return nil
@@ -662,7 +662,7 @@ extension WebKitManager {
         for _ in 0 ..< 3 {
             let currentCookies = await self.dataStore.httpCookieStore.allCookies()
             guard self.isCurrentLoginCookieBackup(transaction) else { return .superseded }
-            for cookie in currentCookies where KeychainCookieStorage.isLoginDomainCookie(cookie) {
+            for cookie in currentCookies where AuthCookieStorage.isLoginDomainCookie(cookie) {
                 await self.dataStore.httpCookieStore.deleteCookie(cookie)
                 guard self.isCurrentLoginCookieBackup(transaction) else { return .superseded }
             }
@@ -765,7 +765,7 @@ extension WebKitManager {
 
     private func currentCookieArchiveSnapshot() async -> CookieArchiveSnapshot? {
         let cookies = await self.dataStore.httpCookieStore.allCookies()
-        let authCookies = cookies.filter(KeychainCookieStorage.isAuthCookie)
+        let authCookies = cookies.filter(AuthCookieStorage.isAuthCookie)
         return CookieArchiveSnapshot.make(from: authCookies)
     }
 
@@ -822,9 +822,9 @@ extension WebKitManager: WKHTTPCookieStoreObserver {
         let generation = await self.cookieArchiveQueue.reserveGeneration()
         let cookies = await cookieStore.allCookies()
         guard !Task.isCancelled, self.canPersistAuthCookies else { return }
-        let authCookies = cookies.filter(KeychainCookieStorage.isAuthCookie)
+        let authCookies = cookies.filter(AuthCookieStorage.isAuthCookie)
         let action = CookieArchiveBackupAction.make(
-            from: KeychainCookieStorage.makeArchiveResult(from: authCookies)
+            from: AuthCookieStorage.makeArchiveResult(from: authCookies)
         )
         switch action {
         case .retainWithoutPrimarySession:

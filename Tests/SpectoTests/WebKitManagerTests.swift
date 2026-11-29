@@ -410,23 +410,6 @@ struct WebKitManagerTests {
         #expect(await queue.isRestoreAllowed() == false)
     }
 
-    @Test("Cookie archive invalidation includes the debug export")
-    func cookieArchiveInvalidationIncludesDebugExport() async {
-        let storage = InMemoryCookieArchiveStorage(
-            initialData: Data([0x44]),
-            debugDeleteResult: false,
-            exportsDebugArchive: true
-        )
-        let queue = CookieArchiveWriteQueue(storage: storage.interface)
-
-        let didInvalidate = await queue.invalidateAndDelete()
-
-        #expect(!didInvalidate)
-        #expect(storage.persistedData == nil)
-        #expect(storage.debugDeleteCount == 1)
-        #expect(await queue.isRestoreAllowed() == false)
-    }
-
     @Test("Synchronous sign-out invalidation revokes older login transactions")
     func signOutInvalidationRevokesOlderLoginTransactions() async throws {
         let storage = InMemoryCookieArchiveStorage(
@@ -782,28 +765,21 @@ private final class InMemoryCookieArchiveStorage: @unchecked Sendable {
     private var data: Data?
     private let deleteResult: Bool
     private let saveResult: Bool
-    private let debugDeleteResult: Bool
-    private let exportsDebugArchive: Bool
     private var restoreAllowed: Bool
     private var setRestoreAllowedResults: [Bool]
     private var storedSaveCount = 0
     private var storedDeleteCount = 0
-    private var storedDebugDeleteCount = 0
 
     init(
         initialData: Data? = nil,
         deleteResult: Bool = true,
         saveResult: Bool = true,
-        debugDeleteResult: Bool = true,
-        exportsDebugArchive: Bool = false,
         restoreAllowed: Bool = true,
         setRestoreAllowedResults: [Bool] = []
     ) {
         self.data = initialData
         self.deleteResult = deleteResult
         self.saveResult = saveResult
-        self.debugDeleteResult = debugDeleteResult
-        self.exportsDebugArchive = exportsDebugArchive
         self.restoreAllowed = restoreAllowed
         self.setRestoreAllowedResults = setRestoreAllowedResults
     }
@@ -847,13 +823,6 @@ private final class InMemoryCookieArchiveStorage: @unchecked Sendable {
                     }
                     return result
                 }
-            },
-            exportsDebugArchive: self.exportsDebugArchive,
-            deleteDebugArchive: { [self] in
-                self.lock.withLock {
-                    self.storedDebugDeleteCount += 1
-                }
-                return self.debugDeleteResult
             }
         )
     }
@@ -868,9 +837,5 @@ private final class InMemoryCookieArchiveStorage: @unchecked Sendable {
 
     var deleteCount: Int {
         self.lock.withLock { self.storedDeleteCount }
-    }
-
-    var debugDeleteCount: Int {
-        self.lock.withLock { self.storedDebugDeleteCount }
     }
 }

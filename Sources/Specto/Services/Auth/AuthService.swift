@@ -291,7 +291,7 @@ final class AuthService: AuthServiceProtocol {
     }
 
     /// Checks if the user is logged in based on existing cookies.
-    /// Waits for the initial Keychain restore before reading WebKit cookies.
+    /// Waits for the initial cookie restore before reading WebKit cookies.
     func checkLoginStatus() async {
         guard !Task.isCancelled else { return }
         if let signOutTask = self.signOutTask {

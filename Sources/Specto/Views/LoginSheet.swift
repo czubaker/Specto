@@ -586,7 +586,7 @@ struct LoginCookieReadinessObserver {
 
             if hasSAPISID, await self.webKitManager.hasLoginCookieSnapshotChanged(transaction) {
                 let cookies = await self.webKitManager.getAllCookies()
-                    .filter { KeychainCookieStorage.isValidAuthCookie($0) }
+                    .filter { AuthCookieStorage.isValidAuthCookie($0) }
                 let cookieNames = Set(cookies.map(\.name))
                 let hasSessionCookie = cookieNames.contains("SID") || cookieNames.contains("__Secure-3PSID")
                 guard hasSessionCookie else {

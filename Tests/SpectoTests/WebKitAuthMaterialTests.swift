@@ -62,13 +62,13 @@ struct WebKitAuthMaterialTests {
 
     @Test("Auth cookie persistence accepts only Google and YouTube domain boundaries")
     func authCookiePersistenceDomainBoundaries() throws {
-        #expect(KeychainCookieStorage.isAllowedAuthCookieDomain("youtube.com"))
-        #expect(KeychainCookieStorage.isAllowedAuthCookieDomain(".youtube.com"))
-        #expect(KeychainCookieStorage.isAllowedAuthCookieDomain("music.youtube.com"))
-        #expect(KeychainCookieStorage.isAllowedAuthCookieDomain("accounts.google.com"))
-        #expect(!KeychainCookieStorage.isAllowedAuthCookieDomain("notyoutube.com"))
-        #expect(!KeychainCookieStorage.isAllowedAuthCookieDomain("evilgoogle.com"))
-        #expect(!KeychainCookieStorage.isAllowedAuthCookieDomain("youtube.com.example.com"))
+        #expect(AuthCookieStorage.isAllowedAuthCookieDomain("youtube.com"))
+        #expect(AuthCookieStorage.isAllowedAuthCookieDomain(".youtube.com"))
+        #expect(AuthCookieStorage.isAllowedAuthCookieDomain("music.youtube.com"))
+        #expect(AuthCookieStorage.isAllowedAuthCookieDomain("accounts.google.com"))
+        #expect(!AuthCookieStorage.isAllowedAuthCookieDomain("notyoutube.com"))
+        #expect(!AuthCookieStorage.isAllowedAuthCookieDomain("evilgoogle.com"))
+        #expect(!AuthCookieStorage.isAllowedAuthCookieDomain("youtube.com.example.com"))
 
         let validCookie = try Self.cookie(
             name: "SID",
@@ -81,27 +81,27 @@ struct WebKitAuthMaterialTests {
             domain: "evilgoogle.com"
         )
 
-        #expect(KeychainCookieStorage.isAuthCookie(validCookie))
-        #expect(!KeychainCookieStorage.isAuthCookie(lookalikeCookie))
+        #expect(AuthCookieStorage.isAuthCookie(validCookie))
+        #expect(!AuthCookieStorage.isAuthCookie(lookalikeCookie))
 
         let gaiaCookie = try Self.cookie(
             name: "LSID",
             value: "mock-gaia-token",
             domain: "accounts.google.com"
         )
-        #expect(!KeychainCookieStorage.isAuthCookie(gaiaCookie))
-        #expect(KeychainCookieStorage.isLoginDomainCookie(gaiaCookie))
-        #expect(KeychainCookieStorage.isLoginSessionCookie(gaiaCookie))
-        #expect(!KeychainCookieStorage.isLoginDomainCookie(lookalikeCookie))
+        #expect(!AuthCookieStorage.isAuthCookie(gaiaCookie))
+        #expect(AuthCookieStorage.isLoginDomainCookie(gaiaCookie))
+        #expect(AuthCookieStorage.isLoginSessionCookie(gaiaCookie))
+        #expect(!AuthCookieStorage.isLoginDomainCookie(lookalikeCookie))
 
         let preferenceCookie = try Self.cookie(
             name: "PREF",
             value: "public-preference",
             domain: ".youtube.com"
         )
-        #expect(!KeychainCookieStorage.isLoginSessionCookie(preferenceCookie))
+        #expect(!AuthCookieStorage.isLoginSessionCookie(preferenceCookie))
 
-        #expect(KeychainCookieStorage.makeArchiveResult(from: [validCookie]) == .noPrimarySession)
+        #expect(AuthCookieStorage.makeArchiveResult(from: [validCookie]) == .noPrimarySession)
     }
 
     @Test("A live jar without a primary session keeps the last archive")
@@ -144,12 +144,12 @@ struct WebKitAuthMaterialTests {
             domain: ".youtube.com"
         )
 
-        let cookieFailure = KeychainCookieStorage.makeArchiveResult(
+        let cookieFailure = AuthCookieStorage.makeArchiveResult(
             from: [primaryCookie],
             serializeCookie: { _ in nil },
             serializeArchive: { _ in Data([0x01]) }
         )
-        let archiveFailure = KeychainCookieStorage.makeArchiveResult(
+        let archiveFailure = AuthCookieStorage.makeArchiveResult(
             from: [primaryCookie],
             serializeCookie: { _ in Data([0x01]) },
             serializeArchive: { _ in nil }

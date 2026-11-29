@@ -40,7 +40,7 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
         self.cookiesDidChange = Date()
     }
 
-    /// Flag to prevent cookie backups while restoring from Keychain.
+    /// Flag to prevent cookie backups while restoring from the cookie backup.
     var isRestoringCookies = false
 
     /// Flag to prevent observer-driven backups while auth cookies are being cleared.
@@ -122,7 +122,7 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
         self.dataStore.httpCookieStore.add(self)
 
         // Restore auth cookies on startup.
-        // Keychain is the source of truth; in DEBUG builds we also export to cookies.dat for tooling.
+        // The backup file is the source of truth for the login session.
         if restoresCookies, !UITestConfig.isRunningUnitTests {
             self.startInitialCookieRestore()
         }
@@ -631,7 +631,7 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
         // window for any already-enqueued observer or backup work.
         let didInvalidatePersistedCookies = await self.cookieArchiveQueue.invalidateAndDelete()
         let remainingCookies = await self.dataStore.httpCookieStore.allCookies()
-        let didClearLiveCookies = !remainingCookies.contains(where: KeychainCookieStorage.isLoginDomainCookie)
+        let didClearLiveCookies = !remainingCookies.contains(where: AuthCookieStorage.isLoginDomainCookie)
         let didClear = didInvalidatePersistedCookies && didClearLiveCookies
         self.initialCookieRestoreResult = didClear ? .ready : .failed
         self.loginCookieBackupSetupRequiresCleanup = !didClear

@@ -4,7 +4,7 @@
 //  Standalone API Explorer for YouTube Music and YouTube
 //
 //  A unified tool for exploring public and authenticated YouTube Music and regular YouTube API endpoints.
-//  Reads cookies from the Specto app's debug cookie export for authenticated requests.
+//  Reads cookies from the Specto app's cookie backup (cookies.dat) for authenticated requests.
 //
 //  Usage:
 //    swift run api-explorer [command] [options]
@@ -336,8 +336,8 @@ func selectedCookieBackupFile(
             .appendingPathComponent("Specto", isDirectory: true)
             .appendingPathComponent("cookies.dat")
 
-    // Packaged debug builds export cookies.dat into their own container; older
-    // debug builds shared the release container.
+    // Each sandboxed build keeps its cookie backup in its own container: packaged
+    // debug builds in the debug one, release builds in the release one.
     let containerCookieFiles = ["com.czubaker.Specto.debug", "com.czubaker.Specto"].map { bundleID in
         homeDirectory
             .appendingPathComponent("Library/Containers/\(bundleID)/Data", isDirectory: true)
@@ -346,8 +346,8 @@ func selectedCookieBackupFile(
     }
 
     // Once the sandboxed app has created its Application Support directory, its
-    // container export is authoritative. Never resurrect an older archive after
-    // logout, account switching, expiry, corruption, or a cleared export.
+    // container backup is authoritative. Never resurrect an older archive after
+    // logout, account switching, expiry, corruption, or a cleared backup.
     for containerCookieFile in containerCookieFiles {
         if FileManager.default.fileExists(atPath: containerCookieFile.path) {
             return containerCookieFile
@@ -3234,7 +3234,7 @@ func probeSigninSwitch(brandId: String, authUserIndex: Int, nextURLString: Strin
     print("next: \((nextURL.host.map { $0 + nextURL.path }) ?? nextURL.path)\(nextURL.query != nil ? " [query redacted]" : "")\n")
 
     // Ephemeral session: cookies live only in memory for this probe and are
-    // discarded on exit; the app's Keychain/cookies.dat are never written.
+    // discarded on exit; the app's cookies.dat is never written.
     let config = URLSessionConfiguration.ephemeral
     let store = HTTPCookieStorage()
     for cookie in cookies {
@@ -4029,8 +4029,9 @@ func showHelp() {
 
             Authentication:
                 For authenticated endpoints, sign in to the Specto app first.
-                Debug builds export auth cookies to:
-                    ~/Library/Application Support/Specto/cookies.dat
+                The app keeps its auth cookies in cookies.dat, in
+                Application Support/Specto inside its container (or in
+                ~/Library/Application Support/Specto for unsandboxed runs).
                 Use --guest/--no-auth to validate signed-out behavior without
                 reading those cookies.
 

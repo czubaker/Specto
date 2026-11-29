@@ -12,7 +12,7 @@ final class LastFMService: ScrobbleServiceProtocol {
     /// Current authentication state.
     private(set) var authState: ScrobbleAuthState = .disconnected
 
-    private let credentialStore: KeychainCredentialStore
+    private let credentialStore: ScrobblingCredentialStore
     private let session: URLSession
     private let logger = DiagnosticsLogger.scrobbling
 
@@ -30,11 +30,11 @@ final class LastFMService: ScrobbleServiceProtocol {
 
     /// Creates a LastFMService with the given credential store and worker URL.
     /// - Parameters:
-    ///   - credentialStore: Keychain wrapper for session persistence.
+    ///   - credentialStore: Where the session is kept between launches.
     ///   - workerBaseURL: Base URL for the Cloudflare Worker. Defaults to value from bundle or environment.
     ///   - session: URLSession to use for network requests (injectable for testing).
     init(
-        credentialStore: KeychainCredentialStore = KeychainCredentialStore(),
+        credentialStore: ScrobblingCredentialStore = ScrobblingCredentialStore(),
         workerBaseURL: URL? = nil,
         session: URLSession = .shared
     ) {
@@ -65,7 +65,7 @@ final class LastFMService: ScrobbleServiceProtocol {
 
     // MARK: - Authentication
 
-    /// Restores authentication state from Keychain on app launch.
+    /// Restores authentication state from the credential store on app launch.
     func restoreSession() {
         if let sessionKey = self.credentialStore.getLastFMSessionKey(),
            let username = self.credentialStore.getLastFMUsername()

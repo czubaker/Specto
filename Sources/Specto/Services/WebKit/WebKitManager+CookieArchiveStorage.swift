@@ -184,23 +184,21 @@ enum CookieArchiveRestoreDecision: Equatable, Sendable {
 enum CookieArchiveRestorePolicy {
     private static let generationState = CookieArchiveRestoreGenerationState()
 
-    /// The tombstone must belong to the same backend as the archive it guards.
-    /// DEBUG file storage shares the app container's UserDefaults with release
-    /// builds, so a shared key would let a debug sign-out delete the release
-    /// Keychain archive on its next launch.
-    static func invalidationTombstoneKey(usesDebugFileStorage: Bool) -> String {
-        usesDebugFileStorage
+    /// Debug builds keep their own tombstone. Their archive used to be a file while
+    /// release builds used the Keychain (ADR-0058), and a debug build run with the
+    /// release bundle ID shares the release container's UserDefaults, so a shared
+    /// key would have let a debug sign-out deny the release archive.
+    static func invalidationTombstoneKey(isDebugBuild: Bool) -> String {
+        isDebugBuild
             ? "authCookieBackupInvalidated.debugFileStorage"
             : "authCookieBackupInvalidated"
     }
 
     private static var invalidatedKey: String {
         #if DEBUG
-            self.invalidationTombstoneKey(
-                usesDebugFileStorage: KeychainCookieStorage.usesDebugFileStorage
-            )
+            self.invalidationTombstoneKey(isDebugBuild: true)
         #else
-            self.invalidationTombstoneKey(usesDebugFileStorage: false)
+            self.invalidationTombstoneKey(isDebugBuild: false)
         #endif
     }
 
@@ -236,7 +234,7 @@ enum CookieArchiveRestorePolicy {
         return self.resolveRestoreDecision(
             invalidationTombstonePresent: false,
             storedPolicy: CookieRestorePolicyStorage.loadResult(),
-            archiveResult: { KeychainCookieStorage.loadArchiveResult() },
+            archiveResult: { AuthCookieStorage.loadArchiveResult() },
             migrateLegacyArchive: { archiveData in
                 self.migrateLegacyArchivePolicy(
                     archiveData,
@@ -289,7 +287,7 @@ enum CookieArchiveRestorePolicy {
         expectedGeneration: UInt64,
         savePolicy: () -> Bool
     ) -> CookieArchiveRestoreDecision {
-        guard KeychainCookieStorage.isRestorableArchiveData(archiveData) else {
+        guard AuthCookieStorage.isRestorableArchiveData(archiveData) else {
             return .denied
         }
         let didSave = self.generationState.performIfCurrent(expectedGeneration) {
@@ -358,25 +356,19 @@ struct CookieArchiveStorage: Sendable {
     let delete: @Sendable () -> Bool
     let restoreDecision: @Sendable () -> CookieArchiveRestoreDecision
     let setRestoreAllowed: @Sendable (Bool) -> Bool
-    let exportsDebugArchive: Bool
-    let deleteDebugArchive: @Sendable () -> Bool
 
     init(
         save: @escaping @Sendable (Data, Int) -> Bool,
         loadResult: @escaping @Sendable () -> CookieArchiveLoadResult,
         delete: @escaping @Sendable () -> Bool,
         restoreDecision: @escaping @Sendable () -> CookieArchiveRestoreDecision = { .allowed },
-        setRestoreAllowed: @escaping @Sendable (Bool) -> Bool = { _ in true },
-        exportsDebugArchive: Bool = false,
-        deleteDebugArchive: @escaping @Sendable () -> Bool = { true }
+        setRestoreAllowed: @escaping @Sendable (Bool) -> Bool = { _ in true }
     ) {
         self.save = save
         self.loadResult = loadResult
         self.delete = delete
         self.restoreDecision = restoreDecision
         self.setRestoreAllowed = setRestoreAllowed
-        self.exportsDebugArchive = exportsDebugArchive
-        self.deleteDebugArchive = deleteDebugArchive
     }
 
     func load() -> Data? {
@@ -385,7 +377,7 @@ struct CookieArchiveStorage: Sendable {
     }
 
     /// An archive that lives only for the lifetime of its queue. Keeps a manager's cookie
-    /// archive off the process-wide Keychain/`cookies.dat` store so parallel test suites
+    /// archive off the process-wide `cookies.dat` backup file so parallel test suites
     /// stay isolated from each other's invalidations.
     static func inMemory() -> CookieArchiveStorage {
         let box = InMemoryCookieArchiveBox()
@@ -403,24 +395,18 @@ struct CookieArchiveStorage: Sendable {
                 return true
             },
             restoreDecision: { .allowed },
-            setRestoreAllowed: { _ in true },
-            exportsDebugArchive: false,
-            deleteDebugArchive: { true }
+            setRestoreAllowed: { _ in true }
         )
     }
 
     static let live = CookieArchiveStorage(
         save: { data, cookieCount in
-            KeychainCookieStorage.saveArchiveData(data, cookieCount: cookieCount)
+            AuthCookieStorage.saveArchiveData(data, cookieCount: cookieCount)
         },
-        loadResult: { KeychainCookieStorage.loadArchiveResult() },
-        delete: { KeychainCookieStorage.deleteCookies() },
+        loadResult: { AuthCookieStorage.loadArchiveResult() },
+        delete: { AuthCookieStorage.deleteCookies() },
         restoreDecision: { CookieArchiveRestorePolicy.restoreDecision },
-        setRestoreAllowed: { CookieArchiveRestorePolicy.setRestoreAllowed($0) },
-        exportsDebugArchive: true,
-        deleteDebugArchive: {
-            LegacyCookieMigration.deleteLegacyFileIfPresent()
-        }
+        setRestoreAllowed: { CookieArchiveRestorePolicy.setRestoreAllowed($0) }
     )
 }
 
@@ -452,7 +438,7 @@ enum CookieBackupTransactionOwnership: Equatable, Sendable {
 // MARK: - CookieArchiveWriteQueue
 
 /// Serializes live WebKit cookie snapshots and discards snapshots superseded
-/// before they reach storage. Blocking file/Keychain work runs on this actor,
+/// before they reach storage. Blocking file work runs on this actor,
 /// never on `MainActor`.
 actor CookieArchiveWriteQueue {
     static let shared = CookieArchiveWriteQueue(storage: .live)
@@ -487,13 +473,6 @@ actor CookieArchiveWriteQueue {
     func loadArchiveResult() -> CookieArchiveLoadResult {
         self.storage.loadResult()
     }
-
-    #if DEBUG
-        func exportDebugArchiveIfEnabled(_ archiveData: Data) {
-            guard self.storage.exportsDebugArchive else { return }
-            DebugCookieFileExporter.exportAuthCookiesArchiveData(archiveData)
-        }
-    #endif
 
     func consumeLoginTransactionSetupCleanupRequirement() -> Bool {
         let requiresCleanup = self.loginTransactionSetupRequiresCleanup
@@ -604,15 +583,6 @@ actor CookieArchiveWriteQueue {
             _ = self.storage.setRestoreAllowed(false)
             return false
         }
-        #if DEBUG
-            if self.storage.exportsDebugArchive {
-                if let archiveData = self.storage.load() {
-                    DebugCookieFileExporter.exportAuthCookiesArchiveData(archiveData)
-                } else {
-                    DebugCookieFileExporter.deleteExport()
-                }
-            }
-        #endif
         self.activeTransactionID = nil
         return true
     }
@@ -662,18 +632,6 @@ actor CookieArchiveWriteQueue {
         if !didRestorePolicy {
             _ = self.storage.setRestoreAllowed(false)
         }
-        #if DEBUG
-            if self.storage.exportsDebugArchive {
-                if didRestorePolicy,
-                   transaction.rollbackState.wasRestoreAllowed,
-                   let archiveData = transaction.rollbackState.archiveData
-                {
-                    DebugCookieFileExporter.exportAuthCookiesArchiveData(archiveData)
-                } else {
-                    DebugCookieFileExporter.deleteExport()
-                }
-            }
-        #endif
         self.rollingBackTransactionID = nil
         return didRestorePolicy
     }
@@ -696,9 +654,7 @@ actor CookieArchiveWriteQueue {
         _ = self.generationTracker.reserveGeneration()
         let didInvalidateRestore = self.storage.setRestoreAllowed(false)
         let didDelete = self.storage.delete()
-        let didDeleteDebugArchive = !self.storage.exportsDebugArchive
-            || self.storage.deleteDebugArchive()
-        return didInvalidateRestore && didDelete && didDeleteDebugArchive
+        return didInvalidateRestore && didDelete
     }
 
     func save(
@@ -711,23 +667,12 @@ actor CookieArchiveWriteQueue {
         }
 
         let didSave = self.storage.save(archiveData, cookieCount)
-        let result: CookieArchiveSaveResult = if didSave {
+        return if didSave {
             .saved
         } else if self.storage.load() == archiveData {
             .alreadyCurrent
         } else {
             .failed
         }
-
-        #if DEBUG
-            if result.isPersisted,
-               self.storage.exportsDebugArchive,
-               self.activeTransactionID == nil,
-               self.rollingBackTransactionID == nil
-            {
-                DebugCookieFileExporter.exportAuthCookiesArchiveData(archiveData)
-            }
-        #endif
-        return result
     }
 }

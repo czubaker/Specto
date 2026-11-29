@@ -128,7 +128,7 @@ final class MockWebKitManager: WebKitManagerProtocol {
         await self.clearAuthCookiesGate?()
         self.sapisidValue = nil
         self.activeCookieBackupTransaction = nil
-        self.allCookies.removeAll(where: KeychainCookieStorage.isAuthCookie)
+        self.allCookies.removeAll(where: AuthCookieStorage.isAuthCookie)
         self.loginCookieBackupSetupRequiresCleanup = !self.clearAuthCookiesResult
         return self.clearAuthCookiesResult
     }
@@ -181,7 +181,7 @@ final class MockWebKitManager: WebKitManagerProtocol {
         self.callSequence.append("clearLiveLoginCookies")
         guard self.activeCookieBackupTransaction?.matches(transaction) == true else { return false }
         self.sapisidValue = nil
-        self.allCookies.removeAll(where: KeychainCookieStorage.isLoginSessionCookie)
+        self.allCookies.removeAll(where: AuthCookieStorage.isLoginSessionCookie)
         return true
     }
 

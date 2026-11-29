@@ -2192,7 +2192,7 @@ swift run api-explorer browse FEmusic_history
 swift run api-explorer browse FEmusic_liked_albums
 ```
 
-Debug builds export auth cookies for the API explorer to `~/Library/Application Support/Specto/cookies.dat`.
+The API explorer reads the app's cookie backup, `Application Support/Specto/cookies.dat`: from the packaged debug build's container first, then the release build's, then `~/Library/Application Support` for unsandboxed runs.
 
 ### Brand Account Support
 

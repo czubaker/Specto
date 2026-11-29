@@ -92,3 +92,4 @@ What becomes easier or more difficult because of this change?
 | [0055](0055-youtube-channel-header.md) | A YouTube channel header like youtube.com's | Accepted |
 | [0056](0056-kaset-becomes-specto.md) | Kaset becomes Specto | Accepted |
 | [0057](0057-single-now-playing-entry.md) | Single Now Playing entry | Accepted |
+| [0058](0058-secrets-in-the-app-container.md) | Secrets in the app container, not the Keychain | Accepted |

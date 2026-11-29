@@ -32,7 +32,7 @@ extension WebKitCookieRestoreTests {
     func retryRestoresSavedSession(policyUnavailable: Bool) async throws {
         let storage = CookieRecoveryStorage()
         let cookie = try Self.makeRecoveryCookie(name: "SAPISID", domain: ".youtube.com")
-        let archive = try #require(KeychainCookieStorage.makeArchiveData(from: [cookie]))
+        let archive = try #require(AuthCookieStorage.makeArchiveData(from: [cookie]))
         storage.update {
             $0.archive = archive.data
             $0.policy = policyUnavailable ? .unavailable : .allowed
@@ -128,7 +128,7 @@ extension WebKitCookieRestoreTests {
         manager.startInitialCookieRestore()
         #expect(await manager.waitForInitialCookieRestore() == .unavailable)
         let cookie = try Self.makeRecoveryCookie(name: "SAPISID", domain: ".youtube.com")
-        let archive = try #require(KeychainCookieStorage.makeArchiveData(from: [cookie]))
+        let archive = try #require(AuthCookieStorage.makeArchiveData(from: [cookie]))
         storage.update {
             $0.policy = .allowed
             $0.archive = archive.data
@@ -277,7 +277,7 @@ extension WebKitCookieRestoreTests {
 
         #expect(await manager.clearLiveLoginCookies(for: transaction))
         #expect(await manager.getSAPISID() == nil)
-        #expect(await !(manager.getAllCookies()).contains(where: KeychainCookieStorage.isLoginSessionCookie))
+        #expect(await !(manager.getAllCookies()).contains(where: AuthCookieStorage.isLoginSessionCookie))
         #expect(storage.snapshot.archive == originalArchive)
         #expect(storage.snapshot.deleteCount == 0)
 
@@ -336,7 +336,7 @@ extension WebKitCookieRestoreTests {
 
     /// Archive bytes are not stable across re-encoding, so compare decoded cookies.
     private static func archivedCookieKeys(_ archive: Data) -> [String] {
-        KeychainCookieStorage.decodeCookies(from: archive)
+        AuthCookieStorage.decodeCookies(from: archive)
             .map { "\($0.domain)|\($0.name)|\($0.value)" }
             .sorted()
     }

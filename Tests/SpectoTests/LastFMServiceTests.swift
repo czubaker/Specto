@@ -7,12 +7,20 @@ import Testing
 @Suite(.serialized, .tags(.service))
 @MainActor
 struct LastFMServiceTests {
+    /// A store backed by a temporary file, so tests never touch the app's credentials.
+    private static func makeCredentialStore() -> ScrobblingCredentialStore {
+        ScrobblingCredentialStore(
+            fileURL: FileManager.default.temporaryDirectory
+                .appendingPathComponent("lastfm-credentials-\(UUID().uuidString).json")
+        )
+    }
+
     // MARK: - Initialization
 
     @Test("Initial state is disconnected")
     func initialState() throws {
         let service = try LastFMService(
-            credentialStore: KeychainCredentialStore(servicePrefix: "test.lastfm.\(UUID().uuidString)"),
+            credentialStore: Self.makeCredentialStore(),
             workerBaseURL: #require(URL(string: "https://test.workers.dev"))
         )
         #expect(service.authState == .disconnected)
@@ -21,8 +29,7 @@ struct LastFMServiceTests {
 
     @Test("Restores session from credential store")
     func restoreSession() throws {
-        let prefix = "test.lastfm.\(UUID().uuidString)"
-        let store = KeychainCredentialStore(servicePrefix: prefix)
+        let store = Self.makeCredentialStore()
 
         // Pre-populate credentials
         try store.saveLastFMSessionKey("test-session-key")
@@ -42,7 +49,7 @@ struct LastFMServiceTests {
 
     @Test("RestoreSession with no credentials stays disconnected")
     func restoreSessionNoCredentials() throws {
-        let store = KeychainCredentialStore(servicePrefix: "test.lastfm.\(UUID().uuidString)")
+        let store = Self.makeCredentialStore()
         let service = try LastFMService(
             credentialStore: store,
             workerBaseURL: #require(URL(string: "https://test.workers.dev"))
@@ -56,8 +63,7 @@ struct LastFMServiceTests {
 
     @Test("Disconnect clears auth state")
     func disconnect() async throws {
-        let prefix = "test.lastfm.\(UUID().uuidString)"
-        let store = KeychainCredentialStore(servicePrefix: prefix)
+        let store = Self.makeCredentialStore()
 
         try store.saveLastFMSessionKey("test-key")
         try store.saveLastFMUsername("testuser")
@@ -125,7 +131,7 @@ struct LastFMServiceTests {
     @Test("Scrobble without session throws sessionExpired")
     func scrobbleWithoutSession() async throws {
         let service = try LastFMService(
-            credentialStore: KeychainCredentialStore(servicePrefix: "test.lastfm.\(UUID().uuidString)"),
+            credentialStore: Self.makeCredentialStore(),
             workerBaseURL: #require(URL(string: "https://test.workers.dev"))
         )
 
@@ -144,7 +150,7 @@ struct LastFMServiceTests {
     @Test("UpdateNowPlaying without session throws sessionExpired")
     func nowPlayingWithoutSession() async throws {
         let service = try LastFMService(
-            credentialStore: KeychainCredentialStore(servicePrefix: "test.lastfm.\(UUID().uuidString)"),
+            credentialStore: Self.makeCredentialStore(),
             workerBaseURL: #require(URL(string: "https://test.workers.dev"))
         )
 
@@ -164,8 +170,7 @@ struct LastFMServiceTests {
 
     @Test("Scrobble empty array returns empty results")
     func scrobbleEmptyArray() async throws {
-        let prefix = "test.lastfm.\(UUID().uuidString)"
-        let store = KeychainCredentialStore(servicePrefix: prefix)
+        let store = Self.makeCredentialStore()
         try store.saveLastFMSessionKey("test-key")
         try store.saveLastFMUsername("testuser")
 
@@ -187,7 +192,7 @@ struct LastFMServiceTests {
     @Test("ValidateSession returns false without session key")
     func validateSessionNoKey() async throws {
         let service = try LastFMService(
-            credentialStore: KeychainCredentialStore(servicePrefix: "test.lastfm.\(UUID().uuidString)"),
+            credentialStore: Self.makeCredentialStore(),
             workerBaseURL: #require(URL(string: "https://test.workers.dev"))
         )
 

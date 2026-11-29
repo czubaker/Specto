@@ -58,7 +58,7 @@ Specto puts YouTube and YouTube Music in one Mac app that looks and behaves like
 
 ### Private by design
 
-Specto has no analytics and no telemetry. You sign in on Google's own page inside the app; your session stays on your Mac, in the Keychain. Nothing is sent anywhere except to the services you use, and to GitHub once a day when Specto looks for a new version (it downloads the list of releases and sends nothing about you; turn it off in Settings → General → Updates).
+Specto has no analytics and no telemetry. You sign in on Google's own page inside the app; your session stays on your Mac, in Specto's own sandbox, which other apps can't read without your permission. Nothing is sent anywhere except to the services you use, and to GitHub once a day when Specto looks for a new version (it downloads the list of releases and sends nothing about you; turn it off in Settings → General → Updates).
 
 ## Requirements
 
