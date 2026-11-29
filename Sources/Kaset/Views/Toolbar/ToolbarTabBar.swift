@@ -10,7 +10,7 @@ import SwiftUI
 ///
 /// Clicking the selected tab again goes back to its first page, as a
 /// sidebar row did.
-struct ToolbarTabBar<Tab: TabBarTab>: View {
+struct ToolbarTabBar<Tab: ToolbarTab>: View {
     let tabs: [Tab]
     /// The section on screen; nil, or a tab not in `tabs`, highlights none.
     let selection: Tab?

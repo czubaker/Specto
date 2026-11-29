@@ -27,7 +27,8 @@ customization and pinning playlists to the sidebar, which the user gave up.
   toolbar. A page's own toolbar items would land after the account menu, so
   pages add none: Music History's refresh sits in its header, and the watch
   page's Ask is drawn by the window's toolbar (below). The Settings window
-  keeps its sidebar.
+  has the same tab capsule instead of its sidebar (ADR-0051), and the
+  player bar moved out of the pages into the window (ADR-0054).
 - **The toolbar is fixed.** Leading: Back (`ToolbarBackButton`, as before,
   dimmed on a section's first page), then, when the app mode shows both
   experiences, the source switcher (♪ / ▶). On macOS 26 AppKit puts both in

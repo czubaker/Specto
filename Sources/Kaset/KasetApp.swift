@@ -905,8 +905,8 @@ struct KasetApp: App {
 
 // MARK: - SettingsPane
 
-/// A section of the Settings window, listed in its sidebar.
-enum SettingsPane: String, CaseIterable, Identifiable {
+/// A section of the Settings window, a tab in its toolbar.
+enum SettingsPane: String, CaseIterable, Identifiable, ToolbarTab {
     case general
     case music
     case youtube
@@ -919,7 +919,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         self.rawValue
     }
 
-    var title: String {
+    var displayName: String {
         switch self {
         case .general: String(localized: "General")
         case .music: String(localized: "Music")
@@ -931,7 +931,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         }
     }
 
-    var systemImage: String {
+    var icon: String {
         switch self {
         case .general: "gearshape"
         case .music: "music.note"
@@ -943,7 +943,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The panes to list: Music and YouTube follow the app mode, and
+    /// The panes to show: Music and YouTube follow the app mode, and
     /// Intelligence needs Apple Intelligence (macOS 26, not the legacy UI).
     static func available(appMode: AppMode, hasIntelligence: Bool) -> [SettingsPane] {
         self.allCases.filter { pane in
@@ -955,18 +955,53 @@ enum SettingsPane: String, CaseIterable, Identifiable {
             }
         }
     }
+
+    /// The pane on screen: `selection`, or General when it's gone (the app
+    /// mode dropped Music or YouTube while it was open).
+    static func shown(_ selection: SettingsPane, in panes: [SettingsPane]) -> SettingsPane {
+        panes.contains(selection) ? selection : .general
+    }
+}
+
+// MARK: - SettingsLayout
+
+/// The Settings window's measurements (ADR-0051).
+enum SettingsLayout {
+    /// Wide enough for the Equalizer's six bands, and no wider, like System
+    /// Settings: forms don't stretch into long rows. The height follows the
+    /// user.
+    static let width: CGFloat = 760
+
+    /// Where the toolbar's items start, past the window buttons; measured on
+    /// macOS 26, whose buttons are the largest.
+    static let windowButtonsExtent: CGFloat = 96
+
+    /// The least room the tab capsule leaves at the window's trailing edge.
+    static let trailingMargin: CGFloat = 8
+
+    /// The width the tab capsule may take. The toolbar centers it while it
+    /// clears the window buttons on both sides (568pt), and otherwise starts
+    /// it just past them, so it may take the whole width beyond them: the
+    /// seven panes fit in every language Kaset ships, a little off center
+    /// where they need more than 568pt (English, 588pt: 10pt). Panes that
+    /// still don't fit go into More, as the main window's tabs do.
+    static var tabBarMaxWidth: CGFloat {
+        self.width - self.windowButtonsExtent - self.trailingMargin
+    }
 }
 
 // MARK: - SettingsView
 
-/// The Settings window: its sections in a sidebar, as in System Settings,
-/// with the selected one beside it.
+/// The Settings window: its panes as tabs in the toolbar, in the same capsule
+/// as the main window's sections, with the selected one below.
 struct SettingsView: View {
-    @Environment(UpdaterService.self) private var updaterService
     @Environment(ScrobblingCoordinator.self) private var scrobblingCoordinator
     @State private var settings = SettingsManager.shared
-    @State private var selection: SettingsPane = .general
-    @State private var columnVisibility: NavigationSplitViewVisibility = .all
+    @State private var selection: SettingsPane
+
+    init(selection: SettingsPane = .general) {
+        self._selection = State(initialValue: selection)
+    }
 
     private var panes: [SettingsPane] {
         var hasIntelligence = false
@@ -976,55 +1011,36 @@ struct SettingsView: View {
         return SettingsPane.available(appMode: self.settings.appMode, hasIntelligence: hasIntelligence)
     }
 
-    /// The selected pane, or General when the selected one is gone (the app
-    /// mode dropped Music or YouTube while it was open).
-    private var shownPane: SettingsPane {
-        self.panes.contains(self.selection) ? self.selection : .general
-    }
-
     var body: some View {
-        NavigationSplitView(columnVisibility: self.$columnVisibility) {
-            List(self.panes, selection: Binding(
-                get: { self.shownPane },
-                // A click on the empty space under the rows clears a list's
-                // selection; the section on screen stays.
-                set: { pane in
-                    if let pane {
-                        self.selection = pane
-                    }
+        let panes = self.panes
+        let shownPane = SettingsPane.shown(self.selection, in: panes)
+        self.detail(for: shownPane)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Names the window in the Window menu; on screen, the selected
+            // tab names the pane.
+            .navigationTitle(shownPane.displayName)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    ToolbarTabBar(
+                        tabs: panes,
+                        selection: shownPane,
+                        maxWidth: SettingsLayout.tabBarMaxWidth,
+                        accessibilityIdentifier: AccessibilityID.Settings.tab(for:),
+                        select: { self.selection = $0 }
+                    )
+                    .accessibilityIdentifier(AccessibilityID.Settings.tabBar)
                 }
-            )) { pane in
-                Label(pane.title, systemImage: pane.systemImage)
-                    .tag(pane)
             }
-            .listStyle(.sidebar)
-            .navigationSplitViewColumnWidth(200)
-            // The window is the size of its sections: there is nothing to
-            // gain from hiding their list.
-            .toolbar(removing: .sidebarToggle)
-        } detail: {
-            self.detail(for: self.shownPane)
-                .navigationTitle(self.shownPane.title)
-        }
-        // The sidebar can still be dragged shut, and with its toggle gone
-        // there would be no way back to the other sections: open it again.
-        .onChange(of: self.columnVisibility) { _, visibility in
-            if visibility != .all {
-                self.columnVisibility = .all
-            }
-        }
-        // Wide enough for the Equalizer's six bands beside the sidebar, and
-        // no wider, like System Settings: forms don't stretch into long
-        // rows. The height follows the user.
-        .frame(width: 760)
-        .frame(minHeight: 480, idealHeight: 560)
+            .toolbar(removing: .title)
+            .frame(width: SettingsLayout.width)
+            .frame(minHeight: 480, idealHeight: 560)
     }
 
     @ViewBuilder
     private func detail(for pane: SettingsPane) -> some View {
         switch pane {
         case .general:
-            GeneralSettingsView(updaterService: self.updaterService)
+            GeneralSettingsPane()
         case .music:
             MusicSettingsView()
         case .youtube:
@@ -1041,6 +1057,29 @@ struct SettingsView: View {
             }
         case .extensions:
             ExtensionsSettingsView()
+        }
+    }
+}
+
+// MARK: - GeneralSettingsPane
+
+/// General, which reads the updater only while it is on screen.
+private struct GeneralSettingsPane: View {
+    @Environment(UpdaterService.self) private var updaterService
+
+    var body: some View {
+        GeneralSettingsView(updaterService: self.updaterService)
+    }
+}
+
+// MARK: - AccessibilityID.Settings
+
+extension AccessibilityID {
+    enum Settings {
+        static let tabBar = "settings.tabs"
+
+        static func tab(for pane: SettingsPane) -> String {
+            "settings.\(pane.rawValue)"
         }
     }
 }

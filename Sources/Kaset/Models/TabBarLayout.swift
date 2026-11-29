@@ -4,11 +4,7 @@ import Foundation
 
 /// A section the main window's toolbar can show as a tab. Search is a
 /// section but not a tab: it has a toolbar button of its own.
-protocol TabBarTab: Hashable, CaseIterable, Identifiable, Sendable where ID == String {
-    /// The tab's name in the toolbar and its menus.
-    var displayName: String { get }
-    /// Symbol for the tab in the customization sheet and the menus.
-    var icon: String { get }
+protocol TabBarTab: ToolbarTab, CaseIterable, Identifiable, Sendable where ID == String {
     /// Every tab, in the bar's standard order.
     static var standardOrder: [Self] { get }
     /// The tabs the bar leaves out until the user adds them.

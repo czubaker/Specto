@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted
+Accepted. Amended after [ADR-0052](0052-tabs-instead-of-a-sidebar.md): the
+Settings window's panes moved from a sidebar to tabs in its toolbar, like
+the main window's sections (below).
 
 ## Context
 
@@ -15,7 +17,8 @@ Kaset's main window uses Liquid Glass, but several surfaces kept the look of ear
 
 ## Decision
 
-- **Settings is a `NavigationSplitView`.** `SettingsPane` lists the sections (General, Music, YouTube, Equalizer, Integrations, Intelligence, Extensions) in a sidebar, as System Settings does. Music and YouTube follow the app mode, and Intelligence needs Apple Intelligence; a selected pane that goes away falls back to General. The panes themselves stay grouped forms. The sidebar has no toggle and opens again if it is dragged shut: the window is the size of its sections.
+- **Settings has tabs in its toolbar, not a sidebar.** It first followed System Settings with a `NavigationSplitView`; once the main window lost its sidebar (ADR-0052), Settings took the main window's tab capsule instead (`ToolbarTabBar`, which takes any `ToolbarTab`: the main window's sections or a `SettingsPane`). `SettingsPane` lists the sections (General, Music, YouTube, Equalizer, Integrations, Intelligence, Extensions) as text tabs in one glass capsule in the middle of the toolbar, the selected one on the soft grey pill. Music and YouTube follow the app mode, and Intelligence needs Apple Intelligence; a selected pane that goes away falls back to General. The panes themselves stay grouped forms. The selected pane names the window (`navigationTitle`, for the Window menu), but the toolbar shows no title: the tab already names it on screen.
+- **The seven tabs fit the 760pt window.** Centered, the capsule has 568pt beside the window buttons; English needs 588pt, and the longest language Kaset ships (Russian) 651pt. Narrower labels were not an option, and icons above labels would leave the main window's look, so the capsule may take the whole width past the window buttons (`SettingsLayout.tabBarMaxWidth`, 656pt): AppKit centers it while it fits, and otherwise starts it just past the window buttons, a little off center (10pt in English) rather than hiding a pane. Panes that still don't fit go into More, as the main window's tabs do. Each tab has the identifier `settings.<pane>`.
 - **Secondary buttons on pages use `compatGlassButton()`**: `.glass` on macOS 26 and later, `.bordered` before. Buttons inside Settings forms keep the form's style, and the macOS 15 fallback views are untouched.
 - **The customization sheet's items are glass capsules**, as the toolbar's own buttons are; its drop zones and toolbar strip are capsules too, and its buttons use the glass button styles.
 - **The queue side panel is glass**, in the same rounded rectangle as the lyrics panel.
@@ -30,6 +33,6 @@ Everything goes through the `compatGlass…` helpers, so macOS 15 and the legacy
 ## Consequences
 
 - The Settings window is wider: a fixed 760pt, like System Settings, so forms don't stretch into long rows. Only its height can be changed.
-- Settings has no tab order to keep stable any more; panes are addressed by `SettingsPane`.
+- Panes are addressed by `SettingsPane`; a new pane is a case there, and an eighth tab would need the width check in `SettingsPaneTests` to still pass (or go into More).
 - A new page-level secondary button should use `compatGlassButton()`, not `.bordered`.
 - A new floating surface uses `compatGlass` and, if it needs a shadow, `compatGlassFallbackShadow()`; content panels on a page stay off glass.
