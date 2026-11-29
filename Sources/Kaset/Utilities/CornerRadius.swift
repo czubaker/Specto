@@ -8,15 +8,16 @@ import SwiftUI
 ///
 /// | Step | Radius | Used for |
 /// |------|--------|----------|
-/// | ``badge`` | 4 | Text badges on artwork (duration, LIVE, members only, counts), the explicit badge, skeleton text lines |
+/// | ``badge`` | 4 | The explicit badge, skeleton text lines |
 /// | ``small`` | 6 | Small artwork up to about 56 pt: song, queue, search and notification thumbnails |
 /// | ``medium`` | 12 | Video thumbnails and card artwork up to about 200 pt, song row highlights, menu-like dropdowns, wells inside a panel |
 /// | ``large`` | 16 | Cards with an inset around their artwork, in-page panels, video row highlights, the watch page video, artwork of 200 pt or more |
-/// | ``panel`` | 20 | Floating glass panels (queue, lyrics) |
+/// | ``panel`` | 20 | Floating glass panels (queue, lyrics) and toasts |
 ///
 /// A shape nested inside another with an inset takes
-/// ``concentric(_:inset:)`` so the two curves stay parallel: a chapter card
-/// (``large``) pads its thumbnail by 8 pt, so the thumbnail is 16 − 8 = 8;
+/// ``concentric(_:inset:)`` so the two curves stay parallel: a duration
+/// badge sits 6 pt inside a ``medium`` thumbnail, so it is 12 − 6 = 6; a
+/// chapter card (``large``) pads its thumbnail by 8 pt, so the thumbnail is 8;
 /// a video row's highlight sits 4 pt outside its ``medium`` thumbnail, so the
 /// highlight is 12 + 4 = ``large``. The radii are computed rather than left
 /// to `ConcentricRectangle`, which needs macOS 26, so macOS 15 draws the same

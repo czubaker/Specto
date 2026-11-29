@@ -87,3 +87,4 @@ What becomes easier or more difficult because of this change?
 | [0050](0050-toolbar-and-player-bar-customization.md) | One customization sheet for the toolbar and the player bar | Accepted (toolbar superseded by 0052) |
 | [0051](0051-settings-sidebar-and-glass-controls.md) | Settings in a sidebar, and glass for secondary controls | Accepted |
 | [0052](0052-tabs-instead-of-a-sidebar.md) | Tabs in the toolbar instead of a sidebar | Accepted |
+| [0053](0053-corner-radius-scale.md) | One corner radius scale, and top-aligned cards | Accepted |
