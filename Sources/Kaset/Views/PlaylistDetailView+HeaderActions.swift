@@ -45,7 +45,7 @@ extension PlaylistDetailView {
         fallbackAlbum: Album,
         showsTitles: Bool
     ) -> some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 12) {
             self.playbackButtons(
                 detail,
                 playableTracks: playableTracks,
@@ -74,7 +74,7 @@ extension PlaylistDetailView {
         } label: {
             self.headerActionLabel(localized: "Play", systemImage: "play.fill", showsTitle: showsTitles)
         }
-        .buttonStyle(.glassProminent)
+        .compatGlassProminentButton()
         .controlSize(.large)
         .disabled(playableTracks.isEmpty)
 

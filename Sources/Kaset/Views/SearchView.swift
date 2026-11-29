@@ -157,12 +157,15 @@ struct SearchView: View {
                 self.suggestionRow(suggestion, index: index)
                 if index < min(self.viewModel.suggestions.count, 7) - 1 {
                     Divider()
-                        .padding(.leading, 40)
+                        .padding(.leading, 36)
                 }
             }
         }
-        .compatGlass(in: .rect(cornerRadius: 8))
-        .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
+        // Rows sit inset from the edge, so the keyboard selection is a rounded
+        // highlight inside the rounded panel, as in a menu.
+        .padding(4)
+        .compatGlass(in: .rect(cornerRadius: 12))
+        .modifier(SuggestionsFallbackShadow())
         .accessibilityIdentifier(AccessibilityID.Search.suggestionsContainer)
     }
 
@@ -185,9 +188,12 @@ struct SearchView: View {
                     .font(.system(size: 10))
                     .foregroundStyle(.tertiary)
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 8)
             .padding(.vertical, 10)
-            .background(index == self.selectedSuggestionIndex ? Color.accentColor.opacity(0.15) : Color.clear)
+            .background(
+                index == self.selectedSuggestionIndex ? Color.accentColor.opacity(0.15) : Color.clear,
+                in: .rect(cornerRadius: 8)
+            )
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -479,6 +485,22 @@ struct SearchView: View {
             song
         default:
             nil
+        }
+    }
+}
+
+// MARK: - SuggestionsFallbackShadow
+
+/// The suggestions panel's drop shadow on the material fallback. Liquid Glass
+/// draws its own, so macOS 26 adds none.
+private struct SuggestionsFallbackShadow: ViewModifier {
+    @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
+
+    func body(content: Content) -> some View {
+        if !self.usesLegacyMacOS15UI, #available(macOS 26.0, *) {
+            content
+        } else {
+            content.shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
         }
     }
 }

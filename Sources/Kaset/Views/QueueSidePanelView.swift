@@ -10,8 +10,8 @@ struct QueueSidePanelView: View {
     @Environment(SongLikeStatusManager.self) private var likeStatusManager
 
     var body: some View {
-        // Use regular material: GlassEffectContainer breaks NSTableView drag-and-drop
-        // (drop target gap and acceptDrop never fire when the table is inside glass).
+        // Glass behind the panel, but no GlassEffectContainer: it breaks NSTableView
+        // drag-and-drop (drop target gap and acceptDrop never fire inside one).
         VStack(spacing: 0) {
             QueueSidePanelHeader()
 

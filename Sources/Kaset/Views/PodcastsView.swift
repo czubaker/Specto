@@ -346,7 +346,7 @@ struct PodcastShowView: View {
                     .scaledToFill()
             }
             .frame(width: 180, height: 180)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: 8))
             .contextMenu {
                 FavoritesContextMenu.menuItem(for: self.show, manager: self.favoritesManager)
             }
@@ -379,9 +379,9 @@ struct PodcastShowView: View {
                             self.playEpisodeInQueue(at: 0)
                         } label: {
                             Label(String(localized: "Play Latest"), systemImage: "play.fill")
-                                .font(.headline)
                         }
                         .compatGlassProminentButton()
+                        .controlSize(.large)
                     }
 
                     if self.authService.hasPersonalAccount {
@@ -402,6 +402,7 @@ struct PodcastShowView: View {
                             }
                         }
                         .compatGlassButton()
+                        .controlSize(.large)
                         .disabled(self.isSubscribing)
                     }
                 }
