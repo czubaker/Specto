@@ -68,9 +68,29 @@ struct YouTubeShortsView: View {
                 self.play(shortId: first.videoId)
             }
         }
+        // The bar shows the playing short's channel (name, avatar, Subscribe)
+        // once its watch page is in, as for any other video.
+        .task(id: self.youtubePlayer.currentVideo?.videoId) {
+            await self.loadCurrentShortDetails()
+        }
         .onDisappear {
             self.stopIfPlayingShort()
         }
+    }
+
+    /// Hands the player the playing short's channel and counts, from its
+    /// watch page, when the short is one of this page's.
+    private func loadCurrentShortDetails() async {
+        guard let videoId = self.youtubePlayer.currentVideo?.videoId,
+              self.viewModel.shorts.contains(where: { $0.videoId == videoId }),
+              let data = await self.viewModel.loadDetails(for: videoId),
+              self.youtubePlayer.currentVideo?.videoId == videoId
+        else { return }
+        self.youtubePlayer.setCurrentDetails(YouTubeWatchDetails(
+            channel: data.channel,
+            viewCountText: data.viewCountText,
+            publishedText: data.publishedText
+        ))
     }
 
     // MARK: - Pager
@@ -81,6 +101,7 @@ struct YouTubeShortsView: View {
                 ForEach(self.viewModel.shorts) { short in
                     ShortPage(
                         short: short,
+                        channelName: self.viewModel.channel(for: short)?.name,
                         isActive: self.isPresenting(short)
                     )
                     .containerRelativeFrame(.vertical)
@@ -138,6 +159,8 @@ struct YouTubeShortsView: View {
 /// active, otherwise the thumbnail; title/channel overlaid at the bottom.
 private struct ShortPage: View {
     let short: YouTubeVideo
+    /// The channel's name from the short's watch page, once it's in.
+    let channelName: String?
     let isActive: Bool
 
     var body: some View {
@@ -182,7 +205,7 @@ private struct ShortPage: View {
                 .foregroundStyle(.white)
                 .lineLimit(2)
 
-            let detail = [self.short.channelName, self.short.viewCountText]
+            let detail = [self.short.channelName ?? self.channelName, self.short.viewCountText]
                 .compactMap(\.self)
                 .joined(separator: " · ")
             if !detail.isEmpty {

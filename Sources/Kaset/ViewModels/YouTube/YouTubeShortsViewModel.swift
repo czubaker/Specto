@@ -75,7 +75,48 @@ final class YouTubeShortsViewModel {
         self.cancelLoad()
         self.loadingState = .idle
         self.shorts = []
+        self.details = [:]
         await self.load()
+    }
+
+    // MARK: - Details
+
+    /// What each short's watch page said, by video ID: its channel (name,
+    /// avatar, ID), view count and date, and whether the account follows
+    /// the channel. The feed's Shorts lockups carry none of it.
+    private(set) var details: [String: WatchNextData] = [:]
+
+    /// The channel of a short whose details are in.
+    func channel(for short: YouTubeVideo) -> YouTubeChannel? {
+        self.details[short.videoId]?.channel
+    }
+
+    /// Loads a short's details once from its watch page (`next`, which
+    /// answers for a Short as for any video), seeds the shared subscription
+    /// state with what it says, and returns them. Later calls return the
+    /// loaded details and leave the shared state to the user's taps.
+    @discardableResult
+    func loadDetails(for videoId: String) async -> WatchNextData? {
+        if let cached = self.details[videoId] {
+            return cached
+        }
+        do {
+            let data = try await self.client.getWatchNext(videoId: videoId)
+            guard !Task.isCancelled else { return nil }
+            self.details[videoId] = data
+            self.seedSubscription(from: data)
+            return data
+        } catch {
+            if !(error is CancellationError) {
+                self.logger.error("Failed to load a Short's details: \(error.localizedDescription)")
+            }
+            return nil
+        }
+    }
+
+    private func seedSubscription(from data: WatchNextData) {
+        guard let channelId = data.channel?.channelId, let isSubscribed = data.isSubscribed else { return }
+        YouTubeChannelSubscriptions.shared.seed(isSubscribed, channelId: channelId)
     }
 
     func cancelLoad() {

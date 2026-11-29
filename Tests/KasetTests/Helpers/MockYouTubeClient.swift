@@ -20,6 +20,8 @@ final class MockYouTubeClient: YouTubeClientProtocol {
     var searchResponsesByRequest: [String: YouTubeSearchResponse] = [:]
     var searchContinuation: YouTubeSearchResponse?
     var watchNextData = WatchNextData.empty
+    /// Per-video watch-next data, ahead of `watchNextData`.
+    var watchNextDataByVideoId: [String: WatchNextData] = [:]
     var askBootstrap: YouTubeAskBootstrap?
     var watchPages: [YouTubeWatchPage] = []
     var watchPageErrors: [Error] = []
@@ -251,7 +253,7 @@ final class MockYouTubeClient: YouTubeClientProtocol {
         }
         try Task.checkCancellation()
         self.getWatchNextCompletionCount += 1
-        return self.watchNextData
+        return self.watchNextDataByVideoId[videoId] ?? self.watchNextData
     }
 
     private(set) var getWatchPageCallCount = 0

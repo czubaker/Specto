@@ -1,0 +1,502 @@
+{
+  "contents": {
+    "twoColumnWatchNextResults": {
+      "results": {
+        "results": {
+          "contents": [
+            {
+              "videoPrimaryInfoRenderer": {
+                "title": {
+                  "runs": [
+                    {
+                      "text": "🪴 Building an autonomous plant rover with Gemini Live"
+                    }
+                  ]
+                },
+                "viewCount": {
+                  "videoViewCountRenderer": {
+                    "viewCount": {
+                      "simpleText": "3,818 views"
+                    },
+                    "shortViewCount": {
+                      "simpleText": "3.8K views"
+                    },
+                    "originalViewCount": "0"
+                  }
+                },
+                "dateText": {
+                  "simpleText": "Oct 28, 2026"
+                },
+                "relativeDateText": {
+                  "accessibility": {
+                    "accessibilityData": {
+                      "label": "1 month ago"
+                    }
+                  },
+                  "simpleText": "1 month ago"
+                }
+              }
+            },
+            {
+              "videoSecondaryInfoRenderer": {
+                "owner": {
+                  "videoOwnerRenderer": {
+                    "thumbnail": {
+                      "thumbnails": [
+                        {
+                          "url": "https://yt3.ggpht.com/r99eRlOesQkJe7pOzDY4JazAlhidoVp-0syxBnYjfeHdmUXGa5zOxcozaxKF2oPHg3RkglecZQ=s48-c-k-c0x00ffffff-no-rj",
+                          "width": 48,
+                          "height": 48
+                        },
+                        {
+                          "url": "https://yt3.ggpht.com/r99eRlOesQkJe7pOzDY4JazAlhidoVp-0syxBnYjfeHdmUXGa5zOxcozaxKF2oPHg3RkglecZQ=s88-c-k-c0x00ffffff-no-rj",
+                          "width": 88,
+                          "height": 88
+                        },
+                        {
+                          "url": "https://yt3.ggpht.com/r99eRlOesQkJe7pOzDY4JazAlhidoVp-0syxBnYjfeHdmUXGa5zOxcozaxKF2oPHg3RkglecZQ=s176-c-k-c0x00ffffff-no-rj",
+                          "width": 176,
+                          "height": 176
+                        }
+                      ]
+                    },
+                    "title": {
+                      "runs": [
+                        {
+                          "text": "Google for Developers",
+                          "navigationEndpoint": {
+                            "commandMetadata": {
+                              "webCommandMetadata": {
+                                "url": "/@GoogleDevelopers",
+                                "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                                "rootVe": 3611,
+                                "apiUrl": "/youtubei/v1/browse"
+                              }
+                            },
+                            "browseEndpoint": {
+                              "browseId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+                              "canonicalBaseUrl": "/@GoogleDevelopers"
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "navigationEndpoint": {
+                      "commandMetadata": {
+                        "webCommandMetadata": {
+                          "url": "/@GoogleDevelopers",
+                          "webPageType": "WEB_PAGE_TYPE_CHANNEL",
+                          "rootVe": 3611,
+                          "apiUrl": "/youtubei/v1/browse"
+                        }
+                      },
+                      "browseEndpoint": {
+                        "browseId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+                        "canonicalBaseUrl": "/@GoogleDevelopers"
+                      }
+                    },
+                    "subscriberCountText": {
+                      "accessibility": {
+                        "accessibilityData": {
+                          "label": "2.69 million subscribers"
+                        }
+                      },
+                      "simpleText": "2.69M subscribers"
+                    }
+                  }
+                },
+                "subscribeButton": {
+                  "subscribeButtonRenderer": {
+                    "buttonText": {
+                      "runs": [
+                        {
+                          "text": "Subscribe"
+                        }
+                      ]
+                    },
+                    "subscribed": false,
+                    "enabled": true,
+                    "type": "FREE",
+                    "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+                    "showPreferences": false,
+                    "subscribedButtonText": {
+                      "runs": [
+                        {
+                          "text": "Subscribed"
+                        }
+                      ]
+                    },
+                    "unsubscribedButtonText": {
+                      "runs": [
+                        {
+                          "text": "Subscribe"
+                        }
+                      ]
+                    },
+                    "notificationPreferenceButton": {
+                      "subscriptionNotificationToggleButtonRenderer": {
+                        "states": [
+                          {
+                            "stateId": 3,
+                            "nextStateId": 3,
+                            "state": {
+                              "buttonRenderer": {
+                                "style": "STYLE_TEXT",
+                                "size": "SIZE_DEFAULT",
+                                "isDisabled": false,
+                                "icon": {
+                                  "iconType": "NOTIFICATIONS_NONE"
+                                },
+                                "accessibility": {
+                                  "label": "Current setting is personalized notifications. Tap to change your notification setting for Google for Developers"
+                                },
+                                "accessibilityData": {
+                                  "accessibilityData": {
+                                    "label": "Current setting is personalized notifications. Tap to change your notification setting for Google for Developers"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "stateId": 0,
+                            "nextStateId": 0,
+                            "state": {
+                              "buttonRenderer": {
+                                "style": "STYLE_TEXT",
+                                "size": "SIZE_DEFAULT",
+                                "isDisabled": false,
+                                "icon": {
+                                  "iconType": "NOTIFICATIONS_OFF"
+                                },
+                                "accessibility": {
+                                  "label": "Current setting is receive no notifications. Tap to change your notification setting for Google for Developers"
+                                },
+                                "accessibilityData": {
+                                  "accessibilityData": {
+                                    "label": "Current setting is receive no notifications. Tap to change your notification setting for Google for Developers"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ],
+                        "currentStateId": 3,
+                        "command": {
+                          "commandExecutorCommand": {
+                            "commands": [
+                              {
+                                "openPopupAction": {
+                                  "popup": {
+                                    "menuPopupRenderer": {
+                                      "items": [
+                                        {
+                                          "menuServiceItemRenderer": {
+                                            "text": {
+                                              "simpleText": "Personalized"
+                                            },
+                                            "icon": {
+                                              "iconType": "NOTIFICATIONS_NONE"
+                                            },
+                                            "serviceEndpoint": {
+                                              "commandMetadata": {
+                                                "webCommandMetadata": {
+                                                  "sendPost": true,
+                                                  "apiUrl": "/youtubei/v1/notification/modify_channel_preference"
+                                                }
+                                              },
+                                              "modifyChannelNotificationPreferenceEndpoint": {
+                                                "params": "ChhVQ194NVhHMU9WMlA2dVpaNUZTTTlUdHcSAggBGAAgBFITCgIIAxILY3Y4dEViS3RFdmsYAA%3D%3D"
+                                              }
+                                            },
+                                            "isSelected": true
+                                          }
+                                        },
+                                        {
+                                          "menuServiceItemRenderer": {
+                                            "text": {
+                                              "simpleText": "None"
+                                            },
+                                            "icon": {
+                                              "iconType": "NOTIFICATIONS_OFF"
+                                            },
+                                            "serviceEndpoint": {
+                                              "commandMetadata": {
+                                                "webCommandMetadata": {
+                                                  "sendPost": true,
+                                                  "apiUrl": "/youtubei/v1/notification/modify_channel_preference"
+                                                }
+                                              },
+                                              "modifyChannelNotificationPreferenceEndpoint": {
+                                                "params": "ChhVQ194NVhHMU9WMlA2dVpaNUZTTTlUdHcSAggDGAAgBFITCgIIAxILY3Y4dEViS3RFdmsYAA%3D%3D"
+                                              }
+                                            },
+                                            "isSelected": false
+                                          }
+                                        },
+                                        {
+                                          "menuServiceItemRenderer": {
+                                            "text": {
+                                              "runs": [
+                                                {
+                                                  "text": "Unsubscribe"
+                                                }
+                                              ]
+                                            },
+                                            "icon": {
+                                              "iconType": "PERSON_MINUS"
+                                            },
+                                            "serviceEndpoint": {
+                                              "commandMetadata": {
+                                                "webCommandMetadata": {
+                                                  "sendPost": true
+                                                }
+                                              },
+                                              "signalServiceEndpoint": {
+                                                "signal": "CLIENT_SIGNAL",
+                                                "actions": [
+                                                  {
+                                                    "openPopupAction": {
+                                                      "popup": {
+                                                        "confirmDialogRenderer": {
+                                                          "dialogMessages": [
+                                                            {
+                                                              "runs": [
+                                                                {
+                                                                  "text": "Unsubscribe from "
+                                                                },
+                                                                {
+                                                                  "text": "Google for Developers"
+                                                                },
+                                                                {
+                                                                  "text": "?"
+                                                                }
+                                                              ]
+                                                            }
+                                                          ],
+                                                          "confirmButton": {
+                                                            "buttonRenderer": {
+                                                              "style": "STYLE_BLUE_TEXT",
+                                                              "size": "SIZE_DEFAULT",
+                                                              "isDisabled": false,
+                                                              "text": {
+                                                                "runs": [
+                                                                  {
+                                                                    "text": "Unsubscribe"
+                                                                  }
+                                                                ]
+                                                              },
+                                                              "serviceEndpoint": {
+                                                                "commandMetadata": {
+                                                                  "webCommandMetadata": {
+                                                                    "sendPost": true,
+                                                                    "apiUrl": "/youtubei/v1/subscription/unsubscribe"
+                                                                  }
+                                                                },
+                                                                "unsubscribeEndpoint": {
+                                                                  "channelIds": [
+                                                                    "UC_x5XG1OV2P6uZZ5FSM9Ttw"
+                                                                  ],
+                                                                  "params": "CgIIAxILY3Y4dEViS3RFdmsYAA%3D%3D"
+                                                                }
+                                                              },
+                                                              "accessibility": {
+                                                                "label": "Unsubscribe"
+                                                              }
+                                                            }
+                                                          },
+                                                          "cancelButton": {
+                                                            "buttonRenderer": {
+                                                              "style": "STYLE_TEXT",
+                                                              "size": "SIZE_DEFAULT",
+                                                              "isDisabled": false,
+                                                              "text": {
+                                                                "runs": [
+                                                                  {
+                                                                    "text": "Cancel"
+                                                                  }
+                                                                ]
+                                                              },
+                                                              "accessibility": {
+                                                                "label": "Cancel"
+                                                              }
+                                                            }
+                                                          },
+                                                          "primaryIsCancel": false
+                                                        }
+                                                      },
+                                                      "popupType": "DIALOG"
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "popupType": "DROPDOWN"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "targetId": "notification-bell",
+                        "secondaryIcon": {
+                          "iconType": "EXPAND_MORE"
+                        }
+                      }
+                    }
+                  }
+                },
+                "attributedDescription": {
+                  "content": "Meet Sprout: an semi-autonomous plant rover built with Gemini Live and Robotics ER 2.0 that navigates office spaces to hunt for sunlight and care for greenery.\n\n🔗 Explore the build → https://goo.gle/3UCdUOa \n\n\nSubscribe to Google for Developers → https://goo.gle/developers   \n\n\nProducts Mentioned: Gemini, Google AI Studio\nSpeaker:  Xavier Plantaz",
+                  "commandRuns": [
+                    {
+                      "startIndex": 184,
+                      "length": 23,
+                      "onTap": {
+                        "innertubeCommand": {
+                          "commandMetadata": {
+                            "webCommandMetadata": {
+                              "url": "https://www.youtube.com/redirect?event=video_description&redir_token=REDACTED&q=https%3A%2F%2Fgoo.gle%2F3UCdUOa&v=cv8tEbKtEvk",
+                              "webPageType": "WEB_PAGE_TYPE_UNKNOWN",
+                              "rootVe": 83769
+                            }
+                          },
+                          "urlEndpoint": {
+                            "url": "https://www.youtube.com/redirect?event=video_description&redir_token=REDACTED&q=https%3A%2F%2Fgoo.gle%2F3UCdUOa&v=cv8tEbKtEvk",
+                            "target": "TARGET_NEW_WINDOW",
+                            "nofollow": true
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "startIndex": 248,
+                      "length": 26,
+                      "onTap": {
+                        "innertubeCommand": {
+                          "commandMetadata": {
+                            "webCommandMetadata": {
+                              "url": "https://www.youtube.com/redirect?event=video_description&redir_token=REDACTED&q=https%3A%2F%2Fgoo.gle%2Fdevelopers&v=cv8tEbKtEvk",
+                              "webPageType": "WEB_PAGE_TYPE_UNKNOWN",
+                              "rootVe": 83769
+                            }
+                          },
+                          "urlEndpoint": {
+                            "url": "https://www.youtube.com/redirect?event=video_description&redir_token=REDACTED&q=https%3A%2F%2Fgoo.gle%2Fdevelopers&v=cv8tEbKtEvk",
+                            "target": "TARGET_NEW_WINDOW",
+                            "nofollow": true
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "styleRuns": [
+                    {
+                      "startIndex": 0,
+                      "length": 184,
+                      "styleRunExtensions": {
+                        "styleRunColorMapExtension": {
+                          "colorMap": [
+                            {
+                              "key": "USER_INTERFACE_THEME_LIGHT",
+                              "value": 4279440147
+                            },
+                            {
+                              "key": "USER_INTERFACE_THEME_DARK",
+                              "value": 4294967295
+                            }
+                          ]
+                        }
+                      },
+                      "fontFamilyName": "Roboto"
+                    },
+                    {
+                      "startIndex": 184,
+                      "length": 23,
+                      "styleRunExtensions": {
+                        "styleRunColorMapExtension": {
+                          "colorMap": [
+                            {
+                              "key": "USER_INTERFACE_THEME_DARK",
+                              "value": 4282296063
+                            },
+                            {
+                              "key": "USER_INTERFACE_THEME_LIGHT",
+                              "value": 4278607828
+                            }
+                          ]
+                        }
+                      },
+                      "fontFamilyName": "Roboto"
+                    },
+                    {
+                      "startIndex": 207,
+                      "length": 41,
+                      "styleRunExtensions": {
+                        "styleRunColorMapExtension": {
+                          "colorMap": [
+                            {
+                              "key": "USER_INTERFACE_THEME_LIGHT",
+                              "value": 4279440147
+                            },
+                            {
+                              "key": "USER_INTERFACE_THEME_DARK",
+                              "value": 4294967295
+                            }
+                          ]
+                        }
+                      },
+                      "fontFamilyName": "Roboto"
+                    },
+                    {
+                      "startIndex": 248,
+                      "length": 26,
+                      "styleRunExtensions": {
+                        "styleRunColorMapExtension": {
+                          "colorMap": [
+                            {
+                              "key": "USER_INTERFACE_THEME_DARK",
+                              "value": 4282296063
+                            },
+                            {
+                              "key": "USER_INTERFACE_THEME_LIGHT",
+                              "value": 4278607828
+                            }
+                          ]
+                        }
+                      },
+                      "fontFamilyName": "Roboto"
+                    },
+                    {
+                      "startIndex": 274,
+                      "length": 75,
+                      "styleRunExtensions": {
+                        "styleRunColorMapExtension": {
+                          "colorMap": [
+                            {
+                              "key": "USER_INTERFACE_THEME_LIGHT",
+                              "value": 4279440147
+                            },
+                            {
+                              "key": "USER_INTERFACE_THEME_DARK",
+                              "value": 4294967295
+                            }
+                          ]
+                        }
+                      },
+                      "fontFamilyName": "Roboto"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

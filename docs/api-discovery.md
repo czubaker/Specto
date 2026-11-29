@@ -734,6 +734,8 @@ let body: [String: Any] = [
   audit containing only counts and normalized endpoint shapes. Use it signed
   in to confirm the toggle shape; add `--guest` for a signed-out probe.
 
+**YouTube Shorts**: `next` with a Short's video ID (regular YouTube) answers like any watch page: `videoSecondaryInfoRenderer.owner.videoOwnerRenderer` (name, avatar, `browseEndpoint.browseId`, subscriber count) and `subscribeButton.subscribeButtonRenderer` (verified signed out with `api-explorer --youtube --guest action next`, November 2026). The Shorts feed's `shortsLockupViewModel` carries none of the channel, so the Shorts page reads it from `next` for the short on screen.
+
 **Used for**:
 - `getLyrics(videoId:)` - Extracts lyrics browse ID
 - `getSong(videoId:)` - Gets full song metadata with tokens
