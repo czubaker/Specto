@@ -325,7 +325,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             } label: {
                 HStack(spacing: 12) {
                     // Thumbnail
-                    SongThumbnailView(song: song, size: 40, cornerRadius: 4)
+                    SongThumbnailView(song: song, size: 40, cornerRadius: CornerRadius.small)
 
                     // Title (with optional explicit badge)
                     HStack(spacing: 6) {
@@ -371,7 +371,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                 .padding(.horizontal, 4)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.interactiveRow(cornerRadius: 6, isHovered: isHovered))
+            .buttonStyle(.interactiveRow(cornerRadius: CornerRadius.medium, isHovered: isHovered))
         }
         .contextMenu {
             SongContextMenu(
@@ -499,8 +499,8 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                     }
             }
             .frame(width: 140, height: 140)
-            .clipShape(.rect(cornerRadius: 8))
-            .cardArtworkHoverLift()
+            .clipShape(.rounded(CornerRadius.medium))
+            .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
             // Title
             Text(album.title)
@@ -535,8 +535,8 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                     }
             }
             .frame(width: 140, height: 140)
-            .clipShape(.rect(cornerRadius: 8))
-            .cardArtworkHoverLift()
+            .clipShape(.rounded(CornerRadius.medium))
+            .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
             Text(playlist.title)
                 .font(.system(size: 12, weight: .medium))
@@ -676,7 +676,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                         }
                 }
                 .frame(width: 220, height: 124)
-                .clipShape(.rect(cornerRadius: 8))
+                .clipShape(.rounded(CornerRadius.medium))
 
                 if episode.isLive {
                     HStack(spacing: 4) {
@@ -694,7 +694,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                     .padding(8)
                 }
             }
-            .cardArtworkHoverLift()
+            .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
             Text(episode.title)
                 .font(.system(size: 12, weight: .medium))
@@ -758,8 +758,8 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                             }
                     }
                     .frame(width: 140, height: 140)
-                    .clipShape(.rect(cornerRadius: 8))
-                    .cardArtworkHoverLift()
+                    .clipShape(.rounded(CornerRadius.medium))
+                    .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
                     Text(playlist.title)
                         .font(.system(size: 12, weight: .medium))
@@ -813,8 +813,8 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                     }
             }
             .frame(width: 140, height: 140)
-            .clipShape(.rect(cornerRadius: 8))
-            .cardArtworkHoverLift()
+            .clipShape(.rounded(CornerRadius.medium))
+            .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
             Text(show.title)
                 .font(.system(size: 12, weight: .medium))

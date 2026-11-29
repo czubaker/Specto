@@ -149,8 +149,8 @@ private struct PodcastShowCard: View {
                         .scaledToFill()
                 }
                 .frame(width: 160, height: 160)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-                .cardArtworkHoverLift()
+                .clipShape(.rounded(CornerRadius.medium))
+                .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
                 // Title
                 Text(self.show.title)
@@ -194,21 +194,17 @@ private struct PodcastEpisodeCard: View {
                             .scaledToFill()
                     }
                     .frame(width: 200, height: 112)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .clipShape(.rounded(CornerRadius.medium))
 
                     // Duration badge
                     if let duration = episode.formattedDuration {
                         // The same badge as a video card's length.
                         Text(duration)
                             .font(.system(size: 10, weight: .semibold).monospacedDigit())
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 2)
-                            .background(.black.opacity(0.75), in: .rect(cornerRadius: 4))
-                            .foregroundStyle(.white)
-                            .padding(6)
+                            .thumbnailBadge(.black.opacity(0.75))
                     }
                 }
-                .cardArtworkHoverLift()
+                .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
                 // Title
                 Text(self.episode.title)
@@ -346,7 +342,7 @@ struct PodcastShowView: View {
                     .scaledToFill()
             }
             .frame(width: 180, height: 180)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .clipShape(.rounded(CornerRadius.medium))
             .contextMenu {
                 FavoritesContextMenu.menuItem(for: self.show, manager: self.favoritesManager)
             }
@@ -537,11 +533,11 @@ struct PodcastEpisodeRow: View {
                         .scaledToFill()
                 }
                 .frame(width: 80, height: 80)
-                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .clipShape(.rounded(CornerRadius.medium))
 
                 VStack(alignment: .leading, spacing: 4) {
-                    // Title
-                    HStack {
+                    // Title, with the duration on its first line
+                    HStack(alignment: .firstTextBaseline) {
                         Text(self.episode.title)
                             .font(.headline)
                             .lineLimit(2)

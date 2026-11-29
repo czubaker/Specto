@@ -84,8 +84,8 @@ struct ArtistDiscographyView: View {
                     }
             }
             .frame(width: 160, height: 160)
-            .clipShape(.rect(cornerRadius: 8))
-            .cardArtworkHoverLift()
+            .clipShape(.rounded(CornerRadius.medium))
+            .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
             Text(album.title)
                 .font(.system(size: 13, weight: .medium))

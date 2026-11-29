@@ -80,7 +80,8 @@ class QueueTableCellView: NSView {
         self.indicatorContainer.addSubview(self.suggestedIndicator)
 
         self.thumbnailImageView.wantsLayer = true
-        self.thumbnailImageView.layer?.cornerRadius = 4
+        self.thumbnailImageView.layer?.cornerRadius = CornerRadius.small
+        self.thumbnailImageView.layer?.cornerCurve = .continuous
         self.thumbnailImageView.layer?.masksToBounds = true
         self.thumbnailImageView.translatesAutoresizingMaskIntoConstraints = false
         self.thumbnailImageView.setContentHuggingPriority(.required, for: .horizontal)
@@ -181,7 +182,8 @@ class QueueTableCellView: NSView {
         self.explicitBadge.backgroundColor = NSColor.secondaryLabelColor
         self.explicitBadge.drawsBackground = true
         self.explicitBadge.wantsLayer = true
-        self.explicitBadge.layer?.cornerRadius = 2.5
+        self.explicitBadge.layer?.cornerRadius = CornerRadius.badge
+        self.explicitBadge.layer?.cornerCurve = .continuous
         self.explicitBadge.layer?.masksToBounds = true
         self.explicitBadge.translatesAutoresizingMaskIntoConstraints = false
         self.explicitBadge.setAccessibilityLabel("Explicit")

@@ -24,7 +24,7 @@ struct SkeletonView: View {
     var body: some View {
         switch self.shape {
         case let .rectangle(cornerRadius):
-            self.placeholder(in: RoundedRectangle(cornerRadius: cornerRadius))
+            self.placeholder(in: .rounded(cornerRadius))
         case .circle:
             self.placeholder(in: Circle())
         case .capsule:
@@ -59,7 +59,7 @@ struct SkeletonView: View {
 
 extension SkeletonView {
     /// Rectangle skeleton with optional corner radius.
-    static func rectangle(cornerRadius: CGFloat = 8) -> SkeletonView {
+    static func rectangle(cornerRadius: CGFloat = CornerRadius.medium) -> SkeletonView {
         SkeletonView(shape: .rectangle(cornerRadius: cornerRadius))
     }
 
@@ -89,15 +89,15 @@ struct SkeletonCardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             // Thumbnail skeleton
-            SkeletonView.rectangle(cornerRadius: 8)
+            SkeletonView.rectangle(cornerRadius: CornerRadius.medium)
                 .frame(width: self.width, height: self.height)
 
             // Title skeleton
-            SkeletonView.rectangle(cornerRadius: 4)
+            SkeletonView.rectangle(cornerRadius: CornerRadius.badge)
                 .frame(width: self.width * 0.8, height: 14)
 
             // Subtitle skeleton
-            SkeletonView.rectangle(cornerRadius: 4)
+            SkeletonView.rectangle(cornerRadius: CornerRadius.badge)
                 .frame(width: self.width * 0.5, height: 12)
         }
     }
@@ -113,21 +113,21 @@ struct SkeletonRowView: View {
     var body: some View {
         HStack(spacing: 12) {
             if self.showThumbnail {
-                SkeletonView.rectangle(cornerRadius: 6)
+                SkeletonView.rectangle(cornerRadius: CornerRadius.small)
                     .frame(width: self.thumbnailSize, height: self.thumbnailSize)
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                SkeletonView.rectangle(cornerRadius: 4)
+                SkeletonView.rectangle(cornerRadius: CornerRadius.badge)
                     .frame(height: 14)
 
-                SkeletonView.rectangle(cornerRadius: 4)
+                SkeletonView.rectangle(cornerRadius: CornerRadius.badge)
                     .frame(width: 120, height: 12)
             }
 
             Spacer()
 
-            SkeletonView.rectangle(cornerRadius: 4)
+            SkeletonView.rectangle(cornerRadius: CornerRadius.badge)
                 .frame(width: 45, height: 12)
         }
         .padding(.vertical, 8)
@@ -152,7 +152,7 @@ struct SkeletonSectionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             // Section title skeleton
-            SkeletonView.rectangle(cornerRadius: 4)
+            SkeletonView.rectangle(cornerRadius: CornerRadius.badge)
                 .frame(width: 150, height: 20)
 
             // Cards

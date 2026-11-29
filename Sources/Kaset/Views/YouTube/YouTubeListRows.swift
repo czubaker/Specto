@@ -105,35 +105,8 @@ struct YouTubePlaylistRowView: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            CachedAsyncImage(
-                url: self.playlist.thumbnailURL,
-                targetSize: CGSize(width: 160, height: 90)
-            ) { image in
-                image
-                    .resizable()
-                    .scaledToFill()
-            } placeholder: {
-                Rectangle()
-                    .fill(.quaternary)
-                    .overlay {
-                        Image(systemName: "list.and.film")
-                            .foregroundStyle(.tertiary)
-                    }
-            }
-            .aspectRatio(16 / 9, contentMode: .fit)
-            .frame(width: 160)
-            .clipShape(.rect(cornerRadius: 8))
-            .overlay(alignment: .bottomTrailing) {
-                if let videoCountText = self.playlist.videoCountText {
-                    Text(videoCountText)
-                        .font(.system(size: 10, weight: .semibold).monospacedDigit())
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 2)
-                        .background(.black.opacity(0.75), in: .rect(cornerRadius: 4))
-                        .foregroundStyle(.white)
-                        .padding(6)
-                }
-            }
+            YouTubePlaylistThumbnail(playlist: self.playlist, targetSize: CGSize(width: 160, height: 90), iconSize: nil)
+                .frame(width: 160)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(self.playlist.title)
@@ -170,37 +143,11 @@ struct YouTubePlaylistCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            CachedAsyncImage(
-                url: self.playlist.thumbnailURL,
-                targetSize: CGSize(width: 320, height: 180)
-            ) { image in
-                image
-                    .resizable()
-                    .scaledToFill()
-            } placeholder: {
-                Rectangle()
-                    .fill(.quaternary)
-                    .overlay {
-                        Image(systemName: "list.and.film")
-                            .font(.system(size: 24))
-                            .foregroundStyle(.tertiary)
-                    }
-            }
-            .aspectRatio(16 / 9, contentMode: .fit)
-            .clipShape(.rect(cornerRadius: 8))
-            .overlay(alignment: .bottomTrailing) {
-                if let videoCountText = self.playlist.videoCountText {
-                    Text(videoCountText)
-                        .font(.system(size: 10, weight: .semibold).monospacedDigit())
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 2)
-                        .background(.black.opacity(0.75), in: .rect(cornerRadius: 4))
-                        .foregroundStyle(.white)
-                        .padding(6)
-                }
-            }
+            YouTubePlaylistThumbnail(playlist: self.playlist, targetSize: CGSize(width: 320, height: 180), iconSize: 24)
 
             VStack(alignment: .leading, spacing: 3) {
+                // Both lines reserved, as in `VideoCard`, so cards in a grid
+                // row share one height and their titles one top.
                 Text(self.playlist.title)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.primary)
@@ -218,5 +165,43 @@ struct YouTubePlaylistCard: View {
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - YouTubePlaylistThumbnail
+
+/// A playlist's 16:9 thumbnail with its video-count badge, cropped to the
+/// frame whatever the image's shape (see `VideoThumbnailView`).
+private struct YouTubePlaylistThumbnail: View {
+    let playlist: YouTubePlaylist
+    let targetSize: CGSize
+    let iconSize: CGFloat?
+
+    var body: some View {
+        Color.clear
+            .aspectRatio(16 / 9, contentMode: .fit)
+            .overlay {
+                CachedAsyncImage(url: self.playlist.thumbnailURL, targetSize: self.targetSize) { image in
+                    image
+                        .resizable()
+                        .scaledToFill()
+                } placeholder: {
+                    Rectangle()
+                        .fill(.quaternary)
+                        .overlay {
+                            Image(systemName: "list.and.film")
+                                .font(self.iconSize.map { .system(size: $0) })
+                                .foregroundStyle(.tertiary)
+                        }
+                }
+            }
+            .clipShape(.rounded(CornerRadius.medium))
+            .overlay(alignment: .bottomTrailing) {
+                if let videoCountText = self.playlist.videoCountText {
+                    Text(videoCountText)
+                        .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                        .thumbnailBadge(.black.opacity(0.75))
+                }
+            }
     }
 }

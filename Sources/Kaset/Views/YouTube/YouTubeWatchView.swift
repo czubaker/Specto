@@ -240,7 +240,7 @@ struct YouTubeWatchView: View {
                 }
                 .animation(.easeInOut(duration: 0.25), value: self.youtubePlayer.autoplayPendingVideo == nil)
                 .youtubeInlineVideoControls(isEnabled: self.showsControlsOnVideo)
-                .clipShape(.rect(cornerRadius: 12))
+                .clipShape(.rounded(CornerRadius.large))
         } else if self.playsInFloatingWindow {
             // Native PiP-style placeholder while the video plays in the
             // pop-out window.
@@ -269,7 +269,7 @@ struct YouTubeWatchView: View {
                     // Over the black plate, in either appearance.
                     .environment(\.colorScheme, .dark)
                 }
-                .clipShape(.rect(cornerRadius: 12))
+                .clipShape(.rounded(CornerRadius.large))
                 .accessibilityIdentifier(AccessibilityID.YouTubeContent.watchSurface)
         } else {
             Button {
@@ -292,7 +292,7 @@ struct YouTubeWatchView: View {
                         .foregroundStyle(.white.opacity(0.9))
                         .shadow(radius: 8)
                 }
-                .clipShape(.rect(cornerRadius: 12))
+                .clipShape(.rounded(CornerRadius.large))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -552,13 +552,13 @@ struct YouTubeWatchView: View {
             switch self.viewModel.loadingState {
             case .idle, .loading:
                 ForEach(0 ..< 5, id: \.self) { _ in
-                    HStack(spacing: 12) {
-                        SkeletonView.rectangle(cornerRadius: 8)
+                    HStack(alignment: .top, spacing: 12) {
+                        SkeletonView.rectangle(cornerRadius: CornerRadius.medium)
                             .frame(width: 140, height: 79)
                         VStack(alignment: .leading, spacing: 6) {
-                            SkeletonView.rectangle(cornerRadius: 4)
+                            SkeletonView.rectangle(cornerRadius: CornerRadius.badge)
                                 .frame(width: 160, height: 12)
-                            SkeletonView.rectangle(cornerRadius: 4)
+                            SkeletonView.rectangle(cornerRadius: CornerRadius.badge)
                                 .frame(width: 100, height: 10)
                         }
                         Spacer(minLength: 0)
@@ -571,11 +571,15 @@ struct YouTubeWatchView: View {
             case .loaded, .loadingMore:
                 LazyVStack(alignment: .leading, spacing: 10) {
                     ForEach(self.viewModel.data.related.prefix(self.relatedReveal.count)) { related in
+                        // The highlight reaches past the row to round
+                        // concentric with its thumbnail (as in Search).
                         NavigationLink(value: YouTubeRoute.watch(related)) {
                             RelatedVideoRow(video: related)
+                                .padding(CornerRadius.videoRowHighlightInset)
                         }
-                        .buttonStyle(.interactiveRow)
+                        .buttonStyle(.interactiveRow(cornerRadius: CornerRadius.large))
                         .youtubeVideoContextMenu(for: related)
+                        .padding(-CornerRadius.videoRowHighlightInset)
                     }
                 }
                 .revealsRowsOnScroll(self.$relatedReveal, of: self.viewModel.data.related.count)
@@ -1233,7 +1237,7 @@ struct YouTubeChaptersSection: View {
                                 ChapterCard(chapter: chapter, isActive: self.isActiveChapter(chapter))
                             }
                             // The hover fill follows the card's corners.
-                            .buttonStyle(.interactiveRow(cornerRadius: 12))
+                            .buttonStyle(.interactiveRow(cornerRadius: ChapterCard.cornerRadius))
                             .accessibilityLabel(
                                 String(localized: "Jump to chapter: \(chapter.title)")
                             )
@@ -1252,6 +1256,10 @@ struct YouTubeChaptersSection: View {
 // MARK: - ChapterCard
 
 private struct ChapterCard: View {
+    /// A card around its thumbnail; the thumbnail's corners are concentric.
+    static let cornerRadius = CornerRadius.large
+    static let inset: CGFloat = 8
+
     let chapter: YouTubeChapter
     let isActive: Bool
 
@@ -1259,7 +1267,7 @@ private struct ChapterCard: View {
         VStack(alignment: .leading, spacing: 7) {
             self.thumbnail
                 .frame(width: 160, height: 90)
-                .clipShape(.rect(cornerRadius: 8))
+                .clipShape(.rounded(CornerRadius.concentric(Self.cornerRadius, inset: Self.inset)))
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(self.chapter.title)
@@ -1273,10 +1281,10 @@ private struct ChapterCard: View {
                     .foregroundStyle(self.isActive ? YouTubeWatchView.brandAccent : .secondary)
             }
         }
-        .padding(8)
+        .padding(Self.inset)
         .frame(width: 176, alignment: .leading)
-        .background(self.isActive ? YouTubeWatchView.brandAccent.opacity(0.14) : Color.secondary.opacity(0.08), in: .rect(cornerRadius: 12))
-        .contentShape(.rect(cornerRadius: 12))
+        .background(self.isActive ? YouTubeWatchView.brandAccent.opacity(0.14) : Color.secondary.opacity(0.08), in: .rounded(Self.cornerRadius))
+        .contentShape(.rounded(Self.cornerRadius))
     }
 
     private var thumbnail: some View {

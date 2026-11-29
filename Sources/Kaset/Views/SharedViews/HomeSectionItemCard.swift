@@ -134,10 +134,10 @@ struct HomeSectionItemCard: View, Equatable {
             }
         }
         .frame(width: self.thumbnailSize.width, height: self.thumbnailSize.height)
-        .clipShape(.rect(cornerRadius: 8))
+        .clipShape(.rounded(CornerRadius.medium))
         // Lift only the thumbnail and add its shadow on hover while preserving
         // the loaded image's identity.
-        .modifier(ThumbnailHoverLift(isHovering: self.isHovering))
+        .modifier(ThumbnailHoverLift(isHovering: self.isHovering, shape: .rounded(CornerRadius.medium)))
         .overlay {
             // Play overlay on hover (for songs)
             if case .song = self.item, self.isHovering {

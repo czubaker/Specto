@@ -18,7 +18,7 @@ struct YouTubeQueuePanel: View {
                 self.content
             }
             .frame(width: 300)
-            .compatGlass(interactive: true, in: .rect(cornerRadius: 20))
+            .compatGlass(interactive: true, in: .rounded(CornerRadius.panel))
             .compatGlassID("youtubeQueuePanel", in: self.queueNamespace)
         }
         .compatGlassTransition(.materialize)
@@ -119,7 +119,7 @@ private struct YouTubeQueueRow: View {
                     Rectangle().fill(.quaternary)
                 }
                 .frame(width: 72, height: 40)
-                .clipShape(.rect(cornerRadius: 5))
+                .clipShape(.rounded(CornerRadius.small))
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(self.video.title)

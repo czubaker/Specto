@@ -148,7 +148,7 @@ private struct YouTubeNotificationRow: View {
                         .fill(.quaternary)
                 }
                 .frame(width: 86, height: 48)
-                .clipShape(.rect(cornerRadius: 6))
+                .clipShape(.rounded(CornerRadius.small))
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(self.notification.message)
@@ -169,7 +169,7 @@ private struct YouTubeNotificationRow: View {
             .padding(.vertical, 8)
             .background(
                 self.isHovered ? Color.primary.opacity(0.06) : Color.clear,
-                in: .rect(cornerRadius: 8)
+                in: .rounded(CornerRadius.medium)
             )
             .padding(.horizontal, 4)
             .contentShape(.rect)

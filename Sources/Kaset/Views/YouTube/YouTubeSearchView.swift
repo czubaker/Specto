@@ -222,7 +222,7 @@ struct YouTubeSearchView: View {
                 .padding(.vertical, 6)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.interactiveRow)
+            .buttonStyle(.interactiveRow(cornerRadius: CornerRadius.medium))
 
             Button {
                 Task {
@@ -251,6 +251,9 @@ struct YouTubeSearchView: View {
 
     // MARK: - Results
 
+    /// Each row's hover highlight reaches a few points past the row, so it
+    /// rounds concentric with the thumbnail inside it, and the row's content
+    /// stays on the column edge.
     private var resultsList: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
@@ -259,8 +262,10 @@ struct YouTubeSearchView: View {
                     ForEach(self.viewModel.results.channels) { channel in
                         NavigationLink(value: YouTubeRoute.channel(channelId: channel.channelId)) {
                             ChannelRowView(channel: channel)
+                                .padding(CornerRadius.videoRowHighlightInset)
                         }
-                        .buttonStyle(.interactiveRow)
+                        .buttonStyle(.interactiveRow(cornerRadius: CornerRadius.large))
+                        .padding(-CornerRadius.videoRowHighlightInset)
                     }
                 }
 
@@ -271,9 +276,11 @@ struct YouTubeSearchView: View {
                     ForEach(self.viewModel.results.videos) { video in
                         NavigationLink(value: YouTubeRoute.watch(video)) {
                             VideoRowView(video: video)
+                                .padding(CornerRadius.videoRowHighlightInset)
                         }
-                        .buttonStyle(.interactiveRow)
+                        .buttonStyle(.interactiveRow(cornerRadius: CornerRadius.large))
                         .youtubeVideoContextMenu(for: video)
+                        .padding(-CornerRadius.videoRowHighlightInset)
                     }
                 }
 
@@ -284,8 +291,10 @@ struct YouTubeSearchView: View {
                     ForEach(self.viewModel.results.playlists) { playlist in
                         NavigationLink(value: YouTubeRoute.playlist(playlistId: playlist.playlistId)) {
                             YouTubePlaylistRowView(playlist: playlist)
+                                .padding(CornerRadius.videoRowHighlightInset)
                         }
-                        .buttonStyle(.interactiveRow)
+                        .buttonStyle(.interactiveRow(cornerRadius: CornerRadius.large))
+                        .padding(-CornerRadius.videoRowHighlightInset)
                     }
                 }
 

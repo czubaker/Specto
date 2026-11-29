@@ -10,7 +10,7 @@ struct ExplicitBadge: View {
             .font(.system(size: 8, weight: .semibold))
             .foregroundStyle(.background)
             .frame(width: 12, height: 12)
-            .background(.secondary, in: .rect(cornerRadius: 2.5))
+            .background(.secondary, in: .rounded(CornerRadius.badge))
             .accessibilityLabel(Text(String(localized: "Explicit")))
     }
 }

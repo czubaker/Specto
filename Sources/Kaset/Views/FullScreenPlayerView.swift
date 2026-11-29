@@ -123,9 +123,9 @@ struct FullScreenPlayerView: View {
     private func artwork(size: CGFloat) -> some View {
         Group {
             if let track = self.playerService.currentTrack {
-                SongThumbnailView(song: track, size: size, cornerRadius: 10)
+                SongThumbnailView(song: track, size: size, cornerRadius: CornerRadius.large)
             } else {
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle.rounded(CornerRadius.large)
                     .fill(.white.opacity(0.12))
                     .overlay {
                         Image(systemName: "music.note")

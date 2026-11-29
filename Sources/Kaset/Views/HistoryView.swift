@@ -91,7 +91,7 @@ struct HistoryView: View {
     private var headerView: some View {
         HStack(spacing: 16) {
             ZStack {
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle.rounded(CornerRadius.medium)
                     .fill(
                         LinearGradient(
                             colors: [.blue, .purple],
@@ -214,7 +214,7 @@ struct HistoryView: View {
                 .padding(.vertical, 8)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.interactiveRow(cornerRadius: 6, isHovered: isHovered))
+            .buttonStyle(.interactiveRow(cornerRadius: CornerRadius.medium, isHovered: isHovered))
         }
         .contextMenu {
             SongContextMenu(

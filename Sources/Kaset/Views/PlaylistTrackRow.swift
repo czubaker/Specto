@@ -52,7 +52,7 @@ struct PlaylistTrackRow<Menu: View>: View {
                     Rectangle().fill(.quaternary)
                 }
                 .frame(width: 40, height: 40)
-                .clipShape(.rect(cornerRadius: 4))
+                .clipShape(.rounded(CornerRadius.small))
                 .allowsHitTesting(false)
             }
 
@@ -111,7 +111,7 @@ struct PlaylistTrackRow<Menu: View>: View {
         // The row's own `.onHover` drives the highlight: a second hover tracker per row
         // is enough to push long playlists past the frame budget while scrolling.
         // Unplayable rows never highlight, since their button is disabled.
-        .buttonStyle(.interactiveRow(cornerRadius: 6, isHovered: self.isHovered && self.track.isPlayable))
+        .buttonStyle(.interactiveRow(cornerRadius: CornerRadius.medium, isHovered: self.isHovered && self.track.isPlayable))
         .disabled(!self.track.isPlayable)
         .accessibilityLabel(Text(verbatim: self.playbackAccessibilityLabel))
         .accessibilityHint(Text(String(localized: "Play")))

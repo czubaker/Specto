@@ -297,19 +297,26 @@ struct YouTubeShortCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            CachedAsyncImage(
-                url: self.video.thumbnailURL,
-                targetSize: CGSize(width: 270, height: 480)
-            ) { image in
-                image
-                    .resizable()
-                    .scaledToFill()
-            } placeholder: {
-                Rectangle().fill(.quaternary)
-            }
-            .aspectRatio(9 / 16, contentMode: .fit)
-            .clipShape(.rect(cornerRadius: 10))
+            // The 9:16 frame comes first and the image fills it from an
+            // overlay, so a 16:9 thumbnail is cropped instead of spilling over
+            // its neighbours.
+            Color.clear
+                .aspectRatio(9 / 16, contentMode: .fit)
+                .overlay {
+                    CachedAsyncImage(
+                        url: self.video.thumbnailURL,
+                        targetSize: CGSize(width: 270, height: 480)
+                    ) { image in
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    } placeholder: {
+                        Rectangle().fill(.quaternary)
+                    }
+                }
+                .clipShape(.rounded(CornerRadius.medium))
 
+            // Both lines reserved, as in `VideoCard`.
             Text(self.video.title)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.primary)
@@ -323,6 +330,7 @@ struct YouTubeShortCard: View {
                     .lineLimit(1)
             }
         }
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }

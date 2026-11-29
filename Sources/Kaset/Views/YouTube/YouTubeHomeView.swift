@@ -220,12 +220,12 @@ struct YouTubeHomeView: View {
             LazyVGrid(columns: self.columns, spacing: 20) {
                 ForEach(0 ..< 12, id: \.self) { _ in
                     VStack(alignment: .leading, spacing: 8) {
-                        SkeletonView.rectangle(cornerRadius: 8)
+                        SkeletonView.rectangle(cornerRadius: CornerRadius.medium)
                             .aspectRatio(16 / 9, contentMode: .fit)
                             .frame(maxWidth: .infinity)
-                        SkeletonView.rectangle(cornerRadius: 4)
+                        SkeletonView.rectangle(cornerRadius: CornerRadius.badge)
                             .frame(width: 220, height: 12)
-                        SkeletonView.rectangle(cornerRadius: 4)
+                        SkeletonView.rectangle(cornerRadius: CornerRadius.badge)
                             .frame(width: 140, height: 10)
                     }
                 }

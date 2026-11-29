@@ -178,9 +178,9 @@ private struct ItemCardContent: View {
             }
         }
         .frame(width: Self.cardWidth, height: Self.cardHeight)
-        .clipShape(.rect(cornerRadius: 8))
+        .clipShape(.rounded(CornerRadius.medium))
         // Only the artwork lifts, as the song cards beside it in the shelf do.
-        .modifier(ThumbnailHoverLift(isHovering: self.isHovering))
+        .modifier(ThumbnailHoverLift(isHovering: self.isHovering, shape: .rounded(CornerRadius.medium)))
     }
 
     private var placeholderView: some View {

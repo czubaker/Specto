@@ -311,8 +311,8 @@ struct LibraryView: View {
                         }
                 }
                 .frame(width: self.libraryItemSize, height: self.libraryItemSize)
-                .clipShape(.rect(cornerRadius: 8))
-                .cardArtworkHoverLift()
+                .clipShape(.rounded(CornerRadius.medium))
+                .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
                 // Title
                 Text(playlist.title)
@@ -380,8 +380,8 @@ struct LibraryView: View {
                         }
                 }
                 .frame(width: self.libraryItemSize, height: self.libraryItemSize)
-                .clipShape(.rect(cornerRadius: 8))
-                .cardArtworkHoverLift()
+                .clipShape(.rounded(CornerRadius.medium))
+                .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
                 Text(album.title)
                     .font(.system(size: 13, weight: .medium))
@@ -441,8 +441,8 @@ struct LibraryView: View {
                         }
                 }
                 .frame(width: self.libraryItemSize, height: self.libraryItemSize)
-                .clipShape(.rect(cornerRadius: 8))
-                .cardArtworkHoverLift()
+                .clipShape(.rounded(CornerRadius.medium))
+                .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
                 Text(playlist.title)
                     .font(.system(size: 13, weight: .medium))
@@ -488,8 +488,8 @@ struct LibraryView: View {
                         }
                 }
                 .frame(width: self.libraryItemSize, height: self.libraryItemSize)
-                .clipShape(.rect(cornerRadius: 8))
-                .cardArtworkHoverLift()
+                .clipShape(.rounded(CornerRadius.medium))
+                .cardArtworkHoverLift(in: .rounded(CornerRadius.medium))
 
                 // Title
                 Text(show.title)

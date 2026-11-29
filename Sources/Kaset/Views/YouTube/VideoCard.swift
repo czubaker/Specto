@@ -75,37 +75,43 @@ struct VideoThumbnailView: View {
     var targetSize = CGSize(width: 320, height: 180)
 
     var body: some View {
-        CachedAsyncImage(
-            url: self.video.thumbnailURL,
-            targetSize: self.targetSize
-        ) { image in
-            image
-                .resizable()
-                .scaledToFill()
-        } placeholder: {
-            Rectangle()
-                .fill(.quaternary)
-                .overlay {
-                    Image(systemName: "play.rectangle")
-                        .font(.system(size: 24))
-                        .foregroundStyle(.tertiary)
+        // The 16:9 frame comes first and the image fills it from an overlay,
+        // so a thumbnail of another shape (4:3, vertical) is cropped to the
+        // frame instead of resizing the card.
+        Color.clear
+            .aspectRatio(16 / 9, contentMode: .fit)
+            .overlay {
+                CachedAsyncImage(
+                    url: self.video.thumbnailURL,
+                    targetSize: self.targetSize
+                ) { image in
+                    image
+                        .resizable()
+                        .scaledToFill()
+                } placeholder: {
+                    Rectangle()
+                        .fill(.quaternary)
+                        .overlay {
+                            Image(systemName: "play.rectangle")
+                                .font(.system(size: 24))
+                                .foregroundStyle(.tertiary)
+                        }
                 }
-        }
-        .aspectRatio(16 / 9, contentMode: .fit)
-        .overlay(alignment: .bottom) {
-            if let percent = self.video.watchedPercent {
-                self.watchedProgressBar(percent: percent)
             }
-        }
-        .clipShape(.rect(cornerRadius: 8))
-        .overlay(alignment: .bottomTrailing) {
-            self.badge
-        }
-        .overlay(alignment: .topLeading) {
-            if self.video.isMembersOnly {
-                self.membersOnlyBadge
+            .overlay(alignment: .bottom) {
+                if let percent = self.video.watchedPercent {
+                    self.watchedProgressBar(percent: percent)
+                }
             }
-        }
+            .clipShape(.rounded(CornerRadius.medium))
+            .overlay(alignment: .bottomTrailing) {
+                self.badge
+            }
+            .overlay(alignment: .topLeading) {
+                if self.video.isMembersOnly {
+                    self.membersOnlyBadge
+                }
+            }
     }
 
     /// Green, as YouTube marks videos only the channel's members can watch.
@@ -116,11 +122,7 @@ struct VideoThumbnailView: View {
             Text("Members only", comment: "Badge on videos only the channel's members can watch")
                 .font(.system(size: 10, weight: .semibold))
         }
-        .padding(.horizontal, 5)
-        .padding(.vertical, 2)
-        .background(Color(red: 0.18, green: 0.55, blue: 0.34), in: .rect(cornerRadius: 4))
-        .foregroundStyle(.white)
-        .padding(6)
+        .thumbnailBadge(Color(red: 0.18, green: 0.55, blue: 0.34))
         .accessibilityElement(children: .combine)
     }
 
@@ -152,20 +154,30 @@ struct VideoThumbnailView: View {
         if self.video.isLive {
             Text("LIVE", comment: "Badge on live stream thumbnails")
                 .font(.system(size: 10, weight: .bold))
-                .padding(.horizontal, 5)
-                .padding(.vertical, 2)
-                .background(.red.opacity(0.9), in: .rect(cornerRadius: 4))
-                .foregroundStyle(.white)
-                .padding(6)
+                .thumbnailBadge(.red.opacity(0.9))
         } else if let lengthText = self.video.lengthText {
             Text(lengthText)
                 .font(.system(size: 10, weight: .semibold).monospacedDigit())
-                .padding(.horizontal, 5)
-                .padding(.vertical, 2)
-                .background(.black.opacity(0.75), in: .rect(cornerRadius: 4))
-                .foregroundStyle(.white)
-                .padding(6)
+                .thumbnailBadge(.black.opacity(0.75))
         }
+    }
+}
+
+// MARK: - Thumbnail Badge
+
+extension View {
+    /// A white text badge (duration, LIVE, members only, video count) in a
+    /// corner of a ``CornerRadius/medium`` thumbnail, inset 6 pt and rounded
+    /// concentric with the thumbnail's corner. Video, playlist and podcast
+    /// episode cards share it.
+    func thumbnailBadge(_ fill: some ShapeStyle) -> some View {
+        let inset: CGFloat = 6
+        return self
+            .padding(.horizontal, 5)
+            .padding(.vertical, 2)
+            .background(fill, in: .rounded(CornerRadius.concentric(CornerRadius.medium, inset: inset)))
+            .foregroundStyle(.white)
+            .padding(inset)
     }
 }
 

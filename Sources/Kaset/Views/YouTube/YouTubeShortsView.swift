@@ -167,7 +167,7 @@ private struct ShortPage: View {
             self.infoOverlay
                 .allowsHitTesting(false)
         }
-        .clipShape(.rect(cornerRadius: 12))
+        .clipShape(.rounded(CornerRadius.large))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.vertical, 8)
         .accessibilityElement(children: .combine)

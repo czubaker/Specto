@@ -184,7 +184,7 @@ extension View {
                 Text("Item \(index)")
                     .padding()
                     .background(.quaternary)
-                    .clipShape(.rect(cornerRadius: 8))
+                    .clipShape(.rounded(CornerRadius.medium))
                     .staggeredAppearance(index: index)
             }
         }

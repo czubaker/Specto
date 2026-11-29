@@ -63,9 +63,9 @@ struct QueueSidePanelView: View {
             QueueFooterActions()
         }
         .frame(width: 400)
-        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .clipShape(.rounded(CornerRadius.panel))
         .background {
-            Color.clear.compatGlass(in: RoundedRectangle(cornerRadius: 20))
+            Color.clear.compatGlass(in: .rounded(CornerRadius.panel))
         }
         .accessibilityIdentifier(AccessibilityID.Queue.container)
     }

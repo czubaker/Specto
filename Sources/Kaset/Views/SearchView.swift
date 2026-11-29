@@ -151,6 +151,10 @@ struct SearchView: View {
         .compatGlass(in: .capsule)
     }
 
+    /// How far the suggestion rows sit inside the dropdown; their highlight
+    /// rounds concentric with the dropdown's corners.
+    private static let suggestionInset: CGFloat = 4
+
     private var suggestionsDropdown: some View {
         VStack(spacing: 0) {
             ForEach(Array(self.viewModel.suggestions.prefix(7).enumerated()), id: \.element.id) { index, suggestion in
@@ -163,8 +167,8 @@ struct SearchView: View {
         }
         // Rows sit inset from the edge, so the keyboard selection is a rounded
         // highlight inside the rounded panel, as in a menu.
-        .padding(4)
-        .compatGlass(in: .rect(cornerRadius: 12))
+        .padding(Self.suggestionInset)
+        .compatGlass(in: .rounded(CornerRadius.medium))
         .compatGlassFallbackShadow()
         .accessibilityIdentifier(AccessibilityID.Search.suggestionsContainer)
     }
@@ -192,7 +196,7 @@ struct SearchView: View {
             .padding(.vertical, 10)
             .background(
                 index == self.selectedSuggestionIndex ? Color.accentColor.opacity(0.15) : Color.clear,
-                in: .rect(cornerRadius: 8)
+                in: .rounded(CornerRadius.concentric(CornerRadius.medium, inset: Self.suggestionInset))
             )
             .contentShape(Rectangle())
         }
@@ -344,7 +348,7 @@ struct SearchView: View {
                             }
                     }
                     .frame(width: 48, height: 48)
-                    .clipShape(.rect(cornerRadius: item.usesCircularThumbnail ? 24 : 6))
+                    .clipShape(.rounded(item.usesCircularThumbnail ? 24 : CornerRadius.small))
 
                     // Info
                     VStack(alignment: .leading, spacing: 2) {
@@ -393,7 +397,7 @@ struct SearchView: View {
                 .padding(.vertical, 8)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.interactiveRow(cornerRadius: 6))
+            .buttonStyle(.interactiveRow(cornerRadius: CornerRadius.medium))
             .accessibilityIdentifier(AccessibilityID.Search.resultRow(index: index))
         }
         .contextMenu {

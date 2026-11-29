@@ -24,7 +24,7 @@ struct QueueView: View {
                 self.contentView
             }
             .frame(width: 280)
-            .compatGlass(interactive: true, in: .rect(cornerRadius: 20))
+            .compatGlass(interactive: true, in: .rounded(CornerRadius.panel))
             .compatGlassID("queuePanel", in: self.queueNamespace)
         }
         .compatGlassTransition(.materialize)
@@ -156,7 +156,7 @@ private struct QueueRowView: View {
                     .frame(width: 24)
 
                 // Thumbnail
-                SongThumbnailView(song: self.song, size: 40, cornerRadius: 4)
+                SongThumbnailView(song: self.song, size: 40, cornerRadius: CornerRadius.small)
 
                 // Track info
                 VStack(alignment: .leading, spacing: 2) {

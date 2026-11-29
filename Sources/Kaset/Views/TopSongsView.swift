@@ -79,7 +79,7 @@ struct TopSongsView: View {
             } label: {
                 HStack(spacing: 12) {
                     // Thumbnail
-                    SongThumbnailView(song: song, size: 44, cornerRadius: 4)
+                    SongThumbnailView(song: song, size: 44, cornerRadius: CornerRadius.small)
 
                     // Title (with optional explicit badge)
                     HStack(spacing: 6) {
@@ -125,7 +125,7 @@ struct TopSongsView: View {
                 .padding(.horizontal, 4)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.interactiveRow(cornerRadius: 6, isHovered: isHovered))
+            .buttonStyle(.interactiveRow(cornerRadius: CornerRadius.medium, isHovered: isHovered))
         }
         .contextMenu {
             SongContextMenu(

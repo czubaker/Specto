@@ -143,7 +143,7 @@ struct YouTubeWatchCollaborators: View {
         .padding(.vertical, 6)
         .background(
             self.hoveredChannelID == collaborator.channelId ? Color.primary.opacity(0.06) : Color.clear,
-            in: .rect(cornerRadius: 8)
+            in: .rounded(CornerRadius.medium)
         )
         .padding(.horizontal, 6)
     }

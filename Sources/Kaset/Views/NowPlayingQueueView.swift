@@ -184,8 +184,8 @@ struct NowPlayingQueueRow: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background(self.background, in: .rect(cornerRadius: 8))
-            .contentShape(.rect(cornerRadius: 8))
+            .background(self.background, in: .rounded(CornerRadius.medium))
+            .contentShape(.rounded(CornerRadius.medium))
         }
         .buttonStyle(.plain)
         .opacity(self.position == .played && !self.isHovering ? 0.45 : 1)
@@ -212,10 +212,10 @@ struct NowPlayingQueueRow: View {
     }
 
     private var artwork: some View {
-        SongThumbnailView(song: self.entry.song, size: 40, cornerRadius: 5)
+        SongThumbnailView(song: self.entry.song, size: 40, cornerRadius: CornerRadius.small)
             .overlay {
                 if self.position == .current {
-                    RoundedRectangle(cornerRadius: 5)
+                    RoundedRectangle.rounded(CornerRadius.small)
                         .fill(.black.opacity(0.45))
                     Image(systemName: "waveform")
                         .font(.system(size: 14, weight: .semibold))

@@ -33,7 +33,7 @@ struct SongThumbnailSource: Equatable {
 struct SongThumbnailView: View {
     let song: Song
     var size: CGFloat = 48
-    var cornerRadius: CGFloat = 6
+    var cornerRadius: CGFloat = CornerRadius.small
 
     @State private var failedPrimaryKey: SongThumbnailSource.PrimaryFailureKey?
 
@@ -93,6 +93,6 @@ struct SongThumbnailView: View {
                 }
         }
         .frame(width: self.size, height: self.size)
-        .clipShape(.rect(cornerRadius: self.cornerRadius))
+        .clipShape(.rounded(self.cornerRadius))
     }
 }

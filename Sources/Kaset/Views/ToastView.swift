@@ -71,7 +71,7 @@ struct ToastView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .frame(minWidth: 250, maxWidth: 400)
-            .compatGlass(in: .rect(cornerRadius: 10))
+            .compatGlass(in: .rounded(CornerRadius.panel))
             .compatGlassFallbackShadow()
         }
         .compatGlassTransition(.materialize)

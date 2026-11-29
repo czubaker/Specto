@@ -27,7 +27,7 @@ struct StoryboardHoverPreview: View {
     var body: some View {
         VStack(spacing: 4) {
             ZStack {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle.rounded(CornerRadius.medium)
                     .fill(.black.opacity(0.55))
                 if let cellImage = self.cellImage {
                     Image(decorative: cellImage, scale: 1)
@@ -36,9 +36,9 @@ struct StoryboardHoverPreview: View {
                 }
             }
             .frame(width: Self.previewWidth, height: Self.previewWidth * 9 / 16)
-            .clipShape(.rect(cornerRadius: 8, style: .continuous))
+            .clipShape(.rounded(CornerRadius.medium))
             .overlay {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle.rounded(CornerRadius.medium)
                     .strokeBorder(.white.opacity(0.25), lineWidth: 1)
             }
             .shadow(color: .black.opacity(0.35), radius: 8, y: 3)

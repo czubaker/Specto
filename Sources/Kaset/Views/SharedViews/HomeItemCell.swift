@@ -21,7 +21,7 @@ final class HomeItemCell: NSView {
     static let videoWidth: CGFloat = 284
     /// Artwork + 8pt gap + two title lines + subtitle.
     static let height: CGFloat = 220
-    static let cornerRadius: CGFloat = 8
+    static let cornerRadius = CornerRadius.medium
     static let likeButtonSize: CGFloat = 22
     static let likeButtonInset: CGFloat = 6
 
@@ -687,6 +687,7 @@ private final class HomeItemArtworkLayers {
         self.liftLayer.shadowOpacity = 0
 
         self.contentLayer.cornerRadius = HomeItemCell.cornerRadius
+        self.contentLayer.cornerCurve = .continuous
         self.contentLayer.masksToBounds = true
         self.gradientLayer.startPoint = CGPoint(x: 0, y: 0)
         self.gradientLayer.endPoint = CGPoint(x: 1, y: 1)

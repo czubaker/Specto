@@ -192,8 +192,8 @@ private struct FavoriteItemCard: View {
             }
         }
         .frame(width: Self.cardWidth, height: Self.cardHeight)
-        .clipShape(.rect(cornerRadius: 8))
-        .modifier(ThumbnailHoverLift(isHovering: self.isHovering))
+        .clipShape(.rounded(CornerRadius.medium))
+        .modifier(ThumbnailHoverLift(isHovering: self.isHovering, shape: .rounded(CornerRadius.medium)))
         .overlay {
             // Play overlay on hover (for songs)
             if case .song = self.item.itemType, self.isHovering {

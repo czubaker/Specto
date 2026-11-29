@@ -49,7 +49,7 @@ extension View {
     /// that float over the page are the glass ones.
     func youtubeWatchPanel() -> some View {
         self
-            .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 12))
-            .clipShape(.rect(cornerRadius: 12))
+            .background(.quaternary.opacity(0.5), in: .rounded(CornerRadius.large))
+            .clipShape(.rounded(CornerRadius.large))
     }
 }

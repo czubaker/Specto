@@ -78,10 +78,10 @@ struct ArtistEpisodesListView: View {
                         }
                 }
                 .frame(width: 160, height: 90)
-                .clipShape(.rect(cornerRadius: 6))
+                .clipShape(.rounded(CornerRadius.medium))
 
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
                         if episode.isLive {
                             HStack(spacing: 4) {
                                 Circle().fill(.white).frame(width: 6, height: 6)

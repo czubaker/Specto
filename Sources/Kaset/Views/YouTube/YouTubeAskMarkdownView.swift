@@ -273,7 +273,7 @@ struct YouTubeAskMarkdownView: View {
                     .fixedSize(horizontal: true, vertical: false)
             }
             .padding(10)
-            .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
+            .background(.quaternary.opacity(0.5), in: .rounded(CornerRadius.medium))
 
         case .thematicBreak:
             Divider()

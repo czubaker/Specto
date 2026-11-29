@@ -95,7 +95,7 @@ struct SimplePlaylistDetailView: View {
                 Color.secondary.opacity(0.2)
             }
             .frame(width: 220, height: 220)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .clipShape(.rounded(CornerRadius.large))
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(detail.title)
@@ -150,7 +150,7 @@ struct SimplePlaylistDetailView: View {
                             Color.secondary.opacity(0.15)
                         }
                         .frame(width: 36, height: 36)
-                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                        .clipShape(.rounded(CornerRadius.small))
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text(track.title).lineLimit(1)
@@ -259,7 +259,7 @@ struct SimpleLyricsView: View {
                 self.contentView
             }
             .frame(width: self.preferredWidth)
-            .compatGlass(interactive: true, in: .rect(cornerRadius: 20), isEnabled: self.showsPanel)
+            .compatGlass(interactive: true, in: .rounded(CornerRadius.panel), isEnabled: self.showsPanel)
         }
         .onChange(of: self.playerService.currentTrack?.videoId) { _, newVideoId in
             if let videoId = newVideoId, videoId != self.lastLoadedVideoId {
