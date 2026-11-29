@@ -5,5 +5,20 @@
         <link>https://github.com/czubaker/Specto/releases</link>
         <description>Update feed for Specto, a native macOS client for YouTube Music and YouTube.</description>
         <language>en</language>
+
+        <item>
+            <title>Version 1.0.0</title>
+            <sparkle:releaseNotesLink>https://github.com/czubaker/Specto/releases/tag/1.0.0</sparkle:releaseNotesLink>
+            <pubDate>Sun, 29 Nov 2026 13:17:18 +0000</pubDate>
+            <enclosure
+                url="https://github.com/czubaker/Specto/releases/download/1.0.0/Specto-1.0.0.dmg"
+                sparkle:version="1"
+                sparkle:shortVersionString="1.0.0"
+                length="28385893"
+                type="application/octet-stream"
+                sparkle:edSignature="sC4acnBiJnJ2rQuJRi/lNZExT0lTeDSaYHsZv1RZFCtKRak92taIqiF558ypp/wvNrydRSQeOvCyMpYMJgyOBQ=="/>
+            <sparkle:minimumSystemVersion>15.4</sparkle:minimumSystemVersion>
+        </item>
+
     </channel>
 </rss>
