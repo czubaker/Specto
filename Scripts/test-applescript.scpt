@@ -1,4 +1,4 @@
--- Kaset AppleScript Test Script
+-- Specto AppleScript Test Script
 -- Tests all available AppleScript commands
 
 -- Helper function to display results
@@ -11,10 +11,10 @@ on displayResult(commandName, result)
 end displayResult
 
 -- Main test routine
-tell application "Kaset"
+tell application "Specto"
 
 	log "========================================="
-	log "Kaset AppleScript Commands Test"
+	log "Specto AppleScript Commands Test"
 	log "========================================="
 	log ""
 

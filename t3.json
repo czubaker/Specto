@@ -1,6 +1,5 @@
 {
   "$schema": "https://t3.codes/schema/t3.json",
-  "iconPath": "website/favicon.svg",
   "scripts": [
     {
       "name": "Run",
@@ -14,7 +13,7 @@
     },
     {
       "name": "Test",
-      "command": "swift test --skip KasetUITests",
+      "command": "swift test --skip SpectoUITests",
       "icon": "test"
     },
     {

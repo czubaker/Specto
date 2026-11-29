@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build script to create Kaset.app bundle
+# Build script to create Specto.app bundle
 
 set -euo pipefail
 
@@ -11,10 +11,10 @@ source "$ROOT/version.env"
 
 # Configuration
 CONF=${1:-release}
-SIGNING_MODE=${KASET_SIGNING:-dev}
-SKIP_MAIN_ASSETS=${KASET_SKIP_MAIN_ASSETS:-0}
-APP_NAME="Kaset"
-RELEASE_BUNDLE_ID="com.sertacozercan.Kaset"
+SIGNING_MODE=${SPECTO_SIGNING:-dev}
+SKIP_MAIN_ASSETS=${SPECTO_SKIP_MAIN_ASSETS:-0}
+APP_NAME="Specto"
+RELEASE_BUNDLE_ID="com.czubaker.Specto"
 # Debug bundles get their own sandbox container, so they never share the release
 # app's WebKit cookie jar, saved sign-in data, or preferences.
 if [[ "$(printf '%s' "$CONF" | tr '[:upper:]' '[:lower:]')" == "debug" ]]; then
@@ -23,13 +23,16 @@ else
   BUNDLE_ID="$RELEASE_BUNDLE_ID"
 fi
 DEVELOPMENT_LOCALIZATION="en"
-# Sparkle update feed. A fork that publishes its own builds points these at its
-# own feed, so the app doesn't offer to replace itself with an upstream release.
-SPARKLE_FEED_URL=${KASET_SPARKLE_FEED_URL:-https://raw.githubusercontent.com/sozercan/kaset/main/appcast.xml}
-SPARKLE_PUBLIC_ED_KEY=${KASET_SPARKLE_PUBLIC_ED_KEY:-qa2zoeXHqn+pluxQSGjn5HyIYA/iFtrEJz7S1BoslpI=}
-SPARKLE_AUTOMATIC_UPDATES=${KASET_SPARKLE_AUTOMATIC_UPDATES:-true}
+# Sparkle update feed: appcast.xml on the main branch of czubaker/Specto
+# (docs/releasing.md). Specto has no EdDSA key yet, so SUPublicEDKey is only
+# written when SPECTO_SPARKLE_PUBLIC_ED_KEY is set; until then Sparkle falls
+# back to Apple code signing checks. Automatic checks stay off unless a build
+# opts in.
+SPARKLE_FEED_URL=${SPECTO_SPARKLE_FEED_URL:-https://raw.githubusercontent.com/czubaker/Specto/main/appcast.xml}
+SPARKLE_PUBLIC_ED_KEY=${SPECTO_SPARKLE_PUBLIC_ED_KEY:-}
+SPARKLE_AUTOMATIC_UPDATES=${SPECTO_SPARKLE_AUTOMATIC_UPDATES:-false}
 if [[ "$SPARKLE_AUTOMATIC_UPDATES" != "true" && "$SPARKLE_AUTOMATIC_UPDATES" != "false" ]]; then
-  echo "ERROR: KASET_SPARKLE_AUTOMATIC_UPDATES must be true or false" >&2
+  echo "ERROR: SPECTO_SPARKLE_AUTOMATIC_UPDATES must be true or false" >&2
   exit 1
 fi
 MIN_MACOS_VERSION="15.4"
@@ -46,7 +49,7 @@ APP_INTENTS_SWIFT_FLAGS=(
   -Xswiftc -Xfrontend -Xswiftc -const-gather-protocols-file
   -Xswiftc -Xfrontend -Xswiftc "$APP_INTENTS_PROTOCOLS"
 )
-APP_SHORTCUTS_CATALOG="$ROOT/Sources/Kaset/Resources/AppShortcuts.xcstrings"
+APP_SHORTCUTS_CATALOG="$ROOT/Sources/Specto/Resources/AppShortcuts.xcstrings"
 
 # Build for host architecture by default; allow overriding via ARCHES (e.g., "arm64 x86_64" for universal).
 ARCH_LIST=( ${ARCHES:-} )
@@ -278,7 +281,7 @@ for key in sorted(set(catalog) - set(shortcuts)):
     errors.append(f"stale catalog entry: {key}")
 
 if errors:
-    print("ERROR: AppShortcuts.xcstrings is out of sync with KasetShortcuts:", file=sys.stderr)
+    print("ERROR: AppShortcuts.xcstrings is out of sync with SpectoShortcuts:", file=sys.stderr)
     for error in errors:
         print(f"  {error}", file=sys.stderr)
     sys.exit(1)
@@ -471,10 +474,10 @@ echo -n "APPL????" > "$APP_BUNDLE/Contents/PkgInfo"
 
 # ── AppleScript definition ───────────────────────────────────────────────────
 
-SDEF_PATH="$ROOT/Sources/Kaset/Resources/Kaset.sdef"
+SDEF_PATH="$ROOT/Sources/Specto/Resources/Specto.sdef"
 if [[ -f "$SDEF_PATH" ]]; then
   echo "📜 Copying AppleScript definition..."
-  cp "$SDEF_PATH" "$APP_BUNDLE/Contents/Resources/Kaset.sdef"
+  cp "$SDEF_PATH" "$APP_BUNDLE/Contents/Resources/Specto.sdef"
 fi
 
 # ── App Intents (Shortcuts, Siri, Spotlight) ─────────────────────────────────
@@ -494,8 +497,8 @@ xcrun xcstringstool compile "$APP_SHORTCUTS_CATALOG" \
 # The top-level Assets.car also needs AccentColor because Info.plist references
 # NSAccentColorName from the main bundle.
 
-ICON_SOURCE="$ROOT/Sources/Kaset/Resources/AppIcon.icon"
-APP_ASSET_CATALOG="$ROOT/Sources/Kaset/Resources/Assets.xcassets"
+ICON_SOURCE="$ROOT/Sources/Specto/Resources/AppIcon.icon"
+APP_ASSET_CATALOG="$ROOT/Sources/Specto/Resources/Assets.xcassets"
 
 # Copy the .icon bundle into the app for Liquid Glass dark/light switching
 if [[ -d "$ICON_SOURCE" ]]; then
@@ -506,10 +509,10 @@ fi
 # Compile AppIcon.icon and AccentColor into Contents/Resources/Assets.car.
 # Xcode 26's actool currently fails on macOS 15 runners while processing
 # Icon Composer assets because it loads newer AVFCore/CoreMedia symbols.
-# UI-test CI can opt out via KASET_SKIP_MAIN_ASSETS=1; release builds should
+# UI-test CI can opt out via SPECTO_SKIP_MAIN_ASSETS=1; release builds should
 # keep compiling these assets so AppIcon/AccentColor remain complete.
 if [[ "$SKIP_MAIN_ASSETS" == "1" ]]; then
-  echo "⚠️  Skipping main asset catalog compilation (KASET_SKIP_MAIN_ASSETS=1)."
+  echo "⚠️  Skipping main asset catalog compilation (SPECTO_SKIP_MAIN_ASSETS=1)."
 elif [[ -d "$ICON_SOURCE" ]] && [[ -d "$APP_ASSET_CATALOG" ]] && command -v xcrun &>/dev/null; then
   echo "🎨 Compiling main asset catalog..."
   ICON_PARTIAL_PLIST="$BUILD_DIR/AppIconPartialInfo.plist"
@@ -573,7 +576,7 @@ fix_linked_sdk_version "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 resign_executable_ad_hoc "$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 
 # ── SwiftPM resource bundles ──────────────────────────────────────────────────
-# Kaset_Kaset.bundle contains Assets.xcassets compiled for Bundle.module.
+# Specto_Specto.bundle contains Assets.xcassets compiled for Bundle.module.
 # It is kept separate from the top-level Assets.car produced above.
 
 FIRST_ARCH="${ARCH_LIST[0]}"
@@ -601,7 +604,7 @@ if [[ ${#SWIFTPM_BUNDLES[@]} -gt 0 ]]; then
     fi
   done
 
-  SOURCE_LOCALIZATION_CATALOG="$ROOT/Sources/Kaset/Resources/Localizable.xcstrings"
+  SOURCE_LOCALIZATION_CATALOG="$ROOT/Sources/Specto/Resources/Localizable.xcstrings"
   if [[ -f "$SOURCE_LOCALIZATION_CATALOG" ]]; then
     echo "  → Compiling app localization catalog: $(basename "$SOURCE_LOCALIZATION_CATALOG")"
     xcrun xcstringstool compile "$SOURCE_LOCALIZATION_CATALOG" \
@@ -634,6 +637,12 @@ fi
 # ── Info.plist ────────────────────────────────────────────────────────────────
 
 APP_LOCALIZATIONS_PLIST=$(emit_bundle_localizations_plist "$APP_BUNDLE/Contents/Resources" "$DEVELOPMENT_LOCALIZATION")
+# An empty SUPublicEDKey is an invalid key to Sparkle, which then refuses to start.
+SPARKLE_PUBLIC_ED_KEY_PLIST=""
+if [[ -n "$SPARKLE_PUBLIC_ED_KEY" ]]; then
+  SPARKLE_PUBLIC_ED_KEY_PLIST="    <key>SUPublicEDKey</key>
+    <string>${SPARKLE_PUBLIC_ED_KEY}</string>"
+fi
 
 cat > "$APP_BUNDLE/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -690,10 +699,10 @@ ${APP_LOCALIZATIONS_PLIST}
     <array>
         <dict>
             <key>CFBundleURLName</key>
-            <string>com.sertacozercan.kaset</string>
+            <string>com.czubaker.specto</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <string>kaset</string>
+                <string>specto</string>
             </array>
             <key>CFBundleTypeRole</key>
             <string>Viewer</string>
@@ -703,8 +712,7 @@ ${APP_LOCALIZATIONS_PLIST}
     <!-- Sparkle Auto-Update Configuration -->
     <key>SUFeedURL</key>
     <string>${SPARKLE_FEED_URL}</string>
-    <key>SUPublicEDKey</key>
-    <string>${SPARKLE_PUBLIC_ED_KEY}</string>
+${SPARKLE_PUBLIC_ED_KEY_PLIST}
     <key>SUEnableAutomaticChecks</key>
     <${SPARKLE_AUTOMATIC_UPDATES}/>
     <key>SUScheduledCheckInterval</key>
@@ -718,18 +726,18 @@ ${APP_LOCALIZATIONS_PLIST}
     <key>NSAppleScriptEnabled</key>
     <true/>
     <key>OSAScriptingDefinition</key>
-    <string>Kaset.sdef</string>
+    <string>Specto.sdef</string>
 
     <!-- Core Audio process tap (Equalizer) - macOS 14.2+ TCC requires these -->
     <key>NSAudioCaptureUsageDescription</key>
-    <string>Kaset processes its own music output through a built-in equalizer. This permission only covers Kaset's own playback — no other app's audio is captured.</string>
+    <string>Specto processes its own music output through a built-in equalizer. This permission only covers Specto's own playback — no other app's audio is captured.</string>
     <key>NSScreenCaptureUsageDescription</key>
-    <string>Kaset taps its own audio output (not the screen) so the built-in equalizer can apply effects to your music. No screen content is recorded.</string>
+    <string>Specto taps its own audio output (not the screen) so the built-in equalizer can apply effects to your music. No screen content is recorded.</string>
 
     <!-- Build Metadata -->
-    <key>KasetBuildTimestamp</key>
+    <key>SpectoBuildTimestamp</key>
     <string>${BUILD_TIMESTAMP}</string>
-    <key>KasetGitCommit</key>
+    <key>SpectoGitCommit</key>
     <string>${GIT_COMMIT}</string>
 </dict>
 </plist>
@@ -788,7 +796,7 @@ case "$SIGNING_MODE" in
     CODESIGN_ARGS=(--force --timestamp --options runtime --sign "$CODESIGN_ID")
     ;;
   *)
-    echo "ERROR: Unknown KASET_SIGNING mode: $SIGNING_MODE" >&2
+    echo "ERROR: Unknown SPECTO_SIGNING mode: $SIGNING_MODE" >&2
     echo "Expected one of: adhoc, dev, developer-id, unsigned" >&2
     exit 1
     ;;
@@ -818,12 +826,12 @@ if [[ -d "$SPARKLE" ]]; then
   resign "$SPARKLE"
 fi
 
-if [[ -f "$ROOT/Kaset.entitlements" ]]; then
-  ENTITLEMENTS="$ROOT/Kaset.entitlements"
+if [[ -f "$ROOT/Specto.entitlements" ]]; then
+  ENTITLEMENTS="$ROOT/Specto.entitlements"
   if [[ "$BUNDLE_ID" != "$RELEASE_BUNDLE_ID" ]]; then
     # Sparkle's installer services are named after the bundle identifier.
-    ENTITLEMENTS="$BUILD_DIR/Kaset.entitlements"
-    sed "s/${RELEASE_BUNDLE_ID//./\\.}-sp/${BUNDLE_ID}-sp/g" "$ROOT/Kaset.entitlements" > "$ENTITLEMENTS"
+    ENTITLEMENTS="$BUILD_DIR/Specto.entitlements"
+    sed "s/${RELEASE_BUNDLE_ID//./\\.}-sp/${BUNDLE_ID}-sp/g" "$ROOT/Specto.entitlements" > "$ENTITLEMENTS"
   fi
   codesign "${CODESIGN_ARGS[@]}" --entitlements "$ENTITLEMENTS" "$APP_BUNDLE"
 else
