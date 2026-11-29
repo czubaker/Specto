@@ -6,8 +6,8 @@ import Testing
 @Suite(.serialized, .tags(.service), .timeLimit(.minutes(1)))
 @MainActor
 struct FavoritesSidebarPinsMigrationTests {
-    @Test("Sidebar pins move into Favorites once, in order, keeping a backup")
-    func sidebarPinsMoveIntoFavorites() throws {
+    @Test("Each account's Favorites take the sidebar pins once, in order")
+    func sidebarPinsMoveIntoEachAccountsFavorites() throws {
         let directory = try Self.makeTemporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
 
@@ -28,20 +28,26 @@ struct FavoritesSidebarPinsMigrationTests {
         let diskManager = FavoritesManager(storageDirectory: directory)
         // Signed out: nothing to move them into yet.
         #expect(diskManager.migrateSidebarPins() == 0)
-        #expect(FileManager.default.fileExists(atPath: pinsURL.path))
 
-        diskManager.setActiveAccountScopeID(FavoritesManager.accountScopeID(
-            ownerID: FavoritesManager.identityID(for: "owner@example.test"),
-            accountID: "primary"
-        ))
-        let song = FavoriteItem.from(TestFixtures.makeSong(id: "already-favorite"))
-        diskManager.add(song)
+        let owner = FavoritesManager.identityID(for: "owner@example.test")
+        diskManager.setActiveAccountScopeID(FavoritesManager.accountScopeID(ownerID: owner, accountID: "primary"))
+        diskManager.add(FavoriteItem.from(TestFixtures.makeSong(id: "already-favorite")))
 
         #expect(diskManager.migrateSidebarPins() == 2)
         #expect(diskManager.items.map(\.contentId) == ["VL-pinned", "MPRE-pinned", "already-favorite"])
-        #expect(!FileManager.default.fileExists(atPath: pinsURL.path))
-        #expect(FileManager.default.fileExists(atPath: directory.appendingPathComponent("sidebar-pins.migrated.json").path))
         #expect(diskManager.migrateSidebarPins() == 0)
+
+        // A brand account takes them too, once; the old file stays.
+        diskManager.setActiveAccountScopeID(FavoritesManager.accountScopeID(ownerID: owner, accountID: "brand"))
+        #expect(diskManager.migrateSidebarPins() == 2)
+        #expect(diskManager.items.map(\.contentId) == ["VL-pinned", "MPRE-pinned"])
+        #expect(diskManager.migrateSidebarPins() == 0)
+        #expect(FileManager.default.fileExists(atPath: pinsURL.path))
+
+        // Removing a pinned favorite later doesn't bring it back.
+        diskManager.remove(contentId: "VL-pinned")
+        #expect(diskManager.migrateSidebarPins() == 0)
+        #expect(!diskManager.isPinned(contentId: "VL-pinned"))
     }
 
     private static func makeTemporaryDirectory() throws -> URL {

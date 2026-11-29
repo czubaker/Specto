@@ -24,8 +24,10 @@ customization and pinning playlists to the sidebar, which the user gave up.
 - **No sidebar.** `MainWindow` shows the selected section's navigation stack
   across the whole window (`YouTubeContentView` on the YouTube side) and puts
   `MainWindowToolbar` on it, outside the stacks, so pushed pages keep the
-  toolbar and add their own items after it (the watch page's Ask, Music
-  History's refresh). The Settings window keeps its sidebar.
+  toolbar. A page's own toolbar items would land after the account menu, so
+  pages add none: Music History's refresh sits in its header, and the watch
+  page's Ask is drawn by the window's toolbar (below). The Settings window
+  keeps its sidebar.
 - **The toolbar is fixed.** Leading: Back (`ToolbarBackButton`, as before,
   dimmed on a section's first page), then, when the app mode shows both
   experiences, the source switcher (♪ / ▶). On macOS 26 AppKit puts both in
@@ -34,9 +36,12 @@ customization and pinning playlists to the sidebar, which the user gave up.
   thin divider, like a back/forward pair. Middle: the section tabs
   (`ToolbarTabBar`) as text in one glass capsule, the selected tab on a soft
   grey pill, thin separators between the others; picking the selected tab
-  again pops its stack, as reselecting a sidebar row did. Trailing: Search
-  (⌘F), YouTube's notifications with a personal account, and the account
-  avatar. No window title (`.toolbar(removing: .title)`); pages keep
+  again pops its stack, as reselecting a sidebar row did. Trailing: the
+  watch page's Ask Gemini while a watch page is on top (each watch page
+  registers its conversation with `YouTubeViewModelStore`, and the toolbar
+  takes the one for the route on top of the path, since a covered page gets
+  no `onDisappear`), Search (⌘F), YouTube's notifications with a personal
+  account, and the account avatar. No window title (`.toolbar(removing: .title)`); pages keep
   `navigationTitle` for the Window menu.
 - **Glass.** The tab capsule and the switcher use the toolbar's own Liquid
   Glass item background on macOS 26, as its buttons do, and draw a
@@ -92,11 +97,12 @@ customization and pinning playlists to the sidebar, which the user gave up.
   to Sidebar on playlist pages, and the pin bookkeeping in playlist deletion
   are removed, as are the YouTube sidebar's playlist rows and its
   `.playlist(id:)` section. Library (Music) and Playlists (YouTube) are where
-  playlists live. What a user had pinned isn't lost: once a signed-in
-  account's favorites are on screen, `FavoritesManager.migrateSidebarPins()`
-  moves the pinned playlists and albums (`sidebar-pins.json`) into Favorites
-  on Home, in their order, and renames the file to
-  `sidebar-pins.migrated.json` as a backup.
+  playlists live. What a user had pinned isn't lost: the pins were one list
+  shared by every account, so each signed-in account's Favorites take them
+  once, when that account's favorites are on screen
+  (`FavoritesManager.migrateSidebarPins()`), in their order. The file
+  (`sidebar-pins.json`) stays; `sidebar-pins.migrated-scopes.json` beside it
+  lists the accounts that have taken them.
 - **Accessibility identifiers move with their controls**: the sidebars' row
   identifiers are on the tabs (`sidebar.home`, `youtubeSidebar.Home`, …) and on
   Search, the profile identifiers on the avatar, the source toggle's on the
