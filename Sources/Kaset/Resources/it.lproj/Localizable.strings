@@ -996,3 +996,16 @@
 "Hide What the Toolbar Shows" = "Nascondi ciò che mostra la barra strumenti";
 "For example, the video's title leaves the page once its details are in the toolbar." = "Ad esempio, il titolo del video scompare dalla pagina quando i suoi dettagli sono nella barra strumenti.";
 "In the toolbar" = "Nella barra strumenti";
+
+// Tabs instead of a sidebar (ADR-0052)
+"Tabs" = "Schede";
+"Tabs in Bar" = "Schede nella barra";
+"Customize Tabs…" = "Personalizza schede…";
+"Customize Tabs" = "Personalizza schede";
+"Choose the tabs the toolbar shows, and drag them into the order you like." = "Scegli le schede da mostrare nella barra strumenti e trascinale nell’ordine che preferisci.";
+"Tabs and Player Bar" = "Schede e barra del player";
+"Settings…" = "Impostazioni…";
+"New Playlist…" = "Nuova playlist…";
+"On the bar’s sides" = "Ai lati della barra";
+"Personal" = "Personale";
+"Brand" = "Brand";

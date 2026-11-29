@@ -996,3 +996,16 @@
 "Hide What the Toolbar Shows" = "Sembunyikan yang Ditampilkan Bar Alat";
 "For example, the video's title leaves the page once its details are in the toolbar." = "Misalnya, judul video hilang dari halaman setelah detailnya ada di bar alat.";
 "In the toolbar" = "Di bar alat";
+
+// Tabs instead of a sidebar (ADR-0052)
+"Tabs" = "Tab";
+"Tabs in Bar" = "Tab di Bilah";
+"Customize Tabs…" = "Sesuaikan Tab…";
+"Customize Tabs" = "Sesuaikan Tab";
+"Choose the tabs the toolbar shows, and drag them into the order you like." = "Pilih tab yang ditampilkan bar alat, lalu seret untuk mengatur urutannya.";
+"Tabs and Player Bar" = "Tab dan Bilah Pemutar";
+"Settings…" = "Pengaturan…";
+"New Playlist…" = "Daftar Putar Baru…";
+"On the bar’s sides" = "Di sisi bar";
+"Personal" = "Pribadi";
+"Brand" = "Brand";

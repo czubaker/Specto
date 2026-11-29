@@ -12,8 +12,6 @@ enum PlayerBarArea: String, Codable, CaseIterable, Sendable {
     case trailing
     /// Inside the YouTube video settings (gear) menu instead of on the bar.
     case settingsMenu
-    /// The window's toolbar, at the top of the main window.
-    case toolbar
 
     /// The areas of the player bar itself, the settings menu included.
     static let barAreas: [Self] = [.leading, .center, .trailing, .settingsMenu]
@@ -32,16 +30,12 @@ protocol PlayerBarItemKind: RawRepresentable, CaseIterable, Hashable, Sendable w
     /// Whether the item can appear more than once, like a space. Every other
     /// item appears at most once.
     var isRepeatable: Bool { get }
-    /// The window toolbar as it was before it was customized here.
-    static var standardToolbar: [Self] { get }
     /// A media details block (artwork, title, avatar, ...), wider than a button.
     var isDetailsBlock: Bool { get }
     /// The palette group the item is listed under.
     var category: PlayerBarItemCategory { get }
-    /// The toolbar's Back button.
-    static var back: Self { get }
-    /// The toolbar's Flexible Space.
-    static var flexibleSpace: Self { get }
+    /// The bar as it shipped, area by area.
+    static var standardLayout: [PlayerBarArea: [Self]] { get }
 }
 
 // MARK: - PlayerBarItemCategory
@@ -53,7 +47,6 @@ enum PlayerBarItemCategory: Int, CaseIterable, Comparable {
     case videoSettings
     case library
     case panels
-    case toolbar
     case spacing
 
     var title: String {
@@ -63,7 +56,6 @@ enum PlayerBarItemCategory: Int, CaseIterable, Comparable {
         case .videoSettings: String(localized: "Video Settings")
         case .library: String(localized: "Library and Sharing")
         case .panels: String(localized: "Panels and Windows")
-        case .toolbar: String(localized: "Toolbar Buttons")
         case .spacing: String(localized: "Spacing")
         }
     }
@@ -71,8 +63,7 @@ enum PlayerBarItemCategory: Int, CaseIterable, Comparable {
     /// Where the group's items can go, when that's not everywhere.
     var note: String? {
         switch self {
-        case .nowPlaying: String(localized: "On the bar’s sides or in the toolbar")
-        case .toolbar: String(localized: "Only in the toolbar")
+        case .nowPlaying: String(localized: "On the bar’s sides")
         default: nil
         }
     }
@@ -84,30 +75,27 @@ enum PlayerBarItemCategory: Int, CaseIterable, Comparable {
 
 // MARK: - PlayerBarConfiguration
 
-/// Which items a player bar and the window toolbar show, and where.
+/// Which items a player bar shows, and where.
 ///
 /// Persisted as item raw values per area, so items added or removed in later
 /// versions decode without failing: unknown ones are dropped, and new ones
-/// stay off the bar until the user adds them. A layout saved before the
-/// toolbar was part of it gets the standard toolbar, and one saved before
-/// Back was an item gets Back at the toolbar's leading end, where the system
-/// used to put it.
+/// stay off the bar until the user adds them. Items a layout saved in the
+/// window toolbar, which is no longer customizable (ADR-0052), come back to
+/// the bar where they stood in the standard layout.
 struct PlayerBarConfiguration<Item: PlayerBarItemKind>: Equatable, Sendable {
     private(set) var leading: [Item] = []
     private(set) var center: [Item] = []
     private(set) var trailing: [Item] = []
     private(set) var settingsMenu: [Item] = []
-    private(set) var toolbar: [Item] = []
 
     /// Builds a configuration, dropping repeats of items that can't repeat
     /// and items not allowed in the area they're listed in.
-    init(leading: [Item], center: [Item], trailing: [Item], settingsMenu: [Item] = [], toolbar: [Item] = []) {
+    init(leading: [Item], center: [Item], trailing: [Item], settingsMenu: [Item] = []) {
         let listed: [(PlayerBarArea, [Item])] = [
             (.leading, leading),
             (.center, center),
             (.trailing, trailing),
             (.settingsMenu, settingsMenu),
-            (.toolbar, toolbar),
         ]
         for (area, items) in listed {
             for item in items where item.allowedAreas.contains(area) && (item.isRepeatable || !self.contains(item)) {
@@ -116,13 +104,23 @@ struct PlayerBarConfiguration<Item: PlayerBarItemKind>: Equatable, Sendable {
         }
     }
 
+    /// The bar as it shipped.
+    static var standard: Self {
+        let layout = Item.standardLayout
+        return Self(
+            leading: layout[.leading] ?? [],
+            center: layout[.center] ?? [],
+            trailing: layout[.trailing] ?? [],
+            settingsMenu: layout[.settingsMenu] ?? []
+        )
+    }
+
     func items(in area: PlayerBarArea) -> [Item] {
         switch area {
         case .leading: self.leading
         case .center: self.center
         case .trailing: self.trailing
         case .settingsMenu: self.settingsMenu
-        case .toolbar: self.toolbar
         }
     }
 
@@ -130,9 +128,9 @@ struct PlayerBarConfiguration<Item: PlayerBarItemKind>: Equatable, Sendable {
         self.area(of: item) != nil
     }
 
-    /// Whether the player bar shows the item (not the toolbar).
+    /// Whether the player bar shows the item, its settings menu included.
     func isOnBar(_ item: Item) -> Bool {
-        PlayerBarArea.barAreas.contains { self.items(in: $0).contains(item) }
+        self.contains(item)
     }
 
     /// Where the item is, its first occurrence for a repeatable one.
@@ -201,8 +199,51 @@ struct PlayerBarConfiguration<Item: PlayerBarItemKind>: Equatable, Sendable {
         case .center: change(&self.center)
         case .trailing: change(&self.trailing)
         case .settingsMenu: change(&self.settingsMenu)
-        case .toolbar: change(&self.toolbar)
         }
+    }
+}
+
+// MARK: - Items From the Old Toolbar
+
+extension PlayerBarConfiguration {
+    /// Puts items a layout kept in the window toolbar, which no longer takes
+    /// them, back on the bar: each where it stands in the standard layout,
+    /// after the standard items before it that are on the bar, and any other
+    /// one at the end of the area that suits it. Spaces, and items already on
+    /// the bar, are left out.
+    mutating func restoreItemsFromToolbar(_ items: [Item]) {
+        for item in items where !item.isRepeatable && !self.contains(item) {
+            let area = Self.restoredArea(for: item)
+            let current = self.items(in: area)
+            var index = current.count
+            if let standardItems = Item.standardLayout[area], let position = standardItems.firstIndex(of: item) {
+                let before = standardItems[..<position]
+                index = current.lastIndex(where: { before.contains($0) }).map { $0 + 1 } ?? 0
+            }
+            self.add(item, to: area, at: index)
+        }
+    }
+
+    /// The item's area in the standard layout, or the one that suits what
+    /// it does: details on the leading side, playback in the center, and
+    /// everything else on the trailing side.
+    static func restoredArea(for item: Item) -> PlayerBarArea {
+        if let area = self.standard.area(of: item) {
+            return area
+        }
+        let preferred: [PlayerBarArea] = switch item.category {
+        case .nowPlaying: [.leading, .trailing]
+        case .playback: [.center, .trailing]
+        default: item.isDetailsBlock ? [.leading, .trailing] : [.trailing, .center, .leading]
+        }
+        return preferred.first { item.allowedAreas.contains($0) } ?? .trailing
+    }
+
+    /// Whether saved data still has the toolbar area, so loading it moves
+    /// items back to the bar and the result should be saved.
+    static func containsToolbar(_ data: Data) -> Bool {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return false }
+        return object["toolbar"] != nil
     }
 }
 
@@ -214,10 +255,8 @@ extension PlayerBarConfiguration: Codable {
         case center
         case trailing
         case settingsMenu
+        /// The window toolbar's items, from before the toolbar was fixed.
         case toolbar
-        /// Every item the saving version knew, so the decoder can tell an
-        /// item that version didn't have from one the user took away.
-        case knownItems
     }
 
     init(from decoder: any Decoder) throws {
@@ -226,30 +265,15 @@ extension PlayerBarConfiguration: Codable {
             let rawValues = try container.decodeIfPresent([String].self, forKey: key) ?? []
             return rawValues.compactMap(Item.init(rawValue:))
         }
-        var toolbar = Item.standardToolbar
-        if container.contains(.toolbar) {
-            toolbar = try decode(.toolbar)
-            let known = try container.decodeIfPresent([String].self, forKey: .knownItems) ?? []
-            if !known.contains(Item.back.rawValue) {
-                toolbar = Self.addingBack(to: toolbar)
-            }
-        }
         try self.init(
             leading: decode(.leading),
             center: decode(.center),
             trailing: decode(.trailing),
-            settingsMenu: decode(.settingsMenu),
-            toolbar: toolbar
+            settingsMenu: decode(.settingsMenu)
         )
-    }
-
-    /// The toolbar with Back first, followed by a Flexible Space when it has
-    /// none, so the items that were there stay at the trailing end.
-    static func addingBack(to toolbar: [Item]) -> [Item] {
-        guard !toolbar.contains(Item.back) else { return toolbar }
-        return toolbar.contains(Item.flexibleSpace)
-            ? [Item.back] + toolbar
-            : [Item.back, Item.flexibleSpace] + toolbar
+        // The toolbar's own buttons are gone from the items, so only player
+        // controls the user moved up are left to bring back.
+        try self.restoreItemsFromToolbar(decode(.toolbar))
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -258,7 +282,5 @@ extension PlayerBarConfiguration: Codable {
         try container.encode(self.center.map(\.rawValue), forKey: .center)
         try container.encode(self.trailing.map(\.rawValue), forKey: .trailing)
         try container.encode(self.settingsMenu.map(\.rawValue), forKey: .settingsMenu)
-        try container.encode(self.toolbar.map(\.rawValue), forKey: .toolbar)
-        try container.encode(Item.allCases.map(\.rawValue), forKey: .knownItems)
     }
 }

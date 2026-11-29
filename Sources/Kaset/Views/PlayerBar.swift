@@ -217,9 +217,6 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
             self.miniPlayerButton
         case .sleepTimer:
             SleepTimerBarButton()
-        case .back, .commandBar, .customize, .separator:
-            // Toolbar only.
-            EmptyView()
         case .space, .flexibleSpace:
             PlayerBarSpace(isFlexible: item == .flexibleSpace)
         }

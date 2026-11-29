@@ -88,11 +88,14 @@ struct MusicSettingsView: View {
             }
 
             Section {
-                Button(String(localized: "Customize Toolbar and Player Bar…")) {
+                Button(String(localized: "Customize Tabs…")) {
+                    PlayerBarCustomization.shared.present(for: .music, page: .tabs)
+                }
+                Button(String(localized: "Customize Player Bar…")) {
                     PlayerBarCustomization.shared.present(for: .music)
                 }
             } header: {
-                Text(String(localized: "Toolbar and Player Bar"))
+                Text(String(localized: "Tabs and Player Bar"))
             }
         }
         .formStyle(.grouped)

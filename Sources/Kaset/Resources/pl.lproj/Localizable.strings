@@ -996,3 +996,16 @@
 "Hide What the Toolbar Shows" = "Ukryj to, co pokazuje pasek narzędzi";
 "For example, the video's title leaves the page once its details are in the toolbar." = "Na przykład tytuł filmu znika ze strony, gdy jego szczegóły są na pasku narzędzi.";
 "In the toolbar" = "Na pasku narzędzi";
+
+// Tabs instead of a sidebar (ADR-0052)
+"Tabs" = "Karty";
+"Tabs in Bar" = "Karty na pasku";
+"Customize Tabs…" = "Dostosuj karty…";
+"Customize Tabs" = "Dostosuj karty";
+"Choose the tabs the toolbar shows, and drag them into the order you like." = "Wybierz karty wyświetlane na pasku narzędzi i przeciągnij je w wybranej kolejności.";
+"Tabs and Player Bar" = "Karty i pasek odtwarzacza";
+"Settings…" = "Ustawienia…";
+"New Playlist…" = "Nowa playlista…";
+"On the bar’s sides" = "Po bokach paska";
+"Personal" = "Osobiste";
+"Brand" = "Marka";

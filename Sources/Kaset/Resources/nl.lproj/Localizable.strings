@@ -996,3 +996,16 @@
 "Hide What the Toolbar Shows" = "Verberg wat de knoppenbalk toont";
 "For example, the video's title leaves the page once its details are in the toolbar." = "Zo verdwijnt de videotitel van de pagina zodra de details in de knoppenbalk staan.";
 "In the toolbar" = "In de knoppenbalk";
+
+// Tabs instead of a sidebar (ADR-0052)
+"Tabs" = "Tabbladen";
+"Tabs in Bar" = "Tabbladen in balk";
+"Customize Tabs…" = "Tabbladen aanpassen…";
+"Customize Tabs" = "Tabbladen aanpassen";
+"Choose the tabs the toolbar shows, and drag them into the order you like." = "Kies welke tabbladen de knoppenbalk toont en sleep ze in de gewenste volgorde.";
+"Tabs and Player Bar" = "Tabbladen en spelerbalk";
+"Settings…" = "Instellingen…";
+"New Playlist…" = "Nieuwe playlist…";
+"On the bar’s sides" = "Aan de zijkanten van de balk";
+"Personal" = "Persoonlijk";
+"Brand" = "Merk";

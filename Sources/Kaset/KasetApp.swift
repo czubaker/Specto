@@ -7,6 +7,9 @@ extension EnvironmentValues {
 }
 
 extension EnvironmentValues {
+    /// Bumped for a music section when its tab is picked while on screen,
+    /// which takes it back to its first page. (Named for the sidebar the
+    /// tabs replaced.)
     @Entry var sidebarNavigationReselectGenerations: Binding<[NavigationItem: Int]> = .constant([:])
 }
 
@@ -53,7 +56,6 @@ struct KasetApp: App {
     @State private var notificationService: NotificationService?
     @State private var updaterService = UpdaterService()
     @State private var favoritesManager = FavoritesManager.shared
-    @State private var sidebarPinnedItemsManager = SidebarPinnedItemsManager.shared
     @State private var likeStatusManager = SongLikeStatusManager.shared
     @State private var accountService: AccountService?
     @State private var scrobblingCoordinator: ScrobblingCoordinator
@@ -247,7 +249,6 @@ struct KasetApp: App {
                 .environment(self.playerService)
                 .environment(self.youtubePlayerService)
                 .environment(self.favoritesManager)
-                .environment(self.sidebarPinnedItemsManager)
                 .environment(self.likeStatusManager)
                 .environment(self.accountService)
                 .environment(self.scrobblingCoordinator)
@@ -513,8 +514,8 @@ struct KasetApp: App {
                 }
             }
 
-            // Navigation commands - replace default sidebar toggle
-            // Each routes to the active source's equivalent destination.
+            // Navigation commands, where the sidebar toggle was. Each routes
+            // to the active source's equivalent tab.
             CommandGroup(replacing: .sidebar) {
                 Button(String(localized: "Refresh")) {
                     self.homeRefreshRequestID += 1
@@ -557,14 +558,8 @@ struct KasetApp: App {
                 Divider()
 
                 // Switch Source - ⌘⇧Y
-                Button(self.settings.appSource == .music ? "Switch to YouTube" : "Switch to Music") {
-                    if self.settings.appSource == .video {
-                        // Pause a docked video in place — no pop-out handoff.
-                        self.youtubePlayerService.prepareForSourceSwitch()
-                    }
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        self.settings.appSource = self.settings.appSource == .music ? .video : .music
-                    }
+                Button(AppSourceSwitch.title(switchingTo: self.settings.appSource == .music ? .video : .music)) {
+                    AppSourceSwitch.toggle(youtubePlayer: self.youtubePlayerService)
                 }
                 .keyboardShortcut("y", modifiers: [.command, .shift])
                 .disabled(self.settings.appMode != .both)

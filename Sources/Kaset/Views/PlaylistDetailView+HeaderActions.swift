@@ -53,7 +53,6 @@ extension PlaylistDetailView {
                 showsTitles: showsTitles
             )
 
-            self.sidebarButton(detail, showsTitles: showsTitles)
             self.libraryButton(detail, showsTitles: showsTitles)
             self.playlistManagementButtons(detail, showsTitles: showsTitles)
         }
@@ -105,29 +104,6 @@ extension PlaylistDetailView {
         .compatGlassButton()
         .controlSize(.large)
         .disabled(playableTracks.isEmpty)
-    }
-
-    @ViewBuilder
-    private func sidebarButton(_ detail: PlaylistDetail, showsTitles: Bool) -> some View {
-        if self.hasPersonalAccount, let sidebarItem = SidebarPinnedItem.from(detail) {
-            let isPinnedToSidebar = self.sidebarPinnedItemsManager?.isPinned(sidebarItem) ?? false
-            Button {
-                self.sidebarPinnedItemsManager?.toggle(sidebarItem)
-            } label: {
-                self.headerActionLabel(
-                    isPinnedToSidebar ? String(localized: "In Sidebar") : String(localized: "Add to Sidebar"),
-                    systemImage: isPinnedToSidebar ? "checkmark.circle.fill" : "sidebar.left",
-                    showsTitle: showsTitles
-                )
-            }
-            .compatGlassButton()
-            .controlSize(.large)
-            .help(
-                isPinnedToSidebar
-                    ? String(localized: "Remove from Sidebar")
-                    : String(localized: "Add to Sidebar")
-            )
-        }
     }
 
     @ViewBuilder

@@ -996,3 +996,16 @@
 "Hide What the Toolbar Shows" = "도구 막대에 표시되는 항목 숨기기";
 "For example, the video's title leaves the page once its details are in the toolbar." = "예를 들어 세부 정보를 도구 막대에 두면 동영상 제목이 페이지에서 사라집니다.";
 "In the toolbar" = "도구 막대에 있음";
+
+// Tabs instead of a sidebar (ADR-0052)
+"Tabs" = "탭";
+"Tabs in Bar" = "막대의 탭";
+"Customize Tabs…" = "탭 사용자화…";
+"Customize Tabs" = "탭 사용자화";
+"Choose the tabs the toolbar shows, and drag them into the order you like." = "도구 막대에 표시할 탭을 선택하고 원하는 순서로 드래그하세요.";
+"Tabs and Player Bar" = "탭 및 플레이어 막대";
+"Settings…" = "설정…";
+"New Playlist…" = "새로운 재생 목록…";
+"On the bar’s sides" = "막대의 양쪽";
+"Personal" = "개인";
+"Brand" = "브랜드";

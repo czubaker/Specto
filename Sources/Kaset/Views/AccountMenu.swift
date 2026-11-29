@@ -1,0 +1,501 @@
+// AccountMenu.swift
+// Kaset
+//
+// The account avatar at the trailing end of the main window's toolbar, and its
+// menu: the account and its switching, then the app's own items.
+
+import SwiftUI
+
+// MARK: - AccountSwitcherSignOutDisposition
+
+enum AccountSwitcherSignOutDisposition: Equatable {
+    case dismiss
+    case presentFailure
+}
+
+// MARK: - AccountSwitcherSignOutFlow
+
+@MainActor
+enum AccountSwitcherSignOutFlow {
+    /// AuthService owns durable preflight and its registered account preparation.
+    /// Callers must not prepare AccountService independently before this operation.
+    static func perform(
+        signOut: () async -> Bool
+    ) async -> AccountSwitcherSignOutDisposition {
+        await signOut() ? .dismiss : .presentFailure
+    }
+}
+
+// MARK: - AccountMenuAction
+
+/// What an account menu item does.
+enum AccountMenuAction: Hashable {
+    case signIn
+    case retryAccounts
+    case switchAccount(id: String)
+    case guestMode
+    case signOut
+    case settings
+    case toggleTab(id: String)
+    case customizeTabs
+    case switchSource
+    case appearance(AppAppearance)
+    case refresh
+    case zoomIn
+    case zoomOut
+    case commandBar
+    case newPlaylist
+    case customizePlayerBar
+    case customizeWatchPage
+}
+
+// MARK: - AccountMenuEntry
+
+/// One item of the account menu, as data, so what the menu offers in each
+/// state is plain to read and to test.
+indirect enum AccountMenuEntry: Identifiable, Equatable {
+    /// Items under a header, as a menu section.
+    case section(id: String, header: String?, entries: [AccountMenuEntry])
+    case button(AccountMenuAction, title: String, systemImage: String? = nil, isEnabled: Bool = true, accessibilityID: String? = nil)
+    /// A checkmark item, with an optional second line.
+    case toggle(AccountMenuAction, title: String, subtitle: String? = nil, isOn: Bool, isEnabled: Bool = true, accessibilityID: String? = nil)
+    case submenu(id: String, title: String, systemImage: String? = nil, entries: [AccountMenuEntry])
+    case divider(id: String)
+
+    var id: String {
+        switch self {
+        case let .section(id, _, _), let .submenu(id, _, _, _), let .divider(id): id
+        case let .button(action, _, _, _, _), let .toggle(action, _, _, _, _, _): "\(action)"
+        }
+    }
+
+    /// Every action in the entry and the entries inside it, in menu order.
+    var actions: [AccountMenuAction] {
+        switch self {
+        case let .section(_, _, entries), let .submenu(_, _, _, entries): entries.flatMap(\.actions)
+        case let .button(action, _, _, _, _), let .toggle(action, _, _, _, _, _): [action]
+        case .divider: []
+        }
+    }
+}
+
+// MARK: - AccountMenuState
+
+/// Everything the account menu's contents depend on.
+struct AccountMenuState {
+    enum Account: Equatable {
+        /// Not signed in: the menu offers Sign In.
+        case signedOut
+        /// Signed in, browsing as a guest.
+        case guest
+        /// Signed in with an account; `current` is nil while it loads.
+        case personal(current: UserAccount?, isLoading: Bool, failedToLoad: Bool)
+    }
+
+    struct Tab: Equatable {
+        let id: String
+        let title: String
+        let isVisible: Bool
+        let canHide: Bool
+    }
+
+    var account: Account
+    var accounts: [UserAccount] = []
+    var isSwitchingAccounts = false
+    var isSigningOut = false
+    var source: AppSource = .music
+    var appMode: AppMode = .both
+    var tabs: [Tab] = []
+    var appearance: AppAppearance = .system
+    var canZoomIn = false
+    var canZoomOut = false
+    var supportsCommandBar = false
+    var canCreatePlaylist = false
+}
+
+// MARK: - AccountMenuContent
+
+/// The account menu: the account (switching, Sign Out, or Sign In), then the
+/// app's items, then the source's own commands and customization. It holds
+/// what the sidebar's footer and the customizable toolbar used to; each of
+/// these stays in the menu bar's menus too.
+enum AccountMenuContent {
+    static func entries(for state: AccountMenuState) -> [AccountMenuEntry] {
+        var entries = self.accountEntries(for: state)
+        entries.append(.divider(id: "account"))
+        entries += self.appEntries(for: state)
+        let sourceEntries = self.sourceEntries(for: state)
+        if !sourceEntries.isEmpty {
+            entries.append(.divider(id: "app"))
+            entries += sourceEntries
+        }
+        entries.append(.divider(id: "commands"))
+        entries.append(.button(.customizePlayerBar, title: String(localized: "Customize Player Bar…"), systemImage: "slider.horizontal.3"))
+        if state.source == .video {
+            entries.append(.button(
+                .customizeWatchPage,
+                title: String(localized: "Customize Watch Page…"),
+                systemImage: "rectangle.and.text.magnifyingglass"
+            ))
+        }
+        return entries
+    }
+
+    private static func accountEntries(for state: AccountMenuState) -> [AccountMenuEntry] {
+        switch state.account {
+        case .signedOut:
+            return [.button(.signIn, title: String(localized: "Sign In"), systemImage: "person.crop.circle.badge.plus")]
+        case .guest:
+            return [.section(
+                id: "guest",
+                header: String(localized: "Guest Mode"),
+                entries: [self.switchAccountMenu(for: state), self.signOutButton(for: state)]
+            )]
+        case let .personal(current, isLoading, failedToLoad):
+            var entries: [AccountMenuEntry] = []
+            if current == nil {
+                if failedToLoad {
+                    entries.append(.button(.retryAccounts, title: String(localized: "Failed to load accounts"), systemImage: "arrow.clockwise"))
+                } else {
+                    // A click retries, as the sidebar's profile did.
+                    entries.append(.button(.retryAccounts, title: String(localized: "Loading account…"), isEnabled: !isLoading))
+                }
+            }
+            entries.append(self.switchAccountMenu(for: state))
+            entries.append(self.signOutButton(for: state))
+            return [.section(id: "personal", header: current.map(self.header(for:)), entries: entries)]
+        }
+    }
+
+    /// The account's name, with its handle when it has one.
+    private static func header(for account: UserAccount) -> String {
+        guard let handle = account.handle, !handle.isEmpty else { return account.name }
+        return "\(account.name) (\(handle))"
+    }
+
+    /// Every account, the current one checked, then Guest Mode.
+    private static func switchAccountMenu(for state: AccountMenuState) -> AccountMenuEntry {
+        let isGuest = state.account == .guest
+        var currentID: String?
+        if case let .personal(current, _, _) = state.account {
+            currentID = current?.id
+        }
+        var entries: [AccountMenuEntry] = state.accounts.enumerated().map { index, account in
+            .toggle(
+                .switchAccount(id: account.id),
+                title: account.name,
+                subtitle: account.handle ?? (account.isPrimary ? String(localized: "Personal") : String(localized: "Brand")),
+                isOn: !isGuest && account.id == currentID,
+                isEnabled: !state.isSwitchingAccounts,
+                accessibilityID: AccessibilityID.AccountSwitcher.accountRow(index: index)
+            )
+        }
+        if !entries.isEmpty {
+            entries.append(.divider(id: "accounts"))
+        }
+        entries.append(.toggle(
+            .guestMode,
+            title: String(localized: "Guest Mode"),
+            subtitle: String(localized: "Browse without personalization"),
+            isOn: isGuest,
+            accessibilityID: AccessibilityID.AccountSwitcher.guestModeRow
+        ))
+        return .submenu(
+            id: "switchAccount",
+            title: String(localized: "Switch Account"),
+            systemImage: "person.2",
+            entries: entries
+        )
+    }
+
+    private static func signOutButton(for state: AccountMenuState) -> AccountMenuEntry {
+        .button(
+            .signOut,
+            title: String(localized: "Sign Out"),
+            systemImage: "rectangle.portrait.and.arrow.right",
+            isEnabled: !state.isSigningOut,
+            accessibilityID: AccessibilityID.AccountSwitcher.signOutButton
+        )
+    }
+
+    private static func appEntries(for state: AccountMenuState) -> [AccountMenuEntry] {
+        var entries: [AccountMenuEntry] = [
+            .button(.settings, title: String(localized: "Settings…"), systemImage: "gearshape"),
+        ]
+        var tabEntries: [AccountMenuEntry] = state.tabs.map { tab in
+            .toggle(.toggleTab(id: tab.id), title: tab.title, isOn: tab.isVisible, isEnabled: !tab.isVisible || tab.canHide)
+        }
+        tabEntries.append(.divider(id: "tabs"))
+        tabEntries.append(.button(.customizeTabs, title: String(localized: "Customize Tabs…")))
+        entries.append(.submenu(id: "tabsInBar", title: String(localized: "Tabs in Bar"), systemImage: "menubar.rectangle", entries: tabEntries))
+        if state.appMode == .both {
+            let other: AppSource = state.source == .music ? .video : .music
+            entries.append(.button(.switchSource, title: AppSourceSwitch.title(switchingTo: other), systemImage: other.icon))
+        }
+        entries.append(.submenu(
+            id: "appearance",
+            title: String(localized: "Appearance"),
+            systemImage: "circle.lefthalf.filled",
+            entries: AppAppearance.allCases.map { appearance in
+                .toggle(.appearance(appearance), title: appearance.displayName, isOn: state.appearance == appearance)
+            }
+        ))
+        return entries
+    }
+
+    /// YouTube's Refresh and grid zoom; YouTube Music's Command Bar and New
+    /// Playlist.
+    private static func sourceEntries(for state: AccountMenuState) -> [AccountMenuEntry] {
+        switch state.source {
+        case .video:
+            return [
+                .button(.refresh, title: String(localized: "Refresh"), systemImage: "arrow.clockwise"),
+                .button(.zoomIn, title: String(localized: "Zoom In"), systemImage: "plus.magnifyingglass", isEnabled: state.canZoomIn),
+                .button(.zoomOut, title: String(localized: "Zoom Out"), systemImage: "minus.magnifyingglass", isEnabled: state.canZoomOut),
+            ]
+        case .music:
+            var entries: [AccountMenuEntry] = []
+            if state.supportsCommandBar {
+                entries.append(.button(
+                    .commandBar,
+                    title: String(localized: "Command Bar"),
+                    systemImage: "sparkles",
+                    accessibilityID: AccessibilityID.MainWindow.aiButton
+                ))
+            }
+            if state.canCreatePlaylist {
+                entries.append(.button(.newPlaylist, title: String(localized: "New Playlist…"), systemImage: "plus.rectangle.on.rectangle"))
+            }
+            return entries
+        }
+    }
+}
+
+// MARK: - AccountMenuButton
+
+/// The account avatar at the toolbar's trailing end; a click opens the
+/// account menu. Signed out, it's a person icon whose menu offers Sign In.
+struct AccountMenuButton: View {
+    let state: AccountMenuState
+    let perform: (AccountMenuAction) -> Void
+
+    var body: some View {
+        Menu {
+            ForEach(AccountMenuContent.entries(for: self.state)) { entry in
+                AccountMenuEntryView(entry: entry, perform: self.perform)
+            }
+        } label: {
+            AccountAvatar(account: self.state.account)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help(self.helpText)
+        .accessibilityLabel(self.accessibilityLabel)
+        .accessibilityIdentifier(self.accessibilityIdentifier)
+    }
+
+    private var helpText: String {
+        switch self.state.account {
+        case .signedOut: String(localized: "Sign In")
+        case .guest: String(localized: "Guest Mode")
+        case let .personal(current, _, _): current?.name ?? String(localized: "Account")
+        }
+    }
+
+    private var accessibilityLabel: String {
+        switch self.state.account {
+        case .signedOut:
+            return String(localized: "Guest mode. Sign in for your library.")
+        case .guest:
+            return String(localized: "Guest mode. Switch back to your account.")
+        case let .personal(current, _, _):
+            guard let current else { return String(localized: "Loading account") }
+            return [current.name, current.handle].compactMap(\.self).joined(separator: ", ")
+        }
+    }
+
+    /// The identifiers the sidebar's profile used for the same states.
+    private var accessibilityIdentifier: String {
+        switch self.state.account {
+        case .signedOut: AccessibilityID.SidebarProfile.loggedOutState
+        case .guest, .personal(.some, _, _): AccessibilityID.SidebarProfile.profileButton
+        case let .personal(nil, _, failedToLoad):
+            failedToLoad ? AccessibilityID.SidebarProfile.errorState : AccessibilityID.SidebarProfile.loadingState
+        }
+    }
+}
+
+// MARK: - AccountMenuEntryView
+
+/// Draws one entry as a native menu item.
+private struct AccountMenuEntryView: View {
+    let entry: AccountMenuEntry
+    let perform: (AccountMenuAction) -> Void
+
+    var body: some View {
+        switch self.entry {
+        case let .section(_, header, entries):
+            if let header {
+                Section(header) {
+                    ForEach(entries) { AccountMenuEntryView(entry: $0, perform: self.perform) }
+                }
+            } else {
+                Section {
+                    ForEach(entries) { AccountMenuEntryView(entry: $0, perform: self.perform) }
+                }
+            }
+        case let .button(action, title, systemImage, isEnabled, accessibilityID):
+            Button {
+                self.perform(action)
+            } label: {
+                if let systemImage {
+                    Label(title, systemImage: systemImage)
+                } else {
+                    Text(title)
+                }
+            }
+            .disabled(!isEnabled)
+            .modifier(MenuItemAccessibilityIdentifier(identifier: accessibilityID))
+        case let .toggle(action, title, subtitle, isOn, isEnabled, accessibilityID):
+            Toggle(isOn: Binding(get: { isOn }, set: { _ in self.perform(action) })) {
+                Text(title)
+                if let subtitle {
+                    Text(subtitle)
+                }
+            }
+            .disabled(!isEnabled)
+            .modifier(MenuItemAccessibilityIdentifier(identifier: accessibilityID))
+        case let .submenu(_, title, systemImage, entries):
+            Menu {
+                ForEach(entries) { AccountMenuEntryView(entry: $0, perform: self.perform) }
+            } label: {
+                if let systemImage {
+                    Label(title, systemImage: systemImage)
+                } else {
+                    Text(title)
+                }
+            }
+        case .divider:
+            Divider()
+        }
+    }
+}
+
+// MARK: - MenuItemAccessibilityIdentifier
+
+private struct MenuItemAccessibilityIdentifier: ViewModifier {
+    let identifier: String?
+
+    func body(content: Content) -> some View {
+        if let identifier {
+            content.accessibilityIdentifier(identifier)
+        } else {
+            content
+        }
+    }
+}
+
+// MARK: - AccountAvatar
+
+/// The current account's photo in a circle, as the sidebar's profile showed
+/// it; a person symbol, on the toolbar's glass like its buttons, while
+/// signed out, browsing as a guest, or loading.
+struct AccountAvatar: View {
+    static let photoSize: CGFloat = 30
+    static let symbolSize: CGFloat = 36
+
+    let account: AccountMenuState.Account
+
+    /// Whether `account` shows a photo (or its initial) rather than a symbol.
+    static func showsPhoto(for account: AccountMenuState.Account) -> Bool {
+        if case .personal(.some, _, _) = account {
+            return true
+        }
+        return false
+    }
+
+    var body: some View {
+        switch self.account {
+        case let .personal(current?, _, _):
+            if let thumbnailURL = current.thumbnailURL {
+                CachedAsyncImage(url: thumbnailURL, targetSize: CGSize(width: 64, height: 64)) { image in
+                    image
+                        .resizable()
+                        .scaledToFill()
+                } placeholder: {
+                    self.initialPlaceholder(for: current)
+                }
+                .frame(width: Self.photoSize, height: Self.photoSize)
+                .clipShape(.circle)
+                .overlay {
+                    Circle().strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
+                }
+                .contentShape(.circle)
+            } else {
+                self.initialPlaceholder(for: current)
+            }
+        case .personal(nil, _, _):
+            self.symbol("person.crop.circle", isDimmed: true)
+        case .guest:
+            self.symbol("person.crop.circle.dashed", isDimmed: false)
+        case .signedOut:
+            self.symbol("person.crop.circle", isDimmed: false)
+        }
+    }
+
+    /// The account's first letter while its photo loads, or when it has none.
+    private func initialPlaceholder(for account: UserAccount) -> some View {
+        Circle()
+            .fill(.quaternary)
+            .frame(width: Self.photoSize, height: Self.photoSize)
+            .overlay {
+                if let initial = account.name.first {
+                    Text(String(initial).uppercased())
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                } else {
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 13))
+                        .foregroundStyle(.tertiary)
+                }
+            }
+            .contentShape(.circle)
+    }
+
+    private func symbol(_ name: String, isDimmed: Bool) -> some View {
+        Image(systemName: name)
+            .font(.system(size: 15, weight: .regular))
+            .foregroundStyle(isDimmed ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.primary))
+            .frame(width: Self.symbolSize, height: Self.symbolSize)
+            .toolbarItemBackground()
+            .contentShape(.circle)
+    }
+}
+
+// MARK: - AccessibilityID.SidebarProfile
+
+/// Kept from the sidebar's profile section, which the account menu replaces,
+/// so UI tests and automation still find the account control.
+extension AccessibilityID {
+    enum SidebarProfile {
+        static let profileButton = "sidebarProfile.profileButton"
+        static let loadingState = "sidebarProfile.loading"
+        static let errorState = "sidebarProfile.error"
+        static let loggedOutState = "sidebarProfile.loggedOut"
+    }
+}
+
+// MARK: - AccessibilityID.AccountSwitcher
+
+extension AccessibilityID {
+    enum AccountSwitcher {
+        static let guestModeRow = "accountSwitcher.guestMode"
+        static let signOutButton = "accountSwitcher.signOut"
+
+        static func accountRow(index: Int) -> String {
+            "accountSwitcher.account.\(index)"
+        }
+    }
+}

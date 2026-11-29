@@ -2,10 +2,10 @@ import SwiftUI
 
 // MARK: - YouTubeContentView
 
-/// Detail-column router for the YouTube (video) experience.
+/// Content router for the YouTube (video) experience: the section the
+/// toolbar's tabs (or Search) selected, with its navigation stack.
 ///
 /// Mirrors `MainWindow.detailView`/`viewForNavigationItem` on the music side.
-/// Sections without an implementation yet render placeholders.
 struct YouTubeContentView: View {
     let selection: YouTubeNavigationItem?
     @Bindable var store: YouTubeViewModelStore
@@ -13,27 +13,23 @@ struct YouTubeContentView: View {
     @Environment(AuthService.self) private var authService
     @Environment(YouTubePlayerService.self) private var youtubePlayer
 
+    /// The section on screen; Home until one is picked.
+    private var section: YouTubeNavigationItem {
+        self.selection ?? .home
+    }
+
     var body: some View {
-        Group {
-            if let selection {
-                NavigationStack(path: self.$store.navigationPath) {
-                    // Each navigable view carries its own bar inset
-                    // (pushed views don't inherit a parent's safeAreaInset).
-                    self.rootView(for: selection)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .youtubePagePlayerBarInset(keepsBar: selection == .shorts)
-                        .youtubeNavigationDestinations(client: self.store.client)
-                }
-                .navigationSwipeBack(path: self.$store.navigationPath)
-                // Reset the drill-in stack when the sidebar selection changes.
-                .id(selection)
-            } else {
-                Text("Select an item from the sidebar", comment: "Placeholder shown when no sidebar item is selected")
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .youtubePagePlayerBarInset()
-            }
+        NavigationStack(path: self.$store.navigationPath) {
+            // Each navigable view carries its own bar inset
+            // (pushed views don't inherit a parent's safeAreaInset).
+            self.rootView(for: self.section)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .youtubePagePlayerBarInset(keepsBar: self.section == .shorts)
+                .youtubeNavigationDestinations(client: self.store.client)
         }
+        .navigationSwipeBack(path: self.$store.navigationPath)
+        // Reset the drill-in stack when another section is picked.
+        .id(self.section)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .environment(self.store)
         // Above the stack, so it shows over every page, pushed ones included.
@@ -69,7 +65,7 @@ struct YouTubeContentView: View {
         }
         .onChange(of: self.selection) { _, newSelection in
             self.store.navigationPath = []
-            // Returning to Home via the sidebar is one way back after watching
+            // Returning to Home with its tab is one way back after watching
             // (watch from any section, then pick Home). The path is already — or
             // just reset to — empty, so the depth trigger below won't fire; drive
             // the same gated refresh here. The view-model watermark makes it a
@@ -199,8 +195,6 @@ struct YouTubeContentView: View {
             YouTubePlaylistsView(viewModel: self.store.playlists)
         case .history:
             YouTubeHistoryView(viewModel: self.store.history)
-        case let .playlist(id):
-            YouTubePlaylistDetailView(playlistId: id, client: self.store.client)
         }
     }
 }
@@ -231,11 +225,13 @@ enum YouTubeWatchPageCovering: Equatable {
 
 // MARK: - YouTubeNavigationItem
 
-/// Sidebar destinations for the YouTube (video) experience.
+/// The sections of the YouTube (video) experience: the toolbar's tabs, and
+/// Search.
 ///
 /// Mirrors the music side's `NavigationItem`, mapped to YouTube's content
 /// model: the recommended feed, subscriptions, and the user's video library.
-enum YouTubeNavigationItem: Hashable, Identifiable {
+/// A playlist opens from the Playlists section, as a page pushed onto it.
+enum YouTubeNavigationItem: Hashable, Identifiable, CaseIterable, Sendable {
     case home
     case search
     case subscriptions
@@ -245,8 +241,6 @@ enum YouTubeNavigationItem: Hashable, Identifiable {
     case watchLater
     case playlists
     case history
-    /// One of the user's playlists, listed under Playlists in the sidebar.
-    case playlist(id: String)
 
     var id: String {
         switch self {
@@ -259,7 +253,6 @@ enum YouTubeNavigationItem: Hashable, Identifiable {
         case .watchLater: "Watch Later"
         case .playlists: "Playlists"
         case .history: "History"
-        case let .playlist(id): "Playlist.\(id)"
         }
     }
 
@@ -283,8 +276,6 @@ enum YouTubeNavigationItem: Hashable, Identifiable {
             String(localized: "Playlists")
         case .history:
             String(localized: "History")
-        case .playlist:
-            String(localized: "Playlist")
         }
     }
 
@@ -308,8 +299,6 @@ enum YouTubeNavigationItem: Hashable, Identifiable {
             "list.and.film"
         case .history:
             "clock.arrow.circlepath"
-        case .playlist:
-            "list.bullet"
         }
     }
 
@@ -317,7 +306,7 @@ enum YouTubeNavigationItem: Hashable, Identifiable {
         switch self {
         case .home, .search, .explore, .shorts:
             false
-        case .subscriptions, .likedVideos, .watchLater, .playlists, .history, .playlist:
+        case .subscriptions, .likedVideos, .watchLater, .playlists, .history:
             true
         }
     }

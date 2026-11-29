@@ -4,7 +4,8 @@ import SwiftUI
 
 // MARK: - MainWindow
 
-/// Main application window with sidebar navigation and player bar.
+/// Main application window: the active section fills it, with its tabs and
+/// controls in the toolbar (no sidebar, ADR-0052) and the player bar below.
 struct MainWindow: View { // swiftlint:disable:this type_body_length
     private static let accountResolutionGateTimeout: Duration = .seconds(2)
 
@@ -37,13 +38,13 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     @Environment(WebKitManager.self) private var webKitManager
     @Environment(AccountService.self) private var accountService
     @Environment(SongLikeStatusManager.self) private var likeStatusManager
-    @Environment(SidebarPinnedItemsManager.self) private var sidebarPinnedItemsManager
     @Environment(PodcastsAvailabilityService.self) private var podcastsAvailability
     @Environment(\.searchFocusTrigger) private var searchFocusTrigger
     @Environment(\.sidebarNavigationReselectGenerations) private var sidebarNavigationReselectGenerations
     @Environment(\.showCommandBar) private var showCommandBar
     @Environment(\.showWhatsNew) private var showWhatsNew
     @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
+    @Environment(\.openSettings) private var openSettings
 
     /// Binding to navigation selection for keyboard shortcut control from parent.
     @Binding var navigationSelection: NavigationItem?
@@ -74,8 +75,9 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     @State private var playerBarCustomization = PlayerBarCustomization.shared
     @State private var isCommandBarPresented = false
     @State private var whatsNewToPresent: PresentedWhatsNew?
-    @State private var selectedSidebarPinnedItem: SidebarPinnedItem?
     @State private var contentResetID = UUID()
+    @State private var toolbarState = MainWindowToolbarState()
+    @State private var signOutFailurePresented = false
     @State private var guestRefreshTask: Task<Void, Never>?
     @State private var accountResolutionFailOpenGeneration: UInt64?
     /// Whether authenticated content has been shown for the current signed-in
@@ -99,13 +101,6 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
 
     /// Navigation path for the Liked Music route.
     @State private var likedMusicNavigationPath = NavigationPath()
-
-    /// Navigation paths for pinned sidebar playlists/albums keyed by content ID.
-    @State private var pinnedNavigationPaths: [String: NavigationPath] = [:]
-
-    /// Column visibility for NavigationSplitView. The main window is hidden rather than closed,
-    /// so this keeps the user's sidebar choice across focus changes and Dock restores.
-    @State private var columnVisibility: NavigationSplitViewVisibility = .all
 
     init(
         navigationSelection: Binding<NavigationItem?>,
@@ -378,12 +373,6 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                     self.showWhatsNew.wrappedValue = false
                 }
             }
-            .modifier(PinnedNavigationPathLifecycleModifier(
-                navigationSelection: self.$navigationSelection,
-                selectedPinnedItem: self.$selectedSidebarPinnedItem,
-                navigationPaths: self.$pinnedNavigationPaths,
-                committedRemovalGenerations: self.sidebarPinnedItemsManager.committedRemovalGenerations
-            ))
             .onChange(of: self.authService.state) { oldState, newState in
                 self.handleAuthStateChange(oldState: oldState, newState: newState)
             }
@@ -442,7 +431,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             .onChange(of: self.podcastsAvailability.availability) { oldValue, newValue in
                 // If the user is sitting on the Podcasts tab when it flips
                 // unavailable, redirect to Home so they don't end up on a
-                // sidebar row that no longer exists.
+                // tab that no longer exists.
                 if newValue == .unavailable, self.navigationSelection == .podcasts {
                     self.navigationSelection = .home
                 }
@@ -521,9 +510,9 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             self.resetYouTubeForAccountChange()
 
             // Brand accounts can have a different region than the
-            // primary. Re-probe in the background so the sidebar
-            // reflects the new account. The sidebar may briefly show
-            // the prior account's tab state until the probe lands.
+            // primary. Re-probe in the background so the tabs
+            // reflect the new account. The tabs may briefly show
+            // the prior account's Podcasts state until the probe lands.
             DiagnosticsLogger.auth.info("Account switched, refreshing content and current track metadata...")
 
             await withTaskGroup(of: Void.self) { group in
@@ -553,59 +542,18 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
 
     private var mainContent: some View {
         ZStack(alignment: .trailing) {
-            // Main navigation content — sidebar and detail swap with the active source.
-            NavigationSplitView(columnVisibility: self.$columnVisibility) {
+            // The section on screen fills the window; its tabs are in the
+            // toolbar.
+            Group {
                 if self.settings.appSource == .music {
-                    Sidebar(
-                        selection: self.$navigationSelection,
-                        pinnedSelection: self.$selectedSidebarPinnedItem,
-                        client: self.client,
-                        onReselectNavigationItem: { item in
-                            self.sidebarNavigationReselectGenerations.wrappedValue[item, default: 0] += 1
-                            if item == .search {
-                                Task { @MainActor in
-                                    try? await Task.sleep(for: .milliseconds(100))
-                                    self.searchFocusTrigger.wrappedValue = true
-                                }
-                            }
-                        },
-                        onReselectPinnedItem: { item in
-                            guard !(self.pinnedNavigationPaths[item.contentId]?.isEmpty ?? true) else { return }
-                            self.pinnedNavigationPaths[item.contentId] = NavigationPath()
-                        }
-                    )
+                    self.detailView(for: self.navigationSelection)
                 } else {
-                    YouTubeSidebar(
-                        selection: self.$youtubeNavigationSelection,
-                        playlists: self.youtubeStore.playlists,
-                        onReselect: { _ in
-                            self.youtubeStore.navigationPath = []
-                        }
+                    YouTubeContentView(
+                        selection: self.youtubeNavigationSelection,
+                        store: self.youtubeStore
                     )
                 }
-            } detail: {
-                Group {
-                    if self.settings.appSource == .music {
-                        self.detailView(
-                            for: self.navigationSelection,
-                            pinnedItem: self.selectedSidebarPinnedItem,
-                            client: self.client
-                        )
-                    } else {
-                        YouTubeContentView(
-                            selection: self.youtubeNavigationSelection,
-                            store: self.youtubeStore
-                        )
-                    }
-                }
-                // Root pages show the toolbar from here; pushed pages show
-                // their own (see `windowToolbar()`).
-                .windowToolbar()
             }
-            // The toolbar's items come from the same layout as the player
-            // bar's, edited together in Customize Toolbar and Player Bar (View
-            // menu, or a right-click on the toolbar).
-            .environment(\.windowToolbar, self.windowToolbar)
             .id(self.contentResetID)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
@@ -622,64 +570,281 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         .animation(.easeInOut(duration: 0.25), value: self.playerService.showLyrics)
         .animation(.easeInOut(duration: 0.25), value: self.playerService.showQueue)
         .animation(.easeInOut(duration: 0.25), value: self.youtubePlayerService.showsQueue)
+        // Outside the sections' navigation stacks, so pushed pages keep it.
+        .toolbar { self.mainToolbar }
+        // Each page shows its own header; the title still names the window
+        // in the Window menu.
+        .toolbar(removing: .title)
         .toolbar(self.isShowingFullScreenPlayer ? .hidden : .automatic, for: .windowToolbar)
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width.rounded()
+        } action: { width in
+            self.toolbarState.windowWidth = width
+        }
         .frame(minWidth: MainWindowLayout.minimumWidth, minHeight: MainWindowLayout.minimumHeight)
-        .background {
-            ToolbarContextMenu {
-                PlayerBarCustomization.shared.present(for: SettingsManager.shared.appSource)
+        .alert(
+            String(localized: "Sign Out Incomplete"),
+            isPresented: self.$signOutFailurePresented
+        ) {
+            Button(String(localized: "Retry")) {
+                self.startSignOut()
             }
-            .frame(width: 0, height: 0)
-            .accessibilityHidden(true)
+            Button(String(localized: "OK"), role: .cancel) {}
+        } message: {
+            Text(
+                "Kaset could not remove saved sign-in data. Try signing out again before quitting.",
+                comment: "Sign-out durable storage failure message"
+            )
         }
     }
 
-    private var windowToolbar: WindowToolbar<AnyView> {
-        WindowToolbar(
+    // MARK: - Toolbar
+
+    private var mainToolbar: MainWindowToolbar {
+        MainWindowToolbar(
             source: self.settings.appSource,
-            youtubePlayer: self.youtubePlayerService,
-            youtubeStore: self.youtubeStore,
-            musicPlayer: self.playerService,
-            hasPersonalAccount: self.authService.hasPersonalAccount,
-            supportsCommandBar: self.supportsCommandBarUI,
-            presentCommandBar: { self.presentCommandBarIfAvailable() },
-            zoomControl: { AnyView(self.gridZoomControl) }
+            showsSourceSwitcher: self.settings.appMode == .both,
+            musicTabs: self.displayedMusicTabs,
+            musicSelection: self.navigationSelection,
+            youtubeTabs: self.displayedYouTubeTabs,
+            youtubeSelection: self.youtubeNavigationSelection,
+            state: self.toolbarState,
+            selectMusicTab: { self.selectMusicTab($0) },
+            selectYouTubeTab: { self.selectYouTubeTab($0) },
+            search: { self.openSearch() },
+            notifications: self.settings.appSource == .video && self.hasPersonalAccount
+                ? self.youtubeStore.notifications
+                : nil,
+            openNotification: { video in
+                self.youtubeStore.navigationPath.append(.watch(video))
+            },
+            showsAccountPhoto: self.authService.hasPersonalAccount && self.accountService.currentAccount != nil,
+            accountMenu: { self.accountMenuState },
+            performAccountMenuAction: { self.performAccountMenuAction($0) }
         )
     }
 
-    /// Zoom Out / Zoom In for YouTube's card grids, as in Safari's toolbar.
-    private var gridZoomControl: some View {
-        let isGridOnScreen = YouTubeGridZoom.isGridOnScreen(selection: self.youtubeNavigationSelection)
-        let zoom = self.settings.youtubeGridZoom
-        // Two plain buttons rather than a ControlGroup: in the toolbar a
-        // ControlGroup becomes an AppKit item group whose buttons AppKit
-        // validates on its own and keeps disabled.
-        return HStack(spacing: 2) {
-            Button {
-                YouTubeGridZoom.zoomOut()
-            } label: {
-                Label(String(localized: "Zoom Out"), systemImage: "minus.magnifyingglass")
-            }
-            .help(String(localized: "Zoom Out (⌘−)"))
-            .disabled(!isGridOnScreen || YouTubeGridZoom.zoomedOut(from: zoom) == nil)
-
-            Button {
-                YouTubeGridZoom.zoomIn()
-            } label: {
-                Label(String(localized: "Zoom In"), systemImage: "plus.magnifyingglass")
-            }
-            .help(String(localized: "Zoom In (⌘+)"))
-            .disabled(!isGridOnScreen || YouTubeGridZoom.zoomedIn(from: zoom) == nil)
+    /// The music tabs the user turned on, less Podcasts where the account
+    /// has none.
+    private var displayedMusicTabs: [NavigationItem] {
+        let tabs = self.settings.musicTabs.visibleTabs.filter { tab in
+            tab != .podcasts || self.podcastsAvailability.availability != .unavailable
         }
-        .labelStyle(.iconOnly)
+        return tabs.isEmpty ? [NavigationItem.fallback] : tabs
     }
 
-    /// Resets YouTube's account-scoped state. A sidebar playlist belongs to the
-    /// old account, so the selection falls back to the Playlists page.
+    private var displayedYouTubeTabs: [YouTubeNavigationItem] {
+        self.settings.youtubeTabs.visibleTabs
+    }
+
+    /// Picks a music tab; picking the one on screen again goes back to its
+    /// first page.
+    private func selectMusicTab(_ item: NavigationItem) {
+        if self.navigationSelection == item {
+            self.sidebarNavigationReselectGenerations.wrappedValue[item, default: 0] += 1
+        } else {
+            withAnimation(AppAnimation.quick) {
+                self.navigationSelection = item
+            }
+        }
+        HapticService.navigation()
+    }
+
+    private func selectYouTubeTab(_ item: YouTubeNavigationItem) {
+        if self.youtubeNavigationSelection == item {
+            self.youtubeStore.navigationPath = []
+        } else {
+            withAnimation(AppAnimation.quick) {
+                self.youtubeNavigationSelection = item
+            }
+        }
+        HapticService.navigation()
+    }
+
+    /// Opens the source's Search, as ⌘F does; YouTube Music's puts the cursor
+    /// in its field.
+    private func openSearch() {
+        switch self.settings.appSource {
+        case .music:
+            let alreadyOnSearch = self.navigationSelection == .search
+            self.navigationSelection = .search
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(100))
+                if alreadyOnSearch {
+                    self.sidebarNavigationReselectGenerations.wrappedValue[.search, default: 0] += 1
+                }
+                self.searchFocusTrigger.wrappedValue = true
+            }
+        case .video:
+            if self.youtubeNavigationSelection == .search {
+                self.youtubeStore.navigationPath = []
+            } else {
+                self.youtubeNavigationSelection = .search
+            }
+        }
+        HapticService.navigation()
+    }
+
+    // MARK: - Account Menu
+
+    private var accountMenuState: AccountMenuState {
+        let account: AccountMenuState.Account = if self.authService.hasPersonalAccount {
+            .personal(
+                current: self.accountService.currentAccount,
+                isLoading: self.accountService.isLoading,
+                failedToLoad: self.accountService.lastError != nil
+            )
+        } else if self.authService.state.isLoggedIn {
+            .guest
+        } else {
+            .signedOut
+        }
+        let isGridOnScreen = YouTubeGridZoom.isGridOnScreen(selection: self.youtubeNavigationSelection)
+        let zoom = self.settings.youtubeGridZoom
+        return AccountMenuState(
+            account: account,
+            accounts: self.accountService.accounts,
+            isSwitchingAccounts: self.accountService.isLoading,
+            isSigningOut: self.toolbarState.isSigningOut,
+            source: self.settings.appSource,
+            appMode: self.settings.appMode,
+            tabs: self.tabMenuItems,
+            appearance: self.settings.appearance,
+            canZoomIn: isGridOnScreen && YouTubeGridZoom.zoomedIn(from: zoom) != nil,
+            canZoomOut: isGridOnScreen && YouTubeGridZoom.zoomedOut(from: zoom) != nil,
+            supportsCommandBar: self.supportsCommandBarUI,
+            canCreatePlaylist: self.settings.appSource == .music && self.hasPersonalAccount && !self.toolbarState.isCreatingPlaylist
+        )
+    }
+
+    /// The source's tabs for Tabs in Bar, in the user's order.
+    private var tabMenuItems: [AccountMenuState.Tab] {
+        switch self.settings.appSource {
+        case .music:
+            let layout = self.settings.musicTabs
+            return layout.order.map { tab in
+                AccountMenuState.Tab(id: tab.id, title: tab.displayName, isVisible: layout.isVisible(tab), canHide: layout.canHide(tab))
+            }
+        case .video:
+            let layout = self.settings.youtubeTabs
+            return layout.order.map { tab in
+                AccountMenuState.Tab(id: tab.id, title: tab.displayName, isVisible: layout.isVisible(tab), canHide: layout.canHide(tab))
+            }
+        }
+    }
+
+    private func performAccountMenuAction(_ action: AccountMenuAction) { // swiftlint:disable:this cyclomatic_complexity
+        switch action {
+        case .signIn:
+            self.authService.startLogin()
+        case .retryAccounts:
+            Task {
+                self.accountService.clearError()
+                await self.accountService.fetchAccounts()
+            }
+        case let .switchAccount(id):
+            guard let account = self.accountService.accounts.first(where: { $0.id == id }) else { return }
+            // A failure shows the account error toast.
+            Task { try? await self.accountService.switchAccount(to: account) }
+        case .guestMode:
+            Task { await self.authService.enterGuestMode() }
+        case .signOut:
+            self.startSignOut()
+        case .settings:
+            self.openSettings()
+        case let .toggleTab(id):
+            self.toggleTab(id: id)
+        case .customizeTabs:
+            PlayerBarCustomization.shared.present(for: self.settings.appSource, page: .tabs)
+        case .switchSource:
+            AppSourceSwitch.toggle(youtubePlayer: self.youtubePlayerService)
+        case let .appearance(appearance):
+            self.settings.appearance = appearance
+        case .refresh:
+            YouTubePageRefresh.shared.request()
+        case .zoomIn:
+            YouTubeGridZoom.zoomIn()
+        case .zoomOut:
+            YouTubeGridZoom.zoomOut()
+        case .commandBar:
+            self.presentCommandBarIfAvailable()
+        case .newPlaylist:
+            self.presentCreatePlaylistDialog()
+        case .customizePlayerBar:
+            PlayerBarCustomization.shared.present(for: self.settings.appSource)
+        case .customizeWatchPage:
+            PlayerBarCustomization.shared.presentWatchPage()
+        }
+    }
+
+    /// Shows or hides a tab of the source on screen; the last one stays.
+    private func toggleTab(id: String) {
+        withAnimation(AppAnimation.quick) {
+            switch self.settings.appSource {
+            case .music:
+                guard let tab = NavigationItem.tab(id: id) else { return }
+                self.settings.musicTabs.setVisible(!self.settings.musicTabs.isVisible(tab), for: tab)
+            case .video:
+                guard let tab = YouTubeNavigationItem.tab(id: id) else { return }
+                self.settings.youtubeTabs.setVisible(!self.settings.youtubeTabs.isVisible(tab), for: tab)
+            }
+        }
+    }
+
+    /// Signs out through the account switcher's flow; a failure to remove
+    /// the saved sign-in offers Retry.
+    private func startSignOut() {
+        Task { @MainActor in
+            guard !self.toolbarState.isSigningOut else { return }
+            self.toolbarState.isSigningOut = true
+            defer { self.toolbarState.isSigningOut = false }
+
+            let disposition = await AccountSwitcherSignOutFlow.perform {
+                await self.authService.signOut()
+            }
+            if disposition == .presentFailure {
+                self.signOutFailurePresented = true
+            }
+        }
+    }
+
+    /// New Playlist… in the account menu, which the sidebar's Playlists
+    /// header used to offer: creates an empty playlist and shows Library,
+    /// where it's listed.
+    private func presentCreatePlaylistDialog() {
+        guard !self.toolbarState.isCreatingPlaylist else { return }
+        let owner = self.playerService.currentAccountMutationOwner
+
+        SongActionsHelper.presentCreatePlaylistDialog(
+            informativeText: "Create a new playlist.",
+            request: SongActionsHelper.PlaylistCreationRequest(
+                client: self.client,
+                videoIds: [],
+                whileValid: { self.playerService.acceptsAccountMutationOwner(owner) }
+            ),
+            onWillCreate: {
+                guard !self.toolbarState.isCreatingPlaylist else { return false }
+                self.toolbarState.isCreatingPlaylist = true
+                return true
+            },
+            completion: { result in
+                self.toolbarState.isCreatingPlaylist = false
+                guard self.playerService.acceptsAccountMutationOwner(owner) else { return }
+
+                switch result {
+                case .success:
+                    self.navigationSelection = .library
+                    Task { await self.libraryViewModel?.refresh() }
+                case let .failure(failure):
+                    SongActionsHelper.presentPlaylistCreationError(failure)
+                }
+            }
+        )
+    }
+
+    /// Resets YouTube's account-scoped state.
     private func resetYouTubeForAccountChange() {
         self.youtubeStore.resetForAccountChange()
-        if case .playlist = self.youtubeNavigationSelection {
-            self.youtubeNavigationSelection = .playlists
-        }
     }
 
     private var isShowingFullScreenPlayer: Bool {
@@ -742,22 +907,10 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         }
     }
 
-    private func detailView(
-        for item: NavigationItem?,
-        pinnedItem: SidebarPinnedItem?,
-        client: any YTMusicClientProtocol
-    ) -> some View {
-        Group {
-            if let pinnedItem {
-                self.viewForSidebarPinnedItem(pinnedItem, client: client)
-            } else if let item {
-                self.viewForNavigationItem(item)
-            } else {
-                Text("Select an item from the sidebar", comment: "Placeholder shown when no sidebar item is selected")
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    /// The music section on screen; Home until one is picked.
+    private func detailView(for item: NavigationItem?) -> some View {
+        self.viewForNavigationItem(item ?? .home)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     @ViewBuilder
@@ -860,48 +1013,6 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             title: String(localized: "Sign in to use \(item.displayName)"),
             message: String(localized: "Kaset works without login for public browsing, search, and playback. Sign in to access personal music collections.")
         )
-    }
-
-    private func viewForSidebarPinnedItem(
-        _ item: SidebarPinnedItem,
-        client: any YTMusicClientProtocol
-    ) -> some View {
-        let path = Binding(
-            get: { self.pinnedNavigationPaths[item.contentId, default: NavigationPath()] },
-            set: { self.pinnedNavigationPaths[item.contentId] = $0 }
-        )
-        return NavigationStack(path: path) {
-            Group {
-                if !self.usesLegacyMacOS15UI, #available(macOS 26.0, *) {
-                    PlaylistDetailView(
-                        playlist: item.playlistRoute,
-                        viewModel: PlaylistDetailViewModel(
-                            playlist: item.playlistRoute,
-                            client: client
-                        )
-                    )
-                    .environment(\.libraryViewModel, self.libraryViewModel)
-                } else {
-                    SimplePlaylistDetailView(
-                        playlist: item.playlistRoute,
-                        viewModel: PlaylistDetailViewModel(
-                            playlist: item.playlistRoute,
-                            client: client
-                        )
-                    )
-                    .environment(\.libraryViewModel, self.libraryViewModel)
-                }
-            }
-            .id(item.contentId)
-            .navigationDestinations(client: client)
-        }
-        .playerBarMusicNavigation(path: path)
-        .navigationSwipeBack(path: path)
-        .environment(\.libraryViewModel, self.libraryViewModel)
-        .environment(\.onPlaylistDeleted) {
-            self.selectedSidebarPinnedItem = nil
-            self.navigationSelection = .home
-        }
     }
 
     /// View shown while checking initial login status.
@@ -1060,7 +1171,6 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         self.libraryViewModel = libraryViewModel
         self.historyViewModel = HistoryViewModel(client: self.client)
         self.likedMusicNavigationPath = NavigationPath()
-        self.pinnedNavigationPaths = [:]
         self.contentResetID = UUID()
     }
 
@@ -1081,7 +1191,6 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         if self.youtubeNavigationSelection?.requiresSignIn == true {
             self.youtubeNavigationSelection = .home
         }
-        self.selectedSidebarPinnedItem = nil
     }
 
     private func refreshAuthenticatedContent() async {
@@ -1161,36 +1270,9 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     }
 }
 
-// MARK: - PinnedNavigationPathLifecycleModifier
-
-private struct PinnedNavigationPathLifecycleModifier: ViewModifier {
-    @Binding var navigationSelection: NavigationItem?
-    @Binding var selectedPinnedItem: SidebarPinnedItem?
-    @Binding var navigationPaths: [String: NavigationPath]
-    let committedRemovalGenerations: [String: UInt]
-
-    func body(content: Content) -> some View {
-        content
-            .onChange(of: self.navigationSelection) { _, newValue in
-                if newValue != nil {
-                    self.selectedPinnedItem = nil
-                }
-            }
-            .onChange(of: self.selectedPinnedItem?.contentId) { oldContentId, newContentId in
-                guard oldContentId != newContentId, let oldContentId else { return }
-                self.navigationPaths.removeValue(forKey: oldContentId)
-            }
-            .onChange(of: self.committedRemovalGenerations) { oldValue, newValue in
-                for (contentId, generation) in newValue where oldValue[contentId] != generation {
-                    self.navigationPaths.removeValue(forKey: contentId)
-                }
-            }
-    }
-}
-
 // MARK: - NavigationItem
 
-enum NavigationItem: String, Hashable, CaseIterable, Identifiable {
+enum NavigationItem: String, Hashable, CaseIterable, Identifiable, Sendable {
     case home = "Home"
     case explore = "Explore"
     case search = "Search"

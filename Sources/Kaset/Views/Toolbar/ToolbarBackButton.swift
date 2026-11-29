@@ -4,8 +4,8 @@ import SwiftUI
 // MARK: - ToolbarBackNavigation
 
 /// The pushed page on screen, for the toolbar's Back button, which takes the
-/// place of the navigation stack's own back button so it can be moved like
-/// any other toolbar item.
+/// place of the navigation stack's own back button so it stays at the
+/// toolbar's leading end whichever section's stack is on screen.
 ///
 /// Every pushed page carries an anchor view (`navigationSwipeBackTarget(_:)`
 /// adds it). SwiftUI detaches a covered page's views from the window, so the
@@ -13,8 +13,8 @@ import SwiftUI
 /// page just shown. A section's root page has none, so Back dims there.
 ///
 /// A shared object rather than an environment value, like
-/// ``YouTubePageRefresh``: pages pushed inside a `NavigationSplitView` take
-/// the split view's environment, not the stack's.
+/// ``YouTubePageRefresh``: the toolbar sits outside the sections' stacks,
+/// so it can't read their environment.
 @MainActor
 @Observable
 final class ToolbarBackNavigation {

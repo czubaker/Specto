@@ -96,27 +96,15 @@ struct YouTubeWatchPageLayoutTests {
         #expect(!layout.shows(.subscribeButton, playerBar: compactBar, details: details))
     }
 
-    @Test("Hiding what the toolbar shows follows the toolbar's items and lines, apart from the bar's")
-    func hidesWhatTheToolbarShows() {
-        var details = self.details
-        details.setLines(YouTubePlayerBarDetailLines(first: .title, second: .channel), for: .videoInfo)
-        let layout = PlayerBarConfiguration<YouTubePlayerBarItem>(
-            leading: [.thumbnail], center: [.playPause], trailing: [.subscribeIcon], settingsMenu: [],
-            toolbar: [.back, .videoInfo]
-        )
+    @Test("A saved Hide What the Toolbar Shows is ignored: the toolbar has nothing of the page's to show")
+    func ignoresHideWhatTheToolbarShows() throws {
+        let json = Data(#"{"hiddenElements": [], "hidesPlayerBarItems": false, "hidesToolbarItems": true}"#.utf8)
+        let page = try JSONDecoder().decode(YouTubeWatchPageLayout.self, from: json)
+        #expect(page == .standard)
+        #expect(page.shows(.title, playerBar: .standard, details: self.details))
 
-        var page = YouTubeWatchPageLayout.standard
-        page.hidesToolbarItems = true
-        #expect(!page.shows(.title, playerBar: layout, details: details))
-        #expect(!page.shows(.channel, playerBar: layout, details: details))
-        // The Subscribe button is on the bar, which this option leaves alone.
-        #expect(page.shows(.subscribeButton, playerBar: layout, details: details))
-        #expect(page.shows(.views, playerBar: layout, details: details))
-
-        page.hidesToolbarItems = false
-        page.hidesPlayerBarItems = true
-        #expect(page.shows(.title, playerBar: layout, details: details))
-        #expect(!page.shows(.subscribeButton, playerBar: layout, details: details))
+        let saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(page)) as? [String: Any]
+        #expect(saved?["hidesToolbarItems"] == nil)
     }
 
     @Test("Decoding drops elements it doesn't know")
@@ -127,12 +115,9 @@ struct YouTubeWatchPageLayoutTests {
 
         #expect(layout.hiddenElements == expected)
         #expect(layout.hidesPlayerBarItems)
-        #expect(!layout.hidesToolbarItems)
 
-        var both = layout
-        both.hidesToolbarItems = true
-        let data = try JSONEncoder().encode(both)
-        #expect(try JSONDecoder().decode(YouTubeWatchPageLayout.self, from: data) == both)
+        let data = try JSONEncoder().encode(layout)
+        #expect(try JSONDecoder().decode(YouTubeWatchPageLayout.self, from: data) == layout)
     }
 }
 

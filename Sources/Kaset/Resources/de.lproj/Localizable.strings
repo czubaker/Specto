@@ -996,3 +996,16 @@
 "Hide What the Toolbar Shows" = "Ausblenden, was die Symbolleiste zeigt";
 "For example, the video's title leaves the page once its details are in the toolbar." = "Der Videotitel verschwindet zum Beispiel von der Seite, sobald die Details in der Symbolleiste sind.";
 "In the toolbar" = "In der Symbolleiste";
+
+// Tabs instead of a sidebar (ADR-0052)
+"Tabs" = "Tabs";
+"Tabs in Bar" = "Tabs in der Leiste";
+"Customize Tabs…" = "Tabs anpassen …";
+"Customize Tabs" = "Tabs anpassen";
+"Choose the tabs the toolbar shows, and drag them into the order you like." = "Wähle die Tabs, die die Symbolleiste zeigt, und ziehe sie in die gewünschte Reihenfolge.";
+"Tabs and Player Bar" = "Tabs und Player-Leiste";
+"Settings…" = "Einstellungen …";
+"New Playlist…" = "Neue Playlist …";
+"On the bar’s sides" = "An den Seiten der Leiste";
+"Personal" = "Persönlich";
+"Brand" = "Brand";

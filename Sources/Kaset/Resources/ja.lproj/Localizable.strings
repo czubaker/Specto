@@ -991,3 +991,16 @@
 "Hide What the Toolbar Shows" = "ツールバーに表示されるものを隠す";
 "For example, the video's title leaves the page once its details are in the toolbar." = "たとえば、詳細をツールバーに置くと動画のタイトルがページから消えます。";
 "In the toolbar" = "ツールバーにあり";
+
+// Tabs instead of a sidebar (ADR-0052)
+"Tabs" = "タブ";
+"Tabs in Bar" = "バーのタブ";
+"Customize Tabs…" = "タブをカスタマイズ…";
+"Customize Tabs" = "タブをカスタマイズ";
+"Choose the tabs the toolbar shows, and drag them into the order you like." = "ツールバーに表示するタブを選び、ドラッグして好きな順番に並べ替えます。";
+"Tabs and Player Bar" = "タブとプレーヤーバー";
+"Settings…" = "設定…";
+"New Playlist…" = "新規プレイリスト…";
+"On the bar’s sides" = "バーの左右";
+"Personal" = "個人";
+"Brand" = "ブランド";

@@ -44,12 +44,14 @@ final class SettingsManager {
         static let youtubeGridZoom = "settings.youtubeGridZoom"
         static let youtubePlayerBarDetails = "settings.playerBar.youtubeDetails"
         static let youtubeWatchPage = "settings.youtubeWatchPage"
+        /// The YouTube sidebar's order from before the tabs; read once to
+        /// carry a rearranged sidebar over to them, and otherwise left alone.
         static let youtubeSidebarOrder = "settings.youtubeSidebarOrder"
+        static let musicTabs = "settings.tabs.music"
+        static let youtubeTabs = "settings.tabs.youtube"
         static let discordRichPresenceEnabled = "settings.discord.richPresence.enabled"
         static let appMode = "settings.appMode"
         static let youtubeAutoplayEnabled = "settings.youtube.autoplay.enabled"
-        /// The key `@AppStorage` used for it before, so the choice carries over.
-        static let youtubeSidebarPlaylistsExpanded = "youtubeSidebar.playlistsExpanded"
         static let youtubeLyricsAutoFind = "settings.youtube.lyrics.autoFind"
         static let accentColorHex = "settings.accentColorHex"
         #if DEBUG
@@ -280,17 +282,6 @@ final class SettingsManager {
                 return
             }
             UserDefaults.standard.set(self.appSource.rawValue, forKey: Keys.appSource)
-        }
-    }
-
-    /// Whether the YouTube sidebar lists the user's playlists under Playlists.
-    /// Kept here rather than in `@AppStorage`, which redraws its view on every
-    /// write to the defaults: AppKit saves the window's frame there on each
-    /// step of a resize, and the sidebar was rebuilt with each one.
-    var youtubeSidebarPlaylistsExpanded: Bool = UserDefaults.standard.bool(forKey: Keys.youtubeSidebarPlaylistsExpanded) {
-        didSet {
-            guard oldValue != self.youtubeSidebarPlaylistsExpanded else { return }
-            UserDefaults.standard.set(self.youtubeSidebarPlaylistsExpanded, forKey: Keys.youtubeSidebarPlaylistsExpanded)
         }
     }
 
@@ -609,10 +600,17 @@ final class SettingsManager {
         }
     }
 
-    /// The order of the YouTube sidebar's items within each section.
-    var youtubeSidebarOrder: YouTubeSidebarOrder {
+    /// Which tabs the toolbar shows in YouTube Music, and in what order.
+    var musicTabs: TabBarLayout<NavigationItem> {
         didSet {
-            Self.saveJSON(self.youtubeSidebarOrder, forKey: Keys.youtubeSidebarOrder, to: UserDefaults.standard)
+            Self.saveJSON(self.musicTabs, forKey: Keys.musicTabs, to: UserDefaults.standard)
+        }
+    }
+
+    /// Which tabs the toolbar shows in YouTube, and in what order.
+    var youtubeTabs: TabBarLayout<YouTubeNavigationItem> {
+        didSet {
+            Self.saveJSON(self.youtubeTabs, forKey: Keys.youtubeTabs, to: UserDefaults.standard)
         }
     }
 
@@ -696,7 +694,8 @@ final class SettingsManager {
     }
 
     /// A saved player bar layout, or the standard one when there is none or
-    /// it can't be read.
+    /// it can't be read. A layout saved with items in the window toolbar
+    /// gets them back on the bar, and is saved that way.
     static func loadPlayerBar<Item>(
         forKey key: String,
         from defaults: UserDefaults,
@@ -707,7 +706,26 @@ final class SettingsManager {
         else {
             return standard
         }
+        if PlayerBarConfiguration<Item>.containsToolbar(data) {
+            Self.save(configuration, forKey: key, to: defaults)
+        }
         return configuration
+    }
+
+    /// The saved YouTube tabs; before there were any, a rearranged sidebar's
+    /// order, or else the standard tabs.
+    static func loadYouTubeTabs(from defaults: UserDefaults) -> TabBarLayout<YouTubeNavigationItem> {
+        if let data = defaults.data(forKey: Keys.youtubeTabs),
+           let layout = try? JSONDecoder().decode(TabBarLayout<YouTubeNavigationItem>.self, from: data)
+        {
+            return layout
+        }
+        if let data = defaults.data(forKey: Keys.youtubeSidebarOrder),
+           let sidebarOrder = try? JSONDecoder().decode(YouTubeSidebarOrder.self, from: data)
+        {
+            return .migrating(sidebarOrder: sidebarOrder)
+        }
+        return .standard
     }
 
     static func save(_ configuration: PlayerBarConfiguration<some PlayerBarItemKind>, forKey key: String, to defaults: UserDefaults) {
@@ -776,7 +794,8 @@ final class SettingsManager {
         self.musicPlayerBar = Self.loadPlayerBar(forKey: Keys.musicPlayerBar, from: defaults, standard: .standard)
         self.youtubePlayerBarDetails = Self.loadJSON(YouTubePlayerBarDetails.self, forKey: Keys.youtubePlayerBarDetails, from: defaults, fallback: .standard)
         self.youtubeWatchPage = Self.loadJSON(YouTubeWatchPageLayout.self, forKey: Keys.youtubeWatchPage, from: defaults, fallback: .standard)
-        self.youtubeSidebarOrder = Self.loadJSON(YouTubeSidebarOrder.self, forKey: Keys.youtubeSidebarOrder, from: defaults, fallback: .standard)
+        self.musicTabs = Self.loadJSON(TabBarLayout<NavigationItem>.self, forKey: Keys.musicTabs, from: defaults, fallback: .standard)
+        self.youtubeTabs = Self.loadYouTubeTabs(from: defaults)
         self.youtubeGridZoom = YouTubeGridZoom.level(nearest: defaults.object(forKey: Keys.youtubeGridZoom) as? Double ?? YouTubeGridZoom.standard)
         self.youtubePlayerBar = Self.loadPlayerBar(
             forKey: Keys.youtubePlayerBar,

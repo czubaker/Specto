@@ -996,3 +996,16 @@
 "Hide What the Toolbar Shows" = "إخفاء ما يعرضه شريط الأدوات";
 "For example, the video's title leaves the page once its details are in the toolbar." = "على سبيل المثال، يختفي عنوان الفيديو من الصفحة عند إضافة تفاصيله إلى شريط الأدوات.";
 "In the toolbar" = "في شريط الأدوات";
+
+// Tabs instead of a sidebar (ADR-0052)
+"Tabs" = "علامات التبويب";
+"Tabs in Bar" = "علامات التبويب في الشريط";
+"Customize Tabs…" = "تخصيص علامات التبويب…";
+"Customize Tabs" = "تخصيص علامات التبويب";
+"Choose the tabs the toolbar shows, and drag them into the order you like." = "اختر علامات التبويب التي يعرضها شريط الأدوات، واسحبها لترتيبها كما تريد.";
+"Tabs and Player Bar" = "علامات التبويب وشريط المشغل";
+"Settings…" = "الإعدادات…";
+"New Playlist…" = "قائمة تشغيل جديدة…";
+"On the bar’s sides" = "على جانبي الشريط";
+"Personal" = "شخصي";
+"Brand" = "علامة تجارية";

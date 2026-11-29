@@ -54,18 +54,6 @@ struct YouTubePlayerBarDetailsBlock: View {
         )
     }
 
-    /// The width that shows both lines whole: the first in the 13pt title
-    /// font, the second in the 12pt detail font.
-    static func fittingWidth(first: Line, second: Line?) -> CGFloat {
-        func width(_ text: String, size: CGFloat) -> CGFloat {
-            (text as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: size)]).width
-        }
-        let firstWidth = width(first.text, size: 13)
-        let secondWidth = second.map { width($0.text, size: 12) } ?? 0
-        // A little over, so the marquee's overflow check never trips on rounding.
-        return (max(firstWidth, secondWidth) + 2).rounded(.up)
-    }
-
     @ViewBuilder
     private var firstLine: some View {
         switch self.first {

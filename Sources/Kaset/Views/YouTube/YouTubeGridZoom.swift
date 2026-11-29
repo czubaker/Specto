@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - YouTubeGridZoom
 
 /// Zoom for YouTube's video and playlist grids: View → Zoom In (⌘+, also ⌘=)
-/// and Zoom Out (⌘−), and the toolbar's Zoom control. It applies on every
+/// and Zoom Out (⌘−), also in the account menu. It applies on every
 /// grid page (Home, Subscriptions, Explore, channels, playlists, History) but
 /// not the watch page, Search, or Shorts, and never changes the rest of the
 /// app's scale.
@@ -68,7 +68,7 @@ enum YouTubeGridZoom {
 
     static func isGridPage(_ item: YouTubeNavigationItem) -> Bool {
         switch item {
-        case .home, .subscriptions, .explore, .likedVideos, .watchLater, .playlists, .history, .playlist: true
+        case .home, .subscriptions, .explore, .likedVideos, .watchLater, .playlists, .history: true
         case .search, .shorts: false
         }
     }

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Settings for the regular YouTube video experience (distinct from the Music
 /// experience): playback, the video window, the watch page, and the layout of
-/// the toolbar and player bar.
+/// the tabs and player bar.
 struct YouTubeSettingsView: View {
     @State private var settings = SettingsManager.shared
 
@@ -72,11 +72,14 @@ struct YouTubeSettingsView: View {
             }
 
             Section {
-                Button(String(localized: "Customize Toolbar and Player Bar…")) {
+                Button(String(localized: "Customize Tabs…")) {
+                    PlayerBarCustomization.shared.present(for: .video, page: .tabs)
+                }
+                Button(String(localized: "Customize Player Bar…")) {
                     PlayerBarCustomization.shared.present(for: .video)
                 }
             } header: {
-                Text(String(localized: "Toolbar and Player Bar"))
+                Text(String(localized: "Tabs and Player Bar"))
             }
         }
         .formStyle(.grouped)

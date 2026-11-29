@@ -1,0 +1,242 @@
+import SwiftUI
+
+// MARK: - MainWindowToolbar
+
+/// The main window's toolbar, which holds its navigation now that there is no
+/// sidebar (ADR-0052): Back, and the source switcher when the app shows both
+/// experiences, at the leading end; the section tabs in the middle; Search,
+/// YouTube's notifications, and the account menu at the trailing end. It's
+/// fixed, not customizable, and shows no window title: each page has its
+/// own header.
+///
+/// It sits outside the sections' navigation stacks, so a pushed page keeps
+/// it, and adds its own buttons after it.
+struct MainWindowToolbar: ToolbarContent {
+    let source: AppSource
+    let showsSourceSwitcher: Bool
+    let musicTabs: [NavigationItem]
+    let musicSelection: NavigationItem?
+    let youtubeTabs: [YouTubeNavigationItem]
+    let youtubeSelection: YouTubeNavigationItem?
+    let state: MainWindowToolbarState
+    let selectMusicTab: (NavigationItem) -> Void
+    let selectYouTubeTab: (YouTubeNavigationItem) -> Void
+    let search: () -> Void
+    /// YouTube's notifications inbox, for a personal account.
+    let notifications: YouTubeNotificationsViewModel?
+    let openNotification: (YouTubeVideo) -> Void
+    /// Whether the account menu shows the account's photo, which sits off
+    /// the toolbar's glass.
+    let showsAccountPhoto: Bool
+    /// Built while the account menu draws, so what it reads (the accounts,
+    /// the page on screen) redraws the menu, not the window.
+    let accountMenu: @MainActor () -> AccountMenuState
+    let performAccountMenuAction: (AccountMenuAction) -> Void
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .navigation) {
+            ToolbarBackButton()
+        }
+        if self.showsSourceSwitcher {
+            // On macOS 26 AppKit puts it in Back's glass capsule (it ignores
+            // a fixed space at the leading end, and a clear item to split
+            // them is at least 44pt wide), so it starts with a divider, like
+            // a back/forward pair.
+            ToolbarItem(placement: .navigation) {
+                ToolbarSourceSwitcher()
+            }
+        }
+
+        // The toolbar's own glass capsule holds the tabs, as it does its
+        // buttons.
+        ToolbarItem(placement: .principal) {
+            MainWindowTabBar(
+                source: self.source,
+                musicTabs: self.musicTabs,
+                musicSelection: self.musicSelection,
+                youtubeTabs: self.youtubeTabs,
+                youtubeSelection: self.youtubeSelection,
+                showsSourceSwitcher: self.showsSourceSwitcher,
+                showsNotifications: self.notifications != nil,
+                state: self.state,
+                selectMusicTab: self.selectMusicTab,
+                selectYouTubeTab: self.selectYouTubeTab
+            )
+        }
+
+        // Not .primaryAction: on macOS that can land at the leading end.
+        ToolbarItem(placement: .automatic) {
+            self.searchButton
+        }
+        if let notifications = self.notifications {
+            self.gap
+            ToolbarItem(placement: .automatic) {
+                YouTubeNotificationsButton(viewModel: notifications, onOpen: self.openNotification)
+            }
+        }
+        if self.showsAccountPhoto {
+            // The photo is round on its own, not on the toolbar's glass.
+            self.ownBackground(placement: .automatic) {
+                self.accountMenuButton
+                    .padding(.leading, 3)
+            }
+        } else {
+            // A person symbol, on glass like the other buttons.
+            self.gap
+            ToolbarItem(placement: .automatic) {
+                self.accountMenuButton
+            }
+        }
+    }
+
+    private var accountMenuButton: some View {
+        AccountMenuToolbarButton(makeState: self.accountMenu, perform: self.performAccountMenuAction)
+    }
+
+    private var isSearchSelected: Bool {
+        switch self.source {
+        case .music: self.musicSelection == .search
+        case .video: self.youtubeSelection == .search
+        }
+    }
+
+    /// Opens Search and puts the cursor in its field (⌘F does the same).
+    private var searchButton: some View {
+        Button(action: self.search) {
+            Label(String(localized: "Search"), systemImage: "magnifyingglass")
+                .foregroundStyle(self.isSearchSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+        }
+        .help(String(localized: "Search"))
+        .accessibilityAddTraits(self.isSearchSelected ? .isSelected : [])
+        .accessibilityIdentifier(
+            self.source == .music
+                ? AccessibilityID.Sidebar.searchItem
+                : AccessibilityID.YouTubeSidebar.item(for: .search)
+        )
+    }
+
+    /// Keeps the buttons on either side in glass circles of their own. Before
+    /// Liquid Glass, buttons share nothing, so there's nothing to split.
+    @ToolbarContentBuilder
+    private var gap: some ToolbarContent {
+        if #available(macOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .automatic)
+        }
+    }
+
+    /// An item that draws its own glass rather than the toolbar's.
+    @ToolbarContentBuilder
+    private func ownBackground(placement: ToolbarItemPlacement, @ViewBuilder content: () -> some View) -> some ToolbarContent {
+        if #available(macOS 26.0, *) {
+            ToolbarItem(placement: placement) {
+                content()
+            }
+            .sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: placement) {
+                content()
+            }
+        }
+    }
+}
+
+// MARK: - MainWindowToolbarState
+
+/// What the toolbar's controls read that changes often: the window's width,
+/// which decides how many tabs fit, and the account menu's work in progress.
+/// Its own object so a live resize redraws the tab bar alone, not the whole
+/// window.
+@MainActor
+@Observable
+final class MainWindowToolbarState {
+    var windowWidth: CGFloat = MainWindowLayout.defaultWidth
+    var isSigningOut = false
+    var isCreatingPlaylist = false
+}
+
+// MARK: - AccountMenuToolbarButton
+
+private struct AccountMenuToolbarButton: View {
+    let makeState: @MainActor () -> AccountMenuState
+    let perform: (AccountMenuAction) -> Void
+
+    var body: some View {
+        AccountMenuButton(state: self.makeState(), perform: self.perform)
+    }
+}
+
+// MARK: - MainWindowTabBar
+
+/// The active source's tabs, as many as the window has room for.
+private struct MainWindowTabBar: View {
+    let source: AppSource
+    let musicTabs: [NavigationItem]
+    let musicSelection: NavigationItem?
+    let youtubeTabs: [YouTubeNavigationItem]
+    let youtubeSelection: YouTubeNavigationItem?
+    let showsSourceSwitcher: Bool
+    let showsNotifications: Bool
+    let state: MainWindowToolbarState
+    let selectMusicTab: (NavigationItem) -> Void
+    let selectYouTubeTab: (YouTubeNavigationItem) -> Void
+
+    var body: some View {
+        let maxWidth = ToolbarTabBarLayout.maxWidth(
+            windowWidth: self.state.windowWidth,
+            leadingExtent: ToolbarTabBarLayout.leadingExtent(showsSourceSwitcher: self.showsSourceSwitcher),
+            trailingExtent: ToolbarTabBarLayout.trailingExtent(showsNotifications: self.showsNotifications)
+        )
+        switch self.source {
+        case .music:
+            ToolbarTabBar(
+                tabs: self.musicTabs,
+                selection: self.musicSelection,
+                maxWidth: maxWidth,
+                accessibilityIdentifier: AccessibilityID.Sidebar.item(for:),
+                select: self.selectMusicTab
+            )
+            .accessibilityIdentifier(AccessibilityID.Sidebar.container)
+        case .video:
+            ToolbarTabBar(
+                tabs: self.youtubeTabs,
+                selection: self.youtubeSelection,
+                maxWidth: maxWidth,
+                accessibilityIdentifier: AccessibilityID.YouTubeSidebar.item(for:),
+                select: self.selectYouTubeTab
+            )
+            .accessibilityIdentifier(AccessibilityID.YouTubeSidebar.container)
+        }
+    }
+}
+
+// MARK: - AccessibilityID.YouTubeSidebar
+
+/// The YouTube sidebar's identifiers, now on its tabs, so UI tests and
+/// automation still find them.
+extension AccessibilityID {
+    enum YouTubeSidebar {
+        static let container = "youtubeSidebar"
+
+        static func item(for item: YouTubeNavigationItem) -> String {
+            "youtubeSidebar.\(item.id)"
+        }
+    }
+}
+
+extension AccessibilityID.Sidebar {
+    /// The music sidebar's identifier for `item`, now on its tab.
+    static func item(for item: NavigationItem) -> String {
+        switch item {
+        case .home: self.homeItem
+        case .explore: self.exploreItem
+        case .search: self.searchItem
+        case .charts: self.chartsItem
+        case .moodsAndGenres: self.moodsAndGenresItem
+        case .newReleases: self.newReleasesItem
+        case .podcasts: self.podcastsItem
+        case .likedMusic: self.likedMusicItem
+        case .library: self.libraryItem
+        case .history: self.historyItem
+        }
+    }
+}

@@ -1,0 +1,158 @@
+import Foundation
+import Testing
+@testable import Kaset
+
+// MARK: - AccountMenuContentTests
+
+/// What the toolbar's account menu offers in each state: it took over the
+/// sidebar footer's account switching and the customizable toolbar's buttons.
+@Suite("AccountMenuContent", .tags(.model))
+struct AccountMenuContentTests {
+    private static let primary = UserAccount(
+        id: "primary", name: "Test User", handle: "@testuser", brandId: nil, thumbnailURL: nil, isSelected: true
+    )
+    private static let brand = UserAccount(
+        id: "brand1", name: "Brand Account", handle: nil, brandId: "brand1", thumbnailURL: nil, isSelected: false
+    )
+
+    private static func actions(_ state: AccountMenuState) -> [AccountMenuAction] {
+        AccountMenuContent.entries(for: state).flatMap(\.actions)
+    }
+
+    private struct ToggleItem {
+        let action: AccountMenuAction
+        let isOn: Bool
+        let isEnabled: Bool
+    }
+
+    private static func toggles(in entries: [AccountMenuEntry]) -> [ToggleItem] {
+        entries.flatMap { entry -> [ToggleItem] in
+            switch entry {
+            case let .section(_, _, children), let .submenu(_, _, _, children): self.toggles(in: children)
+            case let .toggle(action, _, _, isOn, isEnabled, _): [ToggleItem(action: action, isOn: isOn, isEnabled: isEnabled)]
+            default: []
+            }
+        }
+    }
+
+    private static func isOn(_ action: AccountMenuAction, in state: AccountMenuState) -> Bool? {
+        self.toggles(in: AccountMenuContent.entries(for: state)).first { $0.action == action }?.isOn
+    }
+
+    @Test("Signed in, it switches between every account and guest mode, and signs out")
+    func signedIn() {
+        let state = AccountMenuState(
+            account: .personal(current: Self.primary, isLoading: false, failedToLoad: false),
+            accounts: [Self.primary, Self.brand]
+        )
+        let actions = Self.actions(state)
+        #expect(actions.contains(.switchAccount(id: "primary")))
+        #expect(actions.contains(.switchAccount(id: "brand1")))
+        #expect(actions.contains(.guestMode))
+        #expect(actions.contains(.signOut))
+        #expect(!actions.contains(.signIn))
+        #expect(Self.isOn(.switchAccount(id: "primary"), in: state) == true)
+        #expect(Self.isOn(.switchAccount(id: "brand1"), in: state) == false)
+        #expect(Self.isOn(.guestMode, in: state) == false)
+
+        guard case let .section(_, header, _) = AccountMenuContent.entries(for: state).first else {
+            Issue.record("The account comes first, as a section")
+            return
+        }
+        #expect(header == "Test User (@testuser)")
+    }
+
+    @Test("In guest mode, Guest Mode is checked and the accounts stay available")
+    func guestMode() {
+        let state = AccountMenuState(account: .guest, accounts: [Self.primary])
+        #expect(Self.isOn(.guestMode, in: state) == true)
+        #expect(Self.isOn(.switchAccount(id: "primary"), in: state) == false)
+        #expect(Self.actions(state).contains(.signOut))
+    }
+
+    @Test("Signed out, the account part is Sign In alone")
+    func signedOut() {
+        let actions = Self.actions(AccountMenuState(account: .signedOut))
+        #expect(actions.first == .signIn)
+        #expect(!actions.contains(.signOut))
+        #expect(!actions.contains(.guestMode))
+        #expect(actions.contains(.settings))
+    }
+
+    @Test("Accounts that failed to load can be fetched again; while loading, switching waits")
+    func loadingAndFailure() {
+        let failed = AccountMenuState(account: .personal(current: nil, isLoading: false, failedToLoad: true))
+        #expect(Self.actions(failed).first == .retryAccounts)
+
+        let loading = AccountMenuState(
+            account: .personal(current: nil, isLoading: true, failedToLoad: false),
+            accounts: [Self.primary],
+            isSwitchingAccounts: true,
+            isSigningOut: true
+        )
+        let toggles = Self.toggles(in: AccountMenuContent.entries(for: loading))
+        #expect(toggles.first { $0.action == .switchAccount(id: "primary") }?.isEnabled == false)
+        let signOutEnabled = AccountMenuContent.entries(for: loading).contains { entry in
+            guard case let .section(_, _, children) = entry else { return false }
+            return children.contains { child in
+                if case let .button(.signOut, _, _, isEnabled, _) = child {
+                    return isEnabled
+                }
+                return false
+            }
+        }
+        #expect(!signOutEnabled)
+    }
+
+    @Test("YouTube has Refresh, grid zoom, and Customize Watch Page; YouTube Music has Command Bar and New Playlist")
+    func sourceCommands() {
+        let youtube = Self.actions(AccountMenuState(account: .signedOut, source: .video, canZoomIn: true))
+        #expect(youtube.contains(.refresh) && youtube.contains(.zoomIn) && youtube.contains(.zoomOut))
+        #expect(youtube.contains(.customizeWatchPage) && youtube.contains(.customizePlayerBar))
+        #expect(!youtube.contains(.commandBar) && !youtube.contains(.newPlaylist))
+
+        let music = Self.actions(AccountMenuState(
+            account: .personal(current: Self.primary, isLoading: false, failedToLoad: false),
+            source: .music,
+            supportsCommandBar: true,
+            canCreatePlaylist: true
+        ))
+        #expect(music.contains(.commandBar) && music.contains(.newPlaylist))
+        #expect(!music.contains(.refresh) && !music.contains(.customizeWatchPage))
+
+        // Without Apple Intelligence or an account, those two stay out.
+        let plainMusic = Self.actions(AccountMenuState(account: .signedOut, source: .music))
+        #expect(!plainMusic.contains(.commandBar) && !plainMusic.contains(.newPlaylist))
+    }
+
+    @Test("Switching sources shows only when the app shows both")
+    func sourceSwitch() {
+        #expect(Self.actions(AccountMenuState(account: .signedOut, appMode: .both)).contains(.switchSource))
+        #expect(!Self.actions(AccountMenuState(account: .signedOut, appMode: .musicOnly)).contains(.switchSource))
+        #expect(!Self.actions(AccountMenuState(account: .signedOut, appMode: .youtubeOnly)).contains(.switchSource))
+    }
+
+    @Test("Tabs in Bar lists every tab, checked when shown, the last one locked on")
+    func tabsInBar() {
+        let state = AccountMenuState(
+            account: .signedOut,
+            tabs: [
+                AccountMenuState.Tab(id: "Home", title: "Home", isVisible: true, canHide: false),
+                AccountMenuState.Tab(id: "Explore", title: "Explore", isVisible: false, canHide: false),
+            ]
+        )
+        let toggles = Self.toggles(in: AccountMenuContent.entries(for: state))
+        let home = toggles.first { $0.action == .toggleTab(id: "Home") }
+        let explore = toggles.first { $0.action == .toggleTab(id: "Explore") }
+        #expect(home?.isOn == true && home?.isEnabled == false)
+        #expect(explore?.isOn == false && explore?.isEnabled == true)
+        #expect(Self.actions(state).contains(.customizeTabs))
+    }
+
+    @Test("Appearance checks the current choice")
+    func appearance() {
+        let state = AccountMenuState(account: .signedOut, appearance: .dark)
+        #expect(Self.isOn(.appearance(.dark), in: state) == true)
+        #expect(Self.isOn(.appearance(.system), in: state) == false)
+    }
+}

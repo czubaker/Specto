@@ -2,10 +2,10 @@ import SwiftUI
 
 // MARK: - PlayerBarCustomization
 
-/// Presents the player bar customization sheet, from View → Customize Player
-/// Bar… and the player bar's context menu, the way Finder customizes its
-/// toolbar. Shared, since player bars sit on pages that don't inherit the
-/// main window's environment.
+/// Presents the customization sheet, from View → Customize Player Bar… (or
+/// Tabs…, or Watch Page…), the account menu, and the player bar's context
+/// menu. Shared, since player bars sit on pages that don't inherit the main
+/// window's environment.
 ///
 /// The sheet belongs to the main window, so presenting it brings that window
 /// forward (opening it if it was closed), including when the request comes
@@ -17,11 +17,11 @@ final class PlayerBarCustomization {
 
     /// What the sheet edits. YouTube's sheet switches between its player bar
     /// and its watch page, so moving an item to the bar and hiding it on the
-    /// page happen in one place.
+    /// page happen in one place; both sources' sheets have their tabs too.
     enum Page: Hashable {
         case playerBar
         case watchPage
-        case sidebar
+        case tabs
     }
 
     var isPresented = false
@@ -34,7 +34,7 @@ final class PlayerBarCustomization {
     func present(for source: AppSource, page: Page = .playerBar) {
         self.source = source
         // Only YouTube has a watch page.
-        self.page = source == .video ? page : .playerBar
+        self.page = page == .watchPage && source != .video ? .playerBar : page
         self.isPresented = true
         self.showMainWindow?()
     }
@@ -42,40 +42,36 @@ final class PlayerBarCustomization {
     func presentWatchPage() {
         self.present(for: .video, page: .watchPage)
     }
-
-    func presentSidebar() {
-        self.present(for: .video, page: .sidebar)
-    }
 }
 
 // MARK: - PlayerBarCustomizationCommands
 
-/// View → Customize Toolbar and Player Bar…, next to the toolbar commands as
-/// in Finder. Edits the toolbar and bar of the source on screen.
+/// View → Customize Tabs…, Customize Player Bar…, and Customize Watch Page…,
+/// next to the toolbar commands as in Finder. Each edits the source on
+/// screen; the watch page is YouTube's.
 struct PlayerBarCustomizationCommands: Commands {
     var body: some Commands {
         CommandGroup(after: .toolbar) {
-            Button(String(localized: "Customize Toolbar and Player Bar…")) {
+            Button(String(localized: "Customize Tabs…")) {
+                PlayerBarCustomization.shared.present(for: SettingsManager.shared.appSource, page: .tabs)
+            }
+            Button(String(localized: "Customize Player Bar…")) {
                 PlayerBarCustomization.shared.present(for: SettingsManager.shared.appSource)
             }
             Button(String(localized: "Customize Watch Page…")) {
                 PlayerBarCustomization.shared.presentWatchPage()
             }
-            // Only the YouTube sidebar can be rearranged.
-            Button(String(localized: "Customize Sidebar…")) {
-                PlayerBarCustomization.shared.presentSidebar()
-            }
-            .disabled(SettingsManager.shared.appSource != .video)
+            .disabled(!SettingsManager.shared.appMode.showsYouTube)
         }
     }
 }
 
 // MARK: - PlayerBarCustomizationSheet
 
-/// Edits one source's window toolbar and player bar in one place: drag items
-/// between the toolbar, the bar's sides, the row above the timeline,
-/// YouTube's video settings menu, and the palette. Every change shows on the
-/// real toolbar and bar right away.
+/// Edits one source's player bar: drag items between the bar's sides, the
+/// row above the timeline, YouTube's video settings menu, and the palette.
+/// Its other pages order the toolbar's tabs and pick what YouTube's watch
+/// page shows. Every change shows on the real bar, tabs, and page right away.
 struct PlayerBarCustomizationSheet: View {
     let source: AppSource
 
@@ -84,7 +80,7 @@ struct PlayerBarCustomizationSheet: View {
     @Bindable private var customization = PlayerBarCustomization.shared
 
     private var page: PlayerBarCustomization.Page {
-        self.source == .video ? self.customization.page : .playerBar
+        self.customization.page == .watchPage && self.source != .video ? .playerBar : self.customization.page
     }
 
     var body: some View {
@@ -93,43 +89,45 @@ struct PlayerBarCustomizationSheet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     switch self.page {
                     case .playerBar:
-                        Text("Customize Toolbar and Player Bar", comment: "Title of the toolbar and player bar customization sheet")
+                        Text(String(localized: "Customize Player Bar"))
                             .font(.title2.bold())
-                        Text(
-                            "Drag items into the toolbar or the player bar, or drag them out to remove them.",
-                            comment: "Toolbar and player bar customization instructions"
-                        )
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                        Text(String(localized: "Drag items into the player bar, or drag them out to remove them."))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     case .watchPage:
                         Text("Customize Watch Page", comment: "Title of the watch page customization sheet")
                             .font(.title2.bold())
                         Text("Choose what shows around the video.", comment: "Watch page customization instructions")
                             .font(.callout)
                             .foregroundStyle(.secondary)
-                    case .sidebar:
-                        Text("Customize Sidebar", comment: "Title of the sidebar customization sheet")
+                    case .tabs:
+                        Text(String(localized: "Customize Tabs"))
                             .font(.title2.bold())
-                        Text("Drag items to change their order within each section.", comment: "Sidebar customization instructions")
+                        Text(String(localized: "Choose the tabs the toolbar shows, and drag them into the order you like."))
                             .font(.callout)
                             .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer()
-                if self.source == .video {
-                    Picker(String(localized: "Customize"), selection: self.$customization.page) {
-                        Text("Toolbar and Player Bar", comment: "Customization sheet tab").tag(PlayerBarCustomization.Page.playerBar)
+                Picker(String(localized: "Customize"), selection: self.$customization.page) {
+                    Text(String(localized: "Player Bar")).tag(PlayerBarCustomization.Page.playerBar)
+                    if self.source == .video {
                         Text("Watch Page", comment: "Customization sheet tab").tag(PlayerBarCustomization.Page.watchPage)
-                        Text("Sidebar", comment: "Customization sheet tab").tag(PlayerBarCustomization.Page.sidebar)
                     }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .fixedSize()
+                    Text(String(localized: "Tabs")).tag(PlayerBarCustomization.Page.tabs)
                 }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
             }
 
             switch (self.source, self.page) {
+            case (.music, .tabs):
+                TabBarCustomizationEditor(layout: self.$settings.musicTabs)
+            case (.video, .tabs):
+                TabBarCustomizationEditor(layout: self.$settings.youtubeTabs)
             case (.music, _):
                 PlayerBarCustomizationEditor(configuration: self.$settings.musicPlayerBar)
             case (.video, .playerBar):
@@ -138,14 +136,16 @@ struct PlayerBarCustomizationSheet: View {
                 }
             case (.video, .watchPage):
                 YouTubeWatchPageCustomizationEditor()
-            case (.video, .sidebar):
-                YouTubeSidebarCustomizationEditor()
             }
 
             HStack {
                 Button(String(localized: "Restore Defaults")) {
                     withAnimation(AppAnimation.standard) {
                         switch (self.source, self.page) {
+                        case (.music, .tabs):
+                            self.settings.musicTabs = .standard
+                        case (.video, .tabs):
+                            self.settings.youtubeTabs = .standard
                         case (.music, _):
                             self.settings.musicPlayerBar = .standard
                         case (.video, .playerBar):
@@ -153,8 +153,6 @@ struct PlayerBarCustomizationSheet: View {
                             self.settings.youtubePlayerBarDetails = .standard
                         case (.video, .watchPage):
                             self.settings.youtubeWatchPage = .standard
-                        case (.video, .sidebar):
-                            self.settings.youtubeSidebarOrder = .standard
                         }
                     }
                 }
@@ -249,8 +247,6 @@ private struct PlayerBarCustomizationEditor<Item: PlayerBarItemKind, Options: Vi
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            ToolbarPreview(configuration: self.$configuration)
-
             HStack(alignment: .center, spacing: 12) {
                 PlayerBarDropZone(area: .leading, configuration: self.$configuration)
                 VStack(spacing: 6) {
@@ -285,34 +281,6 @@ private struct PlayerBarCustomizationEditor<Item: PlayerBarItemKind, Options: Vi
     }
 }
 
-// MARK: - ToolbarPreview
-
-/// The window's top edge in miniature: its window buttons, then the toolbar's
-/// items at the trailing end, as in the real window.
-private struct ToolbarPreview<Item: PlayerBarItemKind>: View {
-    @Binding var configuration: PlayerBarConfiguration<Item>
-
-    var body: some View {
-        HStack(spacing: 12) {
-            HStack(spacing: 7) {
-                ForEach(0 ..< 3, id: \.self) { _ in
-                    Circle()
-                        .fill(.tertiary)
-                        .frame(width: 11, height: 11)
-                }
-            }
-            .accessibilityHidden(true)
-            Text("Toolbar", comment: "Label of the toolbar preview in the customization sheet")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-            PlayerBarDropZone(area: .toolbar, configuration: self.$configuration)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(.quaternary.opacity(0.35), in: Capsule())
-    }
-}
-
 extension PlayerBarCustomizationEditor where Options == EmptyView {
     init(configuration: Binding<PlayerBarConfiguration<Item>>) {
         self.init(configuration: configuration) { EmptyView() }
@@ -335,57 +303,38 @@ private struct PlayerBarDropZone<Item: PlayerBarItemKind>: View {
 
     var body: some View {
         let items = self.configuration.items(in: self.area)
-        // In the toolbar, as in the window, Flexible Space takes the room
-        // left over; without one, the items sit at the trailing end.
-        let stretchesFlexibleSpace = self.area == .toolbar && items.contains(Item.flexibleSpace)
         HStack(spacing: 4) {
-            // The free space before the toolbar's items takes drops that go
-            // before them.
-            if self.area == .toolbar {
-                self.freeSpace(insertingAt: 0, isFlexible: !stretchesFlexibleSpace, isEmpty: items.isEmpty)
-            }
-
             // By position: spaces can repeat.
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                PlayerBarItemChip(
-                    item: item,
-                    showsTitle: false,
-                    stretches: stretchesFlexibleSpace && item == Item.flexibleSpace
-                )
-                .overlay(alignment: .leading) {
-                    if self.targetedIndex == index {
-                        Capsule()
-                            .fill(Color.accentColor)
-                            .frame(width: 3)
-                            .offset(x: -4.5)
+                PlayerBarItemChip(item: item, showsTitle: false)
+                    .overlay(alignment: .leading) {
+                        if self.targetedIndex == index {
+                            Capsule()
+                                .fill(Color.accentColor)
+                                .frame(width: 3)
+                                .offset(x: -4.5)
+                        }
                     }
-                }
-                .draggable(PlayerBarDragPayload.placed(area: self.area, index: index).encoded) {
-                    PlayerBarItemChip(item: item, showsTitle: true)
-                }
-                .dropDestination(for: String.self) { payloads, _ in
-                    payloads.first.map { self.configuration.drop($0, in: self.area, at: index) } ?? false
-                } isTargeted: { targeted in
-                    if targeted {
-                        self.targetedIndex = index
-                    } else if self.targetedIndex == index {
-                        self.targetedIndex = nil
+                    .draggable(PlayerBarDragPayload.placed(area: self.area, index: index).encoded) {
+                        PlayerBarItemChip(item: item, showsTitle: true)
                     }
-                }
-                .contextMenu {
-                    PlayerBarItemMenu(item: item, placement: (self.area, index), configuration: self.$configuration)
-                }
-                .modifier(DetailLinesPopover(item: item, index: index, editedIndex: self.$editedDetailsIndex))
+                    .dropDestination(for: String.self) { payloads, _ in
+                        payloads.first.map { self.configuration.drop($0, in: self.area, at: index) } ?? false
+                    } isTargeted: { targeted in
+                        if targeted {
+                            self.targetedIndex = index
+                        } else if self.targetedIndex == index {
+                            self.targetedIndex = nil
+                        }
+                    }
+                    .contextMenu {
+                        PlayerBarItemMenu(item: item, placement: (self.area, index), configuration: self.$configuration)
+                    }
+                    .modifier(DetailLinesPopover(item: item, index: index, editedIndex: self.$editedDetailsIndex))
             }
 
-            // Free space after the items; takes drops that append. The
-            // toolbar's stays narrow, so its items keep to the trailing end.
-            if self.area == .toolbar {
-                self.freeSpace(insertingAt: nil, isFlexible: false, isEmpty: false)
-                    .frame(width: 12)
-            } else {
-                self.freeSpace(insertingAt: nil, isFlexible: self.area == .center, isEmpty: items.isEmpty)
-            }
+            // Free space after the items; takes drops that append.
+            self.freeSpace(insertingAt: nil, isFlexible: self.area == .center, isEmpty: items.isEmpty)
         }
         .padding(.horizontal, 9)
         .frame(minHeight: 46)
@@ -572,10 +521,7 @@ private struct PlayerBarItemMenu<Item: PlayerBarItemKind>: View {
             self.detailLinePickers
 
             Divider()
-            Button(
-                placement.area == .toolbar ? String(localized: "Remove from Toolbar") : String(localized: "Remove from Player Bar"),
-                role: .destructive
-            ) {
+            Button(String(localized: "Remove from Player Bar"), role: .destructive) {
                 self.configuration.remove(from: placement.area, at: placement.index)
             }
         } else {
@@ -612,16 +558,13 @@ private struct PlayerBarItemChip<Item: PlayerBarItemKind>: View {
     /// Palette chips show the name below a larger tile; bar chips are
     /// compact, so a full bar fits the preview.
     let showsTitle: Bool
-    /// Takes the room left over, like Flexible Space in the toolbar.
-    var stretches = false
 
     var body: some View {
         VStack(spacing: 5) {
             Image(systemName: self.item.systemImage)
                 .font(.system(size: self.showsTitle ? 14 : 12, weight: .regular))
                 .foregroundStyle(.primary)
-                .frame(minWidth: self.tileWidth, maxWidth: self.stretches ? .infinity : self.tileWidth)
-                .frame(height: self.tileHeight)
+                .frame(width: self.tileWidth, height: self.tileHeight)
                 // Glass capsules, as the toolbar's own buttons are.
                 .compatGlass(in: Capsule())
             if self.showsTitle {
@@ -666,7 +609,6 @@ extension PlayerBarArea {
         case .center: return String(localized: "Center")
         case .trailing: return isRightToLeft ? String(localized: "Left Side") : String(localized: "Right Side")
         case .settingsMenu: return String(localized: "Video Settings Menu")
-        case .toolbar: return String(localized: "Toolbar")
         }
     }
 }

@@ -5,8 +5,8 @@ import Foundation
 /// The active content source for the app-wide experience.
 ///
 /// Kaset presents two parallel experiences over the same Google login:
-/// YouTube Music (the default) and regular YouTube video. The source toggle
-/// at the bottom of the sidebar flips between them. Switching sources only
+/// YouTube Music (the default) and regular YouTube video. The source switcher
+/// beside the toolbar's Back button flips between them. Switching sources only
 /// swaps the visible surface — playback from the other source continues.
 enum AppSource: String, CaseIterable, Identifiable {
     /// The YouTube Music experience (default).
@@ -28,7 +28,7 @@ enum AppSource: String, CaseIterable, Identifiable {
         }
     }
 
-    /// SF Symbol shown on the source toggle segment.
+    /// SF Symbol shown on the source switcher.
     var icon: String {
         switch self {
         case .music:

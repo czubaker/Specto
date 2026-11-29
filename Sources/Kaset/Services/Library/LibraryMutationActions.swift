@@ -728,8 +728,6 @@ enum LibraryMutationActions {
         }
 
         let operationID = UUID()
-        let pinnedItemsManager = SidebarPinnedItemsManager.shared
-        let removedPins = pinnedItemsManager.stagePlaylistPinRemoval(matching: playlist.id)
         let removalReceipt = LibraryMutationBroadcaster.shared.playlistRemoved(
             playlistId: playlist.id
         )
@@ -740,7 +738,6 @@ enum LibraryMutationActions {
                 guard isCurrent() else { throw CancellationError() }
                 try await client.deletePlaylist(playlistId: playlist.id)
                 didDeleteRemotely = true
-                pinnedItemsManager.commitPlaylistPinRemoval(removedPins)
                 try self.checkAccountBoundary(boundaryGeneration)
                 guard isCurrent() else { throw CancellationError() }
                 self.invalidateResponseCaches()
@@ -759,7 +756,6 @@ enum LibraryMutationActions {
                 self.invalidateResponseCaches()
             } catch is CancellationError {
                 if !didDeleteRemotely {
-                    pinnedItemsManager.restore(removedPins)
                     LibraryMutationBroadcaster.shared.rollbackPlaylistRemoval(
                         playlist,
                         receipt: removalReceipt
@@ -769,7 +765,6 @@ enum LibraryMutationActions {
             } catch {
                 guard self.isAccountBoundaryCurrent(boundaryGeneration), isCurrent() else {
                     if !didDeleteRemotely {
-                        pinnedItemsManager.restore(removedPins)
                         LibraryMutationBroadcaster.shared.rollbackPlaylistRemoval(
                             playlist,
                             receipt: removalReceipt
@@ -778,12 +773,8 @@ enum LibraryMutationActions {
                     throw CancellationError()
                 }
                 guard isCurrent() else {
-                    if !didDeleteRemotely {
-                        pinnedItemsManager.restore(removedPins)
-                    }
                     throw CancellationError()
                 }
-                pinnedItemsManager.restore(removedPins)
                 LibraryMutationBroadcaster.shared.rollbackPlaylistRemoval(
                     playlist,
                     receipt: removalReceipt

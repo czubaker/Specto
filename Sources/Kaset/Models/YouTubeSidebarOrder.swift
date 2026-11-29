@@ -2,20 +2,11 @@ import Foundation
 
 // MARK: - YouTubeSidebarSection
 
-/// A section of the YouTube sidebar. Items reorder within their section.
+/// A section of the YouTube sidebar Kaset had before its tabs (ADR-0052).
 enum YouTubeSidebarSection: String, CaseIterable {
     case main
     case discover
     case collection
-
-    /// The section's name in the customization sheet.
-    var title: String {
-        switch self {
-        case .main: String(localized: "Main")
-        case .discover: String(localized: "Discover")
-        case .collection: String(localized: "Collection")
-        }
-    }
 
     /// The section's items in their standard order.
     var standardItems: [YouTubeNavigationItem] {
@@ -29,9 +20,10 @@ enum YouTubeSidebarSection: String, CaseIterable {
 
 // MARK: - YouTubeSidebarOrder
 
-/// The order of the YouTube sidebar's items, which the user changes in the
-/// customization sheet's Sidebar tab, or by dragging them with ⌘ held. Stored as item IDs per section; an item a later
-/// version adds goes to the end of its section, and an unknown ID is dropped.
+/// The order the user gave the YouTube sidebar's items, read only to carry a
+/// rearranged sidebar over to the tabs (`TabBarLayout.migrating`). Stored as
+/// item IDs per section; an unknown ID is dropped, and an item the saved
+/// order lacks goes to the end of its section.
 struct YouTubeSidebarOrder: Codable, Equatable {
     private var orders: [String: [String]] = [:]
 
@@ -46,36 +38,8 @@ struct YouTubeSidebarOrder: Codable, Equatable {
         return (saved + standard).filter { seen.insert($0.id).inserted }
     }
 
-    /// Moves `item` before `target`, or to the end of the section when
-    /// `target` is nil. Returns false when either isn't in `section`.
-    @discardableResult
-    mutating func move(
-        _ item: YouTubeNavigationItem,
-        before target: YouTubeNavigationItem?,
-        in section: YouTubeSidebarSection
-    ) -> Bool {
-        var items = self.items(in: section)
-        guard let from = items.firstIndex(of: item), item != target else { return false }
-        if let target, !items.contains(target) {
-            return false
-        }
-        items.remove(at: from)
-        let to = target.flatMap { items.firstIndex(of: $0) } ?? items.endIndex
-        items.insert(item, at: to)
-        self.orders[section.rawValue] = items.map(\.id)
-        return true
-    }
-
-    /// Moves the section's items at `source` to before `destination`, as a
-    /// list's reordering reports it.
-    mutating func move(fromOffsets source: IndexSet, toOffset destination: Int, in section: YouTubeSidebarSection) {
-        var items = self.items(in: section)
-        items.move(fromOffsets: source, toOffset: destination)
-        self.orders[section.rawValue] = items.map(\.id)
-    }
-
-    /// The section `item` belongs to, if any.
-    static func section(of item: YouTubeNavigationItem) -> YouTubeSidebarSection? {
-        YouTubeSidebarSection.allCases.first { $0.standardItems.contains(item) }
+    /// Every item, section after section.
+    var allItems: [YouTubeNavigationItem] {
+        YouTubeSidebarSection.allCases.flatMap { self.items(in: $0) }
     }
 }

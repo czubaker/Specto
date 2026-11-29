@@ -996,3 +996,16 @@
 "Hide What the Toolbar Shows" = "Приховувати те, що є на панелі інструментів";
 "For example, the video's title leaves the page once its details are in the toolbar." = "Наприклад, назва відео зникає зі сторінки, коли подробиці є на панелі інструментів.";
 "In the toolbar" = "На панелі інструментів";
+
+// Tabs instead of a sidebar (ADR-0052)
+"Tabs" = "Вкладки";
+"Tabs in Bar" = "Вкладки на панелі";
+"Customize Tabs…" = "Налаштувати вкладки…";
+"Customize Tabs" = "Налаштування вкладок";
+"Choose the tabs the toolbar shows, and drag them into the order you like." = "Виберіть вкладки для панелі інструментів і перетягніть їх у потрібному порядку.";
+"Tabs and Player Bar" = "Вкладки й панель плеєра";
+"Settings…" = "Параметри…";
+"New Playlist…" = "Новий плейлист…";
+"On the bar’s sides" = "По краях панелі плеєра";
+"Personal" = "Особистий";
+"Brand" = "Бренд";

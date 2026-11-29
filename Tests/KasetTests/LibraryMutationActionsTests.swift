@@ -307,27 +307,10 @@ extension LibraryMutationSerialTests {
             #expect(!self.libraryViewModel.isInLibrary(playlistId: "VL-owned"))
         }
 
-        @Test("Delete playlist unpins it from the sidebar")
-        func deletePlaylistUnpinsFromSidebar() async throws {
-            let pinnedPlaylist = TestFixtures.makePlaylist(id: "PL-pinned-delete", title: "Pinned Playlist")
-            let playlist = TestFixtures.makePlaylist(id: "VLPL-pinned-delete", title: "Pinned Playlist")
-            SidebarPinnedItemsManager.shared.add(.from(pinnedPlaylist))
-
-            try await LibraryMutationActions.deletePlaylist(
-                playlist,
-                client: self.mockClient,
-                libraryViewModel: self.libraryViewModel
-            )
-
-            #expect(!SidebarPinnedItemsManager.shared.isPinned(contentId: "PL-pinned-delete"))
-        }
-
-        @Test("Failed playlist deletion restores the sidebar pin and library entry")
+        @Test("Failed playlist deletion restores the library entry")
         func deletePlaylistRestoresStateOnFailure() async throws {
-            let pinnedPlaylist = TestFixtures.makePlaylist(id: "PL-delete-fails", title: "Sticky Playlist")
             let playlist = TestFixtures.makePlaylist(id: "VLPL-delete-fails", title: "Sticky Playlist")
             self.libraryViewModel.addToLibrary(playlist: playlist)
-            SidebarPinnedItemsManager.shared.add(.from(pinnedPlaylist))
             self.mockClient.shouldThrowError = URLError(.notConnectedToInternet)
 
             await #expect(throws: (any Error).self) {
@@ -338,9 +321,7 @@ extension LibraryMutationSerialTests {
                 )
             }
 
-            #expect(SidebarPinnedItemsManager.shared.isPinned(contentId: "PL-delete-fails"))
             #expect(self.libraryViewModel.isInLibrary(playlistId: "VLPL-delete-fails"))
-            SidebarPinnedItemsManager.shared.remove(contentId: "PL-delete-fails")
         }
 
         @Test("Failed playlist deletion restores every library model that observed the optimistic removal")

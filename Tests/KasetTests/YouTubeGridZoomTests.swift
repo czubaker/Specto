@@ -33,7 +33,7 @@ struct YouTubeGridZoomTests {
         #expect(YouTubeGridZoom.isGridPage(.playlist(playlistId: "PLtest")))
         #expect(!YouTubeGridZoom.isGridPage(.watch(video)))
         #expect(YouTubeGridZoom.isGridPage(YouTubeNavigationItem.subscriptions))
-        #expect(YouTubeGridZoom.isGridPage(YouTubeNavigationItem.playlist(id: "PLtest")))
+        #expect(YouTubeGridZoom.isGridPage(YouTubeNavigationItem.playlists))
         #expect(!YouTubeGridZoom.isGridPage(YouTubeNavigationItem.search))
         #expect(!YouTubeGridZoom.isGridPage(YouTubeNavigationItem.shorts))
     }

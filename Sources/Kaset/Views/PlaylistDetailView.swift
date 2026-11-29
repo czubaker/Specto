@@ -10,7 +10,6 @@ struct PlaylistDetailView: View {
     @State var viewModel: PlaylistDetailViewModel
     @Environment(PlayerService.self) var playerService
     @Environment(AuthService.self) private var authService
-    @Environment(SidebarPinnedItemsManager.self) var sidebarPinnedItemsManager: SidebarPinnedItemsManager?
     @Environment(SongLikeStatusManager.self) private var likeStatusManager
     @Environment(\.libraryViewModel) var libraryViewModel: LibraryViewModel?
     @Environment(\.dismiss) var dismiss
@@ -669,5 +668,4 @@ private struct HeaderArtistLinkLabel: View {
     )
     .environment(PlayerService())
     .environment(FavoritesManager(skipLoad: true))
-    .environment(SidebarPinnedItemsManager(skipLoad: true))
 }

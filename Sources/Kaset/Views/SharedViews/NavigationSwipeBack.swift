@@ -189,8 +189,8 @@ extension View {
     /// and passed on to destinations the page declares itself.
     /// Follows the "Swipe between pages" gesture in System Settings → Trackpad
     /// (two fingers, or three) and Settings → General → Swipe to Go Back.
-    /// It also hands the page to the toolbar's Back item, which replaces the
-    /// stack's own back button, and gives the page the window's toolbar.
+    /// It also hands the page to the toolbar's Back button, which replaces
+    /// the stack's own back button.
     ///
     /// - Parameter action: the stack's action, read from the environment where
     ///   the destination is declared. A pushed page doesn't inherit it: inside a
@@ -239,12 +239,8 @@ private struct NavigationSwipeBackTargetModifier: ViewModifier {
         content
             // Destinations the page declares itself read the action from here.
             .environment(\.navigationSwipeBackAction, self.action)
-            // The toolbar's Back item replaces the stack's back button, so
-            // it can sit anywhere in the toolbar (or nowhere).
+            // The toolbar's own Back button replaces the stack's.
             .navigationBarBackButtonHidden(self.action != nil)
-            // A pushed page shows its own toolbar: the one above the stack
-            // gives way to it.
-            .windowToolbar()
             .background {
                 if let action = self.action {
                     NavigationBackAnchor(action: action)

@@ -996,3 +996,16 @@
 "Hide What the Toolbar Shows" = "Masquer ce que montre la barre d’outils";
 "For example, the video's title leaves the page once its details are in the toolbar." = "Par exemple, le titre de la vidéo quitte la page dès que ses détails sont dans la barre d’outils.";
 "In the toolbar" = "Dans la barre d’outils";
+
+// Tabs instead of a sidebar (ADR-0052)
+"Tabs" = "Onglets";
+"Tabs in Bar" = "Onglets dans la barre";
+"Customize Tabs…" = "Personnaliser les onglets…";
+"Customize Tabs" = "Personnaliser les onglets";
+"Choose the tabs the toolbar shows, and drag them into the order you like." = "Choisissez les onglets affichés dans la barre d’outils et faites-les glisser dans l’ordre souhaité.";
+"Tabs and Player Bar" = "Onglets et barre du lecteur";
+"Settings…" = "Réglages…";
+"New Playlist…" = "Nouvelle playlist…";
+"On the bar’s sides" = "Sur les côtés de la barre";
+"Personal" = "Personnel";
+"Brand" = "Marque";

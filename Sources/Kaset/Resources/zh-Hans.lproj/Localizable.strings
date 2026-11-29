@@ -994,3 +994,16 @@
 "Hide What the Toolbar Shows" = "隐藏工具栏显示的内容";
 "For example, the video's title leaves the page once its details are in the toolbar." = "例如，详细信息放到工具栏后，视频标题就会从页面上消失。";
 "In the toolbar" = "在工具栏中";
+
+// Tabs instead of a sidebar (ADR-0052)
+"Tabs" = "标签页";
+"Tabs in Bar" = "栏中的标签页";
+"Customize Tabs…" = "自定义标签页…";
+"Customize Tabs" = "自定义标签页";
+"Choose the tabs the toolbar shows, and drag them into the order you like." = "选择工具栏显示的标签页，并拖移以按你喜欢的顺序排列。";
+"Tabs and Player Bar" = "标签页和播放栏";
+"Settings…" = "设置…";
+"New Playlist…" = "新建播放列表…";
+"On the bar’s sides" = "播放器栏两侧";
+"Personal" = "个人";
+"Brand" = "品牌";

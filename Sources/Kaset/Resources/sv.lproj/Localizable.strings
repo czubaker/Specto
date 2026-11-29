@@ -996,3 +996,16 @@
 "Hide What the Toolbar Shows" = "Dölj det som verktygsfältet visar";
 "For example, the video's title leaves the page once its details are in the toolbar." = "Till exempel försvinner videons titel från sidan när detaljerna finns i verktygsfältet.";
 "In the toolbar" = "I verktygsfältet";
+
+// Tabs instead of a sidebar (ADR-0052)
+"Tabs" = "Flikar";
+"Tabs in Bar" = "Flikar i fältet";
+"Customize Tabs…" = "Anpassa flikar…";
+"Customize Tabs" = "Anpassa flikar";
+"Choose the tabs the toolbar shows, and drag them into the order you like." = "Välj vilka flikar verktygsfältet visar och dra dem i den ordning du vill.";
+"Tabs and Player Bar" = "Flikar och spelarfält";
+"Settings…" = "Inställningar…";
+"New Playlist…" = "Ny spellista…";
+"On the bar’s sides" = "På fältets sidor";
+"Personal" = "Personligt";
+"Brand" = "Varumärke";
