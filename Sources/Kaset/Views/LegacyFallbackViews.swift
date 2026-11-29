@@ -44,16 +44,7 @@ struct SimplePlaylistDetailView: View {
             }
         }
         .navigationTitle(self.playlist.title)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if case .error = self.viewModel.loadingState {
-            } else {
-                PlayerBar()
-                    .environment(
-                        \.playerBarCurrentAlbumIDs,
-                        PlayerBarCurrentRoute.albumIDs(for: self.playlist, detail: self.viewModel.playlistDetail)
-                    )
-            }
-        }
+        .playerBarPage(albumIDs: PlayerBarCurrentRoute.albumIDs(for: self.playlist, detail: self.viewModel.playlistDetail))
         // Keyed on `.idle` so the load re-runs when the view model drops back to it
         // (e.g. a like-status scope change invalidates Liked Music pagination);
         // a plain `.task` runs once and would leave the loading spinner up forever.

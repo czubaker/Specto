@@ -115,6 +115,7 @@ final class YouTubeVideoWindowController {
             existingWindow.title = youtubePlayerService.currentVideo?.title ?? "YouTube"
             self.syncWindowState()
             existingWindow.orderFront(nil)
+            youtubePlayerService.isFloatingWindowMiniaturized = existingWindow.isMiniaturized
             return
         }
 
@@ -218,6 +219,16 @@ final class YouTubeVideoWindowController {
             name: NSWindow.didExitFullScreenNotification,
             object: window
         )
+        // The main window hides its bar while this one carries it, and shows
+        // it again while this one is in the Dock.
+        for name in [NSWindow.didMiniaturizeNotification, NSWindow.didDeminiaturizeNotification] {
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(self.windowMiniaturizationDidChange),
+                name: name,
+                object: window
+            )
+        }
     }
 
     /// Applies the latest desired Float on Top setting to a safely windowed
@@ -258,6 +269,11 @@ final class YouTubeVideoWindowController {
 
     @objc private func windowDidEnterFullScreen(_: Notification) {
         self.youtubePlayerService?.windowFullscreenPhase = .fullscreen
+    }
+
+    @objc private func windowMiniaturizationDidChange(_ notification: Notification) {
+        self.youtubePlayerService?.isFloatingWindowMiniaturized =
+            notification.name == NSWindow.didMiniaturizeNotification
     }
 
     @objc private func windowWillExitFullScreen(_: Notification) {
@@ -358,6 +374,7 @@ final class YouTubeVideoWindowController {
 
     private func performCleanup() {
         self.youtubePlayerService?.windowFullscreenPhase = .windowed
+        self.youtubePlayerService?.isFloatingWindowMiniaturized = false
         self.fullscreenIntent.cancelReturnInlineOnExit()
         // Remove the fullscreen observers registered in show() so they don't
         // stack on the shared singleton across show/close cycles. (The willClose
@@ -382,6 +399,16 @@ final class YouTubeVideoWindowController {
             NotificationCenter.default.removeObserver(
                 self,
                 name: NSWindow.didExitFullScreenNotification,
+                object: window
+            )
+            NotificationCenter.default.removeObserver(
+                self,
+                name: NSWindow.didMiniaturizeNotification,
+                object: window
+            )
+            NotificationCenter.default.removeObserver(
+                self,
+                name: NSWindow.didDeminiaturizeNotification,
                 object: window
             )
         }

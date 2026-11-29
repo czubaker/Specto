@@ -956,10 +956,13 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         }
     }
 
-    /// The music section on screen; Home until one is picked.
+    /// The music section on screen; Home until one is picked. The window's
+    /// one player bar sits under it, outside its navigation stack, so pushed
+    /// pages share it and switching tabs keeps it (ADR-0054).
     private func detailView(for item: NavigationItem?) -> some View {
         self.viewForNavigationItem(item ?? .home)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .musicPlayerBarInset()
     }
 
     @ViewBuilder

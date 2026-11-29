@@ -36,27 +36,65 @@ struct PlayerBarNavigationTests {
         #expect(store.path.count == 2)
     }
 
-    @Test("Navigation applied to a NavigationStack reaches its root and pushed pages")
-    func stackNavigationReachesPushedPages() throws {
-        let store = PathStore()
-        store.path.append("pushed")
-        let probe = ActionProbe()
-
-        let window = Self.host(
-            NavigationStack(path: store.binding) {
-                ActionReader(label: "root", probe: probe)
-                    .navigationDestination(for: String.self) { ActionReader(label: $0, probe: probe) }
-            }
-            .playerBarMusicNavigation(path: store.binding)
-        ) { probe.actions["root"] != nil && probe.actions["pushed"] != nil }
+    @Test("The window's bar gets the stack's navigation and the page on top, from the root and from pushed pages")
+    func stackContextReachesWindowLevelBar() throws {
+        let probe = ContextProbe()
+        let window = Self.host(StackHarness(probe: probe)) { probe.context.navigation.openArtist != nil }
         defer { window.close() }
 
-        let rootAction = try #require(probe.actions["root"])
-        let pushedAction = try #require(probe.actions["pushed"])
-        #expect(rootAction.openAlbum != nil)
+        // On the root: links push onto the stack, no page to keep inert.
+        #expect(probe.context.page == nil)
+        let rootNavigation = probe.context.navigation
+        let rootStackID = try #require(rootNavigation.stackID)
 
-        pushedAction.openArtist?(Self.artist)
-        #expect(store.path.count == 2)
+        // Two albums deep: the album on top is the one on screen.
+        rootNavigation.openAlbum?(Self.playlist(id: Self.albumID))
+        Self.wait { probe.context.page?.albumIDs == [Self.albumID] }
+        rootNavigation.openAlbum?(Self.playlist(id: Self.albumPlaylistID))
+        Self.wait { probe.context.page?.albumIDs == [Self.albumPlaylistID] }
+        #expect(probe.pathCount() == 2)
+        #expect(probe.context.page?.albumIDs == [Self.albumPlaylistID])
+        // The same stack's action throughout, so the bar isn't told of a new one.
+        #expect(Set(probe.changes.compactMap(\.navigation.stackID)) == [rootStackID])
+
+        // An artist over them: its page wins, and no album stays inert.
+        probe.context.navigation.openArtist?(Self.artist)
+        Self.wait { probe.context.page?.artistID == Self.artist.id }
+        #expect(probe.pathCount() == 3)
+        #expect(probe.context.page == PlayerBarPageContext.Page(albumIDs: [], artistID: Self.artist.id))
+
+        // Back to the root.
+        probe.popToRoot()
+        Self.wait { probe.context.page == nil }
+        #expect(probe.context.page == nil)
+    }
+
+    @Test("Actions for one stack are equal; another stack's, or none, are not")
+    func navigationActionEquality() {
+        let store = PathStore()
+        let stackID = UUID()
+        let first = PlayerBarNavigationAction.appending(to: store.binding, stackID: stackID)
+        let second = PlayerBarNavigationAction.appending(to: store.binding, stackID: stackID)
+        #expect(first == second)
+        #expect(first != PlayerBarNavigationAction.appending(to: store.binding, stackID: UUID()))
+        #expect(first != .disabled)
+        #expect(PlayerBarNavigationAction.disabled == PlayerBarNavigationAction())
+    }
+
+    @Test("The last page that declares itself wins; navigation comes from whoever sets it")
+    func contextReduce() {
+        let navigation = PlayerBarNavigationAction.appending(to: PathStore().binding, stackID: UUID())
+        var value = PlayerBarPageContext(navigation: navigation)
+        PlayerBarPageContextKey.reduce(value: &value) {
+            PlayerBarPageContext(page: .init(albumIDs: ["A"]))
+        }
+        PlayerBarPageContextKey.reduce(value: &value) { PlayerBarPageContext() }
+        #expect(value.page?.albumIDs == ["A"])
+        PlayerBarPageContextKey.reduce(value: &value) {
+            PlayerBarPageContext(page: .init(artistID: "UC_B"))
+        }
+        #expect(value.page == .init(albumIDs: [], artistID: "UC_B"))
+        #expect(value.navigation == navigation)
     }
 
     // MARK: - Current Route
@@ -114,6 +152,13 @@ struct PlayerBarNavigationTests {
 
     // MARK: - Hosting
 
+    private static func wait(until isReady: () -> Bool) {
+        let deadline = Date().addingTimeInterval(10)
+        while !isReady(), Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+        }
+    }
+
     private static func host(_ view: some View, until isReady: () -> Bool) -> NSWindow {
         _ = NSApplication.shared
         let window = NSWindow(
@@ -146,22 +191,42 @@ private final class PathStore {
     }
 }
 
-// MARK: - ActionProbe
+// MARK: - ContextProbe
 
 @MainActor
-private final class ActionProbe {
-    var actions: [String: PlayerBarNavigationAction] = [:]
+private final class ContextProbe {
+    var context = PlayerBarPageContext()
+    var changes: [PlayerBarPageContext] = []
+    var pathCount: () -> Int = { 0 }
+    var popToRoot: () -> Void = {}
 }
 
-// MARK: - ActionReader
+// MARK: - StackHarness
 
-private struct ActionReader: View {
-    let label: String
-    let probe: ActionProbe
-    @Environment(\.playerBarNavigationAction) private var action
+/// A music section as the pages build one, read where
+/// `musicPlayerBarInset()` reads it: around the stack.
+private struct StackHarness: View {
+    let probe: ContextProbe
+    @State private var path = NavigationPath()
 
     var body: some View {
-        Text(self.label)
-            .onAppear { self.probe.actions[self.label] = self.action }
+        NavigationStack(path: self.$path) {
+            Text(verbatim: "root")
+                .navigationDestination(for: Playlist.self) { playlist in
+                    Text(playlist.title).playerBarPage(albumIDs: [playlist.id])
+                }
+                .navigationDestination(for: Artist.self) { artist in
+                    Text(artist.name).playerBarPage(artistID: artist.id)
+                }
+        }
+        .playerBarMusicNavigation(path: self.$path)
+        .onPreferenceChange(PlayerBarPageContextKey.self) { context in
+            self.probe.context = context
+            self.probe.changes.append(context)
+        }
+        .onAppear {
+            self.probe.pathCount = { self.path.count }
+            self.probe.popToRoot = { self.path = NavigationPath() }
+        }
     }
 }

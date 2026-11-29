@@ -64,19 +64,20 @@ enum YouTubeInlineControlsVisibility {
 extension View {
     /// Attaches the YouTube player bar to the bottom of a navigable view.
     ///
-    /// Applied to EVERY YouTube view (roots and pushed destinations) —
-    /// views pushed onto a `NavigationStack` do not inherit a parent's
-    /// `safeAreaInset`, the same rule the music side follows with
-    /// `PlayerBar` (see docs/architecture.md).
+    /// Applied to EVERY YouTube view (the section's root and each pushed
+    /// destination), inside the navigation stack: an inset on a stack's root
+    /// page doesn't reach the pages pushed over it, so each page on top has
+    /// exactly one bar, and each decides it (the watch page hands it to its
+    /// video). The music side puts one bar around its stacks instead
+    /// (ADR-0054).
+    ///
+    /// The bar shows once a video plays or is queued, and not while the
+    /// video plays in the pop-out window, which carries its own.
     ///
     /// - Parameter isHidden: lets the watch page drop the bar while its docked
     ///   video carries the controls instead.
     func youtubePlayerBarInset(isHidden: Bool = false) -> some View {
-        safeAreaInset(edge: .bottom, spacing: 0) {
-            if !isHidden {
-                YouTubePlayerBar(isDetachedWindow: false)
-            }
-        }
+        self.modifier(YouTubePlayerBarInsetModifier(isHidden: isHidden))
     }
 
     /// Attaches the bar to a YouTube page without a watch video of its own
@@ -89,6 +90,23 @@ extension View {
     ///   vertical pager has no controls of its own.
     func youtubePagePlayerBarInset(keepsBar: Bool = false) -> some View {
         self.modifier(YouTubePagePlayerBarInsetModifier(keepsBar: keepsBar))
+    }
+}
+
+// MARK: - YouTubePlayerBarInsetModifier
+
+private struct YouTubePlayerBarInsetModifier: ViewModifier {
+    let isHidden: Bool
+
+    @Environment(YouTubePlayerService.self) private var youtubePlayer
+
+    func body(content: Content) -> some View {
+        content.modifier(PlayerBarInsetModifier(
+            isAvailable: self.youtubePlayer.showsMainWindowPlayerBar,
+            isHidden: self.isHidden
+        ) {
+            YouTubePlayerBar(isDetachedWindow: false)
+        })
     }
 }
 

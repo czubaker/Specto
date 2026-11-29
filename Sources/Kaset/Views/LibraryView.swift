@@ -127,14 +127,9 @@ struct LibraryView: View {
             .swipeBackNavigationDestination(for: PodcastShow.self) { show in
                 PodcastShowView(show: show, client: self.viewModel.client)
             }
-            .playerBarMusicNavigation(path: self.$navigationPath)
         }
         .playerBarMusicNavigation(path: self.$navigationPath)
         .environment(\.libraryViewModel, self.viewModel)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            PlayerBar()
-                .playerBarMusicNavigation(path: self.$navigationPath)
-        }
         .task {
             if self.viewModel.loadingState == .idle {
                 await self.viewModel.load()

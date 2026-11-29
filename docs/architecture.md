@@ -1313,19 +1313,28 @@ watch pages get no `onDisappear`.
 
 ### PlayerBar Integration
 
-The `PlayerBar` must be added to **every navigable view** via `safeAreaInset`:
+The main window owns **one** music `PlayerBar` (ADR-0054): `MainWindow`
+applies `musicPlayerBarInset()` around the section on screen, outside its
+navigation stack, so pushed pages share it. Pages never add a bar; an inset
+around a stack reaches its pushed pages, so a page's own bar would sit on
+top of the window's.
+
+What the bar needs from the page on screen comes up as a preference:
 
 ```swift
-// In HomeView, LibraryView, SearchView, PlaylistDetailView
-.safeAreaInset(edge: .bottom, spacing: 0) {
-    PlayerBar()
-}
+// A section: route the bar's artist/album links onto its stack.
+NavigationStack(path: self.$navigationPath) { … }
+    .playerBarMusicNavigation(path: self.$navigationPath)
+
+// A page pushed onto a music stack: declare it (an album its IDs, an
+// artist its ID), so links to it stay inert and a covered page's don't.
+.playerBarPage(albumIDs: PlayerBarCurrentRoute.albumIDs(for: playlist, detail: detail))
 ```
 
-**Why not in MainWindow?**
-- `NavigationSplitView` detail views have their own navigation stacks
-- Views pushed onto a `NavigationStack` don't inherit parent's `safeAreaInset`
-- Each view must explicitly include the `PlayerBar`
+The bar shows only while a track or a queue is loaded, and not while the
+mini player is on screen (`PlayerBarVisibility`). YouTube pages keep a bar
+each, inside the stack (see [youtube.md](youtube.md)), with the same
+visibility rules.
 
 ### Swipe to Go Back
 

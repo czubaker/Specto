@@ -288,6 +288,10 @@ final class YouTubePlayerService {
         self.windowFullscreenPhase.blocksWindowedControls
     }
 
+    /// Whether the pop-out window is in the Dock, out of reach with its bar,
+    /// so the main window shows the bar again.
+    var isFloatingWindowMiniaturized = false
+
     /// Caption tracks available on the current watch page.
     private(set) var captionTracks: [YouTubeCaptionTrack] = []
 

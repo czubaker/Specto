@@ -181,9 +181,13 @@ The bottom Liquid Glass bar adapts to the active source. In YouTube mode
   horizontal scroller with chevron paging controls on the watch page; the shelf
   hugs the cards, and the Chapters header collapses it.
 
-Every navigable YouTube view carries its own bar inset (pushed views
-don't inherit `safeAreaInset` — same rule as the music side). The watch
-page attaches its own inset so it can hide it.
+Every navigable YouTube view carries its own bar inset, inside the
+navigation stack (an inset on the root page doesn't reach pushed pages, so
+one bar is on screen); the music side has one bar around its stacks instead
+(ADR-0054). The watch page attaches its own inset so it can hide it. The bar
+shows once a video plays or is queued, and hides while the video plays in
+the pop-out window, which carries its own bar, unless that window is in the
+Dock.
 
 ### Controls on Video
 

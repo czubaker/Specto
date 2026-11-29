@@ -35,13 +35,8 @@ struct PodcastsView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .localizedNavigationTitle("Podcasts")
             .navigationDestinations(client: self.viewModel.client)
-            .playerBarMusicNavigation(path: self.$navigationPath)
         }
         .playerBarMusicNavigation(path: self.$navigationPath)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            PlayerBar()
-                .playerBarMusicNavigation(path: self.$navigationPath)
-        }
         .onAppear {
             if self.viewModel.loadingState == .idle {
                 Task {
@@ -310,9 +305,7 @@ struct PodcastShowView: View {
             // clears the flag.
             .navigationSwipeBackTarget(self.allEpisodesSwipeBackAction)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            PlayerBar()
-        }
+        .playerBarPage()
         .task {
             await self.loadShow()
         }
@@ -652,9 +645,7 @@ struct AllEpisodesView: View {
         }
         .accentBackground(from: self.show.thumbnailURL)
         .localizedNavigationTitle("All Episodes")
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            PlayerBar()
-        }
+        .playerBarPage()
         .onAppear {
             // Initialize with episodes passed from parent
             if self.episodes.isEmpty {

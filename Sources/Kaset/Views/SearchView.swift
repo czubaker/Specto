@@ -38,13 +38,8 @@ struct SearchView: View {
             }
             .localizedNavigationTitle("Search")
             .navigationDestinations(client: self.viewModel.client)
-            .playerBarMusicNavigation(path: self.$navigationPath)
         }
         .playerBarMusicNavigation(path: self.$navigationPath)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            PlayerBar()
-                .playerBarMusicNavigation(path: self.$navigationPath)
-        }
         .onAppear {
             self.isSearchFieldFocused = true
         }

@@ -33,13 +33,8 @@ struct MoodsAndGenresView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .localizedNavigationTitle("Moods & Genres")
             .navigationDestinations(client: self.viewModel.client)
-            .playerBarMusicNavigation(path: self.$navigationPath)
         }
         .playerBarMusicNavigation(path: self.$navigationPath)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            PlayerBar()
-                .playerBarMusicNavigation(path: self.$navigationPath)
-        }
         .onAppear {
             if self.viewModel.loadingState == .idle {
                 Task {

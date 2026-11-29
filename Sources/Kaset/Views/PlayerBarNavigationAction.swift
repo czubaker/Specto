@@ -2,24 +2,37 @@ import SwiftUI
 
 // MARK: - PlayerBarNavigationAction
 
-struct PlayerBarNavigationAction: @unchecked Sendable {
+struct PlayerBarNavigationAction: @unchecked Sendable, Equatable {
+    /// The navigation stack the links push onto. Actions for one stack are
+    /// equal, so the window's player bar hears of a new one only when another
+    /// section's stack is on screen.
+    var stackID: UUID?
     var openArtist: ((Artist) -> Void)?
     var openAlbum: ((Playlist) -> Void)?
 
     static let disabled = PlayerBarNavigationAction()
 
     /// Opens artists and albums by pushing them onto `path`.
-    static func appending(to path: Binding<NavigationPath>) -> PlayerBarNavigationAction {
+    static func appending(to path: Binding<NavigationPath>, stackID: UUID? = nil) -> PlayerBarNavigationAction {
         PlayerBarNavigationAction(
+            stackID: stackID,
             openArtist: { path.wrappedValue.append($0) },
             openAlbum: { path.wrappedValue.append($0) }
         )
     }
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.stackID == rhs.stackID
+            && (lhs.openArtist == nil) == (rhs.openArtist == nil)
+            && (lhs.openAlbum == nil) == (rhs.openAlbum == nil)
+    }
 }
 
+/// Set on the window's player bar from the page on screen
+/// (`musicPlayerBarInset()`).
 extension EnvironmentValues {
     @Entry var playerBarNavigationAction: PlayerBarNavigationAction = .disabled
-    /// IDs of the album page hosting the player bar, including its OLAK/MPRE aliases.
+    /// IDs of the album page on screen, including its OLAK/MPRE aliases.
     @Entry var playerBarCurrentAlbumIDs: Set<String> = []
     @Entry var playerBarCurrentArtistID: String?
 }
@@ -50,18 +63,23 @@ enum PlayerBarCurrentRoute {
 
 private struct PlayerBarMusicNavigationModifier: ViewModifier {
     @Binding var navigationPath: NavigationPath
+    /// Identifies this stack's action for as long as the stack is on screen.
+    @State private var stackID = UUID()
 
     func body(content: Content) -> some View {
-        content
-            .environment(\.playerBarNavigationAction, .appending(to: self.$navigationPath))
+        let action = PlayerBarNavigationAction.appending(to: self.$navigationPath, stackID: self.stackID)
+        content.transformPreference(PlayerBarPageContextKey.self) { context in
+            context.navigation = action
+        }
     }
 }
 
 extension View {
-    /// Routes player bar artist/album links onto `path`.
+    /// Routes the window's player bar artist/album links onto `path`, the
+    /// section's stack.
     ///
-    /// Apply this to the `NavigationStack` itself: views pushed through `navigationDestination`
-    /// inherit the stack's environment, not values set on the stack's root content.
+    /// Apply this to the `NavigationStack` itself, so it applies whichever
+    /// page is on top.
     func playerBarMusicNavigation(path: Binding<NavigationPath>) -> some View {
         self.modifier(PlayerBarMusicNavigationModifier(navigationPath: path))
     }
