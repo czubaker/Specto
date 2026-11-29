@@ -1,117 +1,109 @@
-<h1 align="center">Kaset</h1>
-
-<p align="center">A native macOS client for YouTube Music and YouTube, built with Swift and SwiftUI.</p>
-
 <p align="center">
-  <a href="https://trendshift.io/repositories/16570?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-16570"><img src="https://trendshift.io/api/badge/repositories/16570" alt="sozercan/kaset | Trendshift" width="200" height="44"/></a>
+  <img src="docs/images/icon.png" alt="Specto icon" width="128" height="128">
 </p>
 
-<table>
-  <tr>
-    <th>YouTube Music</th>
-    <th>YouTube</th>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshot-ytm.png" alt="Kaset YouTube Music screenshot"></td>
-    <td><img src="docs/screenshot-yt.png" alt="Kaset YouTube screenshot"></td>
-  </tr>
-</table>
+<h1 align="center">Specto</h1>
+
+<p align="center">
+  A native macOS app for YouTube and YouTube Music.<br>
+  Built with Swift and SwiftUI, designed for Liquid Glass.
+</p>
+
+<p align="center">
+  <a href="https://github.com/czubaker/Specto/releases/latest"><img src="https://img.shields.io/github/v/release/czubaker/Specto?label=release" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/macOS-15.4%2B-blue" alt="macOS 15.4 or later">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+</p>
+
+---
+
+Specto puts YouTube and YouTube Music in one Mac app that looks and behaves like it belongs on macOS: section tabs in the toolbar instead of a sidebar, an account menu under your avatar, a player bar you can arrange yourself, and keyboard shortcuts for everything. Playback runs in WebKit with your own Google account, so Premium, your library, and your recommendations work as they do on the web, without the web page around them.
+
+> *Specto* is Latin for "I watch".
 
 ## Features
 
-### Music & Video
+### YouTube
 
-- 🎵 **Native macOS Experience** — Liquid Glass player bars, section tabs in the toolbar instead of a sidebar, and a source switcher for Music ↔ YouTube
-- 🎧 **YouTube Music Support** — Full playback of DRM-protected YouTube Music content via your existing Premium subscription
-- ▶️ **[YouTube Support](docs/youtube.md)** — Browse regular YouTube recommendations, search, subscriptions, Shorts, Watch Later, history, comments, and video playback with native controls, captions, quality selection, and picture in picture
+- **Everything you watch, one click away** — Home, Subscriptions, Watch Later, History, Playlists, and Shorts as toolbar tabs; Explore and Liked Videos one switch away. Tabs you hide stay in the account menu.
+- **A watch page made for the Mac** — chapters, a description with clickable timestamps and links, comments with replies, live chat, related videos, and an autoplay countdown you control.
+- **Channel pages like youtube.com's** — banner, Subscribe, the notification bell (All, Personalized, None), the full About with links, and Home, Videos, Shorts, Live, and Playlists with sorting.
+- **Search** with result filters and your search history.
+- **Better than the page** — a "most replayed" heatmap and frame previews on the progress bar, rewinding live streams, picture in picture and a floating video window, audio tracks for dubbed videos, playback speed, captions, and quality.
+- **Your feed, your rules** — Not interested and Don't recommend channel on any card, Play Next and Add to Queue, Watch Later and playlist toggles, Share.
+- **Ask and Summary** — YouTube's own Ask on supported videos, and on-device video summaries with Apple Intelligence on macOS 26.
+- **Lyrics** for music videos from LRCLib, synced to the video, only when you ask (or automatically, if you turn that on).
+- **Looks** — an ambient color glow behind the video and a True Black dark mode for OLED displays.
 
-### Playback
+### YouTube Music
 
-- 🎚️ **Equalizer** — System-wide 6-band parametric EQ with Spotify-style presets, applied to WebKit playback output
-- 📜 **Lyrics** — View plain and synced lyrics with line-by-line highlighting when timing data is available, plus AI-powered explanations and mood analysis on macOS 26+
-- 📃 **Queue Management** — View, reorder, shuffle, and clear your playback queue
-- 🔀 **Smart Shuffle** — Beyond plain shuffle: blends suggested tracks into the queue based on what you're playing, with cadence and how many are queued ahead configurable in Settings
-- 🔊 **Background Audio** — Music continues playing when the window is closed; stops on quit
-- 🎶 **Track Notifications** — Get notified when a new track starts playing
+- **Your whole library** — Home, Explore, Charts, Liked Music, Library, and History as tabs; Moods & Genres, New Releases, and Podcasts when you want them.
+- **Queue and lyrics** side by side with what's playing, with synced lyrics and AI explanations on macOS 26.
+- **Smart Shuffle** that blends in suggestions, at a pace you set.
+- **Equalizer** — a 6-band parametric EQ with presets.
+- **Mini player and full-screen player**, Favorites on Home, podcasts with progress.
+- **Command bar** (⌘K) — ask for music in plain language with Apple Intelligence on macOS 26.
 
-### Library & Discovery
+### Made for macOS
 
-- 📚 **Library Access** — Browse playlists, liked songs, and subscribed podcasts; create playlists, add songs to playlists, and delete your own playlists
-- 🧭 **Explore** — Discover new releases, charts, and moods & genres
-- 🎙️ **Podcasts** — Browse and listen to podcasts with episode progress tracking
-- 🔍 **Search** — Find songs, albums, artists, playlists, and podcasts
-- 🕓 **History** — Revisit recently played tracks
+- **Liquid Glass** on macOS 26 with a native fallback on macOS 15.
+- **Your toolbar, your player bar** — pick and order the tabs, arrange the player bar's controls and details, choose what the watch page shows, zoom the video grid.
+- **Back and Forward**, trackpad swipes, and [keyboard shortcuts](docs/keyboard-shortcuts.md) for playback and navigation.
+- **System integration** — Now Playing in Control Center, media keys, the Dock menu, track notifications, and haptics on Force Touch trackpads.
+- **Automation** — [Shortcuts, Siri, and Spotlight](docs/shortcuts.md), [AppleScript](docs/applescript.md), and a [`specto://` URL scheme](docs/url-scheme.md).
+- **Integrations you opt into** — Last.fm scrobbling and Discord Rich Presence.
+- **Add-ons, only when you want them** — [uBlock Origin Lite](https://github.com/uBlockOrigin/uBOL-home) and [SponsorBlock](https://github.com/ajayyy/SponsorBlock), downloaded from their official releases only when you turn them on and removed completely when you turn them off; other [WebKit extensions](docs/extensions.md) too.
+- **18 languages** — Arabic, Chinese (Simplified and Traditional), Dutch, English, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Swedish, Turkish, and Ukrainian.
+- **One app or two** — show both YouTube and YouTube Music, or just one of them.
 
-### macOS Integration
+### Private by design
 
-- 🎛️ **System Integration** — Now Playing in Control Center, media key support, Dock menu controls
-- ✨ **Apple Intelligence** — On-device AI for natural language commands, lyrics explanations, and playlist refinement on macOS 26+
-- ⌨️ **[Keyboard Shortcuts](docs/keyboard-shortcuts.md)** — Full keyboard control for playback, navigation, and more
-- 📳 **Haptic Feedback** — Tactile feedback on Force Touch trackpads for player controls and navigation
-- 📣 **Share** — Share songs, playlists, albums, and artists via the native macOS share sheet
-- 🌍 **Localized** — UI available in 18 languages (Arabic, Chinese (Simplified), Chinese (Traditional), Dutch, English, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Swedish, Turkish, Ukrainian); change under Settings → General → Language
-
-### Automation & Extensibility
-
-- 🧩 **[Extensions](docs/extensions.md)** — Load WebKit Web Extensions, including [uBlock Origin Lite](https://github.com/uBlockOrigin/uBOL-home) and [SponsorBlock](https://github.com/ajayyy/SponsorBlock)
-- 🔗 **[URL Scheme](docs/url-scheme.md)** — Open songs directly with `kaset://play?v=VIDEO_ID`; app-targeted YouTube watch and `youtu.be` links play in YouTube mode
-- ⚡️ **[Shortcuts, Siri & Spotlight](docs/shortcuts.md)** — Native actions to play music, playlists, and albums, control playback, and rate songs; Siri phrases; Library playlists and albums in Spotlight
-- 🤖 **[AppleScript Support](docs/applescript.md)** — Automate playback with scripts, Raycast, Alfred, and Shortcuts
+Specto has no analytics and no telemetry. You sign in on Google's own page inside the app; your session stays on your Mac, in the Keychain. Nothing is sent anywhere except to the services you use.
 
 ## Requirements
 
-- macOS 15.4 or later
-- Apple Intelligence features require macOS 26.0 or later
-- [Google](https://accounts.google.com) account for YouTube Music and YouTube personalization
+- macOS 15.4 or later (macOS 26 for Liquid Glass and Apple Intelligence features)
+- A Google account for your subscriptions, library, and recommendations; a YouTube Premium or YouTube Music Premium subscription works as it does on the web
 
 ## Installation
 
-### Download
+1. Open the [latest release](https://github.com/czubaker/Specto/releases/latest) and download the `.dmg` file under **Assets**.
+2. Open it and drag **Specto** onto **Applications**.
+3. Open **Specto** from **Applications**.
 
-1. Go to the [latest release](https://github.com/sozercan/kaset/releases/latest) page.
-2. Under **Assets**, click the file whose name ends in `.dmg` to download it.
-3. Open the downloaded `.dmg` file from your **Downloads** folder.
-4. In the window that appears, drag the **Kaset** icon onto the **Applications** folder.
-5. Open **Kaset** from your **Applications** folder.
+Specto isn't notarized by Apple yet, so the first launch shows a warning that the app can't be verified. Allow it once in either of these ways:
 
-### Opening Kaset for the First Time
+- **System Settings:** try to open Specto, click **Done**, then go to **System Settings → Privacy & Security** and click **Open Anyway** next to Specto.
+- **Terminal:**
 
-Kaset isn't signed or notarized by Apple, so the first time you open it, macOS shows a warning that the app can't be verified. This is expected. Use **one** of the options below to allow it. You only need to do this once.
+  ```bash
+  xattr -dr com.apple.quarantine /Applications/Specto.app
+  ```
 
-**Option 1: System Settings (no Terminal needed)**
+## Building from source
 
-1. Try to open Kaset once, then close the warning by clicking **Done**.
-2. Open **System Settings** and go to **Privacy & Security**.
-3. Scroll down to the **Security** section and click **Open Anyway** next to Kaset.
-4. Click **Open Anyway** again in the pop-up, then enter your password or use Touch ID.
-
-**Option 2: Terminal**
-
-1. Open **Terminal**: press `⌘ Space`, type `Terminal`, and press Return.
-2. Copy the command below, paste it into the Terminal window, and press Return:
-
-   ```bash
-   xattr -dr com.apple.quarantine /Applications/Kaset.app
-   ```
-
-3. Open Kaset from your **Applications** folder as usual.
-
-### Homebrew
-
-If you already use [Homebrew](https://brew.sh), you can install Kaset with:
+You need Xcode 26 or later.
 
 ```bash
-brew install sozercan/repo/kaset
+git clone https://github.com/czubaker/Specto.git
+cd Specto
+swift build                                     # build
+swift test --skip SpectoUITests --no-parallel   # run the unit tests
+Scripts/build-app.sh debug                      # package Specto.app into .build/app
 ```
 
-Homebrew handles the security warning for you, so you can skip the steps above.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the architecture, coding guidelines, and how changes are reviewed.
 
-## Contributing
+## Credits
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, architecture, and coding guidelines.
+Specto began as a fork of **[Kaset](https://github.com/sozercan/kaset)** by Sertaç Özercan and builds on its foundations: the YouTube Music client, the WebKit playback engine, and much more. Thank you.
 
-We welcome AI-assisted contributions! You can submit traditional PRs or **prompt requests** — share the AI prompt that generates your changes, and maintainers can review the intent before running the code. See the [AI-Assisted Contributions](CONTRIBUTING.md#ai-assisted-contributions--prompt-requests) section for details.
+Some features are adapted from **[Kaset Plus](https://github.com/Yoddikko/kasetPlus)** by Yoddikko. Updates are delivered with **[Sparkle](https://sparkle-project.org)**. See [NOTICES](NOTICES.md) for third-party licenses.
+
+## License
+
+Specto is released under the [MIT License](LICENSE).
 
 ## Disclaimer
 
-Kaset is an unofficial application and not affiliated with YouTube or Google Inc. in any way. "YouTube", "YouTube Music" and the "YouTube Logo" are registered trademarks of Google Inc.
+Specto is an unofficial app and is not affiliated with, endorsed by, or sponsored by Google or YouTube. "YouTube" and "YouTube Music" are trademarks of Google LLC.
