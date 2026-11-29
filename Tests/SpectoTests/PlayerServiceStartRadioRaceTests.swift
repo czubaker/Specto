@@ -9,9 +9,9 @@ struct PlayerServiceStartRadioRaceTests {
     var mockClient: MockYTMusicClient
 
     init() {
-        UserDefaults.standard.removeObject(forKey: "kaset.saved.queue")
-        UserDefaults.standard.removeObject(forKey: "kaset.saved.queueIndex")
-        UserDefaults.standard.removeObject(forKey: "kaset.saved.playbackSession")
+        UserDefaults.standard.removeObject(forKey: "specto.saved.queue")
+        UserDefaults.standard.removeObject(forKey: "specto.saved.queueIndex")
+        UserDefaults.standard.removeObject(forKey: "specto.saved.playbackSession")
         SingletonPlayerWebView.shared.currentVideoId = nil
 
         self.mockClient = MockYTMusicClient()
