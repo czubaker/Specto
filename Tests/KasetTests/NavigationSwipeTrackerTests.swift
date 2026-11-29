@@ -2,7 +2,7 @@ import AppKit
 import Testing
 @testable import Kaset
 
-/// Tests for the trackpad swipe-back recognizer.
+/// Tests for the trackpad page-swipe recognizer: back to the right, forward to the left.
 struct NavigationSwipeTrackerTests {
     private let distance = NavigationSwipeTracker.completionDistance
 
@@ -11,10 +11,10 @@ struct NavigationSwipeTrackerTests {
         var tracker = NavigationSwipeTracker()
 
         #expect(tracker.handle(.began, dx: 4, dy: 0, canGoBack: true) == .passThrough)
-        #expect(tracker.handle(.changed, dx: 10, dy: 1, canGoBack: true) == .tracking(progress: 14 / self.distance))
-        #expect(tracker.handle(.changed, dx: self.distance, dy: 0, canGoBack: true) == .tracking(progress: 1))
+        #expect(tracker.handle(.changed, dx: 10, dy: 1, canGoBack: true) == .tracking(.back, progress: 14 / self.distance))
+        #expect(tracker.handle(.changed, dx: self.distance, dy: 0, canGoBack: true) == .tracking(.back, progress: 1))
         #expect(tracker.isTracking)
-        #expect(tracker.handle(.ended, dx: 0, dy: 0, canGoBack: true) == .completed)
+        #expect(tracker.handle(.ended, dx: 0, dy: 0, canGoBack: true) == .completed(.back))
         #expect(!tracker.isTracking)
     }
 
@@ -28,8 +28,27 @@ struct NavigationSwipeTrackerTests {
         _ = tracker.handle(.began, dx: 0, dy: 0, canGoBack: true)
         _ = tracker.handle(.changed, dx: self.distance + 20, dy: 0, canGoBack: true)
         // Moving back past the start clamps at zero instead of going negative.
-        #expect(tracker.handle(.changed, dx: -400, dy: 0, canGoBack: true) == .tracking(progress: 0))
+        #expect(tracker.handle(.changed, dx: -400, dy: 0, canGoBack: true) == .tracking(.back, progress: 0))
         #expect(tracker.handle(.ended, dx: 0, dy: 0, canGoBack: true) == .cancelled)
+    }
+
+    @Test("A leftward swipe goes forward when there's a page to go forward to")
+    func leftwardSwipeGoesForward() {
+        var tracker = NavigationSwipeTracker()
+
+        #expect(tracker.handle(.began, dx: -4, dy: 0, canGoBack: true, canGoForward: true) == .passThrough)
+        #expect(tracker.handle(.changed, dx: -10, dy: 1, canGoBack: true, canGoForward: true) == .tracking(.forward, progress: 14 / self.distance))
+        #expect(tracker.direction == .forward)
+        // Moving back toward the start shortens it, clamped at zero.
+        #expect(tracker.handle(.changed, dx: 10, dy: 0, canGoBack: true) == .tracking(.forward, progress: 4 / self.distance))
+        #expect(tracker.handle(.changed, dx: 400, dy: 0, canGoBack: true) == .tracking(.forward, progress: 0))
+        #expect(tracker.handle(.changed, dx: -self.distance, dy: 0, canGoBack: true) == .tracking(.forward, progress: 1))
+        #expect(tracker.handle(.ended, dx: 0, dy: 0, canGoBack: true) == .completed(.forward))
+        #expect(tracker.direction == nil)
+
+        // A rightward swipe still goes back while Forward is possible.
+        _ = tracker.handle(.began, dx: 20, dy: 0, canGoBack: true, canGoForward: true)
+        #expect(tracker.direction == .back)
     }
 
     @Test("Vertical, diagonal, and leftward scrolls stay scrolls for the whole gesture")
@@ -44,11 +63,15 @@ struct NavigationSwipeTrackerTests {
         }
     }
 
-    @Test("Nothing is taken without a page to go back to")
+    @Test("Nothing is taken without a page to go back, or forward, to")
     func cannotGoBackPassesThrough() {
         var tracker = NavigationSwipeTracker()
-        #expect(tracker.handle(.began, dx: 30, dy: 0, canGoBack: false) == .passThrough)
+        #expect(tracker.handle(.began, dx: 30, dy: 0, canGoBack: false, canGoForward: true) == .passThrough)
         #expect(tracker.handle(.changed, dx: 200, dy: 0, canGoBack: true) == .passThrough)
+        #expect(tracker.handle(.ended, dx: 0, dy: 0, canGoBack: true) == .passThrough)
+
+        #expect(tracker.handle(.began, dx: -30, dy: 0, canGoBack: true, canGoForward: false) == .passThrough)
+        #expect(tracker.handle(.changed, dx: -200, dy: 0, canGoBack: true, canGoForward: true) == .passThrough)
         #expect(tracker.handle(.ended, dx: 0, dy: 0, canGoBack: true) == .passThrough)
     }
 
@@ -59,7 +82,7 @@ struct NavigationSwipeTrackerTests {
         #expect(tracker.handle(.changed, dx: 2, dy: 1, canGoBack: true) == .passThrough)
         #expect(tracker.isDeciding)
         #expect(!tracker.isTracking)
-        #expect(tracker.handle(.changed, dx: 6, dy: 0, canGoBack: true) == .tracking(progress: 10 / self.distance))
+        #expect(tracker.handle(.changed, dx: 6, dy: 0, canGoBack: true) == .tracking(.back, progress: 10 / self.distance))
     }
 
     @Test("Updates without a beginning, and cancelled gestures, are handled")

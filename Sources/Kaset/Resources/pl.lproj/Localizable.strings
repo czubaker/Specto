@@ -1019,3 +1019,6 @@
 "Unsubscribe" = "Anuluj subskrypcję";
 "Unsubscribe from %@?" = "Anulować subskrypcję kanału %@?";
 "Links" = "Linki";
+
+// Toolbar navigation
+"Forward" = "Dalej";

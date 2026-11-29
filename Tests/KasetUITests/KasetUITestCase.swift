@@ -35,8 +35,8 @@ enum TestAccessibilityID {
         }
     }
 
-    /// The ♪ / ▶ switcher beside Back, which kept the sidebar toggle's
-    /// identifiers.
+    /// The toolbar's button to the other source, beside Search. It kept the
+    /// sidebar toggle's identifiers: the one for the source it opens.
     enum SourceSwitcher {
         static let music = "sidebar.sourceToggle.music"
         static let video = "sidebar.sourceToggle.video"
@@ -64,6 +64,9 @@ enum TestAccessibilityID {
     enum MainWindow {
         static let container = "mainWindow"
         static let commandBarInput = "mainWindow.commandBarInput"
+        /// The toolbar's Back and Forward, at its leading end.
+        static let backButton = "mainWindow.back"
+        static let forwardButton = "mainWindow.forward"
     }
 
     enum PlayerBar {
@@ -416,7 +419,7 @@ class KasetUITestCase: XCTestCase {
 
     /// Opens Search with the toolbar's Search button, which also puts the
     /// cursor in the search field. Clicking it again on Search goes back to
-    /// Search's first page.
+    /// the page Search covered.
     func navigateToSearch() {
         self.navigateToTab(TestAccessibilityID.TabBar.searchButton)
     }

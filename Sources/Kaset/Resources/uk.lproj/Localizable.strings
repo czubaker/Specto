@@ -1019,3 +1019,6 @@
 "Unsubscribe" = "Скасувати підписку";
 "Unsubscribe from %@?" = "Скасувати підписку на %@?";
 "Links" = "Посилання";
+
+// Toolbar navigation
+"Forward" = "Вперед";

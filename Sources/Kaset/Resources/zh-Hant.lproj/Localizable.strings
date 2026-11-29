@@ -1017,3 +1017,6 @@
 "Unsubscribe" = "取消訂閱";
 "Unsubscribe from %@?" = "要取消訂閱%@嗎？";
 "Links" = "連結";
+
+// Toolbar navigation
+"Forward" = "前進";

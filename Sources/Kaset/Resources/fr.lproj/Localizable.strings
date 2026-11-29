@@ -1019,3 +1019,6 @@
 "Unsubscribe" = "Se désabonner";
 "Unsubscribe from %@?" = "Se désabonner de %@ ?";
 "Links" = "Liens";
+
+// Toolbar navigation
+"Forward" = "Suivant";

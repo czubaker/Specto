@@ -1019,3 +1019,6 @@
 "Unsubscribe" = "Berhenti berlangganan";
 "Unsubscribe from %@?" = "Berhenti berlangganan %@?";
 "Links" = "Tautan";
+
+// Toolbar navigation
+"Forward" = "Maju";

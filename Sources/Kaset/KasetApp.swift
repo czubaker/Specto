@@ -517,6 +517,19 @@ struct KasetApp: App {
             // Navigation commands, where the sidebar toggle was. Each routes
             // to the active source's equivalent tab.
             CommandGroup(replacing: .sidebar) {
+                // Back - ⌘[, Forward - ⌘], as in Safari and Finder
+                Button(String(localized: "Back")) {
+                    NavigationHistory.shared.goBack()
+                }
+                .keyboardShortcut("[", modifiers: .command)
+                .disabled(!NavigationHistory.shared.canGoBack)
+
+                Button(String(localized: "Forward")) {
+                    NavigationHistory.shared.goForward()
+                }
+                .keyboardShortcut("]", modifiers: .command)
+                .disabled(!NavigationHistory.shared.canGoForward)
+
                 Button(String(localized: "Refresh")) {
                     self.homeRefreshRequestID += 1
                 }

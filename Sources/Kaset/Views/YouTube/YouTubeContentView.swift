@@ -65,7 +65,11 @@ struct YouTubeContentView: View {
             self.handleSkipNavigationRequest(request)
         }
         .onChange(of: self.selection) { _, newSelection in
-            self.store.navigationPath = []
+            // Leaving Search puts back the page it covered (NavigationHistory).
+            self.store.navigationPath = NavigationHistory.shared.takePendingRestore(
+                for: .youtube(newSelection ?? .home),
+                as: [YouTubeRoute].self
+            ) ?? []
             // Returning to Home with its tab is one way back after watching
             // (watch from any section, then pick Home). The path is already — or
             // just reset to — empty, so the depth trigger below won't fire; drive

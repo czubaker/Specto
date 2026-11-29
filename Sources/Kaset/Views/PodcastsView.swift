@@ -271,12 +271,14 @@ struct PodcastShowView: View {
     /// Number of episodes to show in the preview
     private let previewEpisodeCount = 5
 
-    /// Goes back from All Episodes opened with the See All button.
+    /// Goes back from All Episodes opened with the See All button, and
+    /// forward to it again.
     private var allEpisodesSwipeBackAction: NavigationSwipeBackAction {
         let isPresented = self.$showAllEpisodes
         return NavigationSwipeBackAction(
             canGoBack: { isPresented.wrappedValue },
-            goBack: { isPresented.wrappedValue = false }
+            goBack: { isPresented.wrappedValue = false },
+            goForward: { isPresented.wrappedValue = true }
         )
     }
 

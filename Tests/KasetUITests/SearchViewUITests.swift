@@ -128,7 +128,7 @@ final class SearchViewUITests: KasetUITestCase {
         XCTAssertTrue(self.waitForPage(titled: "Search"), "Search title should be visible")
     }
 
-    func testReselectingSearchPopsNestedNavigationToRoot() {
+    func testCommandFOnSearchPopsNestedNavigationToRoot() {
         launchWithMockSearch(songCount: 1)
         navigateToSearch()
 
@@ -150,11 +150,13 @@ final class SearchViewUITests: KasetUITestCase {
             "Navigating to the album should hide the Search root"
         )
 
-        navigateToSearch()
+        // ⌘F on Search goes back to its first page; the Search button would
+        // leave Search.
+        app.typeKey("f", modifierFlags: .command)
 
         XCTAssertTrue(
             waitForHittable(searchField),
-            "Re-selecting Search should pop its nested navigation and restore the search field"
+            "⌘F on Search should pop its nested navigation and restore the search field"
         )
     }
 }

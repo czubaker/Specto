@@ -1019,3 +1019,6 @@
 "Unsubscribe" = "Abo beenden";
 "Unsubscribe from %@?" = "Abo von %@ beenden?";
 "Links" = "Links";
+
+// Toolbar navigation
+"Forward" = "Vorwärts";

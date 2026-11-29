@@ -1019,3 +1019,6 @@
 "Unsubscribe" = "Abonelikten çık";
 "Unsubscribe from %@?" = "%@ aboneliğinden çıkılsın mı?";
 "Links" = "Bağlantılar";
+
+// Toolbar navigation
+"Forward" = "İleri";

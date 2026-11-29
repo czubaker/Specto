@@ -3,17 +3,17 @@ import SwiftUI
 // MARK: - MainWindowToolbar
 
 /// The main window's toolbar, which holds its navigation now that there is no
-/// sidebar (ADR-0052): Back, and the source switcher when the app shows both
-/// experiences, at the leading end; the section tabs in the middle; Search,
-/// YouTube's notifications, and the account menu at the trailing end. It's
-/// fixed, not customizable, and shows no window title: each page has its
-/// own header.
+/// sidebar (ADR-0052): Back and Forward at the leading end; the section tabs
+/// in the middle; the button to the other source when the app shows both
+/// experiences, Search, YouTube's notifications, and the account menu at the
+/// trailing end. It's fixed, not customizable, and shows no window title:
+/// each page has its own header.
 ///
 /// It sits outside the sections' navigation stacks, so a pushed page keeps
 /// it, and adds its own buttons after it.
 struct MainWindowToolbar: ToolbarContent {
     let source: AppSource
-    let showsSourceSwitcher: Bool
+    let showsSourceButton: Bool
     let musicTabs: [NavigationItem]
     let musicSelection: NavigationItem?
     let youtubeTabs: [YouTubeNavigationItem]
@@ -36,17 +36,14 @@ struct MainWindowToolbar: ToolbarContent {
     let performAccountMenuAction: (AccountMenuAction) -> Void
 
     var body: some ToolbarContent {
+        // One capsule with a thin divider, as in Safari. Two items would
+        // share a capsule without the divider.
         ToolbarItem(placement: .navigation) {
-            ToolbarBackButton()
-        }
-        if self.showsSourceSwitcher {
-            // On macOS 26 AppKit puts it in Back's glass capsule (it ignores
-            // a fixed space at the leading end, and a clear item to split
-            // them is at least 44pt wide), so it starts with a divider, like
-            // a back/forward pair.
-            ToolbarItem(placement: .navigation) {
-                ToolbarSourceSwitcher()
+            ControlGroup {
+                ToolbarBackButton()
+                ToolbarForwardButton()
             }
+            .controlGroupStyle(.navigation)
         }
 
         // The toolbar's own glass capsule holds the tabs, as it does its
@@ -58,7 +55,7 @@ struct MainWindowToolbar: ToolbarContent {
                 musicSelection: self.musicSelection,
                 youtubeTabs: self.youtubeTabs,
                 youtubeSelection: self.youtubeSelection,
-                showsSourceSwitcher: self.showsSourceSwitcher,
+                showsSourceButton: self.showsSourceButton,
                 showsNotifications: self.notifications != nil,
                 state: self.state,
                 selectMusicTab: self.selectMusicTab,
@@ -72,6 +69,17 @@ struct MainWindowToolbar: ToolbarContent {
         if let ask = self.watchPageAsk, ask.isAvailable {
             ToolbarItem(placement: .automatic) {
                 YouTubeAskToolbarButton(viewModel: ask)
+            }
+            self.gap
+        }
+
+        // In a circle of its own beside Search, like the other trailing
+        // buttons. At the leading end AppKit would put it in the Back and
+        // Forward capsule: it ignores a fixed space there, and a clear item
+        // to split them is at least 44pt wide.
+        if self.showsSourceButton {
+            ToolbarItem(placement: .automatic) {
+                ToolbarSourceButton()
             }
             self.gap
         }
@@ -112,7 +120,8 @@ struct MainWindowToolbar: ToolbarContent {
         }
     }
 
-    /// Opens Search and puts the cursor in its field (⌘F does the same).
+    /// Opens Search and puts the cursor in its field, as ⌘F does; on Search,
+    /// goes back to the page Search covered.
     private var searchButton: some View {
         Button(action: self.search) {
             Label(String(localized: "Search"), systemImage: "magnifyingglass")
@@ -186,7 +195,7 @@ private struct MainWindowTabBar: View {
     let musicSelection: NavigationItem?
     let youtubeTabs: [YouTubeNavigationItem]
     let youtubeSelection: YouTubeNavigationItem?
-    let showsSourceSwitcher: Bool
+    let showsSourceButton: Bool
     let showsNotifications: Bool
     let state: MainWindowToolbarState
     let selectMusicTab: (NavigationItem) -> Void
@@ -195,8 +204,11 @@ private struct MainWindowTabBar: View {
     var body: some View {
         let maxWidth = ToolbarTabBarLayout.maxWidth(
             windowWidth: self.state.windowWidth,
-            leadingExtent: ToolbarTabBarLayout.leadingExtent(showsSourceSwitcher: self.showsSourceSwitcher),
-            trailingExtent: ToolbarTabBarLayout.trailingExtent(showsNotifications: self.showsNotifications)
+            leadingExtent: ToolbarTabBarLayout.leadingExtent,
+            trailingExtent: ToolbarTabBarLayout.trailingExtent(
+                showsSourceButton: self.showsSourceButton,
+                showsNotifications: self.showsNotifications
+            )
         )
         switch self.source {
         case .music:

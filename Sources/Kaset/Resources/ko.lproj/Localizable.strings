@@ -1019,3 +1019,6 @@
 "Unsubscribe" = "구독 취소";
 "Unsubscribe from %@?" = "%@ 구독을 취소할까요?";
 "Links" = "링크";
+
+// Toolbar navigation
+"Forward" = "앞으로";

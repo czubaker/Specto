@@ -1019,3 +1019,6 @@
 "Unsubscribe" = "Avsluta prenumerationen";
 "Unsubscribe from %@?" = "Avsluta prenumerationen på %@?";
 "Links" = "Länkar";
+
+// Toolbar navigation
+"Forward" = "Framåt";

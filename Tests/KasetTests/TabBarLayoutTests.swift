@@ -145,8 +145,9 @@ struct ToolbarTabBarLayoutTests {
         let width = ToolbarTabBarLayout.maxWidth(windowWidth: 1000, leadingExtent: 200, trailingExtent: 150)
         #expect(width == 576)
         #expect(ToolbarTabBarLayout.maxWidth(windowWidth: 300, leadingExtent: 200, trailingExtent: 150) == 0)
-        #expect(ToolbarTabBarLayout.leadingExtent(showsSourceSwitcher: true) > ToolbarTabBarLayout.leadingExtent(showsSourceSwitcher: false))
-        #expect(ToolbarTabBarLayout.trailingExtent(showsNotifications: true) > ToolbarTabBarLayout.trailingExtent(showsNotifications: false))
+        let plain = ToolbarTabBarLayout.trailingExtent(showsSourceButton: false, showsNotifications: false)
+        #expect(ToolbarTabBarLayout.trailingExtent(showsSourceButton: false, showsNotifications: true) > plain)
+        #expect(ToolbarTabBarLayout.trailingExtent(showsSourceButton: true, showsNotifications: false) > plain)
     }
 
     @Test("The standard tabs fit the narrowest window in English")
@@ -154,8 +155,8 @@ struct ToolbarTabBarLayoutTests {
     func standardTabsFitNarrowestWindow() {
         let maxWidth = ToolbarTabBarLayout.maxWidth(
             windowWidth: MainWindowLayout.minimumWidth,
-            leadingExtent: ToolbarTabBarLayout.leadingExtent(showsSourceSwitcher: true),
-            trailingExtent: ToolbarTabBarLayout.trailingExtent(showsNotifications: true)
+            leadingExtent: ToolbarTabBarLayout.leadingExtent,
+            trailingExtent: ToolbarTabBarLayout.trailingExtent(showsSourceButton: true, showsNotifications: true)
         )
         for titles in [
             ["Home", "Subscriptions", "Watch Later", "History", "Playlists", "Shorts"],

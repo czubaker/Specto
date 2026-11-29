@@ -1014,3 +1014,6 @@
 "Unsubscribe" = "登録解除";
 "Unsubscribe from %@?" = "%@ のチャンネル登録を解除しますか？";
 "Links" = "リンク";
+
+// Toolbar navigation
+"Forward" = "進む";

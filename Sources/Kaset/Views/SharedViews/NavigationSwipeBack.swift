@@ -4,7 +4,8 @@ import SwiftUI
 // MARK: - NavigationSwipeTracker
 
 /// Recognizes the trackpad's two-finger "swipe between pages" gesture as a
-/// request to go back, and reports how far along it is for the indicator.
+/// request to go back (fingers moving right) or forward (left), and reports
+/// how far along it is for the indicator.
 ///
 /// Fed with scroll phases and deltas normalized so a positive `dx` means the
 /// fingers moved right, whatever the natural scrolling setting.
@@ -23,13 +24,20 @@ struct NavigationSwipeTracker: Equatable {
         case cancelled
     }
 
+    enum Direction: Equatable {
+        /// Fingers moving right, as in a browser.
+        case back
+        /// Fingers moving left.
+        case forward
+    }
+
     enum Outcome: Equatable {
-        /// Not a back swipe: the event belongs to the content.
+        /// Not a page swipe: the event belongs to the content.
         case passThrough
-        /// A back swipe in progress: the event is consumed.
-        case tracking(progress: CGFloat)
-        /// The swipe ended past the completion distance: go back.
-        case completed
+        /// A swipe in progress: the event is consumed.
+        case tracking(Direction, progress: CGFloat)
+        /// The swipe ended past the completion distance: go that way.
+        case completed(Direction)
         /// The swipe fell short or was abandoned.
         case cancelled
     }
@@ -37,7 +45,8 @@ struct NavigationSwipeTracker: Equatable {
     private enum State: Equatable {
         case idle
         case deciding(dx: CGFloat, dy: CGFloat)
-        case tracking(offset: CGFloat)
+        /// `offset` is the travel in the swipe's direction.
+        case tracking(Direction, offset: CGFloat)
         case rejected
     }
 
@@ -50,8 +59,16 @@ struct NavigationSwipeTracker: Equatable {
         return false
     }
 
+    /// The direction of the swipe being tracked.
+    var direction: Direction? {
+        if case let .tracking(direction, _) = self.state {
+            return direction
+        }
+        return nil
+    }
+
     /// Whether the current gesture's direction is still undecided, the only
-    /// time `handle` reads `canGoBack` after `.began`.
+    /// time `handle` reads `canGoBack` and `canGoForward` after `.began`.
     var isDeciding: Bool {
         if case .deciding = self.state {
             return true
@@ -59,20 +76,22 @@ struct NavigationSwipeTracker: Equatable {
         return false
     }
 
-    /// - Parameter canGoBack: whether this swipe may go back right now: there
-    ///   is a page to return to and no horizontal scroller under the pointer
-    ///   that still has room to scroll toward its leading edge.
-    mutating func handle(_ phase: Phase, dx: CGFloat, dy: CGFloat, canGoBack: Bool) -> Outcome {
+    /// - Parameters:
+    ///   - canGoBack: whether this swipe may go back right now: there is a
+    ///     page to return to and no horizontal scroller under the pointer that
+    ///     still has room to scroll the way the swipe moves it.
+    ///   - canGoForward: the same for going forward to a page Back left.
+    mutating func handle(_ phase: Phase, dx: CGFloat, dy: CGFloat, canGoBack: Bool, canGoForward: Bool = false) -> Outcome {
         switch phase {
         case .began:
             self.state = .deciding(dx: 0, dy: 0)
-            return self.accumulate(dx: dx, dy: dy, canGoBack: canGoBack)
+            return self.accumulate(dx: dx, dy: dy, canGoBack: canGoBack, canGoForward: canGoForward)
         case .changed:
-            return self.accumulate(dx: dx, dy: dy, canGoBack: canGoBack)
+            return self.accumulate(dx: dx, dy: dy, canGoBack: canGoBack, canGoForward: canGoForward)
         case .ended:
             defer { self.state = .idle }
-            if case let .tracking(offset) = self.state {
-                return offset >= Self.completionDistance ? .completed : .cancelled
+            if case let .tracking(direction, offset) = self.state {
+                return offset >= Self.completionDistance ? .completed(direction) : .cancelled
             }
             return .passThrough
         case .cancelled:
@@ -105,7 +124,7 @@ struct NavigationSwipeTracker: Equatable {
             : visible.minX < maxOriginX - 1
     }
 
-    private mutating func accumulate(dx: CGFloat, dy: CGFloat, canGoBack: Bool) -> Outcome {
+    private mutating func accumulate(dx: CGFloat, dy: CGFloat, canGoBack: Bool, canGoForward: Bool) -> Outcome {
         switch self.state {
         case .idle, .rejected:
             return .passThrough
@@ -116,17 +135,20 @@ struct NavigationSwipeTracker: Equatable {
                 self.state = .deciding(dx: x, dy: y)
                 return .passThrough
             }
-            // Mostly rightward: a diagonal or vertical scroll stays a scroll.
-            guard canGoBack, x > 0, x > abs(y) * 2 else {
+            // Mostly sideways: a diagonal or vertical scroll stays a scroll.
+            let direction: Direction = x > 0 ? .back : .forward
+            let isAllowed = direction == .back ? canGoBack : canGoForward
+            guard isAllowed, x != 0, abs(x) > abs(y) * 2 else {
                 self.state = .rejected
                 return .passThrough
             }
-            self.state = .tracking(offset: x)
-            return .tracking(progress: Self.progress(forOffset: x))
-        case let .tracking(offset):
-            let newOffset = max(offset + dx, 0)
-            self.state = .tracking(offset: newOffset)
-            return .tracking(progress: Self.progress(forOffset: newOffset))
+            self.state = .tracking(direction, offset: abs(x))
+            return .tracking(direction, progress: Self.progress(forOffset: abs(x)))
+        case let .tracking(direction, offset):
+            let travel = direction == .back ? dx : -dx
+            let newOffset = max(offset + travel, 0)
+            self.state = .tracking(direction, offset: newOffset)
+            return .tracking(direction, progress: Self.progress(forOffset: newOffset))
         }
     }
 }
@@ -136,20 +158,71 @@ struct NavigationSwipeTracker: Equatable {
 /// Goes back one level in the enclosing navigation stack. Provided by
 /// `navigationSwipeBack(path:)` on the stack to its root content, where the
 /// destination builders hand it to each pushed page.
+///
+/// Back goes through ``NavigationHistory``, which keeps what it closed so
+/// Forward can open it again.
 struct NavigationSwipeBackAction: @unchecked Sendable {
     let canGoBack: @MainActor () -> Bool
     let goBack: @MainActor () -> Void
+    /// Opens again what `goBack` closed, for a page pushed by a flag rather
+    /// than a path; nil when Forward can't bring it back.
+    let goForward: (@MainActor () -> Void)?
+    /// For a stack's path: goes back and says how Forward returns.
+    let goBackReturningForward: (@MainActor () -> NavigationForwardStep?)?
+
+    /// For a page pushed by a flag: `goBack` clears the flag, `goForward`
+    /// sets it again.
+    init(
+        canGoBack: @escaping @MainActor () -> Bool,
+        goBack: @escaping @MainActor () -> Void,
+        goForward: (@MainActor () -> Void)? = nil
+    ) {
+        self.canGoBack = canGoBack
+        self.goBack = goBack
+        self.goForward = goForward
+        self.goBackReturningForward = nil
+    }
+
+    /// For a stack's path: `goBackReturningForward` pops a page and returns
+    /// how to push it again.
+    init(
+        canGoBack: @escaping @MainActor () -> Bool,
+        goBackReturningForward: @escaping @MainActor () -> NavigationForwardStep?
+    ) {
+        self.canGoBack = canGoBack
+        self.goBack = { _ = goBackReturningForward() }
+        self.goForward = nil
+        self.goBackReturningForward = goBackReturningForward
+    }
+}
+
+// MARK: - NavigationForwardStep
+
+/// What Back closed, kept by ``NavigationHistory`` so Forward can open it
+/// again.
+struct NavigationForwardStep {
+    /// Whether the window still shows what Back left: a newer navigation, or
+    /// the stack going away, makes the step stale.
+    let isCurrent: @MainActor () -> Bool
+    let goForward: @MainActor () -> Void
 }
 
 extension EnvironmentValues {
     @Entry var navigationSwipeBackAction: NavigationSwipeBackAction?
+    /// Whether this is a page pushed onto a navigation stack rather than a
+    /// section's root page. Set by `navigationSwipeBackTarget(_:)`.
+    @Entry var isPushedNavigationPage = false
+    /// Names the section whose navigation stack is below, so Search can put
+    /// its path back (``NavigationHistory``). Set by the main window.
+    @Entry var navigationStackKey: NavigationStackKey?
 }
 
 // MARK: - View Modifiers
 
 extension View {
     /// Lets pages pushed onto this stack go back with a trackpad swipe to the
-    /// right, the way browsers do.
+    /// right, the way browsers do, and with the toolbar's Back, whose pages
+    /// Forward can open again.
     ///
     /// Apply to each `NavigationStack` that has a path. The destination
     /// builders pass the action on to each pushed page, whose
@@ -157,31 +230,21 @@ extension View {
     /// can't carry the target: SwiftUI detaches a covered page's views from
     /// the window, so only the page on top is reachable.
     func navigationSwipeBack(path: Binding<NavigationPath>) -> some View {
-        self.environment(
-            \.navigationSwipeBackAction,
-            NavigationSwipeBackAction(
-                canGoBack: { !path.wrappedValue.isEmpty },
-                goBack: {
-                    guard !path.wrappedValue.isEmpty else { return }
-                    path.wrappedValue.removeLast()
-                }
-            )
-        )
+        self.modifier(NavigationStackHistoryModifier(
+            path: path,
+            isEmpty: \.isEmpty,
+            removeLast: { $0.removeLast() }
+        ))
     }
 
     /// `navigationSwipeBack(path:)` for a stack whose path is a typed array,
     /// like YouTube's `[YouTubeRoute]`.
-    func navigationSwipeBack(path: Binding<[some Any]>) -> some View {
-        self.environment(
-            \.navigationSwipeBackAction,
-            NavigationSwipeBackAction(
-                canGoBack: { !path.wrappedValue.isEmpty },
-                goBack: {
-                    guard !path.wrappedValue.isEmpty else { return }
-                    path.wrappedValue.removeLast()
-                }
-            )
-        )
+    func navigationSwipeBack(path: Binding<[some Equatable]>) -> some View {
+        self.modifier(NavigationStackHistoryModifier(
+            path: path,
+            isEmpty: \.isEmpty,
+            removeLast: { $0.removeLast() }
+        ))
     }
 
     /// Tracks the trackpad swipe back on a pushed page and shows its indicator.
@@ -200,6 +263,13 @@ extension View {
         self.modifier(NavigationSwipeBackTargetModifier(action: action))
     }
 
+    /// Goes forward with a trackpad swipe to the left, to a page Back left,
+    /// anywhere in the window, and shows the indicator at its trailing edge.
+    /// Applied once, to the main window's content.
+    func navigationSwipeForwardTarget() -> some View {
+        self.modifier(NavigationSwipeForwardTargetModifier())
+    }
+
     /// `navigationDestination(for:destination:)` whose pages go back with the
     /// trackpad swipe. Use it for destinations a view declares itself, outside
     /// the shared destination builders. Like them, it reads the stack's action
@@ -210,6 +280,95 @@ extension View {
     ) -> some View {
         self.modifier(SwipeBackNavigationDestinationModifier(destination: destination))
     }
+}
+
+// MARK: - NavigationStackHistoryModifier
+
+/// Hands a stack's Back to its pages, and tells ``NavigationHistory`` about
+/// the stack: each change to its path (a new page makes Forward stale), and
+/// its path for Search's way back, which it also puts back when Search asks.
+private struct NavigationStackHistoryModifier<Path: Equatable>: ViewModifier {
+    @Binding var path: Path
+    let isEmpty: (Path) -> Bool
+    let removeLast: (inout Path) -> Void
+
+    @Environment(\.navigationStackKey) private var key
+    /// Says whether the stack is on screen: a Forward step for a stack
+    /// that's gone would write to state nobody shows.
+    @State private var token = NavigationStackToken()
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.navigationSwipeBackAction, self.action)
+            .onAppear {
+                if let key = self.key, key.restoresOnAppear,
+                   let restored = NavigationHistory.shared.takePendingRestore(for: key, as: Path.self)
+                {
+                    var transaction = Transaction()
+                    transaction.disablesAnimations = true
+                    withTransaction(transaction) {
+                        self.path = restored
+                    }
+                }
+                self.token.isOnScreen = true
+                self.notePath()
+            }
+            .onDisappear {
+                // Another section, or the other source: its Forward steps
+                // would write to a stack nobody shows.
+                self.token.isOnScreen = false
+                NavigationHistory.shared.revalidateForward()
+            }
+            .onChange(of: self.path) {
+                self.notePath()
+                NavigationHistory.shared.stackPathDidChange()
+            }
+    }
+
+    private func notePath() {
+        guard let key = self.key else { return }
+        NavigationHistory.shared.notePath(self.path, for: key)
+    }
+
+    private var action: NavigationSwipeBackAction {
+        .popping(self.$path, isEmpty: self.isEmpty, removeLast: self.removeLast, stack: self.token)
+    }
+}
+
+extension NavigationSwipeBackAction {
+    /// Back for a stack's path: pops the last page. Forward pushes it again
+    /// while the path is still where Back left it and the stack (`stack`)
+    /// is still there.
+    @MainActor
+    static func popping<Path: Equatable>(
+        _ path: Binding<Path>,
+        isEmpty: @escaping (Path) -> Bool,
+        removeLast: @escaping (inout Path) -> Void,
+        stack token: NavigationStackToken
+    ) -> Self {
+        Self(
+            canGoBack: { !isEmpty(path.wrappedValue) },
+            goBackReturningForward: { [weak token] in
+                guard !isEmpty(path.wrappedValue) else { return nil }
+                let before = path.wrappedValue
+                removeLast(&path.wrappedValue)
+                let after = path.wrappedValue
+                return NavigationForwardStep(
+                    isCurrent: { [weak token] in token?.isOnScreen == true && path.wrappedValue == after },
+                    goForward: { path.wrappedValue = before }
+                )
+            }
+        )
+    }
+}
+
+// MARK: - NavigationStackToken
+
+/// Stands for a navigation stack in its Forward steps, which go stale once
+/// it leaves the screen or goes away.
+@MainActor
+final class NavigationStackToken {
+    var isOnScreen = true
 }
 
 // MARK: - SwipeBackNavigationDestinationModifier
@@ -239,6 +398,7 @@ private struct NavigationSwipeBackTargetModifier: ViewModifier {
         content
             // Destinations the page declares itself read the action from here.
             .environment(\.navigationSwipeBackAction, self.action)
+            .environment(\.isPushedNavigationPage, self.action != nil)
             // The toolbar's own Back button replaces the stack's.
             .navigationBarBackButtonHidden(self.action != nil)
             .background {
@@ -252,27 +412,16 @@ private struct NavigationSwipeBackTargetModifier: ViewModifier {
                 if let action = self.action, self.settings.swipeToGoBackEnabled {
                     NavigationSwipeTarget(
                         canGoBack: action.canGoBack,
+                        canGoForward: nil,
                         onProgress: { self.progress = $0 },
-                        onGoBack: action.goBack
+                        onComplete: { _ in NavigationHistory.shared.goBack(with: action) }
                     )
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
                 }
             }
             .overlay {
-                ZStack(alignment: .leading) {
-                    if let progress = self.progress {
-                        NavigationSwipeIndicator(progress: progress)
-                            .transition(.opacity)
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                // The gesture is a rightward swipe in every language, so the
-                // indicator enters from the left edge in right-to-left ones too.
-                .environment(\.layoutDirection, .leftToRight)
-                .animation(AppAnimation.quick, value: self.progress == nil)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
+                NavigationSwipeIndicatorLayer(direction: .back, progress: self.progress)
             }
             .onChange(of: self.settings.swipeToGoBackEnabled) { _, isEnabled in
                 if !isEnabled {
@@ -282,11 +431,67 @@ private struct NavigationSwipeBackTargetModifier: ViewModifier {
     }
 }
 
+// MARK: - NavigationSwipeForwardTargetModifier
+
+private struct NavigationSwipeForwardTargetModifier: ViewModifier {
+    @State private var settings = SettingsManager.shared
+    @State private var progress: CGFloat?
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                if self.settings.swipeToGoBackEnabled {
+                    NavigationSwipeTarget(
+                        canGoBack: nil,
+                        canGoForward: { NavigationHistory.shared.canGoForward },
+                        onProgress: { self.progress = $0 },
+                        onComplete: { _ in NavigationHistory.shared.goForward() }
+                    )
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                }
+            }
+            .overlay {
+                NavigationSwipeIndicatorLayer(direction: .forward, progress: self.progress)
+            }
+            .onChange(of: self.settings.swipeToGoBackEnabled) { _, isEnabled in
+                if !isEnabled {
+                    self.progress = nil
+                }
+            }
+    }
+}
+
+// MARK: - NavigationSwipeIndicatorLayer
+
+/// Holds the indicator at the edge the swipe comes from.
+private struct NavigationSwipeIndicatorLayer: View {
+    let direction: NavigationSwipeTracker.Direction
+    let progress: CGFloat?
+
+    var body: some View {
+        ZStack(alignment: self.direction == .back ? .leading : .trailing) {
+            if let progress = self.progress {
+                NavigationSwipeIndicator(direction: self.direction, progress: progress)
+                    .transition(.opacity)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: self.direction == .back ? .leading : .trailing)
+        // The gesture is a rightward swipe back in every language, so the
+        // indicator enters from the left edge in right-to-left ones too.
+        .environment(\.layoutDirection, .leftToRight)
+        .animation(AppAnimation.quick, value: self.progress == nil)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 // MARK: - NavigationSwipeIndicator
 
-/// A chevron that slides in from the leading edge as the swipe progresses and
-/// fills once letting go would go back.
+/// A chevron that slides in from the edge as the swipe progresses and fills
+/// once letting go would go that way.
 private struct NavigationSwipeIndicator: View {
+    let direction: NavigationSwipeTracker.Direction
     let progress: CGFloat
 
     private static let diameter: CGFloat = 40
@@ -296,15 +501,20 @@ private struct NavigationSwipeIndicator: View {
         self.progress >= 1
     }
 
+    private var offset: CGFloat {
+        let shift = -Self.diameter + self.progress * Self.travel
+        return self.direction == .back ? shift : -shift
+    }
+
     var body: some View {
-        Image(systemName: "chevron.backward")
+        Image(systemName: self.direction == .back ? "chevron.backward" : "chevron.forward")
             .font(.system(size: 16, weight: .semibold))
             .foregroundStyle(self.isArmed ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
             .frame(width: Self.diameter, height: Self.diameter)
             .compatGlass(tint: self.isArmed ? .accentColor : nil, in: .circle)
             .scaleEffect(self.isArmed ? 1.08 : 0.9)
             .opacity(min(1, 0.25 + self.progress))
-            .offset(x: -Self.diameter + self.progress * Self.travel)
+            .offset(x: self.offset)
             .animation(AppAnimation.quick, value: self.isArmed)
             .onChange(of: self.isArmed) { _, isArmed in
                 if isArmed {
@@ -316,11 +526,13 @@ private struct NavigationSwipeIndicator: View {
 
 // MARK: - NavigationSwipeTarget
 
-/// Registers its page with ``NavigationSwipeMonitor``.
+/// Registers its page (or, going forward, the window) with
+/// ``NavigationSwipeMonitor``.
 private struct NavigationSwipeTarget: NSViewRepresentable {
-    let canGoBack: @MainActor () -> Bool
+    let canGoBack: (@MainActor () -> Bool)?
+    let canGoForward: (@MainActor () -> Bool)?
     let onProgress: @MainActor (CGFloat?) -> Void
-    let onGoBack: @MainActor () -> Void
+    let onComplete: @MainActor (NavigationSwipeTracker.Direction) -> Void
 
     func makeNSView(context _: Context) -> NavigationSwipeTargetView {
         let view = NavigationSwipeTargetView(frame: .zero)
@@ -340,8 +552,9 @@ private struct NavigationSwipeTarget: NSViewRepresentable {
 
     private func update(_ view: NavigationSwipeTargetView) {
         view.canGoBack = self.canGoBack
+        view.canGoForward = self.canGoForward
         view.onProgress = self.onProgress
-        view.onGoBack = self.onGoBack
+        view.onComplete = self.onComplete
     }
 }
 
@@ -350,11 +563,19 @@ private struct NavigationSwipeTarget: NSViewRepresentable {
 @MainActor
 final class NavigationSwipeTargetView: NSView {
     var canGoBack: (@MainActor () -> Bool)?
+    var canGoForward: (@MainActor () -> Bool)?
     var onProgress: (@MainActor (CGFloat?) -> Void)?
-    var onGoBack: (@MainActor () -> Void)?
+    var onComplete: (@MainActor (NavigationSwipeTracker.Direction) -> Void)?
 
     override func hitTest(_: NSPoint) -> NSView? {
         nil
+    }
+
+    func canGo(_ direction: NavigationSwipeTracker.Direction) -> Bool {
+        switch direction {
+        case .back: self.canGoBack?() ?? false
+        case .forward: self.canGoForward?() ?? false
+        }
     }
 
     /// Whether the event's pointer location is over this page in its window.
@@ -373,8 +594,9 @@ final class NavigationSwipeTargetView: NSView {
 
 // MARK: - NavigationSwipeMonitor
 
-/// One app-wide event monitor that routes each trackpad swipe to the
-/// innermost pushed page under the pointer.
+/// One app-wide event monitor that routes each trackpad swipe back to the
+/// innermost pushed page under the pointer, and each swipe forward to the
+/// window.
 @MainActor
 final class NavigationSwipeMonitor {
     static let shared = NavigationSwipeMonitor()
@@ -382,11 +604,15 @@ final class NavigationSwipeMonitor {
     private var targets: [WeakTarget] = []
     private var monitor: Any?
     private var tracker = NavigationSwipeTracker()
+    /// The targets under the pointer when the gesture began, one for each
+    /// way it may go, until its direction is decided.
+    private weak var backTarget: NavigationSwipeTargetView?
+    private weak var forwardTarget: NavigationSwipeTargetView?
     private weak var activeTarget: NavigationSwipeTargetView?
     /// After a tracked swipe, its momentum scroll would move the page.
     private var swallowsMomentum = false
-    /// When a tracked swipe last went back.
-    private var lastTrackedBack: ContinuousClock.Instant?
+    /// When a tracked swipe last went back or forward.
+    private var lastTrackedSwipe: ContinuousClock.Instant?
 
     private struct WeakTarget {
         weak var view: NavigationSwipeTargetView?
@@ -432,18 +658,15 @@ final class NavigationSwipeMonitor {
 
     /// A three-finger page swipe ("Swipe with three fingers" or "with two or
     /// three fingers" in System Settings) arrives as one discrete event; a
-    /// positive `deltaX` means back, as in WebKit. One that lands while a
-    /// tracked swipe runs or right after it went back is the same gesture.
+    /// positive `deltaX` means back and a negative one forward, as in WebKit.
+    /// One that lands while a tracked swipe runs or right after it finished
+    /// is the same gesture.
     private func handleThreeFingerSwipe(_ event: NSEvent) -> Bool {
-        let followsTrackedSwipe = self.lastTrackedBack.map { ContinuousClock.now - $0 < .seconds(1) } ?? false
-        guard event.deltaX > 0,
-              !self.tracker.isTracking,
-              !followsTrackedSwipe,
-              let target = self.target(for: event, needsBack: true)
-        else {
-            return false
-        }
-        target.onGoBack?()
+        let followsTrackedSwipe = self.lastTrackedSwipe.map { ContinuousClock.now - $0 < .seconds(1) } ?? false
+        guard event.deltaX != 0, !self.tracker.isTracking, !followsTrackedSwipe else { return false }
+        let direction: NavigationSwipeTracker.Direction = event.deltaX > 0 ? .back : .forward
+        guard let target = self.target(for: event, going: direction) else { return false }
+        target.onComplete?(direction)
         return true
     }
 
@@ -464,9 +687,11 @@ final class NavigationSwipeMonitor {
 
         if phase == .began {
             self.swallowsMomentum = false
-            self.activeTarget = self.target(for: event, needsBack: true)
+            self.activeTarget = nil
+            self.backTarget = self.target(for: event, going: .back)
+            self.forwardTarget = self.target(for: event, going: .forward)
         }
-        guard let target = self.activeTarget else { return false }
+        guard self.backTarget != nil || self.forwardTarget != nil || self.activeTarget != nil else { return false }
 
         // Fingers moving right read as a positive delta with natural scrolling
         // on, and as a negative one with it off.
@@ -475,42 +700,56 @@ final class NavigationSwipeMonitor {
         // keeps the view-tree search out of ordinary scrolling.
         let needsDecision = phase == .began || self.tracker.isDeciding
         let canGoBack = needsDecision
-            && (target.canGoBack?() ?? false)
-            && !Self.scrollRoomExists(under: event)
+            && (self.backTarget?.canGo(.back) ?? false)
+            && !Self.scrollRoomExists(under: event, going: .back)
+        let canGoForward = needsDecision
+            && (self.forwardTarget?.canGo(.forward) ?? false)
+            && !Self.scrollRoomExists(under: event, going: .forward)
         let outcome = self.tracker.handle(
             phase,
             dx: event.scrollingDeltaX * sign,
             dy: event.scrollingDeltaY,
-            canGoBack: canGoBack
+            canGoBack: canGoBack,
+            canGoForward: canGoForward
         )
 
         switch outcome {
         case .passThrough:
             return false
-        case let .tracking(progress):
-            target.onProgress?(progress)
+        case let .tracking(direction, progress):
+            if self.activeTarget == nil {
+                self.activeTarget = direction == .back ? self.backTarget : self.forwardTarget
+            }
+            self.activeTarget?.onProgress?(progress)
             return true
-        case .completed:
-            target.onProgress?(nil)
-            target.onGoBack?()
-            self.lastTrackedBack = .now
-            self.swallowsMomentum = true
-            self.activeTarget = nil
+        case let .completed(direction):
+            let target = self.activeTarget
+            self.finishTracking()
+            target?.onProgress?(nil)
+            target?.onComplete?(direction)
+            self.lastTrackedSwipe = .now
             return true
         case .cancelled:
-            target.onProgress?(nil)
-            self.swallowsMomentum = true
-            self.activeTarget = nil
+            let target = self.activeTarget
+            self.finishTracking()
+            target?.onProgress?(nil)
             return true
         }
     }
 
-    /// The innermost registered page under the pointer, or with `needsBack`
-    /// the innermost one there that can go back.
-    private func target(for event: NSEvent, needsBack: Bool) -> NavigationSwipeTargetView? {
+    private func finishTracking() {
+        self.swallowsMomentum = true
+        self.activeTarget = nil
+        self.backTarget = nil
+        self.forwardTarget = nil
+    }
+
+    /// The innermost registered target under the pointer that can go that
+    /// way: a pushed page going back, the window going forward.
+    private func target(for event: NSEvent, going direction: NavigationSwipeTracker.Direction) -> NavigationSwipeTargetView? {
         self.targets
             .compactMap(\.view)
-            .filter { $0.contains(event) && (!needsBack || ($0.canGoBack?() ?? false)) }
+            .filter { $0.contains(event) && $0.canGo(direction) }
             .min { $0.bounds.width * $0.bounds.height < $1.bounds.width * $1.bounds.height }
     }
 
@@ -531,18 +770,20 @@ final class NavigationSwipeMonitor {
     }
 
     /// Whether a horizontal scroller under the pointer (a shelf, a carousel)
-    /// can still scroll the way a back swipe moves it. Like a browser page,
-    /// it keeps the swipe until it reaches that edge. The tracker only takes
-    /// rightward finger motion, which moves content toward its leading edge
-    /// with natural scrolling and toward its trailing one without, so the
-    /// direction comes from that setting rather than this event's delta,
-    /// which can be zero on the event that settles the direction.
-    private static func scrollRoomExists(under event: NSEvent) -> Bool {
+    /// can still scroll the way a swipe in `direction` moves it. Like a
+    /// browser page, it keeps the swipe until it reaches that edge. Rightward
+    /// finger motion (back) moves content toward its leading edge with
+    /// natural scrolling and toward its trailing one without, and leftward
+    /// motion (forward) the other way, so the edge comes from that setting
+    /// rather than this event's delta, which can be zero on the event that
+    /// settles the direction.
+    private static func scrollRoomExists(under event: NSEvent, going direction: NavigationSwipeTracker.Direction) -> Bool {
         guard let contentView = event.window?.contentView else { return false }
+        let movesTowardLeadingEdge = event.isDirectionInvertedFromDevice == (direction == .back)
         return Self.scrollRoomExists(
             in: contentView,
             at: event.locationInWindow,
-            towardLeadingEdge: event.isDirectionInvertedFromDevice
+            towardLeadingEdge: movesTowardLeadingEdge
         )
     }
 

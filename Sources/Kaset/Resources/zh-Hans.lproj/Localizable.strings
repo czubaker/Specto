@@ -1017,3 +1017,6 @@
 "Unsubscribe" = "取消订阅";
 "Unsubscribe from %@?" = "要取消订阅%@吗？";
 "Links" = "链接";
+
+// Toolbar navigation
+"Forward" = "前进";

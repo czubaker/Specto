@@ -208,20 +208,21 @@ enum ToolbarTabBarLayout {
     static let chevronSpacing: CGFloat = 4
 
     /// How far the toolbar's leading items reach into the window: the window
-    /// buttons and Back, then the source switcher when it shows. Measured on
-    /// macOS 26, whose buttons are the largest.
-    static func leadingExtent(showsSourceSwitcher: Bool) -> CGFloat {
-        let windowButtonsAndBack: CGFloat = 96 + 36
-        return windowButtonsAndBack + (showsSourceSwitcher ? ToolbarSourceSwitcher.width : 0)
-    }
+    /// buttons, then Back and Forward in one capsule. Measured on macOS 26,
+    /// whose buttons are the largest.
+    static let leadingExtent: CGFloat = 96 + 73
 
     /// How far the trailing items reach: the account menu, Search, the
-    /// notifications button when it shows, and room for a button the page on
-    /// screen adds (the watch page's Ask).
-    static func trailingExtent(showsNotifications: Bool) -> CGFloat {
+    /// notifications button and the button to the other source when they
+    /// show, and room for a button the page on screen adds (the watch page's
+    /// Ask).
+    static func trailingExtent(showsSourceButton: Bool, showsNotifications: Bool) -> CGFloat {
         let accountAndSearch: CGFloat = 8 + 30 + 7 + 36
-        let pageButton: CGFloat = 8 + 36
-        return accountAndSearch + (showsNotifications ? 8 + 36 : 0) + pageButton
+        let button: CGFloat = 8 + 36
+        return accountAndSearch
+            + (showsNotifications ? button : 0)
+            + (showsSourceButton ? button : 0)
+            + button
     }
 
     /// The width the capsule may take: the toolbar centers it in the window,

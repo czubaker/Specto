@@ -153,6 +153,30 @@ final class TabBarUITests: KasetUITestCase {
         XCTAssertTrue(self.waitForPage(titled: "Library"), "Reselecting Library should show its first page")
     }
 
+    // MARK: - Back and Forward
+
+    func testForwardReopensWhatBackClosed() {
+        self.launchWithMockLibrary(playlistCount: 3)
+
+        self.navigateToLibrary()
+        XCTAssertTrue(self.waitForPage(titled: "Library"))
+
+        let playlistCard = self.app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Playlist 0")).firstMatch
+        XCTAssertTrue(self.waitForHittable(playlistCard, timeout: 15), "The mock playlist should be in the Library")
+        playlistCard.click()
+        XCTAssertTrue(self.waitForPage(titled: "Playlist 0"), "The playlist should open on the Library tab")
+
+        let back = self.app.buttons[TestAccessibilityID.MainWindow.backButton].firstMatch
+        XCTAssertTrue(self.waitForHittable(back), "Back should be enabled on the playlist")
+        back.click()
+        XCTAssertTrue(self.waitForPageToClose(titled: "Playlist 0"), "Back should leave the playlist")
+
+        let forward = self.app.buttons[TestAccessibilityID.MainWindow.forwardButton].firstMatch
+        XCTAssertTrue(self.waitForHittable(forward), "Forward should be enabled after Back")
+        forward.click()
+        XCTAssertTrue(self.waitForPage(titled: "Playlist 0"), "Forward should open the playlist again")
+    }
+
     // MARK: - Search
 
     func testSearchOpensFromToolbarButton() {
@@ -163,6 +187,20 @@ final class TabBarUITests: KasetUITestCase {
         XCTAssertTrue(self.waitForPage(titled: "Search"), "The Search button should show Search")
         let searchField = self.app.textFields[TestAccessibilityID.Search.searchField]
         XCTAssertTrue(self.waitForElement(searchField), "Search field should exist")
+    }
+
+    /// A second click of the Search button leaves Search the way it came.
+    func testSearchButtonGoesBackToThePageSearchCovered() {
+        self.launchDefault()
+
+        self.navigateToExplore()
+        XCTAssertTrue(self.waitForPage(titled: "Explore"))
+        self.navigateToSearch()
+        XCTAssertTrue(self.waitForPage(titled: "Search"))
+
+        self.navigateToSearch()
+
+        XCTAssertTrue(self.waitForPage(titled: "Explore"), "The second click should go back to Explore")
     }
 
     // MARK: - Tabs in Bar
@@ -225,9 +263,16 @@ final class TabBarUITests: KasetUITestCase {
             "YouTube Music's tabs should leave the bar in YouTube"
         )
 
-        // The app shows both experiences by default, so the switcher sits beside Back.
-        XCTAssertTrue(self.app.buttons[TestAccessibilityID.SourceSwitcher.music].firstMatch.exists, "The ♪ switcher segment should exist")
-        XCTAssertTrue(self.app.buttons[TestAccessibilityID.SourceSwitcher.video].firstMatch.exists, "The ▶ switcher segment should exist")
+        // The app shows both experiences by default, so the button to YouTube
+        // Music sits beside Search; there's none to YouTube, which is on screen.
+        XCTAssertTrue(
+            self.app.buttons[TestAccessibilityID.SourceSwitcher.music].firstMatch.exists,
+            "The button to YouTube Music should exist"
+        )
+        XCTAssertFalse(
+            self.app.buttons[TestAccessibilityID.SourceSwitcher.video].firstMatch.exists,
+            "There should be no button to YouTube while it's on screen"
+        )
     }
 
     /// View → Explore (⌘2) opens YouTube's Explore whether or not it's a tab.

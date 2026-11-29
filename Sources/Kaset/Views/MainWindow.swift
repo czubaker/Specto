@@ -23,6 +23,13 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         let accountID: String
     }
 
+    /// The section Search covered, and its path, to go back to with a second
+    /// click of the Search button.
+    private struct SearchReturn<Section, Path> {
+        let section: Section
+        let path: Path?
+    }
+
     nonisolated static func shouldMountPersistentPlayer(
         isLoggedIn: Bool,
         pendingVideoId: String?,
@@ -80,6 +87,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     @State private var signOutFailurePresented = false
     @State private var guestRefreshTask: Task<Void, Never>?
     @State private var accountResolutionFailOpenGeneration: UInt64?
+    @State private var musicSearchReturn: SearchReturn<NavigationItem, NavigationPath>?
+    @State private var youtubeSearchReturn: SearchReturn<YouTubeNavigationItem, [YouTubeRoute]>?
     /// Whether authenticated content has been shown for the current signed-in
     /// identity. Distinguishes the first account-scope resolution at startup
     /// (nothing fetched yet) from a real switch away from content that was
@@ -557,6 +566,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                         selection: self.youtubeNavigationSelection,
                         store: self.youtubeStore
                     )
+                    // Its stack notes its path for Search's way back.
+                    .environment(\.navigationStackKey, .youtube(self.youtubeNavigationSelection ?? .home))
                 }
             }
             .id(self.contentResetID)
@@ -575,6 +586,10 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         .animation(.easeInOut(duration: 0.25), value: self.playerService.showLyrics)
         .animation(.easeInOut(duration: 0.25), value: self.playerService.showQueue)
         .animation(.easeInOut(duration: 0.25), value: self.youtubePlayerService.showsQueue)
+        // Outside the sections' navigation stacks, whose own backgrounds
+        // leave the window with their first page: a swipe to the left goes
+        // forward from any page.
+        .navigationSwipeForwardTarget()
         // Outside the sections' navigation stacks, so pushed pages keep it.
         .toolbar { self.mainToolbar }
         // Each page shows its own header; the title still names the window
@@ -585,6 +600,17 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             proxy.size.width.rounded()
         } action: { width in
             self.toolbarState.windowWidth = width
+        }
+        .onChange(of: self.navigationSelection) { oldSelection, newSelection in
+            self.musicSelectionDidChange(from: oldSelection, to: newSelection)
+        }
+        .onChange(of: self.youtubeNavigationSelection) { oldSelection, newSelection in
+            self.youtubeSelectionDidChange(from: oldSelection, to: newSelection)
+        }
+        .onChange(of: self.settings.appSource) {
+            // The music stacks start over on the way back, and Forward
+            // belongs to the source it was made in.
+            NavigationHistory.shared.clearForward()
         }
         .frame(minWidth: MainWindowLayout.minimumWidth, minHeight: MainWindowLayout.minimumHeight)
         .alert(
@@ -608,7 +634,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     private var mainToolbar: MainWindowToolbar {
         MainWindowToolbar(
             source: self.settings.appSource,
-            showsSourceSwitcher: self.settings.appMode == .both,
+            showsSourceButton: self.settings.appMode == .both,
             musicTabs: self.displayedMusicTabs,
             musicSelection: self.navigationSelection,
             youtubeTabs: self.displayedYouTubeTabs,
@@ -616,7 +642,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             state: self.toolbarState,
             selectMusicTab: { self.selectMusicTab($0) },
             selectYouTubeTab: { self.selectYouTubeTab($0) },
-            search: { self.openSearch() },
+            search: { self.toggleSearch() },
             watchPageAsk: self.settings.appSource == .video ? self.youtubeStore.watchPageOnTop?.ask : nil,
             notifications: self.settings.appSource == .video && self.hasPersonalAccount
                 ? self.youtubeStore.notifications
@@ -667,33 +693,94 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         HapticService.navigation()
     }
 
-    /// Opens the source's Search, as ⌘F does; YouTube Music's puts the cursor
-    /// in its field.
+    /// The Search button: opens Search, or, on Search, goes back to the page
+    /// it covered.
+    private func toggleSearch() {
+        switch self.settings.appSource {
+        case .music where self.navigationSelection == .search:
+            self.leaveMusicSearch()
+        case .video where self.youtubeNavigationSelection == .search:
+            self.leaveYouTubeSearch()
+        default:
+            self.openSearch()
+        }
+    }
+
+    /// Opens the source's Search and puts the cursor in its field, as ⌘F
+    /// does.
     private func openSearch() {
         switch self.settings.appSource {
         case .music:
-            let alreadyOnSearch = self.navigationSelection == .search
             self.navigationSelection = .search
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(100))
-                if alreadyOnSearch {
-                    self.sidebarNavigationReselectGenerations.wrappedValue[.search, default: 0] += 1
-                }
-                self.searchFocusTrigger.wrappedValue = true
-            }
         case .video:
-            if self.youtubeNavigationSelection == .search {
-                self.youtubeStore.navigationPath = []
-            } else {
-                self.youtubeNavigationSelection = .search
-            }
-            // After the page is on screen, as for music.
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(100))
-                self.searchFocusTrigger.wrappedValue = true
-            }
+            self.youtubeNavigationSelection = .search
+        }
+        // After the page is on screen.
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(100))
+            self.searchFocusTrigger.wrappedValue = true
         }
         HapticService.navigation()
+    }
+
+    /// Goes back to the tab Search covered, with the page that was on it;
+    /// the first tab when Search was on screen from the start.
+    private func leaveMusicSearch() {
+        let destination = self.musicSearchReturn
+            ?? SearchReturn(section: self.displayedMusicTabs.first ?? .home, path: nil)
+        if let path = destination.path, !path.isEmpty {
+            NavigationHistory.shared.setPendingRestore(path, for: .music(destination.section))
+        }
+        withAnimation(AppAnimation.quick) {
+            self.navigationSelection = destination.section
+        }
+        HapticService.navigation()
+    }
+
+    private func leaveYouTubeSearch() {
+        let destination = self.youtubeSearchReturn
+            ?? SearchReturn(section: self.displayedYouTubeTabs.first ?? .home, path: nil)
+        if let path = destination.path, !path.isEmpty {
+            NavigationHistory.shared.setPendingRestore(path, for: .youtube(destination.section))
+        }
+        withAnimation(AppAnimation.quick) {
+            self.youtubeNavigationSelection = destination.section
+        }
+        HapticService.navigation()
+    }
+
+    /// Another section clears Forward; opening Search, however it's opened
+    /// (the button, ⌘F, the command bar), notes the section it covers.
+    private func musicSelectionDidChange(from oldSelection: NavigationItem?, to newSelection: NavigationItem?) {
+        let history = NavigationHistory.shared
+        history.clearForward()
+        history.discardPendingRestore(unlessFor: .music(newSelection ?? .home))
+        if newSelection == .search {
+            guard oldSelection != .search else { return }
+            let covered = oldSelection ?? .home
+            self.musicSearchReturn = SearchReturn(
+                section: covered,
+                path: history.lastPath(for: .music(covered), as: NavigationPath.self)
+            )
+        } else {
+            self.musicSearchReturn = nil
+        }
+    }
+
+    private func youtubeSelectionDidChange(from oldSelection: YouTubeNavigationItem?, to newSelection: YouTubeNavigationItem?) {
+        let history = NavigationHistory.shared
+        history.clearForward()
+        history.discardPendingRestore(unlessFor: .youtube(newSelection ?? .home))
+        if newSelection == .search {
+            guard oldSelection != .search else { return }
+            let covered = oldSelection ?? .home
+            self.youtubeSearchReturn = SearchReturn(
+                section: covered,
+                path: history.lastPath(for: .youtube(covered), as: [YouTubeRoute].self)
+            )
+        } else {
+            self.youtubeSearchReturn = nil
+        }
     }
 
     // MARK: - Account Menu
@@ -962,6 +1049,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     private func detailView(for item: NavigationItem?) -> some View {
         self.viewForNavigationItem(item ?? .home)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Its stack notes its path for Search's way back.
+            .environment(\.navigationStackKey, .music(item ?? .home))
             .musicPlayerBarInset()
     }
 

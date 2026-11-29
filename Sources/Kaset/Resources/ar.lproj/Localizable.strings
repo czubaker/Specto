@@ -1019,3 +1019,6 @@
 "Unsubscribe" = "إلغاء الاشتراك";
 "Unsubscribe from %@?" = "هل تريد إلغاء الاشتراك في %@؟";
 "Links" = "الروابط";
+
+// Toolbar navigation
+"Forward" = "إلى الأمام";
