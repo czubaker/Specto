@@ -20,8 +20,13 @@ enum PackageResourceLookup {
             }
         }
 
-        // The icon's blue (`AccentColor` in the asset catalog).
-        return NSColor(srgbRed: 0.180, green: 0.447, blue: 0.910, alpha: 1.0)
+        // The icon's blue, as `AccentColor` in the asset catalog has it: its
+        // middle in light, its lighter top in dark.
+        return NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+                ? NSColor(srgbRed: 0.239, green: 0.549, blue: 0.969, alpha: 1.0)
+                : NSColor(srgbRed: 0.180, green: 0.447, blue: 0.910, alpha: 1.0)
+        }
     }()
 
     /// Specto's brand color, the accent until the user picks another.
