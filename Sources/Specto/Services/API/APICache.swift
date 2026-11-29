@@ -187,11 +187,10 @@ final class APICache {
 
     private static let logger = DiagnosticsLogger.api
 
-    /// Generates a stable, deterministic cache key from endpoint, request body, and brand ID.
-    /// Uses SHA256 hash of sorted JSON to ensure consistency.
-    /// Including brandId ensures cache isolation between accounts.
-        // Use JSONSerialization with .sortedKeys for deterministic output
-        // This is more efficient than custom recursive string building
+    /// Generates a stable, deterministic cache key from endpoint, request body, and brand ID:
+    /// a SHA256 hash of the body's sorted JSON, with the brand ID keeping accounts apart.
+    /// Returns nil when the body can't be serialized, so the request isn't cached under a
+    /// key that could collide (upstream Kaset #630).
     static func stableCacheKey(endpoint: String, body: [String: Any], brandId: String = "") -> String? {
         guard JSONSerialization.isValidJSONObject(body) else {
             self.logger.error("APICache: Skipping cache key for non-JSON-serializable body on \(endpoint)")
@@ -203,9 +202,7 @@ final class APICache {
             // .sortedKeys available since macOS 10.13, we target macOS 26+
             jsonData = try JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])
         } catch {
-            // Log the error and use endpoint-only key to avoid collisions
             Self.logger.error("APICache: Failed to serialize body for cache key: \(error.localizedDescription)")
-            // Return endpoint-only key with error marker to avoid collisions
             return nil
         }
 

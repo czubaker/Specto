@@ -445,7 +445,7 @@ final class MockUITestYTMusicClient: YTMusicClientProtocol {
         "PLMOCKCREATED"
     }
 
-        // No-op for UI tests
+    /// No-op for UI tests
     func addSongToPlaylist(videoId _: String, playlistId _: String) async throws {}
 
     func removeSongFromPlaylist(videoId _: String, setVideoId _: String, playlistId _: String) async throws {

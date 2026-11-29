@@ -3,6 +3,8 @@ import MediaPlayer
 import Testing
 @testable import Specto
 
+// MARK: - NowPlayingClaimTests
+
 @Suite("Now playing claim", .serialized, .tags(.service))
 struct NowPlayingClaimTests {
     @Test("Confirmed playback publishes state only (WebKit owns the card)")
@@ -274,6 +276,8 @@ struct NowPlayingClaimTests {
         #expect(NowPlayingManager.isNativeClaim(nil) == false)
     }
 }
+
+// MARK: - FakeNowPlayingCenter
 
 @MainActor
 private final class FakeNowPlayingCenter: NowPlayingInfoPublishing {

@@ -3,6 +3,8 @@ import CoreAudio
 import Foundation
 import Synchronization
 
+// MARK: - EqualizerAudioEngine
+
 final class EqualizerAudioEngine: EqualizerAudioEngineProtocol {
     private static let fallbackSampleRate: Float64 = 48000
 

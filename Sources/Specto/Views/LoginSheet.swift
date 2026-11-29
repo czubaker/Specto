@@ -556,7 +556,7 @@ private func clearFailedLogin(
     )
 }
 
-// MARK: - LoginCompletionGate
+// MARK: - LoginCookieReadinessObserver
 
 @MainActor
 struct LoginCookieReadinessObserver {
@@ -624,6 +624,8 @@ struct LoginCookieReadinessObserver {
         return false
     }
 }
+
+// MARK: - LoginCompletionGate
 
 @MainActor
 struct LoginCompletionGate {

@@ -1,6 +1,8 @@
 import AppKit
 import WebKit
 
+// MARK: - PlaybackSpaceKeyContext
+
 struct PlaybackSpaceKeyContext {
     let keyCode: UInt16
     let modifiers: NSEvent.ModifierFlags
@@ -11,6 +13,8 @@ struct PlaybackSpaceKeyContext {
     let isNativeBrowsingContentFocused: Bool
     let isPlaybackCommandEnabled: Bool
 }
+
+// MARK: - PlaybackSpaceKeyMonitor
 
 @MainActor
 final class PlaybackSpaceKeyMonitor {

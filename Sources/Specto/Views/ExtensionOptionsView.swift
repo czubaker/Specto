@@ -47,7 +47,7 @@ struct ExtensionOptionsView: NSViewRepresentable {
         return webView
     }
 
-            // Tiny delay to ensure WebKit's internal extension registry has catch up with the ID
+    /// Tiny delay to ensure WebKit's internal extension registry has catch up with the ID
     func updateNSView(_ webView: WKWebView, context: Context) {
         let coordinator = context.coordinator
         guard coordinator.loadedPageID != self.page.id || coordinator.loadedURL != self.page.url else {

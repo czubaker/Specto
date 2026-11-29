@@ -3,6 +3,8 @@ import JavaScriptCore
 import Testing
 @testable import Specto
 
+// MARK: - YouTubeFullscreenRedirectScriptTests
+
 @Suite("YouTube full screen redirect script", .tags(.service))
 @MainActor
 struct YouTubeFullscreenRedirectScriptTests {
@@ -84,6 +86,8 @@ struct YouTubeFullscreenRedirectScriptTests {
         }
     }
 }
+
+// MARK: - FullscreenRedirectScriptError
 
 private enum FullscreenRedirectScriptError: Error {
     case javaScriptException(String)

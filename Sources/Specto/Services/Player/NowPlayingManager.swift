@@ -114,7 +114,7 @@ final class RemoteMusicCommandIngress: @unchecked Sendable {
     }
 }
 
-// MARK: - NowPlayingManager
+// MARK: - NowPlayingInfoPublishing
 
 /// Manages remote-command routing and the app's Now Playing ownership.
 /// WebKit publishes the rich card during confirmed playback; Specto publishes tagged minimal
@@ -125,7 +125,11 @@ protocol NowPlayingInfoPublishing: AnyObject {
     var playbackState: MPNowPlayingPlaybackState { get set }
 }
 
+// MARK: - MPNowPlayingInfoCenter + NowPlayingInfoPublishing
+
 extension MPNowPlayingInfoCenter: NowPlayingInfoPublishing {}
+
+// MARK: - NowPlayingManager
 
 @MainActor
 @Observable
@@ -255,8 +259,8 @@ final class NowPlayingManager {
                 center.playbackState = .playing
                 return .claim
             }
-            // Preserve the fallback until WebKit atomically replaces the app-wide metadata.
-            // A non-destructive state update cannot clear a concurrently published WebKit card.
+        // Preserve the fallback until WebKit atomically replaces the app-wide metadata.
+        // A non-destructive state update cannot clear a concurrently published WebKit card.
         case let .stateOnly(playbackState):
             if self.isNativeClaim(center.nowPlayingInfo) {
                 center.nowPlayingInfo = nil
