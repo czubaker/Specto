@@ -1,293 +1,176 @@
 import XCTest
 
-/// UI tests for account switcher functionality.
+/// UI tests for the account menu: the avatar at the toolbar's trailing end,
+/// whose menu holds the account, its Switch Account submenu, guest mode, and
+/// Sign Out. It replaced the sidebar's profile and its account switcher
+/// popover (ADR-0052).
 ///
-/// These tests verify the sidebar profile section and account switching behavior.
 /// > ⚠️ **Ask permission before running UI tests** — UI tests launch the app and can be disruptive.
 @MainActor
 final class AccountSwitcherUITests: KasetUITestCase {
-    // MARK: - Profile Display Tests
+    // MARK: - Avatar
 
-    /// Verifies the profile section appears at bottom of sidebar when logged in.
-    func testProfileSectionDisplaysWhenLoggedIn() {
-        // Launch with mock accounts to simulate logged-in state
+    /// Verifies the avatar appears in the toolbar when logged in.
+    func testAccountMenuButtonShowsWhenLoggedIn() {
         self.launchWithMockAccounts()
 
-        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
         XCTAssertTrue(
-            profileButton.waitForExistence(timeout: 30),
-            "Profile button should exist when logged in"
-        )
-
-        // Verify profile button is visible (already confirmed by waitForExistence above)
-    }
-
-    /// Verifies profile section shows loading state when account is being fetched.
-    func testProfileShowsLoadingStateWhenFetchingAccount() {
-        // Launch with delayed account loading
-        app.launchEnvironment["MOCK_ACCOUNT_LOADING_DELAY"] = "true"
-        app.launch()
-
-        let loadingState = app.otherElements[TestAccessibilityID.AccountMenu.loadingState]
-        // Loading state may appear briefly before accounts load
-        // This test verifies the loading state identifier exists in the view hierarchy
-        XCTAssertTrue(
-            loadingState.waitForExistence(timeout: 5) || app.buttons[TestAccessibilityID.AccountMenu.button].exists,
-            "Either loading state or profile button should be visible"
+            self.accountMenuButton().waitForExistence(timeout: 30),
+            "The account avatar should exist when logged in"
         )
     }
 
-    /// Verifies profile section shows logged-out state when not authenticated.
-    func testProfileSectionShowsLoggedOutStateWhenNotAuthenticated() {
-        // Launch without auth
+    /// Verifies the avatar shows its loading state while the account is being fetched.
+    func testAccountMenuButtonShowsLoadingStateWhileFetchingAccount() {
+        self.app.launchEnvironment["MOCK_ACCOUNT_LOADING_DELAY"] = "true"
+        self.app.launch()
+
+        // The loading state lasts until the delayed account arrives.
+        let loadingState = self.accountMenuButton(TestAccessibilityID.AccountMenu.loadingState)
+        XCTAssertTrue(
+            loadingState.waitForExistence(timeout: 5) || self.accountMenuButton().exists,
+            "Either the loading avatar or the account's avatar should be visible"
+        )
+    }
+
+    /// Verifies the avatar shows the signed-out state, whose menu offers Sign In instead of the account.
+    func testAccountMenuOffersSignInWhenSignedOut() {
         self.removeLaunchArgument("-SkipAuth")
-        app.launchEnvironment["SKIP_AUTH"] = "0"
-        app.launchEnvironment["MOCK_LOGGED_OUT"] = "true"
-        app.launch()
+        self.app.launchEnvironment["SKIP_AUTH"] = "0"
+        self.app.launchEnvironment["MOCK_LOGGED_OUT"] = "true"
+        self.app.launch()
 
-        let loggedOutState = app.otherElements[TestAccessibilityID.AccountMenu.loggedOutState]
-        if loggedOutState.waitForExistence(timeout: 10) {
-            XCTAssertTrue(loggedOutState.exists, "Logged out state should be visible when not authenticated")
-        } else {
-            // If mock doesn't trigger logged-out state, verify profile button doesn't show multiple accounts
-            let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
-            if profileButton.exists {
-                // Profile exists but should not have account switcher functionality
-                XCTAssertTrue(true, "Profile section state is acceptable")
-            }
-        }
+        let loggedOutState = self.accountMenuButton(TestAccessibilityID.AccountMenu.loggedOutState)
+        XCTAssertTrue(
+            loggedOutState.waitForExistence(timeout: 15),
+            "The signed-out avatar should be visible when not authenticated"
+        )
+
+        guard self.openAccountMenu(TestAccessibilityID.AccountMenu.loggedOutState) else { return }
+
+        XCTAssertTrue(self.menuItem("Sign In").exists, "The signed-out menu should offer Sign In")
+        XCTAssertFalse(
+            self.menuItem("Sign Out", identifier: TestAccessibilityID.AccountSwitcher.signOutButton).exists,
+            "The signed-out menu shouldn't offer Sign Out"
+        )
+        XCTAssertFalse(self.menuItem("Switch Account").exists, "The signed-out menu shouldn't offer Switch Account")
     }
 
-    // MARK: - Popover Tests
+    // MARK: - Menu
 
-    /// Verifies tapping profile opens account switcher popover when multiple accounts exist.
-    func testTappingProfileOpensPopoverWhenMultipleAccounts() {
+    /// Verifies clicking the avatar opens the account menu with its account items.
+    func testClickingAvatarOpensAccountMenu() {
         self.launchWithMockAccounts(accountCount: 2)
 
-        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
-        guard profileButton.waitForExistence(timeout: 30) else {
-            XCTFail("Profile button should exist")
-            return
-        }
+        guard self.openAccountMenu() else { return }
 
-        profileButton.click()
-
-        let popover = app.popovers.firstMatch
+        XCTAssertTrue(self.menuItem("Switch Account").exists, "The account menu should offer Switch Account")
         XCTAssertTrue(
-            popover.waitForExistence(timeout: 15),
-            "Account switcher popover should appear when clicking profile"
+            self.menuItem("Sign Out", identifier: TestAccessibilityID.AccountSwitcher.signOutButton).exists,
+            "The account menu should offer Sign Out"
         )
-
-        // Verify popover contains the account switcher header
-        let header = popover.staticTexts["Switch Account"]
-        XCTAssertTrue(header.waitForExistence(timeout: 5), "Account switcher should show Switch Account header")
     }
 
-    /// Verifies tapping profile opens the account switcher even with one account so Guest Mode is available.
-    func testTappingProfileOpensGuestModePopoverWhenSingleAccount() {
+    /// Verifies the menu starts with a header naming the current account.
+    func testAccountMenuShowsCurrentAccountHeader() {
+        self.launchWithMockAccounts(accountCount: 2)
+
+        guard self.openAccountMenu() else { return }
+
+        // The header comes first, before the Switch Account submenu lists the account again.
+        let header = self.menuItem("Test User")
+        XCTAssertTrue(header.exists, "The account menu should name the current account")
+        XCTAssertFalse(header.isEnabled, "The account's name is a header, not an action")
+    }
+
+    /// Verifies Switch Account offers Guest Mode even with one account.
+    func testSwitchAccountOffersGuestModeWithSingleAccount() {
         self.launchWithMockAccounts(accountCount: 1)
 
-        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
-        guard profileButton.waitForExistence(timeout: 30) else {
-            XCTFail("Profile button should exist")
-            return
-        }
+        guard self.openAccountMenu() else { return }
+        let switchAccount = self.openSubmenu("Switch Account")
 
-        profileButton.click()
-
-        let popover = app.popovers.firstMatch
+        let guestMode = self.menuItem("Guest Mode", identifier: TestAccessibilityID.AccountSwitcher.guestModeRow, in: switchAccount)
+        XCTAssertTrue(self.waitForElement(guestMode), "Switch Account should offer Guest Mode with a single account")
         XCTAssertTrue(
-            popover.waitForExistence(timeout: 15),
-            "Account switcher popover should appear with single account so Guest Mode can be selected"
+            self.menuItem("Test User", identifier: TestAccessibilityID.AccountSwitcher.accountRow(index: 0), in: switchAccount).exists,
+            "Switch Account should list the single account"
         )
-
-        let header = popover.staticTexts["Switch Account"]
-        XCTAssertTrue(header.waitForExistence(timeout: 5), "Popover should show the account switcher")
     }
 
-    /// Verifies popover shows header with "Switch Account" title.
-    func testPopoverShowsHeader() {
-        self.launchWithMockAccounts(accountCount: 2)
-
-        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
-        guard profileButton.waitForExistence(timeout: 30) else {
-            XCTFail("Profile button should exist")
-            return
-        }
-
-        profileButton.click()
-
-        let popover = app.popovers.firstMatch
-        guard popover.waitForExistence(timeout: 15) else {
-            XCTFail("Popover should appear")
-            return
-        }
-
-        let header = app.staticTexts["Switch Account"]
-        XCTAssertTrue(header.exists, "Popover should show 'Switch Account' header")
-    }
-
-    /// Verifies popover shows list of all available accounts.
-    func testPopoverShowsAccountList() {
+    /// Verifies Switch Account lists every available account.
+    func testSwitchAccountListsEveryAccount() {
         self.launchWithMockAccounts(accountCount: 3)
 
-        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
-        guard profileButton.waitForExistence(timeout: 30) else {
-            XCTFail("Profile button should exist")
-            return
+        guard self.openAccountMenu() else { return }
+        let switchAccount = self.openSubmenu("Switch Account")
+
+        let names = ["Test User", "Brand Account 1", "Account 2"]
+        for (index, name) in names.enumerated() {
+            let row = self.menuItem(name, identifier: TestAccessibilityID.AccountSwitcher.accountRow(index: index), in: switchAccount)
+            XCTAssertTrue(self.waitForElement(row), "Switch Account should list \(name)")
         }
-
-        profileButton.click()
-
-        let popover = app.popovers.firstMatch
-        guard popover.waitForExistence(timeout: 15) else {
-            XCTFail("Popover should appear")
-            return
-        }
-
-        // Verify at least one account row exists in the popover
-        let firstAccountRow = popover.buttons[TestAccessibilityID.AccountSwitcher.accountRow(index: 0)]
-        XCTAssertTrue(firstAccountRow.waitForExistence(timeout: 5), "At least one account row should exist")
     }
 
-    /// Verifies selected account has checkmark indicator.
-    func testSelectedAccountHasCheckmark() {
+    /// Verifies the current account is listed first, and can be picked.
+    func testSwitchAccountListsCurrentAccountFirst() {
         self.launchWithMockAccounts(accountCount: 2)
 
-        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
-        guard profileButton.waitForExistence(timeout: 30) else {
-            XCTFail("Profile button should exist")
-            return
-        }
+        guard self.openAccountMenu() else { return }
+        let switchAccount = self.openSubmenu("Switch Account")
 
-        profileButton.click()
-
-        let popover = app.popovers.firstMatch
-        guard popover.waitForExistence(timeout: 15) else {
-            XCTFail("Popover should appear")
-            return
-        }
-
-        // Verify the selected account row exists (first account is selected)
-        let selectedRow = popover.buttons[TestAccessibilityID.AccountSwitcher.accountRow(index: 0)]
-        XCTAssertTrue(selectedRow.waitForExistence(timeout: 5), "Selected account row should exist")
+        let currentRow = self.menuItem("Test User", identifier: TestAccessibilityID.AccountSwitcher.accountRow(index: 0), in: switchAccount)
+        XCTAssertTrue(self.waitForElement(currentRow), "The current account should be the first row")
+        XCTAssertTrue(currentRow.isEnabled, "The current account's row should be enabled")
     }
 
-    /// Verifies account rows display account type badges (Personal/Brand).
-    func testAccountRowsShowTypeBadges() {
+    /// Verifies brand accounts are listed beside the personal account.
+    func testSwitchAccountListsBrandAccounts() {
         self.launchWithMockAccounts(accountCount: 2, includeBrandAccount: true)
 
-        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
-        guard profileButton.waitForExistence(timeout: 30) else {
-            XCTFail("Profile button should exist")
-            return
-        }
+        guard self.openAccountMenu() else { return }
+        let switchAccount = self.openSubmenu("Switch Account")
 
-        profileButton.click()
-
-        let popover = app.popovers.firstMatch
-        guard popover.waitForExistence(timeout: 15) else {
-            XCTFail("Popover should appear")
-            return
-        }
-
-        // Verify multiple account rows exist (indicating brand accounts are shown)
-        let firstRow = popover.buttons[TestAccessibilityID.AccountSwitcher.accountRow(index: 0)]
-        let secondRow = popover.buttons[TestAccessibilityID.AccountSwitcher.accountRow(index: 1)]
-        XCTAssertTrue(firstRow.waitForExistence(timeout: 5), "First account row should exist")
-        XCTAssertTrue(secondRow.exists, "Second account row should exist (brand account)")
+        let personalRow = self.menuItem("Test User", identifier: TestAccessibilityID.AccountSwitcher.accountRow(index: 0), in: switchAccount)
+        let brandRow = self.menuItem("Brand Account 1", identifier: TestAccessibilityID.AccountSwitcher.accountRow(index: 1), in: switchAccount)
+        XCTAssertTrue(self.waitForElement(personalRow), "The personal account should be listed")
+        XCTAssertTrue(brandRow.exists, "The brand account should be listed")
     }
 
-    // MARK: - Account Switching Tests
+    // MARK: - Account Switching
 
-    /// Verifies switching accounts updates the profile display.
-    func testSwitchingAccountUpdatesProfile() {
+    /// Verifies switching accounts updates the avatar.
+    func testSwitchingAccountUpdatesAvatar() {
         self.launchWithMockAccounts(accountCount: 2, includeBrandAccount: true)
 
-        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
-        guard profileButton.waitForExistence(timeout: 30) else {
-            XCTFail("Profile button should exist")
-            return
-        }
-
-        // Get initial profile state by checking accessibility label
-        let initialLabel = profileButton.label
-
-        profileButton.click()
-
-        let popover = app.popovers.firstMatch
-        guard popover.waitForExistence(timeout: 15) else {
-            XCTFail("Popover should appear")
-            return
-        }
-
-        // Find and click a non-selected account (second account)
-        let secondAccountRow = app.buttons[TestAccessibilityID.AccountSwitcher.accountRow(index: 1)]
-        guard secondAccountRow.waitForExistence(timeout: 5) else {
-            XCTFail("Second account row should exist")
-            return
-        }
-
-        secondAccountRow.click()
-
-        // Wait for popover to dismiss
+        let avatar = self.accountMenuButton()
         XCTAssertTrue(
-            popover.waitForNonExistence(timeout: 5),
-            "Popover should dismiss after account selection"
+            self.waitFor(avatar, toMatch: self.labelContains("Test User"), timeout: 30, "the avatar names Test User"),
+            "The avatar should name the current account before switching"
         )
 
-        // Verify profile button still exists (account switch completed)
-        XCTAssertTrue(
-            profileButton.waitForExistence(timeout: 30),
-            "Profile button should still exist after account switch"
-        )
+        self.selectAccount(index: 1, named: "Brand Account 1")
 
-        // The label should have changed (or at minimum, the switch completed without crash)
-        let newLabel = profileButton.label
-        // Note: Label comparison may vary based on mock data
-        XCTAssertNotNil(newLabel, "Profile should have a label after switching")
+        XCTAssertTrue(
+            self.waitFor(avatar, toMatch: self.labelContains("Brand Account 1"), "the avatar names Brand Account 1"),
+            "The avatar should name the selected account after switching"
+        )
     }
 
-    /// Verifies switching accounts triggers content refresh.
+    /// Verifies switching accounts refreshes the page on screen.
     func testSwitchingAccountRefreshesContent() {
         self.launchWithMockAccounts(accountCount: 2)
 
         // First navigate to Library (user-specific content)
-        navigateToLibrary()
+        self.navigateToLibrary()
+        XCTAssertTrue(self.waitForPage(titled: "Library"), "Library should be on screen before switching")
 
-        let libraryContent = app.otherElements["libraryView"]
-        _ = libraryContent.waitForExistence(timeout: 5)
-
-        // Now switch accounts
-        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
-        guard profileButton.waitForExistence(timeout: 30) else {
-            XCTFail("Profile button should exist")
-            return
-        }
-
-        profileButton.click()
-
-        let popover = app.popovers.firstMatch
-        guard popover.waitForExistence(timeout: 15) else {
-            XCTFail("Popover should appear")
-            return
-        }
-
-        let secondAccountRow = app.buttons[TestAccessibilityID.AccountSwitcher.accountRow(index: 1)]
-        guard secondAccountRow.waitForExistence(timeout: 5) else {
-            XCTFail("Second account row should exist")
-            return
-        }
-
-        secondAccountRow.click()
-
-        // Wait for popover to dismiss
-        _ = popover.waitForNonExistence(timeout: 5)
+        self.selectAccount(index: 1, named: "Brand Account 1")
+        _ = self.tabsInBarMenuItem.waitForNonExistence(timeout: 5)
 
         // Content should refresh - look for loading indicator or refreshed content
-        // The exact verification depends on mock implementation
-        let loadingIndicator = app.progressIndicators.firstMatch
-        let contentLoaded = app.scrollViews.firstMatch.waitForExistence(timeout: 10)
+        let loadingIndicator = self.app.progressIndicators.firstMatch
+        let contentLoaded = self.app.scrollViews.firstMatch.waitForExistence(timeout: 10)
 
         XCTAssertTrue(
             contentLoaded || loadingIndicator.exists,
@@ -295,178 +178,201 @@ final class AccountSwitcherUITests: KasetUITestCase {
         )
     }
 
-    // MARK: - Dismiss Tests
+    // MARK: - Closing the Menu
 
-    /// Verifies clicking outside popover dismisses it.
-    func testClickingOutsideDismissesPopover() {
+    /// Verifies clicking outside the menu closes it.
+    func testClickingOutsideClosesAccountMenu() {
         self.launchWithMockAccounts(accountCount: 2)
 
-        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
-        guard profileButton.waitForExistence(timeout: 30) else {
-            XCTFail("Profile button should exist")
-            return
-        }
+        guard self.openAccountMenu() else { return }
 
-        profileButton.click()
-
-        let popover = app.popovers.firstMatch
-        guard popover.waitForExistence(timeout: 15) else {
-            XCTFail("Popover should appear")
-            return
-        }
-
-        // Click somewhere outside the popover (on the main window content area)
-        let mainContent = app.windows.firstMatch
-        let popoverFrame = popover.frame
-        let clickPoint = CGPoint(
-            x: popoverFrame.maxX + 50,
-            y: popoverFrame.midY
-        )
-
-        mainContent.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: clickPoint.x, dy: clickPoint.y))
-            .click()
+        // The menu hangs from the toolbar's trailing end; click the page's far side.
+        self.app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.6)).click()
 
         XCTAssertTrue(
-            popover.waitForNonExistence(timeout: 3),
-            "Popover should dismiss when clicking outside"
+            self.waitForElementToDisappear(self.tabsInBarMenuItem, timeout: 3),
+            "The account menu should close when clicking outside"
         )
     }
 
-    /// Verifies pressing Escape key dismisses popover.
-    func testPressingEscapeDismissesPopover() {
+    /// Verifies pressing Escape closes the menu.
+    func testPressingEscapeClosesAccountMenu() {
         self.launchWithMockAccounts(accountCount: 2)
 
-        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
-        guard profileButton.waitForExistence(timeout: 30) else {
-            XCTFail("Profile button should exist")
-            return
-        }
+        guard self.openAccountMenu() else { return }
 
-        profileButton.click()
-
-        let popover = app.popovers.firstMatch
-        guard popover.waitForExistence(timeout: 15) else {
-            XCTFail("Popover should appear")
-            return
-        }
-
-        // Press Escape key
-        popover.typeKey(.escape, modifierFlags: [])
+        self.app.typeKey(.escape, modifierFlags: [])
 
         XCTAssertTrue(
-            popover.waitForNonExistence(timeout: 3),
-            "Popover should dismiss when pressing Escape"
+            self.waitForElementToDisappear(self.tabsInBarMenuItem, timeout: 3),
+            "The account menu should close when pressing Escape"
         )
     }
 
-    /// Verifies selecting an account dismisses the popover.
-    func testSelectingAccountDismissesPopover() {
+    /// Verifies picking an account closes the menu.
+    func testSelectingAccountClosesAccountMenu() {
         self.launchWithMockAccounts(accountCount: 2)
 
-        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
-        guard profileButton.waitForExistence(timeout: 30) else {
-            XCTFail("Profile button should exist")
-            return
-        }
-
-        profileButton.click()
-
-        let popover = app.popovers.firstMatch
-        guard popover.waitForExistence(timeout: 15) else {
-            XCTFail("Popover should appear")
-            return
-        }
-
-        // Click the first account row (even if already selected)
-        let firstAccountRow = app.buttons[TestAccessibilityID.AccountSwitcher.accountRow(index: 0)]
-        guard firstAccountRow.waitForExistence(timeout: 5) else {
-            XCTFail("First account row should exist")
-            return
-        }
-
-        firstAccountRow.click()
+        // Pick the first account, which is already selected.
+        self.selectAccount(index: 0, named: "Test User")
 
         XCTAssertTrue(
-            popover.waitForNonExistence(timeout: 5),
-            "Popover should dismiss after selecting an account"
+            self.waitForElementToDisappear(self.tabsInBarMenuItem),
+            "The account menu should close after selecting an account"
         )
     }
 
-    // MARK: - Accessibility Tests
+    // MARK: - Guest Mode
 
-    /// Verifies profile button has appropriate accessibility label.
-    func testProfileButtonHasAccessibilityLabel() {
+    /// Verifies Guest Mode from Switch Account, then picking the account again to leave it.
+    func testGuestModeFromSwitchAccountAndBack() {
         self.launchWithMockAccounts(accountCount: 2)
 
-        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
-        guard profileButton.waitForExistence(timeout: 30) else {
-            XCTFail("Profile button should exist")
-            return
-        }
-
-        let label = profileButton.label
-        XCTAssertFalse(label.isEmpty, "Profile button should have an accessibility label")
+        let avatar = self.accountMenuButton()
         XCTAssertTrue(
-            label.contains("Profile") || label.lowercased().contains("account"),
-            "Accessibility label should indicate profile/account context"
+            self.waitFor(avatar, toMatch: self.labelContains("Test User"), timeout: 30, "the avatar names Test User"),
+            "The avatar should name the account before guest mode"
+        )
+
+        guard self.openAccountMenu() else { return }
+        let switchAccount = self.openSubmenu("Switch Account")
+        let guestMode = self.menuItem("Guest Mode", identifier: TestAccessibilityID.AccountSwitcher.guestModeRow, in: switchAccount)
+        guard self.waitForHittable(guestMode) else { return }
+        guestMode.click()
+
+        // The avatar keeps its identifier and says it's browsing as a guest.
+        XCTAssertTrue(
+            self.waitFor(avatar, toMatch: self.labelContains("Guest mode"), "the avatar shows guest mode"),
+            "Picking Guest Mode should switch the avatar to guest mode"
+        )
+
+        // Guest mode keeps the session, so the menu still offers Sign Out.
+        guard self.openAccountMenu() else { return }
+        let signOut = self.menuItem("Sign Out", identifier: TestAccessibilityID.AccountSwitcher.signOutButton)
+        XCTAssertTrue(signOut.exists, "The guest-mode menu should still offer Sign Out")
+
+        let guestSwitchAccount = self.openSubmenu("Switch Account")
+        let accountRow = self.menuItem("Test User", identifier: TestAccessibilityID.AccountSwitcher.accountRow(index: 0), in: guestSwitchAccount)
+        guard self.waitForHittable(accountRow) else { return }
+        accountRow.click()
+
+        XCTAssertTrue(
+            self.waitFor(avatar, toMatch: self.labelContains("Test User"), "the avatar names Test User again"),
+            "Picking the account should leave guest mode"
         )
     }
 
-    /// Verifies profile button has accessibility hint when multiple accounts available.
-    func testProfileButtonHasAccessibilityHintWithMultipleAccounts() {
+    // MARK: - Sign Out
+
+    /// Verifies the menu offers Sign Out while signed in, without clicking it.
+    func testAccountMenuOffersSignOut() {
         self.launchWithMockAccounts(accountCount: 2)
 
-        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
-        guard profileButton.waitForExistence(timeout: 30) else {
-            XCTFail("Profile button should exist")
+        guard self.openAccountMenu() else { return }
+
+        let signOut = self.menuItem("Sign Out", identifier: TestAccessibilityID.AccountSwitcher.signOutButton)
+        XCTAssertTrue(signOut.exists, "The account menu should offer Sign Out")
+        XCTAssertTrue(signOut.isEnabled, "Sign Out should be enabled while not signing out")
+    }
+
+    /// Signs out from the account menu, then checks the signed-out menu.
+    ///
+    /// Opt-in: signing out clears the WebKit data and saved sign-in of the
+    /// installed app under test, even in UI test mode, so on a Mac whose
+    /// `/Applications/Kaset.app` holds a real session it signs that session
+    /// out. Run it with `TEST_RUNNER_KASET_UITEST_ALLOW_SIGN_OUT=1` in
+    /// xcodebuild's environment.
+    func testSigningOutFromAccountMenu() throws {
+        try XCTSkipUnless(
+            ProcessInfo.processInfo.environment["KASET_UITEST_ALLOW_SIGN_OUT"] == "1",
+            "Signing out clears the installed app's saved sign-in; set TEST_RUNNER_KASET_UITEST_ALLOW_SIGN_OUT=1 to run it"
+        )
+
+        self.launchWithMockAccounts(accountCount: 2)
+
+        guard self.openAccountMenu() else { return }
+        let signOut = self.menuItem("Sign Out", identifier: TestAccessibilityID.AccountSwitcher.signOutButton)
+        guard self.waitForHittable(signOut) else { return }
+        signOut.click()
+
+        // The window signs out at once; removing the saved sign-in follows,
+        // and a failure there offers Retry in an alert.
+        let loggedOutState = self.accountMenuButton(TestAccessibilityID.AccountMenu.loggedOutState)
+        XCTAssertTrue(loggedOutState.waitForExistence(timeout: 15), "The avatar should show the signed-out state after Sign Out")
+        if self.app.staticTexts["Sign Out Incomplete"].waitForExistence(timeout: 3) {
+            self.app.buttons["OK"].firstMatch.click()
+        }
+
+        guard self.openAccountMenu(TestAccessibilityID.AccountMenu.loggedOutState) else { return }
+        XCTAssertTrue(self.menuItem("Sign In").exists, "The signed-out menu should offer Sign In")
+    }
+
+    // MARK: - Accessibility
+
+    /// Verifies the avatar's accessibility label names the account.
+    func testAccountMenuButtonNamesTheAccount() {
+        self.launchWithMockAccounts(accountCount: 2)
+
+        let avatar = self.accountMenuButton()
+        XCTAssertTrue(
+            self.waitFor(avatar, toMatch: self.labelContains("Test User"), timeout: 30, "the avatar names Test User"),
+            "The avatar's accessibility label should name the current account"
+        )
+    }
+
+    /// Verifies the avatar is enabled when several accounts are available.
+    func testAccountMenuButtonIsEnabledWithMultipleAccounts() {
+        self.launchWithMockAccounts(accountCount: 2)
+
+        let avatar = self.accountMenuButton()
+        guard avatar.waitForExistence(timeout: 30) else {
+            XCTFail("The account avatar should exist")
             return
         }
 
-        // The hint should indicate that tapping will allow switching accounts
-        // Note: Checking hint programmatically may require accessibility inspection
-        // This test primarily verifies the button is accessible
-        XCTAssertTrue(profileButton.isEnabled, "Profile button should be enabled")
+        XCTAssertTrue(avatar.isEnabled, "The account avatar should be enabled")
     }
 
-    // MARK: - Error Handling Tests
+    // MARK: - Error Handling
 
-    /// Verifies error state is handled gracefully when account switch fails.
-    func testAccountSwitchErrorShowsGracefulFallback() {
+    /// Verifies a failed account switch keeps the current account.
+    func testAccountSwitchFailureKeepsCurrentAccount() {
         // Launch with mock that will fail on account switch
-        app.launchEnvironment["MOCK_ACCOUNT_SWITCH_FAIL"] = "true"
+        self.app.launchEnvironment["MOCK_ACCOUNT_SWITCH_FAIL"] = "true"
         self.launchWithMockAccounts(accountCount: 2)
 
-        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
-        guard profileButton.waitForExistence(timeout: 30) else {
-            XCTFail("Profile button should exist")
-            return
-        }
+        let avatar = self.accountMenuButton()
+        XCTAssertTrue(
+            self.waitFor(avatar, toMatch: self.labelContains("Test User"), timeout: 30, "the avatar names Test User"),
+            "The avatar should name the current account before switching"
+        )
 
-        profileButton.click()
-
-        let popover = app.popovers.firstMatch
-        guard popover.waitForExistence(timeout: 15) else {
-            XCTFail("Popover should appear")
-            return
-        }
-
-        let secondAccountRow = app.buttons[TestAccessibilityID.AccountSwitcher.accountRow(index: 1)]
-        guard secondAccountRow.waitForExistence(timeout: 5) else {
-            XCTFail("Second account row should exist")
-            return
-        }
-
-        secondAccountRow.click()
+        self.selectAccount(index: 1, named: "Brand Account 1")
 
         // Wait a moment for error handling to occur
         Thread.sleep(forTimeInterval: 1)
 
-        // App should not crash - profile button should still be accessible
         XCTAssertTrue(
-            profileButton.waitForExistence(timeout: 5),
-            "Profile button should still exist after failed account switch"
+            self.waitFor(avatar, toMatch: self.labelContains("Test User"), "the avatar still names Test User"),
+            "A failed switch should keep the current account"
         )
+    }
+
+    // MARK: - Helpers
+
+    /// Matches an element that exists and whose accessibility label contains `text`.
+    private func labelContains(_ text: String) -> NSPredicate {
+        NSPredicate(format: "exists == true AND label CONTAINS %@", text)
+    }
+
+    /// Picks an account in the account menu's Switch Account submenu.
+    private func selectAccount(index: Int, named name: String, file: StaticString = #file, line: UInt = #line) {
+        guard self.openAccountMenu(file: file, line: line) else { return }
+        let switchAccount = self.openSubmenu("Switch Account", file: file, line: line)
+        let row = self.menuItem(name, identifier: TestAccessibilityID.AccountSwitcher.accountRow(index: index), in: switchAccount)
+        if self.waitForHittable(row, file: file, line: line) {
+            row.click()
+        }
     }
 
     // MARK: - Launch Helpers
@@ -504,9 +410,11 @@ final class AccountSwitcherUITests: KasetUITestCase {
         if let jsonData = try? JSONSerialization.data(withJSONObject: accounts),
            let jsonString = String(data: jsonData, encoding: .utf8)
         {
-            app.launchEnvironment["MOCK_ACCOUNTS"] = jsonString
+            self.app.launchEnvironment["MOCK_ACCOUNTS"] = jsonString
         }
 
-        app.launch()
+        // The selected account is saved; start every test on the primary one.
+        self.setLaunchArgument("-selectedBrandId", "primary")
+        self.app.launch()
     }
 }
