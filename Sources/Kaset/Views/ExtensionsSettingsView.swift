@@ -16,86 +16,61 @@ struct ExtensionsSettingsView: View {
     @State private var extensionError: String?
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 20) {
-                self.addonsSection
+        Form {
+            self.addonsSection
 
-                // Glass Section
-                CompatGlassContainer(spacing: 0) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(String(localized: "Installed Extensions"))
-                            .font(.headline)
-                            .padding(.horizontal, 16)
-                            .padding(.top, 16)
-                            .padding(.bottom, 8)
-
-                        if self.addedExtensions.isEmpty {
-                            HStack(spacing: 10) {
-                                Image(systemName: "puzzlepiece.extension")
-                                    .font(.title2)
-                                    .foregroundStyle(.quaternary)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(String(localized: "No Extensions Added"))
-                                        .font(.body)
-                                        .foregroundStyle(.secondary)
-                                    Text(String(localized: "Add a WebKit-compatible extension to get started."))
-                                        .font(.caption)
-                                        .foregroundStyle(.tertiary)
-                                }
-                            }
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 12)
-                        } else {
-                            ForEach(self.addedExtensions) { ext in
-                                self.extensionRow(ext)
-                                if ext.id != self.addedExtensions.last?.id {
-                                    Divider()
-                                        .padding(.leading, 16)
-                                        .opacity(0.3)
-                                }
-                            }
+            Section {
+                if self.addedExtensions.isEmpty {
+                    HStack(spacing: 10) {
+                        Image(systemName: "puzzlepiece.extension")
+                            .font(.title2)
+                            .foregroundStyle(.tertiary)
+                            .frame(width: 28)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(String(localized: "No Extensions Added"))
+                                .foregroundStyle(.secondary)
+                            Text(String(localized: "Add a WebKit-compatible extension to get started."))
+                                .font(.caption)
+                                .foregroundStyle(.tertiary)
                         }
-
-                        Button {
-                            Task { @MainActor in
-                                await self.presentOpenPanel()
-                            }
-                        } label: {
-                            Label(String(localized: "Add Extension…"), systemImage: "plus.circle")
-                                .foregroundStyle(.blue)
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .compatGlass(in: .rect(cornerRadius: 14))
+                } else {
+                    ForEach(self.addedExtensions) { ext in
+                        self.extensionRow(ext)
+                    }
                 }
 
-                // Footer section
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(String(localized: "About Extensions"))
-                        .font(.headline)
-                        .padding(.bottom, 2)
-
-                    Text(String(localized: "Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Kaset."))
-                        .foregroundStyle(.secondary)
-
-                    HStack(spacing: 4) {
-                        Image(systemName: "info.circle")
-                        Text(
-                            "Only WebKit-compatible extensions (with a valid **manifest.json**) are supported.",
-                            bundle: AppLocalization.bundle
-                        )
+                Button {
+                    Task { @MainActor in
+                        await self.presentOpenPanel()
                     }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                } label: {
+                    Label(String(localized: "Add Extension…"), systemImage: "plus")
                 }
-                .padding(.horizontal, 8)
+            } header: {
+                Text(String(localized: "Installed Extensions"))
             }
-            .padding(20)
+
+            Section {
+                Text(String(localized: "Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Kaset."))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } header: {
+                Text(String(localized: "About Extensions"))
+            } footer: {
+                Label {
+                    Text(
+                        "Only WebKit-compatible extensions (with a valid **manifest.json**) are supported.",
+                        bundle: AppLocalization.bundle
+                    )
+                } icon: {
+                    Image(systemName: "info.circle")
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
         }
-        .frame(minWidth: 460, minHeight: 400)
+        .formStyle(.grouped)
         .navigationTitle(String(localized: "Extensions"))
         .disabled(self.isReviewingPermissions)
         .alert(String(localized: "Extension Error"), isPresented: Binding(
@@ -161,31 +136,16 @@ struct ExtensionsSettingsView: View {
     // MARK: - Addons
 
     private var addonsSection: some View {
-        CompatGlassContainer(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(String(localized: "Addons"))
-                        .font(.headline)
-                    Text(String(localized: "Downloaded from each project's official releases only when you install them. Removing an addon deletes its files and data."))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-                .padding(.bottom, 8)
-
-                ForEach(Addon.allCases) { addon in
-                    self.addonRow(addon)
-                    if addon != Addon.allCases.last {
-                        Divider()
-                            .padding(.leading, 16)
-                            .opacity(0.3)
-                    }
-                }
+        Section {
+            ForEach(Addon.allCases) { addon in
+                self.addonRow(addon)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .compatGlass(in: .rect(cornerRadius: 14))
+        } header: {
+            Text(String(localized: "Addons"))
+        } footer: {
+            Text(String(localized: "Downloaded from each project's official releases only when you install them. Removing an addon deletes its files and data."))
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -193,7 +153,7 @@ struct ExtensionsSettingsView: View {
         let installed = self.installer.installedExtension(for: addon)
         return HStack(spacing: 12) {
             Image(systemName: addon.systemImage)
-                .foregroundStyle(installed?.isEnabled == true ? .blue : .secondary)
+                .foregroundStyle(installed?.isEnabled == true ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                 .font(.title3)
                 .frame(width: 28)
 
@@ -259,8 +219,7 @@ struct ExtensionsSettingsView: View {
                 }
             }
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 16)
+        .padding(.vertical, 2)
     }
 
     private func addonStatus(_ installed: ManagedExtension) -> String {
@@ -286,7 +245,7 @@ struct ExtensionsSettingsView: View {
     private func extensionRow(_ ext: ManagedExtension) -> some View {
         HStack(spacing: 12) {
             Image(systemName: "puzzlepiece.extension.fill")
-                .foregroundStyle(ext.isEnabled ? .blue : .secondary)
+                .foregroundStyle(ext.isEnabled ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                 .font(.title3)
                 .frame(width: 28)
 
@@ -320,8 +279,6 @@ struct ExtensionsSettingsView: View {
                 Button(String(localized: "Options…")) {
                     self.configuringExtensionPage = extensionPage
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(.blue)
                 .help(String(localized: "Configure extension"))
             }
 
@@ -337,15 +294,14 @@ struct ExtensionsSettingsView: View {
             .help(String(localized: "Remove extension"))
             .accessibilityLabel("Remove \(ext.name)")
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 16)
+        .padding(.vertical, 2)
     }
 
     // MARK: - Helpers
 
     /// Shows an NSOpenPanel to pick an extension directory.
-    /// `beginSheetModal` silently fails on SwiftUI Settings TabView windows,
-    /// so we use `runModal()` with explicit panel activation.
+    /// `beginSheetModal` silently fails on SwiftUI Settings windows, so we
+    /// use `runModal()` with explicit panel activation.
     private func presentOpenPanel() async {
         DiagnosticsLogger.extensions.info("presentOpenPanel() called")
 
@@ -605,7 +561,7 @@ private struct ExtensionPermissionReviewView: View {
             HStack(spacing: 10) {
                 Spacer()
                 Button(String(localized: "Not Now"), action: self.cancel)
-                    .buttonStyle(.bordered)
+                    .compatGlassButton()
                     .keyboardShortcut(.cancelAction)
                 Button(action: self.approve) {
                     HStack(spacing: 6) {

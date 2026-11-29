@@ -26,9 +26,14 @@ struct YouTubeSidebarCustomizationEditor: View {
                                 }
                             }
                         }
-                        .listStyle(.bordered)
+                        // A rounded well, like the sheet's other item areas,
+                        // not a bordered box.
+                        .listStyle(.plain)
+                        .scrollContentBackground(.hidden)
                         .scrollDisabled(true)
                         .frame(height: CGFloat(items.count) * 28 + 8)
+                        .background(Color.secondary.opacity(0.06), in: .rect(cornerRadius: 12, style: .continuous))
+                        .clipShape(.rect(cornerRadius: 12, style: .continuous))
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }

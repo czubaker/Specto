@@ -196,13 +196,13 @@ private struct PodcastEpisodeCard: View {
 
                     // Duration badge
                     if let duration = episode.formattedDuration {
+                        // The same badge as a video card's length.
                         Text(duration)
-                            .font(.caption2)
-                            .fontWeight(.medium)
-                            .padding(.horizontal, 6)
+                            .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                            .padding(.horizontal, 5)
                             .padding(.vertical, 2)
-                            .background(.ultraThinMaterial)
-                            .clipShape(RoundedRectangle(cornerRadius: 4))
+                            .background(.black.opacity(0.75), in: .rect(cornerRadius: 4))
+                            .foregroundStyle(.white)
                             .padding(6)
                     }
                 }

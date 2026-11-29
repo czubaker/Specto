@@ -1014,8 +1014,11 @@ struct SettingsView: View {
                 self.columnVisibility = .all
             }
         }
-        // Wide enough for the Equalizer's six bands beside the sidebar.
-        .frame(minWidth: 720, idealWidth: 760, minHeight: 480, idealHeight: 560)
+        // Wide enough for the Equalizer's six bands beside the sidebar, and
+        // no wider, like System Settings: forms don't stretch into long
+        // rows. The height follows the user.
+        .frame(width: 760)
+        .frame(minHeight: 480, idealHeight: 560)
     }
 
     @ViewBuilder

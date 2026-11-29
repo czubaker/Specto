@@ -24,6 +24,6 @@ Everything goes through the `compatGlass…` helpers, so macOS 15 and the legacy
 
 ## Consequences
 
-- The Settings window is wider (720pt at least) and resizable in the way a split view is.
+- The Settings window is wider: a fixed 760pt, like System Settings, so forms don't stretch into long rows. Only its height can be changed.
 - Settings has no tab order to keep stable any more; panes are addressed by `SettingsPane`.
 - A new page-level secondary button should use `compatGlassButton()`, not `.bordered`.
