@@ -165,7 +165,7 @@ struct SearchView: View {
         // highlight inside the rounded panel, as in a menu.
         .padding(4)
         .compatGlass(in: .rect(cornerRadius: 12))
-        .modifier(SuggestionsFallbackShadow())
+        .compatGlassFallbackShadow()
         .accessibilityIdentifier(AccessibilityID.Search.suggestionsContainer)
     }
 
@@ -485,22 +485,6 @@ struct SearchView: View {
             song
         default:
             nil
-        }
-    }
-}
-
-// MARK: - SuggestionsFallbackShadow
-
-/// The suggestions panel's drop shadow on the material fallback. Liquid Glass
-/// draws its own, so macOS 26 adds none.
-private struct SuggestionsFallbackShadow: ViewModifier {
-    @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
-
-    func body(content: Content) -> some View {
-        if !self.usesLegacyMacOS15UI, #available(macOS 26.0, *) {
-            content
-        } else {
-            content.shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
         }
     }
 }

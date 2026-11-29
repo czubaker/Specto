@@ -96,7 +96,7 @@ private struct YouTubeFeedbackToast: View {
             .padding(.vertical, 12)
             .frame(minWidth: 250, maxWidth: 420)
             .compatGlass(in: .rect(cornerRadius: 10))
-            .toastFallbackShadow()
+            .compatGlassFallbackShadow()
         }
         .compatGlassTransition(.materialize)
         .accessibilityIdentifier(AccessibilityID.YouTubeContent.feedbackToast)

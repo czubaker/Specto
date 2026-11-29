@@ -157,7 +157,10 @@ private final class YouTubeAskEscapeMonitorView: NSView {
 /// messages and server-issued suggestions in the same compact shell as the
 /// music command bar.
 struct YouTubeAskPanelView: View {
-    private static let headerReservedHeight: CGFloat = 58
+    /// The input row (a 20pt line, 14pt above and below) and some margin.
+    private static let headerReservedHeight: CGFloat = 62
+    /// Half the input row's height, as the music command bar's.
+    private static let panelCornerRadius: CGFloat = 26
 
     private enum FocusTarget: Hashable {
         case input
@@ -212,7 +215,9 @@ struct YouTubeAskPanelView: View {
                 }
             }
             .frame(width: 500)
-            .compatGlass(interactive: true, in: .rect(cornerRadius: 20))
+            // A floating panel like the music command bar: plain glass, since
+            // it holds controls rather than being one.
+            .compatGlass(in: .rect(cornerRadius: Self.panelCornerRadius))
             .compatGlassID("youtubeAskPanel", in: self.askPanelNamespace)
         }
         .compatGlassTransition(.materialize)
@@ -298,12 +303,12 @@ struct YouTubeAskPanelView: View {
     private func inputRow(text: Binding<String>) -> some View {
         HStack(spacing: 12) {
             Image(systemName: "sparkles")
-                .font(.system(size: 16))
+                .font(.system(size: 18))
                 .foregroundStyle(.tint)
 
             TextField(String(localized: "Ask anything about this video..."), text: text)
                 .textFieldStyle(.plain)
-                .font(.system(size: 16))
+                .font(.system(size: 20))
                 .focused(self.$focusedControl, equals: .input)
                 .onSubmit {
                     guard self.viewModel.canSubmitInput else { return }

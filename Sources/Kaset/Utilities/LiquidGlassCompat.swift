@@ -39,6 +39,13 @@ extension View {
         self.modifier(CompatGlassButtonModifier())
     }
 
+    /// A drop shadow under a glass surface on the material fallback only
+    /// (macOS 15 and the legacy UI switch). Liquid Glass draws its own
+    /// shadow, so macOS 26 adds none.
+    func compatGlassFallbackShadow(color: Color = .black.opacity(0.15), radius: CGFloat = 8, y: CGFloat = 4) -> some View {
+        self.modifier(CompatGlassFallbackShadowModifier(color: color, radius: radius, y: y))
+    }
+
     /// Give the sidebar a translucent frosted appearance.
     ///
     /// On macOS 26 the floating Liquid Glass sidebar is automatic, so this hides
@@ -149,6 +156,24 @@ private struct CompatGlassButtonModifier: ViewModifier {
             content.buttonStyle(.glass)
         } else {
             content.buttonStyle(.bordered)
+        }
+    }
+}
+
+// MARK: - CompatGlassFallbackShadowModifier
+
+private struct CompatGlassFallbackShadowModifier: ViewModifier {
+    @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
+
+    let color: Color
+    let radius: CGFloat
+    let y: CGFloat
+
+    func body(content: Content) -> some View {
+        if !self.usesLegacyMacOS15UI, #available(macOS 26.0, *) {
+            content
+        } else {
+            content.shadow(color: self.color, radius: self.radius, y: self.y)
         }
     }
 }
