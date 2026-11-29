@@ -15,7 +15,7 @@ Kaset's main window uses Liquid Glass, but several surfaces kept the look of ear
 
 ## Decision
 
-- **Settings is a `NavigationSplitView`.** `SettingsPane` lists the sections (General, Music, YouTube, Equalizer, Integrations, Intelligence, Extensions) in a sidebar, as System Settings does. Music and YouTube follow the app mode, and Intelligence needs Apple Intelligence; a selected pane that goes away falls back to General. The panes themselves stay grouped forms. The sidebar can't be hidden: the window is the size of its sections.
+- **Settings is a `NavigationSplitView`.** `SettingsPane` lists the sections (General, Music, YouTube, Equalizer, Integrations, Intelligence, Extensions) in a sidebar, as System Settings does. Music and YouTube follow the app mode, and Intelligence needs Apple Intelligence; a selected pane that goes away falls back to General. The panes themselves stay grouped forms. The sidebar has no toggle and opens again if it is dragged shut: the window is the size of its sections.
 - **Secondary buttons on pages use `compatGlassButton()`**: `.glass` on macOS 26 and later, `.bordered` before. Buttons inside Settings forms keep the form's style, and the macOS 15 fallback views are untouched.
 - **The customization sheet's items are glass capsules**, as the toolbar's own buttons are; its drop zones and toolbar strip are capsules too, and its buttons use the glass button styles.
 - **The queue side panel is glass**, in the same rounded rectangle as the lyrics panel.

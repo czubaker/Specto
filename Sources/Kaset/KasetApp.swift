@@ -967,6 +967,7 @@ struct SettingsView: View {
     @Environment(ScrobblingCoordinator.self) private var scrobblingCoordinator
     @State private var settings = SettingsManager.shared
     @State private var selection: SettingsPane = .general
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
 
     private var panes: [SettingsPane] {
         var hasIntelligence = false
@@ -983,9 +984,7 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        // Always all columns: with the toggle gone, a sidebar dragged shut
-        // would leave no way back to the other sections.
-        NavigationSplitView(columnVisibility: .constant(.all)) {
+        NavigationSplitView(columnVisibility: self.$columnVisibility) {
             List(self.panes, selection: Binding(
                 get: { self.shownPane },
                 // A click on the empty space under the rows clears a list's
@@ -1000,13 +999,20 @@ struct SettingsView: View {
                     .tag(pane)
             }
             .listStyle(.sidebar)
-            .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 240)
+            .navigationSplitViewColumnWidth(200)
             // The window is the size of its sections: there is nothing to
             // gain from hiding their list.
             .toolbar(removing: .sidebarToggle)
         } detail: {
             self.detail(for: self.shownPane)
                 .navigationTitle(self.shownPane.title)
+        }
+        // The sidebar can still be dragged shut, and with its toggle gone
+        // there would be no way back to the other sections: open it again.
+        .onChange(of: self.columnVisibility) { _, visibility in
+            if visibility != .all {
+                self.columnVisibility = .all
+            }
         }
         // Wide enough for the Equalizer's six bands beside the sidebar.
         .frame(minWidth: 720, idealWidth: 760, minHeight: 480, idealHeight: 560)
