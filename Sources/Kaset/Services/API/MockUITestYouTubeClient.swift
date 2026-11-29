@@ -293,6 +293,10 @@ final class MockUITestYouTubeClient: YouTubeClientProtocol {
         YouTubeChannelTabPage()
     }
 
+    func getChannelAbout(continuation _: String) async throws -> YouTubeChannelAbout {
+        YouTubeChannelAbout(description: Self.sampleChannel.descriptionSnippet)
+    }
+
     func sendFeedback(token _: String) async throws {}
 
     func getSearchHistory() async throws -> [String] {

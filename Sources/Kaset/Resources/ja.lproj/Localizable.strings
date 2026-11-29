@@ -1009,3 +1009,8 @@
 "Standard" = "標準";
 "True Black" = "完全な黒";
 "True Black makes dark mode pure black, which suits OLED displays. Applies to YouTube, not Music." = "完全な黒を選ぶと、ダークモードが真っ黒になり、OLEDディスプレイに適しています。YouTubeに適用され、Musicには適用されません。";
+
+// YouTube channel header
+"Unsubscribe" = "登録解除";
+"Unsubscribe from %@?" = "%@ のチャンネル登録を解除しますか？";
+"Links" = "リンク";

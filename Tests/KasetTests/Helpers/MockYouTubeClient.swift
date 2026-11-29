@@ -672,6 +672,18 @@ final class MockYouTubeClient: YouTubeClientProtocol {
         return self.channelTabContinuations[continuation] ?? YouTubeChannelTabPage()
     }
 
+    /// The About panel `getChannelAbout` returns.
+    var channelAbout = YouTubeChannelAbout()
+    private(set) var channelAboutRequests: [String] = []
+
+    func getChannelAbout(continuation: String) async throws -> YouTubeChannelAbout {
+        if let error {
+            throw error
+        }
+        self.channelAboutRequests.append(continuation)
+        return self.channelAbout
+    }
+
     func removeFromPlaylist(videoId: String, playlistId: String) async throws {
         if let error {
             throw error

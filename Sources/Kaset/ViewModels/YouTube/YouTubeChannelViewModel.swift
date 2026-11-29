@@ -13,6 +13,10 @@ final class YouTubeChannelViewModel {
     /// Loaded channel detail.
     private(set) var detail: YouTubeChannelDetail?
 
+    /// Successful loads of the page, so the view can read the subscription
+    /// again after a refresh.
+    private(set) var loadCount = 0
+
     /// The tab on screen; Home until another is picked.
     private(set) var selectedTab: YouTubeChannelTab?
 
@@ -28,6 +32,21 @@ final class YouTubeChannelViewModel {
 
     /// Tabs whose next page failed; they wait for Try Again.
     private(set) var loadMoreFailedTabs: Set<String> = []
+
+    /// The About panel, once opened.
+    private(set) var about: YouTubeChannelAbout?
+    private(set) var isLoadingAbout = false
+    private(set) var aboutError: LoadingError?
+
+    /// What a watch page said about the account's subscription, and the
+    /// subscription change it was read after.
+    private struct LoadedSubscription {
+        let isSubscribed: Bool
+        var notificationPreference: ChannelNotificationPreference?
+        let changeCount: Int
+    }
+
+    private var loadedSubscription: LoadedSubscription?
 
     let channelId: String
     /// Invalidates stale in-flight loads when a newer one starts
@@ -53,7 +72,12 @@ final class YouTubeChannelViewModel {
         do {
             let detail = try await self.client.getChannel(channelId: self.channelId)
             guard generation == self.loadGeneration else { return }
+            if self.detail?.header.aboutContinuation != detail.header.aboutContinuation {
+                self.about = nil
+                self.aboutError = nil
+            }
             self.detail = detail
+            self.loadCount += 1
             self.loadingState = .loaded
         } catch {
             guard generation == self.loadGeneration else { return }
@@ -188,6 +212,125 @@ final class YouTubeChannelViewModel {
             self.logger.error("Failed to load a YouTube channel tab: \(error.localizedDescription)")
             self.tabErrors[key] = LoadingError(from: error)
         }
+    }
+
+    // MARK: About
+
+    /// Loads the About panel (the whole description, links, stats) once.
+    func loadAbout() async {
+        guard self.about == nil, !self.isLoadingAbout,
+              let token = self.detail?.header.aboutContinuation
+        else { return }
+        self.isLoadingAbout = true
+        self.aboutError = nil
+        defer { self.isLoadingAbout = false }
+        do {
+            self.about = try await self.client.getChannelAbout(continuation: token)
+        } catch {
+            guard !(error is CancellationError) else { return }
+            self.logger.error("Failed to load a YouTube channel's About panel: \(error.localizedDescription)")
+            self.aboutError = LoadingError(from: error)
+        }
+    }
+
+    // MARK: Subscription
+
+    /// Whether the account follows the channel, shared with every other
+    /// Subscribe button for it; nil until a page has said.
+    var isSubscribed: Bool? {
+        YouTubeChannelSubscriptions.shared.isSubscribed(to: self.channelId) ?? self.loadedSubscription?.isSubscribed
+    }
+
+    /// The notification bell, while the subscription is the one it was loaded
+    /// for: after unsubscribing and subscribing again YouTube starts the
+    /// channel at its default level, which `loadSubscription()` reads again.
+    var notificationPreference: ChannelNotificationPreference? {
+        guard self.isSubscribed == true, let loadedSubscription,
+              YouTubeChannelSubscriptions.shared.changeCounts[self.channelId, default: 0] == loadedSubscription.changeCount
+        else { return nil }
+        return loadedSubscription.notificationPreference
+    }
+
+    /// Reads whether the account follows the channel, and its bell, from the
+    /// watch page of one of the channel's own videos: a channel page's header
+    /// carries no bell, and watch-next's `subscribeButtonRenderer` is the
+    /// shape the watch page already reads. Call it again after a
+    /// subscription change to pick up the bell YouTube starts the channel at.
+    func loadSubscription() async {
+        let changeCount = YouTubeChannelSubscriptions.shared.changeCounts[self.channelId, default: 0]
+        for videoId in await self.ownVideoCandidates() {
+            guard !Task.isCancelled else { return }
+            do {
+                let data = try await self.client.getWatchNext(videoId: videoId)
+                guard data.channel?.channelId == self.channelId, let isSubscribed = data.isSubscribed else { continue }
+                guard changeCount == YouTubeChannelSubscriptions.shared.changeCounts[self.channelId, default: 0] else {
+                    return
+                }
+                YouTubeChannelSubscriptions.shared.seed(isSubscribed, channelId: self.channelId)
+                self.loadedSubscription = LoadedSubscription(
+                    isSubscribed: isSubscribed,
+                    notificationPreference: data.notificationPreference,
+                    changeCount: changeCount
+                )
+                return
+            } catch {
+                guard !(error is CancellationError) else { return }
+                self.logger.error("Failed to read a YouTube channel's subscription: \(error.localizedDescription)")
+                return
+            }
+        }
+    }
+
+    /// Subscribes or unsubscribes, through the state the watch page and the
+    /// player bar share. The page calls `loadSubscription()` after every
+    /// change, wherever it was made, to pick up the bell YouTube set.
+    func setSubscribed(_ subscribed: Bool) async {
+        await YouTubeChannelSubscriptions.shared.setSubscribed(
+            subscribed,
+            channelId: self.channelId,
+            client: self.client
+        )
+    }
+
+    /// Picks a notification bell option: shown at once, rolled back if
+    /// YouTube refuses it.
+    func setNotificationPreference(_ option: ChannelNotificationPreference.Option) async {
+        guard let loaded = self.loadedSubscription, let previous = loaded.notificationPreference,
+              previous.current?.id != option.id
+        else { return }
+        self.loadedSubscription?.notificationPreference = previous.selecting(option)
+        do {
+            try await self.client.modifyNotificationPreference(params: option.params)
+        } catch {
+            if self.loadedSubscription?.notificationPreference == previous.selecting(option) {
+                self.loadedSubscription?.notificationPreference = previous
+            }
+            self.logger.error("Failed to change a channel's notification preference: \(error.localizedDescription)")
+        }
+    }
+
+    /// Up to three of the channel's own videos or Shorts to read the
+    /// subscription from: the landing tab's, else the Videos or Shorts tab's
+    /// first page (kept, so opening that tab doesn't load it again).
+    private func ownVideoCandidates() async -> [String] {
+        func own(_ videos: [YouTubeVideo]) -> [String] {
+            videos.filter { $0.channelId == nil || $0.channelId == self.channelId }.prefix(3).map(\.videoId)
+        }
+        guard let detail = self.detail else { return [] }
+        var candidates = own(detail.videos)
+        for page in self.tabPages.values where candidates.isEmpty {
+            candidates = own(page.videos + page.shorts)
+        }
+        if candidates.isEmpty,
+           let tab = detail.tabs.first(where: { $0.kind == .videos }) ?? detail.tabs.first(where: { $0.kind == .shorts }),
+           let page = try? await self.client.getChannelTab(channelId: self.channelId, params: tab.params)
+        {
+            if self.tabPages[tab.params] == nil {
+                self.tabPages[tab.params] = page
+            }
+            candidates = own(page.videos + page.shorts)
+        }
+        return candidates
     }
 
     private func bumpGeneration(for key: String) -> Int {

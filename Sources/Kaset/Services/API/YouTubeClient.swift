@@ -451,6 +451,20 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
         }
     }
 
+    func getChannelAbout(continuation: String) async throws -> YouTubeChannelAbout {
+        self.logger.info("Fetching a YouTube channel's About panel")
+        return try await self.requestParsed(
+            "browse",
+            body: ["continuation": continuation],
+            ttl: APICache.TTL.artist
+        ) { json in
+            guard let about = ChannelPageParser.about(json) else {
+                throw YTMusicError.parseError(message: "Could not parse a channel's About panel")
+            }
+            return about
+        }
+    }
+
     func getPlaylist(playlistId: String) async throws -> YouTubePlaylistDetail {
         self.logger.info("Fetching YouTube playlist page")
 

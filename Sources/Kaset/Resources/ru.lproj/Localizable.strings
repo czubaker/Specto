@@ -1014,3 +1014,8 @@
 "Standard" = "Стандартный";
 "True Black" = "Чистый чёрный";
 "True Black makes dark mode pure black, which suits OLED displays. Applies to YouTube, not Music." = "Чистый чёрный делает тёмный режим полностью чёрным — как раз для OLED-экранов. Действует в YouTube, но не в Music.";
+
+// YouTube channel header
+"Unsubscribe" = "Отменить подписку";
+"Unsubscribe from %@?" = "Отменить подписку на %@?";
+"Links" = "Ссылки";

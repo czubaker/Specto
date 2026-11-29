@@ -1,0 +1,428 @@
+{
+  "onResponseReceivedEndpoints": [
+    {
+      "appendContinuationItemsAction": {
+        "continuationItems": [
+          {
+            "aboutChannelRenderer": {
+              "shareChannel": {
+                "buttonRenderer": {
+                  "style": "STYLE_DEFAULT",
+                  "size": "SIZE_DEFAULT",
+                  "text": {
+                    "runs": [
+                      {
+                        "text": "Share channel"
+                      }
+                    ]
+                  },
+                  "accessibilityData": {
+                    "accessibilityData": {
+                      "label": "Share channel"
+                    }
+                  },
+                  "icon": {
+                    "iconType": "SHARE"
+                  },
+                  "command": {
+                    "commandMetadata": {
+                      "webCommandMetadata": {
+                        "sendPost": true
+                      }
+                    },
+                    "signalServiceEndpoint": {
+                      "actions": [
+                        {
+                          "openPopupAction": {
+                            "popup": {
+                              "menuPopupRenderer": {
+                                "items": [
+                                  {
+                                    "menuServiceItemRenderer": {
+                                      "command": {
+                                        "commandMetadata": {
+                                          "webCommandMetadata": {
+                                            "apiUrl": "/youtubei/v1/share/get_share_panel",
+                                            "sendPost": true
+                                          }
+                                        },
+                                        "shareEntityServiceEndpoint": {
+                                          "commands": [
+                                            {
+                                              "openPopupAction": {
+                                                "popup": {
+                                                  "unifiedSharePanelRenderer": {
+                                                    "showLoadingSpinner": true
+                                                  }
+                                                },
+                                                "beReused": true,
+                                                "popupType": "DIALOG"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "text": {
+                                        "runs": [
+                                          {
+                                            "text": "Share channel"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "menuServiceItemRenderer": {
+                                      "command": {
+                                        "copyTextEndpoint": {
+                                          "text": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+                                          "successActions": [
+                                            {
+                                              "commandMetadata": {
+                                                "webCommandMetadata": {
+                                                  "sendPost": true
+                                                }
+                                              },
+                                              "signalServiceEndpoint": {
+                                                "actions": [
+                                                  {
+                                                    "openPopupAction": {
+                                                      "popup": {
+                                                        "notificationActionRenderer": {
+                                                          "responseText": {
+                                                            "runs": [
+                                                              {
+                                                                "text": "Channel ID copied to clipboard"
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      },
+                                                      "popupType": "TOAST"
+                                                    }
+                                                  }
+                                                ],
+                                                "signal": "CLIENT_SIGNAL"
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "text": {
+                                        "runs": [
+                                          {
+                                            "text": "Copy channel ID"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            "popupType": "RESPONSIVE_DROPDOWN"
+                          }
+                        }
+                      ],
+                      "signal": "CLIENT_SIGNAL"
+                    }
+                  }
+                }
+              },
+              "metadata": {
+                "aboutChannelViewModel": {
+                  "description": "Welcome to Google for Developers! Subscribe for the latest tools, APIs, and frameworks. Get step-by-step guides for Gemini and Google AI Studio, master modern engineering practices, and discover next-generation builds, to build what’s next with Google for Developers.\n",
+                  "canonicalChannelUrl": "http://www.youtube.com/@GoogleDevelopers",
+                  "additionalInfoLabel": {
+                    "content": "More info",
+                    "styleRuns": [
+                      {
+                        "startIndex": 0,
+                        "length": 9
+                      }
+                    ]
+                  },
+                  "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+                  "rendererContext": {
+                    "loggingContext": {}
+                  },
+                  "customLinksLabel": {
+                    "content": "Links",
+                    "styleRuns": [
+                      {
+                        "startIndex": 0,
+                        "length": 5
+                      }
+                    ]
+                  },
+                  "videoCountText": "6,131 videos",
+                  "links": [
+                    {
+                      "channelExternalLinkViewModel": {
+                        "title": {
+                          "content": "LinkedIn"
+                        },
+                        "link": {
+                          "content": "linkedin.com/showcase/googledevelopers",
+                          "commandRuns": [
+                            {
+                              "startIndex": 0,
+                              "onTap": {
+                                "innertubeCommand": {
+                                  "commandMetadata": {
+                                    "webCommandMetadata": {
+                                      "url": "https://www.youtube.com/redirect?event=channel_description&redir_token=REDACTED&q=https%3A%2F%2Fwww.linkedin.com%2Fshowcase%2Fgoogledevelopers%2F",
+                                      "webPageType": "WEB_PAGE_TYPE_UNKNOWN",
+                                      "rootVe": 83769
+                                    }
+                                  },
+                                  "urlEndpoint": {
+                                    "url": "https://www.youtube.com/redirect?event=channel_description&redir_token=REDACTED&q=https%3A%2F%2Fwww.linkedin.com%2Fshowcase%2Fgoogledevelopers%2F",
+                                    "target": "TARGET_NEW_WINDOW",
+                                    "nofollow": true
+                                  }
+                                }
+                              },
+                              "length": 38
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "channelExternalLinkViewModel": {
+                        "title": {
+                          "content": "Instagram"
+                        },
+                        "link": {
+                          "content": "instagram.com/googlefordevs",
+                          "commandRuns": [
+                            {
+                              "startIndex": 0,
+                              "onTap": {
+                                "innertubeCommand": {
+                                  "commandMetadata": {
+                                    "webCommandMetadata": {
+                                      "url": "https://www.youtube.com/redirect?event=channel_description&redir_token=REDACTED&q=https%3A%2F%2Fwww.instagram.com%2Fgooglefordevs%2F",
+                                      "webPageType": "WEB_PAGE_TYPE_UNKNOWN",
+                                      "rootVe": 83769
+                                    }
+                                  },
+                                  "urlEndpoint": {
+                                    "url": "https://www.youtube.com/redirect?event=channel_description&redir_token=REDACTED&q=https%3A%2F%2Fwww.instagram.com%2Fgooglefordevs%2F",
+                                    "target": "TARGET_NEW_WINDOW",
+                                    "nofollow": true
+                                  }
+                                }
+                              },
+                              "length": 27
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "channelExternalLinkViewModel": {
+                        "title": {
+                          "content": "Threads"
+                        },
+                        "link": {
+                          "content": "threads.net/@googlefordevs",
+                          "commandRuns": [
+                            {
+                              "startIndex": 0,
+                              "onTap": {
+                                "innertubeCommand": {
+                                  "commandMetadata": {
+                                    "webCommandMetadata": {
+                                      "url": "https://www.youtube.com/redirect?event=channel_description&redir_token=REDACTED&q=https%3A%2F%2Fwww.threads.net%2F%40googlefordevs",
+                                      "webPageType": "WEB_PAGE_TYPE_UNKNOWN",
+                                      "rootVe": 83769
+                                    }
+                                  },
+                                  "urlEndpoint": {
+                                    "url": "https://www.youtube.com/redirect?event=channel_description&redir_token=REDACTED&q=https%3A%2F%2Fwww.threads.net%2F%40googlefordevs",
+                                    "target": "TARGET_NEW_WINDOW",
+                                    "nofollow": true
+                                  }
+                                }
+                              },
+                              "length": 26
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "channelExternalLinkViewModel": {
+                        "title": {
+                          "content": "X"
+                        },
+                        "link": {
+                          "content": "twitter.com/googledevs",
+                          "commandRuns": [
+                            {
+                              "startIndex": 0,
+                              "onTap": {
+                                "innertubeCommand": {
+                                  "commandMetadata": {
+                                    "webCommandMetadata": {
+                                      "url": "https://www.youtube.com/redirect?event=channel_description&redir_token=REDACTED&q=http%3A%2F%2Ftwitter.com%2Fgoogledevs",
+                                      "webPageType": "WEB_PAGE_TYPE_UNKNOWN",
+                                      "rootVe": 83769
+                                    }
+                                  },
+                                  "urlEndpoint": {
+                                    "url": "https://www.youtube.com/redirect?event=channel_description&redir_token=REDACTED&q=http%3A%2F%2Ftwitter.com%2Fgoogledevs",
+                                    "target": "TARGET_NEW_WINDOW",
+                                    "nofollow": true
+                                  }
+                                }
+                              },
+                              "length": 22
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "channelExternalLinkViewModel": {
+                        "title": {
+                          "content": "Website"
+                        },
+                        "link": {
+                          "content": "developers.google.com",
+                          "commandRuns": [
+                            {
+                              "startIndex": 0,
+                              "onTap": {
+                                "innertubeCommand": {
+                                  "commandMetadata": {
+                                    "webCommandMetadata": {
+                                      "url": "https://www.youtube.com/redirect?event=channel_description&redir_token=REDACTED&q=https%3A%2F%2Fdevelopers.google.com%2F",
+                                      "webPageType": "WEB_PAGE_TYPE_UNKNOWN",
+                                      "rootVe": 83769
+                                    }
+                                  },
+                                  "urlEndpoint": {
+                                    "url": "https://www.youtube.com/redirect?event=channel_description&redir_token=REDACTED&q=https%3A%2F%2Fdevelopers.google.com%2F",
+                                    "target": "TARGET_NEW_WINDOW",
+                                    "nofollow": true
+                                  }
+                                }
+                              },
+                              "length": 21
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "channelExternalLinkViewModel": {
+                        "title": {
+                          "content": "Newsletter"
+                        },
+                        "link": {
+                          "content": "developers.google.com/newsletter",
+                          "commandRuns": [
+                            {
+                              "startIndex": 0,
+                              "onTap": {
+                                "innertubeCommand": {
+                                  "commandMetadata": {
+                                    "webCommandMetadata": {
+                                      "url": "https://www.youtube.com/redirect?event=channel_description&redir_token=REDACTED&q=https%3A%2F%2Fdevelopers.google.com%2Fnewsletter%2F",
+                                      "webPageType": "WEB_PAGE_TYPE_UNKNOWN",
+                                      "rootVe": 83769
+                                    }
+                                  },
+                                  "urlEndpoint": {
+                                    "url": "https://www.youtube.com/redirect?event=channel_description&redir_token=REDACTED&q=https%3A%2F%2Fdevelopers.google.com%2Fnewsletter%2F",
+                                    "target": "TARGET_NEW_WINDOW",
+                                    "nofollow": true
+                                  }
+                                }
+                              },
+                              "length": 32
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "channelExternalLinkViewModel": {
+                        "title": {
+                          "content": "Google for Developers Blog"
+                        },
+                        "link": {
+                          "content": "googledevelopers.blogspot.com",
+                          "commandRuns": [
+                            {
+                              "startIndex": 0,
+                              "onTap": {
+                                "innertubeCommand": {
+                                  "commandMetadata": {
+                                    "webCommandMetadata": {
+                                      "url": "https://www.youtube.com/redirect?event=channel_description&redir_token=REDACTED&q=http%3A%2F%2Fgoogledevelopers.blogspot.com",
+                                      "webPageType": "WEB_PAGE_TYPE_UNKNOWN",
+                                      "rootVe": 83769
+                                    }
+                                  },
+                                  "urlEndpoint": {
+                                    "url": "https://www.youtube.com/redirect?event=channel_description&redir_token=REDACTED&q=http%3A%2F%2Fgoogledevelopers.blogspot.com",
+                                    "target": "TARGET_NEW_WINDOW",
+                                    "nofollow": true
+                                  }
+                                }
+                              },
+                              "length": 29
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ],
+                  "customUrlOnTap": {
+                    "innertubeCommand": {
+                      "commandMetadata": {
+                        "webCommandMetadata": {
+                          "ignoreNavigation": true
+                        }
+                      },
+                      "shareEntityEndpoint": {
+                        "sharePanelType": "SHARE_PANEL_TYPE_UNIFIED_SHARE_PANEL"
+                      }
+                    }
+                  },
+                  "joinedDateText": {
+                    "content": "Joined Aug 22, 2007",
+                    "styleRuns": [
+                      {
+                        "startIndex": 0,
+                        "length": 19
+                      }
+                    ]
+                  },
+                  "viewCountText": "396,446,810 views",
+                  "displayCanonicalChannelUrl": "www.youtube.com/@GoogleDevelopers",
+                  "country": "United States",
+                  "descriptionLabel": {
+                    "content": "Description",
+                    "styleRuns": [
+                      {
+                        "startIndex": 0,
+                        "length": 11
+                      }
+                    ]
+                  },
+                  "subscriberCountText": "2.69M subscribers"
+                }
+              }
+            }
+          }
+        ],
+        "targetId": "6d042d79-0000-28bd-801c-d4f547ecba54"
+      }
+    }
+  ]
+}

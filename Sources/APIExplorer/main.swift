@@ -12,6 +12,7 @@
 //  Commands:
 //    browse <browseId> [params]    - Explore a browse endpoint
 //    captions <videoId>            - List caption tracks and read one as json3
+//    channel-header <channelId>    - Summarize a channel page's header, About panel and subscription (--youtube)
 //    action <endpoint> <body>      - Explore a JSON action endpoint (body as JSON)
 //    wire-action <endpoint> <body> - Safely inspect JSON, streaming, or opaque responses
 //    discover <endpoint> <body>    - Inspect and follow read-only navigation, with values redacted
@@ -3922,6 +3923,7 @@ func showHelp() {
         Commands:
           browse <browseId> [params]     Explore a browse endpoint
           captions <videoId>             List caption tracks and read one as json3
+          channel-header <channelId>     Channel header, About panel and subscription (use --youtube)
           action <endpoint> [body]       Explore a JSON action endpoint
           wire-action <endpoint> [body]  Safely inspect JSON, streaming, or opaque responses
           discover <endpoint> [body]     Inspect read-only navigation, filters, and response shapes
@@ -4309,6 +4311,13 @@ func runMain() async {
             return
         }
         await exploreCaptions(videoId: filteredArgs[1])
+
+    case "channel-header":
+        guard filteredArgs.count == 2 else {
+            print("❌ Usage: --youtube channel-header <channelId>")
+            return
+        }
+        await exploreChannelHeader(channelId: filteredArgs[1])
 
     case "action":
         guard filteredArgs.count >= 2 else {

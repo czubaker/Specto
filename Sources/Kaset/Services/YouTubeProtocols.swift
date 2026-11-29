@@ -109,6 +109,10 @@ protocol YouTubeClientProtocol: Sendable {
     /// Fetches a channel tab's next page, or the tab reloaded in another sort.
     func getChannelTabContinuation(_ continuation: String) async throws -> YouTubeChannelTabPage
 
+    /// Fetches a channel's About panel (the whole description, its links and
+    /// stats) by the header's `aboutContinuation`.
+    func getChannelAbout(continuation: String) async throws -> YouTubeChannelAbout
+
     /// Fetches a playlist page by playlist ID (without the `VL` prefix).
     func getPlaylist(playlistId: String) async throws -> YouTubePlaylistDetail
 

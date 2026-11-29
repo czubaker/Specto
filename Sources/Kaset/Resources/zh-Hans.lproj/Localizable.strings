@@ -1012,3 +1012,8 @@
 "Standard" = "标准";
 "True Black" = "纯黑";
 "True Black makes dark mode pure black, which suits OLED displays. Applies to YouTube, not Music." = "纯黑会让深色模式变成纯黑色，适合 OLED 显示屏。适用于 YouTube，不适用于 Music。";
+
+// YouTube channel header
+"Unsubscribe" = "取消订阅";
+"Unsubscribe from %@?" = "要取消订阅%@吗？";
+"Links" = "链接";

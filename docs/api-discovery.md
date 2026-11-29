@@ -495,6 +495,21 @@ let body = ["browseId": "FEmusic_new_releases"]
 - New singles
 - New music videos
 
+#### YouTube channel page header (`browse` with a `UC…` ID, regular YouTube)
+
+Verified signed out with `swift run api-explorer --youtube --guest channel-header <channelId>` (November 2026; Google for Developers, Rick Astley, a small channel). `ChannelPageParser.header(of:)` reads `header.pageHeaderRenderer.content.pageHeaderViewModel`:
+
+- `banner.imageBannerViewModel.image.sources`: banner sizes up to 2120×351; absent when the channel has none.
+- `title.dynamicTextViewModel.text.attachmentRuns[].element…clientResource.imageName`: `CHECK_CIRCLE_FILLED` for a verified channel, `AUDIO_BADGE` for an official artist channel.
+- `metadata.contentMetadataViewModel.metadataRows[].metadataParts[].text.content`: `["@handle"]`, then `["2.69M subscribers", "6.1K videos"]`, in the account's language. A channel that hides its subscriber count has no such part, so the parts are shown in order rather than picked by text.
+- `description.descriptionPreviewViewModel`: `description.content` (the preview), `truncationText.content` (`"...more"`), and a `continuationCommand.token` that opens the About panel.
+- `attribution.attributionViewModel`: the first link (`text.content` plus `commandRuns[0].onTap.innertubeCommand.urlEndpoint.url`, a `youtube.com/redirect?…&q=<destination>` link) and `suffix.content` (`"and 7 more links"`) with its own About token.
+- `actions.flexibleActionsViewModel.actionsRows[].actions[]`: signed out, a `buttonViewModel` "Subscribe" that opens a sign-in modal. The header carries no notification bell.
+
+**About panel**: `browse` with `{"continuation": <About token>}` returns `onResponseReceivedEndpoints[0].appendContinuationItemsAction.continuationItems[0].aboutChannelRenderer.metadata.aboutChannelViewModel` with `description` (the whole text), `links[].channelExternalLinkViewModel` (`title.content`, `link.content` as shown, `link.commandRuns[0]` redirect), `subscriberCountText`, `videoCountText`, `viewCountText`, `joinedDateText.content`, `country`, `displayCanonicalChannelUrl`, and the section labels (`descriptionLabel`, `customLinksLabel`, `additionalInfoLabel`). Parsed by `ChannelPageParser.about(_:)`.
+
+**Subscription and bell**: Kaset reads them from `next` for one of the channel's own videos (the `subscribeButtonRenderer` the watch page already parses: `subscribed` and `notificationPreferenceButton`), checking that the owner is the channel. The signed-in channel header's own subscribe button was not captured (the debug cookie export wasn't readable from the agent's sandbox), so it isn't parsed; `channel-header` prints the action kinds and the watch-next subscription so a signed-in run can confirm both.
+
 ---
 
 ## Action Endpoints

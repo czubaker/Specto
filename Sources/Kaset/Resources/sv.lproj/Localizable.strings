@@ -1014,3 +1014,8 @@
 "Standard" = "Standard";
 "True Black" = "Helsvart";
 "True Black makes dark mode pure black, which suits OLED displays. Applies to YouTube, not Music." = "Helsvart gör mörkt läge helt svart, vilket passar OLED-skärmar. Gäller YouTube, inte Music.";
+
+// YouTube channel header
+"Unsubscribe" = "Avsluta prenumerationen";
+"Unsubscribe from %@?" = "Avsluta prenumerationen på %@?";
+"Links" = "Länkar";

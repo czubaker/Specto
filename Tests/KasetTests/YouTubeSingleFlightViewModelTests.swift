@@ -503,6 +503,11 @@ private final class SingleFlightYouTubeClient: YouTubeClientProtocol {
         return YouTubeChannelTabPage()
     }
 
+    func getChannelAbout(continuation _: String) async throws -> YouTubeChannelAbout {
+        try await self.waitIfNeeded()
+        return YouTubeChannelAbout()
+    }
+
     func sendFeedback(token _: String) async throws {
         try await self.waitIfNeeded()
     }

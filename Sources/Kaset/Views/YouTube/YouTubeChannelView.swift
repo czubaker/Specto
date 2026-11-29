@@ -7,6 +7,7 @@ struct YouTubeChannelView: View {
     @State private var viewModel: YouTubeChannelViewModel
 
     @State private var gridSettings = SettingsManager.shared
+    @Environment(AuthService.self) private var authService
 
     /// View → Zoom In / Zoom Out scale the cards (YouTubeGridZoom).
     private var columns: [GridItem] {
@@ -44,15 +45,44 @@ struct YouTubeChannelView: View {
         .task {
             await self.viewModel.load()
         }
+        // Whether the account follows the channel, and its bell: read once
+        // the page is in, and again after any subscription change to it
+        // (from here, the watch page, or the player bar).
+        .task(id: self.subscriptionKey) {
+            guard self.subscriptionKey.isReady else { return }
+            await self.viewModel.loadSubscription()
+        }
         .youtubePageRefreshable {
             await self.viewModel.refresh()
+        }
+    }
+
+    private var subscriptionKey: SubscriptionKey {
+        SubscriptionKey(
+            hasPersonalAccount: self.authService.hasPersonalAccount,
+            loadCount: self.viewModel.loadCount,
+            changeCount: YouTubeChannelSubscriptions.shared.changeCounts[self.viewModel.channelId, default: 0]
+        )
+    }
+
+    private struct SubscriptionKey: Hashable {
+        let hasPersonalAccount: Bool
+        let loadCount: Int
+        let changeCount: Int
+
+        var isReady: Bool {
+            self.hasPersonalAccount && self.loadCount > 0
         }
     }
 
     private func content(for detail: YouTubeChannelDetail) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                self.header(for: detail.channel)
+                YouTubeChannelHeaderView(
+                    detail: detail,
+                    viewModel: self.viewModel,
+                    allowsSubscribing: self.authService.hasPersonalAccount
+                )
 
                 if detail.tabs.count > 1 {
                     HStack(spacing: 12) {
@@ -248,51 +278,397 @@ struct YouTubeChannelView: View {
             }
         }
     }
+}
 
-    private func header(for channel: YouTubeChannel) -> some View {
-        HStack(spacing: 16) {
-            CachedAsyncImage(
-                url: channel.thumbnailURL,
-                targetSize: CGSize(width: 80, height: 80)
-            ) { image in
-                image
-                    .resizable()
-                    .scaledToFill()
-            } placeholder: {
-                Circle()
-                    .fill(.quaternary)
-                    .overlay {
-                        Image(systemName: "person.fill")
-                            .font(.system(size: 28))
-                            .foregroundStyle(.tertiary)
+// MARK: - YouTubeChannelHeaderView
+
+/// A channel page's header, as youtube.com draws it: the banner, then the
+/// avatar beside the name and verified mark, the handle, subscriber and
+/// video counts, the description's first line and the first link (both open
+/// the About sheet), and Subscribe with the notification bell.
+struct YouTubeChannelHeaderView: View {
+    let detail: YouTubeChannelDetail
+    let viewModel: YouTubeChannelViewModel
+    /// Subscribe and the bell need a personal account.
+    let allowsSubscribing: Bool
+
+    @State private var isShowingAbout = false
+    @State private var isConfirmingUnsubscribe = false
+
+    private static let avatarSize: CGFloat = 120
+    /// YouTube's channel banners are about 6.2 times as wide as tall.
+    private static let bannerAspectRatio: CGFloat = 6.2
+
+    private var channel: YouTubeChannel {
+        self.detail.channel
+    }
+
+    private var header: YouTubeChannelHeader {
+        self.detail.header
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            if let bannerURL = self.header.bannerURL {
+                self.banner(bannerURL)
+            }
+
+            HStack(alignment: .center, spacing: 20) {
+                self.avatar
+
+                VStack(alignment: .leading, spacing: 6) {
+                    self.nameRow
+                    self.metadataLine
+                    self.descriptionLine
+                    self.linksLine
+                    if self.allowsSubscribing {
+                        self.actions
+                            .padding(.top, 6)
                     }
-            }
-            .frame(width: 80, height: 80)
-            .clipShape(.circle)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(channel.name)
-                    .font(.title.bold())
-                    .lineLimit(1)
-
-                let meta = [channel.handle, channel.subscriberCountText].compactMap(\.self)
-                if !meta.isEmpty {
-                    Text(meta.joined(separator: " · "))
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
                 }
 
-                if let description = channel.descriptionSnippet, !description.isEmpty {
-                    Text(description)
-                        .font(.callout)
-                        .foregroundStyle(.tertiary)
-                        .lineLimit(2)
-                }
+                Spacer(minLength: 0)
             }
-
-            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(AccessibilityID.YouTubeContent.channelHeader)
+        .sheet(isPresented: self.$isShowingAbout) {
+            YouTubeChannelAboutSheet(channel: self.channel, header: self.header, viewModel: self.viewModel)
+        }
+        .confirmationDialog(
+            String(localized: "Unsubscribe from \(self.channel.name)?"),
+            isPresented: self.$isConfirmingUnsubscribe,
+            titleVisibility: .visible
+        ) {
+            Button(String(localized: "Unsubscribe"), role: .destructive) {
+                Task { await self.viewModel.setSubscribed(false) }
+            }
+            Button(String(localized: "Cancel"), role: .cancel) {}
         }
     }
+
+    private func banner(_ url: URL) -> some View {
+        // The frame's ratio comes first and the image fills it from an
+        // overlay, so a banner of another shape is cropped, not stretched.
+        Color.clear
+            .aspectRatio(Self.bannerAspectRatio, contentMode: .fit)
+            .frame(maxWidth: .infinity)
+            .overlay {
+                CachedAsyncImage(url: url, targetSize: CGSize(width: 2120, height: 351)) { image in
+                    image
+                        .resizable()
+                        .scaledToFill()
+                } placeholder: {
+                    Rectangle().fill(.quaternary)
+                }
+            }
+            .clipShape(.rounded(CornerRadius.large))
+            .accessibilityHidden(true)
+    }
+
+    private var avatar: some View {
+        CachedAsyncImage(
+            url: self.channel.thumbnailURL,
+            targetSize: CGSize(width: Self.avatarSize * 2, height: Self.avatarSize * 2)
+        ) { image in
+            image
+                .resizable()
+                .scaledToFill()
+        } placeholder: {
+            Circle()
+                .fill(.quaternary)
+                .overlay {
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 40))
+                        .foregroundStyle(.tertiary)
+                }
+        }
+        .frame(width: Self.avatarSize, height: Self.avatarSize)
+        .clipShape(.circle)
+        .accessibilityHidden(true)
+    }
+
+    private var nameRow: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(self.channel.name)
+                .font(.system(size: 28, weight: .bold))
+                .lineLimit(2)
+                .textSelection(.enabled)
+
+            switch self.header.verification {
+            case .verified:
+                Image(systemName: "checkmark.seal.fill")
+                    .font(.system(size: 17))
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel(String(localized: "Verified"))
+                    .help(String(localized: "Verified"))
+            case .artist:
+                Image(systemName: "music.note")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel(String(localized: "Verified"))
+                    .help(String(localized: "Verified"))
+            case .none:
+                EmptyView()
+            }
+        }
+    }
+
+    /// "@handle · 2.65M subscribers · 6K videos", as the page lists them.
+    @ViewBuilder
+    private var metadataLine: some View {
+        let parts = self.header.metadataParts.isEmpty
+            ? [self.channel.handle, self.channel.subscriberCountText].compactMap(\.self)
+            : self.header.metadataParts
+        if !parts.isEmpty {
+            Text(parts.joined(separator: " · "))
+                .font(.system(size: 13))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .textSelection(.enabled)
+        }
+    }
+
+    /// The description's first line and "more", which opens the About sheet
+    /// (the whole description, links and stats).
+    @ViewBuilder
+    private var descriptionLine: some View {
+        let text = self.header.descriptionPreview ?? self.channel.descriptionSnippet
+        if let text, !text.isEmpty {
+            if self.header.aboutContinuation != nil {
+                Button {
+                    self.isShowingAbout = true
+                } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(Self.singleLine(text))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                        Text(self.moreText)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(.primary)
+                            .layoutPriority(1)
+                    }
+                    .font(.system(size: 13))
+                    .frame(maxWidth: 560, alignment: .leading)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "About"))
+                .accessibilityValue(text)
+                .accessibilityIdentifier(AccessibilityID.YouTubeContent.channelAboutButton)
+            } else {
+                Text(text)
+                    .font(.system(size: 13))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .frame(maxWidth: 560, alignment: .leading)
+            }
+        }
+    }
+
+    /// The first link, and "and 7 more links", which opens the About sheet.
+    @ViewBuilder
+    private var linksLine: some View {
+        if let link = self.header.primaryLink {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Image(systemName: "link")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                Link(destination: link.url) {
+                    Text(link.title)
+                        .lineLimit(1)
+                }
+                .help(link.url.absoluteString)
+                if let more = self.header.moreLinksText, self.header.aboutContinuation != nil {
+                    Button(more) {
+                        self.isShowingAbout = true
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                }
+            }
+            .font(.system(size: 13))
+        }
+    }
+
+    /// Subscribe, or Subscribed and the bell (All, Personalized, None).
+    private var actions: some View {
+        let isSubscribed = self.viewModel.isSubscribed
+        return HStack(spacing: 8) {
+            Button {
+                if isSubscribed == true {
+                    self.isConfirmingUnsubscribe = true
+                } else {
+                    Task { await self.viewModel.setSubscribed(true) }
+                }
+            } label: {
+                Text(isSubscribed == true ? String(localized: "Subscribed") : String(localized: "Subscribe"))
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(isSubscribed == true ? AnyShapeStyle(.primary) : AnyShapeStyle(.white))
+                    .padding(.horizontal, 18)
+                    .frame(height: 36)
+                    .compatGlass(
+                        interactive: true,
+                        tint: isSubscribed == true ? nil : PackageResourceLookup.brandAccent,
+                        in: Capsule()
+                    )
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            // Until a watch page has said whether the account follows the
+            // channel, a tap could only guess.
+            .disabled(isSubscribed == nil)
+            .accessibilityIdentifier(AccessibilityID.YouTubeContent.channelSubscribeButton)
+
+            if let preference = self.viewModel.notificationPreference {
+                YouTubeNotificationBell(preference: preference) { option in
+                    Task { await self.viewModel.setNotificationPreference(option) }
+                }
+            }
+        }
+    }
+
+    /// "more" from YouTube's "...more", without the dots: the preview line
+    /// already ends in an ellipsis where it's cut.
+    private var moreText: String {
+        let trimmed = self.header.descriptionMoreText?
+            .trimmingCharacters(in: CharacterSet(charactersIn: ".…").union(.whitespaces))
+        guard let trimmed, !trimmed.isEmpty else { return String(localized: "More") }
+        return trimmed
+    }
+
+    private static func singleLine(_ text: String) -> String {
+        text.split(whereSeparator: \.isNewline).first.map(String.init) ?? text
+    }
+}
+
+// MARK: - YouTubeChannelAboutSheet
+
+/// A channel's About panel: the whole description, its links, and its stats
+/// (subscribers, videos, views, joined, country), as youtube.com shows them.
+struct YouTubeChannelAboutSheet: View {
+    let channel: YouTubeChannel
+    let header: YouTubeChannelHeader
+    let viewModel: YouTubeChannelViewModel
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(self.channel.name)
+                    .font(.title2.bold())
+                    .lineLimit(1)
+                Spacer()
+                Button(String(localized: "Done")) {
+                    self.dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+            }
+            .padding(20)
+
+            Divider()
+
+            ScrollView {
+                self.content
+                    .padding(20)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .frame(width: 520, height: 560)
+        .onExitCommand {
+            self.dismiss()
+        }
+        .task {
+            await self.viewModel.loadAbout()
+        }
+        .accessibilityIdentifier(AccessibilityID.YouTubeContent.channelAboutSheet)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if let about = self.viewModel.about {
+            VStack(alignment: .leading, spacing: 22) {
+                if let description = about.description ?? self.channel.descriptionSnippet, !description.isEmpty {
+                    self.section(about.descriptionLabel ?? String(localized: "Description")) {
+                        Text(YouTubeLinkedText.attributed(description, duration: 0))
+                            .font(.system(size: 13))
+                            .textSelection(.enabled)
+                    }
+                }
+
+                if !about.links.isEmpty {
+                    self.section(about.linksLabel ?? String(localized: "Links")) {
+                        VStack(alignment: .leading, spacing: 10) {
+                            ForEach(about.links) { link in
+                                self.linkRow(link)
+                            }
+                        }
+                    }
+                }
+
+                let info = [about.channelURL].compactMap(\.self) + about.stats
+                if !info.isEmpty {
+                    self.section(about.moreInfoLabel ?? String(localized: "About")) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            ForEach(info, id: \.self) { line in
+                                Text(line)
+                                    .font(.system(size: 13))
+                                    .foregroundStyle(.secondary)
+                                    .textSelection(.enabled)
+                            }
+                        }
+                    }
+                }
+            }
+        } else if let error = self.viewModel.aboutError {
+            ErrorView(title: error.title, message: error.message, isRetryable: error.isRetryable) {
+                Task { await self.viewModel.loadAbout() }
+            }
+        } else {
+            ProgressView()
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 60)
+        }
+    }
+
+    private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.headline)
+            content()
+        }
+    }
+
+    private func linkRow(_ link: YouTubeChannelLink) -> some View {
+        Link(destination: link.url) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(link.title)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(.primary)
+                if let displayURL = link.displayURL, displayURL != link.title {
+                    Text(displayURL)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.tint)
+                }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .help(link.url.absoluteString)
+    }
+}
+
+// MARK: - AccessibilityID Additions
+
+extension AccessibilityID.YouTubeContent {
+    static let channelHeader = "youtubeContent.channelHeader"
+    static let channelSubscribeButton = "youtubeContent.channelSubscribeButton"
+    static let channelAboutButton = "youtubeContent.channelAboutButton"
+    static let channelAboutSheet = "youtubeContent.channelAboutSheet"
 }
 
 // MARK: - YouTubeShortCard

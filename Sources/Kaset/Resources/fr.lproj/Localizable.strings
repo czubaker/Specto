@@ -1014,3 +1014,8 @@
 "Standard" = "Standard";
 "True Black" = "Noir pur";
 "True Black makes dark mode pure black, which suits OLED displays. Applies to YouTube, not Music." = "Noir pur rend le mode sombre entièrement noir, idéal pour les écrans OLED. S’applique à YouTube, pas à Music.";
+
+// YouTube channel header
+"Unsubscribe" = "Se désabonner";
+"Unsubscribe from %@?" = "Se désabonner de %@ ?";
+"Links" = "Liens";

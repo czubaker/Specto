@@ -1014,3 +1014,8 @@
 "Standard" = "표준";
 "True Black" = "완전한 검정";
 "True Black makes dark mode pure black, which suits OLED displays. Applies to YouTube, not Music." = "완전한 검정을 선택하면 다크 모드가 완전히 검은색이 되어 OLED 디스플레이에 적합합니다. YouTube에 적용되며 Music에는 적용되지 않습니다.";
+
+// YouTube channel header
+"Unsubscribe" = "구독 취소";
+"Unsubscribe from %@?" = "%@ 구독을 취소할까요?";
+"Links" = "링크";
