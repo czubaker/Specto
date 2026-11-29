@@ -983,10 +983,18 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        NavigationSplitView {
+        // Always all columns: with the toggle gone, a sidebar dragged shut
+        // would leave no way back to the other sections.
+        NavigationSplitView(columnVisibility: .constant(.all)) {
             List(self.panes, selection: Binding(
                 get: { self.shownPane },
-                set: { self.selection = $0 ?? .general }
+                // A click on the empty space under the rows clears a list's
+                // selection; the section on screen stays.
+                set: { pane in
+                    if let pane {
+                        self.selection = pane
+                    }
+                }
             )) { pane in
                 Label(pane.title, systemImage: pane.systemImage)
                     .tag(pane)
