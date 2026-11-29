@@ -18,7 +18,7 @@ struct YouTubeFeedbackToastOverlay: View {
             if let dismissal = self.viewModel.lastDismissal {
                 YouTubeFeedbackToast(dismissal: dismissal) {
                     Task {
-                        await self.viewModel.undoLastDismissal()
+                        await self.viewModel.undoLastDismissal(id: dismissal.id)
                     }
                 } dismiss: {
                     self.viewModel.clearLastDismissal(id: dismissal.id)

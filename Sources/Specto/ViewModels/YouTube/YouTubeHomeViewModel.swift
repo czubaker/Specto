@@ -222,7 +222,7 @@ final class YouTubeHomeViewModel {
             // grid is empty, the rails are the only content worth showing, so
             // keep the loading state until they resolve to avoid flashing the
             // empty placeholder.
-            self.videos = self.dismissals.filtered(gridVideos)
+            self.videos = self.dismissals.filteredAppending(gridVideos, to: [])
             self.hasMoreVideos = self.client.hasMoreHomeFeed
             let gridReady = !gridVideos.isEmpty
             if gridReady {
@@ -863,10 +863,12 @@ final class YouTubeHomeViewModel {
         self.sections = sections
     }
 
-    /// Reverses the most recent dismissal and puts its cards back where they were.
-    func undoLastDismissal() async {
+    /// Reverses the most recent dismissal and puts its cards back where they
+    /// were. With `id`, only that dismissal: a toast's Undo can't undo a newer one.
+    func undoLastDismissal(id: YouTubeFeedbackDismissal.ID? = nil) async {
         guard !self.isUndoingDismissal,
               let dismissal = self.lastDismissal,
+              id == nil || dismissal.id == id,
               let undoToken = dismissal.action.undoToken
         else {
             return

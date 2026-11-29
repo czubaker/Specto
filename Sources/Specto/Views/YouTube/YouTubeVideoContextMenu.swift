@@ -20,7 +20,8 @@ struct YouTubeVideoContextMenu: ViewModifier {
 
     func body(content: Content) -> some View {
         let canSave = self.authService.hasPersonalAccount
-        let feedbackActions = self.sendFeedback == nil ? [] : self.video.feedbackActions
+        // Feedback needs a signed-in account; a guest's would go nowhere.
+        let feedbackActions = self.sendFeedback == nil || !canSave ? [] : self.video.feedbackActions
         content.contextMenu {
             if !self.video.isShort {
                 Button {

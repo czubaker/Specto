@@ -51,6 +51,8 @@ final class MockYouTubeClient: YouTubeClientProtocol {
     /// Runs at the start of `removeSearchHistoryEntry` with the query, to hold
     /// removals in flight.
     var beforeSearchHistoryRemoval: (@MainActor (String) async -> Void)?
+    /// Runs inside `sendFeedback` before it checks for an error.
+    var beforeFeedbackCheck: (@MainActor () async -> Void)?
 
     // MARK: - Call Tracking
 
@@ -692,6 +694,7 @@ final class MockYouTubeClient: YouTubeClientProtocol {
     }
 
     func sendFeedback(token: String) async throws {
+        await self.beforeFeedbackCheck?()
         if let error = self.feedbackError ?? self.error {
             throw error
         }
