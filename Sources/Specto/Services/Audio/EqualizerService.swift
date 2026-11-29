@@ -17,7 +17,7 @@ import Observation
 /// emitting audio (the Core Audio process tap needs a live source). When
 /// the user enables the EQ before starting playback, ``status`` reports
 /// ``Status/standby``; the next time ``retryStartIfEnabled()`` is called
-/// (typically wired to `PlayerService.isPlaying` from `KasetApp`), the
+/// (typically wired to `PlayerService.isPlaying` from `SpectoApp`), the
 /// engine spins up automatically.
 @MainActor
 @Observable
@@ -99,7 +99,7 @@ final class EqualizerService {
     /// Probe used by ``scheduleTapVerification`` to decide whether a silent
     /// tap really means "no permission" or just "user paused playback". A
     /// closure rather than a `PlayerServiceProtocol` reference keeps the
-    /// coupling minimal — `KasetApp` wires `PlayerService.isPlaying` in.
+    /// coupling minimal — `SpectoApp` wires `PlayerService.isPlaying` in.
     private let isPlaybackActive: @MainActor () -> Bool
 
     /// Current playback progress in seconds. Used by the tap verifier to
@@ -264,7 +264,7 @@ final class EqualizerService {
     }
 
     /// Re-attempts engine start when the user wants the EQ on but the
-    /// engine isn't running yet — typically called by `KasetApp` when
+    /// engine isn't running yet — typically called by `SpectoApp` when
     /// `PlayerService.isPlaying` flips to `true`. A short delay gives the
     /// WebKit GPU process time to register with Core Audio's process list
     /// before we scan for it.
@@ -291,7 +291,7 @@ final class EqualizerService {
         // intent remains on.
         if self.inferredPermissionDenial {
             return .permissionNeeded(message: String(
-                localized: "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Kaset, then retry playback or toggle the equalizer off and on."
+                localized: "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then retry playback or toggle the equalizer off and on."
             ))
         }
         guard self.settings.isEnabled else { return .off }
@@ -366,7 +366,7 @@ final class EqualizerService {
     /// capture permission, and the tap helper only scans after its
     /// permission preflight passed. At launch it means playback hasn't
     /// started; with `playbackKnownActive`, WebKit's audio process isn't
-    /// listed or provably Kaset's yet, so a rescan is scheduled.
+    /// listed or provably Specto's yet, so a rescan is scheduled.
     private func attemptStart(playbackKnownActive: Bool) {
         if !self.hasCapturePermission() {
             if self.shouldRequestCapturePermissionOnNextStart {

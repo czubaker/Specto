@@ -1,7 +1,7 @@
 import Foundation
 import MediaPlayer
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("Now playing claim", .serialized, .tags(.service))
 struct NowPlayingClaimTests {
@@ -93,7 +93,7 @@ struct NowPlayingClaimTests {
         ) == expected)
     }
 
-    @Test("Only tagged native metadata is treated as Kaset's claim")
+    @Test("Only tagged native metadata is treated as Specto's claim")
     func nativeClaimOwnershipTag() {
         let nativeInfo: [String: Any] = [
             MPNowPlayingInfoPropertyServiceIdentifier: NowPlayingManager.nativeClaimServiceIdentifier,

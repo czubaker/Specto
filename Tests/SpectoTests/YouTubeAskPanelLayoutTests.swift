@@ -1,6 +1,6 @@
 import SwiftUI
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("YouTube Ask panel layout", .serialized)
 @MainActor

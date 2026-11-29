@@ -3,13 +3,13 @@ import UserNotifications
 
 extension Notification.Name {
     /// Posted by `AppDelegate` when the app receives deep-link URLs.
-    static let kasetOpenURLs = Notification.Name("kasetOpenURLs")
+    static let spectoOpenURLs = Notification.Name("spectoOpenURLs")
 }
 
 // MARK: - AppActivationWindowPolicy
 
 /// Decides whether a generic activation should reveal the main window. Explicit
-/// reopen actions such as the Dock icon and Window → Kaset bypass this policy.
+/// reopen actions such as the Dock icon and Window → Specto bypass this policy.
 enum AppActivationWindowPolicy {
     static func shouldRevealMainWindow(
         keyWindowIdentifier: String?,
@@ -27,14 +27,14 @@ enum AppActivationWindowPolicy {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Reference to the PlayerService for dock menu actions.
-    /// Set by KasetApp after initialization.
+    /// Set by SpectoApp after initialization.
     weak var playerService: PlayerService?
     weak var scrobblingCoordinator: ScrobblingCoordinator?
 
     /// URLs received before the SwiftUI scene is ready to observe deep links.
     private var pendingOpenURLs: [URL] = []
 
-    /// True after `KasetApp` starts observing `.kasetOpenURLs`.
+    /// True after `SpectoApp` starts observing `.spectoOpenURLs`.
     private var isOpenURLDeliveryReady = false
 
     /// Reference to the main window for reliable reopen behavior.
@@ -160,7 +160,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Registers the primary SwiftUI window as soon as its root view joins the
     /// AppKit hierarchy. Window titles follow navigation state, so discovering
     /// the main window later by title can miss it before the autosave name is set.
-    /// `KasetApp` owns this through a singleton `Window` scene, not a `WindowGroup`.
+    /// `SpectoApp` owns this through a singleton `Window` scene, not a `WindowGroup`.
     func registerMainWindow(_ window: NSWindow) {
         guard !self.isAuxiliaryPlayerWindow(window) else { return }
         window.delegate = self
@@ -298,7 +298,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.deliverOpenURLs(urls)
     }
 
-    /// Call once the main scene is observing `.kasetOpenURLs`.
+    /// Call once the main scene is observing `.spectoOpenURLs`.
     func beginOpenURLDelivery() {
         self.isOpenURLDeliveryReady = true
         let pending = self.pendingOpenURLs
@@ -309,7 +309,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func deliverOpenURLs(_ urls: [URL]) {
         guard !urls.isEmpty else { return }
         if self.isOpenURLDeliveryReady {
-            NotificationCenter.default.post(name: .kasetOpenURLs, object: urls)
+            NotificationCenter.default.post(name: .spectoOpenURLs, object: urls)
         } else {
             self.pendingOpenURLs.append(contentsOf: urls)
         }

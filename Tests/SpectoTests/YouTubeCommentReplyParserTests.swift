@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 /// Reply params and mentions from the comments parser. The shapes follow a
 /// captured replies page: top-level comments' reply dialogs have no editable

@@ -7,9 +7,9 @@ extension SingletonPlayerWebView {
         """
         (function() {
             try {
-                localStorage.setItem('kasetPlaybackAudioQuality', '\(quality.rawValue)');
+                localStorage.setItem('spectoPlaybackAudioQuality', '\(quality.rawValue)');
             } catch (e) {}
-            window.__kasetPlaybackAudioQuality = '\(quality.rawValue)';
+            window.__spectoPlaybackAudioQuality = '\(quality.rawValue)';
         })();
         """
     }
@@ -20,11 +20,11 @@ extension SingletonPlayerWebView {
         """
         (function() {
             try {
-                localStorage.setItem('kasetPlaybackAudioQuality', '\(quality.rawValue)');
+                localStorage.setItem('spectoPlaybackAudioQuality', '\(quality.rawValue)');
             } catch (e) {}
-            window.__kasetPlaybackAudioQuality = '\(quality.rawValue)';
-            if (typeof window.__kasetApplyPlaybackAudioQuality === 'function') {
-                window.__kasetApplyPlaybackAudioQuality();
+            window.__spectoPlaybackAudioQuality = '\(quality.rawValue)';
+            if (typeof window.__spectoApplyPlaybackAudioQuality === 'function') {
+                window.__spectoApplyPlaybackAudioQuality();
             }
         })();
         """
@@ -46,12 +46,12 @@ extension SingletonPlayerWebView {
             }
 
             function currentQuality() {
-                if (typeof window.__kasetPlaybackAudioQuality === 'string') {
-                    return normalizedQuality(window.__kasetPlaybackAudioQuality);
+                if (typeof window.__spectoPlaybackAudioQuality === 'string') {
+                    return normalizedQuality(window.__spectoPlaybackAudioQuality);
                 }
 
                 try {
-                    return normalizedQuality(localStorage.getItem('kasetPlaybackAudioQuality'));
+                    return normalizedQuality(localStorage.getItem('spectoPlaybackAudioQuality'));
                 } catch (e) {
                     return 'auto';
                 }
@@ -403,7 +403,7 @@ extension SingletonPlayerWebView {
             function collectAudioQualitySnapshot(quality, desired, applied, players) {
                 var snapshot = {
                     type: 'PLAYBACK_AUDIO_QUALITY_STATS',
-                    documentGeneration: window.__kasetDocumentGeneration,
+                    documentGeneration: window.__spectoDocumentGeneration,
                     preferred: quality,
                     desired: desired,
                     applied: !!applied,
@@ -523,9 +523,9 @@ extension SingletonPlayerWebView {
                 } catch (e) {}
             }
 
-            window.__kasetApplyPlaybackAudioQuality = function() {
+            window.__spectoApplyPlaybackAudioQuality = function() {
                 var quality = currentQuality();
-                window.__kasetPlaybackAudioQuality = quality;
+                window.__spectoPlaybackAudioQuality = quality;
 
                 var applied = false;
                 var players = candidatePlayers();
@@ -550,7 +550,7 @@ extension SingletonPlayerWebView {
             function applyNow() {
                 applyScheduled = false;
                 try {
-                    window.__kasetApplyPlaybackAudioQuality();
+                    window.__spectoApplyPlaybackAudioQuality();
                 } catch (e) {}
             }
 
@@ -578,8 +578,8 @@ extension SingletonPlayerWebView {
 
             function attachVideoListeners() {
                 var v = document.querySelector('video');
-                if (!v || v.__kasetAudioQualityAttached) return;
-                v.__kasetAudioQualityAttached = true;
+                if (!v || v.__spectoAudioQualityAttached) return;
+                v.__spectoAudioQualityAttached = true;
                 ['loadedmetadata', 'loadeddata', 'canplay', 'playing', 'emptied']
                     .forEach(function(eventName) {
                         v.addEventListener(eventName, scheduleApply);

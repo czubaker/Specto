@@ -4,7 +4,7 @@ import Foundation
 
 /// `captions <videoId>`: lists the video's caption tracks from the `player`
 /// endpoint and reads the first written English track (or the first track)
-/// as `fmt=json3`, the way Kaset's video summary does. Track URLs carry the
+/// as `fmt=json3`, the way Specto's video summary does. Track URLs carry the
 /// caller's IP address, so they are never printed.
 func exploreCaptions(videoId: String) async {
     print("🎬 Caption tracks for \(videoId)")

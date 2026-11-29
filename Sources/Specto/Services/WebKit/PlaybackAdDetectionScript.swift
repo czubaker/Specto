@@ -51,20 +51,20 @@ enum PlaybackAdDetectionScript {
                 } catch (e) {}
             }
             if (isAd && contentVideoId && videoId && videoId !== contentVideoId) {
-                window.__kasetAdVideoId = videoId;
+                window.__spectoAdVideoId = videoId;
             }
             // Ad-end signals can precede the return of content media. Share the
             // known creative ID with end-event and recovery-seek scripts too.
-            const adVideoId = window.__kasetAdVideoId || '';
+            const adVideoId = window.__spectoAdVideoId || '';
             const video = document.querySelector('#movie_player video') || document.querySelector('video');
-            const boundVideoId = video && video.__kasetBoundVideoId;
+            const boundVideoId = video && video.__spectoBoundVideoId;
             // An ad pod can change creatives while ad signals briefly clear.
             // Wait for the requested content's metadata and physical media.
             const awaitingContent = adVideoId !== ''
                 && adVideoId !== contentVideoId
                 && (videoId !== contentVideoId
                     || (!!boundVideoId && boundVideoId !== contentVideoId));
-            if (!isAd && !awaitingContent) delete window.__kasetAdVideoId;
+            if (!isAd && !awaitingContent) delete window.__spectoAdVideoId;
             return isAd || awaitingContent;
         }
         """

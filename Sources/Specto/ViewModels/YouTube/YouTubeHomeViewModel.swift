@@ -87,7 +87,7 @@ final class YouTubeHomeViewModel {
 
     /// Delay before rebuilding Continue Watching after a video is watched, so
     /// YouTube's server-side history (which the embedded player updates, not
-    /// Kaset) has a moment to record the new resume percent. Injectable so tests
+    /// Specto) has a moment to record the new resume percent. Injectable so tests
     /// don't wait. Mirrors `HistoryViewModel.playbackRefreshDelay`.
     static var continueWatchingRefreshDelay: Duration = .seconds(3)
 
@@ -715,7 +715,7 @@ final class YouTubeHomeViewModel {
     /// don't re-fetch history, while ANY new watch activity — re-watching the
     /// same video, a skip, a finish, a drift — still triggers one. The work runs
     /// after a short delay (YouTube records watch progress server-side via the
-    /// embedded player, not Kaset) and bypasses the 2 min history cache, retrying
+    /// embedded player, not Specto) and bypasses the 2 min history cache, retrying
     /// once if the first fetch shows no change or fails.
     func refreshContinueWatching(forGeneration generation: Int) {
         // Only rebuild for activity strictly newer than what's already reflected.

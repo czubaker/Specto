@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("YouTube player bar", .tags(.model))
 @MainActor

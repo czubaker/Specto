@@ -8,7 +8,7 @@ extension SingletonPlayerWebView {
         let videoIdLiteral = Self.javaScriptStringLiteral(videoId)
         return """
         (function() {
-            const previousRetry = window.__kasetAirPlayNavigationRetry;
+            const previousRetry = window.__spectoAirPlayNavigationRetry;
             previousRetry?.cancel();
             const app = document.querySelector('ytmusic-app');
             // YouTube Music moved `resolveCommand` off the element; the polymer controller's
@@ -25,7 +25,7 @@ extension SingletonPlayerWebView {
             const video = document.querySelector('video');
             const player = document.querySelector('ytmusic-player');
             const api = player && player.playerApi || document.getElementById('movie_player');
-            const playbackGeneration = window.__kasetNativePlaybackGeneration;
+            const playbackGeneration = window.__spectoNativePlaybackGeneration;
             let observationTimer = null;
             let unstartedAt = null;
             let confirmedFailureAt = null;
@@ -45,14 +45,14 @@ extension SingletonPlayerWebView {
             function cancelRetry() {
                 stopObservingPlayer();
                 window.removeEventListener('pagehide', cancelRetry);
-                if (window.__kasetAirPlayNavigationRetry === retry) {
-                    window.__kasetAirPlayNavigationRetry = null;
+                if (window.__spectoAirPlayNavigationRetry === retry) {
+                    window.__spectoAirPlayNavigationRetry = null;
                 }
             }
 
             function isCurrentRequest() {
-                return window.__kasetAirPlayNavigationRetry === retry
-                    && window.__kasetNativePlaybackGeneration === playbackGeneration;
+                return window.__spectoAirPlayNavigationRetry === retry
+                    && window.__spectoNativePlaybackGeneration === playbackGeneration;
             }
 
             function targetIsUnstarted() {
@@ -130,7 +130,7 @@ extension SingletonPlayerWebView {
                 && typeof api.getPlayerState === 'function'
                 && typeof api.addEventListener === 'function'
                 && typeof api.removeEventListener === 'function') {
-                window.__kasetAirPlayNavigationRetry = retry;
+                window.__spectoAirPlayNavigationRetry = retry;
                 api.addEventListener('onStateChange', handleStateChange);
                 api.addEventListener('onError', handlePlayerError);
                 window.addEventListener('pagehide', cancelRetry, { once: true });
@@ -140,13 +140,13 @@ extension SingletonPlayerWebView {
             // Bluetooth outputs drop the opening of a freshly loaded track. Start the
             // target muted and, once its audio is flowing, rewind to 0 and unmute: a seek
             // inside running playback starts cleanly, like restarting a track.
-            window.__kasetCleanStart?.finish();
+            window.__spectoCleanStart?.finish();
             const mutedDescriptor = typeof HTMLMediaElement === 'function'
                 && Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'muted');
             if (video && mutedDescriptor && !video.muted
                 && typeof video.addEventListener === 'function') {
                 const cleanStart = { finish: finishCleanStart };
-                window.__kasetCleanStart = cleanStart;
+                window.__spectoCleanStart = cleanStart;
                 const cleanStartDeadline = setTimeout(finishCleanStart, 4000);
                 // YouTube re-applies its own mute state while loading the track. Hold the
                 // element muted and report the requested state back, so its UI is unaffected.
@@ -159,7 +159,7 @@ extension SingletonPlayerWebView {
                 mutedDescriptor.set.call(video, true);
 
                 function rewindOnceAudible() {
-                    if (window.__kasetCleanStart !== cleanStart) return;
+                    if (window.__spectoCleanStart !== cleanStart) return;
                     let currentId = null;
                     try {
                         const data = api && api.getVideoData();
@@ -181,8 +181,8 @@ extension SingletonPlayerWebView {
                     clearTimeout(cleanStartDeadline);
                     video.removeEventListener('timeupdate', rewindOnceAudible);
                     video.removeEventListener('seeked', finishCleanStart);
-                    if (window.__kasetCleanStart !== cleanStart) return;
-                    window.__kasetCleanStart = null;
+                    if (window.__spectoCleanStart !== cleanStart) return;
+                    window.__spectoCleanStart = null;
                     delete video.muted;
                     mutedDescriptor.set.call(video, requestedMuted);
                 }
@@ -194,7 +194,7 @@ extension SingletonPlayerWebView {
                 resolveCommand({ watchEndpoint: { videoId: videoId } });
                 return true;
             } catch (_) {
-                window.__kasetCleanStart?.finish();
+                window.__spectoCleanStart?.finish();
                 cancelRetry();
                 return false;
             }
@@ -207,7 +207,7 @@ extension SingletonPlayerWebView {
     nonisolated static func routerNavigationRetryCancellationScript(generation: Int) -> String {
         """
         (function() {
-            const retry = window.__kasetAirPlayNavigationRetry;
+            const retry = window.__spectoAirPlayNavigationRetry;
             if (retry && retry.generation === \(generation)) retry.cancel();
         })();
         """

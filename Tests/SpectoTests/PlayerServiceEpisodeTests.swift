@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 /// Tests for standalone artist-page episode playback.
 @Suite(.serialized, .tags(.service))
@@ -12,9 +12,9 @@ struct PlayerServiceEpisodeTests {
     init() {
         UserDefaults.standard.removeObject(forKey: "playerVolume")
         UserDefaults.standard.removeObject(forKey: "playerVolumeBeforeMute")
-        UserDefaults.standard.removeObject(forKey: "kaset.saved.queue")
-        UserDefaults.standard.removeObject(forKey: "kaset.saved.queueIndex")
-        UserDefaults.standard.removeObject(forKey: "kaset.saved.playbackSession")
+        UserDefaults.standard.removeObject(forKey: "specto.saved.queue")
+        UserDefaults.standard.removeObject(forKey: "specto.saved.queueIndex")
+        UserDefaults.standard.removeObject(forKey: "specto.saved.playbackSession")
         SingletonPlayerWebView.shared.currentVideoId = nil
 
         self.mockClient = MockYTMusicClient()

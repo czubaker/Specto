@@ -1,6 +1,6 @@
-# Kaset Last.fm Proxy Worker
+# Specto Last.fm Proxy Worker
 
-A lightweight [Cloudflare Worker](https://developers.cloudflare.com/workers/) that proxies Last.fm API requests for the Kaset macOS app. The app sends unsigned requests; the Worker adds `api_key` and computes `api_sig` (MD5) before forwarding to Last.fm.
+A lightweight [Cloudflare Worker](https://developers.cloudflare.com/workers/) that proxies Last.fm API requests for the Specto macOS app. The app sends unsigned requests; the Worker adds `api_key` and computes `api_sig` (MD5) before forwarding to Last.fm.
 
 ## Why a proxy?
 

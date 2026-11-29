@@ -1,5 +1,5 @@
 // AccountsListResponse.swift
-// Kaset
+// Specto
 //
 // Created for account switcher feature.
 

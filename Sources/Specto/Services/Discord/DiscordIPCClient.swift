@@ -38,7 +38,7 @@ enum DiscordIPCError: LocalizedError, Equatable {
 /// temporary directory; several sockets exist when more than one Discord build
 /// is running, so we take the first that accepts a handshake. The sandbox
 /// allows listing the per-user temporary folders and connecting to those
-/// sockets, nothing more (`Kaset.entitlements`, ADR-0046).
+/// sockets, nothing more (`Specto.entitlements`, ADR-0046).
 ///
 /// Ported from KasetPlus (github.com/Yoddikko/kasetPlus, MIT).
 actor DiscordIPCClient {

@@ -2,7 +2,7 @@ import XCTest
 
 /// UI tests for the SearchView.
 @MainActor
-final class SearchViewUITests: KasetUITestCase {
+final class SearchViewUITests: SpectoUITestCase {
     // MARK: - Search Field
 
     func testSearchFieldExists() {

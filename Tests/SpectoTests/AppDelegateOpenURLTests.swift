@@ -1,6 +1,6 @@
 import AppKit
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("App delegate URL delivery", .serialized)
 @MainActor
@@ -27,7 +27,7 @@ struct AppDelegateOpenURLTests {
 
     private func observeDeliveries(_ recorder: DeliveryRecorder) -> NSObjectProtocol {
         NotificationCenter.default.addObserver(
-            forName: .kasetOpenURLs,
+            forName: .spectoOpenURLs,
             object: nil,
             queue: nil
         ) { notification in
@@ -42,8 +42,8 @@ struct AppDelegateOpenURLTests {
         let observer = self.observeDeliveries(recorder)
         defer { NotificationCenter.default.removeObserver(observer) }
 
-        let first = try self.makeURL("kaset://play?v=first")
-        let second = try self.makeURL("kaset://play?v=second")
+        let first = try self.makeURL("specto://play?v=first")
+        let second = try self.makeURL("specto://play?v=second")
 
         delegate.application(NSApplication.shared, open: [first])
         delegate.application(NSApplication.shared, open: [second])
@@ -63,8 +63,8 @@ struct AppDelegateOpenURLTests {
         let observer = self.observeDeliveries(recorder)
         defer { NotificationCenter.default.removeObserver(observer) }
 
-        let first = try self.makeURL("kaset://play?v=first")
-        let second = try self.makeURL("kaset://play?v=second")
+        let first = try self.makeURL("specto://play?v=first")
+        let second = try self.makeURL("specto://play?v=second")
 
         delegate.beginOpenURLDelivery()
         delegate.application(NSApplication.shared, open: [first])

@@ -1,7 +1,7 @@
 import Foundation
 import FoundationModels
 import Testing
-@testable import Kaset
+@testable import Specto
 
 #if compiler(>=6.4)
     private enum ExpectedAIError: Equatable {

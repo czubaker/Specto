@@ -1,6 +1,6 @@
 import JavaScriptCore
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - SyncedLyricsBridgeScriptTests
 
@@ -255,8 +255,8 @@ struct SyncedLyricsBridgeScriptTests {
         var window = {
             location: { href: 'https://music.youtube.com/watch?v=abc' },
             webkit: { messageHandlers: { singletonPlayer: bridge } },
-            __kasetTargetVolume: 1.0,
-            __kasetAutoplayPending: false,
+            __spectoTargetVolume: 1.0,
+            __spectoAutoplayPending: false,
             addEventListener: function() {}
         };
         var localStorage = { getItem: function() { return null; }, setItem: function() {} };

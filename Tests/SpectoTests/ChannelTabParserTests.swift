@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - ChannelTabFixture
 
@@ -83,7 +83,7 @@ private enum ChannelTabFixture {
 
 @Suite("ChannelTabParser", .tags(.parser))
 struct ChannelTabParserTests {
-    @Test("Tabs Kaset can show come with their kinds, from their URLs; others are left out")
+    @Test("Tabs Specto can show come with their kinds, from their URLs; others are left out")
     func parsesTabs() {
         let tabs = ChannelTabParser.tabs(from: ChannelTabFixture.videosTab)
         let expectedKinds: [YouTubeChannelTab.Kind] = [.home, .videos, .shorts, .live, .playlists]

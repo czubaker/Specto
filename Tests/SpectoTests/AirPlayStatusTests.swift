@@ -1,6 +1,6 @@
 import JavaScriptCore
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - AirPlayStatusTests
 
@@ -64,7 +64,7 @@ struct AirPlayStatusTests {
     @Test("Replacement and removal report the active element's actual connection")
     func mediaReplacementAndRemovalClearConnection() throws {
         for replacement in [
-            "video = Object.assign({}, video, { webkitCurrentPlaybackTargetIsWireless: false, __kasetListenersAttached: false });",
+            "video = Object.assign({}, video, { webkitCurrentPlaybackTargetIsWireless: false, __spectoListenersAttached: false });",
             "video = null;",
         ] {
             let context = try Self.makeContext(setup: "video.webkitCurrentPlaybackTargetIsWireless = true;")
@@ -83,7 +83,7 @@ struct AirPlayStatusTests {
         const detachedListener = listeners.webkitcurrentplaybacktargetiswirelesschanged[0];
         video = Object.assign({}, video, {
             webkitCurrentPlaybackTargetIsWireless: true,
-            __kasetListenersAttached: false
+            __spectoListenersAttached: false
         });
         notifyMediaMutation();
         detached.webkitCurrentPlaybackTargetIsWireless = false;

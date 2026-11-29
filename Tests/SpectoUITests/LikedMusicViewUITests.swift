@@ -2,7 +2,7 @@ import XCTest
 
 /// UI tests for the LikedMusicView.
 @MainActor
-final class LikedMusicViewUITests: KasetUITestCase {
+final class LikedMusicViewUITests: SpectoUITestCase {
     // MARK: - Basic Display
 
     func testLikedMusicViewDisplaysTitle() {

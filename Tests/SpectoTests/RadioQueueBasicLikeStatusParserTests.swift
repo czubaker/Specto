@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 extension RadioQueueLikeStatusParserTests {
     @Test("Parse radio queue decodes exact row-local like statuses")

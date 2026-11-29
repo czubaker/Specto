@@ -767,8 +767,8 @@ extension SingletonPlayerWebView {
                 (function() {
                     try {
                         const volume = \(savedVolume);
-                        window.__kasetTargetVolume = volume;
-                        window.__kasetIsSettingVolume = true;
+                        window.__spectoTargetVolume = volume;
+                        window.__spectoIsSettingVolume = true;
 
                         const video = document.querySelector('video');
                         if (video) {
@@ -786,7 +786,7 @@ extension SingletonPlayerWebView {
                             moviePlayer.setVolume(ytVolume);
                         }
 
-                        setTimeout(() => { window.__kasetIsSettingVolume = false; }, 100);
+                        setTimeout(() => { window.__spectoIsSettingVolume = false; }, 100);
                         return video ? 'applied' : 'no-video-yet';
                     } catch (e) {
                          return 'error: ' + e;
@@ -1042,7 +1042,7 @@ extension SingletonPlayerWebView.Coordinator {
         }
 
         if !self.hasAcceptedQueueEntryBaseline,
-           self.playerService.isKasetInitiatedPlayback,
+           self.playerService.isSpectoInitiatedPlayback,
            playbackVideoId != nil,
            !self.playerService.observedPlaybackMatchesCurrentTarget(videoId: playbackVideoId),
            isWithinQueueNavigationObservationGrace

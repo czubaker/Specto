@@ -5,9 +5,9 @@ import WebKit
 
 // MARK: - WebExtensionHostedWebViewRole
 
-/// Browser-tab identity for Kaset-owned playback WebViews exposed to WebKit Web Extensions.
+/// Browser-tab identity for Specto-owned playback WebViews exposed to WebKit Web Extensions.
 ///
-/// Kaset does not have browser tabs in its UI, but WebKit's extension runtime still
+/// Specto does not have browser tabs in its UI, but WebKit's extension runtime still
 /// needs a tab/window model so content scripts and extension APIs can resolve the
 /// `WKWebView` they operate on.
 enum WebExtensionHostedWebViewRole: String {
@@ -27,13 +27,13 @@ enum WebExtensionHostedWebViewRole: String {
 #if compiler(>=5.9)
     @available(macOS 15.4, *)
     @MainActor
-    final class KasetWebExtensionHost {
+    final class SpectoWebExtensionHost {
         private let controller: WKWebExtensionController
         private let logger: Logger
-        private let window = KasetWebExtensionWindow()
-        private var tabsByRole: [WebExtensionHostedWebViewRole: KasetWebExtensionTab] = [:]
-        private var tabsByWebViewID: [ObjectIdentifier: KasetWebExtensionTab] = [:]
-        private weak var activeTab: KasetWebExtensionTab?
+        private let window = SpectoWebExtensionWindow()
+        private var tabsByRole: [WebExtensionHostedWebViewRole: SpectoWebExtensionTab] = [:]
+        private var tabsByWebViewID: [ObjectIdentifier: SpectoWebExtensionTab] = [:]
+        private weak var activeTab: SpectoWebExtensionTab?
         private var didOpenWindow = false
 
         init(controller: WKWebExtensionController, logger: Logger = DiagnosticsLogger.extensions) {
@@ -55,7 +55,7 @@ enum WebExtensionHostedWebViewRole: String {
         }
 
         @discardableResult
-        func register(webView: WKWebView, role: WebExtensionHostedWebViewRole) -> KasetWebExtensionTab? {
+        func register(webView: WKWebView, role: WebExtensionHostedWebViewRole) -> SpectoWebExtensionTab? {
             guard webView.configuration.webExtensionController === self.controller else {
                 self.logger.warning("Skipping WebExtension tab registration for \(role.rawValue): configuration uses a different controller")
                 return nil
@@ -76,7 +76,7 @@ enum WebExtensionHostedWebViewRole: String {
                 return existing
             }
 
-            let tab = KasetWebExtensionTab(role: role, webView: webView)
+            let tab = SpectoWebExtensionTab(role: role, webView: webView)
             tab.window = self.window
             self.tabsByRole[role] = tab
             self.tabsByWebViewID[webViewID] = tab
@@ -144,7 +144,7 @@ enum WebExtensionHostedWebViewRole: String {
             self.controller.didChangeTabProperties([.loading, .URL], for: tab)
         }
 
-        private func tab(for webView: WKWebView) -> KasetWebExtensionTab? {
+        private func tab(for webView: WKWebView) -> SpectoWebExtensionTab? {
             self.tabsByWebViewID[ObjectIdentifier(webView)]
         }
 
@@ -155,7 +155,7 @@ enum WebExtensionHostedWebViewRole: String {
             self.controller.didFocusWindow(self.window)
         }
 
-        private func activate(_ tab: KasetWebExtensionTab) {
+        private func activate(_ tab: SpectoWebExtensionTab) {
             guard self.activeTab !== tab else {
                 self.controller.didFocusWindow(self.window)
                 return
@@ -173,14 +173,14 @@ enum WebExtensionHostedWebViewRole: String {
         }
     }
 
-    // MARK: - KasetWebExtensionTab
+    // MARK: - SpectoWebExtensionTab
 
     @available(macOS 15.4, *)
     @MainActor
-    final class KasetWebExtensionTab: NSObject, WKWebExtensionTab {
+    final class SpectoWebExtensionTab: NSObject, WKWebExtensionTab {
         let role: WebExtensionHostedWebViewRole
         weak var webView: WKWebView?
-        weak var window: KasetWebExtensionWindow?
+        weak var window: SpectoWebExtensionWindow?
         var pendingNavigationURL: URL?
 
         init(role: WebExtensionHostedWebViewRole, webView: WKWebView) {
@@ -227,15 +227,15 @@ enum WebExtensionHostedWebViewRole: String {
         }
     }
 
-    // MARK: - KasetWebExtensionWindow
+    // MARK: - SpectoWebExtensionWindow
 
     @available(macOS 15.4, *)
     @MainActor
-    final class KasetWebExtensionWindow: NSObject, WKWebExtensionWindow {
-        private var tabs: [KasetWebExtensionTab] = []
-        weak var activeTab: KasetWebExtensionTab?
+    final class SpectoWebExtensionWindow: NSObject, WKWebExtensionWindow {
+        private var tabs: [SpectoWebExtensionTab] = []
+        weak var activeTab: SpectoWebExtensionTab?
 
-        func append(_ tab: KasetWebExtensionTab) {
+        func append(_ tab: SpectoWebExtensionTab) {
             guard !self.tabs.contains(where: { $0 === tab }) else { return }
             self.tabs.append(tab)
             if self.activeTab == nil {
@@ -243,18 +243,18 @@ enum WebExtensionHostedWebViewRole: String {
             }
         }
 
-        func remove(_ tab: KasetWebExtensionTab) {
+        func remove(_ tab: SpectoWebExtensionTab) {
             self.tabs.removeAll { $0 === tab }
             if self.activeTab === tab {
                 self.activeTab = nil
             }
         }
 
-        func index(of tab: KasetWebExtensionTab) -> Int? {
+        func index(of tab: SpectoWebExtensionTab) -> Int? {
             self.tabs.firstIndex { $0 === tab }
         }
 
-        func firstTab(excluding excludedTab: KasetWebExtensionTab) -> KasetWebExtensionTab? {
+        func firstTab(excluding excludedTab: SpectoWebExtensionTab) -> SpectoWebExtensionTab? {
             self.tabs.first { $0 !== excludedTab }
         }
 

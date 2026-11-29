@@ -3,7 +3,7 @@
 import Foundation
 import JavaScriptCore
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("Player service playback intents", .serialized, .tags(.service))
 @MainActor
@@ -885,7 +885,7 @@ struct PlayerServicePlaybackIntentTests { // swiftlint:disable:this type_body_le
     @Test("A transport intent cannot orphan a committed mix queue")
     func transportIntentCannotOrphanCommittedMixQueue() async {
         let (playerService, mockClient) = self.makePlayerService()
-        let persistenceSuiteName = "com.kaset.tests.mix-persistence.\(UUID().uuidString)"
+        let persistenceSuiteName = "com.czubaker.specto.tests.mix-persistence.\(UUID().uuidString)"
         guard let persistenceDefaults = UserDefaults(suiteName: persistenceSuiteName) else {
             Issue.record("Unable to create isolated queue persistence defaults")
             return

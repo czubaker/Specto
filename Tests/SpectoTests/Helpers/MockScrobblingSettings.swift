@@ -1,5 +1,5 @@
 import Foundation
-@testable import Kaset
+@testable import Specto
 
 @MainActor
 final class MockScrobblingSettings: ScrobblingSettingsProviding {

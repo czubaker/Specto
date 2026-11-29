@@ -1,5 +1,5 @@
 import Testing
-@testable import Kaset
+@testable import Specto
 
 struct LRCParserTests {
     @Test("Parse basic LRC")

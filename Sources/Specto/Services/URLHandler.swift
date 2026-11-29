@@ -3,7 +3,7 @@ import Foundation
 // MARK: - URLHandler
 
 /// Handles parsing and routing of YouTube Music URLs, regular YouTube watch
-/// links, and Kaset custom-scheme URLs.
+/// links, and Specto custom-scheme URLs.
 ///
 /// Supports URLs like:
 /// - `https://music.youtube.com/watch?v=dQw4w9WgXcQ` - Play song
@@ -14,10 +14,10 @@ import Foundation
 /// - `https://music.youtube.com/browse/MPLAUCxxx` - Open library artist
 /// - `https://www.youtube.com/watch?v=dQw4w9WgXcQ` - Play regular YouTube video
 /// - `https://youtu.be/dQw4w9WgXcQ` - Play regular YouTube video
-/// - `kaset://play?v=dQw4w9WgXcQ` - Custom scheme for song
-/// - `kaset://playlist?list=PLxxx` - Custom scheme for playlist
-/// - `kaset://album?id=MPRExxx` - Custom scheme for album
-/// - `kaset://artist?id=UCxxx` - Custom scheme for artist
+/// - `specto://play?v=dQw4w9WgXcQ` - Custom scheme for song
+/// - `specto://playlist?list=PLxxx` - Custom scheme for playlist
+/// - `specto://album?id=MPRExxx` - Custom scheme for album
+/// - `specto://artist?id=UCxxx` - Custom scheme for artist
 enum URLHandler {
     // MARK: - Types
 
@@ -46,8 +46,8 @@ enum URLHandler {
     /// - Returns: The parsed content, or nil if the URL is not recognized.
     static func parse(_ url: URL) -> ParsedContent? {
         // Handle custom scheme
-        if url.scheme == "kaset" {
-            return self.parseKasetURL(url)
+        if url.scheme == "specto" {
+            return self.parseSpectoURL(url)
         }
 
         // Handle YouTube Music web URLs
@@ -95,9 +95,9 @@ enum URLHandler {
         return nil
     }
 
-    /// Parses a kaset:// custom scheme URL.
-    private static func parseKasetURL(_ url: URL) -> ParsedContent? {
-        guard url.scheme == "kaset" else { return nil }
+    /// Parses a specto:// custom scheme URL.
+    private static func parseSpectoURL(_ url: URL) -> ParsedContent? {
+        guard url.scheme == "specto" else { return nil }
 
         let host = url.host?.lowercased() ?? ""
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
@@ -105,25 +105,25 @@ enum URLHandler {
 
         switch host {
         case "play":
-            // kaset://play?v=videoId
+            // specto://play?v=videoId
             if let videoId = Self.queryValue(for: "v", in: queryItems), !videoId.isEmpty {
                 return .song(videoId: videoId)
             }
 
         case "playlist":
-            // kaset://playlist?list=playlistId
+            // specto://playlist?list=playlistId
             if let listId = Self.queryValue(for: "list", in: queryItems), !listId.isEmpty {
                 return .playlist(id: listId)
             }
 
         case "album":
-            // kaset://album?id=albumId
+            // specto://album?id=albumId
             if let albumId = Self.queryValue(for: "id", in: queryItems), !albumId.isEmpty {
                 return .album(id: albumId)
             }
 
         case "artist":
-            // kaset://artist?id=artistId
+            // specto://artist?id=artistId
             if let artistId = Self.queryValue(for: "id", in: queryItems), !artistId.isEmpty {
                 return .artist(id: artistId)
             }

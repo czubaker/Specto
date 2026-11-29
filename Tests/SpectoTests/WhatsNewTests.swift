@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - WhatsNewVersionTests
 
@@ -106,11 +106,11 @@ struct WhatsNewVersionTests {
 
 @Suite(.serialized, .tags(.service))
 struct WhatsNewVersionStoreTests {
-    private let defaults = UserDefaults(suiteName: "com.kaset.test.WhatsNewVersionStore")!
+    private let defaults = UserDefaults(suiteName: "com.czubaker.specto.test.WhatsNewVersionStore")!
 
     init() {
         // Clean up before each test suite run
-        self.defaults.removePersistentDomain(forName: "com.kaset.test.WhatsNewVersionStore")
+        self.defaults.removePersistentDomain(forName: "com.czubaker.specto.test.WhatsNewVersionStore")
     }
 
     @Test("Unpresented version returns false")
@@ -171,10 +171,10 @@ struct WhatsNewVersionStoreTests {
 
 @Suite(.serialized, .tags(.service))
 struct WhatsNewProviderTests {
-    private let defaults = UserDefaults(suiteName: "com.kaset.test.WhatsNewProvider")!
+    private let defaults = UserDefaults(suiteName: "com.czubaker.specto.test.WhatsNewProvider")!
 
     init() {
-        self.defaults.removePersistentDomain(forName: "com.kaset.test.WhatsNewProvider")
+        self.defaults.removePersistentDomain(forName: "com.czubaker.specto.test.WhatsNewProvider")
     }
 
     @Test("Returns WhatsNew for unpresented exact version")
@@ -253,12 +253,12 @@ struct WhatsNewProviderTests {
             let body: [String: Any]
             let statusCode: Int
 
-            if url.path == "/repos/sozercan/kaset/releases/tags/v1.0.0" {
+            if url.path == "/repos/czubaker/Specto/releases/tags/v1.0.0" {
                 body = [
                     "tag_name": "v1.0.0",
-                    "name": "What's New in Kaset 1.0.0",
+                    "name": "What's New in Specto 1.0.0",
                     "body": "Release notes",
-                    "html_url": "https://github.com/sozercan/kaset/releases/tag/v1.0.0",
+                    "html_url": "https://github.com/czubaker/Specto/releases/tag/v1.0.0",
                 ]
                 statusCode = 200
             } else {
@@ -306,12 +306,12 @@ struct WhatsNewProviderTests {
             let statusCode: Int
 
             switch url.path {
-            case "/repos/sozercan/kaset/releases/latest":
+            case "/repos/czubaker/Specto/releases/latest":
                 body = [
                     "tag_name": "v0.13.0",
-                    "name": "What's New in Kaset 0.13.0",
+                    "name": "What's New in Specto 0.13.0",
                     "body": "Latest release notes",
-                    "html_url": "https://github.com/sozercan/kaset/releases/tag/v0.13.0",
+                    "html_url": "https://github.com/czubaker/Specto/releases/tag/v0.13.0",
                 ]
                 statusCode = 200
             default:
@@ -357,12 +357,12 @@ struct WhatsNewProviderTests {
             let body: [String: Any]
             let statusCode: Int
 
-            if url.path == "/repos/sozercan/kaset/releases/tags/v0.12.0" {
+            if url.path == "/repos/czubaker/Specto/releases/tags/v0.12.0" {
                 body = [
                     "tag_name": "v0.12.0",
-                    "name": "What's New in Kaset 0.12.0",
+                    "name": "What's New in Specto 0.12.0",
                     "body": "Minor release notes",
-                    "html_url": "https://github.com/sozercan/kaset/releases/tag/v0.12.0",
+                    "html_url": "https://github.com/czubaker/Specto/releases/tag/v0.12.0",
                 ]
                 statusCode = 200
             } else {
@@ -408,12 +408,12 @@ struct WhatsNewProviderTests {
             let body: [String: Any]
             let statusCode: Int
 
-            if url.path == "/repos/sozercan/kaset/releases/tags/v0.12.0" {
+            if url.path == "/repos/czubaker/Specto/releases/tags/v0.12.0" {
                 body = [
                     "tag_name": "v0.13.0",
-                    "name": "What's New in Kaset 0.13.0",
+                    "name": "What's New in Specto 0.13.0",
                     "body": "Mismatched release notes",
-                    "html_url": "https://github.com/sozercan/kaset/releases/tag/v0.13.0",
+                    "html_url": "https://github.com/czubaker/Specto/releases/tag/v0.13.0",
                 ]
                 statusCode = 200
             } else {
@@ -459,12 +459,12 @@ struct WhatsNewProviderTests {
             let body: [String: Any]
             let statusCode: Int
 
-            if url.path == "/repos/sozercan/kaset/releases/tags/v2.5" {
+            if url.path == "/repos/czubaker/Specto/releases/tags/v2.5" {
                 body = [
                     "tag_name": "v2.5",
-                    "name": "What's New in Kaset 2.5",
+                    "name": "What's New in Specto 2.5",
                     "body": "Short-form release notes",
-                    "html_url": "https://github.com/sozercan/kaset/releases/tag/v2.5",
+                    "html_url": "https://github.com/czubaker/Specto/releases/tag/v2.5",
                 ]
                 statusCode = 200
             } else {
@@ -510,12 +510,12 @@ struct WhatsNewProviderTests {
             let body: [String: Any]
             let statusCode: Int
 
-            if url.path == "/repos/sozercan/kaset/releases/tags/v1.0.0-beta.1" {
+            if url.path == "/repos/czubaker/Specto/releases/tags/v1.0.0-beta.1" {
                 body = [
                     "tag_name": "v1.0.0-beta.1",
                     "name": "1.0.0-beta.1",
                     "body": "Beta notes",
-                    "html_url": "https://github.com/sozercan/kaset/releases/tag/v1.0.0-beta.1",
+                    "html_url": "https://github.com/czubaker/Specto/releases/tag/v1.0.0-beta.1",
                 ]
                 statusCode = 200
             } else {
@@ -561,12 +561,12 @@ struct WhatsNewProviderTests {
             let body: [String: Any]
             let statusCode: Int
 
-            if url.path == "/repos/sozercan/kaset/releases/tags/v1.2.3" {
+            if url.path == "/repos/czubaker/Specto/releases/tags/v1.2.3" {
                 body = [
                     "tag_name": "v1.2.3",
-                    "name": "What's New in Kaset 1.2.3",
+                    "name": "What's New in Specto 1.2.3",
                     "body": "Star intro\r\n\r\n## What's New\r\n\r\n### Queue Enhancements\r\n\r\n- Faster queue updates\r\n\r\n## New Contributors\r\n\r\n- @new-contributor made their first contribution\r\n",
-                    "html_url": "https://github.com/sozercan/kaset/releases/tag/v1.2.3",
+                    "html_url": "https://github.com/czubaker/Specto/releases/tag/v1.2.3",
                 ]
                 statusCode = 200
             } else {
@@ -611,10 +611,10 @@ struct WhatsNewProviderTests {
             let body: [String: Any]
             let statusCode: Int
 
-            if url.path == "/repos/sozercan/kaset/releases/tags/v0.7.0" {
+            if url.path == "/repos/czubaker/Specto/releases/tags/v0.7.0" {
                 body = [
                     "tag_name": "v0.7.0",
-                    "name": "What's New in Kaset 0.7.0",
+                    "name": "What's New in Specto 0.7.0",
                     "body": """
                     Star intro
 
@@ -633,9 +633,9 @@ struct WhatsNewProviderTests {
 
                     ## Full Changelog
 
-                    - https://github.com/sozercan/kaset/compare/v0.6.0...v0.7.0
+                    - https://github.com/czubaker/Specto/compare/v0.6.0...v0.7.0
                     """,
-                    "html_url": "https://github.com/sozercan/kaset/releases/tag/v0.7.0",
+                    "html_url": "https://github.com/czubaker/Specto/releases/tag/v0.7.0",
                 ]
                 statusCode = 200
             } else {
@@ -687,22 +687,22 @@ struct WhatsNewProviderTests {
             let body: [String: Any]
             let statusCode: Int
 
-            if url.path == "/repos/sozercan/kaset/releases/tags/v0.8.0" {
+            if url.path == "/repos/czubaker/Specto/releases/tags/v0.8.0" {
                 body = [
                     "tag_name": "v0.8.0",
-                    "name": "What's New in Kaset 0.8.0",
+                    "name": "What's New in Specto 0.8.0",
                     "body": """
                     Brief summary
 
                     ## Installation
 
-                    - Drag Kaset to Applications
+                    - Drag Specto to Applications
 
                     ## Verification
 
                     - SHA256: abc123
                     """,
-                    "html_url": "https://github.com/sozercan/kaset/releases/tag/v0.8.0",
+                    "html_url": "https://github.com/czubaker/Specto/releases/tag/v0.8.0",
                 ]
                 statusCode = 200
             } else {

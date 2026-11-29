@@ -1,7 +1,7 @@
 import AppIntents
 import Foundation
 
-// Intents that start new playback bring Kaset forward, like `kaset://play` deep links: the
+// Intents that start new playback bring Specto forward, like `specto://play` deep links: the
 // playback WebView lives in the main window, and a cold launch has to finish restoring
 // sign-in state first (`AppIntentsBridge.waitUntilReady`).
 
@@ -34,7 +34,7 @@ struct PlayMusicIntent: AudioPlaybackIntent {
 
 struct PlaySongIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Play Song"
-    static let description = IntentDescription("Plays a song in Kaset, followed by its radio.")
+    static let description = IntentDescription("Plays a song in Specto, followed by its radio.")
     static let openAppWhenRun = true
 
     @Parameter(title: "Song")
@@ -56,7 +56,7 @@ struct PlaySongIntent: AudioPlaybackIntent {
 /// Also the `OpenIntent` for playlists, so choosing one in Spotlight plays it.
 struct PlayPlaylistIntent: AudioPlaybackIntent, OpenIntent {
     static let title: LocalizedStringResource = "Play Playlist"
-    static let description = IntentDescription("Plays a playlist in Kaset.")
+    static let description = IntentDescription("Plays a playlist in Specto.")
     static let openAppWhenRun = true
 
     @Parameter(title: "Playlist")
@@ -78,7 +78,7 @@ struct PlayPlaylistIntent: AudioPlaybackIntent, OpenIntent {
 /// Also the `OpenIntent` for albums, so choosing one in Spotlight plays it.
 struct PlayAlbumIntent: AudioPlaybackIntent, OpenIntent {
     static let title: LocalizedStringResource = "Play Album"
-    static let description = IntentDescription("Plays an album in Kaset.")
+    static let description = IntentDescription("Plays an album in Specto.")
     static let openAppWhenRun = true
 
     @Parameter(title: "Album")
@@ -99,7 +99,7 @@ struct PlayAlbumIntent: AudioPlaybackIntent, OpenIntent {
 
 struct PlayLikedMusicIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Play Liked Music"
-    static let description = IntentDescription("Plays your Liked Music playlist in Kaset.")
+    static let description = IntentDescription("Plays your Liked Music playlist in Specto.")
     static let openAppWhenRun = true
 
     @MainActor

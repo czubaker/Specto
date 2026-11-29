@@ -1,6 +1,6 @@
 import JavaScriptCore
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - SingletonPlayerVideoModeScriptTests
 
@@ -13,7 +13,7 @@ struct SingletonPlayerVideoModeScriptTests {
 
         try self.evaluate(SingletonPlayerWebView.videoModeInjectionScriptForTesting, in: context)
 
-        let initialActive = context.evaluateScript("window.__kasetVideoModeActive")?.toBool() ?? false
+        let initialActive = context.evaluateScript("window.__spectoVideoModeActive")?.toBool() ?? false
         let initialQueueCount = context.evaluateScript("rafQueue.length")?.toInt32() ?? -1
         #expect(initialActive)
         #expect(initialQueueCount == 1)
@@ -22,8 +22,8 @@ struct SingletonPlayerVideoModeScriptTests {
 
         let remainingQueueCount = context.evaluateScript("rafQueue.length")?.toInt32() ?? -1
         let scheduledCount = context.evaluateScript("rafScheduledCount")?.toInt32() ?? -1
-        let videoMarked = context.evaluateScript("video.classList.contains('kaset-visible')")?.toBool() ?? false
-        let playerMarked = context.evaluateScript("player.classList.contains('kaset-visible')")?.toBool() ?? false
+        let videoMarked = context.evaluateScript("video.classList.contains('specto-visible')")?.toBool() ?? false
+        let playerMarked = context.evaluateScript("player.classList.contains('specto-visible')")?.toBool() ?? false
 
         #expect(remainingQueueCount == 0)
         #expect(scheduledCount == 30)
@@ -62,7 +62,7 @@ struct SingletonPlayerVideoModeScriptTests {
             """
             var stale = makeElement('stale', body);
             allElements.push(stale);
-            stale.classList.add('kaset-visible');
+            stale.classList.add('specto-visible');
             mutationCallbacks[0]();
             """,
             in: context
@@ -71,8 +71,8 @@ struct SingletonPlayerVideoModeScriptTests {
 
         try self.evaluate("drainAnimationFrames(10);", in: context)
 
-        let staleStillVisible = context.evaluateScript("stale.classList.contains('kaset-visible')")?.toBool() ?? true
-        let videoMarked = context.evaluateScript("video.classList.contains('kaset-visible')")?.toBool() ?? false
+        let staleStillVisible = context.evaluateScript("stale.classList.contains('specto-visible')")?.toBool() ?? true
+        let videoMarked = context.evaluateScript("video.classList.contains('specto-visible')")?.toBool() ?? false
 
         #expect(!staleStillVisible)
         #expect(videoMarked)
@@ -88,17 +88,17 @@ struct SingletonPlayerVideoModeScriptTests {
             """
             var stale = makeElement('stale', body);
             allElements.push(stale);
-            stale.classList.add('kaset-visible');
+            stale.classList.add('specto-visible');
             """,
             in: context
         )
-        #expect(context.evaluateScript("stale.classList.contains('kaset-visible')")?.toBool() ?? false)
+        #expect(context.evaluateScript("stale.classList.contains('specto-visible')")?.toBool() ?? false)
 
         try self.evaluate(SingletonPlayerWebView.videoModeInjectionScriptForTesting, in: context)
         try self.evaluate("drainAnimationFrames(100);", in: context)
 
-        let staleStillVisible = context.evaluateScript("stale.classList.contains('kaset-visible')")?.toBool() ?? true
-        let videoMarked = context.evaluateScript("video.classList.contains('kaset-visible')")?.toBool() ?? false
+        let staleStillVisible = context.evaluateScript("stale.classList.contains('specto-visible')")?.toBool() ?? true
+        let videoMarked = context.evaluateScript("video.classList.contains('specto-visible')")?.toBool() ?? false
 
         #expect(!staleStillVisible)
         #expect(videoMarked)
@@ -112,10 +112,10 @@ struct SingletonPlayerVideoModeScriptTests {
         try self.evaluate(SingletonPlayerWebView.videoModeRemovalScriptForTesting, in: context)
         try self.evaluate("drainAnimationFrames(100);", in: context)
 
-        let active = context.evaluateScript("window.__kasetVideoModeActive")?.toBool() ?? true
-        let stateExists = context.evaluateScript("typeof window.__kasetVideoModeState !== 'undefined'")?.toBool() ?? true
+        let active = context.evaluateScript("window.__spectoVideoModeActive")?.toBool() ?? true
+        let stateExists = context.evaluateScript("typeof window.__spectoVideoModeState !== 'undefined'")?.toBool() ?? true
         let pending = context.evaluateScript("rafQueue.length")?.toInt32() ?? -1
-        let markedCount = context.evaluateScript("document.querySelectorAll('.kaset-visible').length")?.toInt32() ?? -1
+        let markedCount = context.evaluateScript("document.querySelectorAll('.specto-visible').length")?.toInt32() ?? -1
 
         #expect(!active)
         #expect(!stateExists)
@@ -199,8 +199,8 @@ struct SingletonPlayerVideoModeScriptTests {
                     return null;
                 },
                 querySelectorAll: function(selector) {
-                    if (selector === '.kaset-visible') {
-                        return allElements.filter(function(element) { return element.classList.contains('kaset-visible'); });
+                    if (selector === '.specto-visible') {
+                        return allElements.filter(function(element) { return element.classList.contains('specto-visible'); });
                     }
                     if (selector === 'video') { return [video]; }
                     return [];

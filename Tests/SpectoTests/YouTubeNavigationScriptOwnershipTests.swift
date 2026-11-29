@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("YouTube navigation script ownership", .tags(.service))
 struct YouTubeNavigationScriptOwnershipTests {
@@ -8,8 +8,8 @@ struct YouTubeNavigationScriptOwnershipTests {
     func redirectReinstallPreservesPendingSeekAttempt() throws {
         let source = try String(
             contentsOfFile: #filePath.replacingOccurrences(
-                of: "Tests/KasetTests/YouTubeNavigationScriptOwnershipTests.swift",
-                with: "Sources/Kaset/Views/YouTube/YouTubeWatchWebView.swift"
+                of: "Tests/SpectoTests/YouTubeNavigationScriptOwnershipTests.swift",
+                with: "Sources/Specto/Views/YouTube/YouTubeWatchWebView.swift"
             ),
             encoding: .utf8
         )

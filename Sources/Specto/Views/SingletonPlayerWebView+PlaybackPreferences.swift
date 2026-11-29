@@ -17,22 +17,22 @@ extension SingletonPlayerWebView {
         Self.mediaControlStyleBootstrapScript(useNextPrev: self.mediaControlUsesNextPrev)
     }
 
-    /// Re-asserts Kaset's `nexttrack`/`previoustrack` media-session override immediately.
+    /// Re-asserts Specto's `nexttrack`/`previoustrack` media-session override immediately.
     ///
     /// The document-start `setActionHandler` wrapper keeps YouTube from overwriting
-    /// Kaset-owned next/previous handlers, so normal operation relies on bounded
+    /// Specto-owned next/previous handlers, so normal operation relies on bounded
     /// event-driven refreshes instead of a steady animation-frame loop.
     func reassertMediaControlOverride() {
         guard self.mediaControlUsesNextPrev, let webView = self.webView else { return }
         webView.evaluateJavaScript(
-            "if (typeof window.__kasetRefreshMediaControlStyle === 'function') { window.__kasetRefreshMediaControlStyle(); }",
+            "if (typeof window.__spectoRefreshMediaControlStyle === 'function') { window.__spectoRefreshMediaControlStyle(); }",
             completionHandler: nil
         )
     }
 
     /// Performs a bounded re-assertion when the app enters the background.
     ///
-    /// YouTube handler writes are blocked by the document-start wrapper while Kaset owns
+    /// YouTube handler writes are blocked by the document-start wrapper while Specto owns
     /// next/previous, so no steady background timer is needed.
     func beginBackgroundMediaControlReassertion() {
         guard self.mediaControlUsesNextPrev else { return }
@@ -52,19 +52,19 @@ extension SingletonPlayerWebView {
         return """
             (function() {
                 try {
-                    localStorage.setItem('kasetUseNextPrev', '\(jsBoolean)');
+                    localStorage.setItem('spectoUseNextPrev', '\(jsBoolean)');
                 } catch (e) {}
-                window.__kasetUseNextPrev = \(jsBoolean);
+                window.__spectoUseNextPrev = \(jsBoolean);
                 // Wrap setActionHandler at document start so YouTube registrations cannot
                 // steal remote-command ownership. Seek handlers always stay native-owned;
-                // next/previous stay Kaset-owned in nextPrev mode unless Kaset is installing
+                // next/previous stay Specto-owned in nextPrev mode unless Specto is installing
                 // its own handlers under the temporary install flag.
                 try {
-                    if (typeof window.__kasetInstallingMediaControlHandlers !== 'boolean') {
-                        window.__kasetInstallingMediaControlHandlers = false;
+                    if (typeof window.__spectoInstallingMediaControlHandlers !== 'boolean') {
+                        window.__spectoInstallingMediaControlHandlers = false;
                     }
                     var ms = navigator.mediaSession;
-                    if (ms && !ms.__kasetSetActionHandlerWrapped) {
+                    if (ms && !ms.__spectoSetActionHandlerWrapped) {
                         var orig = ms.setActionHandler.bind(ms);
                         ms.setActionHandler = function(type, handler) {
                             var isSeekSkip = type === 'seekforward' || type === 'seekbackward';
@@ -73,8 +73,8 @@ extension SingletonPlayerWebView {
                                 return orig(type, null);
                             }
                             if (isNextPrevious) {
-                                if (window.__kasetUseNextPrev) {
-                                    if (!window.__kasetInstallingMediaControlHandlers) {
+                                if (window.__spectoUseNextPrev) {
+                                    if (!window.__spectoInstallingMediaControlHandlers) {
                                         return undefined;
                                     }
                                 } else {
@@ -83,7 +83,7 @@ extension SingletonPlayerWebView {
                             }
                             return orig(type, handler);
                         };
-                        ms.__kasetSetActionHandlerWrapped = true;
+                        ms.__spectoSetActionHandlerWrapped = true;
                     }
                 } catch (e) {}
             })();
@@ -109,11 +109,11 @@ extension SingletonPlayerWebView {
         return """
             (function() {
                 try {
-                    localStorage.setItem('kasetUseNextPrev', '\(jsBoolean)');
+                    localStorage.setItem('spectoUseNextPrev', '\(jsBoolean)');
                 } catch (e) {}
-                window.__kasetUseNextPrev = \(jsBoolean);
-                if (typeof window.__kasetRefreshMediaControlStyle === 'function') {
-                    window.__kasetRefreshMediaControlStyle();
+                window.__spectoUseNextPrev = \(jsBoolean);
+                if (typeof window.__spectoRefreshMediaControlStyle === 'function') {
+                    window.__spectoRefreshMediaControlStyle();
                 }
                 \(clearWebViewSkipHandlers)
             })();
@@ -126,41 +126,41 @@ extension SingletonPlayerWebView {
             \(eventTimestampFunctionJS)
             const observerEpoch = (window.performance && performance.timeOrigin)
                 ? performance.timeOrigin : Date.now();
-            const documentID = Number(window.__kasetDocumentID || 0);
-            if (typeof window.__kasetUseNextPrev !== 'boolean') {
+            const documentID = Number(window.__spectoDocumentID || 0);
+            if (typeof window.__spectoUseNextPrev !== 'boolean') {
                 try {
-                    window.__kasetUseNextPrev =
-                        localStorage.getItem('kasetUseNextPrev') === 'true';
+                    window.__spectoUseNextPrev =
+                        localStorage.getItem('spectoUseNextPrev') === 'true';
                 } catch (e) {
-                    window.__kasetUseNextPrev = false;
+                    window.__spectoUseNextPrev = false;
                 }
             }
 
-            function withKasetMediaControlInstall(action) {
-                var previousFlag = window.__kasetInstallingMediaControlHandlers === true;
-                window.__kasetInstallingMediaControlHandlers = true;
+            function withSpectoMediaControlInstall(action) {
+                var previousFlag = window.__spectoInstallingMediaControlHandlers === true;
+                window.__spectoInstallingMediaControlHandlers = true;
                 try {
                     action();
                 } finally {
-                    window.__kasetInstallingMediaControlHandlers = previousFlag;
+                    window.__spectoInstallingMediaControlHandlers = previousFlag;
                 }
             }
 
             function applyOverride() {
-                if (!window.__kasetUseNextPrev) {
+                if (!window.__spectoUseNextPrev) {
                     return;
                 }
                 try {
                     var ms = navigator.mediaSession;
-                    withKasetMediaControlInstall(function() {
+                    withSpectoMediaControlInstall(function() {
                         ms.setActionHandler('seekforward', null);
                         ms.setActionHandler('seekbackward', null);
                         ms.setActionHandler('nexttrack', function() {
                             window.webkit.messageHandlers.singletonPlayer
                                 .postMessage({
                                     type: 'REMOTE_NEXT',
-                                    documentGeneration: window.__kasetDocumentGeneration,
-                                    commandIssuedAtMilliseconds: __kasetEventTimestampMilliseconds(),
+                                    documentGeneration: window.__spectoDocumentGeneration,
+                                    commandIssuedAtMilliseconds: __spectoEventTimestampMilliseconds(),
                                     observerEpoch: observerEpoch,
                                     documentID: documentID
                                 });
@@ -169,8 +169,8 @@ extension SingletonPlayerWebView {
                             window.webkit.messageHandlers.singletonPlayer
                                 .postMessage({
                                     type: 'REMOTE_PREVIOUS',
-                                    documentGeneration: window.__kasetDocumentGeneration,
-                                    commandIssuedAtMilliseconds: __kasetEventTimestampMilliseconds(),
+                                    documentGeneration: window.__spectoDocumentGeneration,
+                                    commandIssuedAtMilliseconds: __spectoEventTimestampMilliseconds(),
                                     observerEpoch: observerEpoch,
                                     documentID: documentID
                                 });
@@ -179,17 +179,17 @@ extension SingletonPlayerWebView {
                 } catch (e) {}
             }
 
-            window.__kasetRefreshMediaControlStyle = function() {
+            window.__spectoRefreshMediaControlStyle = function() {
                 applyOverride();
             };
 
-            window.__kasetRefreshMediaControlStyle();
+            window.__spectoRefreshMediaControlStyle();
 
             // Re-apply on bounded page lifecycle events where YouTube recreates the player.
             function attachVideoOverride() {
                 var v = document.querySelector('video');
-                if (!v || v.__kasetOverrideAttached) return;
-                v.__kasetOverrideAttached = true;
+                if (!v || v.__spectoOverrideAttached) return;
+                v.__spectoOverrideAttached = true;
                 ['playing','loadedmetadata','loadeddata','canplay','seeked']
                     .forEach(function(e) { v.addEventListener(e, applyOverride); });
                 applyOverride();

@@ -1,5 +1,5 @@
 import Testing
-@testable import Kaset
+@testable import Specto
 
 struct ParsingHelpersArtistExtractionRegressionTests {
     @Test("Extract artists excludes content labels, play counts, and durations")

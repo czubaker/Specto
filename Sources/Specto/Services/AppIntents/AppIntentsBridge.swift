@@ -20,11 +20,11 @@ enum AppIntentsError: Error, Equatable, CustomLocalizedStringResourceConvertible
     var localizedStringResource: LocalizedStringResource {
         switch self {
         case .notReady:
-            "Kaset is still starting up. Try again in a moment."
+            "Specto is still starting up. Try again in a moment."
         case .nothingPlaying:
-            "Nothing is playing in Kaset."
+            "Nothing is playing in Specto."
         case .signInRequired:
-            "Sign in to YouTube Music in Kaset first."
+            "Sign in to YouTube Music in Specto first."
         case let .noResults(query):
             "No songs found for “\(query)”."
         case let .playbackFailed(title):
@@ -60,7 +60,7 @@ struct AppIntentsLibrary: Equatable {
 /// Gives App Intents (Shortcuts, Siri, Spotlight) access to the running app's services.
 ///
 /// The system creates intents and entity queries itself, so they cannot receive SwiftUI
-/// environment values. `KasetApp` configures this bridge at launch, the same way
+/// environment values. `SpectoApp` configures this bridge at launch, the same way
 /// `PlayerService.shared` is exposed to AppleScript, and intents stay thin wrappers over it.
 @MainActor
 final class AppIntentsBridge {
@@ -121,8 +121,8 @@ final class AppIntentsBridge {
             transportHandler: { NowPlayingManager.shared.handleAppIntentCommand($0) },
             libraryDidChange: { library in
                 spotlightIndexer?.update(library)
-                // Siri matches "Play <playlist> in Kaset" against the current Library.
-                KasetShortcuts.updateAppShortcutParameters()
+                // Siri matches "Play <playlist> in Specto" against the current Library.
+                SpectoShortcuts.updateAppShortcutParameters()
             }
         )
     }
@@ -140,7 +140,7 @@ final class AppIntentsBridge {
         self.isStartupComplete = true
     }
 
-    /// Whether playback can start: the same gate `kaset://` deep links wait for.
+    /// Whether playback can start: the same gate `specto://` deep links wait for.
     var isReady: Bool {
         self.playerService != nil && self.isStartupComplete && !self.isAuthInitializing()
     }
@@ -220,7 +220,7 @@ final class AppIntentsBridge {
         return (playerService, client)
     }
 
-    /// Plays a song and continues with its radio, like `kaset://play` and AppleScript `play video`.
+    /// Plays a song and continues with its radio, like `specto://play` and AppleScript `play video`.
     func play(song: Song) async throws {
         // A known-unavailable song would replace the queue without anything to play.
         guard song.isPlayable else { throw AppIntentsError.playbackFailed(title: song.title) }

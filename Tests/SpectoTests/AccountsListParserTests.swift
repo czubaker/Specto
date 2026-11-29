@@ -1,10 +1,10 @@
 // AccountsListParserTests.swift
-// KasetTests
+// SpectoTests
 //
 // Tests for AccountsListParser using Swift Testing framework.
 
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - AccountsListParserTests
 

@@ -2,12 +2,12 @@ import Foundation
 
 // MARK: - Channel header probe
 
-/// `channel-header <channelId>` (with `--youtube`): what Kaset's channel page
+/// `channel-header <channelId>` (with `--youtube`): what Specto's channel page
 /// header reads, all read-only. The `browse` header (banner, verified mark,
 /// metadata rows, description preview, first link, About tokens, the
 /// Subscribe button's type), the About panel behind its token, and the
 /// subscription and notification bell from the watch page of one of the
-/// channel's own videos, which is where Kaset reads them. Signed out, the
+/// channel's own videos, which is where Specto reads them. Signed out, the
 /// subscription reads as not subscribed and there is no bell. Link targets,
 /// tokens and params are summarized, never printed.
 func exploreChannelHeader(channelId: String) async {

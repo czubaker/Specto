@@ -34,9 +34,9 @@ extension SingletonPlayerWebView {
         let script = """
             (function() {
                 // Create blackout overlay if it doesn't exist
-                if (!document.getElementById('kaset-blackout')) {
+                if (!document.getElementById('specto-blackout')) {
                     const blackout = document.createElement('div');
-                    blackout.id = 'kaset-blackout';
+                    blackout.id = 'specto-blackout';
                     blackout.style.cssText = `
                         position: fixed !important;
                         top: 0 !important;
@@ -141,7 +141,7 @@ extension SingletonPlayerWebView {
                         if (typeof playerPage.onVideoModeChanged === 'function') {
                             playerPage.onVideoModeChanged();
                         }
-                        console.log('[Kaset] Forced videoMode = true via property');
+                        console.log('[Specto] Forced videoMode = true via property');
                         return { clicked: true, method: 'propertySet' };
                     }
                     return { clicked: false, message: 'Already in video mode (property)' };
@@ -153,7 +153,7 @@ extension SingletonPlayerWebView {
                     const videoBtn = switcher.querySelector('#video-button');
                     if (videoBtn && !videoBtn.hasAttribute('active')) {
                         videoBtn.click();
-                        console.log('[Kaset] Clicked Video toggle via switcher');
+                        console.log('[Specto] Clicked Video toggle via switcher');
                         return { clicked: true, method: 'switcher' };
                     }
                 }
@@ -166,7 +166,7 @@ extension SingletonPlayerWebView {
                         const isActive = btn.hasAttribute('active') || btn.classList.contains('active') || btn.getAttribute('aria-pressed') === 'true';
                         if (!isActive) {
                             btn.click();
-                            console.log('[Kaset] Clicked Video button by text');
+                            console.log('[Specto] Clicked Video button by text');
                             return { clicked: true, method: 'textMatch' };
                         }
                         return { clicked: false, message: 'Already in video mode (text)' };
@@ -202,7 +202,7 @@ extension SingletonPlayerWebView {
 
     /// Helper to remove blackout overlay on failures
     private func removeBlackoutOnly() {
-        self.webView?.evaluateJavaScript("const b = document.getElementById('kaset-blackout'); if (b) b.remove();")
+        self.webView?.evaluateJavaScript("const b = document.getElementById('specto-blackout'); if (b) b.remove();")
     }
 
     /// Actually injects the CSS styles for video mode.
@@ -245,7 +245,7 @@ extension SingletonPlayerWebView {
 
             // 1. Create a global style to hide EVERYTHING by default
             // Then specifically un-hide only the player tree.
-            const styleId = 'kaset-video-mode-style-v2';
+            const styleId = 'specto-video-mode-style-v2';
             let style = document.getElementById(styleId);
             if (!style) {
                 style = document.createElement('style');
@@ -260,7 +260,7 @@ extension SingletonPlayerWebView {
                 }
 
                 /* Show precisely the ancestor chain and its required layout */
-                .kaset-visible {
+                .specto-visible {
                     visibility: visible !important;
                     display: block !important;
                     opacity: 1 !important;
@@ -271,7 +271,7 @@ extension SingletonPlayerWebView {
                 }
 
                 /* Ensure containers don't clip the video */
-                .kaset-visible {
+                .specto-visible {
                     width: 100vw !important;
                     height: 100vh !important;
                     position: fixed !important;
@@ -281,7 +281,7 @@ extension SingletonPlayerWebView {
                 }
 
                 /* The actual video element gets highest priority */
-                video.kaset-visible, .video-stream.kaset-visible {
+                video.specto-visible, .video-stream.specto-visible {
                     z-index: 2147483647 !important;
                     object-fit: contain !important;
                 }
@@ -296,7 +296,7 @@ extension SingletonPlayerWebView {
                 }
             `;
 
-            const previousState = window.__kasetVideoModeState;
+            const previousState = window.__spectoVideoModeState;
             if (previousState && typeof previousState.stop === 'function') {
                 previousState.stop();
             }
@@ -342,7 +342,7 @@ extension SingletonPlayerWebView {
                 return true;
             };
 
-            const chainHasMarkers = elements => elements.every(el => el.classList.contains('kaset-visible'));
+            const chainHasMarkers = elements => elements.every(el => el.classList.contains('specto-visible'));
 
             const reobserveMarkedElements = () => {
                 if (!state.markedObserver) return;
@@ -384,7 +384,7 @@ extension SingletonPlayerWebView {
             const markVideoChain = () => {
                 const nextElements = videoChain();
 
-                const existingMarkers = Array.from(document.querySelectorAll('.kaset-visible'));
+                const existingMarkers = Array.from(document.querySelectorAll('.specto-visible'));
                 const hasOnlyCurrentMarkers = existingMarkers.length === nextElements.length &&
                     existingMarkers.every(el => nextElements.indexOf(el) !== -1);
                 if (sameElements(state.markedElements, nextElements) && chainHasMarkers(nextElements) && hasOnlyCurrentMarkers) {
@@ -398,13 +398,13 @@ extension SingletonPlayerWebView {
 
                 existingMarkers.forEach(el => {
                     if (nextElements.indexOf(el) === -1) {
-                        el.classList.remove('kaset-visible');
+                        el.classList.remove('specto-visible');
                     }
                 });
 
                 nextElements.forEach(el => {
-                    if (!el.classList.contains('kaset-visible')) {
-                        el.classList.add('kaset-visible');
+                    if (!el.classList.contains('specto-visible')) {
+                        el.classList.add('specto-visible');
                     }
                 });
 
@@ -414,7 +414,7 @@ extension SingletonPlayerWebView {
             };
 
             const clearVisibilityMarkers = () => {
-                document.querySelectorAll('.kaset-visible').forEach(el => el.classList.remove('kaset-visible'));
+                document.querySelectorAll('.specto-visible').forEach(el => el.classList.remove('specto-visible'));
                 state.markedElements = [];
             };
 
@@ -464,7 +464,7 @@ extension SingletonPlayerWebView {
             state.scheduleEnforcement = scheduleEnforcement;
             state.stop = () => {
                 state.active = false;
-                window.__kasetVideoModeActive = false;
+                window.__spectoVideoModeActive = false;
                 cancelFrame(state.scheduledFrame);
                 cancelFrame(state.warmupFrame);
                 state.scheduledFrame = null;
@@ -482,8 +482,8 @@ extension SingletonPlayerWebView {
                 state.observedResizeElements = [];
             };
 
-            window.__kasetVideoModeState = state;
-            window.__kasetVideoModeActive = true;
+            window.__spectoVideoModeState = state;
+            window.__spectoVideoModeActive = true;
 
             if (typeof MutationObserver === 'function') {
                 const root = document.documentElement || document.body;
@@ -507,12 +507,12 @@ extension SingletonPlayerWebView {
             state.restartWarmup(maxWarmupFrames);
 
             // Remove the extraction container if it exists from previous attempts
-            const oldContainer = document.getElementById('kaset-video-container');
+            const oldContainer = document.getElementById('specto-video-container');
             if (oldContainer) {
                 const video = oldContainer.querySelector('video');
-                if (video && video.__kasetOriginalParent) {
-                    video.__kasetOriginalParent.appendChild(video);
-                    delete video.__kasetOriginalParent;
+                if (video && video.__spectoOriginalParent) {
+                    video.__spectoOriginalParent.appendChild(video);
+                    delete video.__spectoOriginalParent;
                 }
                 oldContainer.remove();
             }
@@ -526,24 +526,24 @@ extension SingletonPlayerWebView {
         """
             (function() {
                 // Remove blackout overlay
-                const blackout = document.getElementById('kaset-blackout');
+                const blackout = document.getElementById('specto-blackout');
                 if (blackout) blackout.remove();
 
-                const state = window.__kasetVideoModeState;
+                const state = window.__spectoVideoModeState;
                 if (state && typeof state.stop === 'function') {
                     state.stop();
                 }
-                delete window.__kasetVideoModeState;
+                delete window.__spectoVideoModeState;
 
                 // Remove the in-place style
-                const style = document.getElementById('kaset-video-mode-style-v2');
+                const style = document.getElementById('specto-video-mode-style-v2');
                 if (style) style.remove();
 
                 // Stop any older loop that predates the state object.
-                window.__kasetVideoModeActive = false;
+                window.__spectoVideoModeActive = false;
 
                 // Remove all visibility markers.
-                document.querySelectorAll('.kaset-visible').forEach(el => el.classList.remove('kaset-visible'));
+                document.querySelectorAll('.specto-visible').forEach(el => el.classList.remove('specto-visible'));
 
                 // Remove video styles manually too
                 const videos = document.querySelectorAll('video');
@@ -565,10 +565,10 @@ extension SingletonPlayerWebView {
     private static func videoModeRefreshScript() -> String {
         """
             (function() {
-                const style = document.getElementById('kaset-video-mode-style-v2');
+                const style = document.getElementById('specto-video-mode-style-v2');
                 if (!style) return { success: false, error: 'no video-mode-style' };
 
-                const state = window.__kasetVideoModeState;
+                const state = window.__spectoVideoModeState;
                 if (state && state.active && typeof state.enforce === 'function') {
                     state.enforce();
                     if (typeof state.restartWarmup === 'function') {

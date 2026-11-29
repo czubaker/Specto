@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("Player bar progress lane", .tags(.model))
 @MainActor

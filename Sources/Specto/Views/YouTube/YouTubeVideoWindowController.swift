@@ -88,7 +88,7 @@ final class YouTubeVideoWindowController {
     private var hostingView: NSHostingView<AnyView>?
     private weak var youtubePlayerService: YouTubePlayerService?
     private var isClosing = false
-    private let frameAutosaveKey = "KasetYouTubeVideoWindow"
+    private let frameAutosaveKey = "SpectoYouTubeVideoWindow"
 
     /// Floor for the video content area. Below roughly this size the macOS 26
     /// `NSHostingView` safe-area corner-inset recompute can raise an uncaught

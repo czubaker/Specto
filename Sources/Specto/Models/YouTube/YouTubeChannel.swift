@@ -40,7 +40,7 @@ struct YouTubeChannel: Identifiable, Hashable {
 struct YouTubeChannelDetail: Hashable {
     let channel: YouTubeChannel
     let videos: [YouTubeVideo]
-    /// The channel's tabs Kaset can show (Home, Videos, Shorts, Live,
+    /// The channel's tabs Specto can show (Home, Videos, Shorts, Live,
     /// Playlists), in the channel's order.
     var tabs: [YouTubeChannelTab] = []
     /// What the page's header shows beyond the channel itself.

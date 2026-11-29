@@ -1,6 +1,6 @@
 import AppKit
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("Main window layout", .serialized)
 struct MainWindowLayoutTests {

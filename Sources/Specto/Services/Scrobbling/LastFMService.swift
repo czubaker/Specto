@@ -17,7 +17,7 @@ final class LastFMService: ScrobbleServiceProtocol {
     private let logger = DiagnosticsLogger.scrobbling
 
     /// Base URL for the Cloudflare Worker proxy.
-    /// Configure via `KASET_LASTFM_WORKER_URL` environment variable or Info.plist.
+    /// Configure via `SPECTO_LASTFM_WORKER_URL` environment variable or Info.plist.
     private let workerBaseURL: URL
 
     /// Session key for authenticated Last.fm API calls.
@@ -44,7 +44,7 @@ final class LastFMService: ScrobbleServiceProtocol {
         // Resolve worker URL from parameter, environment, or bundle
         if let url = workerBaseURL {
             self.workerBaseURL = url
-        } else if let envURL = ProcessInfo.processInfo.environment["KASET_LASTFM_WORKER_URL"],
+        } else if let envURL = ProcessInfo.processInfo.environment["SPECTO_LASTFM_WORKER_URL"],
                   let url = URL(string: envURL)
         {
             self.workerBaseURL = url
@@ -53,7 +53,8 @@ final class LastFMService: ScrobbleServiceProtocol {
         {
             self.workerBaseURL = url
         } else {
-            // Placeholder — must be configured before use
+            // Placeholder — must be configured before use. This is upstream
+            // Kaset's deployment of worker/; Specto has none of its own yet.
             self.workerBaseURL = URL(string: "https://kaset-lastfm.sozercan.workers.dev")!
         }
     }

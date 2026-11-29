@@ -2,7 +2,7 @@
 
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - PlayerServiceWebQueueSyncTests
 
@@ -97,7 +97,7 @@ struct PlayerServiceWebQueueSyncTests {
         #expect(self.playerService.currentIndex == 1)
         #expect(self.playerService.currentTrack?.videoId == "v2")
 
-        // YouTube can emit stale metadata for the previous video while Kaset's
+        // YouTube can emit stale metadata for the previous video while Specto's
         // manual navigation load is still in flight. Multiple stale frames must
         // not be allowed to realign the native queue back to the old song.
         let recoveryGeneration = self.playerService.queueNavigationRecoveryGeneration
@@ -391,7 +391,7 @@ struct PlayerServiceWebQueueSyncTests {
         self.playerService.cycleRepeatMode()
         self.playerService.cycleRepeatMode()
         #expect(self.playerService.repeatMode == .one)
-        self.playerService.isKasetInitiatedPlayback = false
+        self.playerService.isSpectoInitiatedPlayback = false
         self.playerService.songNearingEnd = true
 
         self.playerService.updateTrackMetadata(
@@ -419,7 +419,7 @@ struct PlayerServiceWebQueueSyncTests {
         self.playerService.cycleRepeatMode()
         self.playerService.cycleRepeatMode()
         #expect(self.playerService.repeatMode == .one)
-        self.playerService.isKasetInitiatedPlayback = false
+        self.playerService.isSpectoInitiatedPlayback = false
 
         self.playerService.updateTrackMetadata(
             title: "Song 3",
@@ -476,7 +476,7 @@ struct PlayerServiceWebQueueSyncTests {
         self.playerService.cycleRepeatMode()
         self.playerService.cycleRepeatMode()
         #expect(self.playerService.repeatMode == .one)
-        self.playerService.isKasetInitiatedPlayback = false
+        self.playerService.isSpectoInitiatedPlayback = false
 
         self.playerService.updateTrackMetadata(
             title: "Autoplay Suggestion",
@@ -556,7 +556,7 @@ struct PlayerServiceWebQueueSyncTests {
         }
     }
 
-    @Test("UpdateTrackMetadata corrects YouTube autoplay with Kaset-initiated playback")
+    @Test("UpdateTrackMetadata corrects YouTube autoplay with Specto-initiated playback")
     func updateTrackMetadataCorrectsYouTubeAutoplay() async {
         let songs = [
             Song(id: "1", title: "Song 1", artists: [], album: nil, duration: 180, thumbnailURL: nil, videoId: "v1"),
@@ -567,10 +567,10 @@ struct PlayerServiceWebQueueSyncTests {
         await playerService.playQueue(songs, startingAt: 0)
         self.playerService.toggleShuffle()
 
-        // Simulate calling next which sets isKasetInitiatedPlayback
+        // Simulate calling next which sets isSpectoInitiatedPlayback
         await self.playerService.next()
 
-        // Get the song that Kaset intended to play
+        // Get the song that Specto intended to play
         let intendedSong = self.playerService.queue[self.playerService.currentIndex]
 
         // Simulate YouTube loading a DIFFERENT track (not from our queue)
@@ -615,7 +615,7 @@ struct PlayerServiceWebQueueSyncTests {
 
         #expect(self.playerService.currentTrack?.videoId == "v1")
         #expect(self.playerService.currentTrack?.title == "You Make My Dreams (Come True)")
-        #expect(self.playerService.isKasetInitiatedPlayback == false)
+        #expect(self.playerService.isSpectoInitiatedPlayback == false)
     }
 
     @Test("Near-end videoId-only transition keeps expected queue song visible")
@@ -627,7 +627,7 @@ struct PlayerServiceWebQueueSyncTests {
         ]
 
         await self.playerService.playQueue(songs, startingAt: 0)
-        self.playerService.isKasetInitiatedPlayback = false
+        self.playerService.isSpectoInitiatedPlayback = false
         self.playerService.updatePlaybackState(isPlaying: true, progress: 179, duration: 180)
 
         self.playerService.updateTrackMetadata(
@@ -651,7 +651,7 @@ struct PlayerServiceWebQueueSyncTests {
         ]
 
         await self.playerService.playQueue(songs, startingAt: 1)
-        self.playerService.isKasetInitiatedPlayback = false
+        self.playerService.isSpectoInitiatedPlayback = false
         self.playerService.updatePlaybackState(isPlaying: true, progress: 199, duration: 200)
 
         self.playerService.updateTrackMetadata(
@@ -674,7 +674,7 @@ struct PlayerServiceWebQueueSyncTests {
         ]
 
         await self.playerService.playQueue(songs, startingAt: 1)
-        self.playerService.isKasetInitiatedPlayback = false
+        self.playerService.isSpectoInitiatedPlayback = false
 
         await self.playerService.handleTrackEnded(observedVideoId: "v2")
         self.playerService.updatePlaybackState(isPlaying: true, progress: 0, duration: 180)
@@ -705,7 +705,7 @@ struct PlayerServiceWebQueueSyncTests {
             videoId: "v2"
         )
 
-        #expect(self.playerService.isKasetInitiatedPlayback == false)
+        #expect(self.playerService.isSpectoInitiatedPlayback == false)
 
         self.playerService.updateTrackMetadata(
             title: "Best Song Ever",
@@ -825,7 +825,7 @@ struct PlayerServiceWebQueueSyncTests {
         ]
 
         await self.playerService.playQueue(songs, startingAt: 0)
-        self.playerService.isKasetInitiatedPlayback = false
+        self.playerService.isSpectoInitiatedPlayback = false
         self.playerService.songNearingEnd = true
         let outgoingOccurrence = self.playerService.currentMusicPlaybackOccurrence
         self.playerService.updateTrackMetadata(

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - PlaybackMediaGenerationCase
 
@@ -158,7 +158,7 @@ extension PlayerServiceWebQueueSyncTests {
             messageGeneration: 0
         )
         #expect(self.playerService.currentIndex == 0)
-        self.playerService.isKasetInitiatedPlayback = false
+        self.playerService.isSpectoInitiatedPlayback = false
         self.playerService.clearQueueNavigationRecovery()
         self.playerService.protectedQueueNavigationVideoId = nil
         self.playerService.protectedQueueNavigationStartedAt = nil
@@ -222,7 +222,7 @@ extension PlayerServiceWebQueueSyncTests {
             observationReceivedAt: ContinuousClock.now,
             messageGeneration: 0
         )
-        self.playerService.isKasetInitiatedPlayback = false
+        self.playerService.isSpectoInitiatedPlayback = false
         self.playerService.protectedQueueNavigationVideoId = nil
         self.playerService.protectedQueueNavigationStartedAt = nil
         self.playerService.protectedQueueNavigationConfirmedAt = nil
@@ -284,7 +284,7 @@ extension PlayerServiceWebQueueSyncTests {
             observationReceivedAt: ContinuousClock.now,
             messageGeneration: 0
         )
-        self.playerService.isKasetInitiatedPlayback = false
+        self.playerService.isSpectoInitiatedPlayback = false
         self.playerService.protectedQueueNavigationVideoId = nil
         self.playerService.protectedQueueNavigationStartedAt = nil
         self.playerService.protectedQueueNavigationConfirmedAt = nil
@@ -350,7 +350,7 @@ extension PlayerServiceWebQueueSyncTests {
 
         #expect(self.playerService.currentIndex == 1)
         #expect(self.playerService.currentTrack?.videoId == "v2")
-        #expect(self.playerService.isKasetInitiatedPlayback)
+        #expect(self.playerService.isSpectoInitiatedPlayback)
         #expect(self.playerService.protectedQueueNavigationVideoId == "v2")
         #expect(self.playerService.queueNavigationRecoveryVideoId == nil)
     }
@@ -487,7 +487,7 @@ extension PlayerServiceWebQueueSyncTests {
         #expect(self.playerService.state == .playing)
         #expect(self.playerService.progress == 0.5)
         #expect(self.playerService.playbackNavigationGeneration == navigationGeneration + 1)
-        #expect(!self.playerService.isKasetInitiatedPlayback)
+        #expect(!self.playerService.isSpectoInitiatedPlayback)
         #expect(self.playerService.queueNavigationRecoveryVideoId == nil)
         #expect(self.playerService.protectedQueueNavigationVideoId == "v2")
         #expect(singletonPlayer.currentVideoId == "v2")
@@ -627,7 +627,7 @@ extension PlayerServiceWebQueueSyncTests {
         ]
         await self.playerService.playQueue(songs, startingAt: 0)
         self.playerService.state = .playing
-        self.playerService.isKasetInitiatedPlayback = false
+        self.playerService.isSpectoInitiatedPlayback = false
 
         let shouldApply = self.playerService.reconcileWebPlaybackMetadata(
             title: "Song 1",
@@ -652,7 +652,7 @@ extension PlayerServiceWebQueueSyncTests {
         ]
         await self.playerService.playQueue(songs, startingAt: 0)
         self.playerService.state = .playing
-        self.playerService.isKasetInitiatedPlayback = false
+        self.playerService.isSpectoInitiatedPlayback = false
 
         let shouldApply = self.playerService.reconcileWebPlaybackMetadata(
             title: "Stale Song 1",
@@ -675,7 +675,7 @@ extension PlayerServiceWebQueueSyncTests {
         let song = Song(id: "1", title: "Old Title", artists: [artist], duration: 180, videoId: "v1")
         await self.playerService.playQueue([song], startingAt: 0)
         self.playerService.state = .playing
-        self.playerService.isKasetInitiatedPlayback = false
+        self.playerService.isSpectoInitiatedPlayback = false
 
         _ = self.playerService.reconcileWebPlaybackMetadata(
             title: "New Title",

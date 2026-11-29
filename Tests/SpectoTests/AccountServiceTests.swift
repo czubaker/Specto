@@ -1,12 +1,12 @@
 // swiftlint:disable file_length
 // AccountServiceTests.swift
-// KasetTests
+// SpectoTests
 //
 // Tests for AccountService using Swift Testing framework.
 
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - AccountServiceTests
 

@@ -88,7 +88,7 @@ private extension NSScriptCommand {
 // MARK: - PlayCommand
 
 /// Play command: start or resume playback.
-@objc(KasetPlayCommand)
+@objc(SpectoPlayCommand)
 final class PlayCommand: NSScriptCommand {
     override func performDefaultImplementation() -> Any? {
         // AppleScript commands run on the main thread
@@ -114,7 +114,7 @@ final class PlayCommand: NSScriptCommand {
 // MARK: - PlayVideoCommand
 
 /// PlayVideo command: play a specific video by its YouTube video ID.
-@objc(KasetPlayVideoCommand)
+@objc(SpectoPlayVideoCommand)
 final class PlayVideoCommand: NSScriptCommand {
     override func performDefaultImplementation() -> Any? {
         guard let videoId = scriptVideoId(from: self.directParameter) else {
@@ -143,7 +143,7 @@ final class PlayVideoCommand: NSScriptCommand {
 // MARK: - PauseCommand
 
 /// Pause command: pause playback.
-@objc(KasetPauseCommand)
+@objc(SpectoPauseCommand)
 final class PauseCommand: NSScriptCommand {
     override func performDefaultImplementation() -> Any? {
         guard let playerService = MainActor.assumeIsolated({ getPlayerService() }) else {
@@ -163,7 +163,7 @@ final class PauseCommand: NSScriptCommand {
 // MARK: - PlayPauseCommand
 
 /// PlayPause command: toggle play/pause state.
-@objc(KasetPlayPauseCommand)
+@objc(SpectoPlayPauseCommand)
 final class PlayPauseCommand: NSScriptCommand {
     override func performDefaultImplementation() -> Any? {
         guard let playerService = MainActor.assumeIsolated({ getPlayerService() }) else {
@@ -183,7 +183,7 @@ final class PlayPauseCommand: NSScriptCommand {
 // MARK: - NextTrackCommand
 
 /// NextTrack command: skip to the next track.
-@objc(KasetNextTrackCommand)
+@objc(SpectoNextTrackCommand)
 final class NextTrackCommand: NSScriptCommand {
     override func performDefaultImplementation() -> Any? {
         guard let playerService = MainActor.assumeIsolated({ getPlayerService() }) else {
@@ -203,7 +203,7 @@ final class NextTrackCommand: NSScriptCommand {
 // MARK: - PreviousTrackCommand
 
 /// PreviousTrack command: go to the previous track.
-@objc(KasetPreviousTrackCommand)
+@objc(SpectoPreviousTrackCommand)
 final class PreviousTrackCommand: NSScriptCommand {
     override func performDefaultImplementation() -> Any? {
         guard let playerService = MainActor.assumeIsolated({ getPlayerService() }) else {
@@ -223,7 +223,7 @@ final class PreviousTrackCommand: NSScriptCommand {
 // MARK: - SetVolumeCommand
 
 /// SetVolume command: set the playback volume (0-100).
-@objc(KasetSetVolumeCommand)
+@objc(SpectoSetVolumeCommand)
 final class SetVolumeCommand: NSScriptCommand {
     override func performDefaultImplementation() -> Any? {
         guard let volumeValue = directParameter as? Int else {
@@ -253,7 +253,7 @@ final class SetVolumeCommand: NSScriptCommand {
 
 /// ToggleShuffle command: toggle shuffle mode.
 /// This is a synchronous operation.
-@objc(KasetToggleShuffleCommand)
+@objc(SpectoToggleShuffleCommand)
 final class ToggleShuffleCommand: NSScriptCommand {
     override func performDefaultImplementation() -> Any? {
         guard let playerService = MainActor.assumeIsolated({ getPlayerService() }) else {
@@ -274,7 +274,7 @@ final class ToggleShuffleCommand: NSScriptCommand {
 
 /// CycleRepeat command: cycle through repeat modes (off, all, one).
 /// This is a synchronous operation.
-@objc(KasetCycleRepeatCommand)
+@objc(SpectoCycleRepeatCommand)
 final class CycleRepeatCommand: NSScriptCommand {
     override func performDefaultImplementation() -> Any? {
         guard let playerService = MainActor.assumeIsolated({ getPlayerService() }) else {
@@ -294,7 +294,7 @@ final class CycleRepeatCommand: NSScriptCommand {
 // MARK: - ToggleMuteCommand
 
 /// ToggleMute command: toggle mute state.
-@objc(KasetToggleMuteCommand)
+@objc(SpectoToggleMuteCommand)
 final class ToggleMuteCommand: NSScriptCommand {
     override func performDefaultImplementation() -> Any? {
         guard let playerService = MainActor.assumeIsolated({ getPlayerService() }) else {
@@ -315,7 +315,7 @@ final class ToggleMuteCommand: NSScriptCommand {
 
 /// GetPlayerInfo command: returns current player state as JSON.
 /// This is a synchronous operation that returns immediately.
-@objc(KasetGetPlayerInfoCommand)
+@objc(SpectoGetPlayerInfoCommand)
 final class GetPlayerInfoCommand: NSScriptCommand {
     override func performDefaultImplementation() -> Any? {
         // AppleScript runs on main thread, so we can assume MainActor isolation
@@ -387,7 +387,7 @@ final class GetPlayerInfoCommand: NSScriptCommand {
 
 /// LikeTrack command: like/unlike the current track.
 /// This is a synchronous operation.
-@objc(KasetLikeTrackCommand)
+@objc(SpectoLikeTrackCommand)
 final class LikeTrackCommand: NSScriptCommand {
     override func performDefaultImplementation() -> Any? {
         guard let playerService = MainActor.assumeIsolated({ getPlayerService() }) else {
@@ -408,7 +408,7 @@ final class LikeTrackCommand: NSScriptCommand {
 
 /// DislikeTrack command: dislike/undislike the current track.
 /// This is a synchronous operation.
-@objc(KasetDislikeTrackCommand)
+@objc(SpectoDislikeTrackCommand)
 final class DislikeTrackCommand: NSScriptCommand {
     override func performDefaultImplementation() -> Any? {
         guard let playerService = MainActor.assumeIsolated({ getPlayerService() }) else {
@@ -429,7 +429,7 @@ final class DislikeTrackCommand: NSScriptCommand {
 
 /// GetPlayQueue command: returns the current playback queue and active index as JSON.
 /// This is a synchronous operation that returns immediately.
-@objc(KasetGetPlayQueueCommand)
+@objc(SpectoGetPlayQueueCommand)
 final class GetPlayQueueCommand: NSScriptCommand {
     override func performDefaultImplementation() -> Any? {
         let result = MainActor.assumeIsolated { () -> String in
@@ -479,7 +479,7 @@ final class GetPlayQueueCommand: NSScriptCommand {
 // MARK: - PlayTrackAtIndexCommand
 
 /// PlayTrackAtIndex command: plays a specific track from the queue by its 1-based index.
-@objc(KasetPlayTrackAtIndexCommand)
+@objc(SpectoPlayTrackAtIndexCommand)
 final class PlayTrackAtIndexCommand: NSScriptCommand {
     override func performDefaultImplementation() -> Any? {
         guard let indexValue = self.directParameter as? Int else {
@@ -525,7 +525,7 @@ final class PlayTrackAtIndexCommand: NSScriptCommand {
 
 /// PlayVideos command: replaces the queue with videos by their YouTube video IDs and starts
 /// playback at an optional 1-based index.
-@objc(KasetPlayVideosCommand)
+@objc(SpectoPlayVideosCommand)
 final class PlayVideosCommand: NSScriptCommand {
     override func performDefaultImplementation() -> Any? {
         guard let videoIds = videoIdList(from: self.directParameter) else {
@@ -580,7 +580,7 @@ final class PlayVideosCommand: NSScriptCommand {
 /// AddToQueue command: appends videos by their YouTube video IDs to the queue, or inserts them
 /// after the current track when `next` is true. Never starts playback.
 /// This is a synchronous operation.
-@objc(KasetAddToQueueCommand)
+@objc(SpectoAddToQueueCommand)
 final class AddToQueueCommand: NSScriptCommand {
     override func performDefaultImplementation() -> Any? {
         guard let videoIds = videoIdList(from: self.directParameter) else {
@@ -622,7 +622,7 @@ final class AddToQueueCommand: NSScriptCommand {
 /// RemoveFromQueue command: removes every queue entry whose video or audio recording has the given
 /// YouTube video ID, except the entry that is playing.
 /// This is a synchronous operation.
-@objc(KasetRemoveFromQueueCommand)
+@objc(SpectoRemoveFromQueueCommand)
 final class RemoveFromQueueCommand: NSScriptCommand {
     private enum Outcome {
         case removed

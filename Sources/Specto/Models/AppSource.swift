@@ -4,7 +4,7 @@ import Foundation
 
 /// The active content source for the app-wide experience.
 ///
-/// Kaset presents two parallel experiences over the same Google login:
+/// Specto presents two parallel experiences over the same Google login:
 /// YouTube Music (the default) and regular YouTube video. The toolbar's
 /// button to the other source flips between them. Switching sources only
 /// swaps the visible surface — playback from the other source continues.

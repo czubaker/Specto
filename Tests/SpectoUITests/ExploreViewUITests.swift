@@ -2,7 +2,7 @@ import XCTest
 
 /// UI tests for the ExploreView.
 @MainActor
-final class ExploreViewUITests: KasetUITestCase {
+final class ExploreViewUITests: SpectoUITestCase {
     // MARK: - Basic Display
 
     func testExploreViewDisplaysTitle() {

@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - DiscordPresenceSnapshot
 
-/// What Kaset is playing right now, reduced to what Discord can show.
+/// What Specto is playing right now, reduced to what Discord can show.
 ///
 /// `Equatable` on purpose: the service only talks to Discord when this changes,
 /// which keeps us well inside Discord's rate limit (5 updates per 20 seconds).
@@ -110,12 +110,13 @@ enum DiscordPresenceActivity {
         return truncated + ellipsis
     }
 
-    /// Kaset's own Discord application, shared by every user, as Discord
-    /// presence is meant to work: Discord prints the application's name,
-    /// "Kaset", on the profile. The ID is a public identifier, not a
-    /// credential (comparable to a bundle ID). The application's public key is
-    /// only for verifying interaction webhooks, which Rich Presence doesn't
-    /// use, so it isn't stored anywhere.
+    /// The app's own Discord application, shared by every user, as Discord
+    /// presence is meant to work: Discord prints the application's name on
+    /// the profile. It was registered as "Kaset" before the app became Specto;
+    /// renaming it in the Discord Developer Portal keeps this ID. The ID is a
+    /// public identifier, not a credential (comparable to a bundle ID). The
+    /// application's public key is only for verifying interaction webhooks,
+    /// which Rich Presence doesn't use, so it isn't stored anywhere.
     static let defaultApplicationID = "1575400153446223943"
 
     /// A Discord Application ID is a snowflake: 17-20 digits.

@@ -113,14 +113,14 @@
 "Controls appear when you move the pointer over the video and fade out while it plays." = "將指標移到影片上時會顯示控制項目，播放時會自動淡出。";
 "Copy Link" = "拷貝連結";
 "Could not create AI session" = "無法建立 AI 工作階段";
-"Couldn't capture Kaset's audio (status %d). Check Screen & System Audio Recording permission in System Settings." = "無法擷取 Kaset 的音訊（狀態 %d）。請在系統設定中檢查「螢幕與系統音訊錄製」權限。";
+"Couldn't capture Specto's audio (status %d). Check Screen & System Audio Recording permission in System Settings." = "無法擷取 Specto 的音訊（狀態 %d）。請在系統設定中檢查「螢幕與系統音訊錄製」權限。";
 "Couldn't configure the audio unit (%lld)." = "無法設定音訊單元（%lld）。";
 "Couldn't create the audio unit." = "無法建立音訊單元。";
-"Couldn't create the equalizer audio device. Restarting Kaset usually fixes this." = "無法建立等化器音訊裝置。重新啟動 Kaset 通常可以解決此問題。";
+"Couldn't create the equalizer audio device. Restarting Specto usually fixes this." = "無法建立等化器音訊裝置。重新啟動 Specto 通常可以解決此問題。";
 "Couldn't install the audio I/O proc (%d)." = "無法安裝音訊 I/O 處理程序（%d）。";
 "Couldn't install the audio render callback (%lld)." = "無法安裝音訊算繪回呼（%lld）。";
 "Couldn't negotiate a compatible audio format with the output device." = "無法與輸出裝置協商相容的音訊格式。";
-"Couldn't route Kaset's audio into the equalizer engine." = "無法將 Kaset 的音訊路由到等化器引擎。";
+"Couldn't route Specto's audio into the equalizer engine." = "無法將 Specto 的音訊路由到等化器引擎。";
 "Couldn't search for music" = "無法搜尋音樂";
 "Create or save playlists on YouTube Music to see them here." = "在 YouTube Music 上建立或儲存播放清單後，即可在此查看。";
 "Custom" = "自訂";
@@ -157,7 +157,7 @@
 "Episode" = "單集";
 "Episodes" = "單集";
 "Equalizer" = "等化器";
-"Equalizer is processing Kaset's audio output." = "等化器正在處理 Kaset 的音訊輸出。";
+"Equalizer is processing Specto's audio output." = "等化器正在處理 Specto 的音訊輸出。";
 "Error: %@" = "錯誤：%@";
 "Exit Guest Mode" = "結束訪客模式";
 "Expand Ask Gemini" = "展開詢問 Gemini";
@@ -165,7 +165,7 @@
 "Explicit" = "限制級";
 "Explore" = "探索";
 "Extensions" = "擴充功能";
-"Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Kaset." = "擴充功能會在啟動時透過原生 WebKit 擴充功能 API 載入。變更將在重新啟動 Kaset 後生效。";
+"Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Specto." = "擴充功能會在啟動時透過原生 WebKit 擴充功能 API 載入。變更將在重新啟動 Specto 後生效。";
 "Failed to load" = "載入失敗";
 "Failed to load accounts" = "帳號載入失敗";
 "Failed to load accounts. Please try again." = "帳號載入失敗，請再試一次。";
@@ -217,15 +217,15 @@
 "Intelligence" = "智慧";
 "Jazz" = "爵士";
 "Jump to chapter: %@" = "跳至章節：%@";
-"Kaset can't access its own audio output. Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Kaset, then toggle the equalizer on again." = "Kaset 無法存取自身的音訊輸出。請開啟「系統設定 → 隱私權與安全性 → 螢幕與系統音訊錄製」並啟用 Kaset，然後重新開啟等化器。";
-"Kaset could not remove saved sign-in data. Try signing out again before quitting." = "Kaset 無法移除已儲存的登入資料。請在結束前重新嘗試登出。";
-"Kaset could not safely clear saved sign-in data. Retry before signing in again." = "Kaset 無法安全地清除已儲存的登入資料。請重試後再登入。";
+"Specto can't access its own audio output. Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Specto 無法存取自身的音訊輸出。請開啟「系統設定 → 隱私權與安全性 → 螢幕與系統音訊錄製」並啟用 Specto，然後重新開啟等化器。";
+"Specto could not remove saved sign-in data. Try signing out again before quitting." = "Specto 無法移除已儲存的登入資料。請在結束前重新嘗試登出。";
+"Specto could not safely clear saved sign-in data. Retry before signing in again." = "Specto 無法安全地清除已儲存的登入資料。請重試後再登入。";
 "Number %lld, %@" = "第 %1$lld 名，%2$@";
 "Sign-In Temporarily Unavailable" = "暫時無法登入";
-"Kaset could not read saved sign-in data. Retry to restore your session." = "Kaset 無法讀取已儲存的登入資料。請重試以還原工作階段。";
-"Kaset creates fresh AI sessions per request. Refresh the status if Apple Intelligence finishes downloading or becomes available while the app is open." = "Kaset 會為每個請求建立全新的 AI 工作階段。如果 Apple Intelligence 在應用程式執行期間完成下載或變為可用，請重新整理狀態。";
-"Kaset works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "無需登入即可使用 Kaset 進行公開的 YouTube 搜尋、探索和播放。登入後可存取個人影片收藏。";
-"Kaset works without login for public browsing, search, and playback. Sign in to access personal music collections." = "無需登入即可使用 Kaset 進行公開瀏覽、搜尋和播放。登入後可存取個人音樂收藏。";
+"Specto could not read saved sign-in data. Retry to restore your session." = "Specto 無法讀取已儲存的登入資料。請重試以還原工作階段。";
+"Specto creates fresh AI sessions per request. Refresh the status if Apple Intelligence finishes downloading or becomes available while the app is open." = "Specto 會為每個請求建立全新的 AI 工作階段。如果 Apple Intelligence 在應用程式執行期間完成下載或變為可用，請重新整理狀態。";
+"Specto works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "無需登入即可使用 Specto 進行公開的 YouTube 搜尋、探索和播放。登入後可存取個人影片收藏。";
+"Specto works without login for public browsing, search, and playback. Sign in to access personal music collections." = "無需登入即可使用 Specto 進行公開瀏覽、搜尋和播放。登入後可存取個人音樂收藏。";
 "Keep Mini Player on Top" = "迷你播放器置頂";
 "Keep a playing video in a floating window when you leave the page. When off, the video stops instead." = "離開頁面時，將正在播放的影片保留在浮動視窗中。關閉後影片會直接停止。";
 "Keep listening even when the window is closed" = "關閉視窗後繼續播放";
@@ -340,7 +340,7 @@
 "Only WebKit-compatible extensions (with a valid **manifest.json**) are supported." = "僅支援相容 WebKit 的擴充功能（需包含有效的 **manifest.json**）。";
 "Open Command Bar (⌘K)" = "開啟命令列 (⌘K)";
 "Open Settings" = "開啟設定";
-"Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Kaset, then toggle the equalizer on again." = "請開啟「系統設定 → 隱私權與安全性 → 螢幕與系統音訊錄製」並啟用 Kaset，然後重新開啟等化器。";
+"Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "請開啟「系統設定 → 隱私權與安全性 → 螢幕與系統音訊錄製」並啟用 Specto，然後重新開啟等化器。";
 "Open queue in side panel" = "在側邊面板中開啟待播清單";
 "Open the command bar to control music with natural language. Try saying \"play something chill\" or \"add jazz to queue\"." = "開啟命令列，用自然語言控制音樂。試試說「播放一些舒緩的音樂」或「把爵士加入待播清單」。";
 "Options…" = "選項…";
@@ -372,7 +372,7 @@
 "Podcasts" = "Podcast";
 "Pop" = "流行";
 "Pop Out Video When Navigating Away" = "離開頁面時彈出影片";
-"Pop video back into Kaset" = "將影片放回 Kaset";
+"Pop video back into Specto" = "將影片放回 Specto";
 "Post comment" = "發布留言";
 "Preamp" = "前級增益";
 "Preparing Ask Gemini…" = "正在準備詢問 Gemini…";
@@ -380,7 +380,7 @@
 "Press Enter to search" = "按 Enter 鍵搜尋";
 "Previous" = "上一個";
 "Previous track" = "上一首";
-"Processes Kaset's audio output through a 6-band equalizer." = "透過 6 段等化器處理 Kaset 的音訊輸出。";
+"Processes Specto's audio output through a 6-band equalizer." = "透過 6 段等化器處理 Specto 的音訊輸出。";
 "Processing..." = "正在處理…";
 "Profile" = "個人資料";
 "Profiles" = "個人資料";
@@ -416,7 +416,7 @@
 "Restart Now" = "立即重新啟動";
 "Retry" = "重試";
 "Retry Loading Playlists" = "重新載入播放清單";
-"Return to Kaset" = "返回 Kaset";
+"Return to Specto" = "返回 Specto";
 "Rock" = "搖滾";
 "Romanize Lyrics" = "歌詞羅馬拼音";
 "Save albums on YouTube Music to see them here." = "在 YouTube Music 上儲存專輯後，即可在此查看。";
@@ -506,7 +506,7 @@
 "The equalizer activates as soon as you press play." = "按下播放後等化器即會啟用。";
 "The equalizer activates as soon as you start playback." = "開始播放後等化器即會啟用。";
 "The equalizer requires macOS 14.2 or later." = "等化器需要 macOS 14.2 或以上版本。";
-"The system didn't report a valid audio format for Kaset's output. Try disabling the equalizer, starting playback, then enabling it again." = "系統未回報 Kaset 輸出的有效音訊格式。請嘗試關閉等化器，開始播放後再重新啟用。";
+"The system didn't report a valid audio format for Specto's output. Try disabling the equalizer, starting playback, then enabling it again." = "系統未回報 Specto 輸出的有效音訊格式。請嘗試關閉等化器，開始播放後再重新啟用。";
 "There aren't any lyrics available for this song." = "這首歌曲沒有可用的歌詞。";
 "This Mac doesn't support Apple Intelligence. An Apple Silicon Mac is required." = "此 Mac 不支援 Apple Intelligence，需要搭載 Apple 晶片的 Mac。";
 "This list is empty." = "此清單是空的。";
@@ -558,12 +558,12 @@
 "Waiting for playback" = "正在等待播放";
 "Watch Later" = "稍後觀看";
 "Watch some videos to build your feed." = "觀看一些影片以建立你的動態。";
-"Welcome to Kaset" = "歡迎使用 Kaset";
+"Welcome to Specto" = "歡迎使用 Specto";
 "What would you like to change?" = "你想變更什麼？";
 "What would you like to do with your queue?" = "你想對待播清單做些什麼？";
 "What would you like to do?" = "你想做什麼？";
-"What's New in Kaset" = "Kaset 新功能";
-"When enabled, Kaset can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "啟用後，Kaset 可提供更豐富的待播清單分析、AI 驅動的播放清單調整和歌詞解讀。";
+"What's New in Specto" = "Specto 新功能";
+"When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "啟用後，Specto 可提供更豐富的待播清單分析、AI 驅動的播放清單調整和歌詞解讀。";
 "When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "啟用後，你可以使用自然語言指令、AI 驅動的播放清單調整和歌詞解讀。";
 "When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work." = "關閉後，從正在播放的影片返回時會直接停止播放，而不會開啟浮動播放器。彈出和全螢幕按鈕仍可使用。";
 "You asked: %@" = "你的提問：%@";
@@ -579,7 +579,7 @@
 // Appearance
 "Appearance" = "外觀";
 "App Appearance" = "應用程式外觀";
-"Choose light or dark mode for Kaset, or match the macOS setting" = "為 Kaset 選擇淺色或深色模式，或跟隨 macOS 設定";
+"Choose light or dark mode for Specto, or match the macOS setting" = "為 Specto 選擇淺色或深色模式，或跟隨 macOS 設定";
 "Match System" = "跟隨系統";
 "Light Mode" = "淺色模式";
 "Dark Mode" = "深色模式";
@@ -598,18 +598,18 @@
 "Like Current Song" = "喜歡目前歌曲";
 "Dislike Current Song" = "不喜歡目前歌曲";
 "Searches YouTube Music and plays the best matching song, followed by its radio." = "搜尋 YouTube Music 並播放最符合的歌曲，接著播放該歌曲的電台。";
-"Plays a song in Kaset, followed by its radio." = "在 Kaset 中播放歌曲，接著播放該歌曲的電台。";
-"Plays a playlist in Kaset." = "在 Kaset 中播放播放清單。";
-"Plays an album in Kaset." = "在 Kaset 中播放專輯。";
-"Plays your Liked Music playlist in Kaset." = "在 Kaset 中播放你的「喜歡的音樂」播放清單。";
-"Pauses Kaset if it is playing, otherwise resumes playback." = "若 Kaset 正在播放則暫停，否則繼續播放。";
-"Pauses playback in Kaset." = "暫停 Kaset 中的播放。";
-"Resumes playback in Kaset." = "繼續 Kaset 中的播放。";
-"Skips to the next track in Kaset." = "在 Kaset 中跳到下一首。";
-"Goes back to the previous track in Kaset." = "在 Kaset 中回到上一首。";
-"Returns the song playing in Kaset." = "傳回 Kaset 中正在播放的歌曲。";
-"Likes the song playing in Kaset. A song that is already liked stays liked." = "將 Kaset 中正在播放的歌曲標示為喜歡。已標示為喜歡的歌曲會維持不變。";
-"Dislikes the song playing in Kaset. A song that is already disliked stays disliked." = "將 Kaset 中正在播放的歌曲標示為不喜歡。已標示為不喜歡的歌曲會維持不變。";
+"Plays a song in Specto, followed by its radio." = "在 Specto 中播放歌曲，接著播放該歌曲的電台。";
+"Plays a playlist in Specto." = "在 Specto 中播放播放清單。";
+"Plays an album in Specto." = "在 Specto 中播放專輯。";
+"Plays your Liked Music playlist in Specto." = "在 Specto 中播放你的「喜歡的音樂」播放清單。";
+"Pauses Specto if it is playing, otherwise resumes playback." = "若 Specto 正在播放則暫停，否則繼續播放。";
+"Pauses playback in Specto." = "暫停 Specto 中的播放。";
+"Resumes playback in Specto." = "繼續 Specto 中的播放。";
+"Skips to the next track in Specto." = "在 Specto 中跳到下一首。";
+"Goes back to the previous track in Specto." = "在 Specto 中回到上一首。";
+"Returns the song playing in Specto." = "傳回 Specto 中正在播放的歌曲。";
+"Likes the song playing in Specto. A song that is already liked stays liked." = "將 Specto 中正在播放的歌曲標示為喜歡。已標示為喜歡的歌曲會維持不變。";
+"Dislikes the song playing in Specto. A song that is already disliked stays disliked." = "將 Specto 中正在播放的歌曲標示為不喜歡。已標示為不喜歡的歌曲會維持不變。";
 "Resume" = "繼續";
 "Next Song" = "下一首歌曲";
 "Previous Song" = "上一首歌曲";
@@ -624,9 +624,9 @@
 "Playing %@ by %@." = "正在播放 %2$@ 的 %1$@。";
 "Now playing %@." = "目前播放：%@。";
 "Now playing %@ by %@." = "目前播放：%2$@ 的 %1$@。";
-"Kaset is still starting up. Try again in a moment." = "Kaset 仍在啟動中。請稍後再試。";
-"Nothing is playing in Kaset." = "Kaset 中沒有正在播放的內容。";
-"Sign in to YouTube Music in Kaset first." = "請先在 Kaset 中登入 YouTube Music。";
+"Specto is still starting up. Try again in a moment." = "Specto 仍在啟動中。請稍後再試。";
+"Nothing is playing in Specto." = "Specto 中沒有正在播放的內容。";
+"Sign in to YouTube Music in Specto first." = "請先在 Specto 中登入 YouTube Music。";
 "No songs found for “%@”." = "找不到符合「%@」的歌曲。";
 "Couldn't play “%@”." = "無法播放「%@」。";
 "Couldn't rate “%@”." = "無法評價「%@」。";
@@ -644,11 +644,11 @@
 "Turn on this extension?" = "要啟用此擴充功能嗎？";
 "Read and change pages" = "讀取和更改頁面";
 "Other access requested" = "要求的其他存取權限";
-"Kaset can’t explain this request. Check Technical details before turning it on." = "Kaset 無法解釋此要求。啟用前請查看「技術詳細資訊」。";
+"Specto can’t explain this request. Check Technical details before turning it on." = "Specto 無法解釋此要求。啟用前請查看「技術詳細資訊」。";
 "No extra access requested" = "未要求額外存取權限";
 "No webpage or sign-in access has been requested." = "未要求存取網頁或登入資料。";
 "Technical details" = "技術詳細資訊";
-"Takes effect after restarting Kaset." = "重新啟動 Kaset 後生效。";
+"Takes effect after restarting Specto." = "重新啟動 Specto 後生效。";
 "Not Now" = "暫不";
 "Turning On…" = "正在啟用…";
 "Turn On" = "啟用";
@@ -672,10 +672,10 @@
 "Replace what you last copied." = "取代你最近拷貝的內容。";
 "Add menu options" = "新增選單選項";
 "Add its own actions to right-click menus." = "將自己的動作加入右鍵選單。";
-"See what’s open in Kaset" = "查看 Kaset 中開啟的內容";
+"See what’s open in Specto" = "查看 Specto 中開啟的內容";
 "Read the names and addresses of its webpages." = "讀取其網頁的名稱和位址。";
 "Follow page changes" = "追蹤頁面變更";
-"See when pages open or change in Kaset." = "了解 Kaset 中頁面何時開啟或變更。";
+"See when pages open or change in Specto." = "了解 Specto 中頁面何時開啟或變更。";
 "See website connections" = "查看網站連線";
 "See how pages connect to websites it can access." = "查看頁面如何連線到它可以存取的網站。";
 "Change website connections" = "更改網站連線";
@@ -833,7 +833,7 @@
 // Discord Rich Presence
 "Show What's Playing on Discord" = "在 Discord 上顯示正在播放的內容";
 "Discord" = "Discord";
-"Your Discord profile shows the song or video playing in Kaset, through the Discord app on this Mac. Nothing is sent anywhere else, and it clears when playback stops." = "透過此 Mac 上的 Discord App，你的 Discord 個人檔案會顯示 Kaset 中正在播放的歌曲或影片。不會傳送到其他任何地方，播放停止後即會清除。";
+"Your Discord profile shows the song or video playing in Specto, through the Discord app on this Mac. Nothing is sent anywhere else, and it clears when playback stops." = "透過此 Mac 上的 Discord App，你的 Discord 個人檔案會顯示 Specto 中正在播放的歌曲或影片。不會傳送到其他任何地方，播放停止後即會清除。";
 "Waiting for Discord to open on this Mac." = "正在等待此 Mac 上的 Discord 開啟。";
 "Connected to Discord." = "已連線到 Discord。";
 "Discord refused the connection: %@" = "Discord 拒絕了連線：%@";
@@ -848,7 +848,7 @@
 // Accent color and app mode
 "Accent Color" = "強調色";
 "Show" = "顯示";
-"Use Kaset for YouTube and YouTube Music, or only one of them." = "將 Kaset 用於 YouTube 和 YouTube Music，或僅用於其中之一。";
+"Use Specto for YouTube and YouTube Music, or only one of them." = "將 Specto 用於 YouTube 和 YouTube Music，或僅用於其中之一。";
 "YouTube and YouTube Music" = "YouTube 和 YouTube Music";
 "YouTube Only" = "僅 YouTube";
 "YouTube Music Only" = "僅 YouTube Music";
@@ -955,7 +955,7 @@
 "Integrations" = "整合";
 "Find Lyrics Automatically" = "自動尋找歌詞";
 "Videos you queue with Play Next or Add to Queue play first, with or without Autoplay." = "透過「接著播放」或「加入佇列」加入的影片會優先播放，無論是否開啟自動播放。";
-"Lyrics come from LRCLib, a public lyrics site, which gets each video’s title when Kaset looks its song up." = "歌詞來自公開歌詞網站 LRCLib；Kaset 尋找歌曲時會把影片標題傳送給它。";
+"Lyrics come from LRCLib, a public lyrics site, which gets each video’s title when Specto looks its song up." = "歌詞來自公開歌詞網站 LRCLib；Specto 尋找歌曲時會把影片標題傳送給它。";
 
 // Toolbar, gear menu, lyrics timing, and sidebar customization
 "Video Settings" = "影片設定";

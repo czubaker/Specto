@@ -283,9 +283,9 @@ extension YouTubeWatchWebView {
             webView.evaluateJavaScript(
                 """
                 (function() {
-                    window.__kasetTargetVolume = \(savedVolume);
-                    if (typeof window.__kasetApplyTargetVolumeToAllMedia === 'function') {
-                        window.__kasetApplyTargetVolumeToAllMedia();
+                    window.__spectoTargetVolume = \(savedVolume);
+                    if (typeof window.__spectoApplyTargetVolumeToAllMedia === 'function') {
+                        window.__spectoApplyTargetVolumeToAllMedia();
                     } else {
                         const video = document.querySelector('video');
                         if (video) {
@@ -298,7 +298,7 @@ extension YouTubeWatchWebView {
                             }
                         }
                     }
-                    if (window.__kasetExtractVideo) { window.__kasetExtractVideo(); }
+                    if (window.__spectoExtractVideo) { window.__spectoExtractVideo(); }
                 })();
                 """,
                 completionHandler: nil

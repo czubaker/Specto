@@ -116,7 +116,7 @@ final class FoundationModelsService {
     /// without sending dummy prompts.
     ///
     /// - Note: This should be called when you're confident the user will engage
-    ///   with AI features. For Kaset, we call this at launch since AI is a core feature.
+    ///   with AI features. For Specto, we call this at launch since AI is a core feature.
     func warmup() async {
         self.logger.info("Starting Foundation Models warmup")
 

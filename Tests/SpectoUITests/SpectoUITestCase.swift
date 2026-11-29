@@ -108,12 +108,12 @@ enum TestAccessibilityID {
     }
 }
 
-// MARK: - KasetUITestCase
+// MARK: - SpectoUITestCase
 
-/// Base class for Kaset UI tests.
+/// Base class for Specto UI tests.
 /// Provides common setup, launch configuration, and helper methods.
 @MainActor
-class KasetUITestCase: XCTestCase {
+class SpectoUITestCase: XCTestCase {
     /// The application under test.
     var app: XCUIApplication!
 
@@ -125,17 +125,17 @@ class KasetUITestCase: XCTestCase {
         // Stop immediately when a failure occurs
         continueAfterFailure = false
 
-        // Create new app instance pointing to installed Kaset.app
-        let appURL = URL(fileURLWithPath: "/Applications/Kaset.app")
+        // Create new app instance pointing to installed Specto.app
+        let appURL = URL(fileURLWithPath: "/Applications/Specto.app")
         if FileManager.default.fileExists(atPath: appURL.path) {
             self.app = XCUIApplication(url: appURL)
         } else {
-            self.app = XCUIApplication(bundleIdentifier: "com.sertacozercan.Kaset")
+            self.app = XCUIApplication(bundleIdentifier: "com.czubaker.Specto")
         }
 
         // Every flag gets a value: launch arguments are read as `-key value`
         // pairs, and a word left without a key opens as a document, which
-        // keeps Kaset from opening its window. The app only checks that the
+        // keeps Specto from opening its window. The app only checks that the
         // flags are present.
         self.app.launchArguments += ["-UITestMode", "YES", "-SkipAuth", "YES"]
 

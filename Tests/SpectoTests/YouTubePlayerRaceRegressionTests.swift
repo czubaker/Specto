@@ -1,5 +1,5 @@
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("YouTube player race regressions", .serialized, .tags(.service))
 @MainActor

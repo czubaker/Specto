@@ -1,7 +1,7 @@
 import JavaScriptCore
 import Testing
 import WebKit
-@testable import Kaset
+@testable import Specto
 
 @Suite("YouTube document-start audio guard", .tags(.service))
 @MainActor
@@ -49,7 +49,7 @@ struct YouTubeDocumentStartAudioGuardTests {
         #expect(context.evaluateScript("video.muted").toBool())
     }
 
-    @Test("YouTube cannot restore an audible persisted volume while Kaset is muted")
+    @Test("YouTube cannot restore an audible persisted volume while Specto is muted")
     func mutedDocumentReassertsVolumeAfterReset() throws {
         let context = try #require(JSContext())
         context.evaluateScript(Self.mediaHarness)
@@ -158,7 +158,7 @@ struct YouTubeDocumentStartAudioGuardTests {
             documentGeneration: 1
         ))
         context.evaluateScript(
-            "video = new HTMLMediaElement(); video.play(); window.__kasetTargetVolume = 0.4; window.__kasetApplyTargetVolumeToAllMedia = function() { window.__kasetApplyTargetVolume(video); }; window.__kasetApplyTargetVolumeToAllMedia();"
+            "video = new HTMLMediaElement(); video.play(); window.__spectoTargetVolume = 0.4; window.__spectoApplyTargetVolumeToAllMedia = function() { window.__spectoApplyTargetVolume(video); }; window.__spectoApplyTargetVolumeToAllMedia();"
         )
 
         #expect(abs(context.evaluateScript("video.volume").toDouble() - 0.4) < 0.001)
@@ -177,7 +177,7 @@ struct YouTubeDocumentStartAudioGuardTests {
         let bootstrap = try #require(contentController.userScripts.first)
         #expect(bootstrap.injectionTime == .atDocumentStart)
         #expect(bootstrap.isForMainFrameOnly)
-        #expect(bootstrap.source.contains("__kasetApplyTargetVolume"))
+        #expect(bootstrap.source.contains("__spectoApplyTargetVolume"))
         #expect(bootstrap.source.contains("HTMLMediaElement"))
     }
 

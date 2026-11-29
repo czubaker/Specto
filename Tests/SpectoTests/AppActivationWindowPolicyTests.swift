@@ -1,5 +1,5 @@
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("App activation window policy", .tags(.service))
 struct AppActivationWindowPolicyTests {

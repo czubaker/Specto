@@ -1,6 +1,6 @@
 import JavaScriptCore
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - MusicPlaybackObserverTestContext
 
@@ -98,10 +98,10 @@ enum MusicPlaybackObserverTestContext {
             };
             var window = globalThis;
             window.location = { href: 'https://music.youtube.com/watch?v=v1' };
-            window.__kasetDocumentGeneration = 7;
-            window.__kasetTargetVolume = 1;
-            window.__kasetAutoplayPending = false;
-            window.__kasetPlaybackSuppressed = false;
+            window.__spectoDocumentGeneration = 7;
+            window.__spectoTargetVolume = 1;
+            window.__spectoAutoplayPending = false;
+            window.__spectoPlaybackSuppressed = false;
             window.webkit = {
                 messageHandlers: {
                     singletonPlayer: {

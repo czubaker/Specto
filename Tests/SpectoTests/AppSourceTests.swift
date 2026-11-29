@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 /// Tests for the AppSource model and its SettingsManager persistence.
 @Suite("AppSource", .serialized, .tags(.model))

@@ -89,7 +89,7 @@ final class ExtensionsManager {
             in: .userDomainMask
         ).first else { return nil }
         return appSupport
-            .appendingPathComponent("Kaset", isDirectory: true)
+            .appendingPathComponent("Specto", isDirectory: true)
             .appendingPathComponent("extensions.json")
     }
 

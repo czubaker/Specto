@@ -57,7 +57,7 @@ final class YouTubeSearchViewModel {
         self.handleFilterChange()
     }
 
-    /// YouTube searches made in Kaset, most recent first.
+    /// YouTube searches made in Specto, most recent first.
     private(set) var recentSearches: [String]
 
     /// The signed-in account's YouTube search history, most recent first.
@@ -171,7 +171,7 @@ final class YouTubeSearchViewModel {
 
     // MARK: - Search History
 
-    /// Recent Kaset searches matching what is typed in the search field.
+    /// Recent Specto searches matching what is typed in the search field.
     var visibleRecentSearches: [String] {
         self.matchingQuery(self.recentSearches)
     }
@@ -221,7 +221,7 @@ final class YouTubeSearchViewModel {
         return await task.value
     }
 
-    /// Removes a query from Kaset's recent searches and, when it is also in
+    /// Removes a query from Specto's recent searches and, when it is also in
     /// the account history, from the account too.
     func removeSearchHistoryEntry(_ entry: String) async {
         self.historyStore.remove(entry)
@@ -304,7 +304,7 @@ final class YouTubeSearchViewModel {
         }
     }
 
-    /// Clears Kaset's recent searches. The account history is managed on Google.
+    /// Clears Specto's recent searches. The account history is managed on Google.
     func clearRecentSearches() {
         self.historyStore.clear()
         self.recentSearches = []

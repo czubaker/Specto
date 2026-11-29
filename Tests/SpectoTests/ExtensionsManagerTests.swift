@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import WebKit
-@testable import Kaset
+@testable import Specto
 
 @Suite(.serialized, .tags(.service))
 @MainActor
@@ -19,7 +19,7 @@ struct ExtensionsManagerTests {
 
     private func makePersistenceURL(in rootDirectory: URL) -> URL {
         rootDirectory
-            .appendingPathComponent("Kaset", isDirectory: true)
+            .appendingPathComponent("Specto", isDirectory: true)
             .appendingPathComponent("extensions.json")
     }
 

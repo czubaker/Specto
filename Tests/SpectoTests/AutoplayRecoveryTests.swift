@@ -1,6 +1,6 @@
 import JavaScriptCore
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - AutoplayRecoveryJSTests
 
@@ -9,7 +9,7 @@ struct AutoplayRecoveryJSTests {
     private func makeContext() -> JSContext {
         let ctx = JSContext()!
         // JSCore has no DOM, so alias `window` onto the global object before
-        // loading the recovery function (which references `window.__kaset…`).
+        // loading the recovery function (which references `window.__specto…`).
         ctx.evaluateScript("var window = globalThis;")
         ctx.evaluateScript(SingletonPlayerWebView.autoplayRecoveryFunctionJS)
         return ctx
@@ -20,18 +20,18 @@ struct AutoplayRecoveryJSTests {
         let ctx = self.makeContext()
         ctx.evaluateScript(
             """
-            window.__kasetAutoplayPending = true;
+            window.__spectoAutoplayPending = true;
             var clicked = false;
             var played = false;
             var video = { paused: true, play: function() { played = true; } };
             var btn = { click: function() { clicked = true; } };
-            globalThis.result = __kasetAttemptAutoplayRecovery(video, btn);
+            globalThis.result = __spectoAttemptAutoplayRecovery(video, btn);
             """
         )
         #expect(ctx.evaluateScript("clicked").toBool() == true)
         #expect(ctx.evaluateScript("played").toBool() == false)
         #expect(ctx.evaluateScript("result").toString() == "clicked")
-        #expect(ctx.evaluateScript("window.__kasetAutoplayPending").toBool() == true)
+        #expect(ctx.evaluateScript("window.__spectoAutoplayPending").toBool() == true)
     }
 
     @Test("Falls back to video.play() when the player-bar button is not mounted")
@@ -39,15 +39,15 @@ struct AutoplayRecoveryJSTests {
         let ctx = self.makeContext()
         ctx.evaluateScript(
             """
-            window.__kasetAutoplayPending = true;
+            window.__spectoAutoplayPending = true;
             var played = false;
             var video = { paused: true, play: function() { played = true; } };
-            globalThis.result = __kasetAttemptAutoplayRecovery(video, null);
+            globalThis.result = __spectoAttemptAutoplayRecovery(video, null);
             """
         )
         #expect(ctx.evaluateScript("played").toBool() == true)
         #expect(ctx.evaluateScript("result").toString() == "played")
-        #expect(ctx.evaluateScript("window.__kasetAutoplayPending").toBool() == true)
+        #expect(ctx.evaluateScript("window.__spectoAutoplayPending").toBool() == true)
     }
 
     @Test("Does nothing and clears the flag when the video is already playing")
@@ -55,16 +55,16 @@ struct AutoplayRecoveryJSTests {
         let ctx = self.makeContext()
         ctx.evaluateScript(
             """
-            window.__kasetAutoplayPending = true;
+            window.__spectoAutoplayPending = true;
             var clicked = false;
             var video = { paused: false };
             var btn = { click: function() { clicked = true; } };
-            globalThis.result = __kasetAttemptAutoplayRecovery(video, btn);
+            globalThis.result = __spectoAttemptAutoplayRecovery(video, btn);
             """
         )
         #expect(ctx.evaluateScript("clicked").toBool() == false)
         #expect(ctx.evaluateScript("result").toString() == "noop")
-        #expect(ctx.evaluateScript("window.__kasetAutoplayPending").toBool() == false)
+        #expect(ctx.evaluateScript("window.__spectoAutoplayPending").toBool() == false)
     }
 
     @Test("Bounds repeated autoplay attempts while preserving future intent")
@@ -72,17 +72,17 @@ struct AutoplayRecoveryJSTests {
         let ctx = self.makeContext()
         ctx.evaluateScript(
             """
-            window.__kasetAutoplayPending = true;
-            window.__kasetAutoplayAttempts = 5;
+            window.__spectoAutoplayPending = true;
+            window.__spectoAutoplayAttempts = 5;
             var played = false;
             var video = { paused: true, play: function() { played = true; } };
-            globalThis.result = __kasetAttemptAutoplayRecovery(video, null);
+            globalThis.result = __spectoAttemptAutoplayRecovery(video, null);
             """
         )
 
         #expect(ctx.evaluateScript("result").toString() == "exhausted")
         #expect(ctx.evaluateScript("played").toBool() == false)
-        #expect(ctx.evaluateScript("window.__kasetAutoplayPending").toBool() == true)
+        #expect(ctx.evaluateScript("window.__spectoAutoplayPending").toBool() == true)
     }
 
     @Test("Exhausted autoplay attempts wait for a fresh lifecycle or native play")
@@ -90,19 +90,19 @@ struct AutoplayRecoveryJSTests {
         let ctx = self.makeContext()
         ctx.evaluateScript(
             """
-            window.__kasetAutoplayPending = true;
-            window.__kasetAutoplayAttempts = 5;
+            window.__spectoAutoplayPending = true;
+            window.__spectoAutoplayAttempts = 5;
             var scheduled = 0;
             globalThis.setTimeout = function() { scheduled += 1; };
             var video = { paused: true, play: function() {} };
-            globalThis.result = __kasetAttemptAutoplayRecovery(video, null);
+            globalThis.result = __spectoAttemptAutoplayRecovery(video, null);
             """
         )
 
         #expect(ctx.evaluateScript("result").toString() == "exhausted")
         #expect(ctx.evaluateScript("scheduled").toInt32() == 0)
-        #expect(ctx.evaluateScript("window.__kasetAutoplayAttempts").toInt32() == 5)
-        #expect(ctx.evaluateScript("window.__kasetAutoplayPending").toBool() == true)
+        #expect(ctx.evaluateScript("window.__spectoAutoplayAttempts").toInt32() == 5)
+        #expect(ctx.evaluateScript("window.__spectoAutoplayPending").toBool() == true)
     }
 
     @Test("Does nothing when the autoplay flag is not set")
@@ -110,12 +110,12 @@ struct AutoplayRecoveryJSTests {
         let ctx = self.makeContext()
         ctx.evaluateScript(
             """
-            window.__kasetAutoplayPending = false;
+            window.__spectoAutoplayPending = false;
             var clicked = false;
             var played = false;
             var video = { paused: true, play: function() { played = true; } };
             var btn = { click: function() { clicked = true; } };
-            globalThis.result = __kasetAttemptAutoplayRecovery(video, btn);
+            globalThis.result = __spectoAttemptAutoplayRecovery(video, btn);
             """
         )
         #expect(ctx.evaluateScript("clicked").toBool() == false)
@@ -128,33 +128,33 @@ struct AutoplayRecoveryJSTests {
         let ctx = self.makeContext()
         ctx.evaluateScript(
             """
-            window.__kasetAutoplayPending = true;
+            window.__spectoAutoplayPending = true;
             var video = {
                 paused: true,
                 play: function() { throw new Error('blocked'); }
             };
-            globalThis.result = __kasetAttemptAutoplayRecovery(video, null);
+            globalThis.result = __spectoAttemptAutoplayRecovery(video, null);
             """
         )
         #expect(ctx.evaluateScript("result").toString() == "error")
-        #expect(ctx.evaluateScript("window.__kasetAutoplayPending").toBool() == true)
+        #expect(ctx.evaluateScript("window.__spectoAutoplayPending").toBool() == true)
     }
 
     @Test("Observer script embeds the recovery function")
     func observerScriptEmbedsRecoveryFunction() {
-        #expect(SingletonPlayerWebView.observerScript.contains("__kasetAttemptAutoplayRecovery"))
+        #expect(SingletonPlayerWebView.observerScript.contains("__spectoAttemptAutoplayRecovery"))
     }
 
     @Test("Observer script clears autoplay intent on successful playback")
     func observerScriptClearsAutoplayIntentOnPlayback() {
-        #expect(SingletonPlayerWebView.observerScript.contains("window.__kasetAutoplayPending = false;"))
-        #expect(SingletonPlayerWebView.observerScript.contains("window.__kasetAutoplayAttempts = 0;"))
+        #expect(SingletonPlayerWebView.observerScript.contains("window.__spectoAutoplayPending = false;"))
+        #expect(SingletonPlayerWebView.observerScript.contains("window.__spectoAutoplayAttempts = 0;"))
     }
 
     @Test("Explicit play controls reset an exhausted autoplay retry budget")
     func explicitPlayControlsResetRetryBudget() {
-        #expect(SingletonPlayerWebView.playCommandScript.contains("window.__kasetAutoplayAttempts = 0;"))
-        #expect(SingletonPlayerWebView.playPauseCommandScript.contains("window.__kasetAutoplayAttempts = 0;"))
+        #expect(SingletonPlayerWebView.playCommandScript.contains("window.__spectoAutoplayAttempts = 0;"))
+        #expect(SingletonPlayerWebView.playPauseCommandScript.contains("window.__spectoAutoplayAttempts = 0;"))
     }
 
     @Test("Explicit play controls share bounded autoplay recovery")
@@ -163,10 +163,10 @@ struct AutoplayRecoveryJSTests {
             SingletonPlayerWebView.playCommandScript,
             SingletonPlayerWebView.playPauseCommandScript,
         ] {
-            #expect(script.contains("window.__kasetAttemptAutoplayRecovery"))
+            #expect(script.contains("window.__spectoAttemptAutoplayRecovery"))
         }
         #expect(SingletonPlayerWebView.observerScript.contains(
-            "window.__kasetAttemptAutoplayRecovery = __kasetAttemptAutoplayRecovery;"
+            "window.__spectoAttemptAutoplayRecovery = __spectoAttemptAutoplayRecovery;"
         ))
     }
 
@@ -180,13 +180,13 @@ struct AutoplayRecoveryJSTests {
                 let context = try #require(JSContext())
                 context.evaluateScript("""
                 var window = globalThis;
-                window.__kasetBlockAutoplay = true;
-                window.__kasetPlaybackSuppressed = true;
+                window.__spectoBlockAutoplay = true;
+                window.__spectoPlaybackSuppressed = true;
                 var video = {
                     paused: true,
                     play() {
-                        this.paused = !!window.__kasetBlockAutoplay
-                            || !!window.__kasetPlaybackSuppressed;
+                        this.paused = !!window.__spectoBlockAutoplay
+                            || !!window.__spectoPlaybackSuppressed;
                     }
                 };
                 var button = { click() { video.play(); } };
@@ -196,12 +196,12 @@ struct AutoplayRecoveryJSTests {
                         ? video : (\(hasPlayerButton ? "true" : "false") ? playerBar : null)
                 };
                 \(SingletonPlayerWebView.autoplayRecoveryFunctionJS)
-                window.__kasetAttemptAutoplayRecovery = __kasetAttemptAutoplayRecovery;
+                window.__spectoAttemptAutoplayRecovery = __spectoAttemptAutoplayRecovery;
                 """)
                 context.evaluateScript(script)
 
                 #expect(context.evaluateScript("video.paused").toBool() == false)
-                #expect(context.evaluateScript("window.__kasetBlockAutoplay").toBool() == false)
+                #expect(context.evaluateScript("window.__spectoBlockAutoplay").toBool() == false)
                 #expect(context.exception == nil)
             }
         }
@@ -222,8 +222,8 @@ struct AutoplayRecoveryJSTests {
             SingletonPlayerWebView.playCommandScript,
             SingletonPlayerWebView.playPauseCommandScript,
         ] {
-            #expect(script.contains("window.__kasetAutoplayAttempts = 0;"))
-            #expect(script.contains("window.__kasetAutoplayRetryScheduled = false;"))
+            #expect(script.contains("window.__spectoAutoplayAttempts = 0;"))
+            #expect(script.contains("window.__spectoAutoplayRetryScheduled = false;"))
         }
     }
 
@@ -234,7 +234,7 @@ struct AutoplayRecoveryJSTests {
     func committedNavigationAppliesLatestAutoplayIntent(shouldAutoplay: Bool, event: String) throws {
         let context = try MusicPlaybackObserverTestContext.make()
         context.evaluateScript("""
-        window.__kasetBlockAutoplay = \(shouldAutoplay ? "true" : "false");
+        window.__spectoBlockAutoplay = \(shouldAutoplay ? "true" : "false");
         video.paused = true;
         """)
         context.evaluateScript(SingletonPlayerWebView.autoplayIntentSynchronizationScript(
@@ -248,7 +248,7 @@ struct AutoplayRecoveryJSTests {
         context.evaluateScript("dispatch('\(event)');")
 
         #expect(context.evaluateScript("video.paused").toBool() == !shouldAutoplay)
-        #expect(context.evaluateScript("window.__kasetBlockAutoplay").toBool() == !shouldAutoplay)
+        #expect(context.evaluateScript("window.__spectoBlockAutoplay").toBool() == !shouldAutoplay)
         #expect(context.exception == nil)
     }
 
@@ -260,21 +260,21 @@ struct AutoplayRecoveryJSTests {
             documentGeneration: 7
         )
 
-        #expect(script.contains("window.__kasetDocumentGeneration !== 7"))
-        #expect(script.contains("window.__kasetNativePlaybackGeneration = 9"))
-        #expect(script.contains("window.__kasetAutoplayPending = false"))
-        #expect(script.contains("window.__kasetPlaybackSuppressed = true"))
+        #expect(script.contains("window.__spectoDocumentGeneration !== 7"))
+        #expect(script.contains("window.__spectoNativePlaybackGeneration = 9"))
+        #expect(script.contains("window.__spectoAutoplayPending = false"))
+        #expect(script.contains("window.__spectoPlaybackSuppressed = true"))
     }
 
     @Test("Restoration resume only unsuppresses ready advertisement media")
     func restoredAdResumeIsGated() {
         let source = try? String(contentsOfFile: #filePath.replacingOccurrences(
-            of: "Tests/KasetTests/AutoplayRecoveryTests.swift",
-            with: "Sources/Kaset/Views/SingletonPlayerWebView+PlaybackControls.swift"
+            of: "Tests/SpectoTests/AutoplayRecoveryTests.swift",
+            with: "Sources/Specto/Views/SingletonPlayerWebView+PlaybackControls.swift"
         ))
         #expect(source?.contains("if (!isAd || !video || !video.currentSrc") == true)
-        #expect(source?.contains("window.__kasetDocumentGeneration !==") == true)
-        #expect(source?.contains("window.__kasetAttemptAutoplayRecovery(video, null)") == true)
+        #expect(source?.contains("window.__spectoDocumentGeneration !==") == true)
+        #expect(source?.contains("window.__spectoAttemptAutoplayRecovery(video, null)") == true)
     }
 
     @Test("Observer script retries recovery when media is already ready")
@@ -305,19 +305,19 @@ struct AutoplayIntentScriptTests {
     @Test("Sets the pending flag to true for a fresh navigation")
     func setsPendingTrue() {
         let script = SingletonPlayerWebView.autoplayIntentScript(isRestoringPlaybackSession: false)
-        #expect(script == "window.__kasetAutoplayPending = true;")
+        #expect(script == "window.__spectoAutoplayPending = true;")
     }
 
     @Test("Sets the pending flag to false during a restored session")
     func clearsPendingForRestoredSession() {
         let script = SingletonPlayerWebView.autoplayIntentScript(isRestoringPlaybackSession: true)
-        #expect(script == "window.__kasetAutoplayPending = false;")
+        #expect(script == "window.__spectoAutoplayPending = false;")
     }
 
     @Test("Explicit paused intent clears autoplay outside restoration")
     func clearsPendingForExplicitPausedIntent() {
         let script = SingletonPlayerWebView.autoplayIntentScript(shouldAutoplay: false)
-        #expect(script == "window.__kasetAutoplayPending = false;")
+        #expect(script == "window.__spectoAutoplayPending = false;")
     }
 
     @Test("Page bootstrap seeds document generation, autoplay intent, and target volume")
@@ -330,14 +330,14 @@ struct AutoplayIntentScriptTests {
         )
 
         #expect(script.contains("window.location.search"))
-        #expect(script.contains(".get('kasetDocumentGeneration')"))
+        #expect(script.contains(".get('spectoDocumentGeneration')"))
         #expect(script.contains("rawGeneration === null"))
         #expect(script.contains("window.location.hash"))
-        #expect(script.contains("window.__kasetDocumentGeneration = -1;"))
-        #expect(script.contains("window.__kasetAutoplayPending = true;"))
-        #expect(script.contains("window.__kasetAutoplayAttempts = 0;"))
-        #expect(script.contains("window.__kasetTargetVolume = 0.42;"))
-        #expect(script.contains("window.__kasetNativePlaybackGeneration = 9;"))
+        #expect(script.contains("window.__spectoDocumentGeneration = -1;"))
+        #expect(script.contains("window.__spectoAutoplayPending = true;"))
+        #expect(script.contains("window.__spectoAutoplayAttempts = 0;"))
+        #expect(script.contains("window.__spectoTargetVolume = 0.42;"))
+        #expect(script.contains("window.__spectoNativePlaybackGeneration = 9;"))
     }
 
     @Test("Page bootstrap clamps invalid target volume")
@@ -348,7 +348,7 @@ struct AutoplayIntentScriptTests {
             documentGeneration: 7
         )
 
-        #expect(script.contains("window.__kasetTargetVolume = 1.0;"))
+        #expect(script.contains("window.__spectoTargetVolume = 1.0;"))
     }
 }
 
@@ -367,19 +367,19 @@ struct MusicPlaybackOccurrenceJSTests {
         let context = self.makeContext()
 
         #expect(context.evaluateScript(
-            "__kasetShouldBindMediaOccurrence(true, false, false, true, false)"
+            "__spectoShouldBindMediaOccurrence(true, false, false, true, false)"
         ).toBool() == false)
         #expect(context.evaluateScript(
-            "__kasetShouldBindMediaOccurrence(true, true, false, true, false)"
+            "__spectoShouldBindMediaOccurrence(true, true, false, true, false)"
         ).toBool() == true)
         #expect(context.evaluateScript(
-            "__kasetShouldBindMediaOccurrence(true, false, true, false, false)"
+            "__spectoShouldBindMediaOccurrence(true, false, true, false, false)"
         ).toBool() == true)
         #expect(context.evaluateScript(
-            "__kasetShouldBindMediaOccurrence(true, false, true, true, false)"
+            "__spectoShouldBindMediaOccurrence(true, false, true, true, false)"
         ).toBool() == false)
         #expect(context.evaluateScript(
-            "__kasetShouldBindMediaOccurrence(true, false, false, true, true)"
+            "__spectoShouldBindMediaOccurrence(true, false, false, true, true)"
         ).toBool() == true)
     }
 
@@ -451,13 +451,13 @@ struct MusicPlaybackOccurrenceJSTests {
         let context = self.makeContext()
 
         #expect(context.evaluateScript(
-            "__kasetShouldAdvanceEndedOccurrence(4, 4)"
+            "__spectoShouldAdvanceEndedOccurrence(4, 4)"
         ).toBool() == true)
         #expect(context.evaluateScript(
-            "__kasetShouldAdvanceEndedOccurrence(4, 5)"
+            "__spectoShouldAdvanceEndedOccurrence(4, 5)"
         ).toBool() == false)
         #expect(context.evaluateScript(
-            "__kasetShouldAdvanceEndedOccurrence(null, 4)"
+            "__spectoShouldAdvanceEndedOccurrence(null, 4)"
         ).toBool() == false)
     }
 
@@ -468,17 +468,17 @@ struct MusicPlaybackOccurrenceJSTests {
         #expect(script.contains("mediaVideoId: mediaVideoId"))
         #expect(script.contains("mediaGeneration: mediaGeneration"))
         #expect(script.contains("mediaGeneration: occurrenceGeneration"))
-        #expect(script.contains("function __kasetEventTimestampMilliseconds()"))
+        #expect(script.contains("function __spectoEventTimestampMilliseconds()"))
         #expect(script.contains("Number(performance.timeOrigin) + Number(performance.now())"))
-        #expect(script.contains("eventIssuedAtMilliseconds: __kasetEventTimestampMilliseconds()"))
+        #expect(script.contains("eventIssuedAtMilliseconds: __spectoEventTimestampMilliseconds()"))
         #expect(script.contains("eventIssuedAtMilliseconds: now"))
         #expect(script.contains("setTimeout(() => retryTrackEnded(video, endedPayload), 16)"))
         #expect(script.contains("TRACK_ENDED_IDENTITY_RETRY_WINDOW_MS = 5000"))
         #expect(script.contains("TRACK_ENDED_IDENTITY_RETRY_INTERVAL_MS = 100"))
         #expect(script.contains("function trackEndedPayload(video)"))
         #expect(script.contains("function retryTrackEnded(video, payload, identityRetryDeadline = 0)"))
-        #expect(script.contains("video.__kasetEndedOccurrenceGeneration"))
-        #expect(script.contains("video.__kasetBoundVideoId || lastVideoId || currentVideoId()"))
+        #expect(script.contains("video.__spectoEndedOccurrenceGeneration"))
+        #expect(script.contains("video.__spectoBoundVideoId || lastVideoId || currentVideoId()"))
     }
 
     @Test("Late ended keeps the outgoing occurrence after metadata leads")
@@ -562,12 +562,12 @@ struct MusicPlaybackOccurrenceJSTests {
         context.evaluateScript(
             """
             messages = [];
-            var initialGeneration = video.__kasetMediaGeneration;
+            var initialGeneration = video.__spectoMediaGeneration;
             currentDataVideoId = 'v2';
             titleElement.textContent = 'v2';
             video.currentTime = 30;
             dispatch('seeked');
-            var backwardSeekGeneration = video.__kasetMediaGeneration;
+            var backwardSeekGeneration = video.__spectoMediaGeneration;
             dispatch('waiting');
             video.paused = true;
             video.ended = true;
@@ -575,9 +575,9 @@ struct MusicPlaybackOccurrenceJSTests {
             """
         )
 
-        #expect(context.evaluateScript("video.__kasetBoundVideoId").toString() == "v1")
+        #expect(context.evaluateScript("video.__spectoBoundVideoId").toString() == "v1")
         #expect(context.evaluateScript(
-            "video.__kasetMediaGeneration === backwardSeekGeneration"
+            "video.__spectoMediaGeneration === backwardSeekGeneration"
         ).toBool() == true)
         #expect(context.evaluateScript(
             "backwardSeekGeneration === initialGeneration"
@@ -622,22 +622,22 @@ struct MusicPlaybackOccurrenceJSTests {
         context.evaluateScript(
             """
             messages = [];
-            var initialGeneration = video.__kasetMediaGeneration;
+            var initialGeneration = video.__spectoMediaGeneration;
             video.currentSrc = 'https://media.example/v2';
             video.currentTime = 0;
             dispatch('loadedmetadata');
-            var deferredGeneration = video.__kasetMediaGeneration;
+            var deferredGeneration = video.__spectoMediaGeneration;
             currentDataVideoId = 'v2';
             titleElement.textContent = 'v2';
             dispatch('playing');
-            var resolvedGeneration = video.__kasetMediaGeneration;
+            var resolvedGeneration = video.__spectoMediaGeneration;
             dispatch('waiting');
             """
         )
 
         #expect(context.evaluateScript("deferredGeneration === initialGeneration").toBool() == true)
         #expect(context.evaluateScript("resolvedGeneration === initialGeneration + 1").toBool() == true)
-        #expect(context.evaluateScript("video.__kasetBoundVideoId").toString() == "v2")
+        #expect(context.evaluateScript("video.__spectoBoundVideoId").toString() == "v2")
         #expect(context.evaluateScript(
             """
             messages.filter(function(message) { return message.type === 'STATE_UPDATE'; })
@@ -668,7 +668,7 @@ struct MusicPlaybackOccurrenceJSTests {
             """
         )
 
-        #expect(context.evaluateScript("video.__kasetBoundVideoId").toString() == "v2")
+        #expect(context.evaluateScript("video.__spectoBoundVideoId").toString() == "v2")
         #expect(context.evaluateScript(
             "messages.filter(function(message) { return message.type === 'TRACK_ENDED'; })[0].videoId"
         ).toString() == "v2")
@@ -696,7 +696,7 @@ struct MusicPlaybackClockJSTests {
                     return name === 'value' ? '0' : '183';
                 }
             };
-            globalThis.clock = __kasetPlaybackClock(media, progressBar, true);
+            globalThis.clock = __spectoPlaybackClock(media, progressBar, true);
             """
         )
 
@@ -715,7 +715,7 @@ struct MusicPlaybackClockJSTests {
                     return name === 'value' ? '42' : '180';
                 }
             };
-            globalThis.clock = __kasetPlaybackClock(media, progressBar, false);
+            globalThis.clock = __spectoPlaybackClock(media, progressBar, false);
             """
         )
 
@@ -759,7 +759,7 @@ struct MusicPlaybackClockJSTests {
             """
             var media = { currentTime: Number.NaN, duration: Number.POSITIVE_INFINITY };
             var progressBar = { getAttribute: function() { return 'not-a-number'; } };
-            globalThis.clock = __kasetPlaybackClock(media, progressBar, true);
+            globalThis.clock = __spectoPlaybackClock(media, progressBar, true);
             """
         )
 

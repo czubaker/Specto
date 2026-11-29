@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - VideoSupportTests
 
@@ -168,7 +168,7 @@ struct YouTubeVideoWindowFullscreenIntentStateTests {
 
 @Suite(.tags(.service))
 struct YouTubeVideoWindowFrameAutosaveStateTests {
-    private let autosaveName = "KasetYouTubeVideoWindow"
+    private let autosaveName = "SpectoYouTubeVideoWindow"
 
     @Test("Failed fullscreen entry restores frame autosaving")
     func failedEntryRestoresFrameAutosaving() {

@@ -1,6 +1,6 @@
 import AppKit
 import Testing
-@testable import Kaset
+@testable import Specto
 
 /// Tests for the trackpad page-swipe recognizer: back to the right, forward to the left.
 struct NavigationSwipeTrackerTests {

@@ -2,7 +2,7 @@
 enum WebPlaybackAudioOutput {
     nonisolated static let script = """
     (() => {
-        if (window.__kasetAudioOutput) return;
+        if (window.__spectoAudioOutput) return;
         let output = null;
         let releaseTimer = null;
 
@@ -24,7 +24,7 @@ enum WebPlaybackAudioOutput {
 
         function start() {
             const video = document.querySelector('video');
-            if (window.__kasetPlaybackSuppressed || window.__kasetBlockAutoplay
+            if (window.__spectoPlaybackSuppressed || window.__spectoBlockAutoplay
                 || (video && video.webkitCurrentPlaybackTargetIsWireless)) {
                 stop();
                 return;
@@ -77,11 +77,11 @@ enum WebPlaybackAudioOutput {
         observe('play', prepare);
         observe('playing', start);
         observe('loadstart', () => {
-            if (window.__kasetAutoplayPending) prepare();
+            if (window.__spectoAutoplayPending) prepare();
         });
         observe('pause', video => {
-            if (!window.__kasetPlaybackSuppressed && !window.__kasetBlockAutoplay
-                && (video.ended || window.__kasetAutoplayPending)) {
+            if (!window.__spectoPlaybackSuppressed && !window.__spectoBlockAutoplay
+                && (video.ended || window.__spectoAutoplayPending)) {
                 releaseAfterTransition();
             } else {
                 stop();
@@ -109,11 +109,11 @@ enum WebPlaybackAudioOutput {
             mediaObserver.disconnect();
             stop();
         });
-        window.__kasetAudioOutput = { prepare, stop };
-        if (window.__kasetAutoplayPending) prepare();
+        window.__spectoAudioOutput = { prepare, stop };
+        if (window.__spectoAutoplayPending) prepare();
     })();
     """
 
-    nonisolated static let stopScript = "window.__kasetAudioOutput?.stop();"
-    nonisolated static let prepareScript = "window.__kasetAudioOutput?.prepare();"
+    nonisolated static let stopScript = "window.__spectoAudioOutput?.stop();"
+    nonisolated static let prepareScript = "window.__spectoAudioOutput?.prepare();"
 }

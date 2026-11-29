@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 enum PackageResourceLookup {
-    private static let resourceBundleName = "Kaset_Kaset.bundle"
+    private static let resourceBundleName = "Specto_Specto.bundle"
     private static let accentColorName = NSColor.Name("AccentColor")
 
     static let bundle = Self.candidateBundles.first
@@ -23,10 +23,10 @@ enum PackageResourceLookup {
         return NSColor(srgbRed: 1.0, green: 0.0, blue: 0.337, alpha: 1.0)
     }()
 
-    /// Kaset's brand color, the accent until the user picks another.
+    /// Specto's brand color, the accent until the user picks another.
     static let defaultBrandAccent = Color(nsColor: Self.brandAccentNSColor)
 
-    /// The accent Kaset's own controls use: the user's pick in Settings →
+    /// The accent Specto's own controls use: the user's pick in Settings →
     /// General, or the brand color. Read it in a view's body so a change
     /// re-tints it.
     @MainActor static var brandAccent: Color {

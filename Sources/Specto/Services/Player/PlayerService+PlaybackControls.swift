@@ -301,7 +301,7 @@ extension PlayerService {
             self.isExplicitPauseIntentActive = true
             self.state = .paused
         }
-        self.isKasetInitiatedPlayback = true
+        self.isSpectoInitiatedPlayback = true
         self.applyInitialTrackStatus(from: song)
         self.pendingPlayVideoId = song.videoId
         self.routePlaybackToWeb(
@@ -569,7 +569,7 @@ extension PlayerService {
                 self.beginRestoredPlaybackLoad(autoResumeAfterSeek: true)
                 self.showMiniPlayer = false
                 self.state = .loading
-                self.isKasetInitiatedPlayback = true
+                self.isSpectoInitiatedPlayback = true
                 if SingletonPlayerWebView.shared.webView != nil {
                     SingletonPlayerWebView.shared.loadVideo(videoId: pendingPlayVideoId, strategy: strategy)
                     self.shouldForcePendingRestoredLoad = false
@@ -581,7 +581,7 @@ extension PlayerService {
                 self.beginRestoredPlaybackLoad(autoResumeAfterSeek: true)
                 self.showMiniPlayer = false
                 self.state = .loading
-                self.isKasetInitiatedPlayback = true
+                self.isSpectoInitiatedPlayback = true
                 if SingletonPlayerWebView.shared.webView != nil {
                     SingletonPlayerWebView.shared.seek(to: targetProgress)
                     SingletonPlayerWebView.shared.play()
@@ -595,7 +595,7 @@ extension PlayerService {
             self.clearRestoredPlaybackSessionState()
             self.showMiniPlayer = false
             self.state = .loading
-            self.isKasetInitiatedPlayback = true
+            self.isSpectoInitiatedPlayback = true
 
             if SingletonPlayerWebView.shared.webView != nil {
                 SingletonPlayerWebView.shared.play()
@@ -660,7 +660,7 @@ extension PlayerService {
         )
     }
 
-    /// Performs Next and reports whether Kaset accepted a concrete playback target.
+    /// Performs Next and reports whether Specto accepted a concrete playback target.
     /// Track-end callers use the result because a repeat-all restart can intentionally
     /// keep the same queue entry ID and index.
     func performNextNavigation( // swiftlint:disable:this cyclomatic_complexity
@@ -762,10 +762,10 @@ extension PlayerService {
                 self.saveQueueForPersistence(syncWebQueue: false)
                 return true
             } else {
-                self.logger.debug("Ignoring next without a Kaset queue")
+                self.logger.debug("Ignoring next without a Specto queue")
             }
         } else if self.pendingPlayVideoId != nil {
-            self.logger.debug("Ignoring next without a Kaset queue")
+            self.logger.debug("Ignoring next without a Specto queue")
         }
         return false
     }
@@ -900,11 +900,11 @@ extension PlayerService {
         if self.progress > 3 {
             await self.seek(to: 0, intent: intent)
         } else {
-            self.logger.debug("Ignoring previous without a Kaset-owned queue")
+            self.logger.debug("Ignoring previous without a Specto-owned queue")
         }
     }
 
-    /// Navigates to a queue song through Kaset's deterministic load path.
+    /// Navigates to a queue song through Specto's deterministic load path.
     @discardableResult
     func loadQueueSongForNavigation(
         at index: Int,
@@ -969,7 +969,7 @@ extension PlayerService {
         // `.paused` lets the same observation promote to `.playing` when needed,
         // while a non-playing observation cannot otherwise escape `.loading`.
         self.state = .paused
-        self.isKasetInitiatedPlayback = false
+        self.isSpectoInitiatedPlayback = false
         self.songNearingEnd = false
         self.shouldSuppressAutoplayAfterQueueEnd = false
         self.currentTrackHasVideo = song.musicVideoType?.hasVideoContent ?? song.hasVideo ?? false

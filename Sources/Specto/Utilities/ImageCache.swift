@@ -56,7 +56,7 @@ actor ImageCache {
             self.diskCacheURL = diskCacheURL
         } else {
             let cacheDir = self.fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first!
-            self.diskCacheURL = cacheDir.appendingPathComponent("com.kaset.imagecache", isDirectory: true)
+            self.diskCacheURL = cacheDir.appendingPathComponent("com.czubaker.specto.imagecache", isDirectory: true)
         }
         self.maxDiskCacheSize = maxDiskCacheSize
         self.diskEvictionWriteThreshold = max(1, diskEvictionWriteThreshold)

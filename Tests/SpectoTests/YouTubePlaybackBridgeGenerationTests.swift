@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("YouTube playback bridge generation", .tags(.service))
 @MainActor
@@ -103,7 +103,7 @@ struct YouTubePlaybackBridgeGenerationTests {
             targetVolume: 0.5,
             documentGeneration: YouTubeWatchWebView.userScriptDocumentGeneration(from: documentGeneration)
         )
-        #expect(pendingBootstrap.contains("window.__kasetDocumentGeneration = -1;"))
+        #expect(pendingBootstrap.contains("window.__spectoDocumentGeneration = -1;"))
 
         documentGeneration.cancelPendingNavigation()
         #expect(

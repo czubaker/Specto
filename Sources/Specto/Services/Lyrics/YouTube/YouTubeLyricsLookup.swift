@@ -19,7 +19,7 @@ struct YouTubeLyricsLookup {
 
     var fetch: @Sendable (URL) async throws -> Data = { url in
         var request = URLRequest(url: url)
-        request.setValue("Kaset/1.0 (https://github.com/sozercan/kaset)", forHTTPHeaderField: "User-Agent")
+        request.setValue("Specto/1.0 (https://github.com/czubaker/Specto)", forHTTPHeaderField: "User-Agent")
         request.timeoutInterval = 15
         let (data, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite(.serialized, .tags(.service))
 struct AppLocalizationTests {
@@ -27,7 +27,7 @@ struct AppLocalizationTests {
     }
 
     private func sourceCatalogStrings() throws -> [String: Any] {
-        let catalogURL = self.repositoryRoot.appendingPathComponent("Sources/Kaset/Resources/Localizable.xcstrings")
+        let catalogURL = self.repositoryRoot.appendingPathComponent("Sources/Specto/Resources/Localizable.xcstrings")
         let data = try Data(contentsOf: catalogURL)
         let catalog = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         return try #require(catalog["strings"] as? [String: Any])
@@ -58,7 +58,7 @@ struct AppLocalizationTests {
 
     private func sourceLocalizationKeys(localeIdentifier: String) throws -> Set<String> {
         let stringsURL = self.repositoryRoot
-            .appendingPathComponent("Sources/Kaset/Resources")
+            .appendingPathComponent("Sources/Specto/Resources")
             .appendingPathComponent("\(localeIdentifier).lproj/Localizable.strings")
         let data = try Data(contentsOf: stringsURL)
         let propertyList = try PropertyListSerialization.propertyList(from: data, options: [], format: nil)
@@ -109,11 +109,11 @@ struct AppLocalizationTests {
         )
         #expect(
             String(
-                localized: "Couldn't capture Kaset's audio (status \(status)). Check Screen & System Audio Recording permission in System Settings.",
+                localized: "Couldn't capture Specto's audio (status \(status)). Check Screen & System Audio Recording permission in System Settings.",
                 bundle: bundle,
                 locale: locale
             ) ==
-                "Kasets Audio konnte nicht erfasst werden (Status -50). Prüfe die Berechtigung für Bildschirm- und Systemaudioaufnahme in den Systemeinstellungen."
+                "Spectos Audio konnte nicht erfasst werden (Status -50). Prüfe die Berechtigung für Bildschirm- und Systemaudioaufnahme in den Systemeinstellungen."
         )
 
         #expect(try self.sourceCatalogValue(key: "Scroll %@ left", localeIdentifier: "de") == "%1$@ nach links scrollen")
@@ -121,7 +121,7 @@ struct AppLocalizationTests {
         #expect(try self.sourceCatalogValue(key: "Couldn't install the audio I/O proc (%d).", localeIdentifier: "de").contains("%d"))
         #expect(
             try self.sourceCatalogValue(
-                key: "Couldn't capture Kaset's audio (status %d). Check Screen & System Audio Recording permission in System Settings.",
+                key: "Couldn't capture Specto's audio (status %d). Check Screen & System Audio Recording permission in System Settings.",
                 localeIdentifier: "de"
             ).contains("%d")
         )
@@ -487,8 +487,8 @@ struct AppLocalizationTests {
         #expect(arabicLabel.contains("محتوى تجريبي"))
     }
 
-    @Test("Override bundle lookup is scoped to Kaset-owned bundles")
-    func overrideBundleLookupIsScopedToKasetBundles() throws {
+    @Test("Override bundle lookup is scoped to Specto-owned bundles")
+    func overrideBundleLookupIsScopedToSpectoBundles() throws {
         AppLocalization.setLanguage("ar")
         defer { AppLocalization.setLanguage(nil) }
 

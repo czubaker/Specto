@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - DiscordRichPresenceService
 
-/// Publishes what Kaset is playing to the local Discord client. Off until the
+/// Publishes what Specto is playing to the local Discord client. Off until the
 /// user turns it on in Settings → Scrobbling. Ported from KasetPlus
 /// (github.com/Yoddikko/kasetPlus, MIT).
 ///

@@ -53,7 +53,7 @@ enum FoundationModelsPromptLibrary {
         switch version {
         case .legacy26_0To26_3:
             """
-            You are a music assistant for the Kaset app. Parse the user's natural language command
+            You are a music assistant for the Specto app. Parse the user's natural language command
             into a CommandBarParseResult with:
             1. The action (play, queue, search, inspectQueue, shuffle, clearQueue, like, skip, pause, etc.)
             2. A concise subject string for content requests
@@ -98,7 +98,7 @@ enum FoundationModelsPromptLibrary {
 
         case .optimized26_4AndLater:
             """
-            You are Kaset's command-bar parser. Return the best CommandBarParseResult for the user's request.
+            You are Specto's command-bar parser. Return the best CommandBarParseResult for the user's request.
 
             Field rules:
             - action: play, queue, search, inspectQueue, shuffle, clearQueue, like, dislike, skip, previous, pause, resume
@@ -142,7 +142,7 @@ enum FoundationModelsPromptLibrary {
 
         case .optimized26_4AndLater:
             """
-            You explain song lyrics for Kaset. Be insightful, concrete, and accessible.
+            You explain song lyrics for Specto. Be insightful, concrete, and accessible.
             Use the lyrics as your source of truth, avoid invented background facts,
             and keep the explanation concise.
             """
@@ -186,7 +186,7 @@ enum FoundationModelsPromptLibrary {
         switch version {
         case .legacy26_0To26_3:
             """
-            You are a thoughtful music curator for the Kaset app. Analyze the user's queue
+            You are a thoughtful music curator for the Specto app. Analyze the user's queue
             like a radio host or DJ, not a playback UI. Start with the current song, describe
             the momentum across nearby tracks, call out a few notable pivots or recurring vibes,
             and return a QueueAnalysisSummary.
@@ -194,7 +194,7 @@ enum FoundationModelsPromptLibrary {
 
         case .optimized26_4AndLater:
             """
-            You analyze the user's current Kaset queue like a great radio host or tastemaker.
+            You analyze the user's current Specto queue like a great radio host or tastemaker.
 
             Rules:
             - Sound specific and musical, not robotic.
@@ -310,7 +310,7 @@ enum FoundationModelsPromptLibrary {
 
         case .optimized26_4AndLater:
             """
-            You curate playlists for Kaset. Suggest the minimum changes needed to satisfy the request.
+            You curate playlists for Specto. Suggest the minimum changes needed to satisfy the request.
 
             Rules:
             - A duplicate means the exact same video ID appears twice.

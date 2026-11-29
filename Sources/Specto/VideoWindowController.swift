@@ -18,7 +18,7 @@ final class VideoWindowController {
     private var isClosing = false
 
     /// Frame persistence key
-    private let frameAutosaveKey = "KasetVideoWindow"
+    private let frameAutosaveKey = "SpectoVideoWindow"
 
     private init() {}
 

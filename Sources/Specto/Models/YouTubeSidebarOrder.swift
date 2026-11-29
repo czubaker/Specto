@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - YouTubeSidebarSection
 
-/// A section of the YouTube sidebar Kaset had before its tabs (ADR-0052).
+/// A section of the YouTube sidebar Specto had before its tabs (ADR-0052).
 enum YouTubeSidebarSection: String, CaseIterable {
     case main
     case discover

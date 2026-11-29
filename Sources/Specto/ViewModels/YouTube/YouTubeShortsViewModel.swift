@@ -3,7 +3,7 @@ import Observation
 
 /// View model for the dedicated Shorts surface.
 ///
-/// Shorts ride along in the home feed response (Kaset strips them from the
+/// Shorts ride along in the home feed response (Specto strips them from the
 /// regular grid); this surfaces them on their own page.
 @MainActor
 @Observable

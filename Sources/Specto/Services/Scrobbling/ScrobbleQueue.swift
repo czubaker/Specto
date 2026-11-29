@@ -1,7 +1,7 @@
 import Foundation
 
 /// Persistent queue for pending scrobbles.
-/// Serializes to JSON in `~/Library/Application Support/Kaset/scrobble-queue.json`.
+/// Serializes to JSON in `~/Library/Application Support/Specto/scrobble-queue.json`.
 /// Thread safety is ensured by `@MainActor` callers (ScrobblingCoordinator).
 @MainActor
 final class ScrobbleQueue {
@@ -28,7 +28,7 @@ final class ScrobbleQueue {
     }
 
     /// Creates a ScrobbleQueue with the given storage directory.
-    /// - Parameter directory: Directory for queue file. Defaults to Application Support/Kaset.
+    /// - Parameter directory: Directory for queue file. Defaults to Application Support/Specto.
     init(directory: URL? = nil) {
         let dir = directory ?? Self.defaultDirectory()
         self.fileURL = dir.appendingPathComponent("scrobble-queue.json")
@@ -132,6 +132,6 @@ final class ScrobbleQueue {
 
     private static func defaultDirectory() -> URL {
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        return appSupport.appendingPathComponent("Kaset")
+        return appSupport.appendingPathComponent("Specto")
     }
 }

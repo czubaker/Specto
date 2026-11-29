@@ -1,5 +1,5 @@
 import Foundation
-@testable import Kaset
+@testable import Specto
 
 /// Mock implementation of ScrobbleServiceProtocol for testing.
 @MainActor

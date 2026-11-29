@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 /// Tests for SettingsManager.
 @Suite(.serialized, .tags(.service))

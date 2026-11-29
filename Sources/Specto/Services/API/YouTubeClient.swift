@@ -631,7 +631,7 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
                 code: (response as? HTTPURLResponse)?.statusCode
             )
         }
-        // An empty body means the track wants a token Kaset doesn't send.
+        // An empty body means the track wants a token Specto doesn't send.
         guard !data.isEmpty, let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return ""
         }
@@ -1076,7 +1076,7 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
             "Origin": Self.origin,
             "Referer": Self.origin,
             "Content-Type": "application/json",
-            // Kaset's account model is primary + brand accounts: selection is
+            // Specto's account model is primary + brand accounts: selection is
             // expressed via context.user.onBehalfOfUser (brandIdProvider), not
             // the authuser index — same contract as YTMusicClient.
             "X-Goog-AuthUser": "0",

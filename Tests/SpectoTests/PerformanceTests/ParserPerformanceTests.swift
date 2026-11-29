@@ -1,13 +1,13 @@
 import XCTest
-@testable import Kaset
+@testable import Specto
 
 /// Performance tests for API response parsers.
 ///
 /// These tests use `measure {}` blocks to track parsing performance.
 /// Run after modifying parsers to ensure no regressions:
 /// ```bash
-/// xcodebuild test -scheme Kaset -destination 'platform=macOS' \
-///   -only-testing:KasetTests/ParserPerformanceTests
+/// xcodebuild test -scheme Specto -destination 'platform=macOS' \
+///   -only-testing:SpectoTests/ParserPerformanceTests
 /// ```
 final class ParserPerformanceTests: XCTestCase {
     // MARK: - HomeResponseParser Performance

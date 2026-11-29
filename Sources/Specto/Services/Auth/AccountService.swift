@@ -1,5 +1,5 @@
 // AccountService.swift
-// Kaset
+// Specto
 //
 // Manages account state and brand account switching.
 

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("Remote music command ingress", .serialized, .tags(.service))
 struct RemoteMusicCommandIngressTests {

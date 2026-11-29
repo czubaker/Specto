@@ -24,7 +24,7 @@ struct DiscordSettingsSection: View {
         } header: {
             Text("Discord", comment: "Settings section for Discord Rich Presence")
         } footer: {
-            Text(String(localized: "Your Discord profile shows the song or video playing in Kaset, through the Discord app on this Mac. Nothing is sent anywhere else, and it clears when playback stops."))
+            Text(String(localized: "Your Discord profile shows the song or video playing in Specto, through the Discord app on this Mac. Nothing is sent anywhere else, and it clears when playback stops."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

@@ -7,7 +7,7 @@ extension SingletonPlayerWebView {
     /// Native intent fences use the same epoch, while `Date.now()` remains a safe fallback.
     nonisolated static var eventTimestampFunctionJS: String {
         """
-        function __kasetEventTimestampMilliseconds() {
+        function __spectoEventTimestampMilliseconds() {
             const highResolutionTimestamp = typeof performance !== 'undefined'
                 ? Number(performance.timeOrigin) + Number(performance.now())
                 : Number.NaN;
@@ -23,7 +23,7 @@ extension SingletonPlayerWebView {
     /// continues playing, so a ready media element wins over DOM attributes.
     nonisolated static var playbackClockFunctionJS: String {
         """
-        function __kasetPlaybackClock(mediaElement, progressBar, hasReadyMedia) {
+        function __spectoPlaybackClock(mediaElement, progressBar, hasReadyMedia) {
             const barProgress = progressBar
                 ? Number(progressBar.getAttribute('value'))
                 : Number.NaN;
@@ -52,7 +52,7 @@ extension SingletonPlayerWebView {
     /// Pure occurrence-binding decisions shared by the observer and JS tests.
     nonisolated static var playbackOccurrenceFunctionJS: String {
         """
-        function __kasetShouldBindMediaOccurrence(
+        function __spectoShouldBindMediaOccurrence(
             hasBoundOccurrence,
             sourceChanged,
             mediaTimeReset,
@@ -65,7 +65,7 @@ extension SingletonPlayerWebView {
                 || (identityChanged && transitionEvidence);
         }
 
-        function __kasetShouldAdvanceEndedOccurrence(endedMediaGeneration, mediaGeneration) {
+        function __spectoShouldAdvanceEndedOccurrence(endedMediaGeneration, mediaGeneration) {
             return endedMediaGeneration !== null
                 && endedMediaGeneration === mediaGeneration;
         }
@@ -77,29 +77,29 @@ extension SingletonPlayerWebView {
     /// inside a `JSContext` without standing up a real `WKWebView`.
     nonisolated static var autoplayRecoveryFunctionJS: String {
         """
-        function __kasetAttemptAutoplayRecovery(video, playBtn) {
-            if (!window.__kasetAutoplayPending) return 'noop';
-            if (window.__kasetPlaybackSuppressed) return 'suppressed';
+        function __spectoAttemptAutoplayRecovery(video, playBtn) {
+            if (!window.__spectoAutoplayPending) return 'noop';
+            if (window.__spectoPlaybackSuppressed) return 'suppressed';
             if (!video.paused) {
-                window.__kasetAutoplayPending = false;
-                window.__kasetAutoplayAttempts = 0;
+                window.__spectoAutoplayPending = false;
+                window.__spectoAutoplayAttempts = 0;
                 return 'noop';
             }
 
-            const attempts = window.__kasetAutoplayAttempts || 0;
+            const attempts = window.__spectoAutoplayAttempts || 0;
             if (attempts >= 5) {
                 return 'exhausted';
             }
-            window.__kasetAutoplayAttempts = attempts + 1;
+            window.__spectoAutoplayAttempts = attempts + 1;
 
             function scheduleRetry() {
-                if (typeof setTimeout !== 'function' || window.__kasetAutoplayRetryScheduled) return;
-                window.__kasetAutoplayRetryScheduled = true;
+                if (typeof setTimeout !== 'function' || window.__spectoAutoplayRetryScheduled) return;
+                window.__spectoAutoplayRetryScheduled = true;
                 setTimeout(() => {
-                    window.__kasetAutoplayRetryScheduled = false;
+                    window.__spectoAutoplayRetryScheduled = false;
                     const currentVideo = document.querySelector('video');
-                    if (!window.__kasetAutoplayPending || !currentVideo || !currentVideo.paused) return;
-                    __kasetAttemptAutoplayRecovery(currentVideo, null);
+                    if (!window.__spectoAutoplayPending || !currentVideo || !currentVideo.paused) return;
+                    __spectoAttemptAutoplayRecovery(currentVideo, null);
                 }, 250);
             }
 
@@ -125,7 +125,7 @@ extension SingletonPlayerWebView {
 
     nonisolated static var mediaIdentityBindingDecisionFunctionJS: String {
         """
-        function __kasetShouldBindMediaIdentity(
+        function __spectoShouldBindMediaIdentity(
             sourceChanged,
             mediaTimeReset,
             identityCorrectionEvidence
@@ -139,7 +139,7 @@ extension SingletonPlayerWebView {
 
     nonisolated static var mediaTimingFunctionJS: String {
         """
-        function __kasetMediaTiming(video, progressBar) {
+        function __spectoMediaTiming(video, progressBar) {
             const rawDOMProgress = progressBar
                 ? Number(progressBar.getAttribute('value') || 0) : 0;
             const rawDOMDuration = progressBar
@@ -157,7 +157,7 @@ extension SingletonPlayerWebView {
 
     nonisolated static var endedReplayGenerationFunctionJS: String {
         """
-        function __kasetShouldAdvanceEndedReplay(endedMediaGeneration, mediaGeneration) {
+        function __spectoShouldAdvanceEndedReplay(endedMediaGeneration, mediaGeneration) {
             return endedMediaGeneration !== null
                 && endedMediaGeneration === mediaGeneration;
         }
@@ -166,13 +166,13 @@ extension SingletonPlayerWebView {
 
     nonisolated static var mediaOccurrenceAdvanceFunctionJS: String {
         """
-        window.__kasetAdvanceMediaOccurrenceGeneration = function() {
+        window.__spectoAdvanceMediaOccurrenceGeneration = function() {
             mediaGeneration += 1;
             const video = document.querySelector('video');
             if (video) {
-                video.__kasetMediaGeneration = mediaGeneration;
-                video.__kasetEndedOccurrenceGeneration = null;
-                video.__kasetEndedReported = false;
+                video.__spectoMediaGeneration = mediaGeneration;
+                video.__spectoEndedOccurrenceGeneration = null;
+                video.__spectoEndedReported = false;
             }
             return true;
         };
@@ -181,7 +181,7 @@ extension SingletonPlayerWebView {
 
     nonisolated static var mediaIdentityCorrectionWindowFunctionJS: String {
         """
-        function __kasetShouldOpenMediaIdentityCorrectionWindow(
+        function __spectoShouldOpenMediaIdentityCorrectionWindow(
             videoId,
             mediaVideoId,
             sourceChanged,
@@ -191,13 +191,13 @@ extension SingletonPlayerWebView {
                 && videoId === mediaVideoId
                 && (sourceChanged || mediaTimeReset);
         }
-        function __kasetIsMediaIdentityCorrectionWindowActive(deadline, now) {
+        function __spectoIsMediaIdentityCorrectionWindowActive(deadline, now) {
             return deadline > now;
         }
-        function __kasetShouldCommitMediaIdentityCorrection(deadline, now) {
+        function __spectoShouldCommitMediaIdentityCorrection(deadline, now) {
             return deadline > 0 && now >= deadline;
         }
-        function __kasetShouldResolveLateMediaIdentityRefresh(
+        function __spectoShouldResolveLateMediaIdentityRefresh(
             needsRefresh,
             videoId,
             mediaVideoId
@@ -213,7 +213,7 @@ extension SingletonPlayerWebView {
     /// stays scoped to the slotted bar.
     nonisolated static var playerBarLookupFunctionJS: String {
         """
-        const __kasetPlayerBarSelectors = {
+        const __spectoPlayerBarSelectors = {
             title: '.ytmusic-player-bar.title, .ytmusicTrackInfoTitle',
             byline: '.ytmusic-player-bar.byline, .ytmusicTrackInfoByline',
             thumbnail: '.ytmusic-player-bar .thumbnail img, ytmusic-player-bar .image, img.ytmusicTrackInfoThumbnail',
@@ -226,11 +226,11 @@ extension SingletonPlayerWebView {
             likeButton: 'like-button-view-model button',
             dislikeButton: 'dislike-button-view-model button'
         };
-        function __kasetPlayerBar() {
+        function __spectoPlayerBar() {
             return document.querySelector('[slot="player-bar"]');
         }
-        function __kasetPlayerBarElement(name, playerBar = __kasetPlayerBar()) {
-            return playerBar ? playerBar.querySelector(__kasetPlayerBarSelectors[name]) : null;
+        function __spectoPlayerBarElement(name, playerBar = __spectoPlayerBar()) {
+            return playerBar ? playerBar.querySelector(__spectoPlayerBarSelectors[name]) : null;
         }
         """
     }
@@ -244,9 +244,9 @@ extension SingletonPlayerWebView {
             \(eventTimestampFunctionJS)
             const observerEpoch = (window.performance && performance.timeOrigin)
                 ? performance.timeOrigin : Date.now();
-            const documentID = Number(window.__kasetDocumentID || 0);
+            const documentID = Number(window.__spectoDocumentID || 0);
             \(autoplayRecoveryFunctionJS)
-            window.__kasetAttemptAutoplayRecovery = __kasetAttemptAutoplayRecovery;
+            window.__spectoAttemptAutoplayRecovery = __spectoAttemptAutoplayRecovery;
             \(mediaIdentityBindingDecisionFunctionJS)
             \(mediaTimingFunctionJS)
             \(endedReplayGenerationFunctionJS)
@@ -285,12 +285,12 @@ extension SingletonPlayerWebView {
 
             // Volume enforcement: track target volume set by Swift
             // Don't set a default - only enforce when explicitly set by Swift
-            // window.__kasetTargetVolume is set by volume init script at document start
+            // window.__spectoTargetVolume is set by volume init script at document start
             let isEnforcingVolume = false; // Prevent feedback loops
 
             // Reusable 3-way volume enforcement (video element + YouTube APIs)
             function enforceVolumeNow() {
-                const targetVol = window.__kasetTargetVolume;
+                const targetVol = window.__spectoTargetVolume;
                 const v = document.querySelector('video');
                 if (!v || typeof targetVol !== 'number' || Math.abs(v.volume - targetVol) <= 0.01) return;
                 isEnforcingVolume = true;
@@ -313,13 +313,13 @@ extension SingletonPlayerWebView {
                     type: 'AIRPLAY_STATUS',
                     observerEpoch: observerEpoch,
                     documentID: documentID,
-                    documentGeneration: window.__kasetDocumentGeneration,
+                    documentGeneration: window.__spectoDocumentGeneration,
                     isConnected: isConnected
                 });
             }
 
             function waitForPlayerBar() {
-                const playerBar = __kasetPlayerBar();
+                const playerBar = __spectoPlayerBar();
                 if (playerBar) {
                     setupObserver(playerBar);
                     return;
@@ -337,8 +337,8 @@ extension SingletonPlayerWebView {
                         setTimeout(attachVideoListeners, 500);
                         return;
                     }
-                    if (video.__kasetListenersAttached) return;
-                    video.__kasetListenersAttached = true;
+                    if (video.__spectoListenersAttached) return;
+                    video.__spectoListenersAttached = true;
 
                     // If metadata is already loaded, establish the current media
                     // immediately. Otherwise the first `loadedmetadata` event owns
@@ -348,11 +348,11 @@ extension SingletonPlayerWebView {
                     }
 
                     function handlePlaybackStarted() {
-                        if (__kasetShouldAdvanceEndedReplay(
+                        if (__spectoShouldAdvanceEndedReplay(
                             endedMediaGeneration,
                             mediaGeneration
                         )) {
-                            window.__kasetAdvanceMediaOccurrenceGeneration();
+                            window.__spectoAdvanceMediaOccurrenceGeneration();
                         }
                         endedMediaGeneration = null;
                         startPolling();
@@ -364,28 +364,28 @@ extension SingletonPlayerWebView {
                     video.addEventListener('playing', () => {
                         confirmMediaIdentityOnPlaying(video);
                         bindMediaIdentity(video, false, false);
-                        if (window.__kasetBlockAutoplay) {
+                        if (window.__spectoBlockAutoplay) {
                             try { video.pause(); } catch (_) {}
                             return;
                         }
-                        window.__kasetAutoplayPending = false;
-                        window.__kasetAutoplayAttempts = 0;
-                        window.__kasetAutoplayRetryScheduled = false;
+                        window.__spectoAutoplayPending = false;
+                        window.__spectoAutoplayAttempts = 0;
+                        window.__spectoAutoplayRetryScheduled = false;
                         enforceVolumeNow();
                         restartLyricsPoll(false);
                     });
                     video.addEventListener('pause', stopPolling);
                     video.addEventListener('play', () => {
-                        if (window.__kasetPlaybackSuppressed) video.pause();
+                        if (window.__spectoPlaybackSuppressed) video.pause();
                     });
                     video.addEventListener('ended', () => {
                         if (video !== document.querySelector('video')) return;
                         if (!video.ended) return;
-                        if (video.__kasetEndedReported) return;
-                        video.__kasetEndedReported = true;
-                        const occurrenceGeneration = video.__kasetMediaGeneration || mediaGeneration;
+                        if (video.__spectoEndedReported) return;
+                        video.__spectoEndedReported = true;
+                        const occurrenceGeneration = video.__spectoMediaGeneration || mediaGeneration;
                         endedMediaGeneration = occurrenceGeneration;
-                        video.__kasetEndedOccurrenceGeneration = occurrenceGeneration;
+                        video.__spectoEndedOccurrenceGeneration = occurrenceGeneration;
                         const endedPayload = trackEndedPayload(video);
                         if (!endedPayload) return;
                         sendTrackEnded(endedPayload);
@@ -424,7 +424,7 @@ extension SingletonPlayerWebView {
                     // enforcement later, leaving wrong volume audible for 1-2 seconds.
                     video.addEventListener('volumechange', () => {
                         if (isEnforcingVolume) return;
-                        if (window.__kasetIsSettingVolume) return;
+                        if (window.__spectoIsSettingVolume) return;
                         enforceVolumeNow();
                     });
 
@@ -439,13 +439,13 @@ extension SingletonPlayerWebView {
                     function recoverAutoplayIfNeeded() {
                         bindMediaIdentity(video, false, false);
                         enforceVolumeNow();
-                        if (window.__kasetBlockAutoplay) {
+                        if (window.__spectoBlockAutoplay) {
                             try { video.pause(); } catch (_) {}
                             return;
                         }
                         // Autoplay recovery: YTM sometimes leaves the video paused
                         // after navigation even with the WebKit autoplay allowance.
-                        __kasetAttemptAutoplayRecovery(video, __kasetPlayerBarElement('playPause'));
+                        __spectoAttemptAutoplayRecovery(video, __spectoPlayerBarElement('playPause'));
                     }
 
                     video.addEventListener('canplay', recoverAutoplayIfNeeded);
@@ -480,7 +480,7 @@ extension SingletonPlayerWebView {
                     refreshAdObserver();
                     sendAirPlayStatus();
                     const video = document.querySelector('video');
-                    if (video && !video.__kasetListenersAttached) {
+                    if (video && !video.__spectoListenersAttached) {
                         attachVideoListeners();
                     }
                 });
@@ -524,14 +524,14 @@ extension SingletonPlayerWebView {
                 const source = video.currentSrc || video.src || '';
                 const currentTime = Number.isFinite(video.currentTime) ? video.currentTime : 0;
                 const hasBoundOccurrence = mediaGeneration > 0;
-                const isReplacementElement = hasBoundOccurrence && !video.__kasetMediaGeneration;
+                const isReplacementElement = hasBoundOccurrence && !video.__spectoMediaGeneration;
                 const previousMediaVideoId = mediaVideoId;
                 const sourceChanged = hasBoundOccurrence
                     && (isReplacementElement || source !== mediaSource);
                 const mediaTimeReset = hasBoundOccurrence && currentTime + 2 < lastMediaCurrentTime;
                 const identityChanged = !!videoId && videoId !== mediaVideoId;
 
-                if (__kasetShouldOpenMediaIdentityCorrectionWindow(
+                if (__spectoShouldOpenMediaIdentityCorrectionWindow(
                     videoId,
                     mediaVideoId,
                     sourceChanged,
@@ -549,10 +549,10 @@ extension SingletonPlayerWebView {
                 }
 
                 const hasPendingEndedOccurrence = video.ended
-                    && video.__kasetEndedOccurrenceGeneration !== null;
+                    && video.__spectoEndedOccurrenceGeneration !== null;
                 const resolvesDeferredIdentityRefresh = identityChanged && mediaIdentityNeedsRefresh;
                 const shouldBind = !hasPendingEndedOccurrence && (
-                    __kasetShouldBindMediaOccurrence(
+                    __spectoShouldBindMediaOccurrence(
                         hasBoundOccurrence,
                         sourceChanged,
                         mediaTimeReset,
@@ -563,8 +563,8 @@ extension SingletonPlayerWebView {
                 if (!shouldBind) {
                     if (videoId && (!mediaVideoId || (identityChanged && mediaIdentityNeedsRefresh))) {
                         mediaVideoId = videoId;
-                        video.__kasetBoundVideoId = videoId;
-                        video.__kasetBoundMediaSource = source;
+                        video.__spectoBoundVideoId = videoId;
+                        video.__spectoBoundMediaSource = source;
                         mediaIdentityNeedsRefresh = false;
                         mediaIdentityUncertain = false;
                         mediaIdentityTransitionFromVideoId = '';
@@ -601,11 +601,11 @@ extension SingletonPlayerWebView {
                     mediaIdentityCorrectionShouldAdvanceGeneration = false;
                     mediaIdentityNeedsRefresh = false;
                 }
-                video.__kasetBoundVideoId = videoId;
-                video.__kasetBoundMediaSource = source;
-                video.__kasetMediaGeneration = mediaGeneration;
-                video.__kasetEndedOccurrenceGeneration = null;
-                video.__kasetEndedReported = false;
+                video.__spectoBoundVideoId = videoId;
+                video.__spectoBoundMediaSource = source;
+                video.__spectoMediaGeneration = mediaGeneration;
+                video.__spectoEndedOccurrenceGeneration = null;
+                video.__spectoEndedReported = false;
                 return true;
             }
 
@@ -618,10 +618,10 @@ extension SingletonPlayerWebView {
                 }
             }
 
-            window.__kasetAdvanceMediaGeneration = function() {
+            window.__spectoAdvanceMediaGeneration = function() {
                 const video = document.querySelector('video');
                 if (!video) return false;
-                window.__kasetAdvanceMediaOccurrenceGeneration();
+                window.__spectoAdvanceMediaOccurrenceGeneration();
                 mediaVideoId = currentVideoId();
                 mediaSource = video.currentSrc || video.src || '';
                 mediaIdentityUncertain = !mediaVideoId;
@@ -630,24 +630,24 @@ extension SingletonPlayerWebView {
                 mediaIdentityCorrectionDeadline = 0;
                 mediaIdentityCorrectionShouldAdvanceGeneration = false;
                 mediaIdentityNeedsRefresh = false;
-                video.__kasetBoundVideoId = mediaVideoId;
-                video.__kasetBoundMediaSource = mediaSource;
+                video.__spectoBoundVideoId = mediaVideoId;
+                video.__spectoBoundMediaSource = mediaSource;
                 sendUpdate(true);
                 return true;
             };
 
             function commitExpiredMediaIdentityCorrection() {
-                if (!__kasetShouldCommitMediaIdentityCorrection(
+                if (!__spectoShouldCommitMediaIdentityCorrection(
                     mediaIdentityCorrectionDeadline,
                     Date.now()
                 )) return;
                 if (mediaIdentityCorrectionShouldAdvanceGeneration) {
-                    window.__kasetAdvanceMediaOccurrenceGeneration();
+                    window.__spectoAdvanceMediaOccurrenceGeneration();
                 }
                 const video = document.querySelector('video');
-                if (video && video.__kasetMediaGeneration === mediaGeneration
-                    && video.__kasetBoundVideoId === mediaVideoId) {
-                    video.__kasetBoundMediaSource = mediaSource;
+                if (video && video.__spectoMediaGeneration === mediaGeneration
+                    && video.__spectoBoundVideoId === mediaVideoId) {
+                    video.__spectoBoundMediaSource = mediaSource;
                 }
                 mediaIdentityCorrectionDeadline = 0;
                 mediaIdentityCorrectionShouldAdvanceGeneration = false;
@@ -687,8 +687,8 @@ extension SingletonPlayerWebView {
                     type: 'LYRICS_LINE',
                     observerEpoch: observerEpoch,
                     documentID: documentID,
-                    documentGeneration: window.__kasetDocumentGeneration,
-                    nativePlaybackGeneration: window.__kasetNativePlaybackGeneration || 0,
+                    documentGeneration: window.__spectoDocumentGeneration,
+                    nativePlaybackGeneration: window.__spectoNativePlaybackGeneration || 0,
                     lineIndex: bucket.lineIndex,
                     bucket: bucket.bucket,
                     timeMs: timeMs,
@@ -800,17 +800,17 @@ extension SingletonPlayerWebView {
             function trackEndedPayload(video) {
                 if (!video || video !== document.querySelector('video') || !video.ended) return null;
                 commitExpiredMediaIdentityCorrection();
-                const occurrenceGeneration = video.__kasetEndedOccurrenceGeneration
-                    || video.__kasetMediaGeneration
+                const occurrenceGeneration = video.__spectoEndedOccurrenceGeneration
+                    || video.__spectoMediaGeneration
                     || mediaGeneration;
                 const endedVideoId = mediaIdentityUncertain
                     ? ''
-                    : (video.__kasetBoundVideoId || lastVideoId || currentVideoId() || mediaVideoId);
+                    : (video.__spectoBoundVideoId || lastVideoId || currentVideoId() || mediaVideoId);
                 return {
                     type: 'TRACK_ENDED',
-                    documentGeneration: window.__kasetDocumentGeneration,
-                    nativePlaybackGeneration: window.__kasetNativePlaybackGeneration || 0,
-                    eventIssuedAtMilliseconds: __kasetEventTimestampMilliseconds(),
+                    documentGeneration: window.__spectoDocumentGeneration,
+                    nativePlaybackGeneration: window.__spectoNativePlaybackGeneration || 0,
+                    eventIssuedAtMilliseconds: __spectoEventTimestampMilliseconds(),
                     observerEpoch: observerEpoch,
                     documentID: documentID,
                     videoId: endedVideoId,
@@ -826,7 +826,7 @@ extension SingletonPlayerWebView {
 
             function retryTrackEnded(video, payload, identityRetryDeadline = 0) {
                 if (!video || video !== document.querySelector('video') || !video.ended) return;
-                if (video.__kasetEndedOccurrenceGeneration !== payload.mediaGeneration) return;
+                if (video.__spectoEndedOccurrenceGeneration !== payload.mediaGeneration) return;
                 if (!payload.mediaIdentityUncertain) {
                     sendTrackEnded(payload);
                     return;
@@ -854,7 +854,7 @@ extension SingletonPlayerWebView {
                     );
                     return;
                 }
-                const retryVideoId = video.__kasetBoundVideoId || lastVideoId || currentVideoId() || mediaVideoId;
+                const retryVideoId = video.__spectoBoundVideoId || lastVideoId || currentVideoId() || mediaVideoId;
                 sendTrackEnded(Object.assign({}, payload, {
                     videoId: retryVideoId,
                     mediaIdentityUncertain: false
@@ -865,7 +865,7 @@ extension SingletonPlayerWebView {
                 // Throttle non-forced updates across polling and mutation paths.
                 // If an update is skipped, keep one trailing send so paused/setup
                 // mutations that are not followed by a polling tick still reach Swift.
-                const now = __kasetEventTimestampMilliseconds();
+                const now = __spectoEventTimestampMilliseconds();
                 if (!force) {
                     const elapsed = now - lastUpdateTime;
                     if (elapsed < UPDATE_THROTTLE_MS) {
@@ -890,13 +890,13 @@ extension SingletonPlayerWebView {
                     let isPlaying = video ? !video.paused : false;
 
                     const progressBar = document.querySelector('#progress-bar');
-                    const mediaTiming = __kasetMediaTiming(video, progressBar);
+                    const mediaTiming = __spectoMediaTiming(video, progressBar);
 
                     // Extract track metadata
-                    const playerBar = __kasetPlayerBar();
-                    const titleEl = __kasetPlayerBarElement('title', playerBar);
-                    const artistEl = __kasetPlayerBarElement('byline', playerBar);
-                    const thumbEl = __kasetPlayerBarElement('thumbnail', playerBar);
+                    const playerBar = __spectoPlayerBar();
+                    const titleEl = __spectoPlayerBarElement('title', playerBar);
+                    const artistEl = __spectoPlayerBarElement('byline', playerBar);
+                    const thumbEl = __spectoPlayerBarElement('thumbnail', playerBar);
 
                     const playerData = currentPlayerData();
                     const mediaElement = document.querySelector('video');
@@ -905,7 +905,7 @@ extension SingletonPlayerWebView {
                         && mediaElement.currentSrc
                         && mediaElement.readyState >= 1
                     );
-                    const playbackClock = __kasetPlaybackClock(
+                    const playbackClock = __spectoPlaybackClock(
                         mediaElement,
                         progressBar,
                         hasReadyMedia
@@ -936,7 +936,7 @@ extension SingletonPlayerWebView {
                             && !!mediaIdentityTransitionFromVideoId
                             && videoId !== mediaIdentityTransitionFromVideoId;
                         const lateIdentityRefreshResolved =
-                            __kasetShouldResolveLateMediaIdentityRefresh(
+                            __spectoShouldResolveLateMediaIdentityRefresh(
                                 mediaIdentityNeedsRefresh,
                                 videoId,
                                 mediaVideoId
@@ -944,12 +944,12 @@ extension SingletonPlayerWebView {
                         const identityCorrectionEvidence = initialEmptyIdentityResolved
                             || transitionIdentityResolved
                             || lateIdentityRefreshResolved
-                            || __kasetIsMediaIdentityCorrectionWindowActive(
+                            || __spectoIsMediaIdentityCorrectionWindowActive(
                                 mediaIdentityCorrectionDeadline,
                                 Date.now()
                             );
                         const sourceChanged = source !== mediaSource;
-                        if (__kasetShouldBindMediaIdentity(
+                        if (__spectoShouldBindMediaIdentity(
                             sourceChanged,
                             mediaTimeReset,
                             identityCorrectionEvidence
@@ -965,9 +965,9 @@ extension SingletonPlayerWebView {
                         lastMediaCurrentTime = Number.isFinite(video.currentTime) ? video.currentTime : 0;
                     }
                     const isAd = isAdShowing();
-                    if (video && window.__kasetResumeAdOnly && !isAd) {
-                        window.__kasetResumeAdOnly = false;
-                        window.__kasetPlaybackSuppressed = true;
+                    if (video && window.__spectoResumeAdOnly && !isAd) {
+                        window.__spectoResumeAdOnly = false;
+                        window.__spectoPlaybackSuppressed = true;
                         \(WebPlaybackAudioOutput.stopScript)
                         video.pause();
                         isPlaying = false;
@@ -997,9 +997,9 @@ extension SingletonPlayerWebView {
                     // the title the player reports; until then the status is unknown ('').
                     let likeStatus = '';
                     if (barTitle && barTitle === playerTitle) {
-                        const likeRenderer = __kasetPlayerBarElement('likeRenderer', playerBar);
-                        const likeButton = __kasetPlayerBarElement('likeButton', playerBar);
-                        const dislikeButton = __kasetPlayerBarElement('dislikeButton', playerBar);
+                        const likeRenderer = __spectoPlayerBarElement('likeRenderer', playerBar);
+                        const likeButton = __spectoPlayerBarElement('likeButton', playerBar);
+                        const dislikeButton = __spectoPlayerBarElement('dislikeButton', playerBar);
                         if (likeRenderer) {
                             const status = likeRenderer.getAttribute('like-status');
                             likeStatus = status === 'LIKE' || status === 'DISLIKE' ? status : 'INDIFFERENT';
@@ -1049,8 +1049,8 @@ extension SingletonPlayerWebView {
 
                     bridge.postMessage({
                         type: 'STATE_UPDATE',
-                        documentGeneration: window.__kasetDocumentGeneration,
-                        nativePlaybackGeneration: window.__kasetNativePlaybackGeneration || 0,
+                        documentGeneration: window.__spectoDocumentGeneration,
+                        nativePlaybackGeneration: window.__spectoNativePlaybackGeneration || 0,
                         eventIssuedAtMilliseconds: now,
                         isPlaying: isPlaying,
                         progress: playbackClock.progress,

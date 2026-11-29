@@ -1,11 +1,11 @@
 // UserAccountTests.swift
-// KasetTests
+// SpectoTests
 //
 // Tests for UserAccount model using Swift Testing framework.
 
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - UserAccountTests
 

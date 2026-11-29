@@ -1,6 +1,6 @@
 import Testing
 import WebKit
-@testable import Kaset
+@testable import Specto
 
 @Suite("Playback WebView teardown", .serialized, .tags(.service))
 @MainActor
@@ -69,7 +69,7 @@ struct PlaybackWebViewTeardownTests {
         #if compiler(>=5.9)
             if #available(macOS 15.4, *) {
                 let controller = WKWebExtensionController()
-                let host = KasetWebExtensionHost(controller: controller)
+                let host = SpectoWebExtensionHost(controller: controller)
                 let configuration = WKWebViewConfiguration()
                 configuration.websiteDataStore = .nonPersistent()
                 configuration.webExtensionController = controller

@@ -1,6 +1,6 @@
 import AppKit
 import Testing
-@testable import Kaset
+@testable import Specto
 
 /// Tests for the persisted app appearance override.
 @Suite(.serialized, .tags(.service))

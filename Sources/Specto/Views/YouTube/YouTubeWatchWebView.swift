@@ -10,7 +10,7 @@ import WebKit
 /// watch pages: its own observer script (`#movie_player` instead of
 /// `ytmusic-*` selectors), its own message handler name (`youtubePlayer`),
 /// and a chrome-hiding extraction that leaves only the video surface
-/// visible so the page can dock into native Kaset views.
+/// visible so the page can dock into native Specto views.
 ///
 /// Exactly one of music/video produces audio at a time — `PlaybackArbiter`
 /// enforces the handoff.
@@ -293,7 +293,7 @@ final class YouTubeWatchWebView {
             completionHandler: nil
         )
         webView.evaluateJavaScript(
-            "window.__kasetTargetVolume = \(targetVolume);",
+            "window.__spectoTargetVolume = \(targetVolume);",
             completionHandler: nil
         )
         self.startDocumentNavigation(
@@ -313,7 +313,7 @@ final class YouTubeWatchWebView {
         self.loadGeneration += 1
         self.currentVideoId = nil
         webView.evaluateJavaScript(
-            "window.__kasetStopYTExtraction?.(); document.querySelector('video')?.pause()"
+            "window.__spectoStopYTExtraction?.(); document.querySelector('video')?.pause()"
         ) { _, _ in }
         if let blankURL {
             webView.load(URLRequest(url: blankURL))

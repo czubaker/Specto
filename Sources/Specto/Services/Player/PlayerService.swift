@@ -63,7 +63,7 @@ final class PlayerService: NSObject, PlayerServiceProtocol {
     /// Shared instance for AppleScript access.
     ///
     /// **Safety Invariant:** This property is set exactly once during app initialization
-    /// in `KasetApp.init()` before any AppleScript commands can be received, and is never
+    /// in `SpectoApp.init()` before any AppleScript commands can be received, and is never
     /// modified afterward. The property is `@MainActor`-isolated along with the entire class,
     /// ensuring thread-safe access from AppleScript commands (which run on the main thread).
     ///
@@ -389,7 +389,7 @@ final class PlayerService: NSObject, PlayerServiceProtocol {
     /// Native YouTube Music queue advance waiting for media-bound confirmation.
     /// The visible queue pointer remains on the outgoing entry until the expected
     /// target media is observed. While pending, the persistent player must not
-    /// autoload the target through Kaset's deterministic navigation path.
+    /// autoload the target through Specto's deterministic navigation path.
     var pendingNativeQueueAdvance: PendingNativeQueueAdvance?
 
     var pendingNativeQueueAdvanceGeneration: Int = 0
@@ -433,7 +433,7 @@ final class PlayerService: NSObject, PlayerServiceProtocol {
     /// Whether startup is waiting for YT Music to report its own server-restored track.
     var isAwaitingWebRestoredTrack: Bool = false
 
-    /// Whether Kaset has already issued the one-shot defensive pause while a deferred restored session is awaiting web metadata.
+    /// Whether Specto has already issued the one-shot defensive pause while a deferred restored session is awaiting web metadata.
     var hasIssuedAutoplayPauseDuringDeferredRestore: Bool = false
 
     /// Like status of the current track.
@@ -574,7 +574,7 @@ final class PlayerService: NSObject, PlayerServiceProtocol {
     @ObservationIgnored var smartShuffleFillEpoch = 0
 
     /// UserDefaults key for persisting queue display mode.
-    static let queueDisplayModeKey = "kaset.queue.displayMode"
+    static let queueDisplayModeKey = "specto.queue.displayMode"
 
     /// Undo/redo history for queue (up to 10 states). In-memory only.
     var queueUndoHistory: [QueueState] = []
@@ -902,7 +902,7 @@ final class PlayerService: NSObject, PlayerServiceProtocol {
 
     /// Flag to track when we initiated a track change (to correct YouTube's autoplay interference).
     /// This is set when we call play() and cleared after the track loads.
-    var isKasetInitiatedPlayback: Bool = false
+    var isSpectoInitiatedPlayback: Bool = false
 
     /// Flag to suppress YouTube autoplay after the native queue has finished.
     var shouldSuppressAutoplayAfterQueueEnd: Bool = false
@@ -924,7 +924,7 @@ final class PlayerService: NSObject, PlayerServiceProtocol {
     /// Retries left for injecting a target after a source that was not yet in YouTube Music's queue.
     @ObservationIgnored var webQueueInjectionRetries: (pair: (videoId: String, sourceVideoId: String?), remaining: Int)?
 
-    /// Video ID that Kaset just selected through deterministic queue navigation.
+    /// Video ID that Specto just selected through deterministic queue navigation.
     /// WebView metadata can arrive out of order around manual/media-key skips; keep
     /// this target protected briefly so stale in-queue rows cannot realign `currentIndex` backward.
     var protectedQueueNavigationVideoId: String?

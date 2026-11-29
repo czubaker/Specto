@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - CornerRadius
 
-/// Kaset's corner radius scale. Every rounded rectangle picks one of these
+/// Specto's corner radius scale. Every rounded rectangle picks one of these
 /// steps and draws continuous corners (``SwiftUI/Shape/rounded(_:)``), so
 /// shapes across the app read as one family, as on iOS 26 and macOS 26.
 ///

@@ -51,7 +51,7 @@ struct GeneralSettingsView: View {
                         Text(appearance.displayName).tag(appearance)
                     }
                 }
-                .help(String(localized: "Choose light or dark mode for Kaset, or match the macOS setting"))
+                .help(String(localized: "Choose light or dark mode for Specto, or match the macOS setting"))
 
                 HStack {
                     ColorPicker(String(localized: "Accent Color"), selection: self.$settings.accentColor, supportsOpacity: false)
@@ -73,7 +73,7 @@ struct GeneralSettingsView: View {
                         Text(mode.displayName).tag(mode)
                     }
                 }
-                .help(String(localized: "Use Kaset for YouTube and YouTube Music, or only one of them."))
+                .help(String(localized: "Use Specto for YouTube and YouTube Music, or only one of them."))
 
                 // Haptic Feedback
                 Toggle("Haptic Feedback", isOn: self.$settings.hapticFeedbackEnabled)
@@ -188,7 +188,7 @@ struct GeneralSettingsView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                Link(destination: URL(string: "https://github.com/sozercan/kaset")!) {
+                Link(destination: URL(string: "https://github.com/czubaker/Specto")!) {
                     HStack {
                         Text(String(localized: "GitHub"))
                         Spacer()
@@ -213,7 +213,7 @@ struct GeneralSettingsView: View {
             Button(String(localized: "OK"), role: .cancel) {}
         } message: {
             Text(
-                "Kaset could not remove saved sign-in data. Try signing out again before quitting.",
+                "Specto could not remove saved sign-in data. Try signing out again before quitting.",
                 comment: "Sign-out durable storage failure message"
             )
         }

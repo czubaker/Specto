@@ -1,5 +1,5 @@
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("YouTube loading timeout", .serialized, .tags(.service))
 @MainActor

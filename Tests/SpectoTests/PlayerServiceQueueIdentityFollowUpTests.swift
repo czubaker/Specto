@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 extension PlayerServiceQueueTests {
     @Test("Reorder allows inserting an entry immediately above the current track")

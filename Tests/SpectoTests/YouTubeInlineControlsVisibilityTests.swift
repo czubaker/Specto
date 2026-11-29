@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("YouTube inline controls visibility", .tags(.model))
 struct YouTubeInlineControlsVisibilityTests {

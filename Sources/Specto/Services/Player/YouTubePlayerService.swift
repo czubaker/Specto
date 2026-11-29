@@ -226,7 +226,7 @@ final class YouTubePlayerService {
         case floating
     }
 
-    /// Current surface placement. KasetApp observes this to open/close the
+    /// Current surface placement. SpectoApp observes this to open/close the
     /// floating window.
     private(set) var surfaceLocation: SurfaceLocation = .none
 
@@ -238,7 +238,7 @@ final class YouTubePlayerService {
     private(set) var currentRating: YouTubeRating = .none
 
     /// Set when the floating window asks to dock back into the app.
-    /// KasetApp brings the app to the video source; YouTubeContentView
+    /// SpectoApp brings the app to the video source; YouTubeContentView
     /// opens/adopts the watch view and consumes the request.
     private(set) var popInRequest: YouTubeVideo?
 
@@ -356,7 +356,7 @@ final class YouTubePlayerService {
     private var audioReadSession = 0
 
     /// Client used by rating actions from the playback controls.
-    /// Set once by KasetApp; optional so unit tests don't need it.
+    /// Set once by SpectoApp; optional so unit tests don't need it.
     @ObservationIgnored var youtubeClient: (any YouTubeClientProtocol)?
 
     // MARK: - Hooks
@@ -1611,7 +1611,7 @@ extension YouTubePlayerService {
         isPlaying: Bool,
         wasSuppressed: Bool
     ) {
-        // Kaset's native controls own explicit pause/resume intent. Web playback
+        // Specto's native controls own explicit pause/resume intent. Web playback
         // samples may acknowledge the pause, but cannot revoke it; only a native
         // resume/new-watch action clears `isExplicitPauseIntentActive`.
         let isSuppressed = update.isPlaying

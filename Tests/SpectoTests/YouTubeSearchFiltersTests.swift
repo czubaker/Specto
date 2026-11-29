@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - YouTubeSearchFiltersTests
 
@@ -37,7 +37,7 @@ struct YouTubeSearchFiltersTests {
         ]]]]]]
     }
 
-    @Test("The filter groups come without Type (Kaset's tabs), with decoded params and the one in effect")
+    @Test("The filter groups come without Type (Specto's tabs), with decoded params and the one in effect")
     func parsesGroups() {
         let groups = YouTubeSearchParser.filterGroups(in: Self.response)
         #expect(groups.map(\.title) == ["Upload date", "Prioritize"])

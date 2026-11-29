@@ -3,7 +3,7 @@ import WebKit
 
 // MARK: - ExtensionPermissions
 
-/// The access Kaset grants when loading an extension. Optional permissions are excluded.
+/// The access Specto grants when loading an extension. Optional permissions are excluded.
 struct ExtensionPermissions: Codable, Equatable {
     let permissions: [String]
     let websitePatterns: [String]
@@ -78,9 +78,9 @@ struct ExtensionPermissions: Codable, Equatable {
         case "contextMenus", "menus":
             ExtensionAccessDescription(symbol: "cursorarrow.click", title: String(localized: "Add menu options"), detail: String(localized: "Add its own actions to right-click menus."))
         case "tabs":
-            ExtensionAccessDescription(symbol: "rectangle.on.rectangle", title: String(localized: "See what’s open in Kaset"), detail: String(localized: "Read the names and addresses of its webpages."))
+            ExtensionAccessDescription(symbol: "rectangle.on.rectangle", title: String(localized: "See what’s open in Specto"), detail: String(localized: "Read the names and addresses of its webpages."))
         case "webNavigation":
-            ExtensionAccessDescription(symbol: "arrow.triangle.branch", title: String(localized: "Follow page changes"), detail: String(localized: "See when pages open or change in Kaset."))
+            ExtensionAccessDescription(symbol: "arrow.triangle.branch", title: String(localized: "Follow page changes"), detail: String(localized: "See when pages open or change in Specto."))
         case "webRequest":
             ExtensionAccessDescription(symbol: "network", title: String(localized: "See website connections"), detail: String(localized: "See how pages connect to websites it can access."))
         case "declarativeNetRequest", "declarativeNetRequestWithHostAccess":

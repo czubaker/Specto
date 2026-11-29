@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("WebKit login cookie rollback", .serialized, .tags(.service))
 @MainActor

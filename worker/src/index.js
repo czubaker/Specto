@@ -1,5 +1,5 @@
 /**
- * Kaset Last.fm Proxy Worker
+ * Specto Last.fm Proxy Worker
  *
  * A lightweight Cloudflare Worker that proxies Last.fm API requests.
  * The app sends unsigned requests; this Worker adds api_key and computes
@@ -91,7 +91,7 @@ export default {
 		// --- Health Check ---
 		if (path === "/health" && request.method === "GET") {
 			return new Response(
-				JSON.stringify({ status: "ok", service: "kaset-lastfm-proxy" }),
+				JSON.stringify({ status: "ok", service: "specto-lastfm-proxy" }),
 				{ status: 200, headers: { "Content-Type": "application/json" } },
 			);
 		}

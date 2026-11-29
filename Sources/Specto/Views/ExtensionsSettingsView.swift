@@ -52,7 +52,7 @@ struct ExtensionsSettingsView: View {
             }
 
             Section {
-                Text(String(localized: "Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Kaset."))
+                Text(String(localized: "Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Specto."))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } header: {
@@ -92,7 +92,7 @@ struct ExtensionsSettingsView: View {
             }
             .keyboardShortcut(.defaultAction)
         } message: {
-            Text("\(self.pendingChangeDescription) will take effect after restarting Kaset.")
+            Text("\(self.pendingChangeDescription) will take effect after restarting Specto.")
         }
         .sheet(item: self.$configuringExtensionPage) { extensionPage in
             NavigationStack {
@@ -474,7 +474,7 @@ private struct ExtensionPermissionReviewView: View {
                 self.accessRow(
                     symbol: "exclamationmark.triangle",
                     title: String(localized: "Other access requested"),
-                    detail: String(localized: "Kaset can’t explain this request. Check Technical details before turning it on."),
+                    detail: String(localized: "Specto can’t explain this request. Check Technical details before turning it on."),
                     isSensitive: true
                 )
             }
@@ -554,7 +554,7 @@ private struct ExtensionPermissionReviewView: View {
 
     private var footer: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(String(localized: "Takes effect after restarting Kaset."))
+            Text(String(localized: "Takes effect after restarting Specto."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
 

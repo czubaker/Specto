@@ -1,5 +1,5 @@
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("YouTube playback intent ownership", .serialized, .tags(.service), .timeLimit(.minutes(1)))
 @MainActor

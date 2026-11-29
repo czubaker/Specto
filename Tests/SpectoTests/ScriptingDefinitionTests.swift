@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite(.serialized, .tags(.service))
 struct ScriptingDefinitionTests {
@@ -10,7 +10,7 @@ struct ScriptingDefinitionTests {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .deletingLastPathComponent()
-        let sdefURL = repositoryRoot.appendingPathComponent("Sources/Kaset/Resources/Kaset.sdef")
+        let sdefURL = repositoryRoot.appendingPathComponent("Sources/Specto/Resources/Specto.sdef")
         let data = try Data(contentsOf: sdefURL)
         return try XMLDocument(data: data)
     }
@@ -35,7 +35,7 @@ struct ScriptingDefinitionTests {
         let document = try self.loadScriptingDefinition()
         let classNames = try document.nodes(forXPath: "//command/cocoa/@class").compactMap(\.stringValue)
 
-        #expect(classNames.contains("KasetPlayVideosCommand"))
+        #expect(classNames.contains("SpectoPlayVideosCommand"))
         for className in classNames {
             let commandClass: AnyClass? = NSClassFromString(className)
             #expect(commandClass?.isSubclass(of: NSScriptCommand.self) == true, "\(className) does not resolve")
@@ -53,27 +53,27 @@ struct ScriptingDefinitionTests {
     @Test("Queue-by-ID commands take a list of video IDs and their optional parameters")
     func queueByIdCommandsAreDeclared() throws {
         let document = try self.loadScriptingDefinition()
-        let suite = "//suite[@name='Kaset Suite']"
+        let suite = "//suite[@name='Specto Suite']"
 
         let playVideos = try document.nodes(
             forXPath: "\(suite)/command[@name='play videos' and @code='Kastpvds']"
         )
         #expect(try !playVideos.isEmpty && !document.nodes(forXPath:
-            "\(suite)/command[@name='play videos']/cocoa[@class='KasetPlayVideosCommand']").isEmpty)
+            "\(suite)/command[@name='play videos']/cocoa[@class='SpectoPlayVideosCommand']").isEmpty)
         #expect(try !document.nodes(forXPath:
             "\(suite)/command[@name='play videos']/direct-parameter/type[@type='text' and @list='yes']").isEmpty)
         #expect(try !document.nodes(forXPath:
             "\(suite)/command[@name='play videos']/parameter[@name='starting at' and @type='integer' and @optional='yes']/cocoa[@key='startingAt']").isEmpty)
 
         #expect(try !document.nodes(forXPath:
-            "\(suite)/command[@name='add to queue' and @code='Kastaddq']/cocoa[@class='KasetAddToQueueCommand']").isEmpty)
+            "\(suite)/command[@name='add to queue' and @code='Kastaddq']/cocoa[@class='SpectoAddToQueueCommand']").isEmpty)
         #expect(try !document.nodes(forXPath:
             "\(suite)/command[@name='add to queue']/direct-parameter/type[@type='text' and @list='yes']").isEmpty)
         #expect(try !document.nodes(forXPath:
             "\(suite)/command[@name='add to queue']/parameter[@name='next' and @type='boolean' and @optional='yes']/cocoa[@key='next']").isEmpty)
 
         #expect(try !document.nodes(forXPath:
-            "\(suite)/command[@name='remove from queue' and @code='Kastremq']/cocoa[@class='KasetRemoveFromQueueCommand']").isEmpty)
+            "\(suite)/command[@name='remove from queue' and @code='Kastremq']/cocoa[@class='SpectoRemoveFromQueueCommand']").isEmpty)
         #expect(try !document.nodes(forXPath:
             "\(suite)/command[@name='remove from queue']/direct-parameter[@type='text']").isEmpty)
     }

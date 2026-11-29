@@ -6,7 +6,7 @@ import Foundation
 /// channel with the tab's params, then its continuations. Verified against
 /// api-explorer captures in November 2026 (see docs/api-discovery.md).
 enum ChannelTabParser {
-    /// The tabs Kaset can show, from any browse response of the channel.
+    /// The tabs Specto can show, from any browse response of the channel.
     /// Kinds come from each tab's URL (`/videos`, `/streams`, …), since titles
     /// are localized.
     static func tabs(from data: [String: Any]) -> [YouTubeChannelTab] {

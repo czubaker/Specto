@@ -15,7 +15,7 @@ extension PlayerService {
     /// reconciliation.
     ///
     /// - Returns: Whether progress/play state from this observation belongs to the
-    ///   current Kaset queue target after reconciliation.
+    ///   current Specto queue target after reconciliation.
     func reconcileWebPlaybackMetadata(
         title: String,
         artist: String,
@@ -97,7 +97,7 @@ extension PlayerService {
     }
 
     /// Whether an identity-bearing WebView playback observation belongs to
-    /// Kaset's current queue target. Once a target identity is known, transient
+    /// Specto's current queue target. Once a target identity is known, transient
     /// identityless ticks are rejected because they may belong to the outgoing video.
     func observedPlaybackMatchesCurrentTarget(videoId observedVideoId: String?) -> Bool {
         guard let expectedVideoId = self.expectedPlaybackVideoId else { return true }
@@ -160,7 +160,7 @@ extension PlayerService {
         )
         self.state = .loading
         self.songNearingEnd = false
-        self.isKasetInitiatedPlayback = false
+        self.isSpectoInitiatedPlayback = false
 
         Task {
             try? await Task.sleep(for: Self.nativeQueueAdvanceTimeout)

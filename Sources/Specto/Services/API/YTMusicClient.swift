@@ -2225,7 +2225,7 @@ final class YTMusicClient: YTMusicClientProtocol {
 /// Resolves the YouTube Music web client's current Innertube API key without storing it in source.
 @MainActor
 final class YTMusicAPIKeyResolver {
-    nonisolated static let environmentVariable = "KASET_YTMUSIC_API_KEY"
+    nonisolated static let environmentVariable = "SPECTO_YTMUSIC_API_KEY"
     nonisolated static let defaultWebClientURL = URL(string: "https://music.youtube.com")!
 
     private let session: URLSession

@@ -5,14 +5,14 @@ import Foundation
 /// Provides "What's New" entries from GitHub release notes, with a static fallback.
 enum WhatsNewProvider {
     /// GitHub repo for fetching release notes.
-    private static let owner = "sozercan"
-    private static let repo = "kaset"
+    private static let owner = "czubaker"
+    private static let repo = "Specto"
 
     /// Static fallback entries used when the network is unavailable.
     static let fallbackCollection: [WhatsNew] = [
         WhatsNew(
             version: "1.0.0",
-            title: "What's New in Kaset",
+            title: "What's New in Specto",
             features: [
                 .init(
                     icon: "play.circle.fill",
@@ -35,7 +35,7 @@ enum WhatsNewProvider {
                     subtitle: "Browse public music and videos without signing in"
                 ),
             ],
-            learnMoreURL: URL(string: "https://github.com/sozercan/kaset/releases")
+            learnMoreURL: URL(string: "https://github.com/czubaker/Specto/releases")
         ),
     ]
 
@@ -163,7 +163,7 @@ enum WhatsNewProvider {
         let versionString = tagName.hasPrefix("v") ? String(tagName.dropFirst()) : tagName
         let version = WhatsNew.Version(stringLiteral: versionString)
         let name = json["name"] as? String
-        let title = name ?? "What's New in Kaset \(versionString)"
+        let title = name ?? "What's New in Specto \(versionString)"
 
         return WhatsNew(
             version: version,

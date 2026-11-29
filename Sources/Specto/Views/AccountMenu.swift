@@ -1,5 +1,5 @@
 // AccountMenu.swift
-// Kaset
+// Specto
 //
 // The account avatar at the trailing end of the main window's toolbar, and its
 // menu: the account and its switching, then the app's own items.

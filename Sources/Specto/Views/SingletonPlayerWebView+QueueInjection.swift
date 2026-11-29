@@ -8,12 +8,12 @@ extension SingletonPlayerWebView {
         guard let webView else { return }
         let script = """
         (function() {
-            if (typeof window.__kasetCancelQueueInjectionAttempt === 'function') {
-                window.__kasetCancelQueueInjectionAttempt();
+            if (typeof window.__spectoCancelQueueInjectionAttempt === 'function') {
+                window.__spectoCancelQueueInjectionAttempt();
             }
-            window.__kasetQueueInjectionAttemptId = null;
-            window.__kasetQueueInjectionReport = null;
-            window.__kasetCancelQueueInjectionAttempt = null;
+            window.__spectoQueueInjectionAttemptId = null;
+            window.__spectoQueueInjectionReport = null;
+            window.__spectoCancelQueueInjectionAttempt = null;
             return 'cancelled';
         })();
         """
@@ -22,7 +22,7 @@ extension SingletonPlayerWebView {
 
     /// Injects a song into YouTube Music's native "Up Next" queue.
     ///
-    /// The player-bar **Play next** item already carries a `queueAddEndpoint`. Kaset
+    /// The player-bar **Play next** item already carries a `queueAddEndpoint`. Specto
     /// temporarily substitutes its queue-target video ID, invokes the menu item's
     /// native click path, and immediately restores the endpoint. The attempt is
     /// trusted only after the visible queue model confirms the expected target after
@@ -75,8 +75,8 @@ extension SingletonPlayerWebView {
             const bridge = window.webkit && window.webkit.messageHandlers
                 && window.webkit.messageHandlers.singletonPlayer;
             const injectionAttemptId = \(attemptGeneration);
-            const documentID = Number(window.__kasetDocumentID || 0);
-            const documentGeneration = Number(window.__kasetDocumentGeneration || 0);
+            const documentID = Number(window.__spectoDocumentID || 0);
+            const documentGeneration = Number(window.__spectoDocumentGeneration || 0);
             const startedAt = Date.now();
             let menuObserver = null;
             let menuWaitTimerId = null;
@@ -87,8 +87,8 @@ extension SingletonPlayerWebView {
             let didDispatchCommand = false;
             \(Self.playerBarLookupFunctionJS)
 
-            if (typeof window.__kasetCancelQueueInjectionAttempt === 'function') {
-                window.__kasetCancelQueueInjectionAttempt();
+            if (typeof window.__spectoCancelQueueInjectionAttempt === 'function') {
+                window.__spectoCancelQueueInjectionAttempt();
             }
 
             function clearTimer(timerId) {
@@ -96,10 +96,10 @@ extension SingletonPlayerWebView {
             }
 
             function clearGlobals() {
-                if (window.__kasetQueueInjectionAttemptId !== injectionAttemptId) return;
-                window.__kasetQueueInjectionAttemptId = null;
-                window.__kasetQueueInjectionReport = null;
-                window.__kasetCancelQueueInjectionAttempt = null;
+                if (window.__spectoQueueInjectionAttemptId !== injectionAttemptId) return;
+                window.__spectoQueueInjectionAttemptId = null;
+                window.__spectoQueueInjectionReport = null;
+                window.__spectoCancelQueueInjectionAttempt = null;
             }
 
             function dismissPlayerMenu() {
@@ -148,9 +148,9 @@ extension SingletonPlayerWebView {
                 finishAttempt();
             }
 
-            window.__kasetQueueInjectionAttemptId = injectionAttemptId;
-            window.__kasetQueueInjectionReport = report;
-            window.__kasetCancelQueueInjectionAttempt = cancelAttempt;
+            window.__spectoQueueInjectionAttemptId = injectionAttemptId;
+            window.__spectoQueueInjectionReport = report;
+            window.__spectoCancelQueueInjectionAttempt = cancelAttempt;
 
             function collectVideoIds(root) {
                 const ids = [];
@@ -179,7 +179,7 @@ extension SingletonPlayerWebView {
             }
 
             function queueItemIsCurrent(item) {
-                if (item.__kasetIsCurrent === true) return true;
+                if (item.__spectoIsCurrent === true) return true;
                 if (typeof item.hasAttribute === 'function'
                     && (item.hasAttribute('selected')
                         || item.hasAttribute('is-playlist-panel-video-renderer-selected'))) {
@@ -298,7 +298,7 @@ extension SingletonPlayerWebView {
             }
 
             function dispatchVerifiedQueueClick(menuItems) {
-                if (window.__kasetQueueInjectionAttemptId !== injectionAttemptId) return false;
+                if (window.__spectoQueueInjectionAttemptId !== injectionAttemptId) return false;
                 const targetItem = findPlayNextItem(menuItems);
                 if (!targetItem) {
                     report(false, 'play-next-item-not-found');
@@ -392,7 +392,7 @@ extension SingletonPlayerWebView {
 
                 const verificationStartedAt = Date.now();
                 function verifyQueuedTarget() {
-                    if (didReport || window.__kasetQueueInjectionAttemptId !== injectionAttemptId) {
+                    if (didReport || window.__spectoQueueInjectionAttemptId !== injectionAttemptId) {
                         return;
                     }
                     const items = currentQueueItems();
@@ -421,9 +421,9 @@ extension SingletonPlayerWebView {
             }
 
             function findPlayerBarMenuButton() {
-                const playerBar = __kasetPlayerBar();
+                const playerBar = __spectoPlayerBar();
                 if (!playerBar) return null;
-                const menuButton = __kasetPlayerBarElement('menu', playerBar);
+                const menuButton = __spectoPlayerBarElement('menu', playerBar);
                 if (menuButton) return menuButton;
 
                 // Compatibility fallback for the newer player-bar button shape.
@@ -433,7 +433,7 @@ extension SingletonPlayerWebView {
             }
 
             function openPlayerBarMenuWhenReady() {
-                if (didReport || window.__kasetQueueInjectionAttemptId !== injectionAttemptId) return;
+                if (didReport || window.__spectoQueueInjectionAttemptId !== injectionAttemptId) return;
                 const playerBarMenuButton = findPlayerBarMenuButton();
                 if (!playerBarMenuButton) {
                     if (Date.now() - startedAt < 8000) {
@@ -450,7 +450,7 @@ extension SingletonPlayerWebView {
                 let didInspectOpenMenu = false;
                 function tryDispatchFromMenu() {
                     if (didReport || didDispatchCommand || didInspectOpenMenu
-                        || window.__kasetQueueInjectionAttemptId !== injectionAttemptId) {
+                        || window.__spectoQueueInjectionAttemptId !== injectionAttemptId) {
                         return;
                     }
                     const menuItems = document.querySelectorAll(

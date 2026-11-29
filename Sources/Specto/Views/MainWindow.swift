@@ -236,7 +236,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                 if self.authService.isCookieRestoreUnavailable {
                     SignInRequiredView(
                         title: String(localized: "Sign-In Temporarily Unavailable"),
-                        message: String(localized: "Kaset could not read saved sign-in data. Retry to restore your session.")
+                        message: String(localized: "Specto could not read saved sign-in data. Retry to restore your session.")
                     )
                 } else if self.authService.state.isInitializing {
                     // Show loading while checking login status to avoid guest-content flash
@@ -624,7 +624,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             Button(String(localized: "OK"), role: .cancel) {}
         } message: {
             Text(
-                "Kaset could not remove saved sign-in data. Try signing out again before quitting.",
+                "Specto could not remove saved sign-in data. Try signing out again before quitting.",
                 comment: "Sign-out durable storage failure message"
             )
         }
@@ -1177,7 +1177,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     private func signInRequiredView(for item: NavigationItem) -> some View {
         SignInRequiredView(
             title: String(localized: "Sign in to use \(item.displayName)"),
-            message: String(localized: "Kaset works without login for public browsing, search, and playback. Sign in to access personal music collections.")
+            message: String(localized: "Specto works without login for public browsing, search, and playback. Sign in to access personal music collections.")
         )
     }
 
@@ -1247,7 +1247,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                     await self.presentCurrentWhatsNew()
                 }
             }
-            // KasetApp's state-keyed root task owns account loading for every
+            // SpectoApp's state-keyed root task owns account loading for every
             // authenticated transition, after startup playback cleanup.
             // If we just completed login/reauth, refresh content. This handles
             // the case where cookies were unavailable during initial load and

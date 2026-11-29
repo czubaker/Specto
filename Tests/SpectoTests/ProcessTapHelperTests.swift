@@ -1,6 +1,6 @@
 import CoreAudio
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite(.tags(.service))
 struct ProcessTapHelperTests {
@@ -13,7 +13,7 @@ struct ProcessTapHelperTests {
             ],
             ourPID: 42,
             ownedChildPIDs: [],
-            hostProcessNames: ["Kaset"]
+            hostProcessNames: ["Specto"]
         )
 
         #expect(objects == [11])
@@ -28,7 +28,7 @@ struct ProcessTapHelperTests {
             ],
             ourPID: 42,
             ownedChildPIDs: [301],
-            hostProcessNames: ["Kaset"]
+            hostProcessNames: ["Specto"]
         )
 
         #expect(objects == [21])
@@ -43,7 +43,7 @@ struct ProcessTapHelperTests {
             ],
             ourPID: 42,
             ownedChildPIDs: [],
-            hostProcessNames: ["Kaset"]
+            hostProcessNames: ["Specto"]
         )
 
         #expect(objects.isEmpty)
@@ -53,12 +53,12 @@ struct ProcessTapHelperTests {
     func selectOwnedAudioObjectsMatchesLegacyProcessName() {
         let objects = ProcessTapHelper.selectOwnedAudioObjects(
             from: [
-                .init(objectID: 41, pid: 501, parentPID: -1, processName: "Kaset Web Content", launcherName: nil),
+                .init(objectID: 41, pid: 501, parentPID: -1, processName: "Specto Web Content", launcherName: nil),
                 .init(objectID: 42, pid: 502, parentPID: -1, processName: "Safari Web Content", launcherName: nil),
             ],
             ourPID: 42,
             ownedChildPIDs: [],
-            hostProcessNames: ["Kaset"]
+            hostProcessNames: ["Specto"]
         )
 
         #expect(objects == [41])
@@ -68,12 +68,12 @@ struct ProcessTapHelperTests {
     func selectOwnedAudioObjectsMatchesLauncherName() {
         let objects = ProcessTapHelper.selectOwnedAudioObjects(
             from: [
-                .init(objectID: 51, pid: 601, parentPID: -1, processName: nil, launcherName: "Kaset Networking"),
+                .init(objectID: 51, pid: 601, parentPID: -1, processName: nil, launcherName: "Specto Networking"),
                 .init(objectID: 52, pid: 602, parentPID: -1, processName: nil, launcherName: "Safari Networking"),
             ],
             ourPID: 42,
             ownedChildPIDs: [],
-            hostProcessNames: ["Kaset"]
+            hostProcessNames: ["Specto"]
         )
 
         #expect(objects == [51])

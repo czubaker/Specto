@@ -11,9 +11,9 @@ extension YouTubeWatchWebView {
         guard self.documentGeneration.accepts(generation: generation) else { return }
         webView.evaluateJavaScript(
             """
-            if (window.__kasetDocumentGeneration === \(generation)) {
+            if (window.__spectoDocumentGeneration === \(generation)) {
                 const video = document.querySelector('video');
-                if (video) { video.__kasetEndedReported = true; }
+                if (video) { video.__spectoEndedReported = true; }
             }
             """,
             completionHandler: nil
@@ -25,7 +25,7 @@ extension YouTubeWatchWebView {
     /// Posts event-driven `STATE_UPDATE` and `VIDEO_ENDED` messages to the
     /// `youtubePlayer` bridge. Progress updates are driven by media events, with
     /// forced final updates on pause/seek/end, so paused pages do not keep a 1 Hz
-    /// bridge loop alive. Also enforces the Kaset-managed volume target the same
+    /// bridge loop alive. Also enforces the Specto-managed volume target the same
     /// way the music observer does.
     static var observerScript: String {
         """
@@ -141,17 +141,17 @@ extension YouTubeWatchWebView {
                         }
                     }
                     const isLiveDvr = liveWindowStart !== null;
-                    window.__kasetLiveWindowStart = liveWindowStart;
-                    const pendingSeekApplied = window.__kasetPendingSeekApplied === true;
-                    const pendingSeekFailed = window.__kasetPendingSeekFailed === true;
-                    const pendingSeekTarget = window.__kasetPendingSeekResultTarget;
-                    const pendingSeekVideoId = window.__kasetPendingSeekResultVideoId || '';
-                    const pendingSeekAttempt = window.__kasetPendingSeekAttempt;
-                    const nativePausePending = window.__kasetNativePausePending === true;
+                    window.__spectoLiveWindowStart = liveWindowStart;
+                    const pendingSeekApplied = window.__spectoPendingSeekApplied === true;
+                    const pendingSeekFailed = window.__spectoPendingSeekFailed === true;
+                    const pendingSeekTarget = window.__spectoPendingSeekResultTarget;
+                    const pendingSeekVideoId = window.__spectoPendingSeekResultVideoId || '';
+                    const pendingSeekAttempt = window.__spectoPendingSeekAttempt;
+                    const nativePausePending = window.__spectoNativePausePending === true;
                     bridge.postMessage({
                         type: 'STATE_UPDATE',
-                        documentGeneration: window.__kasetDocumentGeneration,
-                        mediaGeneration: video.__kasetMediaGeneration || mediaGeneration,
+                        documentGeneration: window.__spectoDocumentGeneration,
+                        mediaGeneration: video.__spectoMediaGeneration || mediaGeneration,
                         isPlaying: !video.paused && !video.ended,
                         progress: isLiveDvr
                             ? Math.max(0, (video.currentTime || 0) - liveWindowStart)
@@ -162,7 +162,7 @@ extension YouTubeWatchWebView {
                         hasReadyMedia: hasReadyMedia,
                         hasMediaError: hasMediaError,
                         videoId: videoId,
-                        boundVideoId: video.__kasetBoundVideoId || '',
+                        boundVideoId: video.__spectoBoundVideoId || '',
                         title: currentTitle(),
                         isAd: isAdShowing(),
                         isLive: isLive,
@@ -179,14 +179,14 @@ extension YouTubeWatchWebView {
                             ? performance.timeOrigin + performance.now()
                             : Date.now()
                     });
-                    if (pendingSeekApplied) window.__kasetPendingSeekApplied = false;
-                    if (pendingSeekFailed) window.__kasetPendingSeekFailed = false;
+                    if (pendingSeekApplied) window.__spectoPendingSeekApplied = false;
+                    if (pendingSeekFailed) window.__spectoPendingSeekFailed = false;
                     if (pendingSeekApplied || pendingSeekFailed) {
-                        window.__kasetPendingSeekResultTarget = null;
-                        window.__kasetPendingSeekResultVideoId = null;
+                        window.__spectoPendingSeekResultTarget = null;
+                        window.__spectoPendingSeekResultVideoId = null;
                     }
                 } catch (e) {
-                    console.log('[KasetYT] update error: ' + e);
+                    console.log('[SpectoYT] update error: ' + e);
                 }
             }
 
@@ -194,12 +194,12 @@ extension YouTubeWatchWebView {
                 if (!video || video !== videoEl()) { return; }
                 const videoId = currentVideoId();
                 const resolvedVideoId = videoId
-                    || (!video.__kasetBoundVideoId
-                        ? (window.__kasetPendingSeekVideoId || '')
+                    || (!video.__spectoBoundVideoId
+                        ? (window.__spectoPendingSeekVideoId || '')
                         : '');
                 const source = video.currentSrc || video.src || '';
                 const currentTime = Number.isFinite(video.currentTime) ? video.currentTime : 0;
-                const hasBoundOccurrence = !!video.__kasetMediaGeneration;
+                const hasBoundOccurrence = !!video.__spectoMediaGeneration;
                 const isReplacementElement = !hasBoundOccurrence && mediaGeneration > 0;
                 const previousMediaVideoId = mediaVideoId;
                 const sourceChanged = hasBoundOccurrence && source !== mediaSource;
@@ -216,7 +216,7 @@ extension YouTubeWatchWebView {
                 if (!shouldBind) {
                     if (identityBecameKnown || (identityChanged && mediaIdentityNeedsRefresh)) {
                         mediaVideoId = resolvedVideoId;
-                        video.__kasetBoundVideoId = resolvedVideoId;
+                        video.__spectoBoundVideoId = resolvedVideoId;
                         mediaIdentityNeedsRefresh = false;
                     }
                     if (!identityChanged) lastMediaCurrentTime = currentTime;
@@ -229,45 +229,45 @@ extension YouTubeWatchWebView {
                 lastMediaCurrentTime = currentTime;
                 mediaIdentityNeedsRefresh = (isReplacementElement || sourceChanged || mediaTimeReset)
                     && (!resolvedVideoId || resolvedVideoId === previousMediaVideoId);
-                video.__kasetMediaGeneration = mediaGeneration;
-                video.__kasetEndedReported = false;
-                video.__kasetBoundVideoId = resolvedVideoId;
-                window.__kasetPendingSeekInFlightAttempt = null;
+                video.__spectoMediaGeneration = mediaGeneration;
+                video.__spectoEndedReported = false;
+                video.__spectoBoundVideoId = resolvedVideoId;
+                window.__spectoPendingSeekInFlightAttempt = null;
             }
 
             function armEndedOccurrence(video) {
                 if (!video || video !== videoEl() || video.ended) { return; }
                 bindVideoIdentity(video, false);
-                if (video.__kasetEndedReported === true) {
+                if (video.__spectoEndedReported === true) {
                     mediaGeneration += 1;
-                    video.__kasetMediaGeneration = mediaGeneration;
+                    video.__spectoMediaGeneration = mediaGeneration;
                 }
-                video.__kasetEndedReported = false;
+                video.__spectoEndedReported = false;
             }
 
             function sendEnded(video) {
-                if (video !== videoEl() || !video.ended || video.__kasetEndedReported === true) {
+                if (video !== videoEl() || !video.ended || video.__spectoEndedReported === true) {
                     return;
                 }
-                video.__kasetEndedReported = true;
+                video.__spectoEndedReported = true;
                 bridge.postMessage({
                     type: 'VIDEO_ENDED',
-                    documentGeneration: window.__kasetDocumentGeneration,
-                    mediaGeneration: video.__kasetMediaGeneration || mediaGeneration,
-                    pendingSeekAttempt: window.__kasetPendingSeekAttempt,
+                    documentGeneration: window.__spectoDocumentGeneration,
+                    mediaGeneration: video.__spectoMediaGeneration || mediaGeneration,
+                    pendingSeekAttempt: window.__spectoPendingSeekAttempt,
                     eventIssuedAtMilliseconds: Date.now(),
-                    videoId: video.__kasetBoundVideoId || currentVideoId(),
+                    videoId: video.__spectoBoundVideoId || currentVideoId(),
                     isAd: isAdShowing()
                 });
             }
 
             function enforceVolume(video) {
-                if (typeof window.__kasetApplyTargetVolume === 'function') {
-                    window.__kasetApplyTargetVolume(video);
+                if (typeof window.__spectoApplyTargetVolume === 'function') {
+                    window.__spectoApplyTargetVolume(video);
                     return;
                 }
-                const target = window.__kasetTargetVolume;
-                // YouTube persists its own mute state across sessions; Kaset
+                const target = window.__spectoTargetVolume;
+                // YouTube persists its own mute state across sessions; Specto
                 // owns audio, so unmute whenever our target volume is audible.
                 if (typeof target === 'number' && target > 0 && video.muted) {
                     video.muted = false;
@@ -292,17 +292,17 @@ extension YouTubeWatchWebView {
             // The <video> is created by the player JS after navigation and may
             // not be seekable immediately, so this is called from attach() and
             // media readiness/progress events until metadata is ready. Scoped to
-            // this document: window.__kasetPendingSeek is re-injected per page
+            // this document: window.__spectoPendingSeek is re-injected per page
             // load, so it cannot leak into a later video.
             function applyPendingSeek(video) {
-                const target = window.__kasetPendingSeek;
+                const target = window.__spectoPendingSeek;
                 if (typeof target !== 'number') { return; }
                 // An ad can expose the creative's video ID; never consume the
                 // requested content seek against advertisement media.
                 if (isAdShowing()) { return; }
                 if (video.readyState < 1 || !video.currentSrc) { return; }
-                const expectedVideoId = window.__kasetPendingSeekVideoId;
-                const boundVideoId = video.__kasetBoundVideoId || '';
+                const expectedVideoId = window.__spectoPendingSeekVideoId;
+                const boundVideoId = video.__spectoBoundVideoId || '';
                 if (expectedVideoId && boundVideoId !== expectedVideoId) {
                     // Metadata can lead the physical media during SPA changes.
                     // Keep the target armed until this element is actually bound
@@ -310,22 +310,22 @@ extension YouTubeWatchWebView {
                     return;
                 }
                 if (!video.seekable || video.seekable.length === 0) { return; }
-                const seekAttempt = window.__kasetPendingSeekAttempt || 0;
-                window.__kasetPendingSeekAttempt = seekAttempt;
-                if (window.__kasetPendingSeekInFlightAttempt === seekAttempt) { return; }
-                window.__kasetPendingSeekInFlightAttempt = seekAttempt;
+                const seekAttempt = window.__spectoPendingSeekAttempt || 0;
+                window.__spectoPendingSeekAttempt = seekAttempt;
+                if (window.__spectoPendingSeekInFlightAttempt === seekAttempt) { return; }
+                window.__spectoPendingSeekInFlightAttempt = seekAttempt;
                 try {
-                    const seekMediaGeneration = video.__kasetMediaGeneration || 0;
+                    const seekMediaGeneration = video.__spectoMediaGeneration || 0;
                     const seekSource = video.currentSrc;
                     function stillOwnsSeekOperation() {
                         return video === videoEl()
-                            && window.__kasetPendingSeek === target
-                            && (window.__kasetPendingSeekVideoId || '') === (expectedVideoId || '')
-                            && (video.__kasetBoundVideoId || '') === (expectedVideoId || '')
-                            && (video.__kasetMediaGeneration || 0) === seekMediaGeneration
+                            && window.__spectoPendingSeek === target
+                            && (window.__spectoPendingSeekVideoId || '') === (expectedVideoId || '')
+                            && (video.__spectoBoundVideoId || '') === (expectedVideoId || '')
+                            && (video.__spectoMediaGeneration || 0) === seekMediaGeneration
                             && video.currentSrc === seekSource
-                            && window.__kasetPendingSeekAttempt === seekAttempt
-                            && window.__kasetPendingSeekInFlightAttempt === seekAttempt;
+                            && window.__spectoPendingSeekAttempt === seekAttempt
+                            && window.__spectoPendingSeekInFlightAttempt === seekAttempt;
                     }
                     const firstSeekable = video.seekable.start(0);
                     const lastSeekable = video.seekable.end(video.seekable.length - 1);
@@ -333,38 +333,38 @@ extension YouTubeWatchWebView {
                     // A rewindable live stream's positions count from its
                     // seekable window's start (see sendUpdate), whether or
                     // not the element reports a finite duration.
-                    const isLiveWindow = typeof window.__kasetLiveWindowStart === 'number';
+                    const isLiveWindow = typeof window.__spectoLiveWindowStart === 'number';
                     const resolvedTarget = isLiveWindow
                         ? Math.min(Math.max(firstSeekable + target, firstSeekable), lastSeekable)
                         : hasFiniteDuration
                             ? Math.min(Math.max(target, 0), video.duration)
                             : Math.min(Math.max(target, firstSeekable), lastSeekable);
-                    window.__kasetPendingSeekWaits = 0;
+                    window.__spectoPendingSeekWaits = 0;
                     video.currentTime = resolvedTarget;
                     function reportSeekResult() {
                         if (!stillOwnsSeekOperation()) return;
                         if (Math.abs(video.currentTime - resolvedTarget) <= 1.5) {
-                            window.__kasetPendingSeek = null;
-                            window.__kasetPendingSeekVideoId = null;
-                            window.__kasetPendingSeekWaits = 0;
-                            window.__kasetPendingSeekApplied = true;
-                            window.__kasetPendingSeekResultTarget = target;
-                            window.__kasetPendingSeekResultVideoId = expectedVideoId
+                            window.__spectoPendingSeek = null;
+                            window.__spectoPendingSeekVideoId = null;
+                            window.__spectoPendingSeekWaits = 0;
+                            window.__spectoPendingSeekApplied = true;
+                            window.__spectoPendingSeekResultTarget = target;
+                            window.__spectoPendingSeekResultVideoId = expectedVideoId
                                 || currentVideoId()
-                                || video.__kasetBoundVideoId
+                                || video.__spectoBoundVideoId
                                 || '';
                         } else {
-                            window.__kasetPendingSeek = null;
-                            window.__kasetPendingSeekVideoId = null;
-                            window.__kasetPendingSeekWaits = 0;
-                            window.__kasetPendingSeekFailed = true;
-                            window.__kasetPendingSeekResultTarget = target;
-                            window.__kasetPendingSeekResultVideoId = expectedVideoId
+                            window.__spectoPendingSeek = null;
+                            window.__spectoPendingSeekVideoId = null;
+                            window.__spectoPendingSeekWaits = 0;
+                            window.__spectoPendingSeekFailed = true;
+                            window.__spectoPendingSeekResultTarget = target;
+                            window.__spectoPendingSeekResultVideoId = expectedVideoId
                                 || currentVideoId()
-                                || video.__kasetBoundVideoId
+                                || video.__spectoBoundVideoId
                                 || '';
                         }
-                        window.__kasetPendingSeekInFlightAttempt = null;
+                        window.__spectoPendingSeekInFlightAttempt = null;
                         sendUpdate(true);
                     }
                     // Re-assert once if the player clobbers currentTime back near 0,
@@ -379,8 +379,8 @@ extension YouTubeWatchWebView {
                         reportSeekResult();
                     }, 400);
                 } catch (e) {
-                    if (window.__kasetPendingSeekInFlightAttempt === seekAttempt) {
-                        window.__kasetPendingSeekInFlightAttempt = null;
+                    if (window.__spectoPendingSeekInFlightAttempt === seekAttempt) {
+                        window.__spectoPendingSeekInFlightAttempt = null;
                     }
                 }
             }
@@ -390,7 +390,7 @@ extension YouTubeWatchWebView {
                     const toggle = document.querySelector('.ytp-autonav-toggle-button');
                     if (toggle && toggle.getAttribute('aria-checked') === 'true') {
                         toggle.click();
-                        console.log('[KasetYT] Disabled YouTube autonav');
+                        console.log('[SpectoYT] Disabled YouTube autonav');
                     }
                 } catch (e) {}
             }
@@ -412,7 +412,7 @@ extension YouTubeWatchWebView {
                 const video = eventVideo(event);
                 if (!video) return;
                 if (event && event.type === 'pause') {
-                    window.__kasetNativePausePending = false;
+                    window.__spectoNativePausePending = false;
                 }
                 if (event && (event.type === 'loadedmetadata' || event.type === 'canplay')) {
                     bindVideoIdentity(video, true);
@@ -448,19 +448,19 @@ extension YouTubeWatchWebView {
                 const video = videoEl();
                 if (!video) { return false; }
                 const videoId = currentVideoId();
-                if (video.__kasetAttached) {
+                if (video.__spectoAttached) {
                     applyPendingSeek(video);
-                    if (videoId && video.__kasetAttachedVideoId !== videoId) {
-                        video.__kasetAttachedVideoId = videoId;
+                    if (videoId && video.__spectoAttachedVideoId !== videoId) {
+                        video.__spectoAttachedVideoId = videoId;
                         bindVideoIdentity(video, true);
                         armEndedOccurrence(video);
                         sendUpdate(true);
                     }
                     return true;
                 }
-                video.__kasetAttached = true;
-                video.__kasetAttachedVideoId = videoId || '';
-                video.__kasetEndedReported = false;
+                video.__spectoAttached = true;
+                video.__spectoAttachedVideoId = videoId || '';
+                video.__spectoEndedReported = false;
                 bindVideoIdentity(video, video.readyState >= 1);
                 armEndedOccurrence(video);
                 attachRetryCount = 0;
@@ -532,11 +532,11 @@ extension YouTubeWatchWebView {
         """
         (function() {
             try {
-                if (typeof window.__kasetStopYTExtraction === 'function') {
-                    window.__kasetStopYTExtraction();
+                if (typeof window.__spectoStopYTExtraction === 'function') {
+                    window.__spectoStopYTExtraction();
                 }
             } catch (e) {}
-            ['kaset-yt-blackout', 'kaset-yt-video-style'].forEach(function(id) {
+            ['specto-yt-blackout', 'specto-yt-video-style'].forEach(function(id) {
                 const style = document.getElementById(id);
                 if (style && style.parentNode) { style.parentNode.removeChild(style); }
             });
@@ -547,13 +547,13 @@ extension YouTubeWatchWebView {
     /// Document-start blackout: the page is black from its very first paint
     /// so YouTube's layout never flashes before extraction runs. Uses
     /// element selectors only, so the extraction script's class-based
-    /// `.kaset-visible` chain (and caption whitelists) win once applied.
+    /// `.specto-visible` chain (and caption whitelists) win once applied.
     static var blackoutScript: String {
         """
         (function() {
             'use strict';
             const style = document.createElement('style');
-            style.id = 'kaset-yt-blackout';
+            style.id = 'specto-yt-blackout';
             style.textContent = `
                 html, body { background: #000 !important; }
                 html *, body * { visibility: hidden !important; }
@@ -568,7 +568,7 @@ extension YouTubeWatchWebView {
     ///
     /// Same ancestor-chain visibility approach as the music video mode
     /// (`SingletonPlayerWebView+VideoMode`), targeting the watch-page DOM.
-    /// Defines `window.__kasetExtractVideo()` and runs it; `didFinish` calls
+    /// Defines `window.__spectoExtractVideo()` and runs it; `didFinish` calls
     /// it again for cached/fast loads. Enforcement uses bounded RAF bursts plus
     /// a DOM observer so steady state does not keep a per-frame loop alive.
     static var extractionScript: String {
@@ -576,7 +576,7 @@ extension YouTubeWatchWebView {
         (function() {
             'use strict';
 
-            const styleId = 'kaset-yt-video-style';
+            const styleId = 'specto-yt-video-style';
             const MAX_ENFORCEMENT_FRAMES = 12;
             const MUTATION_ENFORCEMENT_FRAMES = 6;
 
@@ -595,7 +595,7 @@ extension YouTubeWatchWebView {
                     }
 
                     /* Show precisely the video's ancestor chain */
-                    .kaset-visible {
+                    .specto-visible {
                         visibility: visible !important;
                         opacity: 1 !important;
                         padding: 0 !important;
@@ -603,7 +603,7 @@ extension YouTubeWatchWebView {
                         background: #000 !important;
                     }
 
-                    .kaset-visible {
+                    .specto-visible {
                         width: 100vw !important;
                         height: 100vh !important;
                         position: fixed !important;
@@ -612,7 +612,7 @@ extension YouTubeWatchWebView {
                         overflow: visible !important;
                     }
 
-                    video.kaset-visible {
+                    video.specto-visible {
                         z-index: 2147483647 !important;
                         object-fit: contain !important;
                     }
@@ -657,8 +657,8 @@ extension YouTubeWatchWebView {
             }
 
             function extractionState() {
-                if (!window.__kasetYTExtraction) {
-                    window.__kasetYTExtraction = {
+                if (!window.__spectoYTExtraction) {
+                    window.__spectoYTExtraction = {
                         active: false,
                         observer: null,
                         markedObserver: null,
@@ -668,19 +668,19 @@ extension YouTubeWatchWebView {
                         remainingFrames: 0
                     };
                 }
-                return window.__kasetYTExtraction;
+                return window.__spectoYTExtraction;
             }
 
             function clearMarkers() {
-                document.querySelectorAll('.kaset-visible').forEach(function(el) {
-                    el.classList.remove('kaset-visible');
+                document.querySelectorAll('.specto-visible').forEach(function(el) {
+                    el.classList.remove('specto-visible');
                 });
             }
 
             function stopExtraction() {
                 const state = extractionState();
                 state.active = false;
-                window.__kasetYTVideoActive = false;
+                window.__spectoYTVideoActive = false;
                 state.remainingFrames = 0;
                 if (state.observer) {
                     state.observer.disconnect();
@@ -701,7 +701,7 @@ extension YouTubeWatchWebView {
 
             function markAncestors() {
                 const state = extractionState();
-                if (!window.__kasetYTVideoActive) { return false; }
+                if (!window.__spectoYTVideoActive) { return false; }
                 const video = document.querySelector('#movie_player video') || document.querySelector('video');
                 if (!video) { return false; }
 
@@ -712,13 +712,13 @@ extension YouTubeWatchWebView {
                     current = current.parentElement;
                 }
 
-                document.querySelectorAll('.kaset-visible').forEach(function(el) {
+                document.querySelectorAll('.specto-visible').forEach(function(el) {
                     if (visibleChain.indexOf(el) === -1) {
-                        el.classList.remove('kaset-visible');
+                        el.classList.remove('specto-visible');
                     }
                 });
                 visibleChain.forEach(function(el) {
-                    el.classList.add('kaset-visible');
+                    el.classList.add('specto-visible');
                 });
                 state.markedElements = visibleChain;
                 reobserveMarkedElements();
@@ -741,7 +741,7 @@ extension YouTubeWatchWebView {
                 const state = extractionState();
                 state.rafScheduled = false;
                 state.rafHandle = null;
-                if (!state.active || !window.__kasetYTVideoActive) { return; }
+                if (!state.active || !window.__spectoYTVideoActive) { return; }
                 markAncestors();
                 state.remainingFrames -= 1;
                 if (state.remainingFrames > 0) {
@@ -751,7 +751,7 @@ extension YouTubeWatchWebView {
 
             function scheduleEnforcement(frameCount) {
                 const state = extractionState();
-                if (!state.active || !window.__kasetYTVideoActive) { return; }
+                if (!state.active || !window.__spectoYTVideoActive) { return; }
                 state.remainingFrames = Math.max(state.remainingFrames, frameCount);
                 if (state.rafScheduled) { return; }
                 state.rafScheduled = true;
@@ -764,35 +764,35 @@ extension YouTubeWatchWebView {
                 const root = document.documentElement || document.body;
                 if (!root) { return; }
                 state.observer = new MutationObserver(function() {
-                    if (state.active && window.__kasetYTVideoActive) {
+                    if (state.active && window.__spectoYTVideoActive) {
                         scheduleEnforcement(MUTATION_ENFORCEMENT_FRAMES);
                     }
                 });
                 state.observer.observe(root, { childList: true, subtree: true });
                 state.markedObserver = new MutationObserver(function() {
-                    if (state.active && window.__kasetYTVideoActive) {
+                    if (state.active && window.__spectoYTVideoActive) {
                         scheduleEnforcement(1);
                     }
                 });
                 reobserveMarkedElements();
             }
 
-            window.__kasetStopYTExtraction = stopExtraction;
+            window.__spectoStopYTExtraction = stopExtraction;
 
-            window.__kasetExtractVideo = function() {
-                if (window.__kasetYTExtraction && window.__kasetYTExtraction.active) {
+            window.__spectoExtractVideo = function() {
+                if (window.__spectoYTExtraction && window.__spectoYTExtraction.active) {
                     stopExtraction();
                 }
                 ensureStyle();
                 const state = extractionState();
                 state.active = true;
-                window.__kasetYTVideoActive = true;
+                window.__spectoYTVideoActive = true;
                 installObserver();
                 scheduleEnforcement(MAX_ENFORCEMENT_FRAMES);
                 return { success: true };
             };
 
-            window.__kasetExtractVideo();
+            window.__spectoExtractVideo();
         })();
         """
     }
@@ -809,11 +809,11 @@ extension YouTubeWatchWebView {
                 const video = document.querySelector('#movie_player video') || document.querySelector('video');
                 if (!video) { return 'no-video'; }
                 if (video.paused) {
-                    window.__kasetNativePausePending = false;
+                    window.__spectoNativePausePending = false;
                     video.play();
                     return 'playing';
                 } else {
-                    window.__kasetNativePausePending = true;
+                    window.__spectoNativePausePending = true;
                     video.pause();
                     return 'paused';
                 }
@@ -828,7 +828,7 @@ extension YouTubeWatchWebView {
         self.webView?.evaluateJavaScript(
             """
             (function() {
-                window.__kasetNativePausePending = false;
+                window.__spectoNativePausePending = false;
                 const video = document.querySelector('#movie_player video') || document.querySelector('video');
                 if (video && video.paused) { video.play(); }
             })();
@@ -842,7 +842,7 @@ extension YouTubeWatchWebView {
         self.webView?.evaluateJavaScript(
             """
             (function() {
-                window.__kasetNativePausePending = true;
+                window.__spectoNativePausePending = true;
                 const video = document.querySelector('#movie_player video') || document.querySelector('video');
                 if (video && !video.paused) { video.pause(); }
             })();
@@ -861,7 +861,7 @@ extension YouTubeWatchWebView {
             (function() {
                 const video = document.querySelector('#movie_player video') || document.querySelector('video');
                 if (!video) { return; }
-                const offset = typeof window.__kasetLiveWindowStart === 'number' ? window.__kasetLiveWindowStart : 0;
+                const offset = typeof window.__spectoLiveWindowStart === 'number' ? window.__spectoLiveWindowStart : 0;
                 video.currentTime = offset + \(time);
             })();
             """,
@@ -1311,9 +1311,9 @@ extension YouTubeWatchWebView {
         self.webView?.evaluateJavaScript(
             """
             (function() {
-                window.__kasetTargetVolume = \(clamped);
-                if (typeof window.__kasetApplyTargetVolumeToAllMedia === 'function') {
-                    window.__kasetApplyTargetVolumeToAllMedia();
+                window.__spectoTargetVolume = \(clamped);
+                if (typeof window.__spectoApplyTargetVolumeToAllMedia === 'function') {
+                    window.__spectoApplyTargetVolumeToAllMedia();
                     return;
                 }
                 const video = document.querySelector('#movie_player video') || document.querySelector('video');

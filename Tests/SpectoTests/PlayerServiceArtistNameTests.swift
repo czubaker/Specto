@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 /// Tests for normalizing WebView-reported artist bylines.
 @Suite(.tags(.service))

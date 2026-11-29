@@ -34,26 +34,26 @@ import Testing
 /// Run tests with specific tags:
 /// ```bash
 /// # Run only API tests
-/// xcodebuild test -scheme Kaset -only-testing:KasetTests --test-iterations 1 \
+/// xcodebuild test -scheme Specto -only-testing:SpectoTests --test-iterations 1 \
 ///   -test-tag .api
 ///
 /// # Run only parser tests
-/// xcodebuild test -scheme Kaset -only-testing:KasetTests --test-iterations 1 \
+/// xcodebuild test -scheme Specto -only-testing:SpectoTests --test-iterations 1 \
 ///   -test-tag .parser
 ///
 /// # Run only ViewModel tests
-/// xcodebuild test -scheme Kaset -only-testing:KasetTests --test-iterations 1 \
+/// xcodebuild test -scheme Specto -only-testing:SpectoTests --test-iterations 1 \
 ///   -test-tag .viewModel
 /// ```
 ///
 /// Exclude tests with specific tags:
 /// ```bash
 /// # Exclude slow tests
-/// xcodebuild test -scheme Kaset -only-testing:KasetTests --test-iterations 1 \
+/// xcodebuild test -scheme Specto -only-testing:SpectoTests --test-iterations 1 \
 ///   -skip-test-tag .slow
 ///
 /// # Exclude integration tests
-/// xcodebuild test -scheme Kaset -only-testing:KasetTests --test-iterations 1 \
+/// xcodebuild test -scheme Specto -only-testing:SpectoTests --test-iterations 1 \
 ///   -skip-test-tag .integration
 /// ```
 ///

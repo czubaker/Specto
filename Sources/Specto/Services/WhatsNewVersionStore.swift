@@ -5,7 +5,7 @@ import Foundation
 /// Persists which app versions have had their "What's New" sheet presented.
 struct WhatsNewVersionStore: @unchecked Sendable {
     /// UserDefaults key prefix for presented versions.
-    private static let keyPrefix = "com.kaset.whatsNew.presented."
+    private static let keyPrefix = "com.czubaker.specto.whatsNew.presented."
 
     private let defaults: UserDefaults
 

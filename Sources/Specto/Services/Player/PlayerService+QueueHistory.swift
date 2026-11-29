@@ -231,7 +231,7 @@ extension PlayerService {
         self.duration = max(duration, song.duration ?? 0)
         self.recordDurationObservation(videoId: song.videoId, duration: self.duration)
         self.songNearingEnd = false
-        self.isKasetInitiatedPlayback = false
+        self.isSpectoInitiatedPlayback = false
         self.resetAdPlaybackState()
         let occurrence = self.beginNativeMusicPlaybackOccurrence(videoId: song.videoId)
         _ = self.claimTerminalMusicPlaybackOccurrence(occurrence)

@@ -2,10 +2,10 @@ import Foundation
 
 // MARK: - Addon
 
-/// An extension Kaset offers in Settings → Extensions → Addons. Nothing of it
+/// An extension Specto offers in Settings → Extensions → Addons. Nothing of it
 /// ships with the app: its files come from the project's own GitHub releases
 /// only when the user installs it, and removing it deletes them and the data
-/// it kept, leaving Kaset as it was.
+/// it kept, leaving Specto as it was.
 enum Addon: String, CaseIterable, Identifiable {
     case adBlocker
     case sponsorBlock

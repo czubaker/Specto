@@ -4,7 +4,7 @@ import Foundation
 
 // MARK: - EqualizerAudioEngine
 
-/// HAL-level duplex implementation of the Kaset equalizer.
+/// HAL-level duplex implementation of the Specto equalizer.
 ///
 /// An `AudioDeviceIOProcID` is registered directly on the aggregate
 /// device created by ``ProcessTapHelper`` (WebKit process tap + system
@@ -156,7 +156,7 @@ final class EqualizerAudioEngine: EqualizerAudioEngineProtocol {
         let selfRef = Unmanaged.passUnretained(self).toOpaque()
         var procID: AudioDeviceIOProcID?
         let createStatus = AudioDeviceCreateIOProcID(
-            aggregateID, kasetEQIOProc, selfRef, &procID
+            aggregateID, spectoEQIOProc, selfRef, &procID
         )
         guard createStatus == noErr, let procID else {
             self.logger.error("AudioDeviceCreateIOProcID failed: \(createStatus)")
@@ -480,15 +480,15 @@ final class EqualizerAudioEngine: EqualizerAudioEngineProtocol {
             case .tap(.noAudioSource):
                 String(localized: "The equalizer activates as soon as you start playback.")
             case let .tap(.tapCreation(status)):
-                String(localized: "Couldn't capture Kaset's audio (status \(status)). Check Screen & System Audio Recording permission in System Settings.")
+                String(localized: "Couldn't capture Specto's audio (status \(status)). Check Screen & System Audio Recording permission in System Settings.")
             case .tap(.permissionDenied):
-                String(localized: "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Kaset, then toggle the equalizer on again.")
+                String(localized: "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again.")
             case .tap(.aggregateDeviceCreation):
-                String(localized: "Couldn't create the equalizer audio device. Restarting Kaset usually fixes this.")
+                String(localized: "Couldn't create the equalizer audio device. Restarting Specto usually fixes this.")
             case .tap(.unsupportedOS):
                 String(localized: "The equalizer requires macOS 14.2 or later.")
             case .invalidTapFormat:
-                String(localized: "The system didn't report a valid audio format for Kaset's output. Try disabling the equalizer, starting playback, then enabling it again.")
+                String(localized: "The system didn't report a valid audio format for Specto's output. Try disabling the equalizer, starting playback, then enabling it again.")
             case let .ioProcInstall(status):
                 String(localized: "Couldn't install the audio I/O proc (\(status)).")
             case let .engineStart(detail):
@@ -504,7 +504,7 @@ final class EqualizerAudioEngine: EqualizerAudioEngineProtocol {
 // invoke the Swift engine. The seven-parameter signature is dictated by
 // `AudioDeviceIOProc` and cannot be reduced.
 // swiftlint:disable:next function_parameter_count
-private func kasetEQIOProc(
+private func spectoEQIOProc(
     inDevice _: AudioObjectID,
     inNow _: UnsafePointer<AudioTimeStamp>,
     inInputData: UnsafePointer<AudioBufferList>,

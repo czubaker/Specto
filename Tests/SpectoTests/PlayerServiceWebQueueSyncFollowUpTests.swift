@@ -3,7 +3,7 @@
 
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 extension PlayerServiceWebQueueSyncTests {
     @Test("Explicit pause cancels queue-navigation recovery")
@@ -279,7 +279,7 @@ extension PlayerServiceWebQueueSyncTests {
         ]
         await self.playerService.playQueue(songs, startingAt: 0)
         self.playerService.state = .playing
-        self.playerService.isKasetInitiatedPlayback = false
+        self.playerService.isSpectoInitiatedPlayback = false
         self.playerService.injectedWebQueueVideoId = "v2"
 
         self.playerService.updateTrackMetadata(
@@ -481,7 +481,7 @@ extension PlayerServiceWebQueueSyncTests {
             QueueEntry(id: UUID(), song: duplicate),
         ])
         await self.playerService.playFromQueue(at: 0)
-        self.playerService.isKasetInitiatedPlayback = false
+        self.playerService.isSpectoInitiatedPlayback = false
 
         self.playerService.updateTrackMetadata(
             title: duplicate.title,
@@ -518,7 +518,7 @@ extension PlayerServiceWebQueueSyncTests {
             feedbackTokens: .init(add: nil, remove: nil)
         )
         await self.playerService.playQueue([oldSong], startingAt: 0)
-        self.playerService.isKasetInitiatedPlayback = false
+        self.playerService.isSpectoInitiatedPlayback = false
 
         self.playerService.updateTrackMetadata(
             title: "Unexpected",
@@ -659,7 +659,7 @@ extension PlayerServiceWebQueueSyncTests {
             QueueEntry(id: UUID(), song: third),
         ])
         await self.playerService.playFromQueue(at: 0)
-        self.playerService.isKasetInitiatedPlayback = false
+        self.playerService.isSpectoInitiatedPlayback = false
         self.playerService.songNearingEnd = true
         let outgoingOccurrence = try #require(self.playerService.currentMusicPlaybackOccurrence)
 
@@ -694,7 +694,7 @@ extension PlayerServiceWebQueueSyncTests {
         ]
 
         await self.playerService.playQueue(songs, startingAt: 0)
-        self.playerService.isKasetInitiatedPlayback = false
+        self.playerService.isSpectoInitiatedPlayback = false
         self.playerService.songNearingEnd = true
         let outgoingOccurrence = self.playerService.currentMusicPlaybackOccurrence
 

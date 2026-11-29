@@ -1,7 +1,7 @@
 import JavaScriptCore
 import Testing
 import WebKit
-@testable import Kaset
+@testable import Specto
 
 // MARK: - AirPlayNavigationScriptTests
 
@@ -83,7 +83,7 @@ struct AirPlayNavigationScriptTests {
         const oldError = errorListeners[0];
         emitState(-1); emitError(150); advance(100);
         video.webkitCurrentPlaybackTargetIsWireless = false;
-        window.__kasetNativePlaybackGeneration += 1;
+        window.__spectoNativePlaybackGeneration += 1;
         """, in: context)
         Self.navigate(to: "second", generation: 2, in: context)
         Self.evaluate("emitState(-1); oldError(150); advance(250);", in: context)
@@ -222,7 +222,7 @@ struct AirPlayNavigationScriptTests {
         }
         Self.evaluate("""
         video.webkitCurrentPlaybackTargetIsWireless = false;
-        window.__kasetNativePlaybackGeneration += 1;
+        window.__spectoNativePlaybackGeneration += 1;
         """, in: context)
         Self.navigate(to: "second", generation: 2, in: context)
         Self.evaluate("staleTimer(); emitState(-1); advance(1000);", in: context)
@@ -239,13 +239,13 @@ struct AirPlayNavigationScriptTests {
         Self.navigate(to: "target", generation: 1, in: context)
         Self.evaluate("""
         emitState(-1);
-        window.__kasetNativePlaybackGeneration += 1;
+        window.__spectoNativePlaybackGeneration += 1;
         advance(1000);
         """, in: context)
 
         #expect(Self.requests(in: context) == ["target"])
         #expect(context.evaluateScript("timers.size")?.toInt32() == 0)
-        #expect(context.evaluateScript("window.__kasetAirPlayNavigationRetry === null")?.toBool() == true)
+        #expect(context.evaluateScript("window.__spectoAirPlayNavigationRetry === null")?.toBool() == true)
     }
 
     @Test("Media confirmation cancels pending recovery")
@@ -260,7 +260,7 @@ struct AirPlayNavigationScriptTests {
         #expect(context.evaluateScript("stateListeners.length")?.toInt32() == 0)
         #expect(context.evaluateScript("errorListeners.length")?.toInt32() == 0)
         #expect(context.evaluateScript("timers.size")?.toInt32() == 0)
-        #expect(context.evaluateScript("window.__kasetAirPlayNavigationRetry === null")?.toBool() == true)
+        #expect(context.evaluateScript("window.__spectoAirPlayNavigationRetry === null")?.toBool() == true)
     }
 
     @Test("A confirmed handoff cannot grant AirPlay recovery to later local playback")
@@ -357,10 +357,10 @@ struct AirPlayNavigationScriptTests {
         Self.evaluate("staleTimer(); staleError(150); advance(2000);", in: context)
 
         #expect(Self.requests(in: context) == ["target"])
-        #expect(context.evaluateScript("window.__kasetAirPlayNavigationRetry === null")?.toBool() == true)
+        #expect(context.evaluateScript("window.__spectoAirPlayNavigationRetry === null")?.toBool() == true)
         #expect(context.evaluateScript("stateListeners.length + errorListeners.length + pageHideListeners.length")?.toInt32() == 0)
         #expect(context.evaluateScript("timers.size")?.toInt32() == 0)
-        #expect(context.evaluateScript("window.__kasetPlaybackSuppressed && !window.__kasetAutoplayPending")?.toBool() == true)
+        #expect(context.evaluateScript("window.__spectoPlaybackSuppressed && !window.__spectoAutoplayPending")?.toBool() == true)
     }
 
     @Test("Recovery preserves autoplay suppression received during the handoff")
@@ -369,15 +369,15 @@ struct AirPlayNavigationScriptTests {
         Self.navigate(to: "target", generation: 1, in: context)
         Self.evaluate("""
         emitState(-1);
-        window.__kasetAutoplayPending = false;
-        window.__kasetBlockAutoplay = true;
-        window.__kasetPlaybackSuppressed = true;
+        window.__spectoAutoplayPending = false;
+        window.__spectoBlockAutoplay = true;
+        window.__spectoPlaybackSuppressed = true;
         advance(1000);
         """, in: context)
 
         #expect(Self.requests(in: context) == ["target", "target"])
-        #expect(context.evaluateScript("window.__kasetAutoplayPending")?.toBool() == false)
-        #expect(context.evaluateScript("window.__kasetBlockAutoplay && window.__kasetPlaybackSuppressed")?.toBool() == true)
+        #expect(context.evaluateScript("window.__spectoAutoplayPending")?.toBool() == false)
+        #expect(context.evaluateScript("window.__spectoBlockAutoplay && window.__spectoPlaybackSuppressed")?.toBool() == true)
     }
 
     @Test("Rejected router commands clean up and retain full-page fallback eligibility")
@@ -388,7 +388,7 @@ struct AirPlayNavigationScriptTests {
         #expect(result?.toBool() == false)
         #expect(context.exception == nil)
         #expect(context.evaluateScript("stateListeners.length")?.toInt32() == 0)
-        #expect(context.evaluateScript("window.__kasetAirPlayNavigationRetry === null")?.toBool() == true)
+        #expect(context.evaluateScript("window.__spectoAirPlayNavigationRetry === null")?.toBool() == true)
     }
 
     @Test("Without resolveCommand, navigation goes through the polymer controller's handler")
@@ -439,7 +439,7 @@ struct AirPlayNavigationScriptTests {
 
         #expect(context.evaluateScript("video.nativeMuted")?.toBool() == requestedMuted)
         #expect(context.evaluateScript("Object.getOwnPropertyDescriptor(video, 'muted') === undefined")?.toBool() == true)
-        #expect(context.evaluateScript("window.__kasetCleanStart === null")?.toBool() == true)
+        #expect(context.evaluateScript("window.__spectoCleanStart === null")?.toBool() == true)
         #expect(context.evaluateScript("mediaListeners.length")?.toInt32() == 0)
     }
 
@@ -447,7 +447,7 @@ struct AirPlayNavigationScriptTests {
         let context = try #require(JSContext())
         Self.evaluate("""
         var window = globalThis;
-        window.__kasetNativePlaybackGeneration = 1;
+        window.__spectoNativePlaybackGeneration = 1;
         var currentVideoId = 'source';
         var playerState = 1;
         var video = { readyState: 4, webkitCurrentPlaybackTargetIsWireless: true };

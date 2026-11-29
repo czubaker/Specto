@@ -53,7 +53,7 @@ extension PlayerService {
         self.isAwaitingPlaybackConfirmation = false
         self.isExplicitPauseIntentActive = true
         self.songNearingEnd = false
-        self.isKasetInitiatedPlayback = false
+        self.isSpectoInitiatedPlayback = false
         self.shouldSuppressAutoplayAfterQueueEnd = false
         self.currentEpisode = nil
         self.currentTrack = nil
@@ -112,7 +112,7 @@ extension PlayerService {
         self.clearPendingNativeQueueAdvance()
         self.state = .idle
         self.songNearingEnd = false
-        self.isKasetInitiatedPlayback = false
+        self.isSpectoInitiatedPlayback = false
         self.shouldSuppressAutoplayAfterQueueEnd = false
         self.currentEpisode = nil
         self.currentTrack = nil

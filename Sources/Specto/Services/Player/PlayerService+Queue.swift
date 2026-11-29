@@ -1061,9 +1061,9 @@ extension PlayerService {
     }
 
     /// UserDefaults keys for queue persistence (no expiry; saved queue is kept until overwritten or cleared).
-    private static let savedQueueKey = "kaset.saved.queue"
-    private static let savedQueueIndexKey = "kaset.saved.queueIndex"
-    private static let savedPlaybackSessionKey = "kaset.saved.playbackSession"
+    private static let savedQueueKey = "specto.saved.queue"
+    private static let savedQueueIndexKey = "specto.saved.queueIndex"
+    private static let savedPlaybackSessionKey = "specto.saved.playbackSession"
 
     private var savedQueueKey: String {
         Self.savedQueueKey + self.queuePersistenceKeySuffix

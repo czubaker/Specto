@@ -1,5 +1,5 @@
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - MusicPlaybackEndedIdentityRecoveryTests
 
@@ -17,8 +17,8 @@ struct MusicPlaybackEndedIdentityRecoveryTests {
             video.currentSrc = 'https://media.example/v2';
             video.currentTime = 0;
             dispatch('loadedmetadata');
-            var endingGeneration = video.__kasetMediaGeneration;
-            window.__kasetNativePlaybackGeneration = 41;
+            var endingGeneration = video.__spectoMediaGeneration;
+            window.__spectoNativePlaybackGeneration = 41;
             video.paused = true;
             video.ended = true;
             dispatch('ended');
@@ -26,7 +26,7 @@ struct MusicPlaybackEndedIdentityRecoveryTests {
                 return message.type === 'TRACK_ENDED';
             })[0];
             var immediateEndedVideoId = immediateEndedPayload.videoId;
-            window.__kasetNativePlaybackGeneration = 42;
+            window.__spectoNativePlaybackGeneration = 42;
             currentDataVideoId = 'v2';
             titleElement.textContent = 'v2';
             dispatch('canplay');
@@ -36,12 +36,12 @@ struct MusicPlaybackEndedIdentityRecoveryTests {
         )
 
         #expect(context.evaluateScript("immediateEndedVideoId").toString().isEmpty)
-        #expect(context.evaluateScript("video.__kasetBoundVideoId").toString() == "v2")
+        #expect(context.evaluateScript("video.__spectoBoundVideoId").toString() == "v2")
         #expect(context.evaluateScript("endedRetryRan").toBool() == true)
         #expect(context.evaluateScript(
-            "video.__kasetEndedOccurrenceGeneration === endingGeneration"
+            "video.__spectoEndedOccurrenceGeneration === endingGeneration"
         ).toBool() == true)
-        #expect(context.evaluateScript("video.__kasetEndedReported").toBool() == true)
+        #expect(context.evaluateScript("video.__spectoEndedReported").toBool() == true)
         #expect(context.evaluateScript(
             """
             messages.filter(function(message) { return message.type === 'TRACK_ENDED'; })
@@ -85,7 +85,7 @@ struct MusicPlaybackEndedIdentityRecoveryTests {
             video.currentSrc = 'https://media.example/v2';
             video.currentTime = 0;
             dispatch('loadedmetadata');
-            var endingGeneration = video.__kasetMediaGeneration;
+            var endingGeneration = video.__spectoMediaGeneration;
             video.paused = true;
             video.ended = true;
             dispatch('ended');
@@ -98,10 +98,10 @@ struct MusicPlaybackEndedIdentityRecoveryTests {
 
         #expect(context.evaluateScript("resolvedRetryRan").toBool() == true)
         #expect(context.evaluateScript(
-            "video.__kasetEndedOccurrenceGeneration === endingGeneration"
+            "video.__spectoEndedOccurrenceGeneration === endingGeneration"
         ).toBool() == true)
-        #expect(context.evaluateScript("video.__kasetMediaGeneration === endingGeneration").toBool() == true)
-        #expect(context.evaluateScript("video.__kasetBoundVideoId").toString() == "v2")
+        #expect(context.evaluateScript("video.__spectoMediaGeneration === endingGeneration").toBool() == true)
+        #expect(context.evaluateScript("video.__spectoBoundVideoId").toString() == "v2")
         #expect(context.evaluateScript(
             """
             messages.filter(function(message) { return message.type === 'TRACK_ENDED'; })
@@ -123,8 +123,8 @@ struct MusicPlaybackEndedIdentityRecoveryTests {
             video.currentSrc = 'https://media.example/v2';
             video.currentTime = 0;
             dispatch('loadedmetadata');
-            var endingGeneration = video.__kasetMediaGeneration;
-            window.__kasetNativePlaybackGeneration = 41;
+            var endingGeneration = video.__spectoMediaGeneration;
+            window.__spectoNativePlaybackGeneration = 41;
             video.paused = true;
             video.ended = true;
             dispatch('ended');
@@ -133,7 +133,7 @@ struct MusicPlaybackEndedIdentityRecoveryTests {
             })[0];
             var firstRetryRan = runTimeout(16);
             var secondRetryRan = runTimeout(100);
-            window.__kasetNativePlaybackGeneration = 42;
+            window.__spectoNativePlaybackGeneration = 42;
             currentDataVideoId = 'v2';
             titleElement.textContent = 'v2';
             dispatch('canplay');
@@ -146,7 +146,7 @@ struct MusicPlaybackEndedIdentityRecoveryTests {
         #expect(context.evaluateScript("secondRetryRan").toBool() == true)
         #expect(context.evaluateScript("resolvedRetryRan").toBool() == true)
         #expect(context.evaluateScript("fakeNow").toInt32() == 216)
-        #expect(context.evaluateScript("video.__kasetBoundVideoId").toString() == "v2")
+        #expect(context.evaluateScript("video.__spectoBoundVideoId").toString() == "v2")
         #expect(context.evaluateScript(
             """
             messages.filter(function(message) { return message.type === 'TRACK_ENDED'; })
@@ -181,7 +181,7 @@ struct MusicPlaybackEndedIdentityRecoveryTests {
             window.location.href = 'https://music.youtube.com/';
             video.currentSrc = 'https://media.example/v2';
             video.currentTime = 0;
-            window.__kasetNativePlaybackGeneration = 41;
+            window.__spectoNativePlaybackGeneration = 41;
             dispatch('loadedmetadata');
             video.paused = true;
             video.ended = true;
@@ -190,8 +190,8 @@ struct MusicPlaybackEndedIdentityRecoveryTests {
                 return message.type === 'TRACK_ENDED';
             })[0];
             var delayedRetry = scheduledTimeouts.splice(0, 1)[0];
-            window.__kasetDocumentGeneration = 8;
-            window.__kasetNativePlaybackGeneration = 42;
+            window.__spectoDocumentGeneration = 8;
+            window.__spectoNativePlaybackGeneration = 42;
             fakeNow = 5001;
             delayedRetry.callback();
             dispatch('ended');

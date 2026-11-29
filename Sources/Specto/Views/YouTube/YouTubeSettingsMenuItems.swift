@@ -62,7 +62,7 @@ struct YouTubeSettingsMenuItem: View {
                 player.togglePictureInPicture()
             } label: {
                 Label(
-                    player.surfaceLocation == .floating ? String(localized: "Pop video back into Kaset") : String(localized: "Picture in Picture"),
+                    player.surfaceLocation == .floating ? String(localized: "Pop video back into Specto") : String(localized: "Picture in Picture"),
                     systemImage: player.surfaceLocation == .floating ? "pip.exit" : "pip.enter"
                 )
             }

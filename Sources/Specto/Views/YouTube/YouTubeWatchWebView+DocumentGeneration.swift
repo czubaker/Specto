@@ -28,24 +28,24 @@ extension YouTubeWatchWebView {
                 const parsedGeneration = rawGeneration === null || rawGeneration === ''
                     ? Number.NaN
                     : Number(rawGeneration);
-                window.__kasetDocumentGeneration =
+                window.__spectoDocumentGeneration =
                     Number.isSafeInteger(parsedGeneration) && parsedGeneration >= 0
                         ? parsedGeneration
                         : -1;
             } catch (e) {
-                window.__kasetDocumentGeneration = -1;
+                window.__spectoDocumentGeneration = -1;
             }
         })();
-        window.__kasetTargetVolume = \(clamped);
-        window.__kasetNativePausePending = false;
+        window.__spectoTargetVolume = \(clamped);
+        window.__spectoNativePausePending = false;
         \(Self.documentStartAudioGuardScript(targetVolume: clamped))
         """
         if let pendingSeek, pendingSeek.isFinite, pendingSeek >= 0 {
             let attemptID = pendingSeekAttemptID ?? 1
-            script += " window.__kasetPendingSeek = \(pendingSeek); window.__kasetPendingSeekWaits = 0; window.__kasetPendingSeekApplied = false; window.__kasetPendingSeekFailed = false; window.__kasetPendingSeekAttempt = \(attemptID); window.__kasetPendingSeekInFlightAttempt = null;"
+            script += " window.__spectoPendingSeek = \(pendingSeek); window.__spectoPendingSeekWaits = 0; window.__spectoPendingSeekApplied = false; window.__spectoPendingSeekFailed = false; window.__spectoPendingSeekAttempt = \(attemptID); window.__spectoPendingSeekInFlightAttempt = null;"
             if let pendingSeekVideoId {
                 let literal = WebPlaybackDocumentGeneration.javaScriptStringLiteral(pendingSeekVideoId)
-                script += " window.__kasetPendingSeekVideoId = \(literal);"
+                script += " window.__spectoPendingSeekVideoId = \(literal);"
             }
         }
         return script
@@ -54,7 +54,7 @@ extension YouTubeWatchWebView {
     // swiftlint:disable function_body_length
     /// Installs an audio gate before YouTube creates or autoplays its media.
     ///
-    /// Merely storing `__kasetTargetVolume` at document start leaves a race: a
+    /// Merely storing `__spectoTargetVolume` at document start leaves a race: a
     /// newly created video can begin at YouTube's persisted volume before the
     /// document-end observer attaches. This gate applies the target at the
     /// `HTMLMediaElement.play()` boundary, covers native autoplay via capture
@@ -64,10 +64,10 @@ extension YouTubeWatchWebView {
         return """
         (function() {
             'use strict';
-            window.__kasetTargetVolume = \(clamped);
+            window.__spectoTargetVolume = \(clamped);
 
             function resolvedTarget() {
-                const target = window.__kasetTargetVolume;
+                const target = window.__spectoTargetVolume;
                 return typeof target === 'number' && Number.isFinite(target)
                     ? Math.min(Math.max(target, 0), 1)
                     : 1;
@@ -78,7 +78,7 @@ extension YouTubeWatchWebView {
                 if (!player) { return; }
 
                 const percent = Math.round(target * 100);
-                const lastTarget = window.__kasetLastAppliedPlayerVolume;
+                const lastTarget = window.__spectoLastAppliedPlayerVolume;
                 let volumeMismatch = lastTarget !== target;
                 if (typeof player.getVolume === 'function') {
                     try {
@@ -109,7 +109,7 @@ extension YouTubeWatchWebView {
                     if (target > 0 && muteMismatch && typeof player.unMute === 'function') {
                         player.unMute();
                     }
-                    window.__kasetLastAppliedPlayerVolume = target;
+                    window.__spectoLastAppliedPlayerVolume = target;
                 } catch (e) {}
             }
 
@@ -140,8 +140,8 @@ extension YouTubeWatchWebView {
                 }
             }
 
-            window.__kasetApplyTargetVolume = applyTarget;
-            window.__kasetApplyTargetVolumeToAllMedia = function() {
+            window.__spectoApplyTargetVolume = applyTarget;
+            window.__spectoApplyTargetVolumeToAllMedia = function() {
                 if (typeof document.querySelectorAll === 'function') {
                     document.querySelectorAll('video, audio').forEach(applyTarget);
                 }
@@ -182,20 +182,20 @@ extension YouTubeWatchWebView {
             }
             guardMediaAccessor(
                 'volume',
-                '__kasetOriginalVolumeDescriptor',
+                '__spectoOriginalVolumeDescriptor',
                 function(target) { return target; }
             );
             guardMediaAccessor(
                 'muted',
-                '__kasetOriginalMutedDescriptor',
+                '__spectoOriginalMutedDescriptor',
                 function(target) { return target <= 0; }
             );
 
             if (mediaPrototype && typeof mediaPrototype.play === 'function'
-                && !mediaPrototype.__kasetOriginalPlay) {
+                && !mediaPrototype.__spectoOriginalPlay) {
                 const originalPlay = mediaPrototype.play;
                 try {
-                    Object.defineProperty(mediaPrototype, '__kasetOriginalPlay', {
+                    Object.defineProperty(mediaPrototype, '__spectoOriginalPlay', {
                         configurable: true,
                         value: originalPlay
                     });
@@ -223,10 +223,10 @@ extension YouTubeWatchWebView {
                     applyPlayerTarget(resolvedTarget());
                 });
                 audioObserver.observe(document.documentElement, { childList: true, subtree: true });
-                window.__kasetAudioGuardObserver = audioObserver;
+                window.__spectoAudioGuardObserver = audioObserver;
             }
 
-            window.__kasetApplyTargetVolumeToAllMedia();
+            window.__spectoApplyTargetVolumeToAllMedia();
         })();
         """
     }

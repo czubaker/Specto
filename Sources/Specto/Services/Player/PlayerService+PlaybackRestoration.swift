@@ -213,7 +213,7 @@ extension PlayerService {
         self.currentTrackHasVideo = currentSong.musicVideoType?.hasVideoContent ?? currentSong.hasVideo ?? false
         self.showMiniPlayer = false
         self.songNearingEnd = false
-        self.isKasetInitiatedPlayback = false
+        self.isSpectoInitiatedPlayback = false
         self.isAwaitingWebRestoredTrack = true
         self.hasIssuedAutoplayPauseDuringDeferredRestore = false
 

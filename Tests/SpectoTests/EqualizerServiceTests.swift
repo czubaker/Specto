@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - EqualizerServiceTests
 
@@ -9,7 +9,7 @@ import Testing
 @Suite(.serialized, .tags(.service))
 @MainActor
 struct EqualizerServiceTests {
-    private static let suiteName = "com.kaset.test.EqualizerService"
+    private static let suiteName = "com.czubaker.specto.test.EqualizerService"
 
     private final class PlaybackProbe: @unchecked Sendable {
         var progress: TimeInterval = 0

@@ -1,6 +1,6 @@
 import AppKit
 import XCTest
-@testable import Kaset
+@testable import Specto
 
 /// Performance tests for image color extraction paths used by accent backgrounds.
 final class ColorExtractorPerformanceTests: XCTestCase {
@@ -60,7 +60,7 @@ final class ColorExtractorPerformanceTests: XCTestCase {
         }
 
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("kaset-color-extractor-perf-\(UUID().uuidString)")
+            .appendingPathComponent("specto-color-extractor-perf-\(UUID().uuidString)")
             .appendingPathExtension("png")
         try data.write(to: url)
         return url

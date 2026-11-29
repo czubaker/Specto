@@ -7,9 +7,9 @@ import SwiftUI
 /// `H:MM:SS` within the video's length seek the player. Ported in spirit from
 /// KasetPlus (github.com/Yoddikko/kasetPlus, MIT).
 enum YouTubeLinkedText {
-    /// Timestamps link to `kasetseek://<seconds>`, which `youtubeSeekLinks`
+    /// Timestamps link to `spectoseek://<seconds>`, which `youtubeSeekLinks`
     /// turns into a seek.
-    static let seekScheme = "kasetseek"
+    static let seekScheme = "spectoseek"
 
     /// Built once: comments render this on every update, and making a data
     /// detector is costly. Both are immutable and safe to share.

@@ -135,25 +135,25 @@ extension YouTubeWatchWebView {
     ) -> String {
         """
         (function() {
-            if (window.__kasetDocumentGeneration !== \(documentGeneration)) { return false; }
-            window.__kasetPendingSeek = \(target);
-            window.__kasetPendingSeekVideoId = \(videoIdLiteral);
-            window.__kasetPendingSeekWaits = 0;
-            window.__kasetPendingSeekApplied = false;
-            window.__kasetPendingSeekFailed = false;
-            window.__kasetPendingSeekAttempt = \(attemptID);
-            window.__kasetPendingSeekInFlightAttempt = null;
+            if (window.__spectoDocumentGeneration !== \(documentGeneration)) { return false; }
+            window.__spectoPendingSeek = \(target);
+            window.__spectoPendingSeekVideoId = \(videoIdLiteral);
+            window.__spectoPendingSeekWaits = 0;
+            window.__spectoPendingSeekApplied = false;
+            window.__spectoPendingSeekFailed = false;
+            window.__spectoPendingSeekAttempt = \(attemptID);
+            window.__spectoPendingSeekInFlightAttempt = null;
 
             const video = document.querySelector('video');
             \(PlaybackAdDetectionScript.detection)
             const isAd = isAdShowing();
             const expectedVideoId = \(videoIdLiteral);
             if (isAd || !video || video.readyState < 1 || !video.currentSrc) { return 'armed'; }
-            if (expectedVideoId && (video.__kasetBoundVideoId || '') !== expectedVideoId) { return 'armed'; }
+            if (expectedVideoId && (video.__spectoBoundVideoId || '') !== expectedVideoId) { return 'armed'; }
             if (!video.seekable || video.seekable.length === 0) { return 'armed'; }
             // A rewindable live stream reports positions within its seekable
             // window; a video's are absolute.
-            const liveOffset = typeof window.__kasetLiveWindowStart === 'number'
+            const liveOffset = typeof window.__spectoLiveWindowStart === 'number'
                 ? video.seekable.start(0) : 0;
             video.currentTime = liveOffset + \(target);
             return 'seeked';
@@ -196,16 +196,16 @@ extension YouTubeWatchWebView {
     nonisolated static func pendingSeekCancellationScript(documentGeneration: UInt64) -> String {
         """
         (function() {
-            if (window.__kasetDocumentGeneration !== \(documentGeneration)) { return false; }
-            window.__kasetPendingSeek = null;
-            window.__kasetPendingSeekVideoId = null;
-            window.__kasetPendingSeekWaits = 0;
-            window.__kasetPendingSeekApplied = false;
-            window.__kasetPendingSeekFailed = false;
-            window.__kasetPendingSeekResultTarget = null;
-            window.__kasetPendingSeekResultVideoId = null;
-            window.__kasetPendingSeekAttempt = (window.__kasetPendingSeekAttempt || 0) + 1;
-            window.__kasetPendingSeekInFlightAttempt = null;
+            if (window.__spectoDocumentGeneration !== \(documentGeneration)) { return false; }
+            window.__spectoPendingSeek = null;
+            window.__spectoPendingSeekVideoId = null;
+            window.__spectoPendingSeekWaits = 0;
+            window.__spectoPendingSeekApplied = false;
+            window.__spectoPendingSeekFailed = false;
+            window.__spectoPendingSeekResultTarget = null;
+            window.__spectoPendingSeekResultVideoId = null;
+            window.__spectoPendingSeekAttempt = (window.__spectoPendingSeekAttempt || 0) + 1;
+            window.__spectoPendingSeekInFlightAttempt = null;
             return true;
         })();
         """
@@ -220,19 +220,19 @@ extension YouTubeWatchWebView {
         let videoIdLiteral = WebPlaybackDocumentGeneration.javaScriptStringLiteral(videoId)
         return """
         (function() {
-            if (window.__kasetDocumentGeneration !== \(documentGeneration)) { return false; }
-            if (window.__kasetPendingSeekAttempt !== \(attemptID)) { return false; }
-            if (window.__kasetPendingSeek !== \(target)) { return false; }
-            if (window.__kasetPendingSeekVideoId !== \(videoIdLiteral)) { return false; }
-            window.__kasetPendingSeek = null;
-            window.__kasetPendingSeekVideoId = null;
-            window.__kasetPendingSeekWaits = 0;
-            window.__kasetPendingSeekApplied = false;
-            window.__kasetPendingSeekFailed = false;
-            window.__kasetPendingSeekResultTarget = null;
-            window.__kasetPendingSeekResultVideoId = null;
-            window.__kasetPendingSeekAttempt = (window.__kasetPendingSeekAttempt || 0) + 1;
-            window.__kasetPendingSeekInFlightAttempt = null;
+            if (window.__spectoDocumentGeneration !== \(documentGeneration)) { return false; }
+            if (window.__spectoPendingSeekAttempt !== \(attemptID)) { return false; }
+            if (window.__spectoPendingSeek !== \(target)) { return false; }
+            if (window.__spectoPendingSeekVideoId !== \(videoIdLiteral)) { return false; }
+            window.__spectoPendingSeek = null;
+            window.__spectoPendingSeekVideoId = null;
+            window.__spectoPendingSeekWaits = 0;
+            window.__spectoPendingSeekApplied = false;
+            window.__spectoPendingSeekFailed = false;
+            window.__spectoPendingSeekResultTarget = null;
+            window.__spectoPendingSeekResultVideoId = null;
+            window.__spectoPendingSeekAttempt = (window.__spectoPendingSeekAttempt || 0) + 1;
+            window.__spectoPendingSeekInFlightAttempt = null;
             return true;
         })();
         """
@@ -278,14 +278,14 @@ extension YouTubeWatchWebView {
         )
         guard let attemptID = self.pendingSeekAttemptIDsByGeneration[generation] else { return }
         targetWebView.evaluateJavaScript("""
-            if (window.__kasetDocumentGeneration === \(generation)) {
-                window.__kasetPendingSeek = \(target);
-                window.__kasetPendingSeekVideoId = \(videoIdLiteral);
-                window.__kasetPendingSeekWaits = 0;
-                window.__kasetPendingSeekApplied = false;
-                window.__kasetPendingSeekFailed = false;
-                window.__kasetPendingSeekAttempt = \(attemptID);
-                window.__kasetPendingSeekInFlightAttempt = null;
+            if (window.__spectoDocumentGeneration === \(generation)) {
+                window.__spectoPendingSeek = \(target);
+                window.__spectoPendingSeekVideoId = \(videoIdLiteral);
+                window.__spectoPendingSeekWaits = 0;
+                window.__spectoPendingSeekApplied = false;
+                window.__spectoPendingSeekFailed = false;
+                window.__spectoPendingSeekAttempt = \(attemptID);
+                window.__spectoPendingSeekInFlightAttempt = null;
             }
         """, completionHandler: nil)
     }

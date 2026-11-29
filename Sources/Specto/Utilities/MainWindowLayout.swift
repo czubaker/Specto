@@ -2,15 +2,15 @@ import AppKit
 
 // MARK: - MainWindowLayout
 
-/// Shared sizing contract for Kaset's primary app window.
+/// Shared sizing contract for Specto's primary app window.
 ///
 /// SwiftUI's `.frame(minWidth:minHeight:)` documents the layout floor for the
 /// view hierarchy, while this helper applies the same floor to the underlying
 /// `NSWindow` so live resizing and restored autosaved frames cannot shrink the
 /// window below the point where the sidebar/player controls remain usable.
 enum MainWindowLayout {
-    static let autosaveName = "KasetMainWindow"
-    static let windowTitle = "Kaset"
+    static let autosaveName = "SpectoMainWindow"
+    static let windowTitle = "Specto"
     static let minimumWidth: CGFloat = 980
     static let minimumHeight: CGFloat = 600
     static let defaultWidth: CGFloat = 1100

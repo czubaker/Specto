@@ -1,5 +1,5 @@
 import Foundation
-@testable import Kaset
+@testable import Specto
 
 /// A mock implementation of WebKitManagerProtocol for testing.
 /// Does not interact with real WebKit or file storage.

@@ -1,7 +1,7 @@
 import Foundation
 import JavaScriptCore
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - YouTubeWatchScriptTests
 
@@ -15,7 +15,7 @@ struct YouTubeWatchScriptTests {
         #expect(script.contains("STATE_UPDATE"))
         #expect(script.contains("VIDEO_ENDED"))
         #expect(script.contains("movie_player"))
-        #expect(script.contains("__kasetTargetVolume"))
+        #expect(script.contains("__spectoTargetVolume"))
         let payloads = self.objectPayloads(
             in: script,
             marker: "bridge.postMessage({",
@@ -24,7 +24,7 @@ struct YouTubeWatchScriptTests {
         #expect(self.occurrenceCount(of: "postMessage(", in: script) == 2)
         #expect(payloads.count == 2)
         for payload in payloads {
-            #expect(payload.contains("documentGeneration: window.__kasetDocumentGeneration"))
+            #expect(payload.contains("documentGeneration: window.__spectoDocumentGeneration"))
             #expect(payload.contains("mediaGeneration:"))
         }
         #expect(payloads.contains { $0.contains("type: 'STATE_UPDATE'") })
@@ -40,7 +40,7 @@ struct YouTubeWatchScriptTests {
         #expect(statePayload?.contains("pendingSeekAttempt: pendingSeekAttempt") == true)
         let endedPayload = payloads.first { $0.contains("type: 'VIDEO_ENDED'") }
         #expect(endedPayload?.contains(
-            "pendingSeekAttempt: window.__kasetPendingSeekAttempt"
+            "pendingSeekAttempt: window.__spectoPendingSeekAttempt"
         ) == true)
     }
 
@@ -50,12 +50,12 @@ struct YouTubeWatchScriptTests {
         #expect(script.contains("function sendEnded(video)"))
         #expect(script.contains("if (video !== videoEl() || !video.ended"))
         #expect(script.contains("function bindVideoIdentity(video, transitionEvidence)"))
-        #expect(script.contains("video.__kasetBoundVideoId = resolvedVideoId"))
-        #expect(script.contains("video.__kasetEndedReported = true"))
+        #expect(script.contains("video.__spectoBoundVideoId = resolvedVideoId"))
+        #expect(script.contains("video.__spectoEndedReported = true"))
         #expect(script.contains("const endedVideo = event.currentTarget;"))
         #expect(script.contains("sendEnded(endedVideo);"))
         #expect(!script.contains("lastVideoId"))
-        #expect(!script.contains("__kasetContentVideoId"))
+        #expect(!script.contains("__spectoContentVideoId"))
     }
 
     @Test("VIDEO_ENDED reports generation, bound video identity, and event-time ad state")
@@ -67,13 +67,13 @@ struct YouTubeWatchScriptTests {
         )
         let endedPayload = payloads.first { $0.contains("type: 'VIDEO_ENDED'") }
         #expect(endedPayload?.contains(
-            "documentGeneration: window.__kasetDocumentGeneration"
+            "documentGeneration: window.__spectoDocumentGeneration"
         ) == true)
         #expect(endedPayload?.contains(
-            "videoId: video.__kasetBoundVideoId || currentVideoId()"
+            "videoId: video.__spectoBoundVideoId || currentVideoId()"
         ) == true)
         #expect(endedPayload?.contains(
-            "mediaGeneration: video.__kasetMediaGeneration || mediaGeneration"
+            "mediaGeneration: video.__spectoMediaGeneration || mediaGeneration"
         ) == true)
         #expect(endedPayload?.contains("isAd: isAdShowing()") == true)
     }
@@ -127,9 +127,9 @@ struct YouTubeWatchScriptTests {
     @Test("Extraction script defines the callable hook and visibility chain")
     func extractionScriptContract() {
         let script = YouTubeWatchWebView.extractionScript
-        #expect(script.contains("__kasetExtractVideo"))
-        #expect(script.contains("kaset-yt-video-style"))
-        #expect(script.contains("kaset-visible"))
+        #expect(script.contains("__spectoExtractVideo"))
+        #expect(script.contains("specto-yt-video-style"))
+        #expect(script.contains("specto-visible"))
         #expect(script.contains("ytp-chrome-bottom"))
     }
 
@@ -155,9 +155,9 @@ struct YouTubeWatchScriptTests {
     @Test("Bootstrap script clamps the volume target")
     func bootstrapClampsVolume() {
         #expect(YouTubeWatchWebView.pageBootstrapScript(targetVolume: 2.0, documentGeneration: 0)
-            .contains("__kasetTargetVolume = 1.0"))
+            .contains("__spectoTargetVolume = 1.0"))
         #expect(YouTubeWatchWebView.pageBootstrapScript(targetVolume: -1, documentGeneration: 0)
-            .contains("__kasetTargetVolume = 0.0"))
+            .contains("__spectoTargetVolume = 0.0"))
     }
 
     @Test("Main-frame playback responses reject expected-origin HTTP failures")
@@ -207,10 +207,10 @@ struct YouTubeWatchScriptTests {
             documentGeneration: 42
         )
         #expect(script.contains("window.location.search"))
-        #expect(script.contains(".get('kasetDocumentGeneration')"))
+        #expect(script.contains(".get('spectoDocumentGeneration')"))
         #expect(script.contains("rawGeneration === null"))
         #expect(script.contains("window.location.hash"))
-        #expect(script.contains("window.__kasetDocumentGeneration = -1;"))
+        #expect(script.contains("window.__spectoDocumentGeneration = -1;"))
     }
 
     @Test("Bootstrap carries a pending resume-seek when present")
@@ -220,30 +220,30 @@ struct YouTubeWatchScriptTests {
             documentGeneration: 0,
             pendingSeek: 42.5,
             pendingSeekVideoId: "video-id"
-        ).contains("__kasetPendingSeek = 42.5"))
+        ).contains("__spectoPendingSeek = 42.5"))
         #expect(YouTubeWatchWebView.pageBootstrapScript(
             targetVolume: 1,
             documentGeneration: 0,
             pendingSeek: 42.5,
             pendingSeekVideoId: "video-id"
-        ).contains("__kasetPendingSeekVideoId = \"video-id\""))
+        ).contains("__spectoPendingSeekVideoId = \"video-id\""))
         #expect(YouTubeWatchWebView.pageBootstrapScript(
             targetVolume: 1,
             documentGeneration: 0,
             pendingSeek: 0
-        ).contains("__kasetPendingSeek = 0.0"))
+        ).contains("__spectoPendingSeek = 0.0"))
         // No seek pending → no marker injected.
         #expect(!YouTubeWatchWebView.pageBootstrapScript(
             targetVolume: 1,
             documentGeneration: 0,
             pendingSeek: nil
-        ).contains("__kasetPendingSeek"))
+        ).contains("__spectoPendingSeek"))
         // Negative is not a valid seek position.
         #expect(!YouTubeWatchWebView.pageBootstrapScript(
             targetVolume: 1,
             documentGeneration: 0,
             pendingSeek: -1
-        ).contains("__kasetPendingSeek"))
+        ).contains("__spectoPendingSeek"))
     }
 
     @Test("Observer applies the pending seek gated on a seekable element")
@@ -251,7 +251,7 @@ struct YouTubeWatchScriptTests {
         let script = YouTubeWatchWebView.observerScript
         // The seek is applied by the observer (not a one-shot at didFinish),
         // gated on readyState so it survives YouTube creating <video> late.
-        #expect(script.contains("__kasetPendingSeek"))
+        #expect(script.contains("__spectoPendingSeek"))
         #expect(script.contains("video.seekable.length === 0"))
         #expect(script.contains("boundVideoId !== expectedVideoId"))
         #expect(
@@ -266,10 +266,10 @@ struct YouTubeWatchScriptTests {
         )
         #expect(script.contains("const hasFiniteDuration = video.duration && isFinite(video.duration)"))
         #expect(script.contains("function stillOwnsSeekOperation()"))
-        #expect(script.contains("video.__kasetMediaGeneration || 0) === seekMediaGeneration"))
+        #expect(script.contains("video.__spectoMediaGeneration || 0) === seekMediaGeneration"))
         #expect(script.contains("video.currentSrc === seekSource"))
-        #expect(script.contains("window.__kasetPendingSeekApplied = true"))
-        #expect(script.contains("window.__kasetPendingSeekFailed = true"))
+        #expect(script.contains("window.__spectoPendingSeekApplied = true"))
+        #expect(script.contains("window.__spectoPendingSeekFailed = true"))
         #expect(script.contains("applyPendingSeek"))
         #expect(script.contains("readyState"))
     }
@@ -291,7 +291,7 @@ struct YouTubeWatchScriptTests {
         #expect(context.evaluateScript(
             "messages[messages.length - 1].pendingSeekVideoId"
         ).toString() == "abc")
-        #expect(context.evaluateScript("window.__kasetPendingSeekVideoId === null").toBool())
+        #expect(context.evaluateScript("window.__spectoPendingSeekVideoId === null").toBool())
     }
 
     @Test("Pending-seek cancellation only mutates the matching document generation")
@@ -300,29 +300,29 @@ struct YouTubeWatchScriptTests {
         context.evaluateScript(
             """
             var window = globalThis;
-            window.__kasetDocumentGeneration = 8;
-            window.__kasetPendingSeek = 42;
-            window.__kasetPendingSeekVideoId = 'abc';
-            window.__kasetPendingSeekAttempt = 5;
-            window.__kasetPendingSeekApplied = true;
-            window.__kasetPendingSeekFailed = true;
-            window.__kasetPendingSeekResultTarget = 42;
-            window.__kasetPendingSeekResultVideoId = 'abc';
+            window.__spectoDocumentGeneration = 8;
+            window.__spectoPendingSeek = 42;
+            window.__spectoPendingSeekVideoId = 'abc';
+            window.__spectoPendingSeekAttempt = 5;
+            window.__spectoPendingSeekApplied = true;
+            window.__spectoPendingSeekFailed = true;
+            window.__spectoPendingSeekResultTarget = 42;
+            window.__spectoPendingSeekResultVideoId = 'abc';
             """
         )
 
         context.evaluateScript(
             YouTubeWatchWebView.pendingSeekCancellationScript(documentGeneration: 7)
         )
-        #expect(context.evaluateScript("window.__kasetPendingSeek").toDouble() == 42)
+        #expect(context.evaluateScript("window.__spectoPendingSeek").toDouble() == 42)
 
         context.evaluateScript(
             YouTubeWatchWebView.pendingSeekCancellationScript(documentGeneration: 8)
         )
-        #expect(context.evaluateScript("window.__kasetPendingSeek === null").toBool())
-        #expect(context.evaluateScript("window.__kasetPendingSeekVideoId === null").toBool())
-        #expect(!context.evaluateScript("window.__kasetPendingSeekApplied").toBool())
-        #expect(!context.evaluateScript("window.__kasetPendingSeekFailed").toBool())
+        #expect(context.evaluateScript("window.__spectoPendingSeek === null").toBool())
+        #expect(context.evaluateScript("window.__spectoPendingSeekVideoId === null").toBool())
+        #expect(!context.evaluateScript("window.__spectoPendingSeekApplied").toBool())
+        #expect(!context.evaluateScript("window.__spectoPendingSeekFailed").toBool())
     }
 
     @Test("Pending-seek completion is keyed by generation, target, and video")
@@ -331,10 +331,10 @@ struct YouTubeWatchScriptTests {
         context.evaluateScript(
             """
             var window = globalThis;
-            window.__kasetDocumentGeneration = 8;
-            window.__kasetPendingSeek = 42;
-            window.__kasetPendingSeekVideoId = 'abc';
-            window.__kasetPendingSeekAttempt = 5;
+            window.__spectoDocumentGeneration = 8;
+            window.__spectoPendingSeek = 42;
+            window.__spectoPendingSeekVideoId = 'abc';
+            window.__spectoPendingSeekAttempt = 5;
             """
         )
 
@@ -344,7 +344,7 @@ struct YouTubeWatchScriptTests {
             target: 43,
             videoId: "abc"
         ))
-        #expect(context.evaluateScript("window.__kasetPendingSeek").toDouble() == 42)
+        #expect(context.evaluateScript("window.__spectoPendingSeek").toDouble() == 42)
 
         context.evaluateScript(YouTubeWatchWebView.pendingSeekCompletionScript(
             documentGeneration: 8,
@@ -352,7 +352,7 @@ struct YouTubeWatchScriptTests {
             target: 42,
             videoId: "other"
         ))
-        #expect(context.evaluateScript("window.__kasetPendingSeek").toDouble() == 42)
+        #expect(context.evaluateScript("window.__spectoPendingSeek").toDouble() == 42)
 
         context.evaluateScript(YouTubeWatchWebView.pendingSeekCompletionScript(
             documentGeneration: 8,
@@ -360,7 +360,7 @@ struct YouTubeWatchScriptTests {
             target: 42,
             videoId: "abc"
         ))
-        #expect(context.evaluateScript("window.__kasetPendingSeek").toDouble() == 42)
+        #expect(context.evaluateScript("window.__spectoPendingSeek").toDouble() == 42)
 
         context.evaluateScript(YouTubeWatchWebView.pendingSeekCompletionScript(
             documentGeneration: 8,
@@ -368,8 +368,8 @@ struct YouTubeWatchScriptTests {
             target: 42,
             videoId: "abc"
         ))
-        #expect(context.evaluateScript("window.__kasetPendingSeek === null").toBool())
-        #expect(context.evaluateScript("window.__kasetPendingSeekVideoId === null").toBool())
+        #expect(context.evaluateScript("window.__spectoPendingSeek === null").toBool())
+        #expect(context.evaluateScript("window.__spectoPendingSeekVideoId === null").toBool())
     }
 
     @Test("Observer skips the pending seek while an ad is showing")
@@ -396,9 +396,9 @@ struct YouTubeWatchScriptTests {
         )
 
         #expect(context.evaluateScript("video.currentTime").toDouble() == 0)
-        #expect(context.evaluateScript("window.__kasetPendingSeek").toDouble() == 42)
-        #expect(!context.evaluateScript("window.__kasetPendingSeekApplied").toBool())
-        #expect(!context.evaluateScript("window.__kasetPendingSeekFailed").toBool())
+        #expect(context.evaluateScript("window.__spectoPendingSeek").toDouble() == 42)
+        #expect(!context.evaluateScript("window.__spectoPendingSeekApplied").toBool())
+        #expect(!context.evaluateScript("window.__spectoPendingSeekFailed").toBool())
     }
 
     @Test("Direct seek arming gates the eager write on bound content media")
@@ -412,7 +412,7 @@ struct YouTubeWatchScriptTests {
 
         #expect(script.contains("classList.contains('ad-showing')"))
         #expect(script.contains("video.readyState < 1"))
-        #expect(script.contains("video.__kasetBoundVideoId"))
+        #expect(script.contains("video.__spectoBoundVideoId"))
         #expect(script.contains("video.seekable.length === 0"))
     }
 
@@ -426,7 +426,7 @@ struct YouTubeWatchScriptTests {
             listeners.loadedmetadata({ currentTarget: video });
             """
         )
-        #expect(context.evaluateScript("video.__kasetBoundVideoId").toString().isEmpty)
+        #expect(context.evaluateScript("video.__spectoBoundVideoId").toString().isEmpty)
 
         context.evaluateScript(
             """
@@ -434,7 +434,7 @@ struct YouTubeWatchScriptTests {
             listeners.pause({ currentTarget: video });
             """
         )
-        #expect(context.evaluateScript("video.__kasetBoundVideoId").toString() == "def")
+        #expect(context.evaluateScript("video.__spectoBoundVideoId").toString() == "def")
     }
 
     @Test("Deferred pending-seek work stops after the media occurrence changes")
@@ -448,14 +448,14 @@ struct YouTubeWatchScriptTests {
             """
             video.currentTime = 0;
             video.currentSrc = 'https://media.example/replacement';
-            video.__kasetMediaGeneration += 1;
+            video.__spectoMediaGeneration += 1;
             runNextTimeout();
             """
         )
 
         #expect(context.evaluateScript("video.currentTime").toDouble() == 0)
-        #expect(context.evaluateScript("window.__kasetPendingSeek").toDouble() == 42)
-        #expect(!context.evaluateScript("window.__kasetPendingSeekApplied").toBool())
+        #expect(context.evaluateScript("window.__spectoPendingSeek").toDouble() == 42)
+        #expect(!context.evaluateScript("window.__spectoPendingSeekApplied").toBool())
     }
 
     @Test("Pending seek serializes one timer per retry attempt")
@@ -472,18 +472,18 @@ struct YouTubeWatchScriptTests {
 
         context.evaluateScript(
             """
-            window.__kasetPendingSeek = 42;
-            window.__kasetPendingSeekVideoId = 'abc';
-            window.__kasetPendingSeekAttempt += 1;
-            window.__kasetPendingSeekInFlightAttempt = null;
+            window.__spectoPendingSeek = 42;
+            window.__spectoPendingSeekVideoId = 'abc';
+            window.__spectoPendingSeekAttempt += 1;
+            window.__spectoPendingSeekInFlightAttempt = null;
             listeners.seeked({ currentTarget: video });
             """
         )
         #expect(context.evaluateScript("scheduledTimeouts.length").toInt32() == 2)
 
         context.evaluateScript("runNextTimeout();")
-        #expect(context.evaluateScript("window.__kasetPendingSeek").toDouble() == 42)
-        #expect(!context.evaluateScript("window.__kasetPendingSeekApplied").toBool())
+        #expect(context.evaluateScript("window.__spectoPendingSeek").toDouble() == 42)
+        #expect(!context.evaluateScript("window.__spectoPendingSeekApplied").toBool())
     }
 
     @Test("A normal loadVideo clears a stale pending seek from an interrupted reload")
@@ -515,10 +515,10 @@ struct YouTubeWatchScriptTests {
         let context = try #require(JSContext())
         let videoIdLiteral = YouTubeWatchWebView.jsStringLiteral(videoId)
         let pendingSeekScript = pendingSeek.map {
-            "window.__kasetPendingSeek = \($0);"
+            "window.__spectoPendingSeek = \($0);"
         } ?? ""
         let pendingSeekVideoIdScript = pendingSeekVideoId.map {
-            "window.__kasetPendingSeekVideoId = \(YouTubeWatchWebView.jsStringLiteral($0));"
+            "window.__spectoPendingSeekVideoId = \(YouTubeWatchWebView.jsStringLiteral($0));"
         } ?? ""
         context.evaluateScript(
             """
@@ -585,7 +585,7 @@ struct YouTubeWatchScriptTests {
                     }
                 }
             };
-            window.__kasetDocumentGeneration = 7;
+            window.__spectoDocumentGeneration = 7;
             \(pendingSeekScript)
             \(pendingSeekVideoIdScript)
             """
@@ -659,12 +659,12 @@ struct YouTubeWatchScriptTests {
         let context = try self.makeExtractionContext()
 
         try self.evaluate(YouTubeWatchWebView.extractionScript, in: context)
-        try self.evaluate("window.__kasetExtractVideo(); drainAnimationFrames(100);", in: context)
-        #expect(context.evaluateScript("video.classList.contains('kaset-visible')").toBool())
+        try self.evaluate("window.__spectoExtractVideo(); drainAnimationFrames(100);", in: context)
+        #expect(context.evaluateScript("video.classList.contains('specto-visible')").toBool())
 
         try self.evaluate(
             """
-            video.classList.remove('kaset-visible');
+            video.classList.remove('specto-visible');
             mutationCallbacks[1]();
             """,
             in: context
@@ -672,7 +672,7 @@ struct YouTubeWatchScriptTests {
         #expect(context.evaluateScript("rafQueue.length").toInt32() == 1)
 
         try self.evaluate("drainAnimationFrames(10);", in: context)
-        #expect(context.evaluateScript("video.classList.contains('kaset-visible')").toBool())
+        #expect(context.evaluateScript("video.classList.contains('specto-visible')").toBool())
     }
 
     @Test("Extraction stop prevents later mutation enforcement and clears markers")
@@ -680,20 +680,20 @@ struct YouTubeWatchScriptTests {
         let context = try self.makeExtractionContext()
 
         try self.evaluate(YouTubeWatchWebView.extractionScript, in: context)
-        try self.evaluate("window.__kasetExtractVideo(); drainAnimationFrames(100);", in: context)
-        #expect(context.evaluateScript("document.querySelectorAll('.kaset-visible').length").toInt32() > 0)
+        try self.evaluate("window.__spectoExtractVideo(); drainAnimationFrames(100);", in: context)
+        #expect(context.evaluateScript("document.querySelectorAll('.specto-visible').length").toInt32() > 0)
 
         try self.evaluate(
             """
-            window.__kasetStopYTExtraction();
+            window.__spectoStopYTExtraction();
             mutationCallbacks[0]();
             """,
             in: context
         )
 
-        #expect(context.evaluateScript("window.__kasetYTVideoActive").toBool() == false)
+        #expect(context.evaluateScript("window.__spectoYTVideoActive").toBool() == false)
         #expect(context.evaluateScript("rafQueue.length").toInt32() == 0)
-        #expect(context.evaluateScript("document.querySelectorAll('.kaset-visible').length").toInt32() == 0)
+        #expect(context.evaluateScript("document.querySelectorAll('.specto-visible').length").toInt32() == 0)
     }
 
     @Test("Extraction enforcement drains bounded RAF work instead of scheduling forever")
@@ -701,7 +701,7 @@ struct YouTubeWatchScriptTests {
         let context = try self.makeExtractionContext()
 
         try self.evaluate(YouTubeWatchWebView.extractionScript, in: context)
-        try self.evaluate("window.__kasetExtractVideo(); drainAnimationFrames(100);", in: context)
+        try self.evaluate("window.__spectoExtractVideo(); drainAnimationFrames(100);", in: context)
 
         #expect(context.evaluateScript("rafQueue.length").toInt32() == 0)
         #expect(context.evaluateScript("rafScheduledCount").toInt32() <= 16)
@@ -845,9 +845,9 @@ extension YouTubeWatchScriptTests {
                     return null;
                 },
                 querySelectorAll: function(selector) {
-                    if (selector !== '.kaset-visible') { return []; }
+                    if (selector !== '.specto-visible') { return []; }
                     return allElements.filter(function(element) {
-                        return element.classList.contains('kaset-visible');
+                        return element.classList.contains('specto-visible');
                     });
                 }
             };

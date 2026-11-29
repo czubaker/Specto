@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 /// Crash-recovery coverage for destination-bound legacy Favorites claims.
 @Suite(.serialized, .tags(.service), .timeLimit(.minutes(1)))

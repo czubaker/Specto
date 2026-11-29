@@ -1,7 +1,7 @@
 import Foundation
 import FoundationModels
 import Testing
-@testable import Kaset
+@testable import Specto
 
 private let optimizedPromptIntegrationEnabled: Bool = {
     if #available(macOS 26.4, *) {
@@ -14,7 +14,7 @@ private let optimizedPromptIntegrationEnabled: Bool = {
 
 /// Integration tests that exercise the actual 26.4+ prompt library against the on-device model.
 ///
-/// These tests focus on the optimized prompts Kaset ships, rather than generic schema-only prompts.
+/// These tests focus on the optimized prompts Specto ships, rather than generic schema-only prompts.
 /// They are intentionally narrow so we can validate the main 26.4 behavior changes with low flakiness.
 @available(macOS 26.0, *)
 
@@ -67,7 +67,7 @@ struct FoundationModelsOptimizedPromptIntegrationTests {
         )
         let prompt = FoundationModelsPromptLibrary.lyricsExplanationPrompt(
             trackTitle: "Example Song",
-            artistsDisplay: "Kaset Test Artist",
+            artistsDisplay: "Specto Test Artist",
             lyrics: lyrics,
             version: .optimized26_4AndLater
         )

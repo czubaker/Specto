@@ -2,7 +2,7 @@
 
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 /// Tests for PlayerService+Library extension (like/dislike/library actions).
 @Suite(.serialized, .tags(.service))
@@ -1202,7 +1202,7 @@ struct PlayerServiceLibraryTests { // swiftlint:disable:this type_body_length
 
         #expect(self.playerService.queue.map(\.videoId) == [song.videoId])
         #expect(self.playerService.queue.first?.preferredAudioVideoId == expectedAudioID)
-        let savedData = try #require(defaults.data(forKey: "kaset.saved.queue"))
+        let savedData = try #require(defaults.data(forKey: "specto.saved.queue"))
         let savedQueue = try JSONDecoder().decode([Song].self, from: savedData)
         #expect(savedQueue.first?.preferredAudioVideoId == expectedAudioID)
     }

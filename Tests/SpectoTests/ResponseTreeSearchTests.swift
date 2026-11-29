@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite(.tags(.parser))
 struct ResponseTreeSearchTests {

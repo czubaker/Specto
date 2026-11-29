@@ -3,7 +3,7 @@ import XCTest
 /// UI tests for the section tabs in the middle of the main window's toolbar,
 /// which replaced the sidebar (ADR-0052), and the toolbar's Search button.
 @MainActor
-final class TabBarUITests: KasetUITestCase {
+final class TabBarUITests: SpectoUITestCase {
     // MARK: - Tabs in the Bar
 
     func testTabBarShowsDefaultMusicTabs() {

@@ -1,5 +1,5 @@
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite(.tags(.parser))
 struct PlaylistQueueParserTests {

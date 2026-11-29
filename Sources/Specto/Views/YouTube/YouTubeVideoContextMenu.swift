@@ -78,7 +78,7 @@ struct YouTubeVideoContextMenu: ViewModifier {
                     Label(String(localized: "Copy Link"), systemImage: "link")
                 }
                 // YouTube's report form needs the signed-in web session, which
-                // Kaset's API client doesn't hold, so reports go through the site.
+                // Specto's API client doesn't hold, so reports go through the site.
                 Button {
                     NSWorkspace.shared.open(url)
                 } label: {

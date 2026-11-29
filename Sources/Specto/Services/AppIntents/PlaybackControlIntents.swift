@@ -2,14 +2,14 @@ import AppIntents
 import Foundation
 
 // Transport intents go through the media-key path (`NowPlayingManager`), so they control
-// whichever source the media keys would, music or video. They run without bringing Kaset
-// forward; when Kaset was not running, nothing is loaded and they report that.
+// whichever source the media keys would, music or video. They run without bringing Specto
+// forward; when Specto was not running, nothing is loaded and they report that.
 
 // MARK: - TogglePlaybackIntent
 
 struct TogglePlaybackIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Play or Pause"
-    static let description = IntentDescription("Pauses Kaset if it is playing, otherwise resumes playback.")
+    static let description = IntentDescription("Pauses Specto if it is playing, otherwise resumes playback.")
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -22,7 +22,7 @@ struct TogglePlaybackIntent: AudioPlaybackIntent {
 
 struct PausePlaybackIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Pause"
-    static let description = IntentDescription("Pauses playback in Kaset.")
+    static let description = IntentDescription("Pauses playback in Specto.")
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -35,7 +35,7 @@ struct PausePlaybackIntent: AudioPlaybackIntent {
 
 struct ResumePlaybackIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Resume Playback"
-    static let description = IntentDescription("Resumes playback in Kaset.")
+    static let description = IntentDescription("Resumes playback in Specto.")
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -48,7 +48,7 @@ struct ResumePlaybackIntent: AudioPlaybackIntent {
 
 struct NextTrackIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Next Track"
-    static let description = IntentDescription("Skips to the next track in Kaset.")
+    static let description = IntentDescription("Skips to the next track in Specto.")
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -61,7 +61,7 @@ struct NextTrackIntent: AudioPlaybackIntent {
 
 struct PreviousTrackIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Previous Track"
-    static let description = IntentDescription("Goes back to the previous track in Kaset.")
+    static let description = IntentDescription("Goes back to the previous track in Specto.")
 
     @MainActor
     func perform() async throws -> some IntentResult {
@@ -74,7 +74,7 @@ struct PreviousTrackIntent: AudioPlaybackIntent {
 
 struct GetCurrentSongIntent: AppIntent {
     static let title: LocalizedStringResource = "Get Current Song"
-    static let description = IntentDescription("Returns the song playing in Kaset.")
+    static let description = IntentDescription("Returns the song playing in Specto.")
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<SongEntity> & ProvidesDialog {
@@ -93,7 +93,7 @@ struct GetCurrentSongIntent: AppIntent {
 
 struct LikeCurrentSongIntent: AppIntent {
     static let title: LocalizedStringResource = "Like Current Song"
-    static let description = IntentDescription("Likes the song playing in Kaset. A song that is already liked stays liked.")
+    static let description = IntentDescription("Likes the song playing in Specto. A song that is already liked stays liked.")
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<SongEntity> {
@@ -106,7 +106,7 @@ struct LikeCurrentSongIntent: AppIntent {
 
 struct DislikeCurrentSongIntent: AppIntent {
     static let title: LocalizedStringResource = "Dislike Current Song"
-    static let description = IntentDescription("Dislikes the song playing in Kaset. A song that is already disliked stays disliked.")
+    static let description = IntentDescription("Dislikes the song playing in Specto. A song that is already disliked stays disliked.")
 
     @MainActor
     func perform() async throws -> some IntentResult & ReturnsValue<SongEntity> {

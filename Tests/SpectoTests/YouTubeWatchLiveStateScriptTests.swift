@@ -1,5 +1,5 @@
 import Testing
-@testable import Kaset
+@testable import Specto
 
 extension YouTubeWatchScriptTests {
     @Test("Archived live-origin media is not reported as currently live")

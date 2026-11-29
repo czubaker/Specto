@@ -6,7 +6,7 @@ final class MockURLProtocol: URLProtocol {
     /// Handler type for processing requests.
     typealias RequestHandler = @Sendable (URLRequest) throws -> (HTTPURLResponse, Data)
 
-    private static let sessionIDHeader = "X-Kaset-MockURLProtocol-Session-ID"
+    private static let sessionIDHeader = "X-Specto-MockURLProtocol-Session-ID"
     private static let handlersLock = NSLock()
     // swiftlint:disable:next modifier_order
     private nonisolated(unsafe) static var handlersBySessionID: [String: RequestHandler] = [:]

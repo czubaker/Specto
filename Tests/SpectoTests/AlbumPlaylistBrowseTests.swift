@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 /// Album playlist (OLAK) IDs load through their VL playlist page; a bare OLAK browse returns HTTP 400.
 @Suite(.tags(.parser))

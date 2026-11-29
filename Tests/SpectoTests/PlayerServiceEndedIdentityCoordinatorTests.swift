@@ -1,7 +1,7 @@
 import Foundation
 import JavaScriptCore
 import Testing
-@testable import Kaset
+@testable import Specto
 
 extension PlayerServiceWebQueueSyncTests {
     @Test(
@@ -189,8 +189,8 @@ extension PlayerServiceWebQueueSyncTests {
         let context = try MusicPlaybackObserverTestContext.make()
         context.evaluateScript(
             """
-            window.__kasetDocumentGeneration = \(documentGeneration);
-            window.__kasetNativePlaybackGeneration = \(nativeGeneration);
+            window.__spectoDocumentGeneration = \(documentGeneration);
+            window.__spectoNativePlaybackGeneration = \(nativeGeneration);
             messages = [];
             video.currentTime = 30;
             dispatch('waiting');

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 /// Tests for the queue-by-ID AppleScript commands (`play videos`, `add to queue`,
 /// `remove from queue`). Kept in the serialized `ScriptCommandsTests` suite because every

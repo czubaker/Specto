@@ -37,11 +37,11 @@ extension EnvironmentValues {
     @Entry var onPlaylistDeleted: (() -> Void)?
 }
 
-// MARK: - KasetApp
+// MARK: - SpectoApp
 
-/// Main entry point for the Kaset macOS application.
+/// Main entry point for the Specto macOS application.
 @main
-struct KasetApp: App {
+struct SpectoApp: App {
     /// App delegate for lifecycle management (background playback).
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @Environment(\.openWindow) private var openWindow
@@ -225,7 +225,7 @@ struct KasetApp: App {
     }
 
     var body: some Scene {
-        Window("Kaset", id: "main") {
+        Window("Specto", id: "main") {
             // Skip UI during unit tests to prevent window spam
             if UITestConfig.isRunningUnitTests, !UITestConfig.isUITestMode {
                 Color.clear
@@ -273,7 +273,7 @@ struct KasetApp: App {
                     )
                 }
                 .onAppear {
-                    DiagnosticsLogger.app.info("KasetApp: App content appeared")
+                    DiagnosticsLogger.app.info("SpectoApp: App content appeared")
                     self.textInputFocusState.startMonitoring()
                     // Wire up PlayerService to AppDelegate for dock menu and AppleScript actions
                     // This runs synchronously so AppleScript commands can access playerService immediately
@@ -285,7 +285,7 @@ struct KasetApp: App {
                     // Reference notificationService to keep SwiftUI from deallocating it
                     _ = self.notificationService
                 }
-                .onReceive(NotificationCenter.default.publisher(for: .kasetOpenURLs)) { notification in
+                .onReceive(NotificationCenter.default.publisher(for: .spectoOpenURLs)) { notification in
                     guard let urls = notification.object as? [URL] else { return }
                     for url in urls {
                         self.handleIncomingURL(url)
@@ -293,7 +293,7 @@ struct KasetApp: App {
                 }
                 .task(id: startupState) {
                     guard let startupState else { return }
-                    DiagnosticsLogger.app.info("KasetApp: Root task started")
+                    DiagnosticsLogger.app.info("SpectoApp: Root task started")
                     let signOutSequence = self.authService.signOutSequence
                     // Check if user is already logged in from previous session
                     guard await self.authService.checkLoginStatusForStartup(
@@ -302,7 +302,7 @@ struct KasetApp: App {
                     self.authService.startupState == startupState,
                     self.authService.signOutSequence == signOutSequence
                     else { return }
-                    DiagnosticsLogger.app.info("KasetApp: Login status check complete")
+                    DiagnosticsLogger.app.info("SpectoApp: Login status check complete")
                     if !self.didCompleteStartupPlaybackCleanup {
                         if self.authService.signOutSequence > 0 {
                             self.playerService.clearPlaybackForSignOut()
@@ -330,7 +330,7 @@ struct KasetApp: App {
                     }
                 }
                 // Claim deep links for this existing window so macOS does not
-                // spawn/tear down a second scene around `kaset://`.
+                // spawn/tear down a second scene around `specto://`.
                 .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
                 .onChange(of: self.playerService.isPlaying) { _, isPlaying in
                     // The Core Audio process tap needs WebKit's GPU
@@ -634,7 +634,7 @@ struct KasetApp: App {
 
                 Divider()
 
-                Button(String(localized: "Kaset")) {
+                Button(String(localized: "Specto")) {
                     self.showMainWindow()
                 }
                 .keyboardShortcut("0", modifiers: .command)
@@ -643,7 +643,7 @@ struct KasetApp: App {
             // Help menu - What's New
             CommandGroup(after: .appInfo) {
                 Divider()
-                Button(String(localized: "What's New in Kaset")) {
+                Button(String(localized: "What's New in Specto")) {
                     self.showWhatsNew = true
                 }
             }
@@ -999,7 +999,7 @@ enum SettingsLayout {
     /// The width the tab capsule may take. The toolbar centers it while it
     /// clears the window buttons on both sides (568pt), and otherwise starts
     /// it just past them, so it may take the whole width beyond them: the
-    /// seven panes fit in every language Kaset ships, a little off center
+    /// seven panes fit in every language Specto ships, a little off center
     /// where they need more than 568pt (English, 588pt: 10pt). Panes that
     /// still don't fit go into More, as the main window's tabs do.
     static var tabBarMaxWidth: CGFloat {
@@ -1065,7 +1065,7 @@ struct SettingsView: View {
         case .equalizer:
             EqualizerSettingsView()
         case .integrations:
-            // Scrobbling services and Discord: what Kaset shares with other apps.
+            // Scrobbling services and Discord: what Specto shares with other apps.
             ScrobblingSettingsView()
                 .environment(self.scrobblingCoordinator)
         case .intelligence:

@@ -9,7 +9,7 @@ import Foundation
 /// Wraps the Core Audio "process tap" (macOS 14.2+) plumbing used by the
 /// equalizer.
 ///
-/// **Critical detail**: Kaset doesn't decode music itself — `WKWebView` does,
+/// **Critical detail**: Specto doesn't decode music itself — `WKWebView` does,
 /// inside its `WebContent` XPC subprocess. Tapping our own PID therefore
 /// captures silence. The helper enumerates Core Audio's process-object list,
 /// filters to WebKit processes whose ownership can be proven for this app,
@@ -41,14 +41,14 @@ final class ProcessTapHelper {
 
     /// User-visible name of the private tap object (shown in diagnostic
     /// audio tools like Audio MIDI Setup).
-    private static let tapName = "com.sertacozercan.Kaset.EQ.Tap"
+    private static let tapName = "com.czubaker.Specto.EQ.Tap"
 
     /// User-visible name of the aggregate device that wraps the tap.
-    private static let aggregateName = "Kaset EQ Aggregate"
+    private static let aggregateName = "Specto EQ Aggregate"
 
     /// Prefix for the aggregate device's unique ID. A UUID suffix is appended
     /// per instance so repeated start/stop cycles don't collide.
-    private static let aggregateUIDPrefix = "com.sertacozercan.Kaset.EQ.Aggregate."
+    private static let aggregateUIDPrefix = "com.czubaker.Specto.EQ.Aggregate."
 
     /// Negotiated audio stream format of the tap output.
     private(set) var tapStreamDescription: AudioStreamBasicDescription?
@@ -140,7 +140,7 @@ final class ProcessTapHelper {
 
         // Clean up any aggregate devices left behind by a prior crash —
         // Core Audio keeps them until the system reboots otherwise, and
-        // they show up in Audio MIDI Setup as lingering "Kaset EQ Aggregate"
+        // they show up in Audio MIDI Setup as lingering "Specto EQ Aggregate"
         // entries. Identified by our UID prefix.
         Self.destroyOrphanedAggregates()
 
@@ -237,7 +237,7 @@ final class ProcessTapHelper {
 
     /// Returns the audio process objects we want to tap.
     ///
-    /// Kaset's audio is decoded by `WKWebView`'s WebKit subprocesses, not
+    /// Specto's audio is decoded by `WKWebView`'s WebKit subprocesses, not
     /// by the app's main process — tapping `selfPID` captures silence
     /// because the host process is upstream of WKWebView's XPC audio
     /// path. We therefore filter Core Audio's process list to WebKit
@@ -272,7 +272,7 @@ final class ProcessTapHelper {
         }
         if !candidates.isEmpty {
             Self.logger.warning(
-                "found \(candidates.count) WebKit audio process(es) but none were provably owned by Kaset; skipping tap to avoid hijacking unrelated audio"
+                "found \(candidates.count) WebKit audio process(es) but none were provably owned by Specto; skipping tap to avoid hijacking unrelated audio"
             )
         }
         return []
@@ -383,8 +383,8 @@ final class ProcessTapHelper {
 
     /// Reads the user-facing legacy process name for a PID.
     ///
-    /// WebKit helper names include the host app ("Kaset Web Content",
-    /// "Kaset Graphics and Media"), which survives even when their Unix
+    /// WebKit helper names include the host app ("Specto Web Content",
+    /// "Specto Graphics and Media"), which survives even when their Unix
     /// parent PID has been reparented to launchd.
     private static func processName(of pid: pid_t) -> String? {
         var psn = ProcessSerialNumber()
@@ -395,7 +395,7 @@ final class ProcessTapHelper {
     /// Reads the launcher process name from Process Manager metadata.
     ///
     /// Web Content helpers often report a launcher like
-    /// "Kaset Networking", which provides a second ownership proof path.
+    /// "Specto Networking", which provides a second ownership proof path.
     private static func launcherProcessName(of pid: pid_t) -> String? {
         var psn = ProcessSerialNumber()
         guard Self.legacyGetProcessForPID(pid, &psn) == noErr else { return nil }

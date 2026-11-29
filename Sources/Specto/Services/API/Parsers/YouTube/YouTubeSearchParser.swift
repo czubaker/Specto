@@ -39,7 +39,7 @@ enum YouTubeSearchParser {
     /// label, `FILTER_STATUS_SELECTED` for the one in effect, and
     /// `navigationEndpoint.searchEndpoint.params` (percent-encoded) for the
     /// others (verified with api-explorer, November 2026). YouTube lists
-    /// Type first, which Kaset offers as its own tabs, so it's left out.
+    /// Type first, which Specto offers as its own tabs, so it's left out.
     /// Ported in spirit from KasetPlus (github.com/Yoddikko/kasetPlus, MIT).
     static func filterGroups(in data: [String: Any]) -> [YouTubeSearchFilterGroup] {
         let dialog = ((((((data["header"] as? [String: Any])?["searchHeaderRenderer"] as? [String: Any])?[

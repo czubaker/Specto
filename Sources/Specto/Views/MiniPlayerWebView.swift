@@ -776,7 +776,7 @@ final class SingletonPlayerWebView {
         self.isDocumentNavigationInProgress = false
         self.currentVideoId = nil
         webView.evaluateJavaScript(
-            "window.__kasetAirPlayNavigationRetry?.cancel(); document.querySelector('video')?.pause();",
+            "window.__spectoAirPlayNavigationRetry?.cancel(); document.querySelector('video')?.pause();",
             completionHandler: nil
         )
         if let blankURL {
@@ -910,14 +910,14 @@ final class SingletonPlayerWebView {
             (function() {
                 const video = document.querySelector('video');
                 if (video && !video.paused) video.pause();
-                window.__kasetTargetVolume = \(currentVolume);
-                window.__kasetNativePlaybackGeneration = \(nativePlaybackGeneration);
-                window.__kasetAutoplayPending = \(shouldAutoplay ? "true" : "false");
-                window.__kasetBlockAutoplay = \(shouldAutoplay ? "false" : "true");
-                window.__kasetPlaybackSuppressed = \(shouldAutoplay ? "false" : "true");
-                window.__kasetResumeAdOnly = false;
-                window.__kasetAutoplayAttempts = 0;
-                window.__kasetAutoplayRetryScheduled = false;
+                window.__spectoTargetVolume = \(currentVolume);
+                window.__spectoNativePlaybackGeneration = \(nativePlaybackGeneration);
+                window.__spectoAutoplayPending = \(shouldAutoplay ? "true" : "false");
+                window.__spectoBlockAutoplay = \(shouldAutoplay ? "false" : "true");
+                window.__spectoPlaybackSuppressed = \(shouldAutoplay ? "false" : "true");
+                window.__spectoResumeAdOnly = false;
+                window.__spectoAutoplayAttempts = 0;
+                window.__spectoAutoplayRetryScheduled = false;
                 \(WebPlaybackAudioOutput.prepareScript)
             })();
         """
@@ -1014,11 +1014,11 @@ final class SingletonPlayerWebView {
         }
 
         let prenavScript = """
-            window.__kasetAutoplayPending = false;
-            window.__kasetAutoplayAttempts = 0;
-            window.__kasetAutoplayRetryScheduled = false;
+            window.__spectoAutoplayPending = false;
+            window.__spectoAutoplayAttempts = 0;
+            window.__spectoAutoplayRetryScheduled = false;
             \(WebPlaybackDocumentGeneration.mediaSuppressionScript)
-            window.__kasetTargetVolume = \(currentVolume);
+            window.__spectoTargetVolume = \(currentVolume);
         """
         webView.evaluateJavaScript("\(prenavScript)void 0;", completionHandler: nil)
         self.startDocumentNavigation(
@@ -1168,7 +1168,7 @@ final class SingletonPlayerWebView {
     }
 
     nonisolated static func autoplayIntentScript(shouldAutoplay: Bool) -> String {
-        "window.__kasetAutoplayPending = \(shouldAutoplay ? "true" : "false");"
+        "window.__spectoAutoplayPending = \(shouldAutoplay ? "true" : "false");"
     }
 
     nonisolated static func pageBootstrapScript(
@@ -1212,31 +1212,31 @@ final class SingletonPlayerWebView {
                     const parsedGeneration = rawGeneration === null || rawGeneration === ''
                         ? Number.NaN
                         : Number(rawGeneration);
-                    window.__kasetDocumentGeneration =
+                    window.__spectoDocumentGeneration =
                         Number.isSafeInteger(parsedGeneration) && parsedGeneration >= 0
                             ? parsedGeneration
                             : -1;
                 } catch (e) {
-                    window.__kasetDocumentGeneration = -1;
+                    window.__spectoDocumentGeneration = -1;
                 }
             })();
-            window.__kasetNativePlaybackGeneration = \(nativePlaybackGeneration);
+            window.__spectoNativePlaybackGeneration = \(nativePlaybackGeneration);
             \(Self.autoplayIntentScript(shouldAutoplay: shouldAutoplay))
-            window.__kasetBlockAutoplay = \(shouldAutoplay ? "false" : "true");
-            window.__kasetPlaybackSuppressed = \(shouldAutoplay ? "false" : "true");
-            window.__kasetResumeAdOnly = false;
-            if (!window.__kasetPlaybackSuppressionInstalled) {
-                window.__kasetPlaybackSuppressionInstalled = true;
+            window.__spectoBlockAutoplay = \(shouldAutoplay ? "false" : "true");
+            window.__spectoPlaybackSuppressed = \(shouldAutoplay ? "false" : "true");
+            window.__spectoResumeAdOnly = false;
+            if (!window.__spectoPlaybackSuppressionInstalled) {
+                window.__spectoPlaybackSuppressionInstalled = true;
                 document.addEventListener('play', function(event) {
-                    if (!window.__kasetPlaybackSuppressed) return;
+                    if (!window.__spectoPlaybackSuppressed) return;
                     const media = event.target;
                     if (media && typeof media.pause === 'function') media.pause();
                 }, true);
             }
-            window.__kasetAutoplayAttempts = 0;
-            window.__kasetAutoplayRetryScheduled = false;
-            window.__kasetTargetVolume = \(clampedVolume);
-            window.__kasetDocumentID = \(documentID);
+            window.__spectoAutoplayAttempts = 0;
+            window.__spectoAutoplayRetryScheduled = false;
+            window.__spectoTargetVolume = \(clampedVolume);
+            window.__spectoDocumentID = \(documentID);
         """
     }
 
@@ -1364,7 +1364,7 @@ final class SingletonPlayerWebView {
 
     func setNativePlaybackGeneration(_ generation: UInt64) {
         self.webView?.evaluateJavaScript(
-            "window.__kasetNativePlaybackGeneration = \(generation);",
+            "window.__spectoNativePlaybackGeneration = \(generation);",
             completionHandler: nil
         )
     }
@@ -1387,9 +1387,9 @@ extension SingletonPlayerWebView {
         guard let webView else { return }
         webView.stopLoading()
         _ = try? await webView.evaluateJavaScript("""
-            window.__kasetAutoplayPending = false;
-            window.__kasetAutoplayAttempts = 0;
-            window.__kasetAutoplayRetryScheduled = false;
+            window.__spectoAutoplayPending = false;
+            window.__spectoAutoplayAttempts = 0;
+            window.__spectoAutoplayRetryScheduled = false;
             \(WebPlaybackDocumentGeneration.mediaSuppressionScript)
         """)
     }
@@ -1888,16 +1888,16 @@ extension SingletonPlayerWebView {
     ) -> String {
         """
         (function() {
-            if (window.__kasetDocumentGeneration !== \(documentGeneration)) return 'stale';
-            window.__kasetNativePlaybackGeneration = \(nativePlaybackGeneration);
-            window.__kasetAutoplayPending = \(shouldAutoplay ? "true" : "false");
-            window.__kasetBlockAutoplay = \(shouldAutoplay ? "false" : "true");
-            window.__kasetPlaybackSuppressed = \(shouldAutoplay ? "false" : "true");
-            if (window.__kasetAutoplayPending) {
-                window.__kasetAutoplayAttempts = 0;
-                window.__kasetAutoplayRetryScheduled = false;
+            if (window.__spectoDocumentGeneration !== \(documentGeneration)) return 'stale';
+            window.__spectoNativePlaybackGeneration = \(nativePlaybackGeneration);
+            window.__spectoAutoplayPending = \(shouldAutoplay ? "true" : "false");
+            window.__spectoBlockAutoplay = \(shouldAutoplay ? "false" : "true");
+            window.__spectoPlaybackSuppressed = \(shouldAutoplay ? "false" : "true");
+            if (window.__spectoAutoplayPending) {
+                window.__spectoAutoplayAttempts = 0;
+                window.__spectoAutoplayRetryScheduled = false;
             }
-            if (!window.__kasetAutoplayPending) { document.querySelector('video')?.pause(); }
+            if (!window.__spectoAutoplayPending) { document.querySelector('video')?.pause(); }
             return 'synced';
         })();
         """
@@ -2041,9 +2041,9 @@ extension SingletonPlayerWebView {
 
     func suppressSurvivingDocumentMedia(_ webView: WKWebView?) {
         webView?.evaluateJavaScript("""
-            window.__kasetAutoplayPending = false;
-            window.__kasetAutoplayAttempts = 0;
-            window.__kasetAutoplayRetryScheduled = false;
+            window.__spectoAutoplayPending = false;
+            window.__spectoAutoplayAttempts = 0;
+            window.__spectoAutoplayRetryScheduled = false;
             \(WebPlaybackDocumentGeneration.mediaSuppressionScript)
         """, completionHandler: nil)
     }

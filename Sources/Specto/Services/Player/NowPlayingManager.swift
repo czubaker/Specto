@@ -117,7 +117,7 @@ final class RemoteMusicCommandIngress: @unchecked Sendable {
 // MARK: - NowPlayingManager
 
 /// Manages remote-command routing and the app's Now Playing ownership.
-/// WebKit publishes the rich card during confirmed playback; Kaset publishes tagged minimal
+/// WebKit publishes the rich card during confirmed playback; Specto publishes tagged minimal
 /// metadata during paused or loading gaps so media keys continue routing to the active source.
 @MainActor
 @Observable
@@ -128,7 +128,7 @@ final class NowPlayingManager {
     private var playerService: PlayerService?
     private let logger = DiagnosticsLogger.player
     private var isConfigured = false
-    /// True while Kaset is asserting a tagged native Now Playing claim.
+    /// True while Specto is asserting a tagged native Now Playing claim.
     /// The tag lets release logic distinguish our metadata from a newer WebKit card.
     private var isAssertingNativeClaim = false
     @ObservationIgnored private var nowPlayingObservationGeneration: UInt64 = 0
@@ -142,7 +142,7 @@ final class NowPlayingManager {
     private let settings = SettingsManager.shared
     private let remoteMusicCommandIngress = RemoteMusicCommandIngress()
     private static let defaultSkipInterval: TimeInterval = 15
-    nonisolated static let nativeClaimServiceIdentifier = "com.sertacozercan.Kaset.native-now-playing-claim"
+    nonisolated static let nativeClaimServiceIdentifier = "com.czubaker.Specto.native-now-playing-claim"
 
     private init() {}
 
@@ -153,7 +153,7 @@ final class NowPlayingManager {
         case paused
     }
 
-    /// What Kaset should tell the system Now Playing center for the current player state.
+    /// What Specto should tell the system Now Playing center for the current player state.
     /// `handsOff` lets WebKit replace an existing fallback during active playback, while
     /// `release` clears a native claim only when no resumable media remains.
     enum NowPlayingClaim: Equatable {
@@ -172,7 +172,7 @@ final class NowPlayingManager {
     /// Pure decision: given the active source and its playback state, what claim do we want?
     /// Confirmed playback stays hands-off so WebKit owns the rich Control Center card. A paused or
     /// loading video keeps a minimal video claim until WebKit reports playback, while inactive music
-    /// keeps the equivalent music claim so the Play key resumes Kaset instead of Apple Music.
+    /// keeps the equivalent music claim so the Play key resumes Specto instead of Apple Music.
     nonisolated static func desiredClaim(
         state: PlayerService.PlaybackState,
         track: (title: String, artist: String)?,
@@ -248,7 +248,7 @@ final class NowPlayingManager {
         }
     }
 
-    /// Returns whether the current center metadata is the tagged native claim Kaset published.
+    /// Returns whether the current center metadata is the tagged native claim Specto published.
     nonisolated static func isNativeClaim(_ info: [String: Any]?) -> Bool {
         info?[MPNowPlayingInfoPropertyServiceIdentifier] as? String == self.nativeClaimServiceIdentifier
     }

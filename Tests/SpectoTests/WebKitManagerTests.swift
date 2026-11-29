@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import WebKit
-@testable import Kaset
+@testable import Specto
 
 // MARK: - WebKitManagerTests
 
@@ -38,7 +38,7 @@ struct WebKitManagerTests {
         #if compiler(>=5.9)
             if #available(macOS 15.4, *) {
                 let controller = WKWebExtensionController()
-                let host = KasetWebExtensionHost(controller: controller)
+                let host = SpectoWebExtensionHost(controller: controller)
                 let configuration = WKWebViewConfiguration()
                 configuration.websiteDataStore = .nonPersistent()
                 configuration.webExtensionController = controller
@@ -70,7 +70,7 @@ struct WebKitManagerTests {
         #if compiler(>=5.9)
             if #available(macOS 15.4, *) {
                 let tempDirectory = FileManager.default.temporaryDirectory
-                    .appendingPathComponent("KasetWebExtensionWindowTests-\(UUID().uuidString)", isDirectory: true)
+                    .appendingPathComponent("SpectoWebExtensionWindowTests-\(UUID().uuidString)", isDirectory: true)
                 try FileManager.default.createDirectory(at: tempDirectory, withIntermediateDirectories: true)
                 defer { try? FileManager.default.removeItem(at: tempDirectory) }
 
@@ -86,11 +86,11 @@ struct WebKitManagerTests {
                 let webExtension = try await WKWebExtension(resourceBaseURL: tempDirectory)
                 let context = WKWebExtensionContext(for: webExtension)
 
-                let window = KasetWebExtensionWindow()
+                let window = SpectoWebExtensionWindow()
                 let configuration = WKWebViewConfiguration()
                 configuration.websiteDataStore = .nonPersistent()
                 let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 320, height: 180), configuration: configuration)
-                let tab = KasetWebExtensionTab(role: .youtubeWatch, webView: webView)
+                let tab = SpectoWebExtensionTab(role: .youtubeWatch, webView: webView)
                 window.append(tab)
 
                 #expect(window.activeTab(for: context) != nil)

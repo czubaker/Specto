@@ -1,6 +1,6 @@
 import JavaScriptCore
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - MediaControlScriptTests
 
@@ -22,8 +22,8 @@ struct MediaControlScriptTests {
         self.evaluateBootstrapStateScript(in: context)
         self.evaluate(singleton.mediaControlBootstrapScript(), in: context)
 
-        let storedPreference = context.evaluateScript("localStorageValues.kasetUseNextPrev")?.toString()
-        let windowPreference = context.evaluateScript("String(window.__kasetUseNextPrev)")?.toString()
+        let storedPreference = context.evaluateScript("localStorageValues.spectoUseNextPrev")?.toString()
+        let windowPreference = context.evaluateScript("String(window.__spectoUseNextPrev)")?.toString()
 
         #expect(storedPreference == "true")
         #expect(windowPreference == "true")
@@ -73,7 +73,7 @@ struct MediaControlScriptTests {
 
         self.evaluate(SingletonPlayerWebView.mediaControlStyleBootstrapScript(useNextPrev: false), in: context)
         self.evaluate("navigator.mediaSession.setActionHandler('seekforward', function() {});", in: context)
-        self.evaluate("window.__kasetUseNextPrev = true;", in: context)
+        self.evaluate("window.__spectoUseNextPrev = true;", in: context)
         self.evaluate("navigator.mediaSession.setActionHandler('seekforward', function() {});", in: context)
 
         let calls = context.evaluateScript("mediaSessionCalls.join(',')")?.toString() ?? ""
@@ -86,7 +86,7 @@ struct MediaControlScriptTests {
 
         self.evaluate(SingletonPlayerWebView.mediaControlStyleBootstrapScript(useNextPrev: true), in: context)
         self.evaluate("navigator.mediaSession.setActionHandler('seekforward', function() {});", in: context)
-        self.evaluate("window.__kasetUseNextPrev = false;", in: context)
+        self.evaluate("window.__spectoUseNextPrev = false;", in: context)
         self.evaluate("navigator.mediaSession.setActionHandler('seekforward', function() {});", in: context)
         self.evaluate("navigator.mediaSession.setActionHandler('nexttrack', function() {});", in: context)
 
@@ -108,21 +108,21 @@ struct MediaControlScriptTests {
         #expect(clearCount == 1)
     }
 
-    @Test("Bootstrap wrapper allows Kaset-owned nexttrack install under flag")
-    func bootstrapWrapperAllowsKasetOwnedHandlerInstall() throws {
+    @Test("Bootstrap wrapper allows Specto-owned nexttrack install under flag")
+    func bootstrapWrapperAllowsSpectoOwnedHandlerInstall() throws {
         let context = try #require(self.makeBootstrapWrapperContext())
 
         self.evaluate(SingletonPlayerWebView.mediaControlStyleBootstrapScript(useNextPrev: true), in: context)
         self.evaluate(
             """
             window.__handlerInvoked = false;
-            window.__kasetInstallingMediaControlHandlers = true;
+            window.__spectoInstallingMediaControlHandlers = true;
             try {
                 navigator.mediaSession.setActionHandler('nexttrack', function() {
                     window.__handlerInvoked = true;
                 });
             } finally {
-                window.__kasetInstallingMediaControlHandlers = false;
+                window.__spectoInstallingMediaControlHandlers = false;
             }
             mediaSessionHandlers.nexttrack();
             """,
@@ -169,8 +169,8 @@ struct MediaControlScriptTests {
         #expect(previousTrackSetCount > 0)
     }
 
-    @Test("Override script installs Kaset handlers through bootstrap wrapper")
-    func overrideScriptInstallsKasetHandlersThroughBootstrapWrapper() throws {
+    @Test("Override script installs Specto handlers through bootstrap wrapper")
+    func overrideScriptInstallsSpectoHandlersThroughBootstrapWrapper() throws {
         let context = try #require(self.makeOverrideScriptContext(useNextPrev: true))
 
         self.evaluate(SingletonPlayerWebView.mediaControlStyleBootstrapScript(useNextPrev: true), in: context)
@@ -233,8 +233,8 @@ struct MediaControlScriptTests {
             in: context
         )
 
-        let storedQuality = context.evaluateScript("localStorageValues.kasetPlaybackAudioQuality")?.toString()
-        let windowQuality = context.evaluateScript("window.__kasetPlaybackAudioQuality")?.toString()
+        let storedQuality = context.evaluateScript("localStorageValues.spectoPlaybackAudioQuality")?.toString()
+        let windowQuality = context.evaluateScript("window.__spectoPlaybackAudioQuality")?.toString()
 
         #expect(storedQuality == "high")
         #expect(windowQuality == "high")
@@ -247,7 +247,7 @@ struct MediaControlScriptTests {
         self.evaluate(
             """
             var applyCallCount = 0;
-            window.__kasetApplyPlaybackAudioQuality = function() {
+            window.__spectoApplyPlaybackAudioQuality = function() {
                 applyCallCount += 1;
             };
             """,
@@ -259,8 +259,8 @@ struct MediaControlScriptTests {
             in: context
         )
 
-        let storedQuality = context.evaluateScript("localStorageValues.kasetPlaybackAudioQuality")?.toString()
-        let windowQuality = context.evaluateScript("window.__kasetPlaybackAudioQuality")?.toString()
+        let storedQuality = context.evaluateScript("localStorageValues.spectoPlaybackAudioQuality")?.toString()
+        let windowQuality = context.evaluateScript("window.__spectoPlaybackAudioQuality")?.toString()
         let applyCallCount = context.evaluateScript("applyCallCount")?.toInt32() ?? -1
 
         #expect(storedQuality == "low")
@@ -273,7 +273,7 @@ struct MediaControlScriptTests {
         let context = try #require(JSContext())
         self.evaluate(
             """
-            var localStorageValues = { kasetPlaybackAudioQuality: 'high' };
+            var localStorageValues = { spectoPlaybackAudioQuality: 'high' };
             var localStorage = {
                 getItem: function(key) { return localStorageValues[key] || null; },
                 setItem: function(key, value) { localStorageValues[key] = value; }
@@ -293,7 +293,7 @@ struct MediaControlScriptTests {
         self.evaluate(SingletonPlayerWebView.playbackAudioQualityOverrideScript, in: context)
 
         let hasApplyFunction = context.evaluateScript(
-            "typeof window.__kasetApplyPlaybackAudioQuality === 'function'"
+            "typeof window.__spectoApplyPlaybackAudioQuality === 'function'"
         )?.toBool() ?? false
 
         #expect(hasApplyFunction)
@@ -304,7 +304,7 @@ struct MediaControlScriptTests {
         let context = try #require(JSContext())
         self.evaluate(
             """
-            var localStorageValues = { kasetPlaybackAudioQuality: 'high' };
+            var localStorageValues = { spectoPlaybackAudioQuality: 'high' };
             var localStorage = {
                 getItem: function(key) { return localStorageValues[key] || null; },
                 setItem: function(key, value) { localStorageValues[key] = value; }
@@ -361,7 +361,7 @@ struct MediaControlScriptTests {
         let context = try #require(JSContext())
         self.evaluate(
             """
-            var localStorageValues = { kasetPlaybackAudioQuality: 'high' };
+            var localStorageValues = { spectoPlaybackAudioQuality: 'high' };
             var localStorage = {
                 getItem: function(key) { return localStorageValues[key] || null; },
                 setItem: function(key, value) { localStorageValues[key] = value; }
@@ -437,7 +437,7 @@ struct MediaControlScriptTests {
         #expect(audioFormat == "251 opus")
         #expect(cpnWasOmitted)
 
-        self.evaluate("window.__kasetApplyPlaybackAudioQuality();", in: context)
+        self.evaluate("window.__spectoApplyPlaybackAudioQuality();", in: context)
 
         let messageCountAfterDuplicate = context.evaluateScript("postedMessages.length")?.toInt32() ?? -1
         #expect(messageCountAfterDuplicate == 1)
@@ -448,7 +448,7 @@ struct MediaControlScriptTests {
         let context = try #require(JSContext())
         self.evaluate(
             """
-            var localStorageValues = { kasetPlaybackAudioQuality: 'low' };
+            var localStorageValues = { spectoPlaybackAudioQuality: 'low' };
             var localStorage = {
                 getItem: function(key) { return localStorageValues[key] || null; },
                 setItem: function(key, value) { localStorageValues[key] = value; }
@@ -525,7 +525,7 @@ struct MediaControlScriptTests {
         let context = try #require(JSContext())
         self.evaluate(
             """
-            var localStorageValues = { kasetPlaybackAudioQuality: 'normal' };
+            var localStorageValues = { spectoPlaybackAudioQuality: 'normal' };
             var localStorage = {
                 getItem: function(key) { return localStorageValues[key] || null; },
                 setItem: function(key, value) { localStorageValues[key] = value; }
@@ -597,7 +597,7 @@ struct MediaControlScriptTests {
                     callback();
                 }
             }
-            var localStorageValues = { kasetPlaybackAudioQuality: 'normal' };
+            var localStorageValues = { spectoPlaybackAudioQuality: 'normal' };
             var localStorage = {
                 getItem: function(key) { return localStorageValues[key] || null; },
                 setItem: function(key, value) { localStorageValues[key] = value; }
@@ -736,7 +736,7 @@ private extension MediaControlScriptTests {
                     }
                 }
             };
-            var localStorageValues = { kasetUseNextPrev: '\(useNextPrev ? "true" : "false")' };
+            var localStorageValues = { spectoUseNextPrev: '\(useNextPrev ? "true" : "false")' };
             var localStorage = {
                 getItem: function(key) {
                     return Object.prototype.hasOwnProperty.call(localStorageValues, key)

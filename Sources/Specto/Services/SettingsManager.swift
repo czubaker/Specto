@@ -317,7 +317,7 @@ final class SettingsManager {
     }
 
     /// The app's accent: the root tint of every window, and the brand color
-    /// of Kaset's own controls (`PackageResourceLookup.brandAccent`). Stored
+    /// of Specto's own controls (`PackageResourceLookup.brandAccent`). Stored
     /// as sRGB `#RRGGBB` only while it differs from the brand color.
     var accentColor: Color = SettingsManager.loadAccentColor(from: .standard) {
         didSet {

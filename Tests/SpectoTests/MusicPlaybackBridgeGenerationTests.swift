@@ -1,7 +1,7 @@
 // swiftlint:disable file_length
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - MusicPlaybackBridgeGenerationTests
 
@@ -169,7 +169,7 @@ struct MusicPlaybackBridgeGenerationTests {
             targetVolume: 0.5,
             documentGeneration: SingletonPlayerWebView.userScriptDocumentGeneration(from: documentGeneration)
         )
-        #expect(bootstrap.contains("window.__kasetDocumentGeneration = -1;"))
+        #expect(bootstrap.contains("window.__spectoDocumentGeneration = -1;"))
 
         let didStart = documentGeneration.startNavigation(pendingGeneration)
         let didCommit = documentGeneration.commitNavigation(pendingGeneration)
@@ -215,8 +215,8 @@ struct MusicPlaybackBridgeGenerationTests {
 
     @Test("Canceled navigation commit suppression targets only the canceled document")
     func canceledNavigationCommitSuppressionIsScoped() {
-        let canceledURL = URL(string: "https://music.youtube.com/watch?v=a&kasetDocumentGeneration=1")
-        let replacementURL = URL(string: "https://music.youtube.com/watch?v=b&kasetDocumentGeneration=2")
+        let canceledURL = URL(string: "https://music.youtube.com/watch?v=a&spectoDocumentGeneration=1")
+        let replacementURL = URL(string: "https://music.youtube.com/watch?v=b&spectoDocumentGeneration=2")
 
         #expect(WebPlaybackDocumentGeneration.shouldSuppressCancelledNavigationCommit(
             cancelledGeneration: 1,
@@ -299,8 +299,8 @@ struct MusicPlaybackBridgeGenerationTests {
     func supersededPendingHandoffContentRecoveryRetries() throws {
         let source = try String(
             contentsOfFile: #filePath.replacingOccurrences(
-                of: "Tests/KasetTests/MusicPlaybackBridgeGenerationTests.swift",
-                with: "Sources/Kaset/Views/MiniPlayerWebView.swift"
+                of: "Tests/SpectoTests/MusicPlaybackBridgeGenerationTests.swift",
+                with: "Sources/Specto/Views/MiniPlayerWebView.swift"
             ),
             encoding: .utf8
         )
@@ -683,10 +683,10 @@ struct MusicPlaybackBridgeGenerationTests {
         #expect(self.occurrenceCount(of: "postMessage(", in: script) == 4)
         #expect(payloads.count == 3)
         for payload in payloads {
-            #expect(payload.contains("documentGeneration: window.__kasetDocumentGeneration"))
+            #expect(payload.contains("documentGeneration: window.__spectoDocumentGeneration"))
             if payload.contains("type: 'STATE_UPDATE'") {
                 #expect(payload.contains(
-                    "nativePlaybackGeneration: window.__kasetNativePlaybackGeneration || 0"
+                    "nativePlaybackGeneration: window.__spectoNativePlaybackGeneration || 0"
                 ))
             }
         }
@@ -703,9 +703,9 @@ struct MusicPlaybackBridgeGenerationTests {
         let statePayload = payloads.first { $0.contains("type: 'STATE_UPDATE'") }
         #expect(statePayload?.contains("isAd: isAd") == true)
         #expect(statePayload?.contains("hasReadyMedia: hasReadyMedia") == true)
-        #expect(script.contains("video.__kasetBoundVideoId = videoId"))
+        #expect(script.contains("video.__spectoBoundVideoId = videoId"))
         #expect(!script.contains("const videoId = currentVideoId() || lastVideoId"))
-        #expect(script.contains("video.__kasetBoundVideoId || lastVideoId || currentVideoId()"))
+        #expect(script.contains("video.__spectoBoundVideoId || lastVideoId || currentVideoId()"))
     }
 
     @Test("Every media-control payload carries document generation")
@@ -720,15 +720,15 @@ struct MusicPlaybackBridgeGenerationTests {
         #expect(self.occurrenceCount(of: "postMessage(", in: script) == 2)
         #expect(payloads.count == 2)
         for payload in payloads {
-            #expect(payload.contains("documentGeneration: window.__kasetDocumentGeneration"))
+            #expect(payload.contains("documentGeneration: window.__spectoDocumentGeneration"))
         }
         #expect(payloads.contains { $0.contains("type: 'REMOTE_NEXT'") })
         #expect(payloads.contains { $0.contains("type: 'REMOTE_PREVIOUS'") })
-        #expect(script.contains("function __kasetEventTimestampMilliseconds()"))
+        #expect(script.contains("function __spectoEventTimestampMilliseconds()"))
         #expect(script.contains("Number(performance.timeOrigin) + Number(performance.now())"))
         for payload in payloads where payload.contains("type: 'REMOTE_") {
             #expect(payload.contains(
-                "commandIssuedAtMilliseconds: __kasetEventTimestampMilliseconds()"
+                "commandIssuedAtMilliseconds: __spectoEventTimestampMilliseconds()"
             ))
         }
     }
@@ -746,7 +746,7 @@ struct MusicPlaybackBridgeGenerationTests {
         #expect(snapshots.count == 1)
         #expect(snapshots.first?.contains("type: 'PLAYBACK_AUDIO_QUALITY_STATS'") == true)
         #expect(
-            snapshots.first?.contains("documentGeneration: window.__kasetDocumentGeneration") == true
+            snapshots.first?.contains("documentGeneration: window.__spectoDocumentGeneration") == true
         )
         #expect(script.contains("handler.postMessage(snapshot);"))
     }
@@ -756,21 +756,21 @@ struct MusicPlaybackBridgeGenerationTests {
         let script = SingletonPlayerWebView.observerScript
 
         #expect(script.contains("video !== document.querySelector('video')"))
-        #expect(script.contains("video.__kasetEndedReported"))
-        #expect(script.contains("video.__kasetEndedReported = false"))
+        #expect(script.contains("video.__spectoEndedReported"))
+        #expect(script.contains("video.__spectoEndedReported = false"))
         #expect(script.contains("sendTrackEnded(endedPayload)"))
     }
 
     @Test("Navigation failure pause clears autoplay retry intent")
     func navigationFailurePauseClearsAutoplayRetryIntent() throws {
         let source = try String(contentsOfFile: #filePath.replacingOccurrences(
-            of: "Tests/KasetTests/MusicPlaybackBridgeGenerationTests.swift",
-            with: "Sources/Kaset/Views/MiniPlayerWebView.swift"
+            of: "Tests/SpectoTests/MusicPlaybackBridgeGenerationTests.swift",
+            with: "Sources/Specto/Views/MiniPlayerWebView.swift"
         ))
 
-        #expect(source.contains("window.__kasetAutoplayPending = false;"))
-        #expect(source.contains("window.__kasetAutoplayAttempts = 0;"))
-        #expect(source.contains("window.__kasetAutoplayRetryScheduled = false;"))
+        #expect(source.contains("window.__spectoAutoplayPending = false;"))
+        #expect(source.contains("window.__spectoAutoplayAttempts = 0;"))
+        #expect(source.contains("window.__spectoAutoplayRetryScheduled = false;"))
     }
 
     @Test("Authoritative bridge clocks use physical media identity")
@@ -789,8 +789,8 @@ struct MusicPlaybackBridgeGenerationTests {
 
         let source = try String(
             contentsOfFile: #filePath.replacingOccurrences(
-                of: "Tests/KasetTests/MusicPlaybackBridgeGenerationTests.swift",
-                with: "Sources/Kaset/Views/MiniPlayerWebView+Coordinator.swift"
+                of: "Tests/SpectoTests/MusicPlaybackBridgeGenerationTests.swift",
+                with: "Sources/Specto/Views/MiniPlayerWebView+Coordinator.swift"
             ),
             encoding: .utf8
         )
@@ -808,15 +808,15 @@ extension MusicPlaybackBridgeGenerationTests {
     func routerNavigationConfirmationFollowsBridgeValidation() throws {
         let coordinatorSource = try String(
             contentsOfFile: #filePath.replacingOccurrences(
-                of: "Tests/KasetTests/MusicPlaybackBridgeGenerationTests.swift",
-                with: "Sources/Kaset/Views/MiniPlayerWebView+Coordinator.swift"
+                of: "Tests/SpectoTests/MusicPlaybackBridgeGenerationTests.swift",
+                with: "Sources/Specto/Views/MiniPlayerWebView+Coordinator.swift"
             ),
             encoding: .utf8
         )
         let multiplexerSource = try String(
             contentsOfFile: #filePath.replacingOccurrences(
-                of: "Tests/KasetTests/MusicPlaybackBridgeGenerationTests.swift",
-                with: "Sources/Kaset/Views/MiniPlayerWebView.swift"
+                of: "Tests/SpectoTests/MusicPlaybackBridgeGenerationTests.swift",
+                with: "Sources/Specto/Views/MiniPlayerWebView.swift"
             ),
             encoding: .utf8
         )
@@ -913,8 +913,8 @@ struct WebPlaybackTransitionFallbackPolicyTests {
     func routerFallbackWatchdogStartsBeforeCommandEvaluation() throws {
         let source = try String(
             contentsOfFile: #filePath.replacingOccurrences(
-                of: "Tests/KasetTests/MusicPlaybackBridgeGenerationTests.swift",
-                with: "Sources/Kaset/Views/MiniPlayerWebView.swift"
+                of: "Tests/SpectoTests/MusicPlaybackBridgeGenerationTests.swift",
+                with: "Sources/Specto/Views/MiniPlayerWebView.swift"
             ),
             encoding: .utf8
         )
@@ -940,8 +940,8 @@ struct WebPlaybackTransitionFallbackPolicyTests {
     func orderedContentClearsAdBeforePendingSourceRejection() throws {
         let source = try String(
             contentsOfFile: #filePath.replacingOccurrences(
-                of: "Tests/KasetTests/MusicPlaybackBridgeGenerationTests.swift",
-                with: "Sources/Kaset/Views/MiniPlayerWebView+Coordinator.swift"
+                of: "Tests/SpectoTests/MusicPlaybackBridgeGenerationTests.swift",
+                with: "Sources/Specto/Views/MiniPlayerWebView+Coordinator.swift"
             ),
             encoding: .utf8
         )

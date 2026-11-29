@@ -342,8 +342,8 @@ struct MiniPlayerWindow: View {
         HStack(spacing: 11) {
             self.hoverIconButton(
                 systemName: "macwindow",
-                accessibilityID: AccessibilityID.MiniPlayer.returnToKasetButton,
-                label: String(localized: "Return to Kaset")
+                accessibilityID: AccessibilityID.MiniPlayer.returnToSpectoButton,
+                label: String(localized: "Return to Specto")
             ) {
                 MiniPlayerWindowController.shared.returnToMainWindowFromUserAction()
             }
@@ -453,7 +453,7 @@ struct MiniPlayerWindow: View {
     private func isEnabledWithoutTrack(accessibilityID: String) -> Bool {
         accessibilityID == AccessibilityID.MiniPlayer.volumeButton ||
             accessibilityID == AccessibilityID.MiniPlayer.panelToggleButton ||
-            accessibilityID == AccessibilityID.MiniPlayer.returnToKasetButton
+            accessibilityID == AccessibilityID.MiniPlayer.returnToSpectoButton
     }
 
     private var airPlayButton: some View {
@@ -637,7 +637,7 @@ struct MiniPlayerWindow: View {
     }
 
     private var artistText: some View {
-        Text(self.playerService.currentTrack?.artistsDisplay.isEmpty == false ? self.playerService.currentTrack?.artistsDisplay ?? "" : String(localized: "Kaset"))
+        Text(self.playerService.currentTrack?.artistsDisplay.isEmpty == false ? self.playerService.currentTrack?.artistsDisplay ?? "" : String(localized: "Specto"))
             .lineLimit(1)
             .foregroundStyle(.white.opacity(0.78))
             .shadow(color: .black.opacity(0.58), radius: 2, y: 1)

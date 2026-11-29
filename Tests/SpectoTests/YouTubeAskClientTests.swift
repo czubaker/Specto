@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - YouTubeAskClientTests
 
@@ -540,8 +540,8 @@ struct YouTubeAskClientTests {
     @Test("Production app explicitly enables Ask Gemini")
     func productionAppExplicitlyEnablesAsk() throws {
         let sourcePath = #filePath.replacingOccurrences(
-            of: "Tests/KasetTests/YouTubeAskClientTests.swift",
-            with: "Sources/Kaset/KasetApp.swift"
+            of: "Tests/SpectoTests/YouTubeAskClientTests.swift",
+            with: "Sources/Specto/SpectoApp.swift"
         )
         let source = try String(contentsOfFile: sourcePath, encoding: .utf8)
 

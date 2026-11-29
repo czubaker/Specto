@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 /// Unit tests for `YouTubeItemParser` with handcrafted renderer payloads.
 @Suite("YouTubeItemParser", .tags(.parser))

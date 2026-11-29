@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("Web playback document generation")
 struct WebPlaybackDocumentGenerationTests {
@@ -37,7 +37,7 @@ struct WebPlaybackDocumentGenerationTests {
     func mediaSuppressionScriptIsPersistent() {
         let script = WebPlaybackDocumentGeneration.mediaSuppressionScript
 
-        #expect(script.contains("window.__kasetPlaybackSuppressed = true"))
+        #expect(script.contains("window.__spectoPlaybackSuppressed = true"))
         #expect(script.contains("document.addEventListener('play'"))
         #expect(script.contains("}, true);"))
         #expect(script.contains("media.pause()"))
@@ -268,13 +268,13 @@ struct WebPlaybackDocumentGenerationTests {
     @Test("Malformed or unrelated URL query values do not decode a document generation")
     func malformedURLQueryValuesDoNotDecode() throws {
         let unrelated = try #require(URL(string: "https://example.test/watch?other=42"))
-        let malformed = try #require(URL(string: "https://example.test/watch?kasetDocumentGeneration=nope"))
+        let malformed = try #require(URL(string: "https://example.test/watch?spectoDocumentGeneration=nope"))
 
         #expect(WebPlaybackDocumentGeneration.generation(from: unrelated) == nil)
         #expect(WebPlaybackDocumentGeneration.generation(from: malformed) == nil)
         #expect(WebPlaybackDocumentGeneration.generation(from: nil) == nil)
         let fragment = try #require(URL(
-            string: "https://example.test/watch#kasetDocumentGeneration=42"
+            string: "https://example.test/watch#spectoDocumentGeneration=42"
         ))
         #expect(WebPlaybackDocumentGeneration.generation(from: fragment) == 42)
     }
@@ -282,7 +282,7 @@ struct WebPlaybackDocumentGenerationTests {
     @Test("A query-dropping redirect remains associated through mainDocumentURL")
     func redirectedRequestKeepsGenerationAssociation() throws {
         let original = try #require(URL(
-            string: "https://example.test/watch?v=video&kasetDocumentGeneration=42"
+            string: "https://example.test/watch?v=video&spectoDocumentGeneration=42"
         ))
         let redirect = try #require(URL(string: "https://consent.example.test/continue"))
         var request = URLRequest(url: redirect)
@@ -293,7 +293,7 @@ struct WebPlaybackDocumentGenerationTests {
 
         var unrelated = URLRequest(url: redirect)
         unrelated.mainDocumentURL = try #require(URL(
-            string: "https://example.test/watch?v=old&kasetDocumentGeneration=41"
+            string: "https://example.test/watch?v=old&spectoDocumentGeneration=41"
         ))
         #expect(!WebPlaybackDocumentGeneration.request(unrelated, belongsTo: 42))
     }
@@ -301,10 +301,10 @@ struct WebPlaybackDocumentGenerationTests {
     @Test("Conflicting request and main-document generations are rejected")
     func conflictingRequestGenerationsAreRejected() throws {
         let current = try #require(URL(
-            string: "https://music.youtube.com/watch?v=current&kasetDocumentGeneration=42"
+            string: "https://music.youtube.com/watch?v=current&spectoDocumentGeneration=42"
         ))
         let stale = try #require(URL(
-            string: "https://consent.youtube.com/m?kasetDocumentGeneration=41"
+            string: "https://consent.youtube.com/m?spectoDocumentGeneration=41"
         ))
         var request = URLRequest(url: stale)
         request.mainDocumentURL = current
@@ -322,7 +322,7 @@ struct WebPlaybackDocumentGenerationTests {
     @Test("Tokenless allowed-host continuation cannot borrow a newer generation")
     func tokenlessContinuationCannotBorrowNewerGeneration() throws {
         let staleCurrent = try #require(URL(
-            string: "https://music.youtube.com/watch?v=old&kasetDocumentGeneration=41"
+            string: "https://music.youtube.com/watch?v=old&spectoDocumentGeneration=41"
         ))
         let tokenlessConsent = try URLRequest(url: #require(URL(
             string: "https://consent.youtube.com/m"
@@ -442,17 +442,17 @@ struct WebPlaybackDocumentGenerationTests {
             generation: blankGeneration
         ))
         let ownedData = try #require(URL(
-            string: "data:text/html,%3Chtml%3E%3C/html%3E#kasetBlankGeneration=\(blankGeneration)"
+            string: "data:text/html,%3Chtml%3E%3C/html%3E#spectoBlankGeneration=\(blankGeneration)"
         ))
         let unownedBlank = try #require(URL(string: "about:blank"))
 
         #expect(documentGeneration.ownsBlankNavigation(ownedBlank))
         #expect(documentGeneration.ownsBlankNavigation(ownedData))
         #expect(try documentGeneration.ownsBlankNavigation(#require(URL(
-            string: "about:blank%23kasetBlankGeneration=\(blankGeneration)"
+            string: "about:blank%23spectoBlankGeneration=\(blankGeneration)"
         ))))
         #expect(try documentGeneration.ownsBlankNavigation(#require(URL(
-            string: "data:text/html,%3Chtml%3E%3C/html%3E%23kasetBlankGeneration=\(blankGeneration)"
+            string: "data:text/html,%3Chtml%3E%3C/html%3E%23spectoBlankGeneration=\(blankGeneration)"
         ))))
         #expect(!documentGeneration.ownsBlankNavigation(unownedBlank))
 
@@ -516,10 +516,10 @@ struct WebPlaybackDocumentGenerationTests {
         let didStart = documentGeneration.startNavigation(generation)
         #expect(didStart)
         let expectedURL = try #require(URL(
-            string: "https://music.youtube.com/watch?v=video&kasetDocumentGeneration=\(generation)"
+            string: "https://music.youtube.com/watch?v=video&spectoDocumentGeneration=\(generation)"
         ))
         let wrongVideoURL = try #require(URL(
-            string: "https://music.youtube.com/watch?v=other&kasetDocumentGeneration=\(generation)"
+            string: "https://music.youtube.com/watch?v=other&spectoDocumentGeneration=\(generation)"
         ))
         let consentURL = try #require(URL(string: "https://consent.youtube.com/m"))
 
@@ -594,7 +594,7 @@ struct WebPlaybackDocumentGenerationTests {
     @Test("Trusted consent continuations remain in the same navigation generation")
     func trustedRedirectContinuation() throws {
         let original = try #require(URL(
-            string: "https://music.youtube.com/watch?v=x&kasetDocumentGeneration=42"
+            string: "https://music.youtube.com/watch?v=x&spectoDocumentGeneration=42"
         ))
         let consent = try #require(URL(string: "https://consent.youtube.com/m"))
         var redirectRequest = URLRequest(url: consent)

@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("YouTubeGridZoom", .tags(.model))
 struct YouTubeGridZoomTests {

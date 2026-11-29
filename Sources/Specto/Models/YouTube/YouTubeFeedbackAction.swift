@@ -8,7 +8,7 @@ import Foundation
 /// YouTube issues these per video in feed responses. Sending
 /// `feedbackToken` to the `feedback` endpoint records the choice on the
 /// account, and `undoToken` reverses it. The display strings come from
-/// YouTube already localized for the account's language, so Kaset shows
+/// YouTube already localized for the account's language, so Specto shows
 /// them as-is instead of carrying its own translations.
 struct YouTubeFeedbackAction: Hashable {
     enum Kind: Hashable {

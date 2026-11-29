@@ -2,7 +2,7 @@ import Foundation
 import JavaScriptCore
 import Testing
 import WebKit
-@testable import Kaset
+@testable import Specto
 
 @Suite(.tags(.service))
 @MainActor
@@ -58,8 +58,8 @@ struct PlaybackObserverIdentityTests {
         let context = try MusicPlaybackObserverTestContext.make()
         context.evaluateScript("""
         video = Object.assign({}, video);
-        delete video.__kasetBoundVideoId;
-        delete video.__kasetMediaGeneration;
+        delete video.__spectoBoundVideoId;
+        delete video.__spectoMediaGeneration;
         """)
 
         let snapshot = context.evaluateScript(SingletonPlayerWebView.playbackSnapshotScript)
@@ -104,7 +104,7 @@ struct PlaybackObserverIdentityTests {
         #expect(script.contains("mediaGeneration: mediaGeneration"))
         #expect(script.contains("observerEpoch: observerEpoch"))
         #expect(script.contains("mediaIdentityCorrectionDeadline"))
-        #expect(script.contains("window.__kasetAdvanceMediaGeneration"))
+        #expect(script.contains("window.__spectoAdvanceMediaGeneration"))
         #expect(script.contains("const mediaTimeReset = mediaTime + 2 < lastMediaCurrentTime"))
         #expect(script.range(
             of: #"sourceChanged,\s*mediaTimeReset,\s*identityCorrectionEvidence"#,
@@ -126,34 +126,34 @@ struct PlaybackObserverIdentityTests {
         context.evaluateScript(SingletonPlayerWebView.mediaIdentityCorrectionWindowFunctionJS)
 
         #expect(context.evaluateScript(
-            "__kasetShouldOpenMediaIdentityCorrectionWindow('v1', 'v1', true, false)"
+            "__spectoShouldOpenMediaIdentityCorrectionWindow('v1', 'v1', true, false)"
         )?.toBool() == true)
         #expect(context.evaluateScript(
-            "__kasetShouldOpenMediaIdentityCorrectionWindow('v1', 'v1', false, false)"
+            "__spectoShouldOpenMediaIdentityCorrectionWindow('v1', 'v1', false, false)"
         )?.toBool() == false)
         #expect(context.evaluateScript(
-            "__kasetShouldOpenMediaIdentityCorrectionWindow('v2', 'v1', true, true)"
+            "__spectoShouldOpenMediaIdentityCorrectionWindow('v2', 'v1', true, true)"
         )?.toBool() == false)
         #expect(context.evaluateScript(
-            "__kasetIsMediaIdentityCorrectionWindowActive(6000, 5000)"
+            "__spectoIsMediaIdentityCorrectionWindowActive(6000, 5000)"
         )?.toBool() == true)
         #expect(context.evaluateScript(
-            "__kasetIsMediaIdentityCorrectionWindowActive(5000, 6000)"
+            "__spectoIsMediaIdentityCorrectionWindowActive(5000, 6000)"
         )?.toBool() == false)
         #expect(context.evaluateScript(
-            "__kasetShouldCommitMediaIdentityCorrection(5000, 6000)"
+            "__spectoShouldCommitMediaIdentityCorrection(5000, 6000)"
         )?.toBool() == true)
         #expect(context.evaluateScript(
-            "__kasetShouldCommitMediaIdentityCorrection(6000, 5000)"
+            "__spectoShouldCommitMediaIdentityCorrection(6000, 5000)"
         )?.toBool() == false)
         #expect(context.evaluateScript(
-            "__kasetShouldResolveLateMediaIdentityRefresh(true, 'v2', 'v1')"
+            "__spectoShouldResolveLateMediaIdentityRefresh(true, 'v2', 'v1')"
         )?.toBool() == true)
         #expect(context.evaluateScript(
-            "__kasetShouldResolveLateMediaIdentityRefresh(false, 'v2', 'v1')"
+            "__spectoShouldResolveLateMediaIdentityRefresh(false, 'v2', 'v1')"
         )?.toBool() == false)
         #expect(context.evaluateScript(
-            "__kasetShouldResolveLateMediaIdentityRefresh(true, 'v1', 'v1')"
+            "__spectoShouldResolveLateMediaIdentityRefresh(true, 'v1', 'v1')"
         )?.toBool() == false)
     }
 
@@ -163,10 +163,10 @@ struct PlaybackObserverIdentityTests {
         context.evaluateScript(SingletonPlayerWebView.mediaIdentityBindingDecisionFunctionJS)
 
         #expect(context.evaluateScript(
-            "__kasetShouldBindMediaIdentity(false, false, true)"
+            "__spectoShouldBindMediaIdentity(false, false, true)"
         )?.toBool() == true)
         #expect(context.evaluateScript(
-            "__kasetShouldBindMediaIdentity(false, false, false)"
+            "__spectoShouldBindMediaIdentity(false, false, false)"
         )?.toBool() == false)
     }
 
@@ -183,13 +183,13 @@ struct PlaybackObserverIdentityTests {
         )
 
         let mediaTiming = context.evaluateScript(
-            "__kasetMediaTiming({ currentTime: 1.25, duration: 200 }, laggingProgressBar)"
+            "__spectoMediaTiming({ currentTime: 1.25, duration: 200 }, laggingProgressBar)"
         )
         #expect(mediaTiming?.objectForKeyedSubscript("progress")?.toDouble() == 1.25)
         #expect(mediaTiming?.objectForKeyedSubscript("duration")?.toDouble() == 200)
 
         let fallbackTiming = context.evaluateScript(
-            "__kasetMediaTiming({ currentTime: NaN, duration: Infinity }, laggingProgressBar)"
+            "__spectoMediaTiming({ currentTime: NaN, duration: Infinity }, laggingProgressBar)"
         )
         #expect(fallbackTiming?.objectForKeyedSubscript("progress")?.toDouble() == 179)
         #expect(fallbackTiming?.objectForKeyedSubscript("duration")?.toDouble() == 180)
@@ -200,9 +200,9 @@ struct PlaybackObserverIdentityTests {
         let context = try #require(JSContext())
         context.evaluateScript(SingletonPlayerWebView.endedReplayGenerationFunctionJS)
 
-        #expect(context.evaluateScript("__kasetShouldAdvanceEndedReplay(4, 4)")?.toBool() == true)
-        #expect(context.evaluateScript("__kasetShouldAdvanceEndedReplay(4, 5)")?.toBool() == false)
-        #expect(context.evaluateScript("__kasetShouldAdvanceEndedReplay(null, 4)")?.toBool() == false)
+        #expect(context.evaluateScript("__spectoShouldAdvanceEndedReplay(4, 4)")?.toBool() == true)
+        #expect(context.evaluateScript("__spectoShouldAdvanceEndedReplay(4, 5)")?.toBool() == false)
+        #expect(context.evaluateScript("__spectoShouldAdvanceEndedReplay(null, 4)")?.toBool() == false)
 
         let observerScript = SingletonPlayerWebView.observerScript
         #expect(observerScript.contains("function handlePlaybackStarted()"))
@@ -245,10 +245,10 @@ struct PlaybackObserverIdentityTests {
         context.evaluateScript(SingletonPlayerWebView.mediaIdentityBindingDecisionFunctionJS)
 
         #expect(context.evaluateScript(
-            "__kasetShouldBindMediaIdentity(false, false, false)"
+            "__spectoShouldBindMediaIdentity(false, false, false)"
         )?.toBool() == false)
         #expect(context.evaluateScript(
-            "__kasetShouldBindMediaIdentity(false, false, false)"
+            "__spectoShouldBindMediaIdentity(false, false, false)"
         )?.toBool() == false)
         #expect(!SingletonPlayerWebView.observerScript.contains("mediaTime < 5"))
     }

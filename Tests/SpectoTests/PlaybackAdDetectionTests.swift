@@ -1,6 +1,6 @@
 import JavaScriptCore
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("Playback ad detection", .tags(.service))
 @MainActor
@@ -446,7 +446,7 @@ struct PlaybackAdDetectionTests {
         )
         let isAd = context.evaluateScript("lastState().isAd").toBool()
         let hasReadyMedia = context.evaluateScript("lastState().hasReadyMedia").toBool()
-        #expect(context.evaluateScript("video.__kasetBoundVideoId").toString() == "creative")
+        #expect(context.evaluateScript("video.__spectoBoundVideoId").toString() == "creative")
         #expect(isAd)
         let standaloneDetection = """
         (function() {
@@ -533,7 +533,7 @@ struct PlaybackAdDetectionTests {
             in: context
         )
 
-        #expect(context.evaluateScript("video.__kasetBoundVideoId").toString() == "creative-two")
+        #expect(context.evaluateScript("video.__spectoBoundVideoId").toString() == "creative-two")
         #expect(context.evaluateScript("lastState().isAd").toBool())
         if isMusic {
             #expect(!context.evaluateScript("lastState().trackChanged").toBool())
@@ -550,13 +550,13 @@ struct PlaybackAdDetectionTests {
             in: context
         )
         #expect(!context.evaluateScript("lastState().isAd").toBool())
-        #expect(context.evaluateScript("video.__kasetBoundVideoId").toString() == "content")
+        #expect(context.evaluateScript("video.__spectoBoundVideoId").toString() == "content")
     }
 
     @Test("Recovery seeks wait for content when only the player API identifies an ad")
     func recoverySeekWaitsForContent() throws {
         let context = try self.makeContext(isMusic: false)
-        try self.evaluate("moviePlayer.presentingType = 2; video.__kasetBoundVideoId = 'content';", in: context)
+        try self.evaluate("moviePlayer.presentingType = 2; video.__spectoBoundVideoId = 'content';", in: context)
         let script = YouTubeWatchWebView.seekWithRecoveryScript(
             documentGeneration: 7,
             target: 42,
@@ -567,7 +567,7 @@ struct PlaybackAdDetectionTests {
         try self.evaluate(script, in: context)
 
         #expect(context.evaluateScript("video.currentTime").toDouble() == 12)
-        #expect(context.evaluateScript("window.__kasetPendingSeek").toDouble() == 42)
+        #expect(context.evaluateScript("window.__spectoPendingSeek").toDouble() == 42)
     }
 
     private func installObserver(isMusic: Bool, in context: JSContext) throws {
@@ -588,7 +588,7 @@ struct PlaybackAdDetectionTests {
             var timers = [];
             var currentData = { video_id: 'content', title: 'Song', author: 'Artist' };
             var console = { log: function() {} };
-            window.__kasetDocumentGeneration = 7;
+            window.__spectoDocumentGeneration = 7;
             window.location = { href: 'https://\(isMusic ? "music" : "www").youtube.com/watch?v=content' };
             // JavaScriptCore has no browser URL API.
             var URL = function(value) { this.searchParams = { get: key => value.match(new RegExp('[?&]' + key + '=([^&]*)'))?.[1] || null }; };

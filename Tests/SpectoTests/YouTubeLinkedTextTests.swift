@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - YouTubeLinkedTextTests
 
@@ -40,9 +40,9 @@ struct YouTubeLinkedTextTests {
         #expect(YouTubeLinkedText.seekSeconds(from: links[1].1) == 90)
     }
 
-    @Test("Only kasetseek links are seeks")
+    @Test("Only spectoseek links are seeks")
     func readsSeekLinks() throws {
-        #expect(try YouTubeLinkedText.seekSeconds(from: #require(URL(string: "kasetseek://42"))) == 42)
+        #expect(try YouTubeLinkedText.seekSeconds(from: #require(URL(string: "spectoseek://42"))) == 42)
         #expect(try YouTubeLinkedText.seekSeconds(from: #require(URL(string: "https://42.example.com"))) == nil)
     }
 }

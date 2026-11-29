@@ -1,7 +1,7 @@
 import Foundation
 import FoundationModels
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - MusicIntentIntegrationTests
 
@@ -23,14 +23,14 @@ import Testing
 ///
 /// Run only integration tests:
 /// ```bash
-/// xcodebuild test -scheme Kaset -destination 'platform=macOS' \
-///   -only-testing:KasetTests/MusicIntentIntegrationTests
+/// xcodebuild test -scheme Specto -destination 'platform=macOS' \
+///   -only-testing:SpectoTests/MusicIntentIntegrationTests
 /// ```
 ///
 /// Run all unit tests (integration tests auto-skip if AI unavailable):
 /// ```bash
-/// xcodebuild test -scheme Kaset -destination 'platform=macOS' \
-///   -only-testing:KasetTests
+/// xcodebuild test -scheme Specto -destination 'platform=macOS' \
+///   -only-testing:SpectoTests
 /// ```
 /// macOS 26+ gate. `SystemLanguageModel` is unavailable on macOS 15,
 /// so this returns false there and the suite is skipped entirely.

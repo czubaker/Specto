@@ -6,7 +6,7 @@ import Observation
 /// Ensures exactly one audio source plays at a time: starting YouTube video
 /// playback pauses music, and starting music pauses video.
 ///
-/// `PlayerService` (music) is intentionally not modified — KasetApp calls
+/// `PlayerService` (music) is intentionally not modified — SpectoApp calls
 /// `musicDidStartPlaying()` from its existing `onChange(of: isPlaying)`
 /// hook, and `YouTubePlayerService` invokes `playbackWillStart` before any
 /// video playback begins.
@@ -45,7 +45,7 @@ final class PlaybackArbiter {
         }
     }
 
-    /// Music playback started — pause video (call from KasetApp's existing
+    /// Music playback started — pause video (call from SpectoApp's existing
     /// `onChange(of: playerService.isPlaying)` hook).
     func musicDidStartPlaying() {
         guard self.activeSource != .music else { return }

@@ -7,7 +7,7 @@ import XCTest
 ///
 /// > ⚠️ **Ask permission before running UI tests** — UI tests launch the app and can be disruptive.
 @MainActor
-final class AccountSwitcherUITests: KasetUITestCase {
+final class AccountSwitcherUITests: SpectoUITestCase {
     // MARK: - Avatar
 
     /// Verifies the avatar appears in the toolbar when logged in.
@@ -279,13 +279,13 @@ final class AccountSwitcherUITests: KasetUITestCase {
     ///
     /// Opt-in: signing out clears the WebKit data and saved sign-in of the
     /// installed app under test, even in UI test mode, so on a Mac whose
-    /// `/Applications/Kaset.app` holds a real session it signs that session
-    /// out. Run it with `TEST_RUNNER_KASET_UITEST_ALLOW_SIGN_OUT=1` in
+    /// `/Applications/Specto.app` holds a real session it signs that session
+    /// out. Run it with `TEST_RUNNER_SPECTO_UITEST_ALLOW_SIGN_OUT=1` in
     /// xcodebuild's environment.
     func testSigningOutFromAccountMenu() throws {
         try XCTSkipUnless(
-            ProcessInfo.processInfo.environment["KASET_UITEST_ALLOW_SIGN_OUT"] == "1",
-            "Signing out clears the installed app's saved sign-in; set TEST_RUNNER_KASET_UITEST_ALLOW_SIGN_OUT=1 to run it"
+            ProcessInfo.processInfo.environment["SPECTO_UITEST_ALLOW_SIGN_OUT"] == "1",
+            "Signing out clears the installed app's saved sign-in; set TEST_RUNNER_SPECTO_UITEST_ALLOW_SIGN_OUT=1 to run it"
         )
 
         self.launchWithMockAccounts(accountCount: 2)

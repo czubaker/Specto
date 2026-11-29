@@ -2,7 +2,7 @@ import XCTest
 
 /// UI tests for the HomeView.
 @MainActor
-final class HomeViewUITests: KasetUITestCase {
+final class HomeViewUITests: SpectoUITestCase {
     // MARK: - Basic Display
 
     func testHomeViewDisplaysTitle() {

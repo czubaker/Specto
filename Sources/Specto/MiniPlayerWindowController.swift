@@ -13,7 +13,7 @@ final class MiniPlayerWindowController {
     private weak var playerService: PlayerService?
     private var isClosing = false
 
-    private let frameAutosaveKey = "KasetMiniPlayerWindow"
+    private let frameAutosaveKey = "SpectoMiniPlayerWindow"
 
     private init() {}
 

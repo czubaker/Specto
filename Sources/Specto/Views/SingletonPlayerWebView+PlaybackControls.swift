@@ -8,19 +8,19 @@ extension SingletonPlayerWebView {
         guard let webView else { return }
         let script = """
             (function() {
-                window.__kasetBlockAutoplay = \(blocked ? "true" : "false");
-                if (window.__kasetAutoplayBlockTimer) {
-                    clearInterval(window.__kasetAutoplayBlockTimer);
-                    window.__kasetAutoplayBlockTimer = null;
+                window.__spectoBlockAutoplay = \(blocked ? "true" : "false");
+                if (window.__spectoAutoplayBlockTimer) {
+                    clearInterval(window.__spectoAutoplayBlockTimer);
+                    window.__spectoAutoplayBlockTimer = null;
                 }
-                if (!window.__kasetBlockAutoplay) return 'autoplay-allowed';
-                window.__kasetAutoplayPending = false;
+                if (!window.__spectoBlockAutoplay) return 'autoplay-allowed';
+                window.__spectoAutoplayPending = false;
                 \(WebPlaybackAudioOutput.stopScript)
                 var ticks = 0;
                 const timer = setInterval(function() {
-                    if (!window.__kasetBlockAutoplay) {
+                    if (!window.__spectoBlockAutoplay) {
                         clearInterval(timer);
-                        if (window.__kasetAutoplayBlockTimer === timer) window.__kasetAutoplayBlockTimer = null;
+                        if (window.__spectoAutoplayBlockTimer === timer) window.__spectoAutoplayBlockTimer = null;
                         return;
                     }
                     const video = document.querySelector('video');
@@ -30,10 +30,10 @@ extension SingletonPlayerWebView {
                     ticks += 1;
                     if (ticks >= 20) {
                         clearInterval(timer);
-                        if (window.__kasetAutoplayBlockTimer === timer) window.__kasetAutoplayBlockTimer = null;
+                        if (window.__spectoAutoplayBlockTimer === timer) window.__spectoAutoplayBlockTimer = null;
                     }
                 }, 150);
-                window.__kasetAutoplayBlockTimer = timer;
+                window.__spectoAutoplayBlockTimer = timer;
                 return 'autoplay-blocked';
             })();
         """
@@ -49,14 +49,14 @@ extension SingletonPlayerWebView {
     nonisolated static let playbackSnapshotScript = """
         (function() {
             const video = document.querySelector('video');
-            if (!video || video.readyState < 1 || !video.__kasetBoundVideoId
-                || !(video.__kasetMediaGeneration > 0)) return null;
+            if (!video || video.readyState < 1 || !video.__spectoBoundVideoId
+                || !(video.__spectoMediaGeneration > 0)) return null;
             const source = video.currentSrc || video.src || '';
-            if (!source || source !== video.__kasetBoundMediaSource) return null;
+            if (!source || source !== video.__spectoBoundMediaSource) return null;
             return {
                 progress: Number.isFinite(video.currentTime) ? video.currentTime : 0,
                 duration: Number.isFinite(video.duration) ? video.duration : 0,
-                videoId: video.__kasetBoundVideoId
+                videoId: video.__spectoBoundVideoId
             };
         })();
     """
@@ -107,19 +107,19 @@ extension SingletonPlayerWebView {
         """
         (function() {
             \(playerBarLookupFunctionJS)
-            const playBtn = __kasetPlayerBarElement('playPause');
+            const playBtn = __spectoPlayerBarElement('playPause');
             if (playBtn) {
                 const video = document.querySelector('video');
                 const wantsPlay = !video || video.paused;
-                window.__kasetAutoplayPending = wantsPlay;
-                window.__kasetPlaybackSuppressed = !wantsPlay;
+                window.__spectoAutoplayPending = wantsPlay;
+                window.__spectoPlaybackSuppressed = !wantsPlay;
                 if (wantsPlay) {
-                    window.__kasetBlockAutoplay = false;
+                    window.__spectoBlockAutoplay = false;
                     \(WebPlaybackAudioOutput.prepareScript)
-                    window.__kasetAutoplayAttempts = 0;
-                    window.__kasetAutoplayRetryScheduled = false;
-                    if (video && typeof window.__kasetAttemptAutoplayRecovery === 'function') {
-                        return window.__kasetAttemptAutoplayRecovery(video, playBtn);
+                    window.__spectoAutoplayAttempts = 0;
+                    window.__spectoAutoplayRetryScheduled = false;
+                    if (video && typeof window.__spectoAttemptAutoplayRecovery === 'function') {
+                        return window.__spectoAttemptAutoplayRecovery(video, playBtn);
                     }
                 } else {
                     \(WebPlaybackAudioOutput.stopScript)
@@ -130,20 +130,20 @@ extension SingletonPlayerWebView {
             const video = document.querySelector('video');
             if (video) {
                 if (video.paused) {
-                    window.__kasetAutoplayPending = true;
-                    window.__kasetPlaybackSuppressed = false;
-                    window.__kasetBlockAutoplay = false;
+                    window.__spectoAutoplayPending = true;
+                    window.__spectoPlaybackSuppressed = false;
+                    window.__spectoBlockAutoplay = false;
                     \(WebPlaybackAudioOutput.prepareScript)
-                    window.__kasetAutoplayAttempts = 0;
-                    window.__kasetAutoplayRetryScheduled = false;
-                    if (typeof window.__kasetAttemptAutoplayRecovery === 'function') {
-                        return window.__kasetAttemptAutoplayRecovery(video, null);
+                    window.__spectoAutoplayAttempts = 0;
+                    window.__spectoAutoplayRetryScheduled = false;
+                    if (typeof window.__spectoAttemptAutoplayRecovery === 'function') {
+                        return window.__spectoAttemptAutoplayRecovery(video, null);
                     }
                     video.play();
                     return 'played';
                 } else {
-                    window.__kasetAutoplayPending = false;
-                    window.__kasetPlaybackSuppressed = true;
+                    window.__spectoAutoplayPending = false;
+                    window.__spectoPlaybackSuppressed = true;
                     \(WebPlaybackAudioOutput.stopScript)
                     video.pause();
                     return 'paused';
@@ -161,7 +161,7 @@ extension SingletonPlayerWebView {
         guard self.documentGeneration.accepts(generation: generation) else { return }
 
         let script = """
-            if (window.__kasetDocumentGeneration === \(generation)) {
+            if (window.__spectoDocumentGeneration === \(generation)) {
                 \(Self.playPauseCommandScript)
             }
         """
@@ -175,17 +175,17 @@ extension SingletonPlayerWebView {
     nonisolated static var playCommandScript: String {
         """
         (function() {
-            window.__kasetAutoplayPending = true;
-            window.__kasetPlaybackSuppressed = false;
-            window.__kasetBlockAutoplay = false;
-            window.__kasetResumeAdOnly = false;
-            window.__kasetAutoplayAttempts = 0;
-            window.__kasetAutoplayRetryScheduled = false;
+            window.__spectoAutoplayPending = true;
+            window.__spectoPlaybackSuppressed = false;
+            window.__spectoBlockAutoplay = false;
+            window.__spectoResumeAdOnly = false;
+            window.__spectoAutoplayAttempts = 0;
+            window.__spectoAutoplayRetryScheduled = false;
             const video = document.querySelector('video');
             if (video && video.paused) {
                 \(WebPlaybackAudioOutput.prepareScript)
-                if (typeof window.__kasetAttemptAutoplayRecovery === 'function') {
-                    return window.__kasetAttemptAutoplayRecovery(video, null);
+                if (typeof window.__spectoAttemptAutoplayRecovery === 'function') {
+                    return window.__spectoAttemptAutoplayRecovery(video, null);
                 }
                 video.play();
                 return 'played';
@@ -201,7 +201,7 @@ extension SingletonPlayerWebView {
         let generation = self.documentGeneration.currentGeneration
         guard self.documentGeneration.accepts(generation: generation) else { return }
         webView.evaluateJavaScript("""
-            if (window.__kasetDocumentGeneration === \(generation)) {
+            if (window.__spectoDocumentGeneration === \(generation)) {
                 \(Self.playCommandScript)
             }
         """, completionHandler: nil)
@@ -215,22 +215,22 @@ extension SingletonPlayerWebView {
         guard self.documentGeneration.accepts(generation: generation) else { return }
         webView.evaluateJavaScript("""
             (function() {
-                if (window.__kasetDocumentGeneration !== \(generation)) return 'stale';
-                window.__kasetBlockAutoplay = false;
-                if (window.__kasetAutoplayBlockTimer) {
-                    clearInterval(window.__kasetAutoplayBlockTimer);
-                    window.__kasetAutoplayBlockTimer = null;
+                if (window.__spectoDocumentGeneration !== \(generation)) return 'stale';
+                window.__spectoBlockAutoplay = false;
+                if (window.__spectoAutoplayBlockTimer) {
+                    clearInterval(window.__spectoAutoplayBlockTimer);
+                    window.__spectoAutoplayBlockTimer = null;
                 }
                 \(PlaybackAdDetectionScript.detection)
                 const isAd = isAdShowing();
                 const video = document.querySelector('video');
                 if (!isAd || !video || !video.currentSrc || video.readyState < 1) return 'not-ready-ad';
-                window.__kasetPlaybackSuppressed = false;
-                window.__kasetAutoplayPending = true;
-                window.__kasetResumeAdOnly = true;
+                window.__spectoPlaybackSuppressed = false;
+                window.__spectoAutoplayPending = true;
+                window.__spectoResumeAdOnly = true;
                 if (video.paused) {
-                    if (typeof window.__kasetAttemptAutoplayRecovery === 'function') {
-                        window.__kasetAttemptAutoplayRecovery(video, null);
+                    if (typeof window.__spectoAttemptAutoplayRecovery === 'function') {
+                        window.__spectoAttemptAutoplayRecovery(video, null);
                     } else {
                         video.play();
                     }
@@ -246,8 +246,8 @@ extension SingletonPlayerWebView {
 
         let script = """
             (function() {
-            window.__kasetAutoplayPending = false;
-            window.__kasetPlaybackSuppressed = true;
+            window.__spectoAutoplayPending = false;
+            window.__spectoPlaybackSuppressed = true;
             \(WebPlaybackAudioOutput.stopScript)
                 const video = document.querySelector('video');
                 if (video && !video.paused) { video.pause(); return 'paused'; }
@@ -264,7 +264,7 @@ extension SingletonPlayerWebView {
         let script = """
             (function() {
                 \(Self.playerBarLookupFunctionJS)
-                const nextBtn = __kasetPlayerBarElement('next');
+                const nextBtn = __spectoPlayerBarElement('next');
                 if (nextBtn) { nextBtn.click(); return 'clicked'; }
                 return 'no-button';
             })();
@@ -283,7 +283,7 @@ extension SingletonPlayerWebView {
         let script = """
             (function() {
                 \(Self.playerBarLookupFunctionJS)
-                const prevBtn = __kasetPlayerBarElement('previous');
+                const prevBtn = __spectoPlayerBarElement('previous');
                 if (prevBtn) { prevBtn.click(); return 'clicked'; }
                 return 'no-button';
             })();
@@ -341,25 +341,25 @@ extension SingletonPlayerWebView {
         guard self.documentGeneration.accepts(generation: documentGeneration) else { return }
         let script = """
             (function() {
-                if (window.__kasetDocumentGeneration !== \(documentGeneration)) return 'stale';
-                window.__kasetBlockAutoplay = false;
-                if (window.__kasetAutoplayBlockTimer) {
-                    clearInterval(window.__kasetAutoplayBlockTimer);
-                    window.__kasetAutoplayBlockTimer = null;
+                if (window.__spectoDocumentGeneration !== \(documentGeneration)) return 'stale';
+                window.__spectoBlockAutoplay = false;
+                if (window.__spectoAutoplayBlockTimer) {
+                    clearInterval(window.__spectoAutoplayBlockTimer);
+                    window.__spectoAutoplayBlockTimer = null;
                 }
-                window.__kasetAutoplayPending = true;
-                window.__kasetPlaybackSuppressed = false;
-                window.__kasetResumeAdOnly = false;
-                window.__kasetAutoplayAttempts = 0;
-                window.__kasetAutoplayRetryScheduled = false;
+                window.__spectoAutoplayPending = true;
+                window.__spectoPlaybackSuppressed = false;
+                window.__spectoResumeAdOnly = false;
+                window.__spectoAutoplayAttempts = 0;
+                window.__spectoAutoplayRetryScheduled = false;
                 const video = document.querySelector('video');
                 if (!video) return 'no-video';
                 video.currentTime = 0;
-                if (typeof window.__kasetAdvanceMediaGeneration === 'function') {
-                    window.__kasetAdvanceMediaGeneration();
+                if (typeof window.__spectoAdvanceMediaGeneration === 'function') {
+                    window.__spectoAdvanceMediaGeneration();
                 }
-                if (typeof window.__kasetAttemptAutoplayRecovery === 'function') {
-                    window.__kasetAttemptAutoplayRecovery(video, null);
+                if (typeof window.__spectoAttemptAutoplayRecovery === 'function') {
+                    window.__spectoAttemptAutoplayRecovery(video, null);
                 } else {
                     video.play();
                 }
@@ -378,16 +378,16 @@ extension SingletonPlayerWebView {
         // Also try to set YouTube's internal player volume via their API
         let script = """
             (function() {
-                window.__kasetTargetVolume = \(clampedVolume);
+                window.__spectoTargetVolume = \(clampedVolume);
                 const video = document.querySelector('video');
                 let result = [];
 
                 if (video) {
                     // Set flag to prevent volumechange listener from reverting
-                    window.__kasetIsSettingVolume = true;
+                    window.__spectoIsSettingVolume = true;
                     video.volume = \(clampedVolume);
                     result.push('video.volume=' + video.volume);
-                    setTimeout(() => { window.__kasetIsSettingVolume = false; }, 50);
+                    setTimeout(() => { window.__spectoIsSettingVolume = false; }, 50);
                 } else {
                     result.push('no-video');
                 }

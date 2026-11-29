@@ -7,7 +7,7 @@ struct APIExplorerQueueProbePrivacyTests {
     @Test("Queue probe hides personalized values in standard, verbose, saved, and error output")
     func queueProbeOutputIsPrivate() async throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("kaset-queue-probe-privacy-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("specto-queue-probe-privacy-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(
             at: directory,
             withIntermediateDirectories: true,

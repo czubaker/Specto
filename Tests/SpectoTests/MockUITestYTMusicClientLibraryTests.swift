@@ -1,5 +1,5 @@
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("Mock UI-test YouTube Music Library")
 struct MockUITestYTMusicClientLibraryTests {

@@ -46,7 +46,7 @@ struct YouTubeSettingsView: View {
             } header: {
                 Text(String(localized: "Watch Page"))
             } footer: {
-                Text(String(localized: "Lyrics come from LRCLib, a public lyrics site, which gets each video’s title when Kaset looks its song up."))
+                Text(String(localized: "Lyrics come from LRCLib, a public lyrics site, which gets each video’s title when Specto looks its song up."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

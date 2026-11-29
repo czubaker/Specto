@@ -1,6 +1,6 @@
 import JavaScriptCore
 import Testing
-@testable import Kaset
+@testable import Specto
 
 /// YouTube Music rolled out a redesigned player UI server-side: `ytmusic-player-bar` is
 /// replaced by `ytmusic-miniplayer[slot="player-bar"]`, `ytmusic-player.playerApi` is gone

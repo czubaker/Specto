@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("YouTube Ask truncation", .serialized)
 struct YouTubeAskTruncationTests {

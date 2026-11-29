@@ -1,6 +1,6 @@
 import JavaScriptCore
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite(.serialized, .tags(.service))
 @MainActor
@@ -496,7 +496,7 @@ struct QueueInjectionScriptTests {
             ),
             in: context
         )
-        #expect(context.evaluateScript("window.__kasetQueueInjectionAttemptId")?.toInt32() == 1)
+        #expect(context.evaluateScript("window.__spectoQueueInjectionAttemptId")?.toInt32() == 1)
 
         self.evaluate(
             SingletonPlayerWebView.queueInjectionScript(
@@ -506,11 +506,11 @@ struct QueueInjectionScriptTests {
             ),
             in: context
         )
-        #expect(context.evaluateScript("window.__kasetQueueInjectionAttemptId")?.toInt32() == 2)
+        #expect(context.evaluateScript("window.__spectoQueueInjectionAttemptId")?.toInt32() == 2)
 
         self.evaluate(
             """
-            window.__kasetCancelQueueInjectionAttempt();
+            window.__spectoCancelQueueInjectionAttempt();
             while (runNextTimer()) {}
             """,
             in: context
@@ -520,8 +520,8 @@ struct QueueInjectionScriptTests {
         #expect(context.evaluateScript("clickedVideoId === null")?.toBool() == true)
         #expect(context.evaluateScript("queueVideoIds.join(',')")?.toString() == "source-video,autoplay-video")
         #expect(context.evaluateScript("timers.length")?.toInt32() == 0)
-        #expect(context.evaluateScript("window.__kasetQueueInjectionAttemptId === null")?.toBool() == true)
-        #expect(context.evaluateScript("window.__kasetCancelQueueInjectionAttempt === null")?.toBool() == true)
+        #expect(context.evaluateScript("window.__spectoQueueInjectionAttemptId === null")?.toBool() == true)
+        #expect(context.evaluateScript("window.__spectoCancelQueueInjectionAttempt === null")?.toBool() == true)
     }
 
     // swiftlint:disable:next function_body_length
@@ -563,7 +563,7 @@ struct QueueInjectionScriptTests {
         self.evaluate(
             """
             var window = this;
-            window.__kasetDocumentGeneration = 42;
+            window.__spectoDocumentGeneration = 42;
             var messageCount = 0;
             var lastMessage = null;
             var clickedVideoId = null;
@@ -700,19 +700,19 @@ struct QueueInjectionScriptTests {
             function queueItems() {
                 return queueVideoIds.map(function(videoId, index) {
                     return {
-                        __kasetIsCurrent: queueCurrentIndexValue === index
+                        __spectoIsCurrent: queueCurrentIndexValue === index
                             || additionalQueueCurrentIndices.includes(index),
                         data: unhydratedQueueIndices.includes(index)
                             ? null
                             : { playlistItemData: { videoId: videoId } },
                         hasAttribute: function(name) {
-                            return this.__kasetIsCurrent && name === 'selected';
+                            return this.__spectoIsCurrent && name === 'selected';
                         },
                         getAttribute: function(name) {
                             if (name === 'play-button-state' && playingQueueIndex !== null) {
                                 return playingQueueIndex === index ? 'playing' : 'default';
                             }
-                            return this.__kasetIsCurrent && name === 'aria-current' ? 'true' : null;
+                            return this.__spectoIsCurrent && name === 'aria-current' ? 'true' : null;
                         },
                         classList: { contains: function() { return false; } }
                     };

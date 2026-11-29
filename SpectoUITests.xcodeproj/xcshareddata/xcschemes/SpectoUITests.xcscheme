@@ -19,9 +19,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "E5000500"
-               BuildableName = "KasetUITests.xctest"
-               BlueprintName = "KasetUITests"
-               ReferencedContainer = "container:KasetUITests.xcodeproj">
+               BuildableName = "SpectoUITests.xctest"
+               BlueprintName = "SpectoUITests"
+               ReferencedContainer = "container:SpectoUITests.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>

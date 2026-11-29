@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 extension PlayerServiceQueueTests {
     @Test("Adopting a restored session clears prior queue history")
@@ -589,7 +589,7 @@ extension PlayerServiceQueueTests {
 
     @Test("Pause during Previous metadata preserves the committed queue index")
     func pauseDuringPreviousMetadataPersistsCommittedIndex() async {
-        let persistenceSuiteName = "com.kaset.tests.previous-persistence.\(UUID().uuidString)"
+        let persistenceSuiteName = "com.czubaker.specto.tests.previous-persistence.\(UUID().uuidString)"
         guard let persistenceDefaults = UserDefaults(suiteName: persistenceSuiteName) else {
             Issue.record("Unable to create isolated queue persistence defaults")
             return

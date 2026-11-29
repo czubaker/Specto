@@ -1,6 +1,6 @@
 import JavaScriptCore
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("Music audio output continuity", .tags(.service))
 @MainActor
@@ -24,7 +24,7 @@ struct WebPlaybackAudioOutputTests {
     func explicitPauseReleasesOutput() throws {
         for action in [
             "video.paused = true; emit('pause');",
-            "video.ended = true; window.__kasetPlaybackSuppressed = true; emit('pause');",
+            "video.ended = true; window.__spectoPlaybackSuppressed = true; emit('pause');",
             "video.ended = true; video.paused = true; \(WebPlaybackDocumentGeneration.mediaSuppressionScript)",
             "video.ended = true; video.paused = true; \(SingletonPlayerWebView.seekAndPauseScript(to: 0))",
         ] {
@@ -40,8 +40,8 @@ struct WebPlaybackAudioOutputTests {
 
     @Test("Deferred playback and blocked autoplay never open output")
     func deferredPlaybackDoesNotOpenOutput() throws {
-        for flag in ["__kasetPlaybackSuppressed", "__kasetBlockAutoplay"] {
-            let context = try Self.makeContext(setup: "window.\(flag) = true; window.__kasetAutoplayPending = true;")
+        for flag in ["__spectoPlaybackSuppressed", "__spectoBlockAutoplay"] {
+            let context = try Self.makeContext(setup: "window.\(flag) = true; window.__spectoAutoplayPending = true;")
             context.evaluateScript("emit('loadstart'); emit('play'); emit('playing');")
 
             #expect(context.evaluateScript("contexts.length").toInt32() == 0)
@@ -51,7 +51,7 @@ struct WebPlaybackAudioOutputTests {
 
     @Test("An abandoned autoplay or finished queue releases its output after a bounded wait")
     func abandonedPlaybackReleasesOutput() throws {
-        let startup = try Self.makeContext(setup: "window.__kasetAutoplayPending = true;")
+        let startup = try Self.makeContext(setup: "window.__spectoAutoplayPending = true;")
         startup.evaluateScript("runTimers();")
         #expect(startup.evaluateScript("contexts[0].state").toString() == "closed")
 

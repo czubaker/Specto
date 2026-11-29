@@ -1,11 +1,11 @@
 // APISessionConfigurationTests.swift
-// KasetTests
+// SpectoTests
 //
 // Tests for the shared API URLSession configuration using Swift Testing framework.
 
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 // MARK: - APISessionConfigurationTests
 

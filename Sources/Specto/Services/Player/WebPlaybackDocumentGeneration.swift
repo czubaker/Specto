@@ -47,8 +47,8 @@ enum WebPlaybackNavigationFailure {
 /// document. Cancelling or failing before commit restores the last committed
 /// document. Teardown invalidates every previously issued generation.
 struct WebPlaybackDocumentGeneration: Equatable {
-    static let urlQueryKey = "kasetDocumentGeneration"
-    static let blankURLFragmentKey = "kasetBlankGeneration"
+    static let urlQueryKey = "spectoDocumentGeneration"
+    static let blankURLFragmentKey = "spectoBlankGeneration"
     private static let trustedRedirectHosts: Set<String> = [
         "accounts.google.com",
         "consent.google.com",
@@ -57,13 +57,13 @@ struct WebPlaybackDocumentGeneration: Equatable {
 
     static let mediaSuppressionScript = """
     (function() {
-        window.__kasetAirPlayNavigationRetry?.cancel();
-        window.__kasetPlaybackSuppressed = true;
+        window.__spectoAirPlayNavigationRetry?.cancel();
+        window.__spectoPlaybackSuppressed = true;
         \(WebPlaybackAudioOutput.stopScript)
-        if (!window.__kasetPlaybackSuppressionInstalled) {
-            window.__kasetPlaybackSuppressionInstalled = true;
+        if (!window.__spectoPlaybackSuppressionInstalled) {
+            window.__spectoPlaybackSuppressionInstalled = true;
             document.addEventListener('play', function(event) {
-                if (!window.__kasetPlaybackSuppressed) return;
+                if (!window.__spectoPlaybackSuppressed) return;
                 const media = event.target;
                 if (media && typeof media.pause === 'function') media.pause();
             }, true);
@@ -322,7 +322,7 @@ struct WebPlaybackDocumentGeneration: Equatable {
 
     /// Returns whether a main-frame navigation can host the expected playback
     /// bridge. Generation association alone is insufficient: redirects to
-    /// consent, captive-portal, or error origins cannot run Kaset's trusted
+    /// consent, captive-portal, or error origins cannot run Specto's trusted
     /// bridge and would otherwise leave native playback stuck in loading.
     static func isExpectedPlaybackURL(_ url: URL?, host expectedHost: String) -> Bool {
         guard let components = url.flatMap({

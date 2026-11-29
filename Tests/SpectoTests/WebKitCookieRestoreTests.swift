@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("WebKit cookie restoration", .serialized, .tags(.service))
 @MainActor

@@ -1,5 +1,5 @@
 // ToastView.swift
-// Kaset
+// Specto
 //
 // A simple toast notification component for displaying transient messages.
 

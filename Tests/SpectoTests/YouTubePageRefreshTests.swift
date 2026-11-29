@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("YouTube page refresh", .serialized, .tags(.viewModel), .timeLimit(.minutes(1)))
 @MainActor

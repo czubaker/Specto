@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Kaset
+@testable import Specto
 
 /// Moving the old sidebar's pins into Favorites (ADR-0052).
 @Suite(.serialized, .tags(.service), .timeLimit(.minutes(1)))

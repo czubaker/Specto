@@ -1,5 +1,5 @@
 import Foundation
-@testable import Kaset
+@testable import Specto
 
 /// Provides test fixtures for unit tests.
 enum TestFixtures {

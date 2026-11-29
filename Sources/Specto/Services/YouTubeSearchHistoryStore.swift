@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - YouTubeSearchHistoryStore
 
-/// Persists the YouTube searches made in Kaset on this Mac, most recent first.
+/// Persists the YouTube searches made in Specto on this Mac, most recent first.
 ///
 /// This is separate from the account's YouTube search history (fetched by
 /// `YouTubeClient.getSearchHistory()`): it also covers signed-out use, brand
@@ -11,7 +11,7 @@ struct YouTubeSearchHistoryStore: @unchecked Sendable {
     /// Oldest entries beyond this count are dropped.
     static let maxEntries = 50
 
-    private static let key = "com.kaset.youtube.searchHistory"
+    private static let key = "com.czubaker.specto.youtube.searchHistory"
 
     private let defaults: UserDefaults
 
