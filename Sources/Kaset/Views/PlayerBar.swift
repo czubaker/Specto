@@ -63,7 +63,7 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
 
                 self.sideZone(.trailing, usesCompactDetails: usesCompactDetails)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             .frame(height: 52)
             .onGeometryChange(for: PlayerBarWidthClass.self) { proxy in
                 PlayerBarWidthClass(usesCompactDetails: proxy.size.width <= PlayerBarLayout.compactDetailsBreakpoint)

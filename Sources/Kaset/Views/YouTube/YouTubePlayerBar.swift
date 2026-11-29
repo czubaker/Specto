@@ -73,7 +73,7 @@ struct YouTubePlayerBar: View {
                         )
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             .frame(height: 52)
             .onGeometryChange(for: PlayerBarWidthClass.self) { [hiddenDetailsBreakpoint = self.hiddenDetailsBreakpoint] proxy in
                 PlayerBarWidthClass(
