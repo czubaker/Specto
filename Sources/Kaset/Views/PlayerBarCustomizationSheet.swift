@@ -158,10 +158,12 @@ struct PlayerBarCustomizationSheet: View {
                         }
                     }
                 }
+                .compatGlassButton()
                 Spacer()
                 Button(String(localized: "Done")) {
                     self.dismiss()
                 }
+                .compatGlassProminentButton()
                 .keyboardShortcut(.defaultAction)
             }
         }
@@ -307,13 +309,7 @@ private struct ToolbarPreview<Item: PlayerBarItemKind>: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .background(.quaternary.opacity(0.35), in: UnevenRoundedRectangle(
-            topLeadingRadius: 14,
-            bottomLeadingRadius: 6,
-            bottomTrailingRadius: 6,
-            topTrailingRadius: 14,
-            style: .continuous
-        ))
+        .background(.quaternary.opacity(0.35), in: Capsule())
     }
 }
 
@@ -391,10 +387,10 @@ private struct PlayerBarDropZone<Item: PlayerBarItemKind>: View {
                 self.freeSpace(insertingAt: nil, isFlexible: self.area == .center, isEmpty: items.isEmpty)
             }
         }
-        .padding(.horizontal, 6)
+        .padding(.horizontal, 9)
         .frame(minHeight: 46)
         .background {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            Capsule()
                 .strokeBorder(
                     self.isTargeted ? Color.accentColor : Color.secondary.opacity(0.35),
                     style: StrokeStyle(lineWidth: self.isTargeted ? 2 : 1, dash: [4, 3])
@@ -505,7 +501,7 @@ private struct PlayerBarPalette<Item: PlayerBarItemKind>: View {
             .frame(maxHeight: 380)
             .frame(maxWidth: .infinity)
             .background {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(self.isTargeted ? Color.accentColor.opacity(0.12) : Color.secondary.opacity(0.06))
             }
             .dropDestination(for: String.self) { payloads, _ in
@@ -626,11 +622,8 @@ private struct PlayerBarItemChip<Item: PlayerBarItemKind>: View {
                 .foregroundStyle(.primary)
                 .frame(minWidth: self.tileWidth, maxWidth: self.stretches ? .infinity : self.tileWidth)
                 .frame(height: self.tileHeight)
-                .background(.background.opacity(0.8), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .strokeBorder(.separator)
-                }
+                // Glass capsules, as the toolbar's own buttons are.
+                .compatGlass(in: Capsule())
             if self.showsTitle {
                 Text(self.item.title)
                     .font(.caption)

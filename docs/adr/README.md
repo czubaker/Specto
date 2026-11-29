@@ -85,3 +85,4 @@ What becomes easier or more difficult because of this change?
 | [0048](0048-youtube-video-summary.md) | Video summaries with Apple Intelligence | Accepted |
 | [0049](0049-youtube-lyrics.md) | Lyrics beside YouTube music videos | Accepted |
 | [0050](0050-toolbar-and-player-bar-customization.md) | One customization sheet for the toolbar and the player bar | Accepted |
+| [0051](0051-settings-sidebar-and-glass-controls.md) | Settings in a sidebar, and glass for secondary controls | Accepted |

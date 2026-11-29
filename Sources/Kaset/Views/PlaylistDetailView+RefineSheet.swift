@@ -161,6 +161,7 @@ struct RefinePlaylistSheet: View {
                 Button(String(localized: "Cancel")) {
                     self.dismiss()
                 }
+                .compatGlassButton()
                 .keyboardShortcut(.escape)
 
                 Button(String(localized: "Refine")) {
@@ -232,6 +233,7 @@ struct RefinePlaylistSheet: View {
                 Button(String(localized: "Cancel")) {
                     self.dismiss()
                 }
+                .compatGlassButton()
                 .keyboardShortcut(.escape)
 
                 Button(String(localized: "Apply Changes")) {
