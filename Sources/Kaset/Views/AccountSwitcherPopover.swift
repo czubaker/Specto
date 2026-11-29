@@ -1,7 +1,7 @@
 // AccountSwitcherPopover.swift
 // Kaset
 //
-// Liquid Glass styled popover for switching between user accounts.
+// Popover for switching between user accounts.
 
 import SwiftUI
 
@@ -27,7 +27,7 @@ enum AccountSwitcherSignOutFlow {
 
 // MARK: - AccountSwitcherPopover
 
-/// A Liquid Glass styled popover for switching between accounts.
+/// A popover for switching between accounts.
 ///
 /// Displays all available accounts (primary and brand accounts) and allows
 /// the user to switch between them.
@@ -41,28 +41,23 @@ struct AccountSwitcherPopover: View {
     @State private var isSigningOut = false
     @State private var signOutFailurePresented = false
 
-    /// Namespace for glass effect morphing.
-    @Namespace private var popoverNamespace
-
     var body: some View {
-        CompatGlassContainer(spacing: 8) {
-            VStack(spacing: 4) {
-                self.headerView
-                self.accountsListView
-                self.guestModeRow
+        // The popover draws the surface (Liquid Glass on macOS 26, its own
+        // material before), so the content adds no glass of its own.
+        VStack(spacing: 4) {
+            self.headerView
+            self.accountsListView
+            self.guestModeRow
 
-                Divider()
-                    .opacity(0.18)
-                    .padding(.horizontal, 12)
-                    .padding(.top, 2)
+            Divider()
+                .opacity(0.18)
+                .padding(.horizontal, 12)
+                .padding(.top, 2)
 
-                self.signOutButton
-            }
-            .padding(8)
-            .frame(minWidth: 288)
-            .compatGlass(interactive: true, in: .rect(cornerRadius: 14))
-            .compatGlassID("accountSwitcherPopover", in: self.popoverNamespace)
+            self.signOutButton
         }
+        .padding(8)
+        .frame(minWidth: 288)
         .accessibilityIdentifier(AccessibilityID.AccountSwitcher.container)
         .alert(
             String(localized: "Sign Out Incomplete"),
@@ -134,7 +129,7 @@ struct AccountSwitcherPopover: View {
                 if self.authService.isGuestModeEnabled {
                     Image(systemName: "checkmark")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(.tint)
                         .accessibilityLabel(String(localized: "Selected"))
                 }
             }
@@ -157,10 +152,10 @@ struct AccountSwitcherPopover: View {
     private var guestRowBackground: some View {
         if self.authService.isGuestModeEnabled {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.accentColor.opacity(self.isGuestModeHovering ? 0.12 : 0.08))
+                .fill(.tint.opacity(self.isGuestModeHovering ? 0.12 : 0.08))
                 .overlay {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(Color.accentColor.opacity(0.18), lineWidth: 0.5)
+                        .strokeBorder(.tint.opacity(0.18), lineWidth: 0.5)
                 }
         } else if self.isGuestModeHovering {
             RoundedRectangle(cornerRadius: 10, style: .continuous)

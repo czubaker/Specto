@@ -131,7 +131,8 @@ private struct YouTubeNotificationRow: View {
         Button(action: self.action) {
             HStack(alignment: .top, spacing: 10) {
                 Circle()
-                    .fill(self.isNew ? Color.accentColor : Color.clear)
+                    .fill(.tint)
+                    .opacity(self.isNew ? 1 : 0)
                     .frame(width: 7, height: 7)
                     .padding(.top, 20)
 

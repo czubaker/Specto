@@ -17,6 +17,7 @@ struct YouTubeWatchCollaborators: View {
     let openChannel: (String) -> Void
 
     @State private var showsList = false
+    @State private var hoveredChannelID: String?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -41,6 +42,8 @@ struct YouTubeWatchCollaborators: View {
         }
         .popover(isPresented: self.$showsList, arrowEdge: .bottom) {
             self.list
+                // A click closes the popover without a hover exit.
+                .onDisappear { self.hoveredChannelID = nil }
         }
     }
 
@@ -122,13 +125,27 @@ struct YouTubeWatchCollaborators: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .onHover { isHovered in
+                if isHovered {
+                    self.hoveredChannelID = collaborator.channelId
+                } else if self.hoveredChannelID == collaborator.channelId {
+                    self.hoveredChannelID = nil
+                }
+            }
 
             if self.allowsSubscribing {
                 YouTubePlayerBarSubscribeButton(channelId: collaborator.channelId, client: self.client)
             }
         }
-        .padding(.horizontal, 16)
+        // The row's channel opens on a click: highlight it on hover, as the
+        // notifications inbox does its rows.
+        .padding(.horizontal, 10)
         .padding(.vertical, 6)
+        .background(
+            self.hoveredChannelID == collaborator.channelId ? Color.primary.opacity(0.06) : Color.clear,
+            in: .rect(cornerRadius: 8)
+        )
+        .padding(.horizontal, 6)
     }
 
     private func avatar(_ url: URL?, size: CGFloat) -> some View {

@@ -169,7 +169,7 @@ struct RefinePlaylistSheet: View {
                         await self.onRefine(self.promptText)
                     }
                 }
-                .buttonStyle(.glassProminent)
+                .compatGlassProminentButton()
                 .disabled(self.promptText.trimmingCharacters(in: .whitespaces).isEmpty)
                 .keyboardShortcut(.return)
             }
@@ -227,6 +227,7 @@ struct RefinePlaylistSheet: View {
                     self.changes = nil
                     self.errorMessage = nil
                 }
+                .compatGlassButton()
 
                 Spacer()
 
@@ -239,7 +240,7 @@ struct RefinePlaylistSheet: View {
                 Button(String(localized: "Apply Changes")) {
                     self.onApply()
                 }
-                .buttonStyle(.glassProminent)
+                .compatGlassProminentButton()
                 .disabled(changes.removals.isEmpty && changes.reorderedIds == nil)
             }
             .padding()

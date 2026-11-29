@@ -72,10 +72,35 @@ struct ToastView: View {
             .padding(.vertical, 12)
             .frame(minWidth: 250, maxWidth: 400)
             .compatGlass(in: .rect(cornerRadius: 10))
-            .shadow(color: .black.opacity(0.15), radius: 8, y: 4)
+            .toastFallbackShadow()
         }
         .compatGlassTransition(.materialize)
         .accessibilityIdentifier(AccessibilityID.Toast.container)
+    }
+}
+
+// MARK: - Toast Shadow
+
+extension View {
+    /// Lifts a toast off the page on the material fallback (macOS 15 and the
+    /// legacy UI switch). Liquid Glass draws its own shadow, so the glass
+    /// path adds none.
+    func toastFallbackShadow() -> some View {
+        self.modifier(ToastFallbackShadowModifier())
+    }
+}
+
+// MARK: - ToastFallbackShadowModifier
+
+private struct ToastFallbackShadowModifier: ViewModifier {
+    @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
+
+    func body(content: Content) -> some View {
+        if !self.usesLegacyMacOS15UI, #available(macOS 26.0, *) {
+            content
+        } else {
+            content.shadow(color: .black.opacity(0.15), radius: 8, y: 4)
+        }
     }
 }
 

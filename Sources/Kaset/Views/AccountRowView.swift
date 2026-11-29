@@ -48,7 +48,7 @@ struct AccountRowView: View {
                 if self.isSelected {
                     Image(systemName: "checkmark")
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(.tint)
                         .accessibilityLabel(String(localized: "Selected"))
                 }
             }
@@ -114,10 +114,10 @@ struct AccountRowView: View {
     private var rowBackground: some View {
         if self.isSelected {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.accentColor.opacity(self.isHovering ? 0.12 : 0.08))
+                .fill(.tint.opacity(self.isHovering ? 0.12 : 0.08))
                 .overlay {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(Color.accentColor.opacity(0.18), lineWidth: 0.5)
+                        .strokeBorder(.tint.opacity(0.18), lineWidth: 0.5)
                 }
         } else if self.isHovering {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
