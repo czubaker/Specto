@@ -46,6 +46,33 @@ struct YouTubeWatchBellTests {
         #expect(model.notificationPreference?.current?.params == "mock-personalized")
     }
 
+    @Test("A read that doesn't show the subscription yet is tried again")
+    func bellAfterStaleRead() async {
+        let subscriptions = YouTubeChannelSubscriptions.shared
+        subscriptions.reset()
+        defer { subscriptions.reset() }
+
+        let client = MockYouTubeClient()
+        client.watchNextData = Self.watchNext(isSubscribed: false)
+        let model = YouTubeWatchViewModel(video: MockYouTubeClient.makeVideo(videoId: "bell"), client: client)
+        model.bellReadRetryDelay = .zero
+        await model.load()
+        await model.toggleSubscribed()
+        let reads = client.getWatchNextCallCount
+
+        // The first read after subscribing still shows the old state.
+        let fresh = Self.watchNext(isSubscribed: true, preference: Self.preference(current: "mock-personalized"))
+        client.beforeWatchNextReturnByCallCount = { callCount in
+            guard callCount == reads + 2 else { return }
+            await MainActor.run { client.watchNextData = fresh }
+        }
+        await model.reloadNotificationPreference()
+
+        #expect(client.getWatchNextCallCount == reads + 2)
+        #expect(model.isSubscribed)
+        #expect(model.notificationPreference?.current?.params == "mock-personalized")
+    }
+
     @Test("Already subscribed, the page shows the bell it loaded and reads nothing more")
     func bellWhenAlreadySubscribed() async {
         let subscriptions = YouTubeChannelSubscriptions.shared

@@ -574,24 +574,41 @@ final class YouTubeWatchViewModel {
     /// Reads the bell again after the channel's subscription changed, here
     /// or anywhere else: YouTube starts a new subscription at its default
     /// level, and only a fresh watch page carries the bell, as the channel
-    /// page does it.
+    /// page does it. A read that fails, or that YouTube serves before it shows
+    /// the subscription, is tried again a few times.
     func reloadNotificationPreference() async {
         guard let channelId = self.data.channel?.channelId else { return }
         let changeCount = YouTubeChannelSubscriptions.shared.changeCounts[channelId, default: 0]
         guard changeCount != self.loadedSubscriptionChangeCount, self.isSubscribed else { return }
-        do {
-            let fresh = try await self.client.getWatchNext(videoId: self.video.videoId)
-            guard !Task.isCancelled, fresh.channel?.channelId == channelId,
-                  changeCount == YouTubeChannelSubscriptions.shared.changeCounts[channelId, default: 0]
-            else { return }
-            self.data.notificationPreference = fresh.notificationPreference
-            self.loadedIsSubscribed = fresh.isSubscribed ?? self.loadedIsSubscribed
-            self.loadedSubscriptionChangeCount = changeCount
-        } catch {
-            guard !(error is CancellationError) else { return }
-            self.logger.error("Failed to read a channel's notification bell: \(error.localizedDescription)")
+        for attempt in 1 ... Self.bellReadAttempts {
+            if attempt > 1 {
+                do {
+                    try await Task.sleep(for: self.bellReadRetryDelay)
+                } catch {
+                    return
+                }
+            }
+            do {
+                let fresh = try await self.client.getWatchNext(videoId: self.video.videoId)
+                guard !Task.isCancelled, fresh.channel?.channelId == channelId,
+                      changeCount == YouTubeChannelSubscriptions.shared.changeCounts[channelId, default: 0]
+                else { return }
+                // A page that doesn't show the subscription yet is stale.
+                guard fresh.isSubscribed == true || fresh.notificationPreference != nil else { continue }
+                self.data.notificationPreference = fresh.notificationPreference
+                self.loadedIsSubscribed = true
+                self.loadedSubscriptionChangeCount = changeCount
+                return
+            } catch {
+                guard !(error is CancellationError), !Task.isCancelled else { return }
+                self.logger.error("Failed to read a channel's notification bell: \(error.localizedDescription)")
+            }
         }
     }
+
+    private static let bellReadAttempts = 3
+    /// The pause before reading the bell again; tests shorten it.
+    var bellReadRetryDelay = Duration.milliseconds(1500)
 
     /// Picks a notification bell option: shown at once, rolled back if
     /// YouTube refuses it.
