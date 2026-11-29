@@ -21,6 +21,9 @@ struct YouTubePlayerBarTimelineLane: View {
     @State private var seekHold = PlayerBarSeekHold()
     /// The 0…1 position under the pointer on the bar, for the frame preview.
     @State private var hoverFraction: Double?
+    /// The chapter label's height while it shows above the bar, so the frame
+    /// and its time sit above it rather than on it.
+    @State private var chapterLabelHeight: CGFloat = 0
 
     var body: some View {
         PlayerBarProgressLane(
@@ -41,7 +44,8 @@ struct YouTubePlayerBarTimelineLane: View {
             },
             onCommit: self.performSeek,
             onMarkerPreviewChange: self.onMarkerPreviewChange,
-            onHoverFractionChange: { self.hoverFraction = $0 }
+            onHoverFractionChange: { self.hoverFraction = $0 },
+            onSegmentTooltipHeightChange: { self.chapterLabelHeight = $0 }
         )
         .overlay(alignment: .topLeading) {
             self.framePreview
@@ -82,11 +86,23 @@ struct YouTubePlayerBarTimelineLane: View {
                     .position(
                         x: min(max(halfWidth, proxy.size.width * hoverFraction), max(halfWidth, proxy.size.width - halfWidth)),
                         y: -StoryboardHoverPreview.totalHeight / 2 - PlayerBarHeatmap.height + 12
+                            - Self.chapterLabelLift(labelHeight: self.chapterLabelHeight)
                     )
+                    .animation(.easeOut(duration: 0.14), value: self.chapterLabelHeight)
             }
             .allowsHitTesting(false)
             .transition(.opacity)
         }
+    }
+
+    /// How much higher the frame preview sits so its time clears the chapter
+    /// label: the label's top is its height plus 10 above the track, and
+    /// the preview's bottom rests 12 below the heatmap's top, leaving a 6pt
+    /// gap. 0 without a label.
+    static func chapterLabelLift(labelHeight: CGFloat) -> CGFloat {
+        guard labelHeight > 0 else { return 0 }
+        let previewBottom = PlayerBarHeatmap.height - 12
+        return max(0, labelHeight + 10 + 6 - previewBottom)
     }
 
     /// How far behind the live head still counts as live: the page reports

@@ -32,6 +32,9 @@ struct PlayerBarProgressLane: View {
     /// The 0…1 position under the pointer while the bar is hovered or
     /// scrubbed, then nil; drives the frame preview.
     let onHoverFractionChange: ((Double?) -> Void)?
+    /// The height of the chapter label above the track while it shows (0
+    /// when it doesn't), so a frame preview can rise above it.
+    let onSegmentTooltipHeightChange: ((CGFloat) -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
@@ -65,7 +68,8 @@ struct PlayerBarProgressLane: View {
         onScrub: @escaping (Double) -> Void,
         onCommit: @escaping () -> Void,
         onMarkerPreviewChange: @escaping (PlayerBarProgressMarker?) -> Void = { _ in },
-        onHoverFractionChange: ((Double?) -> Void)? = nil
+        onHoverFractionChange: ((Double?) -> Void)? = nil,
+        onSegmentTooltipHeightChange: ((CGFloat) -> Void)? = nil
     ) {
         self.fraction = fraction
         self.accent = accent
@@ -82,6 +86,7 @@ struct PlayerBarProgressLane: View {
         self.onCommit = onCommit
         self.onMarkerPreviewChange = onMarkerPreviewChange
         self.onHoverFractionChange = onHoverFractionChange
+        self.onSegmentTooltipHeightChange = onSegmentTooltipHeightChange
     }
 
     var body: some View {
@@ -254,6 +259,9 @@ struct PlayerBarProgressLane: View {
             .animation(PlayerBarSliderVisuals.thumbAnimation, value: self.isHovering)
             .animation(.easeInOut(duration: 0.18), value: self.isLoading)
             .animation(.easeOut(duration: 0.14), value: self.hoveredSegment)
+            .onChange(of: self.visibleSegmentTooltipHeight, initial: true) { _, height in
+                self.onSegmentTooltipHeightChange?(height)
+            }
             .onChange(of: self.segments) { self.hoveredSegment = nil }
             .padding(PlayerBarSliderVisuals.hitOutset)
             .contentShape(Rectangle())
@@ -451,6 +459,12 @@ struct PlayerBarProgressLane: View {
     }
 
     // MARK: - Segment Tooltip
+
+    /// The chapter label's height while it shows above the track, else 0.
+    private var visibleSegmentTooltipHeight: CGFloat {
+        guard let segment = self.hoveredSegment, self.segments.contains(segment), !self.isLoading else { return 0 }
+        return self.tooltipSize.height
+    }
 
     private func segmentTooltip(_ segment: PlayerBarProgressSegment, trackWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 2) {
