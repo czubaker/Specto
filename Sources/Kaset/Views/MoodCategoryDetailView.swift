@@ -32,7 +32,7 @@ struct MoodCategoryDetailView: View {
                 }
             }
         }
-        .refreshable {
+        .musicPageRefreshable {
             await self.viewModel.refresh()
         }
     }

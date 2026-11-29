@@ -110,6 +110,8 @@ final class NavigationHistory {
         let canGoBack = !self.anchors.isEmpty
         if canGoBack != self.canGoBack {
             self.canGoBack = canGoBack
+            // A root page's refresh counts only while no pushed page covers it.
+            MusicPageRefresh.shared.update()
         }
     }
 

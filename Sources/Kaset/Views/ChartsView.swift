@@ -42,7 +42,7 @@ struct ChartsView: View {
                 }
             }
         }
-        .refreshable {
+        .musicPageRefreshable {
             await self.viewModel.refresh()
         }
         .popsNavigationStackOnSidebarReselect(path: self.$navigationPath, for: .charts)

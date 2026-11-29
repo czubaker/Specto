@@ -78,7 +78,7 @@ struct KasetApp: App {
     /// Current navigation selection for the YouTube (video) experience.
     @State private var youtubeNavigationSelection: YouTubeNavigationItem? = .home
 
-    /// Monotonic command request consumed by `MainWindow` to refresh the active Home feed.
+    /// Monotonic command request consumed by `MainWindow` to refresh the page on screen.
     @State private var homeRefreshRequestID = 0
 
     /// Whether the command bar is visible.
@@ -491,11 +491,11 @@ struct KasetApp: App {
                 }
                 .keyboardShortcut("s", modifiers: .command)
 
-                // Repeat - ⌘R
+                // Repeat - ⌘R in YouTube Music; YouTube's ⌘R reloads the page.
                 Button(self.repeatModeLabel) {
                     self.playerService.cycleRepeatMode()
                 }
-                .keyboardShortcut("r", modifiers: .command)
+                .keyboardShortcut(self.settings.appSource == .video ? nil : KeyboardShortcut("r", modifiers: .command))
 
                 Divider()
 
@@ -530,11 +530,13 @@ struct KasetApp: App {
                 .keyboardShortcut("]", modifiers: .command)
                 .disabled(!NavigationHistory.shared.canGoForward)
 
+                // Refresh - ⌘R in YouTube, as a browser reloads, where it
+                // isn't Repeat; ⇧⌘R in both (MainWindow keeps it in YouTube).
                 Button(String(localized: "Refresh")) {
                     self.homeRefreshRequestID += 1
                 }
-                .keyboardShortcut("r", modifiers: [.command, .shift])
-                .disabled(!self.canRefreshHome)
+                .keyboardShortcut("r", modifiers: self.settings.appSource == .video ? .command : [.command, .shift])
+                .disabled(!self.canRefreshPage)
 
                 Divider()
 
@@ -824,10 +826,12 @@ struct KasetApp: App {
         !self.playbackArbiter.routesMediaKeysToVideo && self.playerService.currentEpisode != nil
     }
 
-    private var canRefreshHome: Bool {
+    /// Whether the page on screen has a refresh: each YouTube page does, and
+    /// the YouTube Music pages that offer one.
+    private var canRefreshPage: Bool {
         switch self.settings.appSource {
         case .music:
-            self.navigationSelection == .home
+            MusicPageRefresh.shared.canRefresh
         case .video:
             self.youtubeNavigationSelection != nil
         }

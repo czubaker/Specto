@@ -42,7 +42,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                 await self.viewModel.load()
             }
         }
-        .refreshable {
+        .musicPageRefreshable {
             await self.viewModel.refresh()
         }
     }

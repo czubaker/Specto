@@ -59,8 +59,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     /// Binding to the YouTube (video) experience's navigation selection.
     @Binding var youtubeNavigationSelection: YouTubeNavigationItem?
 
-    /// Monotonic request from View → Refresh: the active Home feed in Music,
-    /// the page on screen in YouTube.
+    /// Monotonic request from View → Refresh: the page on screen.
     @Binding var homeRefreshRequestID: Int
 
     /// Whether startup guest playback cleanup has completed.
@@ -365,7 +364,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                 }
             }
             .onChange(of: self.homeRefreshRequestID) { _, _ in
-                Task { await self.refreshActiveHome() }
+                self.refreshPageOnScreen()
             }
             .onChange(of: self.usesLegacyMacOS15UI) { _, usesLegacyUI in
                 if usesLegacyUI {
@@ -543,12 +542,11 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         }
     }
 
-    /// View → Refresh: the Home feed in Music, the page on screen in YouTube.
-    private func refreshActiveHome() async {
+    /// View → Refresh and the account menu's Refresh: the page on screen.
+    private func refreshPageOnScreen() {
         switch self.settings.appSource {
         case .music:
-            guard self.navigationSelection == .home, let homeViewModel else { return }
-            await homeViewModel.refresh()
+            MusicPageRefresh.shared.request()
         case .video:
             YouTubePageRefresh.shared.request()
         }
@@ -588,8 +586,11 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         .animation(.easeInOut(duration: 0.25), value: self.youtubePlayerService.showsQueue)
         // Outside the sections' navigation stacks, whose own backgrounds
         // leave the window with their first page: a swipe to the left goes
-        // forward from any page.
+        // forward from any page, and ⇧⌘R refreshes any YouTube page.
         .navigationSwipeForwardTarget()
+        .background {
+            self.youtubeRefreshShortcut
+        }
         // Outside the sections' navigation stacks, so pushed pages keep it.
         .toolbar { self.mainToolbar }
         // Each page shows its own header; the title still names the window
@@ -783,6 +784,19 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         }
     }
 
+    /// ⇧⌘R refreshes in YouTube too, where View → Refresh takes ⌘R (it's
+    /// Repeat in YouTube Music).
+    private var youtubeRefreshShortcut: some View {
+        Button(String(localized: "Refresh")) {
+            YouTubePageRefresh.shared.request()
+        }
+        .keyboardShortcut("r", modifiers: [.command, .shift])
+        .disabled(self.settings.appSource != .video)
+        .frame(width: 0, height: 0)
+        .opacity(0)
+        .accessibilityHidden(true)
+    }
+
     // MARK: - Account Menu
 
     private var accountMenuState: AccountMenuState {
@@ -810,6 +824,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             appearance: self.settings.appearance,
             canZoomIn: isGridOnScreen && YouTubeGridZoom.zoomedIn(from: zoom) != nil,
             canZoomOut: isGridOnScreen && YouTubeGridZoom.zoomedOut(from: zoom) != nil,
+            canRefresh: self.settings.appSource == .video || MusicPageRefresh.shared.canRefresh,
             supportsCommandBar: self.supportsCommandBarUI,
             canCreatePlaylist: self.settings.appSource == .music && self.hasPersonalAccount && !self.toolbarState.isCreatingPlaylist,
             lyrics: self.settings.appSource == .video ? self.watchPageLyricsMenuState : nil
@@ -883,7 +898,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         case let .appearance(appearance):
             self.settings.appearance = appearance
         case .refresh:
-            YouTubePageRefresh.shared.request()
+            self.refreshPageOnScreen()
         case .zoomIn:
             YouTubeGridZoom.zoomIn()
         case .zoomOut:
@@ -1076,6 +1091,10 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             case .home:
                 if let vm = homeViewModel {
                     HomeView(viewModel: vm)
+                        // Bypasses the cached suggestions.
+                        .musicPageRefreshable {
+                            await vm.refresh()
+                        }
                 }
             case .explore:
                 if let vm = exploreViewModel {

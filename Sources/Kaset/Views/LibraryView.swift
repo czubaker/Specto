@@ -140,7 +140,7 @@ struct LibraryView: View {
             guard self.navigationPath.isEmpty else { return }
             await self.viewModel.reloadIfNeededOnActivation()
         }
-        .refreshable {
+        .musicPageRefreshable {
             await self.viewModel.refresh()
         }
         .popsNavigationStackOnSidebarReselect(path: self.$navigationPath, for: .library)

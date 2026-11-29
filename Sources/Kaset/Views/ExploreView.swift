@@ -42,7 +42,7 @@ struct ExploreView: View {
                 }
             }
         }
-        .refreshable {
+        .musicPageRefreshable {
             await self.viewModel.refresh()
         }
         .popsNavigationStackOnSidebarReselect(path: self.$navigationPath, for: .explore)

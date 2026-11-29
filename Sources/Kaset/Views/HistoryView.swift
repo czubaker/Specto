@@ -49,7 +49,7 @@ struct HistoryView: View {
         .onChange(of: self.playerService.currentTrack?.videoId) { _, newVideoId in
             self.viewModel.schedulePlaybackRefreshIfNeeded(for: newVideoId)
         }
-        .refreshable {
+        .musicPageRefreshable {
             await self.performRefresh()
         }
         .popsNavigationStackOnSidebarReselect(path: self.$navigationPath, for: .history)

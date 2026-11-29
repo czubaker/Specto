@@ -89,9 +89,6 @@ struct HomeView: View {
             .padding(.vertical, 20)
         }
         .accessibilityIdentifier(AccessibilityID.Home.scrollView)
-        .pullToRefresh {
-            await self.viewModel.refresh()
-        }
     }
 
     private var loadMoreControl: some View {

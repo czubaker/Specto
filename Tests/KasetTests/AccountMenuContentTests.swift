@@ -101,7 +101,7 @@ struct AccountMenuContentTests {
         #expect(!signOutEnabled)
     }
 
-    @Test("YouTube has Refresh, grid zoom, and Customize Watch Page; YouTube Music has Command Bar and New Playlist")
+    @Test("Both have Refresh; YouTube has grid zoom and Customize Watch Page; YouTube Music has Command Bar and New Playlist")
     func sourceCommands() {
         let youtube = Self.actions(AccountMenuState(account: .signedOut, source: .video, canZoomIn: true))
         #expect(youtube.contains(.refresh) && youtube.contains(.zoomIn) && youtube.contains(.zoomOut))
@@ -115,11 +115,26 @@ struct AccountMenuContentTests {
             canCreatePlaylist: true
         ))
         #expect(music.contains(.commandBar) && music.contains(.newPlaylist))
-        #expect(!music.contains(.refresh) && !music.contains(.customizeWatchPage))
+        #expect(music.contains(.refresh) && !music.contains(.customizeWatchPage))
 
         // Without Apple Intelligence or an account, those two stay out.
         let plainMusic = Self.actions(AccountMenuState(account: .signedOut, source: .music))
         #expect(!plainMusic.contains(.commandBar) && !plainMusic.contains(.newPlaylist))
+    }
+
+    @Test("Refresh dims on a page without a refresh of its own")
+    func refreshFollowsThePage() {
+        func refreshIsEnabled(_ state: AccountMenuState) -> Bool? {
+            AccountMenuContent.entries(for: state).lazy.compactMap { entry -> Bool? in
+                if case let .button(.refresh, _, _, isEnabled, _) = entry {
+                    return isEnabled
+                }
+                return nil
+            }.first
+        }
+        #expect(refreshIsEnabled(AccountMenuState(account: .signedOut, source: .music)) == true)
+        #expect(refreshIsEnabled(AccountMenuState(account: .signedOut, source: .music, canRefresh: false)) == false)
+        #expect(refreshIsEnabled(AccountMenuState(account: .signedOut, source: .video)) == true)
     }
 
     @Test("Switching sources shows only when the app shows both")

@@ -52,7 +52,7 @@ struct SimplePlaylistDetailView: View {
             guard self.viewModel.loadingState == .idle else { return }
             await self.viewModel.ensureLoaded()
         }
-        .refreshable {
+        .musicPageRefreshable {
             await self.viewModel.refresh()
         }
         .onChange(of: self.likeStatusManager.lastLikeEventBatch) { _, batch in

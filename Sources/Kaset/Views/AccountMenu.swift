@@ -117,6 +117,8 @@ struct AccountMenuState {
     var appearance: AppAppearance = .system
     var canZoomIn = false
     var canZoomOut = false
+    /// Whether the page on screen has a refresh (YouTube's pages all do).
+    var canRefresh = true
     var supportsCommandBar = false
     var canCreatePlaylist = false
     /// Find Lyrics for the YouTube watch page on top, when it can show lyrics.
@@ -265,13 +267,19 @@ enum AccountMenuContent {
         return entries
     }
 
-    /// YouTube's Refresh and grid zoom; YouTube Music's Command Bar and New
-    /// Playlist.
+    /// Refresh; then YouTube's grid zoom, or YouTube Music's Command Bar and
+    /// New Playlist.
     private static func sourceEntries(for state: AccountMenuState) -> [AccountMenuEntry] {
+        let refresh = AccountMenuEntry.button(
+            .refresh,
+            title: String(localized: "Refresh"),
+            systemImage: "arrow.clockwise",
+            isEnabled: state.canRefresh
+        )
         switch state.source {
         case .video:
             var entries: [AccountMenuEntry] = [
-                .button(.refresh, title: String(localized: "Refresh"), systemImage: "arrow.clockwise"),
+                refresh,
                 .button(.zoomIn, title: String(localized: "Zoom In"), systemImage: "plus.magnifyingglass", isEnabled: state.canZoomIn),
                 .button(.zoomOut, title: String(localized: "Zoom Out"), systemImage: "minus.magnifyingglass", isEnabled: state.canZoomOut),
             ]
@@ -292,7 +300,7 @@ enum AccountMenuContent {
             }
             return entries
         case .music:
-            var entries: [AccountMenuEntry] = []
+            var entries: [AccountMenuEntry] = [refresh]
             if state.supportsCommandBar {
                 entries.append(.button(
                     .commandBar,
