@@ -564,6 +564,35 @@ final class YouTubeWatchViewModel {
         return self.data.notificationPreference
     }
 
+    /// The page's channel's subscription changes so far, for the view to
+    /// call `reloadNotificationPreference()` when it moves.
+    var subscriptionChangeCount: Int {
+        guard let channelId = self.data.channel?.channelId else { return 0 }
+        return YouTubeChannelSubscriptions.shared.changeCounts[channelId, default: 0]
+    }
+
+    /// Reads the bell again after the channel's subscription changed, here
+    /// or anywhere else: YouTube starts a new subscription at its default
+    /// level, and only a fresh watch page carries the bell, as the channel
+    /// page does it.
+    func reloadNotificationPreference() async {
+        guard let channelId = self.data.channel?.channelId else { return }
+        let changeCount = YouTubeChannelSubscriptions.shared.changeCounts[channelId, default: 0]
+        guard changeCount != self.loadedSubscriptionChangeCount, self.isSubscribed else { return }
+        do {
+            let fresh = try await self.client.getWatchNext(videoId: self.video.videoId)
+            guard !Task.isCancelled, fresh.channel?.channelId == channelId,
+                  changeCount == YouTubeChannelSubscriptions.shared.changeCounts[channelId, default: 0]
+            else { return }
+            self.data.notificationPreference = fresh.notificationPreference
+            self.loadedIsSubscribed = fresh.isSubscribed ?? self.loadedIsSubscribed
+            self.loadedSubscriptionChangeCount = changeCount
+        } catch {
+            guard !(error is CancellationError) else { return }
+            self.logger.error("Failed to read a channel's notification bell: \(error.localizedDescription)")
+        }
+    }
+
     /// Picks a notification bell option: shown at once, rolled back if
     /// YouTube refuses it.
     func setNotificationPreference(_ option: ChannelNotificationPreference.Option) async {

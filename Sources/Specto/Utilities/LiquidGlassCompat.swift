@@ -27,7 +27,9 @@ extension View {
         self.modifier(CompatGlassTransitionModifier(transition: transition))
     }
 
-    /// Apply `.glassProminent` on macOS 26+, `.borderedProminent` fallback otherwise.
+    /// Apply `.glassProminent` on macOS 26+, `.borderedProminent` fallback
+    /// otherwise, in a capsule at every control size, as the app's other
+    /// buttons are.
     func compatGlassProminentButton() -> some View {
         self.modifier(CompatGlassProminentButtonModifier())
     }
@@ -139,9 +141,9 @@ private struct CompatGlassProminentButtonModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         if !self.usesLegacyMacOS15UI, #available(macOS 26.0, *) {
-            content.buttonStyle(.glassProminent)
+            content.buttonStyle(.glassProminent).buttonBorderShape(.capsule)
         } else {
-            content.buttonStyle(.borderedProminent)
+            content.buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
         }
     }
 }
@@ -153,9 +155,9 @@ private struct CompatGlassButtonModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         if !self.usesLegacyMacOS15UI, #available(macOS 26.0, *) {
-            content.buttonStyle(.glass)
+            content.buttonStyle(.glass).buttonBorderShape(.capsule)
         } else {
-            content.buttonStyle(.bordered)
+            content.buttonStyle(.bordered).buttonBorderShape(.capsule)
         }
     }
 }

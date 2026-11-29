@@ -207,6 +207,11 @@ struct YouTubeWatchView: View {
         .task {
             self.startOrAdoptPlayback()
         }
+        // Subscribing here, on the player bar, or anywhere else brings the
+        // bell in beside Subscribe once YouTube has it.
+        .task(id: self.viewModel.subscriptionChangeCount) {
+            await self.viewModel.reloadNotificationPreference()
+        }
         .task(id: self.askAccountScope) {
             let accountScope = self.askAccountScope
             await self.viewModel.load(accountScope: accountScope)
