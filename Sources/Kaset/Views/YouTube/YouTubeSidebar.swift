@@ -17,7 +17,9 @@ struct YouTubeSidebar: View {
     @Bindable private var settings = SettingsManager.shared
 
     /// Remembered across launches, like a Finder sidebar section.
-    @AppStorage("youtubeSidebar.playlistsExpanded") private var isPlaylistsExpanded = false
+    private var isPlaylistsExpanded: Bool {
+        self.settings.youtubeSidebarPlaylistsExpanded
+    }
 
     /// Rows drag to a new place only while ⌘ is held, so a plain click or a
     /// stray drag never reorders the sidebar.
@@ -123,7 +125,7 @@ struct YouTubeSidebar: View {
     private var playlistsChevron: some View {
         Button {
             withAnimation(AppAnimation.quick) {
-                self.isPlaylistsExpanded.toggle()
+                self.settings.youtubeSidebarPlaylistsExpanded.toggle()
             }
         } label: {
             Image(systemName: "chevron.right")

@@ -17,7 +17,7 @@ import SwiftUI
 ///
 /// Self-contained on purpose: it does NOT edit the shared `AccentBackground`
 /// (used by the artist/playlist/podcast pages). Revert by deleting this file and
-/// the `.ambientVideoBackdrop(...)` call in `YouTubeWatchView`.
+/// `YouTubeWatchAmbientBackdrop` in `YouTubeWatchView`.
 struct AmbientVideoBackdrop: View {
     // MARK: Inputs
 
@@ -529,30 +529,6 @@ struct AmbientVideoBackdrop: View {
         return Color(nsColor: boosted)
     }
     // swiftformat:enable modifierOrder
-}
-
-// MARK: - View modifier
-
-extension View {
-    /// Applies the prototype ambient glow full-bleed behind the content.
-    func ambientVideoBackdrop(
-        videoId: String?,
-        thumbnailURL: URL?,
-        style: AmbientBackdropStyle,
-        liveFraction: Double?,
-        storyboardSpec: String?
-    ) -> some View {
-        self.background {
-            AmbientVideoBackdrop(
-                videoId: videoId,
-                thumbnailURL: thumbnailURL,
-                style: style,
-                liveFraction: liveFraction,
-                storyboardSpec: storyboardSpec
-            )
-            .ignoresSafeArea()
-        }
-    }
 }
 
 // MARK: - StoryboardSheet

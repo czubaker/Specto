@@ -32,31 +32,14 @@ struct YouTubeWatchView: View {
     @State private var commentDraft = ""
     @State private var settings = SettingsManager.shared
     @State private var isVideoControlsRegionOnScreen = true
+    /// How many comments and related videos the page has built so far.
+    @State private var commentsReveal = ScrollRowReveal(initial: 6, step: 12)
+    @State private var relatedReveal = ScrollRowReveal(initial: 8, step: 12)
 
     /// The ambient backdrop style to render: the user's chosen style, or `.off`
     /// when they've disabled the feature in Settings → YouTube.
     private var ambientStyle: AmbientBackdropStyle {
         self.settings.resolvedAmbientStyle
-    }
-
-    /// 0…1 playback position, only while THIS view's video is the one playing,
-    /// for the `.live` storyboard crossfade. `nil` otherwise (guards NaN when
-    /// duration is still 0 at cold load).
-    private var ambientLiveFraction: Double? {
-        guard self.youtubePlayer.currentVideo?.videoId == self.video.videoId,
-              self.youtubePlayer.duration > 0
-        else { return nil }
-        return min(max(self.youtubePlayer.progress / self.youtubePlayer.duration, 0), 1)
-    }
-
-    /// Storyboard spec for the fine-grained `.live` color, but only while THIS
-    /// view's video is the one playing — so a previous video's sheets never
-    /// tint a newly-opened watch page.
-    private var ambientStoryboardSpec: String? {
-        guard self.youtubePlayer.currentVideo?.videoId == self.video.videoId else {
-            return nil
-        }
-        return self.youtubePlayer.storyboardSpec
     }
 
     private var askAccountScope: YouTubeAskAccountScopeObservation {
@@ -159,13 +142,9 @@ struct YouTubeWatchView: View {
         // PROTOTYPE: full-bleed ambient color behind the page. `.ignoresSafeArea`
         // (inside the modifier) lets it bleed under the bottom player-bar inset,
         // so the bar's Liquid Glass capsule refracts the live color.
-        .ambientVideoBackdrop(
-            videoId: self.video.videoId,
-            thumbnailURL: self.video.thumbnailURL,
-            style: self.ambientStyle,
-            liveFraction: self.ambientLiveFraction,
-            storyboardSpec: self.ambientStoryboardSpec
-        )
+        .background {
+            YouTubeWatchAmbientBackdrop(video: self.video, style: self.ambientStyle)
+        }
         // The in-page metadata shows the title; keep the bar clean.
         .navigationTitle(String(localized: ""))
         // Let the ambient reach under the nav bar, like the other accent pages.
@@ -178,10 +157,7 @@ struct YouTubeWatchView: View {
             }
         }
         .overlay {
-            YouTubeAskFloatingOverlay(
-                viewModel: self.viewModel.ask,
-                playerOffsetMilliseconds: self.askPlayerOffsetMilliseconds
-            )
+            YouTubeWatchAskOverlay(videoId: self.video.videoId, viewModel: self.viewModel.ask)
         }
         .youtubeAskAccessibilityAnnouncements(viewModel: self.viewModel.ask)
         .task {
@@ -216,13 +192,6 @@ struct YouTubeWatchView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .youtubePlayerBarInset(isHidden: self.showsControlsOnVideo)
-    }
-
-    private var askPlayerOffsetMilliseconds: Int64 {
-        guard self.youtubePlayer.currentVideo?.videoId == self.video.videoId else {
-            return 0
-        }
-        return YouTubeAskPlayerOffset.milliseconds(for: self.youtubePlayer.progress)
     }
 
     // MARK: - Video Surface
@@ -599,7 +568,7 @@ struct YouTubeWatchView: View {
                     .foregroundStyle(.secondary)
             case .loaded, .loadingMore:
                 LazyVStack(alignment: .leading, spacing: 10) {
-                    ForEach(self.viewModel.data.related) { related in
+                    ForEach(self.viewModel.data.related.prefix(self.relatedReveal.count)) { related in
                         NavigationLink(value: YouTubeRoute.watch(related)) {
                             RelatedVideoRow(video: related)
                         }
@@ -607,6 +576,7 @@ struct YouTubeWatchView: View {
                         .youtubeVideoContextMenu(for: related)
                     }
                 }
+                .revealsRowsOnScroll(self.$relatedReveal, of: self.viewModel.data.related.count)
             }
         }
     }
@@ -626,7 +596,7 @@ struct YouTubeWatchView: View {
                     .foregroundStyle(.secondary)
             } else {
                 LazyVStack(alignment: .leading, spacing: 16) {
-                    ForEach(self.viewModel.comments) { comment in
+                    ForEach(self.viewModel.comments.prefix(self.commentsReveal.count)) { comment in
                         CommentThread(
                             comment: comment,
                             viewModel: self.viewModel,
@@ -635,6 +605,7 @@ struct YouTubeWatchView: View {
                         )
                     }
                 }
+                .revealsRowsOnScroll(self.$commentsReveal, of: self.viewModel.comments.count)
             }
 
             if self.viewModel.isLoadingComments {
@@ -736,6 +707,70 @@ struct YouTubeWatchView: View {
                 self.commentDraft = ""
             }
         }
+    }
+}
+
+// MARK: - YouTubeWatchAmbientBackdrop
+
+/// The watch page's ambient backdrop, following playback. A view of its own,
+/// so the playback position it reads redraws the backdrop and not the page.
+private struct YouTubeWatchAmbientBackdrop: View {
+    let video: YouTubeVideo
+    let style: AmbientBackdropStyle
+
+    @Environment(YouTubePlayerService.self) private var youtubePlayer
+
+    var body: some View {
+        AmbientVideoBackdrop(
+            videoId: self.video.videoId,
+            thumbnailURL: self.video.thumbnailURL,
+            style: self.style,
+            liveFraction: self.liveFraction,
+            storyboardSpec: self.isPlayingThisVideo ? self.youtubePlayer.storyboardSpec : nil
+        )
+        .ignoresSafeArea()
+    }
+
+    /// Only this page's video tints it: a previous video's position and
+    /// storyboard never reach a newly opened page.
+    private var isPlayingThisVideo: Bool {
+        self.youtubePlayer.currentVideo?.videoId == self.video.videoId
+    }
+
+    /// 0…1 playback position for the `.live` storyboard crossfade; `nil`
+    /// until the duration is known.
+    private var liveFraction: Double? {
+        guard self.isPlayingThisVideo, self.youtubePlayer.duration > 0 else { return nil }
+        return min(max(self.youtubePlayer.progress / self.youtubePlayer.duration, 0), 1)
+    }
+}
+
+// MARK: - YouTubeWatchAskOverlay
+
+/// The Ask panel over the watch page, with the playback position it answers
+/// about. A view of its own for the same reason as the backdrop.
+private struct YouTubeWatchAskOverlay: View {
+    let videoId: String
+    let viewModel: YouTubeAskViewModel
+
+    @Environment(YouTubePlayerService.self) private var youtubePlayer
+
+    var body: some View {
+        YouTubeAskFloatingOverlay(
+            viewModel: self.viewModel,
+            playerOffsetMilliseconds: self.playerOffsetMilliseconds
+        )
+    }
+
+    /// Read only while the panel is open, so a closed panel doesn't follow
+    /// playback.
+    private var playerOffsetMilliseconds: Int64 {
+        guard self.viewModel.isAvailable, self.viewModel.isExpanded,
+              self.youtubePlayer.currentVideo?.videoId == self.videoId
+        else {
+            return 0
+        }
+        return YouTubeAskPlayerOffset.milliseconds(for: self.youtubePlayer.progress)
     }
 }
 

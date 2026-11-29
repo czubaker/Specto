@@ -16,3 +16,15 @@ enum PlayerBarLayout {
         - contentHorizontalPadding
         + compactBreakpointTolerance
 }
+
+// MARK: - PlayerBarWidthClass
+
+/// Which side of its breakpoints a player bar's width is on. Wide until
+/// measured, as the bar is in the main window.
+struct PlayerBarWidthClass: Equatable {
+    /// At or below `PlayerBarLayout.compactDetailsBreakpoint`.
+    var usesCompactDetails = false
+    /// Too narrow for the leading side's details (the YouTube bar in a narrow
+    /// pop-out window).
+    var hidesDetails = false
+}

@@ -38,6 +38,7 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
     @State private var albumResolutionTask: Task<Void, Never>?
     @State private var airPlayAnchor = AirPlayPickerAnchor()
     @State private var settings = SettingsManager.shared
+    @State private var widthClass = PlayerBarWidthClass()
 
     /// Which items the bar shows, and where (Settings → customize).
     private var layout: PlayerBarConfiguration<MusicPlayerBarItem> {
@@ -46,23 +47,29 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
 
     var body: some View {
         CompatGlassContainer(spacing: 0) {
-            GeometryReader { proxy in
-                let usesCompactDetails = proxy.size.width <= PlayerBarLayout.compactDetailsBreakpoint
+            // The body reads which side of the breakpoint the width is on,
+            // not the width, which changes on every frame of a sidebar
+            // animation or a window resize.
+            let usesCompactDetails = self.widthClass.usesCompactDetails
 
-                HStack(spacing: 10) {
-                    self.sideZone(.leading, usesCompactDetails: usesCompactDetails)
+            HStack(spacing: 10) {
+                self.sideZone(.leading, usesCompactDetails: usesCompactDetails)
 
-                    self.progressSection
-                        .padding(.leading, self.shownItems(in: .leading).isEmpty ? PlayerBarItemSpacing.emptySideInset : 0)
-                        .padding(.trailing, self.shownItems(in: .trailing).isEmpty ? PlayerBarItemSpacing.emptySideInset : 0)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 52)
+                self.progressSection
+                    .padding(.leading, self.shownItems(in: .leading).isEmpty ? PlayerBarItemSpacing.emptySideInset : 0)
+                    .padding(.trailing, self.shownItems(in: .trailing).isEmpty ? PlayerBarItemSpacing.emptySideInset : 0)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 52)
 
-                    self.sideZone(.trailing, usesCompactDetails: usesCompactDetails)
-                }
+                self.sideZone(.trailing, usesCompactDetails: usesCompactDetails)
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: 52)
+            .onGeometryChange(for: PlayerBarWidthClass.self) { proxy in
+                PlayerBarWidthClass(usesCompactDetails: proxy.size.width <= PlayerBarLayout.compactDetailsBreakpoint)
+            } action: { widthClass in
+                self.widthClass = widthClass
+            }
             .contextMenu {
                 Button(String(localized: "Customize Player Bar…")) {
                     PlayerBarCustomization.shared.present(for: .music)

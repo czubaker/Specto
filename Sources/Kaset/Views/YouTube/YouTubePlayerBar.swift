@@ -32,6 +32,7 @@ struct YouTubePlayerBar: View {
     @State private var showsVolumeOverlay = false
     @State private var chapterPreviewMarker: PlayerBarProgressMarker?
     @State private var airPlayAnchor = AirPlayPickerAnchor()
+    @State private var widthClass = PlayerBarWidthClass()
 
     init(isDetachedWindow: Bool, onVolumeOverlayChange: @escaping (Bool) -> Void = { _ in }) {
         self.isDetachedWindow = isDetachedWindow
@@ -40,45 +41,48 @@ struct YouTubePlayerBar: View {
 
     var body: some View {
         CompatGlassContainer(spacing: 0) {
-            GeometryReader { proxy in
-                let usesCompactDetails = proxy.size.width <= PlayerBarLayout.compactDetailsBreakpoint
-                // Only the resizable detached window gets this narrow; below it
-                // the leading side's details would collide with the transport controls.
-                let hidesDetails = proxy.size.width <= YouTubePlayerBarMetrics.hiddenDetailsBreakpoint(
-                    leading: self.shownItems(in: .leading, compact: true),
-                    trailing: self.shownItems(in: .trailing, compact: true),
-                    center: self.shownItems(in: .center, compact: true)
-                )
-                let fullLeading = self.shownItems(in: .leading, compact: usesCompactDetails)
-                let leading = hidesDetails ? YouTubePlayerBarMetrics.narrowLeading(fullLeading) : fullLeading
-                let trailing = self.shownItems(in: .trailing, compact: usesCompactDetails)
+            // The bar's width only matters where it crosses a breakpoint, so
+            // the body reads which side of each it's on, not the width: a
+            // sidebar animation or a window resize changes the width on every
+            // frame, and the bar's buttons don't need building again for it.
+            let usesCompactDetails = self.widthClass.usesCompactDetails
+            let fullLeading = self.shownItems(in: .leading, compact: usesCompactDetails)
+            let leading = self.widthClass.hidesDetails ? YouTubePlayerBarMetrics.narrowLeading(fullLeading) : fullLeading
+            let trailing = self.shownItems(in: .trailing, compact: usesCompactDetails)
 
-                HStack(spacing: 10) {
-                    if !leading.isEmpty {
-                        self.sideRow(leading, area: .leading, compact: usesCompactDetails)
-                            .frame(
-                                width: YouTubePlayerBarMetrics.sideWidth(leading, area: .leading, compact: usesCompactDetails),
-                                height: 52
-                            )
-                    }
+            HStack(spacing: 10) {
+                if !leading.isEmpty {
+                    self.sideRow(leading, area: .leading, compact: usesCompactDetails)
+                        .frame(
+                            width: YouTubePlayerBarMetrics.sideWidth(leading, area: .leading, compact: usesCompactDetails),
+                            height: 52
+                        )
+                }
 
-                    self.youtubeProgressSection
-                        .padding(.leading, leading.isEmpty ? PlayerBarItemSpacing.emptySideInset : 0)
-                        .padding(.trailing, trailing.isEmpty ? PlayerBarItemSpacing.emptySideInset : 0)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 52)
+                self.youtubeProgressSection
+                    .padding(.leading, leading.isEmpty ? PlayerBarItemSpacing.emptySideInset : 0)
+                    .padding(.trailing, trailing.isEmpty ? PlayerBarItemSpacing.emptySideInset : 0)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 52)
 
-                    if !trailing.isEmpty {
-                        self.sideRow(trailing, area: .trailing, compact: usesCompactDetails)
-                            .frame(
-                                width: YouTubePlayerBarMetrics.sideWidth(trailing, area: .trailing, compact: usesCompactDetails),
-                                height: 52
-                            )
-                    }
+                if !trailing.isEmpty {
+                    self.sideRow(trailing, area: .trailing, compact: usesCompactDetails)
+                        .frame(
+                            width: YouTubePlayerBarMetrics.sideWidth(trailing, area: .trailing, compact: usesCompactDetails),
+                            height: 52
+                        )
                 }
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: 52)
+            .onGeometryChange(for: PlayerBarWidthClass.self) { [hiddenDetailsBreakpoint = self.hiddenDetailsBreakpoint] proxy in
+                PlayerBarWidthClass(
+                    usesCompactDetails: proxy.size.width <= PlayerBarLayout.compactDetailsBreakpoint,
+                    hidesDetails: proxy.size.width <= hiddenDetailsBreakpoint
+                )
+            } action: { widthClass in
+                self.widthClass = widthClass
+            }
             .contextMenu {
                 Button(String(localized: "Customize Player Bar…")) {
                     PlayerBarCustomization.shared.present(for: .video)
@@ -128,6 +132,16 @@ struct YouTubePlayerBar: View {
     // MARK: - Updated Player Layout
 
     // MARK: - Items
+
+    /// Only the resizable detached window gets this narrow; below it the
+    /// leading side's details would collide with the transport controls.
+    private var hiddenDetailsBreakpoint: CGFloat {
+        YouTubePlayerBarMetrics.hiddenDetailsBreakpoint(
+            leading: self.shownItems(in: .leading, compact: true),
+            trailing: self.shownItems(in: .trailing, compact: true),
+            center: self.shownItems(in: .center, compact: true)
+        )
+    }
 
     /// Which items the bar shows, and where (customizable).
     private var layout: PlayerBarConfiguration<YouTubePlayerBarItem> {

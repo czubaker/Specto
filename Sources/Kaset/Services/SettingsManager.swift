@@ -48,6 +48,8 @@ final class SettingsManager {
         static let discordRichPresenceEnabled = "settings.discord.richPresence.enabled"
         static let appMode = "settings.appMode"
         static let youtubeAutoplayEnabled = "settings.youtube.autoplay.enabled"
+        /// The key `@AppStorage` used for it before, so the choice carries over.
+        static let youtubeSidebarPlaylistsExpanded = "youtubeSidebar.playlistsExpanded"
         static let youtubeLyricsAutoFind = "settings.youtube.lyrics.autoFind"
         static let accentColorHex = "settings.accentColorHex"
         #if DEBUG
@@ -278,6 +280,17 @@ final class SettingsManager {
                 return
             }
             UserDefaults.standard.set(self.appSource.rawValue, forKey: Keys.appSource)
+        }
+    }
+
+    /// Whether the YouTube sidebar lists the user's playlists under Playlists.
+    /// Kept here rather than in `@AppStorage`, which redraws its view on every
+    /// write to the defaults: AppKit saves the window's frame there on each
+    /// step of a resize, and the sidebar was rebuilt with each one.
+    var youtubeSidebarPlaylistsExpanded: Bool = UserDefaults.standard.bool(forKey: Keys.youtubeSidebarPlaylistsExpanded) {
+        didSet {
+            guard oldValue != self.youtubeSidebarPlaylistsExpanded else { return }
+            UserDefaults.standard.set(self.youtubeSidebarPlaylistsExpanded, forKey: Keys.youtubeSidebarPlaylistsExpanded)
         }
     }
 
