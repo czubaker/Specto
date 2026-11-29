@@ -1846,7 +1846,7 @@ extension YouTubePlayerServiceTests {
         self.controller.activeAudioTrackID = "en.4"
         self.sut.play(video: MockYouTubeClient.makeVideo(videoId: "abc"))
 
-        await self.sut.refreshAudioTrackOptions()
+        await self.sut.refreshAudioAndSpeedOptions()
 
         #expect(self.controller.audioTrackReadCount == 2)
         #expect(self.sut.activeAudioTrackID == "en.4")
@@ -1865,7 +1865,7 @@ extension YouTubePlayerServiceTests {
             controller.beforeCurrentAudioTrackIDReturn = nil
             sut.reloadCurrentVideoForIdentitySwitch()
         }
-        await self.sut.refreshAudioTrackOptions()
+        await self.sut.refreshAudioAndSpeedOptions()
         #expect(self.sut.audioTracks.isEmpty)
         #expect(self.sut.activeAudioTrackID == nil)
 
