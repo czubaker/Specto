@@ -134,12 +134,19 @@ final class ShimmerSweepView: NSView {
 
     override func updateLayer() {
         guard let configuration else { return }
-        // Layers hold fixed colors: resolve the dynamic one for this appearance.
+        // Layers hold fixed colors: resolve the dynamic one for this
+        // appearance. Its own alpha stays (the label color is translucent),
+        // scaled by each opacity as `.opacity` scales a SwiftUI color.
         var colors: [CGColor] = []
         self.effectiveAppearance.performAsCurrentDrawingAppearance {
-            colors = configuration.opacities.map { configuration.color.withAlphaComponent($0).cgColor }
+            let base = configuration.color.cgColor
+            colors = configuration.opacities.compactMap { base.copy(alpha: base.alpha * $0) }
         }
+        // No fade from the old colors: what's under the band changes at once.
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
         self.gradientLayer.colors = colors
+        CATransaction.commit()
     }
 
     override func layout() {
