@@ -13,12 +13,12 @@ final class FavoritesManager { // swiftlint:disable:this type_body_length
     }
 
     static let shared = FavoritesManager()
-    private static let guestScopeID = "guest"
+    static let guestScopeID = "guest"
 
     private(set) var items: [FavoriteItem] = []
     private(set) var activeScopeID: String?
 
-    private let skipPersistence: Bool
+    let skipPersistence: Bool
     let storageDirectory: URL
     /// In-memory store for `skipPersistence` test instances.
     private var itemsByScope: [String: [FavoriteItem]] = [:]

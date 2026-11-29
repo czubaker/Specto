@@ -4,6 +4,37 @@ import Testing
 @Suite("YouTubeViewModelStore", .serialized, .tags(.viewModel))
 @MainActor
 struct YouTubeViewModelStoreTests {
+    @Test("The toolbar's Ask follows the watch page on top of the stack")
+    func watchPageAskFollowsTopOfStack() {
+        let client = MockYouTubeClient()
+        let sut = YouTubeViewModelStore(client: client)
+        let first = MockYouTubeClient.makeVideo(videoId: "first")
+        let second = MockYouTubeClient.makeVideo(videoId: "second")
+        let firstAsk = YouTubeAskViewModel(videoID: "first", client: client)
+        let secondAsk = YouTubeAskViewModel(videoID: "second", client: client)
+
+        sut.navigationPath = [.watch(first)]
+        sut.registerWatchPageAsk(firstAsk, videoId: "first")
+        #expect(sut.watchPageAskOnTop === firstAsk)
+
+        // A channel covers the watch page, which reports no disappearance.
+        sut.navigationPath.append(.channel(channelId: "UCtest"))
+        #expect(sut.watchPageAskOnTop == nil)
+
+        // A related video on top, then Back to the first one.
+        sut.navigationPath.append(.watch(second))
+        sut.registerWatchPageAsk(secondAsk, videoId: "second")
+        #expect(sut.watchPageAskOnTop === secondAsk)
+        sut.navigationPath.removeLast(2)
+        sut.unregisterWatchPageAsk(secondAsk)
+        #expect(sut.watchPageAskOnTop === firstAsk)
+
+        // Leaving the stack drops the page's conversation even unreported.
+        sut.navigationPath = []
+        #expect(sut.watchPageAskOnTop == nil)
+        #expect(sut.watchPageAsks.isEmpty)
+    }
+
     @Test("Guest refresh reloads public video feeds")
     func guestRefreshReloadsPublicVideoFeeds() async {
         let client = MockYouTubeClient()

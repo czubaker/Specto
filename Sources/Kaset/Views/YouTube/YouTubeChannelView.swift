@@ -61,6 +61,13 @@ struct YouTubeChannelView: View {
                             self.sortPicker(sortOptions)
                         }
                     }
+                } else if let sortOptions = self.selectedTabSortOptions {
+                    // A channel with one section has no chips, but its sorts
+                    // still apply.
+                    HStack {
+                        Spacer()
+                        self.sortPicker(sortOptions)
+                    }
                 }
 
                 if let tab = self.viewModel.selectedTab, tab.kind != .home {

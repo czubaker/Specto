@@ -376,6 +376,11 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             .onChange(of: self.authService.state) { oldState, newState in
                 self.handleAuthStateChange(oldState: oldState, newState: newState)
             }
+            // Playlists and albums pinned to the old sidebar join the
+            // account's Favorites once its favorites are on screen (ADR-0052).
+            .onChange(of: FavoritesManager.shared.activeScopeID, initial: true) {
+                FavoritesManager.shared.migrateSidebarPins()
+            }
             .onChange(of: self.authService.isGuestModeEnabled) { _, isGuestModeEnabled in
                 self.handleGuestModeChange(isGuestModeEnabled: isGuestModeEnabled)
             }
@@ -612,7 +617,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             selectMusicTab: { self.selectMusicTab($0) },
             selectYouTubeTab: { self.selectYouTubeTab($0) },
             search: { self.openSearch() },
-            watchPageAsk: self.settings.appSource == .video ? self.youtubeStore.watchPageAsk : nil,
+            watchPageAsk: self.settings.appSource == .video ? self.youtubeStore.watchPageAskOnTop : nil,
             notifications: self.settings.appSource == .video && self.hasPersonalAccount
                 ? self.youtubeStore.notifications
                 : nil,

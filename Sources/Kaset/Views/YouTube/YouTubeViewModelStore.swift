@@ -13,7 +13,13 @@ final class YouTubeViewModelStore {
     /// Drill-in path for the active section's stack. Lives here (not in
     /// the content view) so toggling to Music and back restores the exact
     /// screen — e.g. the watch view you were on.
-    var navigationPath: [YouTubeRoute] = []
+    var navigationPath: [YouTubeRoute] = [] {
+        didSet {
+            // A page that left the stack may never report it (see below).
+            let videoIds = Set(self.navigationPath.compactMap(\.watchVideoId))
+            self.watchPageAsks.removeAll { !videoIds.contains($0.videoId) }
+        }
+    }
 
     private(set) var home: YouTubeHomeViewModel
     private(set) var search: YouTubeSearchViewModel
@@ -23,10 +29,29 @@ final class YouTubeViewModelStore {
     private(set) var history: YouTubeHistoryViewModel
     private(set) var playlists: YouTubePlaylistsViewModel
     private(set) var notifications: YouTubeNotificationsViewModel
-    /// The Ask Gemini conversation of the watch page on screen, for the
-    /// window's toolbar to show its button beside Search (a page's own
-    /// toolbar items would land after the account menu).
-    var watchPageAsk: YouTubeAskViewModel?
+    /// The Ask Gemini conversations of the watch pages in the stack, oldest
+    /// first, for the window's toolbar to show the button beside Search (a
+    /// page's own toolbar items would land after the account menu). A watch
+    /// page that another page covers gets no `onDisappear`, so the toolbar
+    /// asks for the one on top of the path (`watchPageAskOnTop`) rather
+    /// than trusting the last page to appear.
+    private(set) var watchPageAsks: [(videoId: String, ask: YouTubeAskViewModel)] = []
+
+    /// The Ask conversation of the watch page on top of the stack, if a
+    /// watch page is on top.
+    var watchPageAskOnTop: YouTubeAskViewModel? {
+        guard let videoId = self.navigationPath.last?.watchVideoId else { return nil }
+        return self.watchPageAsks.last { $0.videoId == videoId }?.ask
+    }
+
+    func registerWatchPageAsk(_ ask: YouTubeAskViewModel, videoId: String) {
+        guard !self.watchPageAsks.contains(where: { $0.ask === ask }) else { return }
+        self.watchPageAsks.append((videoId: videoId, ask: ask))
+    }
+
+    func unregisterWatchPageAsk(_ ask: YouTubeAskViewModel) {
+        self.watchPageAsks.removeAll { $0.ask === ask }
+    }
 
     init(client: any YouTubeClientProtocol) {
         self.client = client

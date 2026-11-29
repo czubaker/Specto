@@ -92,7 +92,11 @@ customization and pinning playlists to the sidebar, which the user gave up.
   to Sidebar on playlist pages, and the pin bookkeeping in playlist deletion
   are removed, as are the YouTube sidebar's playlist rows and its
   `.playlist(id:)` section. Library (Music) and Playlists (YouTube) are where
-  playlists live. Old pin data stays in the defaults, unread.
+  playlists live. What a user had pinned isn't lost: once a signed-in
+  account's favorites are on screen, `FavoritesManager.migrateSidebarPins()`
+  moves the pinned playlists and albums (`sidebar-pins.json`) into Favorites
+  on Home, in their order, and renames the file to
+  `sidebar-pins.migrated.json` as a backup.
 - **Accessibility identifiers move with their controls**: the sidebars' row
   identifiers are on the tabs (`sidebar.home`, `youtubeSidebar.Home`, …) and on
   Search, the profile identifiers on the avatar, the source toggle's on the

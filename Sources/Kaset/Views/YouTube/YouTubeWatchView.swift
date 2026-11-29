@@ -150,14 +150,13 @@ struct YouTubeWatchView: View {
         .navigationTitle(String(localized: ""))
         // Let the ambient reach under the nav bar, like the other accent pages.
         .toolbarBackgroundVisibility(.hidden, for: .automatic)
-        // The window's toolbar shows the Ask button beside Search.
+        // The window's toolbar shows the Ask button beside Search while
+        // this page is on top of the stack.
         .onAppear {
-            self.youtubeStore?.watchPageAsk = self.viewModel.ask
+            self.youtubeStore?.registerWatchPageAsk(self.viewModel.ask, videoId: self.video.videoId)
         }
         .onDisappear {
-            if self.youtubeStore?.watchPageAsk === self.viewModel.ask {
-                self.youtubeStore?.watchPageAsk = nil
-            }
+            self.youtubeStore?.unregisterWatchPageAsk(self.viewModel.ask)
         }
         .overlay {
             YouTubeWatchAskOverlay(videoId: self.video.videoId, viewModel: self.viewModel.ask)
