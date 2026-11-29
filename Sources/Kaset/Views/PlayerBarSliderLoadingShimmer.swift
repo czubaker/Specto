@@ -2,52 +2,30 @@ import SwiftUI
 
 // MARK: - PlayerBarSliderLoadingShimmer
 
+/// The highlight that runs along the seek bar while playback loads. A
+/// `ShimmerSweep`, drawn by the render server: animated in SwiftUI it kept
+/// the main thread busy on every display refresh for as long as a video
+/// buffered.
 struct PlayerBarSliderLoadingShimmer: View {
     let colorScheme: ColorScheme
     let reduceMotion: Bool
 
-    @State private var isAnimating = false
-
     var body: some View {
-        GeometryReader { proxy in
-            let width = proxy.size.width
-            let bandWidth = max(42, width * 0.34)
-
-            Capsule()
-                .fill(Color.clear)
-                .overlay(alignment: .leading) {
-                    LinearGradient(
-                        colors: [
-                            Color.clear,
-                            self.shimmerColor.opacity(self.reduceMotion ? 0.28 : 0.08),
-                            self.shimmerColor.opacity(self.reduceMotion ? 0.42 : 0.40),
-                            self.shimmerColor.opacity(self.reduceMotion ? 0.28 : 0.08),
-                            Color.clear,
-                        ],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                    .frame(width: bandWidth)
-                    .offset(x: self.reduceMotion ? (width - bandWidth) / 2 : self.shimmerOffset(width: width, bandWidth: bandWidth))
-                }
-                .clipShape(.capsule)
-                .onAppear {
-                    guard !self.reduceMotion else { return }
-                    self.isAnimating = false
-                    withAnimation(.linear(duration: 1.05).repeatForever(autoreverses: false)) {
-                        self.isAnimating = true
-                    }
-                }
-        }
+        // A band a third of the bar wide (42pt at least) that enters from
+        // just before the bar and leaves just past it. With Reduce Motion it
+        // rests in the middle, brighter.
+        ShimmerSweep(
+            opacities: self.reduceMotion ? [0, 0.28, 0.42, 0.28, 0] : [0, 0.08, 0.40, 0.08, 0],
+            bandFraction: 0.34,
+            minimumBandWidth: 42,
+            leadIn: 1.25,
+            leadOut: 0.25,
+            duration: 1.05,
+            color: self.colorScheme == .dark ? .white : .black,
+            reduceMotion: self.reduceMotion
+        )
+        .clipShape(.capsule)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
-
-    private var shimmerColor: Color {
-        self.colorScheme == .dark ? .white : .black
-    }
-
-    private func shimmerOffset(width: CGFloat, bandWidth: CGFloat) -> CGFloat {
-        self.isAnimating ? width + bandWidth * 0.25 : -bandWidth * 1.25
     }
 }

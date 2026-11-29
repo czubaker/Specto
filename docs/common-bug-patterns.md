@@ -293,6 +293,30 @@ must still end `.loaded` (not stuck `.idle`). And remember a cancelled *outer*
 the store) — only `refresh()` aborts. When a test encodes the old
 "cancellation aborts the load" behavior, it was protecting the bug; rewrite it.
 
+## ❌ Animations That Never End, Run by SwiftUI
+
+A `repeatForever` animation or a `TimelineView(.animation)` keeps the main thread laying out and hit-testing the window on every display refresh for as long as the view is on screen. One loading placeholder is enough to saturate it, and placeholders are on screen exactly while a page loads or a video buffers.
+
+```swift
+// ❌ BAD: the main thread works on every frame while this is visible
+TimelineView(.animation) { timeline in
+    shape.fill(gradient(at: timeline.date))
+}
+
+// ✅ GOOD: a layer with a repeating Core Animation animation; the render server draws it
+ShimmerSweep(opacities: [0.08, 0.18, 0.08], bandFraction: 1, leadIn: 1, leadOut: 1, duration: 1.5)
+```
+
+`ShimmerSweep` (placeholders, the seek bar's loading highlight), `EqualizerView`, and `PlayerBarMarqueeLabel` are built this way.
+
+## ❌ `@AppStorage` in a View That Is Expensive to Rebuild
+
+`@AppStorage` redraws its view on every write to the defaults, whatever the key. AppKit saves the window's frame there on each step of a window resize and of a sidebar animation, so the view is rebuilt on every frame of both. Keep the value in `SettingsManager` (under the same key, if it already shipped) and read it from there.
+
+## ❌ Parsing API Responses on the Main Actor
+
+`YouTubeClient` is `@MainActor`, and its responses run to megabytes of JSON. Deserializing and walking one there stalls the UI for a frame or many, and feeds load exactly while the user scrolls. Use `requestParsed(_:body:ttl:parse:)`, which deserializes and parses on a detached task, for anything that returns parsed content; `request()` is for calls whose response is ignored or tiny.
+
 ## Pre-Submit Checklists
 
 ### Performance

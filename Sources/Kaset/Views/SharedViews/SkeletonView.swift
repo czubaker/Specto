@@ -4,7 +4,9 @@ import SwiftUI
 
 /// A skeleton loading placeholder with shimmer animation.
 /// Use this to indicate content is loading while maintaining layout structure.
-/// Uses TimelineView for smooth, stutter-free continuous animation.
+/// The shimmer is a `ShimmerSweep`, drawn by the render server: a page of
+/// placeholders animating in SwiftUI kept the main thread busy on every
+/// display refresh for as long as the page loaded.
 struct SkeletonView: View {
     /// The shape of the skeleton element.
     enum Shape {
@@ -15,70 +17,41 @@ struct SkeletonView: View {
 
     let shape: Shape
 
-    private let animationDuration: Double = 1.5
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var shouldAnimate: Bool {
-        !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-    }
-
-    /// Gradient for shimmer effect based on animation progress.
-    private func shimmerGradient(progress: Double) -> LinearGradient {
-        // Progress goes from 0 to 1, we map it to gradient positions
-        let startX = -1.0 + progress * 3.0
-        let endX = startX + 1.0
-        return LinearGradient(
-            colors: [
-                .primary.opacity(0.08),
-                .primary.opacity(0.18),
-                .primary.opacity(0.08),
-            ],
-            startPoint: UnitPoint(x: startX, y: 0),
-            endPoint: UnitPoint(x: endX, y: 0)
-        )
-    }
-
-    /// Static gradient for reduced motion.
-    private var staticGradient: some ShapeStyle {
-        Color.primary.opacity(0.1)
-    }
+    static let animationDuration: TimeInterval = 1.5
 
     var body: some View {
-        if self.shouldAnimate {
-            TimelineView(.animation) { timeline in
-                let elapsed = timeline.date.timeIntervalSinceReferenceDate
-                let progress = elapsed.truncatingRemainder(dividingBy: self.animationDuration) / self.animationDuration
-                self.shapeView(gradient: self.shimmerGradient(progress: progress))
-            }
-        } else {
-            self.shapeView(gradient: self.staticGradient)
+        switch self.shape {
+        case let .rectangle(cornerRadius):
+            self.placeholder(in: RoundedRectangle(cornerRadius: cornerRadius))
+        case .circle:
+            self.placeholder(in: Circle())
+        case .capsule:
+            self.placeholder(in: Capsule())
         }
     }
 
-    @ViewBuilder
-    private func shapeView(gradient: some ShapeStyle) -> some View {
-        switch self.shape {
-        case let .rectangle(cornerRadius):
-            RoundedRectangle(cornerRadius: cornerRadius)
-                .fill(.quaternary)
-                .overlay(
-                    RoundedRectangle(cornerRadius: cornerRadius)
-                        .fill(gradient)
-                )
-        case .circle:
-            Circle()
-                .fill(.quaternary)
-                .overlay(
-                    Circle()
-                        .fill(gradient)
-                )
-        case .capsule:
-            Capsule()
-                .fill(.quaternary)
-                .overlay(
-                    Capsule()
-                        .fill(gradient)
-                )
-        }
+    private func placeholder(in shape: some SwiftUI.Shape) -> some View {
+        shape
+            .fill(.quaternary)
+            .overlay {
+                if self.reduceMotion {
+                    Color.primary.opacity(0.1)
+                } else {
+                    // A band as wide as the shape, dimmer at its edges, that
+                    // enters from one width before the shape and leaves two
+                    // widths on.
+                    ShimmerSweep(
+                        opacities: [0.08, 0.18, 0.08],
+                        bandFraction: 1,
+                        leadIn: 1,
+                        leadOut: 1,
+                        duration: Self.animationDuration
+                    )
+                }
+            }
+            .clipShape(shape)
     }
 }
 
