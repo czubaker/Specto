@@ -215,7 +215,7 @@ struct YouTubeChannelView: View {
                 Button(String(localized: "Try Again")) {
                     Task { await self.viewModel.retryLoadMore() }
                 }
-                .buttonStyle(.bordered)
+                .compatGlassButton()
             } else {
                 ProgressView()
                     .controlSize(.small)

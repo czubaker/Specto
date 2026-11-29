@@ -184,7 +184,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                         } label: {
                             Label(String(localized: "Shuffle"), systemImage: "shuffle")
                         }
-                        .buttonStyle(.bordered)
+                        .compatGlassButton()
                         .controlSize(.large)
                         .disabled(detail.songs.isEmpty && !detail.hasMoreSongs)
                     }
@@ -199,7 +199,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                         } label: {
                             Label(String(localized: "Mix"), systemImage: "play.circle")
                         }
-                        .buttonStyle(.bordered)
+                        .compatGlassButton()
                         .controlSize(.large)
                     }
 
@@ -253,7 +253,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                     Text(self.subscribeButtonText(detail))
                 }
             }
-            .buttonStyle(.bordered)
+            .compatGlassButton()
             .controlSize(.large)
             .disabled(self.viewModel.isSubscribing)
         } else {

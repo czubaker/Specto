@@ -904,65 +904,127 @@ struct KasetApp: App {
     }
 }
 
+// MARK: - SettingsPane
+
+/// A section of the Settings window, listed in its sidebar.
+enum SettingsPane: String, CaseIterable, Identifiable {
+    case general
+    case music
+    case youtube
+    case equalizer
+    case integrations
+    case intelligence
+    case extensions
+
+    var id: String {
+        self.rawValue
+    }
+
+    var title: String {
+        switch self {
+        case .general: String(localized: "General")
+        case .music: String(localized: "Music")
+        case .youtube: String(localized: "YouTube")
+        case .equalizer: String(localized: "Equalizer")
+        case .integrations: String(localized: "Integrations")
+        case .intelligence: String(localized: "Intelligence")
+        case .extensions: String(localized: "Extensions")
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .general: "gearshape"
+        case .music: "music.note"
+        case .youtube: "play.rectangle.fill"
+        case .equalizer: "slider.vertical.3"
+        case .integrations: "point.3.connected.trianglepath.dotted"
+        case .intelligence: "sparkles"
+        case .extensions: "puzzlepiece.extension"
+        }
+    }
+
+    /// The panes to list: Music and YouTube follow the app mode, and
+    /// Intelligence needs Apple Intelligence (macOS 26, not the legacy UI).
+    static func available(appMode: AppMode, hasIntelligence: Bool) -> [SettingsPane] {
+        self.allCases.filter { pane in
+            switch pane {
+            case .music: appMode.showsMusic
+            case .youtube: appMode.showsYouTube
+            case .intelligence: hasIntelligence
+            default: true
+            }
+        }
+    }
+}
+
 // MARK: - SettingsView
 
-/// Main settings view with tabbed navigation.
+/// The Settings window: its sections in a sidebar, as in System Settings,
+/// with the selected one beside it.
 struct SettingsView: View {
     @Environment(UpdaterService.self) private var updaterService
     @Environment(ScrobblingCoordinator.self) private var scrobblingCoordinator
     @State private var settings = SettingsManager.shared
+    @State private var selection: SettingsPane = .general
+
+    private var panes: [SettingsPane] {
+        var hasIntelligence = false
+        if !self.settings.useLegacyMacOS15UI, #available(macOS 26.0, *) {
+            hasIntelligence = true
+        }
+        return SettingsPane.available(appMode: self.settings.appMode, hasIntelligence: hasIntelligence)
+    }
+
+    /// The selected pane, or General when the selected one is gone (the app
+    /// mode dropped Music or YouTube while it was open).
+    private var shownPane: SettingsPane {
+        self.panes.contains(self.selection) ? self.selection : .general
+    }
 
     var body: some View {
-        TabView {
+        NavigationSplitView {
+            List(self.panes, selection: Binding(
+                get: { self.shownPane },
+                set: { self.selection = $0 ?? .general }
+            )) { pane in
+                Label(pane.title, systemImage: pane.systemImage)
+                    .tag(pane)
+            }
+            .listStyle(.sidebar)
+            .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 240)
+            // The window is the size of its sections: there is nothing to
+            // gain from hiding their list.
+            .toolbar(removing: .sidebarToggle)
+        } detail: {
+            self.detail(for: self.shownPane)
+                .navigationTitle(self.shownPane.title)
+        }
+        // Wide enough for the Equalizer's six bands beside the sidebar.
+        .frame(minWidth: 720, idealWidth: 760, minHeight: 480, idealHeight: 560)
+    }
+
+    @ViewBuilder
+    private func detail(for pane: SettingsPane) -> some View {
+        switch pane {
+        case .general:
             GeneralSettingsView(updaterService: self.updaterService)
-                .tabItem {
-                    Label(String(localized: "General"), systemImage: "gearshape")
-                }
-
-            if self.settings.appMode.showsMusic {
-                MusicSettingsView()
-                    .tabItem {
-                        Label(String(localized: "Music"), systemImage: "music.note")
-                    }
-            }
-
-            if self.settings.appMode.showsYouTube {
-                YouTubeSettingsView()
-                    .tabItem {
-                        Label(String(localized: "YouTube"), systemImage: "play.rectangle.fill")
-                    }
-            }
-
+        case .music:
+            MusicSettingsView()
+        case .youtube:
+            YouTubeSettingsView()
+        case .equalizer:
             EqualizerSettingsView()
-                .tabItem {
-                    Label(String(localized: "Equalizer"), systemImage: "slider.vertical.3")
-                }
-
+        case .integrations:
             // Scrobbling services and Discord: what Kaset shares with other apps.
             ScrobblingSettingsView()
                 .environment(self.scrobblingCoordinator)
-                .tabItem {
-                    Label(String(localized: "Integrations"), systemImage: "point.3.connected.trianglepath.dotted")
-                }
-
-            // Conditionally rendered (Apple Intelligence is macOS 26+ and
-            // hidden in legacy UI mode). Placed near the end so that when it is
-            // absent, only the trailing Extensions tab shifts — the stable core
-            // tabs (General…Scrobbling) keep their positions.
-            if !self.settings.useLegacyMacOS15UI, #available(macOS 26.0, *) {
+        case .intelligence:
+            if #available(macOS 26.0, *) {
                 IntelligenceSettingsView()
-                    .tabItem {
-                        Label(String(localized: "Intelligence"), systemImage: "sparkles")
-                    }
             }
-
+        case .extensions:
             ExtensionsSettingsView()
-                .tabItem {
-                    Label(String(localized: "Extensions"), systemImage: "puzzlepiece.extension")
-                }
         }
-        // 520×520 fits the Equalizer tab's six-band slider grid + curve
-        // preview; the other tabs grow comfortably into the extra space.
-        .frame(width: 520, height: 520)
     }
 }

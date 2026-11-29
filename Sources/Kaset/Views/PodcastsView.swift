@@ -397,7 +397,7 @@ struct PodcastShowView: View {
                                 )
                             }
                         }
-                        .buttonStyle(.bordered)
+                        .compatGlassButton()
                         .disabled(self.isSubscribing)
                     }
                 }

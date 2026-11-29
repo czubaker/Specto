@@ -374,7 +374,7 @@ struct LyricsView: View {
                     await self.explainLyrics()
                 }
             }
-            .buttonStyle(.bordered)
+            .compatGlassButton()
             .controlSize(.small)
         }
         .padding(16)

@@ -32,6 +32,13 @@ extension View {
         self.modifier(CompatGlassProminentButtonModifier())
     }
 
+    /// Apply `.glass` on macOS 26+, `.bordered` fallback otherwise: a
+    /// secondary button on a page, over content. (Buttons in Settings forms
+    /// keep the form's own style.)
+    func compatGlassButton() -> some View {
+        self.modifier(CompatGlassButtonModifier())
+    }
+
     /// Give the sidebar a translucent frosted appearance.
     ///
     /// On macOS 26 the floating Liquid Glass sidebar is automatic, so this hides
@@ -128,6 +135,20 @@ private struct CompatGlassProminentButtonModifier: ViewModifier {
             content.buttonStyle(.glassProminent)
         } else {
             content.buttonStyle(.borderedProminent)
+        }
+    }
+}
+
+// MARK: - CompatGlassButtonModifier
+
+private struct CompatGlassButtonModifier: ViewModifier {
+    @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
+
+    func body(content: Content) -> some View {
+        if !self.usesLegacyMacOS15UI, #available(macOS 26.0, *) {
+            content.buttonStyle(.glass)
+        } else {
+            content.buttonStyle(.bordered)
         }
     }
 }

@@ -114,7 +114,7 @@ struct YouTubePlaylistDetailView: View {
                                 systemImage: isSaved ? "checkmark" : "plus"
                             )
                         }
-                        .buttonStyle(.bordered)
+                        .compatGlassButton()
                         .disabled(self.viewModel.isSaveInFlight)
                         .padding(.top, 6)
                     }

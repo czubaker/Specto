@@ -262,7 +262,7 @@ struct YouTubeWatchView: View {
                             Text("Move Video Here", comment: "Button that docks the popped-out video back inline")
                                 .font(.system(size: 12, weight: .semibold))
                         }
-                        .buttonStyle(.bordered)
+                        .compatGlassButton()
                         .tint(.white)
                         .accessibilityIdentifier(AccessibilityID.YouTubeContent.watchMoveHere)
                     }

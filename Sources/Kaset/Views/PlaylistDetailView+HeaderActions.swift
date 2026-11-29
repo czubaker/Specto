@@ -88,7 +88,7 @@ extension PlaylistDetailView {
         } label: {
             self.headerActionLabel(localized: "Play Next", systemImage: "text.insert", showsTitle: showsTitles)
         }
-        .buttonStyle(.bordered)
+        .compatGlassButton()
         .controlSize(.large)
         .disabled(playableTracks.isEmpty)
 
@@ -102,7 +102,7 @@ extension PlaylistDetailView {
         } label: {
             self.headerActionLabel(localized: "Add to Queue", systemImage: "text.append", showsTitle: showsTitles)
         }
-        .buttonStyle(.bordered)
+        .compatGlassButton()
         .controlSize(.large)
         .disabled(playableTracks.isEmpty)
     }
@@ -120,7 +120,7 @@ extension PlaylistDetailView {
                     showsTitle: showsTitles
                 )
             }
-            .buttonStyle(.bordered)
+            .compatGlassButton()
             .controlSize(.large)
             .help(
                 isPinnedToSidebar
@@ -146,7 +146,7 @@ extension PlaylistDetailView {
                     showsTitle: showsTitles
                 )
             }
-            .buttonStyle(.bordered)
+            .compatGlassButton()
             .controlSize(.large)
             .disabled(self.isUpdatingLibrary || (detail.isAlbum && detail.libraryTargetId == nil))
         }
@@ -160,7 +160,7 @@ extension PlaylistDetailView {
             } label: {
                 self.headerActionLabel(localized: "Refine", systemImage: "sparkles", showsTitle: showsTitles)
             }
-            .buttonStyle(.bordered)
+            .compatGlassButton()
             .controlSize(.large)
             .requiresIntelligence()
 
@@ -199,7 +199,7 @@ extension PlaylistDetailView {
                     showsTitle: showsTitles
                 )
             }
-            .buttonStyle(.bordered)
+            .compatGlassButton()
             .controlSize(.large)
             .tint(.red)
         }

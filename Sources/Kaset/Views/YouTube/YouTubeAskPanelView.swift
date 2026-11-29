@@ -386,7 +386,7 @@ struct YouTubeAskPanelView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 7)
                 }
-                .buttonStyle(.bordered)
+                .compatGlassButton()
                 .disabled(self.viewModel.isBusy)
                 .focused(self.$focusedControl, equals: .newChat)
                 .id(ScrollTarget.newChat)
