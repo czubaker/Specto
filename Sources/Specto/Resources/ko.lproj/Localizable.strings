@@ -109,7 +109,7 @@
 "Couldn't capture Specto's audio (status %d). Check Screen & System Audio Recording permission in System Settings." = "Specto의 오디오를 캡처할 수 없습니다(상태 %d). 시스템 설정에서 화면 및 시스템 오디오 녹음 권한을 확인하세요.";
 "Couldn't configure the audio unit (%lld)." = "오디오 유닛을 구성할 수 없습니다 (%lld).";
 "Couldn't create the audio unit." = "오디오 유닛을 생성할 수 없습니다.";
-"Couldn't create the equalizer audio device. Restarting Specto usually fixes this." = "이퀄라이저 오디오 장치를 생성할 수 없습니다. Specto을 재시작하면 보통 해결됩니다.";
+"Couldn't create the equalizer audio device. Restarting Specto usually fixes this." = "이퀄라이저 오디오 장치를 생성할 수 없습니다. Specto를 재시작하면 보통 해결됩니다.";
 "Couldn't install the audio I/O proc (%d)." = "오디오 I/O 프로시저를 설치할 수 없습니다(%d).";
 "Couldn't install the audio render callback (%lld)." = "오디오 렌더 콜백을 설치할 수 없습니다 (%lld).";
 "Couldn't negotiate a compatible audio format with the output device." = "출력 장치와 호환되는 오디오 형식을 협상할 수 없습니다.";
@@ -159,7 +159,7 @@
 "Explicit" = "선정적";
 "Explore" = "둘러보기";
 "Extensions" = "확장 프로그램";
-"Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Specto." = "확장 프로그램은 실행 시 기본 WebKit 확장 프로그램 API를 통해 로드됩니다. 변경 사항은 Specto을 다시 시작한 후 적용됩니다.";
+"Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Specto." = "확장 프로그램은 실행 시 기본 WebKit 확장 프로그램 API를 통해 로드됩니다. 변경 사항은 Specto를 다시 시작한 후 적용됩니다.";
 "Failed to load" = "로드 실패";
 "Failed to load accounts" = "계정 로드 실패";
 "Failed to load accounts. Please try again." = "계정을 로드하지 못했습니다. 다시 시도해 주세요.";
@@ -211,14 +211,14 @@
 "Intelligence" = "인텔리전스";
 "Jazz" = "재즈";
 "Jump to chapter: %@" = "챕터로 이동: %@";
-"Specto can't access its own audio output. Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Specto이 자체 오디오 출력에 접근할 수 없습니다. 시스템 설정 → 개인정보 보호 및 보안 → 화면 및 시스템 오디오 녹음에서 Specto을 활성화한 후 이퀄라이저를 다시 켜주세요.";
-"Specto creates fresh AI sessions per request. Refresh the status if Apple Intelligence finishes downloading or becomes available while the app is open." = "Specto은 요청마다 새로운 AI 세션을 만듭니다. 앱이 열려 있는 동안 Apple Intelligence 다운로드가 완료되거나 사용 가능해지면 상태를 새로 고치세요.";
-"Specto works without login for public browsing, search, and playback. Sign in to access personal music collections." = "Specto은 로그인 없이 공개 탐색, 검색 및 재생을 사용할 수 있습니다. 개인 음악 모음을 보려면 로그인하세요.";
-"Specto works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "Specto은 로그인 없이 공개 YouTube 검색, 탐색 및 재생을 사용할 수 있습니다. 개인 동영상 모음을 보려면 로그인하세요.";
-"Specto could not safely clear saved sign-in data. Retry before signing in again." = "Specto이 저장된 로그인 데이터를 안전하게 지우지 못했습니다. 다시 로그인하기 전에 재시도하세요.";
+"Specto can't access its own audio output. Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Specto가 자체 오디오 출력에 접근할 수 없습니다. 시스템 설정 → 개인정보 보호 및 보안 → 화면 및 시스템 오디오 녹음에서 Specto를 활성화한 후 이퀄라이저를 다시 켜주세요.";
+"Specto creates fresh AI sessions per request. Refresh the status if Apple Intelligence finishes downloading or becomes available while the app is open." = "Specto는 요청마다 새로운 AI 세션을 만듭니다. 앱이 열려 있는 동안 Apple Intelligence 다운로드가 완료되거나 사용 가능해지면 상태를 새로 고치세요.";
+"Specto works without login for public browsing, search, and playback. Sign in to access personal music collections." = "Specto는 로그인 없이 공개 탐색, 검색 및 재생을 사용할 수 있습니다. 개인 음악 모음을 보려면 로그인하세요.";
+"Specto works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "Specto는 로그인 없이 공개 YouTube 검색, 탐색 및 재생을 사용할 수 있습니다. 개인 동영상 모음을 보려면 로그인하세요.";
+"Specto could not safely clear saved sign-in data. Retry before signing in again." = "Specto가 저장된 로그인 데이터를 안전하게 지우지 못했습니다. 다시 로그인하기 전에 재시도하세요.";
 "Sign-In Temporarily Unavailable" = "일시적으로 로그인할 수 없음";
-"Specto could not read saved sign-in data. Retry to restore your session." = "Specto이 저장된 로그인 데이터를 읽지 못했습니다. 세션을 복원하려면 재시도하세요.";
-"Specto could not remove saved sign-in data. Try signing out again before quitting." = "Specto이 저장된 로그인 데이터를 제거하지 못했습니다. 앱을 종료하기 전에 다시 로그아웃해 보세요.";
+"Specto could not read saved sign-in data. Retry to restore your session." = "Specto가 저장된 로그인 데이터를 읽지 못했습니다. 세션을 복원하려면 재시도하세요.";
+"Specto could not remove saved sign-in data. Try signing out again before quitting." = "Specto가 저장된 로그인 데이터를 제거하지 못했습니다. 앱을 종료하기 전에 다시 로그아웃해 보세요.";
 "Keep a playing video in a floating window when you leave the page. When off, the video stops instead." = "페이지를 벗어나도 재생 중인 비디오를 떠 있는 윈도우에 유지합니다. 끄면 대신 비디오가 중지됩니다.";
 "Keep listening even when the window is closed" = "창이 닫혀도 계속 재생";
 "Keep Mini Player on Top" = "미니 플레이어를 항상 위에 표시";
@@ -332,7 +332,7 @@
 "Open Command Bar (⌘K)" = "명령 막대 열기 (⌘K)";
 "Open queue in side panel" = "사이드 패널에서 대기열 열기";
 "Open Settings" = "설정 열기";
-"Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "시스템 설정 → 개인정보 보호 및 보안 → 화면 및 시스템 오디오 녹음에서 Specto을 활성화한 후 이퀄라이저를 다시 켜주세요.";
+"Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "시스템 설정 → 개인정보 보호 및 보안 → 화면 및 시스템 오디오 녹음에서 Specto를 활성화한 후 이퀄라이저를 다시 켜주세요.";
 "Open the command bar to control music with natural language. Try saying \"play something chill\" or \"add jazz to queue\"." = "자연어로 음악을 제어하려면 명령 막대를 여세요. \"play something chill\" 또는 \"add jazz to queue\"라고 말해 보세요.";
 "Options…" = "옵션…";
 "Output" = "출력";
@@ -363,7 +363,7 @@
 "Podcasts" = "팟캐스트";
 "Pop" = "팝";
 "Pop Out Video When Navigating Away" = "페이지 이동 시 동영상 팝아웃";
-"Pop video back into Specto" = "비디오를 Specto으로 다시 가져오기";
+"Pop video back into Specto" = "비디오를 Specto로 다시 가져오기";
 "Post comment" = "댓글 게시";
 "Preamp" = "프리앰프";
 "Preset" = "프리셋";
@@ -405,7 +405,7 @@
 "Restart Now" = "지금 다시 시작";
 "Retry" = "다시 시도";
 "Retry Loading Playlists" = "재생목록 다시 불러오기";
-"Return to Specto" = "Specto으로 돌아가기";
+"Return to Specto" = "Specto로 돌아가기";
 "Rock" = "록";
 "Romanize Lyrics" = "가사 로마자 표시";
 "Save playlists and subscribe to podcasts on YouTube Music to see them here." = "여기에서 보려면 YouTube Music에서 재생목록을 저장하고 팟캐스트를 구독하세요.";
@@ -549,7 +549,7 @@
 "What would you like to do with your queue?" = "대기열로 무엇을 하시겠습니까?";
 "What would you like to do?" = "무엇을 하시겠습니까?";
 "What's New in Specto" = "Specto의 새로운 기능";
-"When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "활성화하면 Specto이 더 풍부한 대기열 분석, AI 기반 재생목록 개선, 가사 설명을 추가할 수 있습니다.";
+"When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "활성화하면 Specto가 더 풍부한 대기열 분석, AI 기반 재생목록 개선, 가사 설명을 추가할 수 있습니다.";
 "When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "활성화하면 자연어 명령, AI 기반 재생목록 다듬기, 가사 설명을 사용할 수 있습니다.";
 "When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work." = "끄면 재생 중인 비디오에서 뒤로 이동할 때 떠 있는 플레이어가 열리는 대신 비디오가 중지됩니다. 팝아웃 및 전체 보기 버튼은 계속 작동합니다.";
 "Your Library" = "내 보관함";
@@ -604,7 +604,7 @@
 "Plays a playlist in Specto." = "Specto에서 재생목록을 재생합니다.";
 "Plays an album in Specto." = "Specto에서 앨범을 재생합니다.";
 "Plays your Liked Music playlist in Specto." = "Specto에서 좋아요 표시한 음악 재생목록을 재생합니다.";
-"Pauses Specto if it is playing, otherwise resumes playback." = "Specto이 재생 중이면 일시중지하고, 그렇지 않으면 재생을 재개합니다.";
+"Pauses Specto if it is playing, otherwise resumes playback." = "Specto가 재생 중이면 일시중지하고, 그렇지 않으면 재생을 재개합니다.";
 "Pauses playback in Specto." = "Specto에서 재생을 일시중지합니다.";
 "Resumes playback in Specto." = "Specto에서 재생을 재개합니다.";
 "Skips to the next track in Specto." = "Specto에서 다음 트랙으로 건너뜁니다.";
@@ -626,7 +626,7 @@
 "Playing %@ by %@." = "%2$@의 %1$@ 재생 중입니다.";
 "Now playing %@." = "지금 재생 중: %@.";
 "Now playing %@ by %@." = "지금 재생 중: %2$@의 %1$@.";
-"Specto is still starting up. Try again in a moment." = "Specto이 아직 시작 중입니다. 잠시 후 다시 시도하세요.";
+"Specto is still starting up. Try again in a moment." = "Specto가 아직 시작 중입니다. 잠시 후 다시 시도하세요.";
 "Nothing is playing in Specto." = "Specto에서 재생 중인 항목이 없습니다.";
 "Sign in to YouTube Music in Specto first." = "먼저 Specto에서 YouTube Music에 로그인하세요.";
 "No songs found for “%@”." = "“%@”에 대한 노래를 찾을 수 없습니다.";
@@ -650,7 +650,7 @@
 "No extra access requested" = "추가 액세스 요청 없음";
 "No webpage or sign-in access has been requested." = "웹 페이지 또는 로그인 정보에 대한 액세스가 요청되지 않았습니다.";
 "Technical details" = "기술 세부 정보";
-"Takes effect after restarting Specto." = "Specto을 다시 시작한 후 적용됩니다.";
+"Takes effect after restarting Specto." = "Specto를 다시 시작한 후 적용됩니다.";
 "Not Now" = "지금 안 함";
 "Turning On…" = "켜는 중…";
 "Turn On" = "켜기";
@@ -850,7 +850,7 @@
 // Accent color and app mode
 "Accent Color" = "강조 색상";
 "Show" = "표시";
-"Use Specto for YouTube and YouTube Music, or only one of them." = "Specto을 YouTube와 YouTube Music 모두 또는 둘 중 하나에만 사용합니다.";
+"Use Specto for YouTube and YouTube Music, or only one of them." = "Specto를 YouTube와 YouTube Music 모두 또는 둘 중 하나에만 사용합니다.";
 "YouTube and YouTube Music" = "YouTube 및 YouTube Music";
 "YouTube Only" = "YouTube만";
 "YouTube Music Only" = "YouTube Music만";
@@ -957,7 +957,7 @@
 "Integrations" = "통합";
 "Find Lyrics Automatically" = "가사 자동으로 찾기";
 "Videos you queue with Play Next or Add to Queue play first, with or without Autoplay." = "‘다음에 재생’ 또는 ‘대기열에 추가’로 넣은 비디오는 자동 재생 여부와 관계없이 먼저 재생됩니다.";
-"Lyrics come from LRCLib, a public lyrics site, which gets each video’s title when Specto looks its song up." = "가사는 공개 가사 사이트인 LRCLib에서 가져오며, Specto이 노래를 찾을 때 각 비디오의 제목이 LRCLib에 전달됩니다.";
+"Lyrics come from LRCLib, a public lyrics site, which gets each video’s title when Specto looks its song up." = "가사는 공개 가사 사이트인 LRCLib에서 가져오며, Specto가 노래를 찾을 때 각 비디오의 제목이 LRCLib에 전달됩니다.";
 
 // Toolbar, gear menu, lyrics timing, and sidebar customization
 "Video Settings" = "비디오 설정";
