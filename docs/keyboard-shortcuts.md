@@ -36,9 +36,10 @@ Playback shortcuts are source-aware where both sources implement an equivalent a
 
 Navigation shortcuts route to the active source's equivalent destination:
 in YouTube mode, `⌘1`/`⌘2`/`⌘F` go to the YouTube Home/Explore/Search
-surfaces and `⌘3` goes to Playlists.
+surfaces and `⌘3` goes to Playlists. They work whether or not the section is
+one of the toolbar's tabs. `⌘F` does what the toolbar's Search button does.
 `⇧⌘R` refreshes YouTube Music's Home feed and bypasses its cached suggestions.
-In YouTube mode it reloads the page on screen, as the toolbar's Refresh button
+In YouTube mode it reloads the page on screen, as Refresh in the account menu
 does: a feed, channel, playlist, search, or the watch page, whose player also
 loads again and picks up where it was (a live stream rejoins the broadcast).
 `⌘+` and `⌘−` (View → Zoom In / Zoom Out) make the cards of YouTube's grid

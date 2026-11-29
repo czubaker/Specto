@@ -3,7 +3,8 @@
 ## Status
 
 Accepted. The toolbar part is superseded by
-[ADR-0050](0050-toolbar-and-player-bar-customization.md).
+[ADR-0050](0050-toolbar-and-player-bar-customization.md), and the sidebar
+order and playlist rows by [ADR-0052](0052-tabs-instead-of-a-sidebar.md).
 
 ## Context
 

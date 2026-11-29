@@ -3,7 +3,9 @@
 ## Status
 
 Accepted. Supersedes the toolbar part of
-[ADR-0044](0044-youtube-navigation-customization.md).
+[ADR-0044](0044-youtube-navigation-customization.md). The toolbar part is
+superseded by [ADR-0052](0052-tabs-instead-of-a-sidebar.md): the toolbar is
+fixed, and the sheet edits the player bar.
 
 ## Context
 

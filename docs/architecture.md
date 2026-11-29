@@ -23,7 +23,7 @@ Sources/
       │   └── HapticService.swift → Force Touch trackpad haptic feedback
       ├── ViewModels/   → State management (music view models plus YouTube/ video-source view models)
       ├── Utilities/    → Helpers (DiagnosticsLogger, extensions)
-      └── Views/        → SwiftUI views (MainWindow, Sidebar, PlayerBar, YouTube views, etc.)
+      └── Views/        → SwiftUI views (MainWindow, its toolbar, PlayerBar, YouTube views, etc.)
   ├── APIExplorer/      → API explorer CLI tool
   └── YouTubeAskCore/   → Foundation-only Ask wire decoding, strict parsing, sanitization, and request construction
 Tests/                  → Unit tests (`KasetTests/` and isolated `YouTubeAskCoreTests/`)
@@ -300,7 +300,7 @@ Provides tactile feedback on Macs with Force Touch trackpads:
 | `.playbackAction` | `.generic` | Play, pause, skip |
 | `.toggle` | `.alignment` | Shuffle, repeat, like/dislike |
 | `.sliderBoundary` | `.levelChange` | Volume/seek at 0% or 100% |
-| `.navigation` | `.alignment` | Sidebar selection |
+| `.navigation` | `.alignment` | Tab and source selection |
 | `.success` | `.generic` | Add to library, search submit |
 | `.error` | `.generic` | Action failures |
 
@@ -1016,7 +1016,7 @@ The app uses Apple's **Liquid Glass** design language introduced in macOS 26 whe
 | Component | Glass Pattern |
 |-----------|---------------|
 | `PlayerBar` | `.glassEffect(.regular.interactive(), in: .capsule)` |
-| `Sidebar` | `List(.sidebar)` with `.scrollContentBackground(.hidden)` (macOS 26) so the system Liquid Glass shows through; detail content slides under it (ADR-0021) |
+| Toolbar tabs, source switcher | The toolbar's own Liquid Glass capsule on macOS 26; `compatGlass` capsule before (ADR-0052) |
 | `QueueView` / `LyricsView` | `.glassEffectTransition(.materialize)` |
 | Search field | `.glassEffect(.regular, in: .capsule)` |
 | Search suggestions | `.glassEffect(.regular, in: .rect(cornerRadius: 8))` |
@@ -1027,7 +1027,7 @@ The app uses Apple's **Liquid Glass** design language introduced in macOS 26 whe
 2. **Use `.glassEffectTransition(.materialize)`** for panels that appear/disappear
 3. **Use `@Namespace` + `.glassEffectID()`** for morphing between states
 4. **Avoid glass-on-glass** — don't apply `.buttonStyle(.glass)` to buttons already inside a glass container
-5. **Reserve glass for navigation/floating controls** — don't apply a glass *material* to content. Content may, however, pass *beneath* the system-provided navigation glass: on macOS 26 detail content slides under the floating `NavigationSplitView` sidebar and refracts through it (see ADR-0021)
+5. **Reserve glass for navigation/floating controls** — don't apply a glass *material* to content. Content may, however, pass *beneath* the system-provided navigation glass: on macOS 26 page content scrolls under the toolbar's glass tabs and buttons and refracts through them (ADR-0021, ADR-0052)
 
 ## Foundation Models (Apple Intelligence)
 
@@ -1174,9 +1174,9 @@ Spotlight-style command palette triggered by ⌘K:
 
 **File**: `Sources/Kaset/Views/YouTube/YouTubePageRefresh.swift`
 
-In YouTube mode, the toolbar shows a Refresh button where Music shows the
-command bar button. The button and View → Refresh (⇧⌘R) reload the page on
-screen, the way a browser does.
+In YouTube mode, the account menu has Refresh where Music has Command Bar.
+It and View → Refresh (⇧⌘R) reload the page on screen, the way a browser
+does.
 
 - Both call `YouTubePageRefresh.shared.request()`. Each YouTube page attaches
   `.youtubePageRefreshable { … }` with its own reload.
@@ -1305,9 +1305,9 @@ settings menu. The standard layouts match the bars as they shipped
 
 ### YouTube Navigation Customization
 
-The YouTube sidebar's order (`YouTubeSidebarOrder`, ⌘-drag), its playlist
-rows, the shared grid zoom (`YouTubeGridZoom`), and the customizable window
-toolbar are described in ADR-0044. A page pushed over a watch page hands its
+The shared grid zoom (`YouTubeGridZoom`) is described in ADR-0044; the tabs
+that replaced the YouTube sidebar (and carried its order over) in ADR-0052.
+A page pushed over a watch page hands its
 video off as leaving the page does (`YouTubeWatchPageCovering`): covered
 watch pages get no `onDisappear`.
 
@@ -1367,54 +1367,48 @@ How a swipe is recognized:
   from that edge.
 - Settings → General → Swipe to Go Back turns it off.
 
-### Sidebar
+### Window Toolbar and Tabs
 
-**File**: `Sources/Kaset/Views/Sidebar.swift`
+**File**: `Sources/Kaset/Views/Toolbar/MainWindowToolbar.swift`
 
-Clean, minimal sidebar with only functional navigation:
+There is no sidebar (ADR-0052). The section on screen fills the window, and
+the toolbar holds the navigation:
 
 ```
-┌──────────────────┐
-│ 🔍 Search        │  ← Main navigation
-│ 🏠 Home          │
-├──────────────────┤
-│ Library          │  ← Section header
-│ 🎵 Playlists     │  ← Functional items only
-└──────────────────┘
+[● ● ●] [‹ | ♪ ▶]      ( Home  Subscriptions | Watch Later | … | More ˅ )      (🔍) (🔔) (avatar)
 ```
 
-**Design Principles**:
-- Only show items that have implemented functionality
-- Remove placeholder items (Artists, Albums, Songs, Liked Songs, etc.)
-- Use standard SwiftUI `List` with `.listStyle(.sidebar)` as the column root
-- Apply `compatTranslucentSidebar()`: on macOS 26 it hides the list's opaque
-  background so the floating Liquid Glass shows through and detail content
-  slides under it; on legacy macOS 15 it falls back to an `.ultraThinMaterial`
-  frosted panel (ADR-0021)
+- Leading: Back (`ToolbarBackButton`), then the source switcher
+  (`ToolbarSourceSwitcher`) when the app shows both experiences; on macOS 26
+  they share one glass capsule.
+- Middle: `ToolbarTabBar`, the source's tabs from `SettingsManager.musicTabs` /
+  `youtubeTabs` (`TabBarLayout`: order and visibility, at least one tab).
+  Tabs that don't fit the window go into More (`ToolbarTabBarLayout`).
+  Picking the selected tab again pops its stack.
+- Trailing: Search (⌘F), YouTube's notifications with a personal account, and
+  the account menu (`AccountMenuButton`, contents in `AccountMenuContent`).
+- No window title (`.toolbar(removing: .title)`); pages keep
+  `navigationTitle` for the Window menu.
 
 ### Persistent UI Elements
 
-UI elements that must remain visible across all navigation states (like the lyrics sidebar) should be placed **outside** the `NavigationSplitView` hierarchy in `MainWindow`:
+UI elements that must remain visible across all navigation states (the
+toolbar, the lyrics and queue panels) sit **outside** the sections'
+navigation stacks in `MainWindow`, so pushed pages keep them:
 
 ```swift
 // MainWindow.swift
 var mainContent: some View {
-    HStack(spacing: 0) {
-        NavigationSplitView { ... }  // Sidebar + detail navigation
-
-        // Lyrics sidebar OUTSIDE navigation - persists across all pushed views
-        LyricsView(...)
-            .frame(width: playerService.showLyrics ? 280 : 0)
+    ZStack(alignment: .trailing) {
+        sectionContent              // the section's NavigationStack
+        rightSidebarOverlay(...)    // lyrics or queue, over every pushed page
     }
+    .toolbar { mainToolbar }        // pushed pages add their own items after it
 }
 ```
 
-**Why?**
-- Views pushed onto a `NavigationStack` replace content *inside* the stack
-- If a sidebar is inside the stack, pushed views won't see it
-- Placing persistent elements outside the navigation hierarchy ensures they remain visible regardless of navigation state
-
-**Pattern**: Global overlays/sidebars → `MainWindow` level, outside `NavigationSplitView`
+**Pattern**: Global overlays and the toolbar → `MainWindow` level, outside the
+sections' stacks
 
 ### @available Attributes
 

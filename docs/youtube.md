@@ -2,8 +2,8 @@
 
 Kaset can present two parallel experiences over the same Google login: the
 YouTube Music client (default) and a native client for regular YouTube.
-The source toggle at the bottom of the sidebar — above the profile
-switcher — flips between them. This document covers the YouTube side's
+The source switcher beside Back in the toolbar (♪ / ▶, shown when the app
+shows both), the account menu, and View → Switch to… (⇧⌘Y) flip between them. This document covers the YouTube side's
 architecture; the music side is documented in [architecture.md](architecture.md)
 and [playback.md](playback.md).
 
@@ -39,7 +39,7 @@ and [playback.md](playback.md).
 | Playback WebView | `SingletonPlayerWebView` | `YouTubeWatchWebView` |
 | Player service | `PlayerService` | `YouTubePlayerService` |
 | Floating window | `VideoWindowController` | `YouTubeVideoWindowController` |
-| Navigation | `NavigationItem` + `Sidebar` | `YouTubeNavigationItem` + `YouTubeSidebar` |
+| Navigation | `NavigationItem` tabs in `MainWindowToolbar` | `YouTubeNavigationItem` tabs in `MainWindowToolbar` |
 | View models | MainWindow `@State` caches | `YouTubeViewModelStore` |
 
 Shared/reused: `WebKitManager` (cookies/auth), `AuthService` + LoginSheet,
@@ -163,20 +163,17 @@ The bottom Liquid Glass bar adapts to the active source. In YouTube mode
   highlights it as a small glass bead, temporarily shows the chapter name/time
   in the player metadata title area, and release-near-chapter scrubs snap to
   that chapter.
-- View → Customize Toolbar and Player Bar… (or right-click the toolbar)
-  arranges the window toolbar and the bar Finder-style, in one sheet: buttons
-  drag between the toolbar, the bar, and the gear menu; the thumbnail, avatar,
-  and details blocks go on the bar's sides or in the toolbar; Refresh,
-  Notifications, Zoom, and the Customize buttons stay in the toolbar. Flexible
-  Space in the toolbar sends what's before it to the leading end. The Sidebar
-  tab reorders the sidebar. Beyond the standard items, the
+- View → Customize Player Bar… (also in the account menu and the bar's
+  context menu) arranges the bar Finder-style: buttons drag between the bar
+  and the gear menu; the thumbnail, avatar, and details blocks go on the
+  bar's sides. The toolbar is fixed (ADR-0052); the sheet's Tabs page orders
+  and turns on the toolbar's tabs. Beyond the standard items, the
   palette offers skip buttons for 5, 10, 15, and 60 seconds each way
   (alongside the standard 30), Previous Video and Next Video (as the media
   keys), Share (the video's YouTube link, Copy Link first), a Small Subscribe
   Button (an icon the size of the bar's other buttons), Queue, and Sleep
   Timer. Item Options under the bar preview picks the two lines of each
-  details block on the bar; Restore Defaults brings back the standard bar and
-  toolbar.
+  details block on the bar; Restore Defaults brings back the standard bar.
 - A video card's context menu has Play Next and Add to Queue; the queue plays
   before related videos when one ends or Next is pressed, and the Queue item
   shows it beside the page.

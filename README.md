@@ -21,7 +21,7 @@
 
 ### Music & Video
 
-- 🎵 **Native macOS Experience** — Apple Music-style UI with Liquid Glass player bars, clean sidebar navigation, and a source toggle for Music ↔ YouTube
+- 🎵 **Native macOS Experience** — Liquid Glass player bars, section tabs in the toolbar instead of a sidebar, and a source switcher for Music ↔ YouTube
 - 🎧 **YouTube Music Support** — Full playback of DRM-protected YouTube Music content via your existing Premium subscription
 - ▶️ **[YouTube Support](docs/youtube.md)** — Browse regular YouTube recommendations, search, subscriptions, Shorts, Watch Later, history, comments, and video playback with native controls, captions, quality selection, and picture in picture
 
