@@ -10,8 +10,10 @@ struct QueueSidePanelView: View {
     @Environment(SongLikeStatusManager.self) private var likeStatusManager
 
     var body: some View {
-        // Glass behind the panel, but no GlassEffectContainer: it breaks NSTableView
-        // drag-and-drop (drop target gap and acceptDrop never fire inside one).
+        // Glass sits on a layer behind the panel, never around it: content inside
+        // a glass effect or GlassEffectContainer is hosted in glass's own views,
+        // and NSTableView drag-and-drop stops working there (the drop target gap
+        // and acceptDrop never fire).
         VStack(spacing: 0) {
             QueueSidePanelHeader()
 
@@ -62,7 +64,9 @@ struct QueueSidePanelView: View {
         }
         .frame(width: 400)
         .clipShape(RoundedRectangle(cornerRadius: 20))
-        .compatGlass(in: RoundedRectangle(cornerRadius: 20))
+        .background {
+            Color.clear.compatGlass(in: RoundedRectangle(cornerRadius: 20))
+        }
         .accessibilityIdentifier(AccessibilityID.Queue.container)
     }
 
