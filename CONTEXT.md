@@ -1,4 +1,4 @@
-# Kaset Domain Language
+# Specto Domain Language
 
 ## App Source
 
@@ -6,11 +6,11 @@ The active content experience selected by the sidebar source toggle. `.music` is
 
 ## Music Experience
 
-Kaset's YouTube Music surface: songs, albums, artists, playlists, podcasts, lyrics, queue management, and DRM audio playback through the hidden `SingletonPlayerWebView`. Data fetching belongs to `YTMusicClient` and music-specific parsers.
+Specto's YouTube Music surface: songs, albums, artists, playlists, podcasts, lyrics, queue management, and DRM audio playback through the hidden `SingletonPlayerWebView`. Data fetching belongs to `YTMusicClient` and music-specific parsers.
 
 ## YouTube Experience
 
-Kaset's regular YouTube surface: recommendations, search, subscriptions, Shorts, channels, playlists, Watch Later, history, comments, and video playback through `YouTubeWatchWebView`. Data fetching belongs to `YouTubeClient` and YouTube-specific parsers under `Services/API/Parsers/YouTube/`.
+Specto's regular YouTube surface: recommendations, search, subscriptions, Shorts, channels, playlists, Watch Later, history, comments, and video playback through `YouTubeWatchWebView`. Data fetching belongs to `YouTubeClient` and YouTube-specific parsers under `Services/API/Parsers/YouTube/`.
 
 ## Playback Arbiter
 
@@ -18,19 +18,19 @@ The coordinator that keeps YouTube Music and regular YouTube from playing over e
 
 ## Library
 
-The signed-in user's saved YouTube Music collection. Kaset surfaces Music Library content as playlists, saved albums, followed artists, subscribed podcast shows, and uploaded songs. Regular YouTube has separate library-like surfaces such as subscriptions, Watch Later, liked videos, history, and playlists.
+The signed-in user's saved YouTube Music collection. Specto surfaces Music Library content as playlists, saved albums, followed artists, subscribed podcast shows, and uploaded songs. Regular YouTube has separate library-like surfaces such as subscriptions, Watch Later, liked videos, history, and playlists.
 
 ## Library Content Identity
 
-The identity rules used to decide whether two Library items refer to the same saved content. YouTube Music can expose the same playlist as either a `VL...` browse ID or a raw playlist ID, and the same followed artist as either an `MPLAUC...` library browse ID or a public `UC...` channel ID. Kaset treats those equivalent forms as one Library item.
+The identity rules used to decide whether two Library items refer to the same saved content. YouTube Music can expose the same playlist as either a `VL...` browse ID or a raw playlist ID, and the same followed artist as either an `MPLAUC...` library browse ID or a public `UC...` channel ID. Specto treats those equivalent forms as one Library item.
 
 ## Library Content Parsing
 
-The parser slice that turns YouTube Music Library browse responses into Kaset Library content. It owns Library renderer traversal and item classification before handing identity equivalence to Library Content Identity.
+The parser slice that turns YouTube Music Library browse responses into Specto Library content. It owns Library renderer traversal and item classification before handing identity equivalence to Library Content Identity.
 
 ## Library Content Reconciliation
 
-The rules that merge optimistic local Library mutations with eventually-consistent YouTube Music Library snapshots. Kaset keeps locally added items visible and locally removed items suppressed until backend responses stabilize.
+The rules that merge optimistic local Library mutations with eventually-consistent YouTube Music Library snapshots. Specto keeps locally added items visible and locally removed items suppressed until backend responses stabilize.
 
 ## Library Mutation Orchestration
 
@@ -38,7 +38,7 @@ The workflows that apply a user-requested Library change to YouTube Music, inval
 
 ## Queue Song Metadata
 
-The rules for preparing songs before they enter Kaset's native queue. This includes stripping generic YouTube Music album labels from artist metadata, applying fallback artist/album/thumbnail values for album-derived queue actions, and preserving playback metadata while rebuilding song values.
+The rules for preparing songs before they enter Specto's native queue. This includes stripping generic YouTube Music album labels from artist metadata, applying fallback artist/album/thumbnail values for album-derived queue actions, and preserving playback metadata while rebuilding song values.
 
 ## Album Playback Actions
 
@@ -54,7 +54,7 @@ The workflows that turn playlist browse data into native playback queues. This i
 
 ## YouTube Ask
 
-The watch-page Ask Gemini capability in the regular YouTube experience. Kaset supports server-issued suggestion chips plus revision-bound free-text turns using the validated composer command. It uses YouTube APIs rather than the playback WebView, selects the fixed WEB request profile explicitly in production, and appears only when YouTube returns an eligible bootstrap for a signed-in primary account.
+The watch-page Ask Gemini capability in the regular YouTube experience. Specto supports server-issued suggestion chips plus revision-bound free-text turns using the validated composer command. It uses YouTube APIs rather than the playback WebView, selects the fixed WEB request profile explicitly in production, and appears only when YouTube returns an eligible bootstrap for a signed-in primary account.
 
 ## Ask Bootstrap
 
@@ -66,12 +66,12 @@ The memory-only visible transcript, revision-bound free-text capability, and ser
 
 ## Server-Issued Ask Suggestion
 
-A sanitized visible chip label paired internally with an opaque server command. The label is displayed verbatim and is not a localized Kaset string. Selecting the suggestion replays its exact command; Kaset never turns the label into free-form input.
+A sanitized visible chip label paired internally with an opaque server command. The label is displayed verbatim and is not a localized Specto string. Selecting the suggestion replays its exact command; Specto never turns the label into free-form input.
 
 
 ## Server-Issued Ask Free-Text Command
 
-The opaque `sendUserQueryCommand` found either in the canonical eligible watch-page `next` panel—currently under its footer `chatInputViewModel` or an eligible YouChat item—or in its prompt-free initial `get_panel` materialization. Kaset uses the `next` command when present; otherwise it may materialize the exact server-issued panel continuation and accept only a confirmed command from that response. Each bound conversation revision may consume the command once with the validated `get_panel` form fields and current playback offset. A successful response advances the revision and keeps the command available unless YouTube supplies a replacement; uncertain failures discard it and require New Chat. Its continuation and click-tracking values remain in memory and are never printed or persisted.
+The opaque `sendUserQueryCommand` found either in the canonical eligible watch-page `next` panel—currently under its footer `chatInputViewModel` or an eligible YouChat item—or in its prompt-free initial `get_panel` materialization. Specto uses the `next` command when present; otherwise it may materialize the exact server-issued panel continuation and accept only a confirmed command from that response. Each bound conversation revision may consume the command once with the validated `get_panel` form fields and current playback offset. A successful response advances the revision and keeps the command available unless YouTube supplies a replacement; uncertain failures discard it and require New Chat. Its continuation and click-tracking values remain in memory and are never printed or persisted.
 
 ## Opaque Ask Command
 

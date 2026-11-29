@@ -1,6 +1,6 @@
 # Keyboard Shortcuts
 
-Kaset provides keyboard control for playback and navigation while preserving standard macOS window shortcuts.
+Specto provides keyboard control for playback and navigation while preserving standard macOS window shortcuts.
 
 ## Playback
 
@@ -16,7 +16,7 @@ Kaset provides keyboard control for playback and navigation while preserving sta
 | `⇧⌘M`    | Switch to Mini Player               |
 | `Esc`    | Close the full screen Now Playing view |
 
-Mute is still available from the Playback menu and AppleScript, but Kaset intentionally does not assign a default mute shortcut so the native macOS minimize shortcut (`⌘M`) continues to work.
+Mute is still available from the Playback menu and AppleScript, but Specto intentionally does not assign a default mute shortcut so the native macOS minimize shortcut (`⌘M`) continues to work.
 
 Playback shortcuts are source-aware where both sources implement an equivalent action: play/pause, skip, seek, and volume route to regular YouTube when a YouTube video was the last active playback source. Shuffle, repeat, queue, and lyrics remain YouTube Music concepts.
 
@@ -61,7 +61,7 @@ There's no pull to refresh.
 `⌘+` and `⌘−` (View → Zoom In / Zoom Out) make the cards of YouTube's grid
 pages (Home, Subscriptions, Explore, channels, playlists, History) larger or
 smaller without changing the rest of the app; the watch page, Search, and
-Shorts keep their size. View → Actual Size goes back to the standard size. `⌘0` stays Window → Kaset, so Actual Size has
+Shorts keep their size. View → Actual Size goes back to the standard size. `⌘0` stays Window → Specto, so Actual Size has
 no shortcut.
 
 On a trackpad, swipe right to go back a page and left to go forward, as in a

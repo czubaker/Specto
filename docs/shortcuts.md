@@ -1,10 +1,10 @@
 # Shortcuts, Siri, and Spotlight
 
-Kaset provides native App Intents, so its actions appear in the Shortcuts app, respond to Siri, and show up in Spotlight without any setup.
+Specto provides native App Intents, so its actions appear in the Shortcuts app, respond to Siri, and show up in Spotlight without any setup.
 
 ## Actions
 
-Find these in Shortcuts by searching for "Kaset".
+Find these in Shortcuts by searching for "Specto".
 
 | Action | What it does |
 | ------ | ------------ |
@@ -19,31 +19,31 @@ Find these in Shortcuts by searching for "Kaset".
 | **Get Current Song** | Returns the playing song, with its title, artist, and album. |
 | **Like Current Song** / **Dislike Current Song** | Rates the playing song. Unlike the player-bar buttons, these never toggle a rating off. Requires sign-in. |
 
-Actions that start playback open Kaset, the same way a `kaset://` link does, and wait for it to finish launching. The transport actions (pause, resume, skip) control whichever source the media keys control, so they also work while a YouTube video is playing. If Kaset is not running or has nothing loaded, they report that nothing is playing.
+Actions that start playback open Specto, the same way a `specto://` link does, and wait for it to finish launching. The transport actions (pause, resume, skip) control whichever source the media keys control, so they also work while a YouTube video is playing. If Specto is not running or has nothing loaded, they report that nothing is playing.
 
 ## Siri
 
 These phrases work without creating a shortcut:
 
-- "Play music in Kaset" (Siri asks what to play)
-- "Play my liked songs in Kaset"
-- "Play *playlist name* in Kaset", for Liked Music and playlists in your Library
-- "Pause Kaset" / "Resume Kaset"
-- "Skip this song in Kaset" / "Previous song in Kaset"
-- "Like this song in Kaset"
-- "What's playing in Kaset"
+- "Play music in Specto" (Siri asks what to play)
+- "Play my liked songs in Specto"
+- "Play *playlist name* in Specto", for Liked Music and playlists in your Library
+- "Pause Specto" / "Resume Specto"
+- "Skip this song in Specto" / "Previous song in Specto"
+- "Like this song in Specto"
+- "What's playing in Specto"
 
-Phrases are localized for every language Kaset ships.
+Phrases are localized for every language Specto ships.
 
 ## Spotlight
 
-While you are signed in, Kaset indexes the playlists and albums in your Library. Search for one in Spotlight to play it. The index follows the signed-in account, and signing out clears it.
+While you are signed in, Specto indexes the playlists and albums in your Library. Search for one in Spotlight to play it. The index follows the signed-in account, and signing out clears it.
 
 The same App Shortcuts are also available as Spotlight actions on macOS 26 and later.
 
 ## Requirements
 
 - macOS only runs App Intents for apps signed with a team identity. Release builds are. Ad-hoc signed builds, including CI dev builds, list the actions but cannot run them: Shortcuts reports that it "couldn't communicate with the app".
-- Kaset must be in `/Applications` or `~/Applications`. macOS does not register intents for apps run from hidden or temporary folders such as `.build/`.
+- Specto must be in `/Applications` or `~/Applications`. macOS does not register intents for apps run from hidden or temporary folders such as `.build/`.
 
 For scripting beyond these actions, see [AppleScript Support](applescript.md) and the [URL scheme](url-scheme.md).

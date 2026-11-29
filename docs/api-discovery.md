@@ -1,10 +1,10 @@
 # YouTube Music and YouTube API Reference
 
-> **Working reference for YouTube Music and regular YouTube InnerTube endpoints used by Kaset.**
+> **Working reference for YouTube Music and regular YouTube InnerTube endpoints used by Specto.**
 >
 > This document catalogs known YouTube Music API endpoints, their authentication requirements, implementation status, and usage patterns. The same `api-explorer` tool also supports regular YouTube via `--youtube`; see [YouTube Mode](youtube.md) for the video-source architecture.
 
-The [implementation status](#implementation-status) records what Kaset supports, what is missing, and the evidence from the latest probes. Results are dated because endpoint behavior can change.
+The [implementation status](#implementation-status) records what Specto supports, what is missing, and the evidence from the latest probes. Results are dated because endpoint behavior can change.
 
 ## Table of Contents
 
@@ -59,7 +59,7 @@ Use `swift run api-explorer --youtube ...` to target regular YouTube. Use the de
 
 ### Guest Mode / Unauthenticated Playback (verified 2026-07-01)
 
-Kaset can drive a signed-out public experience without user cookies. Public
+Specto can drive a signed-out public experience without user cookies. Public
 endpoint requests should be sent without signed-in browser credentials when
 `AuthService` is logged out, while still using the normal WebView playback URLs
 for media:
@@ -128,7 +128,7 @@ Brand accounts (YouTube channels) can be accessed by setting `context.user.onBeh
 
 #### Discovering Brand Accounts
 
-Use the `account/accounts_list` endpoint to get all accounts (primary + brand) with their IDs. An unauthenticated call can still return HTTP 200, but only with a sign-in/select response; account identities require SAPISIDHASH authentication. During an explicit account switch from Guest Mode, Kaset authorizes only this account-list refresh with the preserved signed-in session while keeping guest content published until the switch commits:
+Use the `account/accounts_list` endpoint to get all accounts (primary + brand) with their IDs. An unauthenticated call can still return HTTP 200, but only with a sign-in/select response; account identities require SAPISIDHASH authentication. During an explicit account switch from Guest Mode, Specto authorizes only this account-list refresh with the preserved signed-in session while keeping guest content published until the switch commits:
 
 ```bash
 swift run api-explorer brandaccounts
@@ -282,7 +282,7 @@ let body = ["browseId": "FEmusic_liked_albums"]
 // Requires authentication; params are optional for the default order
 ```
 
-**Returns**: A paginated grid of saved albums with album browse IDs, artwork, artist metadata, and release year. Kaset follows grid continuation tokens until the saved-album collection is exhausted.
+**Returns**: A paginated grid of saved albums with album browse IDs, artwork, artist metadata, and release year. Specto follows grid continuation tokens until the saved-album collection is exhausted.
 
 **Parser**: Uses `PlaylistParser.parseLibraryAlbumsPage()` for the initial response and `PlaylistParser.parseLibraryAlbumsContinuation()` for subsequent grid pages, then merges any landing-page preview albums as a fallback.
 
@@ -313,7 +313,7 @@ let body = ["browseId": "VLLM"]
 
 ### Not implemented browse endpoints
 
-These browse paths have no dedicated integration in Kaset. The notes distinguish usable responses from sign-in prompts and failed probes.
+These browse paths have no dedicated integration in Specto. The notes distinguish usable responses from sign-in prompts and failed probes.
 
 | Browse ID | Name | Auth | Notes |
 |-----------|------|------|-------|
@@ -446,7 +446,7 @@ This chart selection is separate from the client's `context.client.gl` value.
 Do not generalize chart form handling to other browse IDs: tastebuilder forms
 can change recommendation preferences.
 
-**Kaset status**: Chart sections and pagination are implemented. Country choices,
+**Specto status**: Chart sections and pagination are implemented. Country choices,
 selection requests, and a country picker are not implemented. See the
 [country discovery details](#chart-countries) for the observed menu and response.
 
@@ -508,7 +508,7 @@ Verified signed out with `swift run api-explorer --youtube --guest channel-heade
 
 **About panel**: `browse` with `{"continuation": <About token>}` returns `onResponseReceivedEndpoints[0].appendContinuationItemsAction.continuationItems[0].aboutChannelRenderer.metadata.aboutChannelViewModel` with `description` (the whole text), `links[].channelExternalLinkViewModel` (`title.content`, `link.content` as shown, `link.commandRuns[0]` redirect), `subscriberCountText`, `videoCountText`, `viewCountText`, `joinedDateText.content`, `country`, `displayCanonicalChannelUrl`, and the section labels (`descriptionLabel`, `customLinksLabel`, `additionalInfoLabel`). Parsed by `ChannelPageParser.about(_:)`.
 
-**Subscription and bell**: Kaset reads them from `next` for one of the channel's own videos (the `subscribeButtonRenderer` the watch page already parses: `subscribed` and `notificationPreferenceButton`), checking that the owner is the channel. The signed-in channel header's own subscribe button was not captured (the debug cookie export wasn't readable from the agent's sandbox), so it isn't parsed; `channel-header` prints the action kinds and the watch-next subscription so a signed-in run can confirm both.
+**Subscription and bell**: Specto reads them from `next` for one of the channel's own videos (the `subscribeButtonRenderer` the watch page already parses: `subscribed` and `notificationPreferenceButton`), checking that the owner is the channel. The signed-in channel header's own subscribe button was not captured (the debug cookie export wasn't readable from the agent's sandbox), so it isn't parsed; `channel-header` prints the action kinds and the watch-next subscription so a signed-in run can confirm both.
 
 ---
 
@@ -616,11 +616,11 @@ Browse rows commonly use `musicResponsiveListItemRenderer.navigationEndpoint.bro
 | Community Playlists | `EgeKAQQoAEABagwQDhAKEAMQBBAJEAU=` | User-created playlists |
 | Podcasts | `EgWKAQJQAWoQEBAQCRAEEAMQBRAKEBUQEQ%3D%3D` | Filter to podcast shows only |
 
-> **Static params vs. live chips**: The table above records Kaset's existing no-spelling-correction params. Live `chipCloudChipRenderer.navigationEndpoint.searchEndpoint.params` values are contextual: the same filter label had different complete suffixes for different queries on 2026-07-19. Do not assume one server-issued full params value is universal.
+> **Static params vs. live chips**: The table above records Specto's existing no-spelling-correction params. Live `chipCloudChipRenderer.navigationEndpoint.searchEndpoint.params` values are contextual: the same filter label had different complete suffixes for different queries on 2026-07-19. Do not assume one server-issued full params value is universal.
 
 Observed filter type codes in live chips:
 
-| Live Filter | Encoded Type Code | Current Kaset Filter |
+| Live Filter | Encoded Type Code | Current Specto Filter |
 |-------------|-------------------|----------------------|
 | Songs | `II` | ✅ |
 | Videos | `IQ` | ✅ |
@@ -683,7 +683,7 @@ swift run api-explorer --guest search-audit "ambient electronic mix"
 
 This probes the unfiltered response, every live filter chip, and one `/search` continuation page per filter when offered. It reports renderer wrappers, destination paths, content/page types, token carrier locations, and current mixed-parser coverage without printing continuation values.
 
-To compare a response against Kaset's currently configured WEB_REMIX version instead of the live web version resolved by API Explorer:
+To compare a response against Specto's currently configured WEB_REMIX version instead of the live web version resolved by API Explorer:
 
 ```bash
 swift run api-explorer --guest --client-version 1.20231204.01.00 \
@@ -692,11 +692,11 @@ swift run api-explorer --guest --client-version 1.20231204.01.00 \
 
 `search-audit` labels the client-version source as `live`, `override`, or `fallback`. When it reports `fallback`, use `--client-version` before drawing a version-comparison conclusion. API Explorer also resolves the live version independently when the API key comes from its environment override.
 
-For this query, the live version `1.20260715.04.00` and Kaset's configured `1.20231204.01.00` showed no structural difference in section wrappers, result-type counts, filter chips, or continuation carriers. This does not prove that every result identity was identical or fully rule out version-specific behavior; it does show that the observed parser gaps reproduce with Kaset's configured version.
+For this query, the live version `1.20260715.04.00` and Specto's configured `1.20231204.01.00` showed no structural difference in section wrappers, result-type counts, filter chips, or continuation carriers. This does not prove that every result identity was identical or fully rule out version-specific behavior; it does show that the observed parser gaps reproduce with Specto's configured version.
 
-A July 19, 2026 guest audit matrix covering the reported query, `Taylor Swift`, `The Daily podcast`, and `lofi hip hop` found no unhandled result rows after the parser update. It also exposed `MUSIC_PAGE_TYPE_AUDIOBOOK` inside mixed and Albums-filter results; Kaset now keeps those results semantically distinct as audiobooks while reusing the existing album payload and playlist-style detail navigation.
+A July 19, 2026 guest audit matrix covering the reported query, `Taylor Swift`, `The Daily podcast`, and `lofi hip hop` found no unhandled result rows after the parser update. It also exposed `MUSIC_PAGE_TYPE_AUDIOBOOK` inside mixed and Albums-filter results; Specto now keeps those results semantically distinct as audiobooks while reusing the existing album payload and playlist-style detail navigation.
 
-`search-audit` labels the version source as `live`, `override`, or `fallback`. The audit performs a bounded live-version lookup even when `KASET_YTMUSIC_API_KEY` supplies the API key; unrelated API Explorer commands keep the environment override's immediate behavior. If web configuration discovery fails, the report explicitly identifies the configured fallback instead of presenting it as live.
+`search-audit` labels the version source as `live`, `override`, or `fallback`. The audit performs a bounded live-version lookup even when `SPECTO_YTMUSIC_API_KEY` supplies the API key; unrelated API Explorer commands keep the environment override's immediate behavior. If web configuration discovery fails, the report explicitly identifies the configured fallback instead of presenting it as live.
 
 ---
 
@@ -1102,7 +1102,7 @@ These endpoints were discovered through API exploration (2024-12-22) but are not
 | Endpoint | Type | Auth | Parameters | Description |
 |----------|------|------|------------|-------------|
 | `FEmusic_radio_builder` | Browse | 🌐 | - | Form dialog and chips verified on 2026-09-04; station creation/saving not tested or implemented |
-| `FEmusic_liked_videos` | Browse | 🔐 | - | Limited liked-song list; Kaset uses `VLLM` for pagination |
+| `FEmusic_liked_videos` | Browse | 🔐 | - | Limited liked-song list; Specto uses `VLLM` for pagination |
 
 ### Infrastructure/Internal Endpoints
 
@@ -1221,7 +1221,7 @@ if let watchEndpoint = navEndpoint["watchEndpoint"] as? [String: Any],
 
 ## Parsers Reference
 
-All parsers are located in `Sources/Kaset/Services/API/Parsers/`. Each parser is responsible for extracting structured data from raw API JSON responses.
+All parsers are located in `Sources/Specto/Services/API/Parsers/`. Each parser is responsible for extracting structured data from raw API JSON responses.
 
 | Parser | File | Input | Output | Used By |
 |--------|------|-------|--------|--------|
@@ -1267,7 +1267,7 @@ contents
 
 ## Error Handling
 
-Kaset uses a unified `YTMusicError` enum for all API-related errors. This enables consistent error handling, user-friendly messages, and retry logic.
+Specto uses a unified `YTMusicError` enum for all API-related errors. This enables consistent error handling, user-friendly messages, and retry logic.
 
 ### Error Types
 
@@ -1335,11 +1335,11 @@ let result = try await RetryPolicy.execute(
 
 ## Implementation status
 
-Checked against the app source on 2026-09-04. Status refers to Kaset integration,
+Checked against the app source on 2026-09-04. Status refers to Specto integration,
 not API Explorer support. Partial means the existing behavior and missing parts
 are listed separately in the same row.
 
-| Capability | Kaset status | Implemented and missing behavior |
+| Capability | Specto status | Implemented and missing behavior |
 |------------|--------------|----------------------------------|
 | Home, Explore, Moods & Genres, New Releases | Implemented | Browse pages and section parsing exist; Home activity chips are listed separately below |
 | Listening history | Implemented | Recently played tracks grouped by time |
@@ -1377,7 +1377,7 @@ mutations or playback behavior were tested.
 
 ### Authenticated Library and account discovery
 
-Verified on 2026-09-04 with saved Kaset cookies and the `WEB_REMIX` client.
+Verified on 2026-09-04 with saved Specto cookies and the `WEB_REMIX` client.
 Home, Library, and the successful account-specific requests explicitly reported
 a signed-in server session. Credentials and personalized response values stayed
 out of reports. These probes used the web session; they do not establish mobile
@@ -1419,9 +1419,9 @@ The taste builder's `acceptButton` is inspected as schema only. Its browse-like
 shape does not make acceptance an ordinary discovery route. Selection values
 remain private, and discovery does not expose an acceptance navigation entry.
 
-Kaset's [Library view](../Sources/Kaset/Views/LibraryView.swift) filters already
+Specto's [Library view](../Sources/Specto/Views/LibraryView.swift) filters already
 loaded collections locally. Its
-[Library loader](../Sources/Kaset/Services/API/YTMusicClient.swift) reads podcast
+[Library loader](../Sources/Specto/Services/API/YTMusicClient.swift) reads podcast
 shows from the landing preview and has no dedicated podcast Channels or Profiles
 load. Library sorting, full collection pagination, and those dedicated reads
 are concrete additions supported by these responses. Uploaded album/artist
@@ -1454,9 +1454,9 @@ populated `dismissableDialogContentSectionRenderer` sections. Each had a title
 and nonempty subtitle runs. The roles were Performed by, Written by, Produced
 by, and Music metadata provided by.
 
-Kaset's [Song model](../Sources/Kaset/Models/Song.swift),
-[SongMetadataParser](../Sources/Kaset/Services/API/Parsers/SongMetadataParser.swift),
-and [song context menus](../Sources/Kaset/Views/SharedViews/SongContextMenus.swift)
+Specto's [Song model](../Sources/Specto/Models/Song.swift),
+[SongMetadataParser](../Sources/Specto/Services/API/Parsers/SongMetadataParser.swift),
+and [song context menus](../Sources/Specto/Views/SharedViews/SongContextMenus.swift)
 do not expose credits. The browse ID comes from navigation and cannot be
 constructed from the video ID. Credit titles can be localized or unfamiliar;
 the observed four roles are not an exhaustive schema. Credits require a
@@ -1470,9 +1470,9 @@ Commute, Sleep, Romance, Party, Focus, and Sad. Following Focus with its issued
 and three shelves instead of two. These chips are distinct from the existing
 Moods & Genres destination pages.
 
-[HomeResponse](../Sources/Kaset/Models/HomeResponse.swift) stores sections but
-no chips, and [HomeResponseParser](../Sources/Kaset/Services/API/Parsers/HomeResponseParser.swift)
-does not parse the filter bar. [YTMusicClient](../Sources/Kaset/Services/API/YTMusicClient.swift)
+[HomeResponse](../Sources/Specto/Models/HomeResponse.swift) stores sections but
+no chips, and [HomeResponseParser](../Sources/Specto/Services/API/Parsers/HomeResponseParser.swift)
+does not parse the filter bar. [YTMusicClient](../Sources/Specto/Services/API/YTMusicClient.swift)
 owns continuation state by page type; it has no separate Home filter cache or
 continuation identity. Selecting a chip changes the request params and the
 content to which subsequent continuations belong.
@@ -1509,15 +1509,15 @@ headers; Android uses a matching Android 13 / API level 33 profile.
 | `IOS_MUSIC` with cookies but no Authorization header | HTTP 200, explicitly guest in service metadata; no Speed dial model. Adding the web API key did not authenticate it |
 | `ANDROID_MUSIC` with SAPISIDHASH | Versions `5.34.51` and `7.21.50` returned HTTP 400 `INVALID_ARGUMENT` |
 | Guest `ANDROID_MUSIC` Home | Both tested versions returned HTTP 200 with a `messageRenderer`, not a populated Home feed |
-| Mobile OAuth Home | Not tested; Kaset has no mobile OAuth session or token export |
+| Mobile OAuth Home | Not tested; Specto has no mobile OAuth session or token export |
 
-The Home request and guest iOS response format are verified. The current Kaset
+The Home request and guest iOS response format are verified. The current Specto
 login authenticates the web client, but did not authenticate any tested mobile
 profile. A response body or HTTP 200 alone is insufficient: the cookie-only
 mobile response explicitly reported a guest session. The linked client's
 [authentication configuration](https://github.com/itsnebulalol/resonance-addons/blob/a9a6ac6d1adfd7c36da83d086bfad6840296eff9/packages/youtubemusic-addon/src/index.ts)
 requires a Google OAuth refresh token, which its request implementation exchanges
-for a mobile access token. Kaset currently has no such exchange or login flow.
+for a mobile access token. Specto currently has no such exchange or login flow.
 
 The Speed dial item shape below comes from that client implementation, not a
 locally captured signed-in response:
@@ -1540,8 +1540,8 @@ not used as a substitute for the requested mobile Speed dial section. The next
 step is to establish mobile OAuth authentication and capture a populated
 `musicSpeedDialShelfModel` before implementing its parser and interface.
 
-Kaset currently requests `WEB_REMIX`, and
-[HomeResponseParser](../Sources/Kaset/Services/API/Parsers/HomeResponseParser.swift)
+Specto currently requests `WEB_REMIX`, and
+[HomeResponseParser](../Sources/Specto/Services/API/Parsers/HomeResponseParser.swift)
 does not parse `elementRenderer` mobile models. Speed dial has no dedicated app
 model or interface. API Explorer reports mobile model names, Speed dial item
 and shortcut counts, redacted read navigation, fixed API error categories, and
@@ -1608,8 +1608,8 @@ including `ZZ` for Global.
 The [Japan request](#charts-femusic_charts) returned HTTP 200, explicitly
 selected `JP`, 40 list rows, and two carousels. Country selection is separate
 from `context.client.gl`, which the app currently sets to US.
-[ChartsViewModel](../Sources/Kaset/ViewModels/ChartsViewModel.swift) and
-[ChartsView](../Sources/Kaset/Views/ChartsView.swift) have no country selection;
+[ChartsViewModel](../Sources/Specto/ViewModels/ChartsViewModel.swift) and
+[ChartsView](../Sources/Specto/Views/ChartsView.swift) have no country selection;
 `getCharts` has no country argument or country-specific state.
 
 The read-only form handling verified here applies only to Charts. Home and
@@ -1623,8 +1623,8 @@ returned HTTP 200, five carousels, 28 track rows, and an artist description.
 Recognized sections included You might also like, Recommended playlists,
 Similar artists, and About the artist. The page type is
 `MUSIC_PAGE_TYPE_TRACK_RELATED`. The page uses the shelf structure
-already handled by [HomeResponseParser](../Sources/Kaset/Services/API/Parsers/HomeResponseParser.swift),
-but Kaset does not load or display this tab. Preserve the issued browse ID.
+already handled by [HomeResponseParser](../Sources/Specto/Services/API/Parsers/HomeResponseParser.swift),
+but Specto does not load or display this tab. Preserve the issued browse ID.
 
 A recommendation is not evidence of an audio/video counterpart. None of the
 sampled queues exposed explicit counterpart fields. A recording switch remains
@@ -1638,7 +1638,7 @@ chips. Recognized labels included All, Popular, Discover, Deep cuts, and Party.
 Following the issued Popular command returned HTTP 200 and 24 queue entries.
 That response did not repeat the full filter bar.
 
-[RadioQueueResult](../Sources/Kaset/Services/API/Parsers/RadioQueueParser.swift)
+[RadioQueueResult](../Sources/Specto/Services/API/Parsers/RadioQueueParser.swift)
 stores songs and a continuation, but no filter commands. The commands carry
 server-issued playlist IDs and params. API Explorer retains the seed's audio
 and persistent-panel flags when following them.
@@ -2024,7 +2024,7 @@ nonempty section target. Other positions or missing placement metadata fail
 closed.
 
 Text-bearing `youChatItemViewModel` objects expose `text.content` plus optional
-style/action metadata. Chip-bearing objects expose `chipsData`. Kaset parses only
+style/action metadata. Chip-bearing objects expose `chipsData`. Specto parses only
 those two visible surfaces under the confirmed insertion path; result/link
 objects such as `videoResultsData` and `webData`, plus sibling `frameworkUpdates`,
 remain ignored. The older
@@ -2036,12 +2036,12 @@ shape remains supported for previously validated responses.
 - The authenticated watch response exposed validated direct chips whose
   `chipData` entries could include a top-level `onClick` callback containing one
   local interaction command.
-- The root `chipData.continuation` remained the only replayed capability. Kaset
+- The root `chipData.continuation` remained the only replayed capability. Specto
   ignores the callback only when it matches the observed `listMutationCommand`
   structure, inserts the same visible label plus the allowlisted loading-animation
   placeholder, and contains no extra keys or request capability.
 - The same response exposed multiple distinct panel-bootstrap continuations.
-  When direct chips are already present, Kaset discards the ambiguous panel
+  When direct chips are already present, Specto discards the ambiguous panel
   command instead of guessing; ambiguity still rejects bootstraps that have no
   direct chips.
 - A read-only production-client probe then parsed the watch bootstrap
@@ -2062,7 +2062,7 @@ additional multi-turn fields are invented.
 **Live production validation on August 3, 2026:**
 
 - Two free-text prompts succeeded in the same watch-scoped chat.
-- The first response contained no replacement `sendUserQueryCommand`; Kaset
+- The first response contained no replacement `sendUserQueryCommand`; Specto
   retained the original validated composer command after advancing the bound
   conversation revision.
 - The second request reused the validated `get_panel` shape with a fresh
@@ -2113,7 +2113,7 @@ All 20 Home and 20 watch-next lockups in the probe carried both `HIDE` and
 `actions[].replaceEnclosingAction.item.notificationMultiActionRenderer` with
 the confirmation text ("Video removed") and an Undo button whose
 `serviceEndpoint.undoFeedbackEndpoint.undoToken` also targets
-`/youtubei/v1/feedback`. Kaset sends
+`/youtubei/v1/feedback`. Specto sends
 `{"feedbackTokens": [token], "isFeedbackTokenUnencrypted": false, "shouldMerge": false}`
 for both the feedback and the undo token. The menu shapes were read in a
 signed-in browser session and in `api-explorer --youtube` captures of Home and a
@@ -2132,7 +2132,7 @@ POST /youtubei/v1/playlist/get_add_to_playlist
 {"videoIds": [videoId], "excludeWatchLater": false}
 ```
 
-- It needs the account cookies; Kaset marks it auth-required.
+- It needs the account cookies; Specto marks it auth-required.
 - `contents[0].addToPlaylistRenderer.playlists[]` are
   `playlistAddToOptionRenderer`s, Watch Later (`WL`) first, then the account's
   playlists. Each has `playlistId`, `title.simpleText`, `privacy`
@@ -2142,7 +2142,7 @@ POST /youtubei/v1/playlist/get_add_to_playlist
 - `addToPlaylistServiceEndpoint` and `removeFromPlaylistServiceEndpoint` are
   `playlistEditEndpoint`s for `/youtubei/v1/browse/edit_playlist` with
   `ACTION_ADD_VIDEO` (`addedVideoId`) and `ACTION_REMOVE_VIDEO_BY_VIDEO_ID`
-  (`removedVideoId`), the body Kaset already sends for Watch Later.
+  (`removedVideoId`), the body Specto already sends for Watch Later.
 - Unlike YouTube Music, the renderer carries no `createPlaylistEndpoint`, so the
   YouTube submenu offers no Create Playlist.
 - The shape was read with `api-explorer --youtube action
@@ -2173,14 +2173,14 @@ GET https://www.youtube.com/complete/search?ds=yt&hl=<hl>&client=youtube&gs_ri=y
   `GET /complete/deleteitems?client=youtube&delq=<query>&tok=<PSUGGEST_TOKEN>`
   (read from the shipped player bundle). With the account owner's approval, one
   junk entry was removed from the app: it disappeared from the next suggest
-  response while a neighboring control entry stayed. Kaset still refetches the
+  response while a neighboring control entry stayed. Specto still refetches the
   list after each removal to confirm it.
-- There is no brand-account selector, so Kaset only reads it for the primary
+- There is no brand-account selector, so Specto only reads it for the primary
   account and falls back to locally recorded searches otherwise.
 
 ### Authenticated Endpoints
 
-For authenticated endpoints (🔐), sign in to the Kaset app first:
+For authenticated endpoints (🔐), sign in to the Specto app first:
 
 ```bash
 # Check if cookies are available
@@ -2192,7 +2192,7 @@ swift run api-explorer browse FEmusic_history
 swift run api-explorer browse FEmusic_liked_albums
 ```
 
-Debug builds export auth cookies for the API explorer to `~/Library/Application Support/Kaset/cookies.dat`.
+Debug builds export auth cookies for the API explorer to `~/Library/Application Support/Specto/cookies.dat`.
 
 ### Brand Account Support
 
@@ -2256,7 +2256,7 @@ The `--brand` flag sets `context.user.onBehalfOfUser` in the request body. See [
 |------|---------|
 | 🌐 | No authentication required |
 | 🔐 | Authentication required |
-| ✅ | Implemented in Kaset |
+| ✅ | Implemented in Specto |
 | ⏳ | Not yet implemented |
 
 ---
@@ -2302,7 +2302,7 @@ This section documents API functionality for the floating video window feature. 
 
 The `musicVideoType` field distinguishes between actual music videos and audio-only tracks. This is available in both `player` and `next` endpoint responses.
 
-| Video Type | Constant | Description | Kaset video toggle |
+| Video Type | Constant | Description | Specto video toggle |
 |------------|----------|-------------|-------------------|
 | Official Music Video | `MUSIC_VIDEO_TYPE_OMV` | Full video from artist/label | ✅ Yes |
 | Audio Track Video | `MUSIC_VIDEO_TYPE_ATV` | Static image or visualizer | ❌ No |
@@ -2315,9 +2315,9 @@ only for `.omv`; `isSearchVideo` also includes `.ugc` and `.officialSourceMusic`
 
 **Implementation**: The `MusicVideoType` enum and parsing are implemented in:
 
-- [Sources/Kaset/Models/MusicVideoType.swift](../Sources/Kaset/Models/MusicVideoType.swift) - Enum definition
-- [Sources/Kaset/Models/Song.swift](../Sources/Kaset/Models/Song.swift) - `musicVideoType` property
-- [Sources/Kaset/Services/API/Parsers/SongMetadataParser.swift](../Sources/Kaset/Services/API/Parsers/SongMetadataParser.swift) - Parsing logic
+- [Sources/Specto/Models/MusicVideoType.swift](../Sources/Specto/Models/MusicVideoType.swift) - Enum definition
+- [Sources/Specto/Models/Song.swift](../Sources/Specto/Models/Song.swift) - `musicVideoType` property
+- [Sources/Specto/Services/API/Parsers/SongMetadataParser.swift](../Sources/Specto/Services/API/Parsers/SongMetadataParser.swift) - Parsing logic
 
 **Location in `next` response**:
 ```
@@ -2343,8 +2343,8 @@ if song.musicVideoType?.hasVideoContent == true {
 ### Video quality selection
 
 Regular YouTube quality selection is implemented in
-[YouTubePlayerBar](../Sources/Kaset/Views/YouTube/YouTubePlayerBar.swift) and
-[YouTubeWatchWebView](../Sources/Kaset/Views/YouTube/YouTubeWatchWebView+Scripts.swift).
+[YouTubePlayerBar](../Sources/Specto/Views/YouTube/YouTubePlayerBar.swift) and
+[YouTubeWatchWebView](../Sources/Specto/Views/YouTube/YouTubeWatchWebView+Scripts.swift).
 The picker reads the WebView player's available quality levels and requests
 the chosen level through `setPlaybackQualityRange`, with a
 `setPlaybackQuality` fallback. A Music video resolution picker is not implemented.
@@ -2355,7 +2355,7 @@ has 24 tracks):
 
 - `player.getAvailablePlaybackRates()` returned `0.25` through `4`;
   `setPlaybackRate(rate)` changes both the player state and the `<video>`
-  element's `playbackRate`. Kaset keeps the chosen speed for the session and
+  element's `playbackRate`. Specto keeps the chosen speed for the session and
   re-applies it when the next video's options load.
 - `player.getAvailableAudioTracks()` returns player objects with minified
   fields. Their public `getLanguageInfo()` gives a stable `id` (`en-US.4` for
@@ -2365,7 +2365,7 @@ has 24 tracks):
   immediately.
 
 Historical `player` responses exposed formats in `streamingData.adaptiveFormats`.
-Kaset uses WebView playback rather than those URLs. Guest responses may omit
+Specto uses WebView playback rather than those URLs. Guest responses may omit
 streaming data, and the formats below are sample observations, not guaranteed
 quality choices for every video.
 
@@ -2457,7 +2457,7 @@ for the 2026-09-04 discoveries and their verification limits.
 | `FEmusic_library_artists` | HTTP 400 | Rejected as invalid argument in current authenticated sessions |
 | `FEmusic_library_corpus_artists` | HTTP 200* | Returns followed artists with full auth and public `UC...` browseIds |
 | `FEmusic_library_songs` | HTTP 400 | No working request established; required context remains unverified |
-| `FEmusic_recently_played` | HTTP 400 | No working request established; Kaset uses `FEmusic_history` |
+| `FEmusic_recently_played` | HTTP 400 | No working request established; Specto uses `FEmusic_history` |
 | `playlist/get_add_to_playlist` | HTTP 401 | Needs full auth; app caches with `APICache.TTL.library` |
 | `playlist/create` | HTTP 401 | Needs full auth; response playlist ID may be top-level or nested |
 | `browse/edit_playlist` | HTTP 401 | Needs full auth; app uses `ACTION_ADD_VIDEO` and `ACTION_REMOVE_VIDEO` for track edits |

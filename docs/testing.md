@@ -1,15 +1,15 @@
 # Testing Guide
 
-This document covers testing strategies, commands, and best practices for Kaset.
+This document covers testing strategies, commands, and best practices for Specto.
 
-> 🔁 **Default local loop lives in `AGENTS.md`** — Stay CLI-first for everyday verification: `swift build`, `swift test --skip KasetUITests --no-parallel`, then `swiftlint --strict && swiftformat .`. Use Xcode/`xcodebuild` only for UI/runtime debugging, scheme-specific investigation, or CI parity.
+> 🔁 **Default local loop lives in `AGENTS.md`** — Stay CLI-first for everyday verification: `swift build`, `swift test --skip SpectoUITests --no-parallel`, then `swiftlint --strict && swiftformat .`. Use Xcode/`xcodebuild` only for UI/runtime debugging, scheme-specific investigation, or CI parity.
 
 ## Common Tasks
 
 ### Unit Tests
 
 ```bash
-swift test --skip KasetUITests --no-parallel
+swift test --skip SpectoUITests --no-parallel
 ```
 
 Run the full suite serially, as CI does. Several suites drive process-wide
@@ -22,8 +22,8 @@ that persist data should use an isolated `UserDefaults(suiteName:)`, such as
 ### Focused YouTube Ask and Localization Tests
 
 ```bash
-swift test --skip KasetUITests --filter YouTubeAsk
-swift test --skip KasetUITests --filter LocalizationCatalogParityTests
+swift test --skip SpectoUITests --filter YouTubeAsk
+swift test --skip SpectoUITests --filter LocalizationCatalogParityTests
 ```
 
 These are synthetic, non-UI tests. They do not contact YouTube or submit an Ask
@@ -60,7 +60,7 @@ swiftlint --strict && swiftformat .
 
 ```
 Tests/
-├── KasetTests/
+├── SpectoTests/
 │   ├── Helpers/
 │   │   ├── MockURLProtocol.swift    # Network mocking
 │   │   ├── MockYTMusicClient.swift  # YouTube Music API client mock
@@ -84,11 +84,11 @@ Tests/
 
 ## Unit Test Requirements
 
-New code in `Sources/Kaset/` (Services, Models, ViewModels, Utilities) must include unit tests.
+New code in `Sources/Specto/` (Services, Models, ViewModels, Utilities) must include unit tests.
 
 ### Creating a Test File
 
-1. Create test file in `Tests/KasetTests/` matching the source file name
+1. Create test file in `Tests/SpectoTests/` matching the source file name
    - Example: `YTMusicClient.swift` → `YTMusicClientTests.swift`
    - Example: `YouTubeClient.swift` / YouTube parsers → `YouTube...Tests.swift`
 2. Add the test file to the Xcode project
@@ -100,7 +100,7 @@ New code in `Sources/Kaset/` (Services, Models, ViewModels, Utilities) must incl
 
 ```swift
 import Testing
-@testable import Kaset
+@testable import Specto
 
 @Suite("MyService", .serialized, .tags(.service))
 @MainActor
@@ -177,13 +177,13 @@ Tags are most useful for suite organization and Xcode/CI filtering. For quick lo
 
 ```bash
 # Run tests matching a name or suite pattern
-swift test --skip KasetUITests --filter Parser
+swift test --skip SpectoUITests --filter Parser
 ```
 
 If you need Xcode's logs or scheme-specific filtering, escalate to:
 
 ```bash
-xcodebuild test -scheme Kaset -only-testing:KasetTests -skip-testing:KasetUITests
+xcodebuild test -scheme Specto -only-testing:SpectoTests -skip-testing:SpectoUITests
 ```
 
 ### Time Limits
@@ -306,7 +306,7 @@ YouTube Ask has two test layers:
    sanitization; native Markdown block parsing with non-interactive links; exact
    direct-chip request bodies;
    and redacted opaque-command behavior.
-2. `KasetTests` covers `YouTubeClient` and view-model integration: one shared
+2. `SpectoTests` covers `YouTubeClient` and view-model integration: one shared
    watch `next` request, signed-in primary-account gating, exact `get_panel`
    URL/body, forbidden-field absence, monotonic message IDs, no cache or retry,
    same-origin redirects, HTTP/error mapping, identity-generation fences, a
@@ -323,7 +323,7 @@ file, JSON path, rule, and value length—never the rejected value.
 Run the complete non-UI Ask slice with:
 
 ```bash
-swift test --skip KasetUITests --filter YouTubeAsk
+swift test --skip SpectoUITests --filter YouTubeAsk
 ```
 
 The UI-test fixture may model eligible, ineligible, and error states, but UI tests
@@ -352,7 +352,7 @@ func durationFormatting(seconds: Double, expected: String) {
 The project includes ready-to-use API client mocks for both sources. Use `MockYTMusicClient` for YouTube Music view models and services:
 
 ```swift
-// Tests/KasetTests/Helpers/MockYTMusicClient.swift
+// Tests/SpectoTests/Helpers/MockYTMusicClient.swift
 final class MockYTMusicClient: YTMusicClientProtocol, @unchecked Sendable {
     var homeResponse: HomeResponse?
     var searchResponse: SearchResponse?
@@ -369,7 +369,7 @@ final class MockYTMusicClient: YTMusicClientProtocol, @unchecked Sendable {
 Use `MockYouTubeClient` for the regular YouTube source:
 
 ```swift
-// Tests/KasetTests/Helpers/MockYouTubeClient.swift
+// Tests/SpectoTests/Helpers/MockYouTubeClient.swift
 final class MockYouTubeClient: YouTubeClientProtocol, @unchecked Sendable {
     var homeFeed = YouTubeFeed(videos: [], continuation: nil)
     var searchResponse = YouTubeSearchResponse(videos: [], channels: [], playlists: [], continuation: nil)
@@ -383,7 +383,7 @@ final class MockYouTubeClient: YouTubeClientProtocol, @unchecked Sendable {
 }
 ```
 
-Regular YouTube parser tests should use sanitized fixtures in `Tests/KasetTests/Fixtures/YouTube/`; re-capture with `swift run api-explorer --youtube ... -o` when YouTube renderer shapes change. Ask fixtures are different: keep them hand-authored and placeholder-only instead of capturing personalized YouChat responses.
+Regular YouTube parser tests should use sanitized fixtures in `Tests/SpectoTests/Fixtures/YouTube/`; re-capture with `swift run api-explorer --youtube ... -o` when YouTube renderer shapes change. Ask fixtures are different: keep them hand-authored and placeholder-only instead of capturing personalized YouChat responses.
 
 **Usage in tests**:
 ```swift
@@ -403,7 +403,7 @@ func testHomeViewModelLoading() async throws {
 For lower-level network testing:
 
 ```swift
-// Tests/KasetTests/Helpers/MockURLProtocol.swift
+// Tests/SpectoTests/Helpers/MockURLProtocol.swift
 MockURLProtocol.requestHandler = { request in
     let data = TestFixtures.loadJSON("home_response")
     let response = HTTPURLResponse(url: request.url!, statusCode: 200, ...)
@@ -416,19 +416,19 @@ MockURLProtocol.requestHandler = { request in
 Load JSON fixtures from the `Fixtures/` directory:
 
 ```swift
-// Tests/KasetTests/Helpers/TestFixtures.swift
+// Tests/SpectoTests/Helpers/TestFixtures.swift
 let data = TestFixtures.loadJSON("home_response")  // Loads home_response.json
 let dict = TestFixtures.loadJSONDict("search_response")
 ```
 
 ### Localization Catalog and Mirrors
 
-`Sources/Kaset/Resources/Localizable.xcstrings` is the source of truth and every
+`Sources/Specto/Resources/Localizable.xcstrings` is the source of truth and every
 shipped `.lproj/Localizable.strings` mirror must be updated in the same change.
 Run:
 
 ```bash
-swift test --skip KasetUITests --filter LocalizationCatalogParityTests
+swift test --skip SpectoUITests --filter LocalizationCatalogParityTests
 ```
 
 For Ask Gemini, localize only UI-owned chrome, disclosure, progress, error, and
@@ -504,12 +504,12 @@ For stable CI pipelines, **exclude integration tests** and run them separately i
 
 ```bash
 # CI: Run unit tests only (stable)
-xcodebuild test -scheme Kaset -destination 'platform=macOS' \
-  -only-testing:KasetTests -skip-test-tag integration
+xcodebuild test -scheme Specto -destination 'platform=macOS' \
+  -only-testing:SpectoTests -skip-test-tag integration
 
 # Scheduled job: Run integration tests (may need re-runs)
-xcodebuild test -scheme Kaset -destination 'platform=macOS' \
-  -only-testing:KasetTests/MusicIntentIntegrationTests
+xcodebuild test -scheme Specto -destination 'platform=macOS' \
+  -only-testing:SpectoTests/MusicIntentIntegrationTests
 ```
 
 #### What's Tested
@@ -530,11 +530,11 @@ xcodebuild test -scheme Kaset -destination 'platform=macOS' \
 
 ```bash
 # Special-case: run ONLY integration tests (requires Apple Intelligence)
-xcodebuild test -scheme Kaset -destination 'platform=macOS' \
-  -only-testing:KasetTests/MusicIntentIntegrationTests
+xcodebuild test -scheme Specto -destination 'platform=macOS' \
+  -only-testing:SpectoTests/MusicIntentIntegrationTests
 
 # Default local run for the non-UI test suite
-swift test --skip KasetUITests
+swift test --skip SpectoUITests
 ```
 
 #### Test Characteristics
@@ -581,8 +581,8 @@ To test auth recovery:
 Use Xcode's Console when the CLI loop is not enough and you need runtime inspection:
 
 ```
-subsystem:Kaset category:player
-subsystem:Kaset category:auth
+subsystem:Specto category:player
+subsystem:Specto category:auth
 ```
 
 ### WebView Debugging (Runtime Escalation)
@@ -620,10 +620,10 @@ jobs:
         run: sudo xcode-select -s /Applications/Xcode_26.2.app/Contents/Developer
 
       - name: Build
-        run: xcodebuild -scheme Kaset -destination 'platform=macOS' build
+        run: xcodebuild -scheme Specto -destination 'platform=macOS' build
 
       - name: Test
-        run: xcodebuild -scheme Kaset -destination 'platform=macOS' test
+        run: xcodebuild -scheme Specto -destination 'platform=macOS' test
 
       - name: Lint
         run: swiftlint --strict

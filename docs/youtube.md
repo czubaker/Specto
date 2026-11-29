@@ -1,6 +1,6 @@
 # YouTube Mode (Source Toggle)
 
-Kaset can present two parallel experiences over the same Google login: the
+Specto can present two parallel experiences over the same Google login: the
 YouTube Music client (default) and a native client for regular YouTube.
 The toolbar's button to the other source, beside Search (♪ on the YouTube
 side, ▶ on the YouTube Music side, shown when the app shows both), the account
@@ -117,7 +117,7 @@ currently serves.
 ### Ask Gemini Activation Gate
 
 Current `get_panel` replies arrive through a singular list-mutation command.
-Kaset accepts text and follow-up chips only from the confirmed inserted
+Specto accepts text and follow-up chips only from the confirmed inserted
 `youChatItemViewModel` contents, while generated result/link objects remain
 non-interactive and undisplayed.
 
@@ -132,7 +132,7 @@ continuation; it never synthesizes or merges capabilities. Submission uses
 chip or free-text action; successful responses advance the revision and keep the
 validated composer available unless YouTube supplies a replacement. Follow-up
 chips remain server-issued, and any uncertain failure requires New Chat. Visible labels and
-answers are sanitized but not localized by Kaset. Assistant messages render
+answers are sanitized but not localized by Specto. Assistant messages render
 native Markdown blocks and inline emphasis; link destinations are stripped and
 never become interactive.
 
@@ -140,7 +140,7 @@ Production activation uses the fixed WEB request profile selected on July 30,
 2026. Eligibility remains account- and video-scoped: signed-out, guest, brand,
 identity-mismatched, malformed, and unsupported responses omit the panel. A
 validated direct chip remains usable even when unrelated panel-bootstrap
-continuations are ambiguous; Kaset never guesses or replays those panel commands.
+continuations are ambiguous; Specto never guesses or replays those panel commands.
 The
 [API discovery record](api-discovery.md#youtube-ask-gemini--youchat-investigation-2026-07-27)
 is the wire-level source of truth; this document records only the product and
@@ -229,20 +229,20 @@ page:
    - `STATE_UPDATE` (1 Hz + media events): `isPlaying`, `progress`,
      `duration`, `videoId`, `title`, `isAd`
    - `VIDEO_ENDED` on natural completion
-   It also enforces the Kaset volume target (`window.__kasetTargetVolume`)
-   and disables YouTube's autonav toggle so Kaset stays in control.
+   It also enforces the Specto volume target (`window.__spectoTargetVolume`)
+   and disables YouTube's autonav toggle so Specto stays in control.
 2. **Extraction script** — hides all page chrome with an ancestor-chain
    visibility approach (same pattern as the music video mode, see
    [video.md](video.md)): everything is `visibility: hidden` except the
-   `.kaset-visible` chain from `#movie_player video` to the root, enforced
-   per-frame while active. Defines `window.__kasetExtractVideo()` so
+   `.specto-visible` chain from `#movie_player video` to the root, enforced
+   per-frame while active. Defines `window.__spectoExtractVideo()` so
    `didFinish` can re-run it on cached loads.
 
 Captions and quality are driven through the `movie_player` API
 (`getOption('captions','tracklist')`, `setPlaybackQualityRange`), fetched
 with retries once playback starts; the caption overlay is whitelisted in
 the extraction CSS and pinned to the bottom. Audio is force-unmuted
-whenever Kaset's volume target is audible (YouTube persists its own mute
+whenever Specto's volume target is audible (YouTube persists its own mute
 state). A document-start blackout stylesheet keeps loads black until the
 extraction chain reveals the video.
 
@@ -273,14 +273,14 @@ Handoff rules:
   (Settings → YouTube, default on); when disabled, navigating away **stops**
   playback instead of opening the floating window. The setting gates only this
   automatic hand-off — the player-bar PiP / Full-view buttons and the
-  `kaset://` URL scheme open the floating window regardless.
+  `specto://` URL scheme open the floating window regardless.
 - **Toggling to Music pauses the docked video in place** — no pop-out
   appears, and toggling back restores the same watch view (the YouTube
   drill-in path lives in `YouTubeViewModelStore`, which survives source
   switches). A deliberately popped-out window keeps playing.
 - Closing the main window with the red button hides it and keeps an inline
   video playing as background audio. This never opens the floating window,
-  even when automatic pop-out is enabled. Reopening Kaset restores the same
+  even when automatic pop-out is enabled. Reopening Specto restores the same
   live inline surface.
 - Closing the floating window stops playback.
 
@@ -289,7 +289,7 @@ full player bar and traffic lights as hover chrome over corner-to-corner
 video, and its green button enters fullscreen. Fullscreen entered from
 the inline watch view docks the video back inline when fullscreen exits.
 
-KasetApp observes `surfaceLocation` and opens/closes the floating window;
+SpectoApp observes `surfaceLocation` and opens/closes the floating window;
 `NSView` reparenting (`ensureInHierarchy`) moves the WebView between
 containers without interrupting playback.
 
@@ -351,13 +351,13 @@ or app termination.
 
 ### Ads
 
-Kaset does not block ads. During an ad, `STATE_UPDATE.isAd` is true and
+Specto does not block ads. During an ad, `STATE_UPDATE.isAd` is true and
 the native scrubber is disabled; YouTube Premium accounts see no ads.
 
 ## Testing
 
 - Parser tests run against sanitized captured fixtures in
-  `Tests/KasetTests/Fixtures/YouTube/` (captured via
+  `Tests/SpectoTests/Fixtures/YouTube/` (captured via
   `api-explorer --youtube … -o`). Re-capture when YouTube ships renderer
   changes.
 - `MockYouTubeClient` (unit tests) and `MockUITestYouTubeClient`

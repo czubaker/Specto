@@ -1,8 +1,8 @@
 # AppleScript Support
 
-Kaset supports AppleScript for automation with tools like Raycast, Alfred, and Shortcuts.
+Specto supports AppleScript for automation with tools like Raycast, Alfred, and Shortcuts.
 
-For Shortcuts and Siri, Kaset also provides native actions that need no scripting; see [Shortcuts, Siri, and Spotlight](shortcuts.md).
+For Shortcuts and Siri, Specto also provides native actions that need no scripting; see [Shortcuts, Siri, and Spotlight](shortcuts.md).
 
 ## Available Commands
 
@@ -32,7 +32,7 @@ For Shortcuts and Siri, Kaset also provides native actions that need no scriptin
 ### Basic Playback Control
 
 ```applescript
-tell application "Kaset"
+tell application "Specto"
     play
     set volume 50
     toggle shuffle
@@ -42,15 +42,15 @@ end tell
 ### Play a YouTube Music item by video ID
 
 ```applescript
-tell application "Kaset" to play video "dQw4w9WgXcQ"
+tell application "Specto" to play video "dQw4w9WgXcQ"
 ```
 
-For regular YouTube video links, use the URL routing documented in [URL Scheme and YouTube Links](url-scheme.md), for example `open -a Kaset "https://youtu.be/VIDEO_ID"`.
+For regular YouTube video links, use the URL routing documented in [URL Scheme and YouTube Links](url-scheme.md), for example `open -a Specto "https://youtu.be/VIDEO_ID"`.
 
 ### Get Player State
 
 ```applescript
-tell application "Kaset"
+tell application "Specto"
     get player info
 end tell
 ```
@@ -82,7 +82,7 @@ Returns JSON with the current player state:
 ### Get Play Queue
 
 ```applescript
-tell application "Kaset"
+tell application "Specto"
     get play queue
 end tell
 ```
@@ -118,7 +118,7 @@ Returns JSON with the current playing queue:
 ### Play Specific Track from Queue
 
 ```applescript
-tell application "Kaset"
+tell application "Specto"
     play track at index 2
 end tell
 ```
@@ -128,7 +128,7 @@ end tell
 ### Build the Queue by Video ID
 
 ```applescript
-tell application "Kaset"
+tell application "Specto"
     -- Replace the queue and start playing the second video
     play videos {"CLNaOxz3dr4", "SNNCW_DDAn4", "dQw4w9WgXcQ"} starting at 2
 
@@ -156,37 +156,37 @@ end tell
 
 ```bash
 # Control playback
-osascript -e 'tell application "Kaset" to play'
-osascript -e 'tell application "Kaset" to pause'
-osascript -e 'tell application "Kaset" to next track'
+osascript -e 'tell application "Specto" to play'
+osascript -e 'tell application "Specto" to pause'
+osascript -e 'tell application "Specto" to next track'
 
 # Set volume (0-100)
-osascript -e 'tell application "Kaset" to set volume 75'
+osascript -e 'tell application "Specto" to set volume 75'
 
 # Toggle modes
-osascript -e 'tell application "Kaset" to toggle shuffle'
-osascript -e 'tell application "Kaset" to cycle repeat'
+osascript -e 'tell application "Specto" to toggle shuffle'
+osascript -e 'tell application "Specto" to cycle repeat'
 
 # Get player info as JSON
-osascript -e 'tell application "Kaset" to get player info'
+osascript -e 'tell application "Specto" to get player info'
 
 # Parse with jq
-osascript -e 'tell application "Kaset" to get player info' | jq '.currentTrack.name'
+osascript -e 'tell application "Specto" to get player info' | jq '.currentTrack.name'
 
 # Get play queue as JSON
-osascript -e 'tell application "Kaset" to get play queue'
+osascript -e 'tell application "Specto" to get play queue'
 
 # Play track at index 2 (1-based index)
-osascript -e 'tell application "Kaset" to play track at index 2'
+osascript -e 'tell application "Specto" to play track at index 2'
 
 # Replace the queue by video ID and start at the second video
-osascript -e 'tell application "Kaset" to play videos {"CLNaOxz3dr4", "SNNCW_DDAn4"} starting at 2'
+osascript -e 'tell application "Specto" to play videos {"CLNaOxz3dr4", "SNNCW_DDAn4"} starting at 2'
 
 # Insert a video after the current track
-osascript -e 'tell application "Kaset" to add to queue {"CLNaOxz3dr4"} with next'
+osascript -e 'tell application "Specto" to add to queue {"CLNaOxz3dr4"} with next'
 
 # Remove a video from the queue
-osascript -e 'tell application "Kaset" to remove from queue "CLNaOxz3dr4"'
+osascript -e 'tell application "Specto" to remove from queue "CLNaOxz3dr4"'
 ```
 
 ## Error Handling
@@ -194,7 +194,7 @@ osascript -e 'tell application "Kaset" to remove from queue "CLNaOxz3dr4"'
 If the player service is not yet initialized (e.g., during app launch), commands will return AppleScript error `-1728` with the message "Player service not initialized."
 
 ```applescript
-tell application "Kaset"
+tell application "Specto"
     try
         play
     on error errMsg number errNum
@@ -211,24 +211,24 @@ end tell
 #!/bin/bash
 # Required parameters:
 # @raycast.schemaVersion 1
-# @raycast.title Play/Pause Kaset
+# @raycast.title Play/Pause Specto
 # @raycast.mode silent
 
-osascript -e 'tell application "Kaset" to playpause'
+osascript -e 'tell application "Specto" to playpause'
 ```
 
 ### Alfred Workflow
 
 Create a keyword trigger that runs:
 ```bash
-osascript -e 'tell application "Kaset" to play'
+osascript -e 'tell application "Specto" to play'
 ```
 
 ### Shortcuts
 
 Use the "Run AppleScript" action with:
 ```applescript
-tell application "Kaset"
+tell application "Specto"
     playpause
 end tell
 ```

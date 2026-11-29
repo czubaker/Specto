@@ -1,6 +1,6 @@
 # Extensions
 
-Kaset can load browser extensions that work with Safari/WebKit. No extensions are included by default, so you choose what to add.
+Specto can load browser extensions that work with Safari/WebKit. No extensions are included by default, so you choose what to add.
 
 ## Addons
 
@@ -11,15 +11,15 @@ Kaset can load browser extensions that work with Safari/WebKit. No extensions ar
 | uBlock Origin Lite | Blocks ads and trackers (uBlock filters, EasyList, EasyPrivacy) in the video player | [uBlockOrigin/uBOL-home](https://github.com/uBlockOrigin/uBOL-home/releases) |
 | SponsorBlock | Skips sponsors and other segments the community marked | [ajayyy/SponsorBlock](https://github.com/ajayyy/SponsorBlock/releases) |
 
-Nothing of an addon ships with Kaset. **Install** downloads the project's latest
+Nothing of an addon ships with Specto. **Install** downloads the project's latest
 Safari build from its GitHub releases, accepts it only at the size and SHA-256
 digest the release lists, and then asks you to review what it can access, as
 for any extension. It loads at the next launch. **Remove** deletes its files and
-the data it stored; with nothing else added, Kaset's extension storage is gone
+the data it stored; with nothing else added, Specto's extension storage is gone
 too. To update an addon, remove it and install it again.
 
 Addons work inside the video player: SponsorBlock skips in the player, but its
-segments don't show on Kaset's own progress bar.
+segments don't show on Specto's own progress bar.
 
 ## Managing Extensions
 
@@ -29,14 +29,14 @@ Open **Settings** (⌘,) and navigate to the **Extensions** tab.
 
 1. Click the **+** button in the Extensions tab header.
 2. Choose the extension folder that contains `manifest.json`.
-3. Kaset adds the extension to the list.
-4. Restart Kaset to load it.
+3. Specto adds the extension to the list.
+4. Restart Specto to load it.
 
 > **Compatibility:** Use a Safari/WebKit version of an extension when one is available. Chrome versions can sometimes work, but not always.
 
 ### Installing Common Extensions
 
-Kaset adds extension **folders**. It cannot install directly from the Safari App Store, Chrome Web Store, or a downloaded extension package. You need to choose a folder that contains a file named `manifest.json`.
+Specto adds extension **folders**. It cannot install directly from the Safari App Store, Chrome Web Store, or a downloaded extension package. You need to choose a folder that contains a file named `manifest.json`.
 
 Only use extensions from sources you trust.
 
@@ -49,7 +49,7 @@ Useful official release pages:
 - uBlock Origin Lite: <https://github.com/uBlockOrigin/uBOL-home/releases>
 - SponsorBlock: <https://github.com/ajayyy/SponsorBlock/releases>
 
-> **Note:** Safari extensions from the Mac App Store are usually installed as apps. Kaset cannot add those apps directly. Kaset needs the extension folder itself.
+> **Note:** Safari extensions from the Mac App Store are usually installed as apps. Specto cannot add those apps directly. Specto needs the extension folder itself.
 
 #### Fallback: copy the extension from Chrome, Edge, or Brave
 
@@ -77,17 +77,17 @@ Use this if you cannot find a Safari/WebKit version.
 
 4. Open the newest version folder inside it. The folder name usually looks like `2026.1.1.0_0` or similar.
 5. Make sure that folder contains `manifest.json`.
-6. In Kaset, open **Settings → Extensions**, click **+**, and choose that version folder.
-7. Restart Kaset when prompted.
+6. In Specto, open **Settings → Extensions**, click **+**, and choose that version folder.
+7. Restart Specto when prompted.
 
-> **Tip:** If Kaset shows a version number instead of the extension name, copy that version folder somewhere else, rename the copy to something readable like `uBlock Origin Lite`, then add the renamed copy to Kaset.
+> **Tip:** If Specto shows a version number instead of the extension name, copy that version folder somewhere else, rename the copy to something readable like `uBlock Origin Lite`, then add the renamed copy to Specto.
 
 ### What to expect
 
-- Extensions only affect Kaset. They do not change Safari, Chrome, or other browsers.
+- Extensions only affect Specto. They do not change Safari, Chrome, or other browsers.
 - YouTube extensions usually affect the YouTube video player. They may not affect YouTube Music unless the extension supports `music.youtube.com`.
 - If an extension does not work, try a Safari/WebKit version if one exists.
-- Kaset copies the folder you choose. If the extension updates later, remove it from Kaset and add the newer version folder.
+- Specto copies the folder you choose. If the extension updates later, remove it from Specto and add the newer version folder.
 
 ### Enabling / Disabling an Extension
 
@@ -95,21 +95,21 @@ Toggle the switch next to any extension. The change takes effect after a restart
 
 ### Removing an Extension
 
-Click the **trash** icon next to any extension, then restart Kaset.
+Click the **trash** icon next to any extension, then restart Specto.
 
 ## Behind the Scenes
 
-- Kaset keeps its extension list in `~/Library/Application Support/Kaset/extensions.json`.
-- When you add an extension, Kaset copies that folder into `~/Library/Application Support/Kaset/ManagedExtensions/`.
-- Kaset loads enabled extensions when the app starts.
-- Extensions run inside Kaset's YouTube and YouTube Music web players.
+- Specto keeps its extension list in `~/Library/Application Support/Specto/extensions.json`.
+- When you add an extension, Specto copies that folder into `~/Library/Application Support/Specto/ManagedExtensions/`.
+- Specto loads enabled extensions when the app starts.
+- Extensions run inside Specto's YouTube and YouTube Music web players.
 
 ## Troubleshooting
 
 - **Manifest not found:** Make sure you selected the folder that contains `manifest.json`.
-- **Extension not loading:** Restart Kaset after adding or enabling it.
-- **Extension updates not appearing:** Remove the extension from Kaset, then add the newer version folder.
-- **Still stuck:** Open Console.app and filter by `com.sertacozercan.Kaset`, then look for `Extensions` or `WebKit` messages.
+- **Extension not loading:** Restart Specto after adding or enabling it.
+- **Extension updates not appearing:** Remove the extension from Specto, then add the newer version folder.
+- **Still stuck:** Open Console.app and filter by `com.czubaker.Specto`, then look for `Extensions` or `WebKit` messages.
 
 ## Architecture
 

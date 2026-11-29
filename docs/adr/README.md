@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-This directory contains Architecture Decision Records (ADRs) for the Kaset project.
+This directory contains Architecture Decision Records (ADRs) for the Specto project. ADRs before [ADR-0056](0056-kaset-becomes-specto.md) were written when the app was named Kaset and keep that name.
 
 ## What is an ADR?
 
@@ -90,3 +90,4 @@ What becomes easier or more difficult because of this change?
 | [0053](0053-corner-radius-scale.md) | One corner radius scale, and top-aligned cards | Accepted |
 | [0054](0054-one-player-bar-per-window.md) | One player bar per window, shown only when needed | Accepted |
 | [0055](0055-youtube-channel-header.md) | A YouTube channel header like youtube.com's | Accepted |
+| [0056](0056-kaset-becomes-specto.md) | Kaset becomes Specto | Accepted |

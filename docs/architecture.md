@@ -1,6 +1,6 @@
 # Architecture & Services
 
-This document provides detailed information about Kaset's architecture, services, and design patterns. Kaset now has two parallel content sources over the same Google login: YouTube Music (`.music`, default) and regular YouTube (`.video`). Shared infrastructure handles auth, settings, caching, images, and media keys; source-specific clients, models, parsers, view models, and playback WebViews keep the two experiences isolated.
+This document provides detailed information about Specto's architecture, services, and design patterns. Specto now has two parallel content sources over the same Google login: YouTube Music (`.music`, default) and regular YouTube (`.video`). Shared infrastructure handles auth, settings, caching, images, and media keys; source-specific clients, models, parsers, view models, and playback WebViews keep the two experiences isolated.
 
 ## Core Structure
 
@@ -8,8 +8,8 @@ The codebase follows a clean architecture pattern:
 
 ```
 Sources/
-  └── Kaset/            → Main app target
-      ├── KasetApp.swift    → App entry point
+  └── Specto/            → Main app target
+      ├── SpectoApp.swift    → App entry point
       ├── AppDelegate.swift → Window lifecycle
       ├── Models/       → Data types (Song, Playlist, Album, Artist, etc.)
       ├── Services/     → Business logic
@@ -26,7 +26,7 @@ Sources/
       └── Views/        → SwiftUI views (MainWindow, its toolbar, PlayerBar, YouTube views, etc.)
   ├── APIExplorer/      → API explorer CLI tool
   └── YouTubeAskCore/   → Foundation-only Ask wire decoding, strict parsing, sanitization, and request construction
-Tests/                  → Unit tests (`KasetTests/` and isolated `YouTubeAskCoreTests/`)
+Tests/                  → Unit tests (`SpectoTests/` and isolated `YouTubeAskCoreTests/`)
 docs/                   → Documentation
   └── adr/              → Architecture Decision Records
 ```
@@ -36,12 +36,12 @@ docs/                   → Documentation
 All major services have protocol definitions for testability:
 
 ```swift
-// Sources/Kaset/Services/Protocols.swift
+// Sources/Specto/Services/Protocols.swift
 protocol YTMusicClientProtocol: Sendable { ... }
 protocol AuthServiceProtocol { ... }
 protocol PlayerServiceProtocol { ... }
 
-// Sources/Kaset/Services/YouTubeProtocols.swift
+// Sources/Specto/Services/YouTubeProtocols.swift
 protocol YouTubeClientProtocol: Sendable { ... }
 ```
 
@@ -58,7 +58,7 @@ final class HomeViewModel {
 }
 ```
 
-YouTube view models follow the same pattern with `YouTubeClientProtocol` and live under `Sources/Kaset/ViewModels/YouTube/`. `YouTubeViewModelStore` keeps the YouTube navigation stack and view-model caches warm while the user switches back to Music. Watch-scoped Ask state is deliberately excluded from that store: `YouTubeWatchViewModel` owns a child `YouTubeAskViewModel`, so opaque conversation state cannot survive route destruction or a source/account boundary.
+YouTube view models follow the same pattern with `YouTubeClientProtocol` and live under `Sources/Specto/ViewModels/YouTube/`. `YouTubeViewModelStore` keeps the YouTube navigation stack and view-model caches warm while the user switches back to Music. Watch-scoped Ask state is deliberately excluded from that store: `YouTubeWatchViewModel` owns a child `YouTubeAskViewModel`, so opaque conversation state cannot survive route destruction or a source/account boundary.
 
 ## State Management
 
@@ -78,7 +78,7 @@ Ask Gemini uses a route-owned, memory-only state machine. Visible messages and l
 
 ### WebKitManager
 
-**File**: `Sources/Kaset/Services/WebKit/WebKitManager.swift`
+**File**: `Sources/Specto/Services/WebKit/WebKitManager.swift`
 
 Manages WebKit infrastructure for the app:
 
@@ -100,7 +100,7 @@ final class WebKitManager {
 
 ### AuthService
 
-**File**: `Sources/Kaset/Services/Auth/AuthService.swift`
+**File**: `Sources/Specto/Services/Auth/AuthService.swift`
 
 Manages authentication state:
 
@@ -118,7 +118,7 @@ Manages authentication state:
 
 ### YTMusicClient
 
-**File**: `Sources/Kaset/Services/API/YTMusicClient.swift`
+**File**: `Sources/Specto/Services/API/YTMusicClient.swift`
 
 Makes authenticated requests to YouTube Music's internal API:
 
@@ -150,7 +150,7 @@ Makes authenticated requests to YouTube Music's internal API:
 
 ### YouTubeClient
 
-**File**: `Sources/Kaset/Services/API/YouTubeClient.swift`
+**File**: `Sources/Specto/Services/API/YouTubeClient.swift`
 
 Makes authenticated requests to regular YouTube's internal InnerTube API. It deliberately mirrors `YTMusicClient`'s scaffolding while keeping the origin, client identity, models, and parsers separate:
 
@@ -175,7 +175,7 @@ Ask operations require a signed-in primary account. The production app explicitl
 
 ### API Parsers
 
-**Directory**: `Sources/Kaset/Services/API/Parsers/`
+**Directory**: `Sources/Specto/Services/API/Parsers/`
 
 Response parsing is extracted into specialized modules:
 
@@ -204,7 +204,7 @@ Response parsing is extracted into specialized modules:
 
 ### PlayerService
 
-**File**: `Sources/Kaset/Services/Player/PlayerService.swift`
+**File**: `Sources/Specto/Services/Player/PlayerService.swift`
 
 Controls YouTube Music audio playback via the singleton Music WebView:
 
@@ -235,7 +235,7 @@ recommendation window (pure helpers `nextSuggestionSlot`, `dedupeSuggestions`,
 
 ### SingletonPlayerWebView
 
-**File**: `Sources/Kaset/Views/MiniPlayerWebView.swift`
+**File**: `Sources/Specto/Views/MiniPlayerWebView.swift`
 
 Manages the singleton WebView for YouTube Music playback:
 
@@ -257,8 +257,8 @@ final class SingletonPlayerWebView {
 ### YouTubePlayerService and YouTubeWatchWebView
 
 **Files**:
-- `Sources/Kaset/Services/Player/YouTubePlayerService.swift`
-- `Sources/Kaset/Views/YouTube/YouTubeWatchWebView.swift`
+- `Sources/Specto/Services/Player/YouTubePlayerService.swift`
+- `Sources/Specto/Views/YouTube/YouTubeWatchWebView.swift`
 
 Control regular YouTube video playback through a separate singleton watch WebView. The WebView loads `www.youtube.com/watch?v={videoId}`, extracts the video surface for inline/floating presentation, and reports playback state, captions, quality, ad state, and timing back to Swift.
 
@@ -272,13 +272,13 @@ Control regular YouTube video playback through a separate singleton watch WebVie
 
 ### PlaybackArbiter
 
-**File**: `Sources/Kaset/Services/Player/PlaybackArbiter.swift`
+**File**: `Sources/Specto/Services/Player/PlaybackArbiter.swift`
 
 Coordinates the two playback services so Music and YouTube do not play over each other. When one source starts, the arbiter pauses the other source; `NowPlayingManager` uses the arbiter's active/last-played source to route media keys.
 
 ### NowPlayingManager
 
-**File**: `Sources/Kaset/Services/Player/NowPlayingManager.swift`
+**File**: `Sources/Specto/Services/Player/NowPlayingManager.swift`
 
 Remote command center integration for media key support:
 
@@ -291,7 +291,7 @@ Remote command center integration for media key support:
 
 ### HapticService
 
-**File**: `Sources/Kaset/Services/HapticService.swift`
+**File**: `Sources/Specto/Services/HapticService.swift`
 
 Provides tactile feedback on Macs with Force Touch trackpads:
 
@@ -308,7 +308,7 @@ Provides tactile feedback on Macs with Force Touch trackpads:
 
 ### FavoritesManager
 
-**File**: `Sources/Kaset/Services/FavoritesManager.swift`
+**File**: `Sources/Specto/Services/FavoritesManager.swift`
 
 Manages user-curated Favorites section on Home view:
 
@@ -329,7 +329,7 @@ Manages user-curated Favorites section on Home view:
 - `enterGuestMode()` / `exitGuestMode()` — Use a separate guest scope and restore the last signed-in scope; account switching keeps guest data visible and grants only the account-list refresh scoped access to the preserved session until commit
 
 **Persistence**:
-- **Location**: `~/Library/Application Support/Kaset/favorites-<opaqueScopeId>.json`
+- **Location**: `~/Library/Application Support/Specto/favorites-<opaqueScopeId>.json`
 - **Scope**: SHA-256-derived from a local canonical owner UUID plus the selected primary/brand account ID; guest is separate
 - **Owner identity**: A local owner UUID is bound to hashed auth and email fingerprints in `UserDefaults` plus an atomic Application Support backup manifest; raw credentials and email are never persisted, while account IDs remain only for scope derivation and migration bookkeeping
 - **Format**: JSON-encoded `[FavoriteItem]`
@@ -339,13 +339,13 @@ Manages user-curated Favorites section on Home view:
 - **Upgrade**: Old shared `favorites.json` is claimed by the first resolved scope, and every prior `favorites-<accountId>.json` file in the verified account list is atomically claimed by its corresponding opaque scope so interrupted cleanup cannot replay it into another user
 
 **Related Files**:
-- `Sources/Kaset/Models/FavoriteItem.swift` — Data model with `ItemType` enum
-- `Sources/Kaset/Views/SharedViews/FavoritesSection.swift` — Horizontal scrolling UI
-- `Sources/Kaset/Views/SharedViews/FavoritesContextMenu.swift` — Shared context menu items
+- `Sources/Specto/Models/FavoriteItem.swift` — Data model with `ItemType` enum
+- `Sources/Specto/Views/SharedViews/FavoritesSection.swift` — Horizontal scrolling UI
+- `Sources/Specto/Views/SharedViews/FavoritesContextMenu.swift` — Shared context menu items
 
 ### NotificationService
 
-**File**: `Sources/Kaset/Services/Notification/NotificationService.swift`
+**File**: `Sources/Specto/Services/Notification/NotificationService.swift`
 
 Posts local notifications when the current track changes:
 
@@ -358,7 +358,7 @@ Posts local notifications when the current track changes:
 
 ### NetworkMonitor
 
-**File**: `Sources/Kaset/Services/NetworkMonitor.swift`
+**File**: `Sources/Specto/Services/NetworkMonitor.swift`
 
 Monitors network connectivity using `NWPathMonitor`:
 
@@ -374,7 +374,7 @@ Monitors network connectivity using `NWPathMonitor`:
 
 ### SettingsManager
 
-**File**: `Sources/Kaset/Services/SettingsManager.swift`
+**File**: `Sources/Specto/Services/SettingsManager.swift`
 
 Manages user preferences persisted via `UserDefaults`:
 
@@ -393,7 +393,7 @@ Manages user preferences persisted via `UserDefaults`:
 
 ### EqualizerService
 
-**File**: `Sources/Kaset/Services/Audio/EqualizerService.swift`
+**File**: `Sources/Specto/Services/Audio/EqualizerService.swift`
 
 Owns the equalizer feature's user-facing state and lifecycle. The actual DSP runs in ``EqualizerAudioEngine`` via an `AudioDeviceIOProc` registered on an aggregate device that wraps a Core Audio process tap on WebKit's GPU subprocess. See [ADR-0017](adr/0017-equalizer.md) for the full architecture rationale.
 
@@ -407,11 +407,11 @@ Owns the equalizer feature's user-facing state and lifecycle. The actual DSP run
 
 **Engine seam**: `EqualizerAudioEngineProtocol` lets tests inject a no-op stub so `EqualizerServiceTests` can verify state transitions without touching Core Audio.
 
-> ⚠️ **Naming note**: `Sources/Kaset/Views/SharedViews/EqualizerView.swift` is unrelated — it's a small now-playing animation indicator (three bouncing bars). The settings UI is `EqualizerSettingsView`.
+> ⚠️ **Naming note**: `Sources/Specto/Views/SharedViews/EqualizerView.swift` is unrelated — it's a small now-playing animation indicator (three bouncing bars). The settings UI is `EqualizerSettingsView`.
 
 ### SyncedLyricsService
 
-**File**: `Sources/Kaset/Services/Lyrics/SyncedLyricsService.swift`
+**File**: `Sources/Specto/Services/Lyrics/SyncedLyricsService.swift`
 
 Coordinates synced and plain lyrics resolution for the current track:
 
@@ -429,17 +429,17 @@ Coordinates synced and plain lyrics resolution for the current track:
 - Preserves plain lyrics fallback state until a higher-quality synced result is resolved
 
 **Related Files**:
-- `Sources/Kaset/Services/Lyrics/LyricsProvider.swift` — Provider protocol and search model
-- `Sources/Kaset/Services/Lyrics/Providers/LRCLibProvider.swift` — External synced lyrics provider
-- `Sources/Kaset/Services/API/Parsers/LRCParser.swift` — LRC to `SyncedLyrics` parser
+- `Sources/Specto/Services/Lyrics/LyricsProvider.swift` — Provider protocol and search model
+- `Sources/Specto/Services/Lyrics/Providers/LRCLibProvider.swift` — External synced lyrics provider
+- `Sources/Specto/Services/API/Parsers/LRCParser.swift` — LRC to `SyncedLyrics` parser
 
-**Integration**: Created once in `KasetApp` and injected through the SwiftUI environment for lyrics views.
+**Integration**: Created once in `SpectoApp` and injected through the SwiftUI environment for lyrics views.
 
 See [ADR-0012: Synced Lyrics Provider Architecture](adr/0012-synced-lyrics-architecture.md) for design details.
 
 ### ShareService
 
-**File**: `Sources/Kaset/Services/ShareService.swift`
+**File**: `Sources/Specto/Services/ShareService.swift`
 
 Provides share sheet functionality via the `Shareable` protocol:
 
@@ -457,7 +457,7 @@ protocol Shareable {
 
 ### SongLikeStatusManager
 
-**File**: `Sources/Kaset/Services/SongLikeStatusManager.swift`
+**File**: `Sources/Specto/Services/SongLikeStatusManager.swift`
 
 Caches and syncs like/dislike status for songs:
 
@@ -472,9 +472,9 @@ Caches and syncs like/dislike status for songs:
 
 ### URLHandler
 
-**File**: `Sources/Kaset/Services/URLHandler.swift`
+**File**: `Sources/Specto/Services/URLHandler.swift`
 
-Parses YouTube Music URLs, regular YouTube watch links, and custom `kaset://` URLs:
+Parses YouTube Music URLs, regular YouTube watch links, and custom `specto://` URLs:
 
 | URL Pattern | ParsedContent |
 |-------------|---------------|
@@ -484,16 +484,16 @@ Parses YouTube Music URLs, regular YouTube watch links, and custom `kaset://` UR
 | `music.youtube.com/channel/UCxxx` | `.artist(id:)` |
 | `youtube.com/watch?v=xxx` | `.youtubeVideo(videoId:)` |
 | `youtu.be/xxx` | `.youtubeVideo(videoId:)` |
-| `kaset://play?v=xxx` | `.song(videoId:)` |
-| `kaset://playlist?list=xxx` | `.playlist(id:)` |
-| `kaset://album?id=xxx` | `.album(id:)` |
-| `kaset://artist?id=xxx` | `.artist(id:)` |
+| `specto://play?v=xxx` | `.song(videoId:)` |
+| `specto://playlist?list=xxx` | `.playlist(id:)` |
+| `specto://album?id=xxx` | `.album(id:)` |
+| `specto://artist?id=xxx` | `.artist(id:)` |
 
-**Usage**: Custom-scheme URLs enter through `AppDelegate.application(_:open:)`. The app delegate buffers cold-launch deliveries until the SwiftUI scene subscribes, then posts `.kasetOpenURLs` for `KasetApp.handleIncomingURL` to parse and route. Music song links play through `PlayerService`; regular YouTube watch links switch to the YouTube source and open playback in the floating video window.
+**Usage**: Custom-scheme URLs enter through `AppDelegate.application(_:open:)`. The app delegate buffers cold-launch deliveries until the SwiftUI scene subscribes, then posts `.spectoOpenURLs` for `SpectoApp.handleIncomingURL` to parse and route. Music song links play through `PlayerService`; regular YouTube watch links switch to the YouTube source and open playback in the floating video window.
 
 ### ScriptCommands (AppleScript)
 
-**File**: `Sources/Kaset/Services/Scripting/ScriptCommands.swift`
+**File**: `Sources/Specto/Services/Scripting/ScriptCommands.swift`
 
 Provides AppleScript support for external automation via NSScriptCommand subclasses:
 
@@ -528,12 +528,12 @@ Provides AppleScript support for external automation via NSScriptCommand subclas
 - Logging via `DiagnosticsLogger.scripting`
 
 **Related Files**:
-- `Sources/Kaset/Kaset.sdef` — AppleScript dictionary definition
-- `Sources/Kaset/Info.plist` — `NSAppleScriptEnabled` and `OSAScriptingDefinition` keys
+- `Sources/Specto/Specto.sdef` — AppleScript dictionary definition
+- `Sources/Specto/Info.plist` — `NSAppleScriptEnabled` and `OSAScriptingDefinition` keys
 
 **Usage**:
 ```applescript
-tell application "Kaset"
+tell application "Specto"
     play
     set volume 50
     get player info  -- Returns JSON string
@@ -542,27 +542,27 @@ end tell
 
 ### App Intents (Shortcuts, Siri, Spotlight)
 
-**Directory**: `Sources/Kaset/Services/AppIntents/` · Decision record: [ADR-0033](adr/0033-app-intents.md) · User docs: [shortcuts.md](shortcuts.md)
+**Directory**: `Sources/Specto/Services/AppIntents/` · Decision record: [ADR-0033](adr/0033-app-intents.md) · User docs: [shortcuts.md](shortcuts.md)
 
 | File | Role |
 |------|------|
-| `AppIntentsBridge.swift` | `@MainActor` singleton configured in `KasetApp.init`: services, the deep-link readiness gate, the Library snapshot, and the operations intents call |
+| `AppIntentsBridge.swift` | `@MainActor` singleton configured in `SpectoApp.init`: services, the deep-link readiness gate, the Library snapshot, and the operations intents call |
 | `PlaybackControlIntents.swift` | Play/pause, pause, resume, next/previous (via `NowPlayingManager.handleAppIntentCommand`), get current song, like/dislike |
 | `PlayContentIntents.swift` | Play music (search), song, playlist, album, Liked Music; playlist and album intents are also the entities' `OpenIntent`s |
 | `MusicEntities.swift` | `SongEntity`, `PlaylistEntity`, `AlbumEntity` (the latter two `IndexedEntity`) and their string queries |
-| `KasetShortcuts.swift` | `AppShortcutsProvider` with Siri phrases, localized from `Resources/AppShortcuts.xcstrings` |
+| `SpectoShortcuts.swift` | `AppShortcutsProvider` with Siri phrases, localized from `Resources/AppShortcuts.xcstrings` |
 | `SpotlightLibraryIndexer.swift` | Replaces the Spotlight index with the signed-in Library's playlists and albums |
 
 **Implementation Details**:
 
 - `MainWindow` publishes the Library to the bridge once it has loaded (empty when signed out); the bridge reindexes Spotlight and refreshes App Shortcut parameters.
-- Playback intents set `openAppWhenRun`, wait for `AppIntentsBridge.isReady` (the same gate as `kaset://` deep links), and show the main window before playing.
+- Playback intents set `openAppWhenRun`, wait for `AppIntentsBridge.isReady` (the same gate as `specto://` deep links), and show the main window before playing.
 - `Scripts/build-app.sh` generates `Metadata.appintents` with `appintentsmetadataprocessor`, since SwiftPM has no App Intents build phase, and fails if `AppShortcuts.xcstrings` is out of sync with the phrases in code.
 - Intents only run in team-signed builds and from `/Applications` or `~/Applications`.
 
 ### UpdaterService
 
-**File**: `Sources/Kaset/Services/UpdaterService.swift`
+**File**: `Sources/Specto/Services/UpdaterService.swift`
 
 Manages application updates via Sparkle framework:
 
@@ -578,7 +578,7 @@ See [ADR-0007: Sparkle Auto-Updates](adr/0007-sparkle-auto-updates.md) for desig
 
 ### AppDelegate
 
-**File**: `Sources/Kaset/AppDelegate.swift`
+**File**: `Sources/Specto/AppDelegate.swift`
 
 Application lifecycle management:
 
@@ -735,7 +735,7 @@ User closes window (⌘W or red button)
 
 ### YTMusicError
 
-**File**: `Sources/Kaset/Models/YTMusicError.swift`
+**File**: `Sources/Specto/Models/YTMusicError.swift`
 
 Unified error type for the app:
 
@@ -772,11 +772,11 @@ DiagnosticsLogger.auth.error("Cookie extraction failed")
 
 ## Utilities
 
-The `Sources/Kaset/Utilities/` folder contains shared helper components.
+The `Sources/Specto/Utilities/` folder contains shared helper components.
 
 ### ImageCache
 
-**File**: `Sources/Kaset/Utilities/ImageCache.swift`
+**File**: `Sources/Specto/Utilities/ImageCache.swift`
 
 Thread-safe actor with memory and disk caching:
 
@@ -793,7 +793,7 @@ Thread-safe actor with memory and disk caching:
 
 ### ColorExtractor
 
-**File**: `Sources/Kaset/Utilities/ColorExtractor.swift`
+**File**: `Sources/Specto/Utilities/ColorExtractor.swift`
 
 Extracts dominant colors from album art for dynamic theming:
 
@@ -803,7 +803,7 @@ Extracts dominant colors from album art for dynamic theming:
 
 ### AnimationConfiguration
 
-**File**: `Sources/Kaset/Utilities/AnimationConfiguration.swift`
+**File**: `Sources/Specto/Utilities/AnimationConfiguration.swift`
 
 Standardized animation timing for consistent motion design:
 
@@ -815,7 +815,7 @@ Standardized animation timing for consistent motion design:
 
 ### AccessibilityIdentifiers
 
-**File**: `Sources/Kaset/Utilities/AccessibilityIdentifiers.swift`
+**File**: `Sources/Specto/Utilities/AccessibilityIdentifiers.swift`
 
 Centralized UI test identifiers organized by feature:
 
@@ -831,7 +831,7 @@ enum AccessibilityID {
 
 ### IntelligenceModifier
 
-**File**: `Sources/Kaset/Utilities/IntelligenceModifier.swift`
+**File**: `Sources/Specto/Utilities/IntelligenceModifier.swift`
 
 SwiftUI modifier to hide AI features when unavailable:
 
@@ -843,7 +843,7 @@ Checks `FoundationModelsService.shared.isAvailable` and applies opacity/disabled
 
 ### RetryPolicy
 
-**File**: `Sources/Kaset/Utilities/RetryPolicy.swift`
+**File**: `Sources/Specto/Utilities/RetryPolicy.swift`
 
 Exponential backoff for network retries:
 
@@ -863,7 +863,7 @@ This section documents performance patterns and optimizations used throughout th
 
 ### Network Optimization
 
-**File**: `Sources/Kaset/Services/API/YTMusicClient.swift`
+**File**: `Sources/Specto/Services/API/YTMusicClient.swift`
 
 The API client uses an optimized `URLSession` configuration:
 
@@ -876,7 +876,7 @@ configuration.timeoutIntervalForRequest = 15      // Fail fast
 
 ### API Caching
 
-**File**: `Sources/Kaset/Services/API/APICache.swift`
+**File**: `Sources/Specto/Services/API/APICache.swift`
 
 In-memory cache with TTL and LRU eviction:
 
@@ -897,7 +897,7 @@ In-memory cache with TTL and LRU eviction:
 
 ### Image Caching
 
-**File**: `Sources/Kaset/Utilities/ImageCache.swift`
+**File**: `Sources/Specto/Utilities/ImageCache.swift`
 
 Thread-safe actor with memory and disk caching:
 
@@ -1031,7 +1031,7 @@ The app uses Apple's **Liquid Glass** design language introduced in macOS 26 whe
 
 ## Foundation Models (Apple Intelligence)
 
-Kaset integrates Apple's on-device Foundation Models framework for AI-powered features. See [ADR-0005: Foundation Models Architecture](adr/0005-foundation-models-architecture.md) for detailed design decisions.
+Specto integrates Apple's on-device Foundation Models framework for AI-powered features. See [ADR-0005: Foundation Models Architecture](adr/0005-foundation-models-architecture.md) for detailed design decisions.
 
 ### Architecture Overview
 
@@ -1066,17 +1066,17 @@ User Input (natural language)
 
 | Component | Location | Purpose |
 |-----------|----------|---------|
-| `FoundationModelsService` | `Sources/Kaset/Services/AI/` | Singleton managing AI availability and sessions |
-| `@Generable` Models | `Sources/Kaset/Models/AI/` | Type-safe structured outputs (`MusicIntent`, `LyricsSummary`, etc.) |
-| Tools | `Sources/Kaset/Services/AI/Tools/` | Ground AI responses in real catalog data |
-| `AIErrorHandler` | `Sources/Kaset/Services/AI/` | User-friendly error messages |
-| `RequiresIntelligenceModifier` | `Sources/Kaset/Utilities/` | Hide AI features when unavailable |
+| `FoundationModelsService` | `Sources/Specto/Services/AI/` | Singleton managing AI availability and sessions |
+| `@Generable` Models | `Sources/Specto/Models/AI/` | Type-safe structured outputs (`MusicIntent`, `LyricsSummary`, etc.) |
+| Tools | `Sources/Specto/Services/AI/Tools/` | Ground AI responses in real catalog data |
+| `AIErrorHandler` | `Sources/Specto/Services/AI/` | User-friendly error messages |
+| `RequiresIntelligenceModifier` | `Sources/Specto/Utilities/` | Hide AI features when unavailable |
 
 ### AI Tools
 
 Tools ground AI responses in real data from the YouTube Music catalog, preventing hallucination.
 
-**MusicSearchTool** (`Sources/Kaset/Services/AI/Tools/MusicSearchTool.swift`)
+**MusicSearchTool** (`Sources/Specto/Services/AI/Tools/MusicSearchTool.swift`)
 
 Searches the YouTube Music catalog for songs, artists, and albums:
 
@@ -1089,7 +1089,7 @@ struct MusicSearchResult {
 }
 ```
 
-**QueueTool** (`Sources/Kaset/Services/AI/Tools/QueueTool.swift`)
+**QueueTool** (`Sources/Specto/Services/AI/Tools/QueueTool.swift`)
 
 Provides access to the current playback queue for AI-driven queue management:
 
@@ -1103,9 +1103,9 @@ Type-safe structured outputs for AI responses:
 
 | Model | File | Purpose |
 |-------|------|---------|
-| `MusicIntent` | `Sources/Kaset/Models/AI/MusicIntent.swift` | Parsed user commands (play, pause, search, etc.) |
-| `LyricsSummary` | `Sources/Kaset/Models/AI/LyricsSummary.swift` | Lyrics explanation with themes and mood |
-| `PlaylistChanges` | `Sources/Kaset/Models/AI/PlaylistChanges.swift` | Queue refinement operations |
+| `MusicIntent` | `Sources/Specto/Models/AI/MusicIntent.swift` | Parsed user commands (play, pause, search, etc.) |
+| `LyricsSummary` | `Sources/Specto/Models/AI/LyricsSummary.swift` | Lyrics explanation with themes and mood |
+| `PlaylistChanges` | `Sources/Specto/Models/AI/PlaylistChanges.swift` | Queue refinement operations |
 
 ### AI Features
 
@@ -1130,7 +1130,7 @@ This section documents key SwiftUI views and their integration patterns.
 
 ### QueueView
 
-**File**: `Sources/Kaset/Views/QueueView.swift`
+**File**: `Sources/Specto/Views/QueueView.swift`
 
 Right sidebar panel displaying the playback queue:
 
@@ -1143,7 +1143,7 @@ Right sidebar panel displaying the playback queue:
 
 ### LyricsView
 
-**File**: `Sources/Kaset/Views/LyricsView.swift`
+**File**: `Sources/Specto/Views/LyricsView.swift`
 
 Right sidebar panel displaying song lyrics:
 
@@ -1159,7 +1159,7 @@ Right sidebar panel displaying song lyrics:
 
 ### CommandBarView
 
-**File**: `Sources/Kaset/Views/CommandBarView.swift`
+**File**: `Sources/Specto/Views/CommandBarView.swift`
 
 Spotlight-style command palette triggered by ⌘K:
 
@@ -1172,7 +1172,7 @@ Spotlight-style command palette triggered by ⌘K:
 
 ### YouTube Page Refresh
 
-**File**: `Sources/Kaset/Views/YouTube/YouTubePageRefresh.swift`
+**File**: `Sources/Specto/Views/YouTube/YouTubePageRefresh.swift`
 
 In YouTube mode, the account menu's Refresh and View → Refresh (⌘R, as in a
 browser, or ⇧⌘R) reload the page on screen. YouTube Music's pages do the same
@@ -1205,7 +1205,7 @@ page without one. There's no pull to refresh.
 
 ### ToastView
 
-**File**: `Sources/Kaset/Views/ToastView.swift`
+**File**: `Sources/Specto/Views/ToastView.swift`
 
 Temporary notification overlay for user feedback:
 
@@ -1219,7 +1219,7 @@ Temporary notification overlay for user feedback:
 
 ### SharedViews
 
-**Directory**: `Sources/Kaset/Views/SharedViews/`
+**Directory**: `Sources/Specto/Views/SharedViews/`
 
 Reusable components used across the app:
 
@@ -1241,7 +1241,7 @@ Reusable components used across the app:
 
 ### PlayerBar
 
-**File**: `Sources/Kaset/Views/PlayerBar.swift`
+**File**: `Sources/Specto/Views/PlayerBar.swift`
 
 A floating capsule-shaped player bar at the bottom of the content area:
 
@@ -1276,8 +1276,8 @@ GlassEffectContainer(spacing: 0) {
 
 ### Player Bar Customization
 
-**Files**: `Sources/Kaset/Models/PlayerBarConfiguration.swift`, `PlayerBarItems.swift`,
-`Sources/Kaset/Views/PlayerBarCustomizationSheet.swift`, `PlayerBarItemRow.swift`
+**Files**: `Sources/Specto/Models/PlayerBarConfiguration.swift`, `PlayerBarItems.swift`,
+`Sources/Specto/Views/PlayerBarCustomizationSheet.swift`, `PlayerBarItemRow.swift`
 
 Each source's bar has a `PlayerBarConfiguration` in `SettingsManager`
 (`musicPlayerBar`, `youtubePlayerBar`): the items on the leading side, in the
@@ -1386,7 +1386,7 @@ How a swipe is recognized:
 
 ### Window Toolbar and Tabs
 
-**File**: `Sources/Kaset/Views/Toolbar/MainWindowToolbar.swift`
+**File**: `Sources/Specto/Views/Toolbar/MainWindowToolbar.swift`
 
 There is no sidebar (ADR-0052). The section on screen fills the window, and
 the toolbar holds the navigation:
