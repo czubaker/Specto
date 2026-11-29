@@ -52,7 +52,8 @@ another app reads an app's container.
 - **The move is never repeated.** A UserDefaults key records that it ran before the first read, so
   a prompt the user denies or quits doesn't come back at the next launch. An item that can't be read
   or stored stops the items after it, so a cookie archive never arrives without the restore policy
-  that may deny it (an interrupted login leaves it denied).
+  that may deny it (an interrupted login leaves it denied). If the user signs out while a prompt
+  waits, the cookie items read after it are deleted from the Keychain instead of written back.
 - **Removed:**
   - the Keychain backend for the cookie backup;
   - `SPECTO_DEBUG_COOKIE_STORAGE=keychain`;

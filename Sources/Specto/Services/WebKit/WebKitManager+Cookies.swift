@@ -408,14 +408,28 @@ enum LegacyKeychainCookieMigration {
     private static let policyAccount = "youtube-music-cookies-restore-policy"
 
     static func runIfNeeded() {
+        let generation = CookieArchiveRestorePolicy.generation
         LegacyKeychainMigration.runOnce(
             completionKey: self.completionKey,
             items: self.items(
-                savePolicy: { CookieRestorePolicyStorage.save($0) },
-                saveArchive: { AuthCookieStorage.saveArchiveData($0, cookieCount: 0) }
+                savePolicy: { allowed in
+                    Self.storeUnlessSignedOut(since: generation) { CookieRestorePolicyStorage.save(allowed) }
+                },
+                saveArchive: { data in
+                    Self.storeUnlessSignedOut(since: generation) {
+                        AuthCookieStorage.saveArchiveData(data, cookieCount: 0)
+                    }
+                }
             ),
             logger: DiagnosticsLogger.webKit
         )
+    }
+
+    /// A read can wait on a password prompt while the app is in use. If the user
+    /// signs out meanwhile, the item is dropped from the Keychain instead of being
+    /// written back as a backup the sign-out already deleted.
+    static func storeUnlessSignedOut(since generation: UInt64, _ write: () -> Bool) -> Bool {
+        CookieArchiveRestorePolicy.performUnlessSignedOut(since: generation, write) ?? true
     }
 
     /// The restore policy moves first, so the archive never arrives without the

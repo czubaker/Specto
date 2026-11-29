@@ -237,6 +237,35 @@ struct LegacyKeychainMigrationTests {
         #expect(keychain.items.count == 2)
     }
 
+    @Test("Cookie items read after a sign-out are dropped, not written back")
+    func cookieItemsAfterSignOutAreDropped() {
+        let generation = CookieArchiveRestorePolicy.generation
+        _ = CookieArchiveRestorePolicy.invalidateAndAdvanceGeneration()
+        var didWrite = false
+
+        let deletesItem = LegacyKeychainCookieMigration.storeUnlessSignedOut(since: generation) {
+            didWrite = true
+            return true
+        }
+
+        #expect(deletesItem)
+        #expect(!didWrite)
+    }
+
+    @Test("Cookie items are written while no sign-out happened")
+    func cookieItemsWithoutSignOutAreWritten() {
+        let generation = CookieArchiveRestorePolicy.generation
+        var didWrite = false
+
+        let stored = LegacyKeychainCookieMigration.storeUnlessSignedOut(since: generation) {
+            didWrite = true
+            return false
+        }
+
+        #expect(didWrite)
+        #expect(!stored)
+    }
+
     // MARK: - Scrobbling Credentials
 
     @Test("Last.fm credentials move from the Keychain into the credentials file")

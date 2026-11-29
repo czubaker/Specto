@@ -213,6 +213,21 @@ enum CookieArchiveRestorePolicy {
         }
     }
 
+    /// Runs `operation` unless the user signed out after `expectedGeneration` or a
+    /// sign-out is recorded. Returns nil when it didn't run.
+    static func performUnlessSignedOut(
+        since expectedGeneration: UInt64,
+        _ operation: () -> Bool
+    ) -> Bool? {
+        var result: Bool?
+        _ = self.generationState.performIfCurrent(expectedGeneration) {
+            guard !UserDefaults.standard.bool(forKey: self.invalidatedKey) else { return false }
+            result = operation()
+            return true
+        }
+        return result
+    }
+
     static func setRestoreAllowed(
         _: Bool,
         ifGenerationMatches expectedGeneration: UInt64,
