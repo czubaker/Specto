@@ -101,21 +101,46 @@ class KasetUITestCase: XCTestCase {
             self.app = XCUIApplication(bundleIdentifier: "com.sertacozercan.Kaset")
         }
 
-        // Add UI test mode arguments
-        self.app.launchArguments.append("-UITestMode")
-        self.app.launchArguments.append("-SkipAuth")
+        // Every flag gets a value: launch arguments are read as `-key value`
+        // pairs, and a word left without a key opens as a document, which
+        // keeps Kaset from opening its window. The app only checks that the
+        // flags are present.
+        self.app.launchArguments += ["-UITestMode", "YES", "-SkipAuth", "YES"]
+
+        // Start in YouTube Music whatever an earlier test or the installed
+        // app saved: a launch argument overrides the saved setting for this
+        // launch without replacing it.
+        self.app.launchArguments += ["-settings.appSource", "music"]
 
         // Also set via environment (more reliable with XCUIApplication(url:))
         self.app.launchEnvironment["UI_TEST_MODE"] = "1"
         self.app.launchEnvironment["SKIP_AUTH"] = "1"
-
-        // Disable animations for faster, more reliable tests
-        self.app.launchArguments.append("-UIAnimationsDisabled")
     }
 
     override func tearDownWithError() throws {
         self.app = nil
         try super.tearDownWithError()
+    }
+
+    // MARK: - Launch Arguments
+
+    /// Sets a `-key value` launch argument, replacing the value already set
+    /// for `key`.
+    func setLaunchArgument(_ key: String, _ value: String) {
+        if let index = self.app.launchArguments.firstIndex(of: key),
+           index + 1 < self.app.launchArguments.count
+        {
+            self.app.launchArguments[index + 1] = value
+        } else {
+            self.app.launchArguments += [key, value]
+        }
+    }
+
+    /// Removes a `-key value` launch argument together with its value.
+    func removeLaunchArgument(_ key: String) {
+        guard let index = self.app.launchArguments.firstIndex(of: key) else { return }
+        let end = min(index + 1, self.app.launchArguments.count - 1)
+        self.app.launchArguments.removeSubrange(index ... end)
     }
 
     // MARK: - Launch Helpers

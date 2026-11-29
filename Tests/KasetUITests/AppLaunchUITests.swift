@@ -53,9 +53,7 @@ final class AppLaunchUITests: KasetUITestCase {
     // MARK: - UI Test Mode Verification
 
     func testAppRunsInUITestMode() {
-        // This test verifies the app responds to UI test launch arguments
-        app.launchArguments.append("-UITestMode")
-        app.launchArguments.append("-SkipAuth")
+        // This test verifies the app responds to the base class's UI test launch arguments
         app.launch()
 
         // Should skip auth and go directly to main content
@@ -67,9 +65,6 @@ final class AppLaunchUITests: KasetUITestCase {
 
     func testAppAcceptsMockEnvironmentVariables() {
         // Configure mock home data
-        app.launchArguments.append("-UITestMode")
-        app.launchArguments.append("-SkipAuth")
-
         let mockSections = [
             ["id": "test-section", "title": "Test Section", "items": []],
         ]

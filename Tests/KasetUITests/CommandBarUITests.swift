@@ -8,11 +8,9 @@ final class CommandBarUITests: KasetUITestCase {
             throw XCTSkip("The command bar requires macOS 26.")
         }
 
-        // The command bar requires Music mode and the macOS 26 layout.
-        self.app.launchArguments += [
-            "-settings.appSource", "music",
-            "-settings.debug.useLegacyMacOS15UI", "NO",
-        ]
+        // The command bar requires Music mode, which every test launches in,
+        // and the macOS 26 layout.
+        self.setLaunchArgument("-settings.debug.useLegacyMacOS15UI", "NO")
         self.launchDefault()
 
         // A launch can leave only the menu bar; open the main window explicitly.
