@@ -1009,3 +1009,8 @@
 "On the bar’s sides" = "Aan de zijkanten van de balk";
 "Personal" = "Persoonlijk";
 "Brand" = "Merk";
+
+// YouTube True Black theme
+"Standard" = "Standaard";
+"True Black" = "Puur zwart";
+"True Black makes dark mode pure black, which suits OLED displays. Applies to YouTube, not Music." = "Puur zwart maakt de donkere modus volledig zwart, geschikt voor oled-schermen. Geldt voor YouTube, niet voor Music.";

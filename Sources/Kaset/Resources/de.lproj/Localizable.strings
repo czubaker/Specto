@@ -1009,3 +1009,8 @@
 "On the bar’s sides" = "An den Seiten der Leiste";
 "Personal" = "Persönlich";
 "Brand" = "Brand";
+
+// YouTube True Black theme
+"Standard" = "Standard";
+"True Black" = "Echtes Schwarz";
+"True Black makes dark mode pure black, which suits OLED displays. Applies to YouTube, not Music." = "Echtes Schwarz macht den dunklen Modus tiefschwarz, passend für OLED-Displays. Gilt für YouTube, nicht für Music.";

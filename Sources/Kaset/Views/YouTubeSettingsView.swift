@@ -72,6 +72,20 @@ struct YouTubeSettingsView: View {
             }
 
             Section {
+                Picker(String(localized: "Dark Mode"), selection: self.$settings.youtubeDarkTheme) {
+                    ForEach(YouTubeDarkTheme.allCases) { theme in
+                        Text(theme.displayName).tag(theme)
+                    }
+                }
+            } header: {
+                Text(String(localized: "Appearance"))
+            } footer: {
+                Text(String(localized: "True Black makes dark mode pure black, which suits OLED displays. Applies to YouTube, not Music."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
                 Button(String(localized: "Customize Tabs…")) {
                     PlayerBarCustomization.shared.present(for: .video, page: .tabs)
                 }

@@ -1009,3 +1009,8 @@
 "On the bar’s sides" = "Çubuğun yanlarında";
 "Personal" = "Kişisel";
 "Brand" = "Marka";
+
+// YouTube True Black theme
+"Standard" = "Standart";
+"True Black" = "Saf Siyah";
+"True Black makes dark mode pure black, which suits OLED displays. Applies to YouTube, not Music." = "Saf Siyah, koyu modu tamamen siyah yapar; OLED ekranlar için uygundur. YouTube için geçerlidir, Music için değil.";

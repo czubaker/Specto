@@ -32,6 +32,7 @@ struct YouTubeContentView: View {
         .id(self.section)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .environment(self.store)
+        .youtubePageBackground()
         // Above the stack, so it shows over every page, pushed ones included.
         .overlay(alignment: .top) {
             YouTubeVideoActionsToast()

@@ -68,7 +68,7 @@ struct AmbientVideoBackdrop: View {
                 self.flatTint
             } else {
                 ZStack {
-                    Color(nsColor: .windowBackgroundColor)
+                    YouTubeDarkTheme.pageBaseColor(theme: SettingsManager.shared.youtubeDarkTheme, colorScheme: self.colorScheme)
                     self.ambientContent
                 }
             }
@@ -262,7 +262,7 @@ struct AmbientVideoBackdrop: View {
     /// Reduce Transparency fallback: a flat, low-opacity tint, no motion.
     private var flatTint: some View {
         ZStack {
-            Color(nsColor: .windowBackgroundColor)
+            YouTubeDarkTheme.pageBaseColor(theme: SettingsManager.shared.youtubeDarkTheme, colorScheme: self.colorScheme)
             LinearGradient(
                 colors: [self.currentPalette.primary.opacity(0.14), .clear],
                 startPoint: .top,

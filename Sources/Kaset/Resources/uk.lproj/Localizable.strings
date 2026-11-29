@@ -1009,3 +1009,8 @@
 "On the bar’s sides" = "По краях панелі плеєра";
 "Personal" = "Особистий";
 "Brand" = "Бренд";
+
+// YouTube True Black theme
+"Standard" = "Стандартний";
+"True Black" = "Чистий чорний";
+"True Black makes dark mode pure black, which suits OLED displays. Applies to YouTube, not Music." = "Чистий чорний робить темний режим повністю чорним — якраз для OLED-екранів. Діє в YouTube, але не в Music.";

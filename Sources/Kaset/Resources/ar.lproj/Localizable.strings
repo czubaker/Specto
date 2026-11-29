@@ -1009,3 +1009,8 @@
 "On the bar’s sides" = "على جانبي الشريط";
 "Personal" = "شخصي";
 "Brand" = "علامة تجارية";
+
+// YouTube True Black theme
+"Standard" = "قياسي";
+"True Black" = "أسود حقيقي";
+"True Black makes dark mode pure black, which suits OLED displays. Applies to YouTube, not Music." = "يجعل الأسود الحقيقي الوضع الداكن أسود تمامًا، وهو ما يناسب شاشات OLED. ينطبق على YouTube وليس على Music.";

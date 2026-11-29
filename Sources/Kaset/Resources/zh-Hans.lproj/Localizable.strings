@@ -1007,3 +1007,8 @@
 "On the bar’s sides" = "播放器栏两侧";
 "Personal" = "个人";
 "Brand" = "品牌";
+
+// YouTube True Black theme
+"Standard" = "标准";
+"True Black" = "纯黑";
+"True Black makes dark mode pure black, which suits OLED displays. Applies to YouTube, not Music." = "纯黑会让深色模式变成纯黑色，适合 OLED 显示屏。适用于 YouTube，不适用于 Music。";

@@ -36,6 +36,7 @@ final class SettingsManager {
         static let smartShuffleSuggestionsAhead = "settings.smartShuffleSuggestionsAhead"
         static let ambientBackdropEnabled = "settings.ambientBackdropEnabled"
         static let ambientBackdropStyle = "settings.ambientBackdropStyle"
+        static let youtubeDarkTheme = "settings.youtube.darkTheme"
         static let popOutVideoOnNavigateAway = "settings.popOutVideoOnNavigateAway"
         static let showYouTubeControlsOnVideo = "settings.showYouTubeControlsOnVideo"
         static let swipeToGoBackEnabled = "settings.swipeToGoBackEnabled"
@@ -562,6 +563,13 @@ final class SettingsManager {
         }
     }
 
+    /// YouTube's pages in dark mode: the system's dark grey or pure black.
+    var youtubeDarkTheme: YouTubeDarkTheme {
+        didSet {
+            UserDefaults.standard.set(self.youtubeDarkTheme.rawValue, forKey: Keys.youtubeDarkTheme)
+        }
+    }
+
     /// Whether a playing YouTube video pops out into the floating window when
     /// the user navigates away from the inline watch view. When disabled,
     /// playback stops instead. Applies to regular YouTube videos only, not the
@@ -787,6 +795,7 @@ final class SettingsManager {
             to: Self.smartShuffleSuggestionsAheadRange
         )
         self.ambientBackdropEnabled = UserDefaults.standard.object(forKey: Keys.ambientBackdropEnabled) as? Bool ?? true
+        self.youtubeDarkTheme = UserDefaults.standard.string(forKey: Keys.youtubeDarkTheme).flatMap(YouTubeDarkTheme.init(rawValue:)) ?? .standard
         self.popOutVideoOnNavigateAway = UserDefaults.standard.object(forKey: Keys.popOutVideoOnNavigateAway) as? Bool ?? true
         self.showYouTubeControlsOnVideo = Self.loadShowYouTubeControlsOnVideo(from: UserDefaults.standard)
         self.swipeToGoBackEnabled = Self.loadSwipeToGoBackEnabled(from: UserDefaults.standard)

@@ -1009,3 +1009,8 @@
 "On the bar’s sides" = "På fältets sidor";
 "Personal" = "Personligt";
 "Brand" = "Varumärke";
+
+// YouTube True Black theme
+"Standard" = "Standard";
+"True Black" = "Helsvart";
+"True Black makes dark mode pure black, which suits OLED displays. Applies to YouTube, not Music." = "Helsvart gör mörkt läge helt svart, vilket passar OLED-skärmar. Gäller YouTube, inte Music.";
