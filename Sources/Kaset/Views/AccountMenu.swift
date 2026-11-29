@@ -54,8 +54,10 @@ enum AccountMenuAction: Hashable {
 /// One item of the account menu, as data, so what the menu offers in each
 /// state is plain to read and to test.
 indirect enum AccountMenuEntry: Identifiable, Equatable {
-    /// Items under a header, as a menu section.
-    case section(id: String, header: String?, entries: [AccountMenuEntry])
+    /// A line naming what follows, such as the account, drawn as a disabled
+    /// item: a menu section would add separators SwiftUI puts even at the
+    /// menu's top.
+    case header(title: String, subtitle: String? = nil)
     case button(AccountMenuAction, title: String, systemImage: String? = nil, isEnabled: Bool = true, accessibilityID: String? = nil)
     /// A checkmark item, with an optional second line.
     case toggle(AccountMenuAction, title: String, subtitle: String? = nil, isOn: Bool, isEnabled: Bool = true, accessibilityID: String? = nil)
@@ -64,7 +66,8 @@ indirect enum AccountMenuEntry: Identifiable, Equatable {
 
     var id: String {
         switch self {
-        case let .section(id, _, _), let .submenu(id, _, _, _), let .divider(id): id
+        case let .header(title, _): "header.\(title)"
+        case let .submenu(id, _, _, _), let .divider(id): id
         case let .button(action, _, _, _, _), let .toggle(action, _, _, _, _, _): "\(action)"
         }
     }
@@ -72,9 +75,9 @@ indirect enum AccountMenuEntry: Identifiable, Equatable {
     /// Every action in the entry and the entries inside it, in menu order.
     var actions: [AccountMenuAction] {
         switch self {
-        case let .section(_, _, entries), let .submenu(_, _, _, entries): entries.flatMap(\.actions)
+        case let .submenu(_, _, _, entries): entries.flatMap(\.actions)
         case let .button(action, _, _, _, _), let .toggle(action, _, _, _, _, _): [action]
-        case .divider: []
+        case .header, .divider: []
         }
     }
 }
@@ -146,14 +149,16 @@ enum AccountMenuContent {
         case .signedOut:
             return [.button(.signIn, title: String(localized: "Sign In"), systemImage: "person.crop.circle.badge.plus")]
         case .guest:
-            return [.section(
-                id: "guest",
-                header: String(localized: "Guest Mode"),
-                entries: [self.switchAccountMenu(for: state), self.signOutButton(for: state)]
-            )]
+            return [
+                .header(title: String(localized: "Guest Mode"), subtitle: String(localized: "Browse without personalization")),
+                self.switchAccountMenu(for: state),
+                self.signOutButton(for: state),
+            ]
         case let .personal(current, isLoading, failedToLoad):
             var entries: [AccountMenuEntry] = []
-            if current == nil {
+            if let current {
+                entries.append(.header(title: current.name, subtitle: current.handle))
+            } else {
                 if failedToLoad {
                     entries.append(.button(.retryAccounts, title: String(localized: "Failed to load accounts"), systemImage: "arrow.clockwise"))
                 } else {
@@ -163,14 +168,8 @@ enum AccountMenuContent {
             }
             entries.append(self.switchAccountMenu(for: state))
             entries.append(self.signOutButton(for: state))
-            return [.section(id: "personal", header: current.map(self.header(for:)), entries: entries)]
+            return entries
         }
-    }
-
-    /// The account's name, with its handle when it has one.
-    private static func header(for account: UserAccount) -> String {
-        guard let handle = account.handle, !handle.isEmpty else { return account.name }
-        return "\(account.name) (\(handle))"
     }
 
     /// Every account, the current one checked, then Guest Mode.
@@ -281,9 +280,7 @@ struct AccountMenuButton: View {
 
     var body: some View {
         Menu {
-            ForEach(AccountMenuContent.entries(for: self.state)) { entry in
-                AccountMenuEntryView(entry: entry, perform: self.perform)
-            }
+            AccountMenuItems(state: self.state, perform: self.perform)
         } label: {
             AccountAvatar(account: self.state.account)
         }
@@ -327,6 +324,20 @@ struct AccountMenuButton: View {
     }
 }
 
+// MARK: - AccountMenuItems
+
+/// The account menu's items, as menu content.
+struct AccountMenuItems: View {
+    let state: AccountMenuState
+    let perform: (AccountMenuAction) -> Void
+
+    var body: some View {
+        ForEach(AccountMenuContent.entries(for: self.state)) { entry in
+            AccountMenuEntryView(entry: entry, perform: self.perform)
+        }
+    }
+}
+
 // MARK: - AccountMenuEntryView
 
 /// Draws one entry as a native menu item.
@@ -336,16 +347,14 @@ private struct AccountMenuEntryView: View {
 
     var body: some View {
         switch self.entry {
-        case let .section(_, header, entries):
-            if let header {
-                Section(header) {
-                    ForEach(entries) { AccountMenuEntryView(entry: $0, perform: self.perform) }
-                }
-            } else {
-                Section {
-                    ForEach(entries) { AccountMenuEntryView(entry: $0, perform: self.perform) }
+        case let .header(title, subtitle):
+            Button {} label: {
+                Text(title)
+                if let subtitle {
+                    Text(subtitle)
                 }
             }
+            .disabled(true)
         case let .button(action, title, systemImage, isEnabled, accessibilityID):
             Button {
                 self.perform(action)

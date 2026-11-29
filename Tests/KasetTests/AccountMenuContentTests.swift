@@ -28,7 +28,7 @@ struct AccountMenuContentTests {
     private static func toggles(in entries: [AccountMenuEntry]) -> [ToggleItem] {
         entries.flatMap { entry -> [ToggleItem] in
             switch entry {
-            case let .section(_, _, children), let .submenu(_, _, _, children): self.toggles(in: children)
+            case let .submenu(_, _, _, children): self.toggles(in: children)
             case let .toggle(action, _, _, isOn, isEnabled, _): [ToggleItem(action: action, isOn: isOn, isEnabled: isEnabled)]
             default: []
             }
@@ -55,11 +55,11 @@ struct AccountMenuContentTests {
         #expect(Self.isOn(.switchAccount(id: "brand1"), in: state) == false)
         #expect(Self.isOn(.guestMode, in: state) == false)
 
-        guard case let .section(_, header, _) = AccountMenuContent.entries(for: state).first else {
-            Issue.record("The account comes first, as a section")
+        guard case let .header(title, subtitle) = AccountMenuContent.entries(for: state).first else {
+            Issue.record("The account comes first")
             return
         }
-        #expect(header == "Test User (@testuser)")
+        #expect(title == "Test User" && subtitle == "@testuser")
     }
 
     @Test("In guest mode, Guest Mode is checked and the accounts stay available")
@@ -93,13 +93,10 @@ struct AccountMenuContentTests {
         let toggles = Self.toggles(in: AccountMenuContent.entries(for: loading))
         #expect(toggles.first { $0.action == .switchAccount(id: "primary") }?.isEnabled == false)
         let signOutEnabled = AccountMenuContent.entries(for: loading).contains { entry in
-            guard case let .section(_, _, children) = entry else { return false }
-            return children.contains { child in
-                if case let .button(.signOut, _, _, isEnabled, _) = child {
-                    return isEnabled
-                }
-                return false
+            if case let .button(.signOut, _, _, isEnabled, _) = entry {
+                return isEnabled
             }
+            return false
         }
         #expect(!signOutEnabled)
     }
