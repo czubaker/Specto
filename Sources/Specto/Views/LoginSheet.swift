@@ -454,7 +454,8 @@ struct LoginSheet: View {
         self.isCheckingLogin = true
         defer { self.isCheckingLogin = false }
 
-        // Small delay to allow cookies to settle.
+        // Wait (up to 5 s) until the session cookies are present and stable across
+        // two reads, rather than for a fixed delay.
         let readinessObserver = LoginCookieReadinessObserver(
             webKitManager: self.webKitManager,
             authService: self.authService

@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import Specto
 
-// MARK: - MusicPlaybackBridgeGenerationTests
+// MARK: - Fixtures
 
 private let mediaKeyMessageTypes = ["REMOTE_NEXT", "REMOTE_PREVIOUS", "REMOTE_PLAY", "REMOTE_PAUSE"]
 

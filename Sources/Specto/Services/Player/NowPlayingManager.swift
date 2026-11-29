@@ -143,8 +143,8 @@ final class NowPlayingManager {
     private var playerService: PlayerService?
     private let logger = DiagnosticsLogger.player
     private var isConfigured = false
-    /// True while Specto is asserting a tagged native Now Playing claim.
-    /// The tag lets release logic distinguish our metadata from a newer WebKit card.
+    /// What Specto publishes right now: nothing, playback state only (music), or a tagged
+    /// claim (a YouTube video). The tag lets release logic tell Specto's metadata from WebKit's card.
     private var nativeOwnership: NativeNowPlayingOwnership = .none
     @ObservationIgnored private var nowPlayingObservationGeneration: UInt64 = 0
 
