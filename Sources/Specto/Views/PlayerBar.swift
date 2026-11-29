@@ -261,7 +261,7 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
                     .fill(.quaternary)
                     .overlay {
-                        CassetteIcon(size: 18)
+                        SpectoMark(size: 18)
                             .foregroundStyle(.secondary)
                     }
             }

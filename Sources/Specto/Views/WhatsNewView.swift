@@ -42,14 +42,7 @@ struct WhatsNewView: View {
 
     private var headerView: some View {
         VStack(spacing: 18) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 26, style: .continuous)
-                    .fill(Color.accentColor.opacity(self.colorScheme == .dark ? 0.18 : 0.10))
-                    .frame(width: 88, height: 88)
-
-                CassetteIcon(size: 52)
-                    .foregroundStyle(.tint)
-            }
+            SpectoAppIcon(size: 104)
 
             Text("\(String(localized: "Version")) \(self.whatsNew.version.description)")
                 .font(.subheadline.weight(.semibold))

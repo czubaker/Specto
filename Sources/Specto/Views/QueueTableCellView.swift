@@ -243,7 +243,7 @@ class QueueTableCellView: NSView {
 
         self.titleLabel.stringValue = song.title
         self.titleLabel.font = NSFont.systemFont(ofSize: 13, weight: isCurrentTrack ? .semibold : .regular)
-        self.titleLabel.textColor = isCurrentTrack ? NSColor.systemRed : NSColor.labelColor
+        self.titleLabel.textColor = isCurrentTrack ? PackageResourceLookup.brandAccentForAppKit : NSColor.labelColor
 
         self.artistLabel.stringValue = song.artistsDisplay.isEmpty ? "Unknown Artist" : song.artistsDisplay
 
@@ -280,7 +280,7 @@ class QueueTableCellView: NSView {
             ? String(localized: "Unlike")
             : String(localized: "Like")
         self.likeButton.image = NSImage(systemSymbolName: likeIconName, accessibilityDescription: likeDescription)
-        self.likeButton.contentTintColor = isLiked ? NSColor.systemRed : NSColor.tertiaryLabelColor
+        self.likeButton.contentTintColor = isLiked ? PackageResourceLookup.brandAccentForAppKit : NSColor.tertiaryLabelColor
         self.likeButton.alphaValue = !self.likeButton.isEnabled ? 0 : (isLiked ? 1.0 : 0.55)
         self.likeButton.toolTip = likeDescription
         self.likeButton.setAccessibilityLabel(likeDescription)
@@ -311,10 +311,10 @@ class QueueTableCellView: NSView {
             if let waveView = self.waveformView as? WaveformView {
                 waveView.isHidden = false
                 waveView.isAnimating = isPlaying
-                waveView.tintColor = isPlaying ? NSColor.systemRed : NSColor.tertiaryLabelColor
+                waveView.tintColor = isPlaying ? PackageResourceLookup.brandAccentForAppKit : NSColor.tertiaryLabelColor
             }
 
-            self.layer?.backgroundColor = NSColor.systemRed.withAlphaComponent(0.1).cgColor
+            self.layer?.backgroundColor = PackageResourceLookup.brandAccentForAppKit.withAlphaComponent(0.1).cgColor
         } else {
             self.waveformView?.isHidden = true
             if self.isSuggested {
@@ -367,7 +367,7 @@ class WaveformView: NSView {
         }
     }
 
-    var tintColor: NSColor = .systemRed {
+    var tintColor: NSColor = .controlAccentColor {
         didSet {
             self.layer?.sublayers?.forEach { $0.backgroundColor = self.tintColor.cgColor }
         }

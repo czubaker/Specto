@@ -14,6 +14,10 @@ import SwiftUI
 struct MainWindowToolbar: ToolbarContent {
     let source: AppSource
     let showsSourceButton: Bool
+    /// Whether Back and Forward can do anything: as in Safari, they show
+    /// only then.
+    var canGoBack = false
+    var canGoForward = false
     let musicTabs: [NavigationItem]
     let musicSelection: NavigationItem?
     let youtubeTabs: [YouTubeNavigationItem]
@@ -36,14 +40,21 @@ struct MainWindowToolbar: ToolbarContent {
     let performAccountMenuAction: (AccountMenuAction) -> Void
 
     var body: some ToolbarContent {
-        // One capsule with a thin divider, as in Safari. Two items would
-        // share a capsule without the divider.
-        ToolbarItem(placement: .navigation) {
-            ControlGroup {
-                ToolbarBackButton()
-                ToolbarForwardButton()
+        // One capsule with a thin divider, as in Safari (two items would
+        // share a capsule without it), holding only what can be used: there
+        // are no dimmed Back or Forward buttons.
+        if self.canGoBack || self.canGoForward {
+            ToolbarItem(placement: .navigation) {
+                ControlGroup {
+                    if self.canGoBack {
+                        ToolbarBackButton()
+                    }
+                    if self.canGoForward {
+                        ToolbarForwardButton()
+                    }
+                }
+                .controlGroupStyle(.navigation)
             }
-            .controlGroupStyle(.navigation)
         }
 
         // The toolbar's own glass capsule holds the tabs, as it does its
@@ -73,13 +84,12 @@ struct MainWindowToolbar: ToolbarContent {
             self.gap
         }
 
-        // In a circle of its own beside Search, like the other trailing
-        // buttons. At the leading end AppKit would put it in the Back and
-        // Forward capsule: it ignores a fixed space there, and a clear item
-        // to split them is at least 44pt wide.
-        if self.showsSourceButton {
+        // YouTube's notifications, then Search, then the other source: Search
+        // and the source button keep their places on both sides, and the
+        // bell, which only YouTube has, comes before them.
+        if let notifications = self.notifications {
             ToolbarItem(placement: .automatic) {
-                ToolbarSourceButton()
+                YouTubeNotificationsButton(viewModel: notifications, onOpen: self.openNotification)
             }
             self.gap
         }
@@ -88,10 +98,15 @@ struct MainWindowToolbar: ToolbarContent {
         ToolbarItem(placement: .automatic) {
             self.searchButton
         }
-        if let notifications = self.notifications {
+
+        // In a circle of its own beside Search, like the other trailing
+        // buttons. At the leading end AppKit would put it in the Back and
+        // Forward capsule: it ignores a fixed space there, and a clear item
+        // to split them is at least 44pt wide.
+        if self.showsSourceButton {
             self.gap
             ToolbarItem(placement: .automatic) {
-                YouTubeNotificationsButton(viewModel: notifications, onOpen: self.openNotification)
+                ToolbarSourceButton()
             }
         }
         if self.showsAccountPhoto {
@@ -113,11 +128,14 @@ struct MainWindowToolbar: ToolbarContent {
         AccountMenuToolbarButton(makeState: self.accountMenu, perform: self.performAccountMenuAction)
     }
 
+    /// Whether the Search page itself is on screen: a page opened from its
+    /// results (Back can return to them) covers it.
     private var isSearchSelected: Bool {
-        switch self.source {
+        let onSearchTab = switch self.source {
         case .music: self.musicSelection == .search
         case .video: self.youtubeSelection == .search
         }
+        return onSearchTab && !self.canGoBack
     }
 
     /// Opens Search and puts the cursor in its field, as ⌘F does; on Search,

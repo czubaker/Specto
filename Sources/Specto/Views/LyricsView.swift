@@ -266,7 +266,7 @@ struct LyricsView: View {
             // Mood
             HStack(spacing: 8) {
                 Image(systemName: "heart.circle.fill")
-                    .foregroundStyle(.pink)
+                    .foregroundStyle(.tint)
                 Text(summary.mood.capitalized)
                     .font(.subheadline.weight(.medium))
             }
@@ -304,7 +304,7 @@ struct LyricsView: View {
             // Mood (shows when available)
             HStack(spacing: 8) {
                 Image(systemName: "heart.circle.fill")
-                    .foregroundStyle(.pink)
+                    .foregroundStyle(.tint)
                 if let mood = partial.mood {
                     Text(mood.capitalized)
                         .font(.subheadline.weight(.medium))

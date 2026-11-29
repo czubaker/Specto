@@ -20,7 +20,8 @@ enum PackageResourceLookup {
             }
         }
 
-        return NSColor(srgbRed: 1.0, green: 0.0, blue: 0.337, alpha: 1.0)
+        // The icon's blue (`AccentColor` in the asset catalog).
+        return NSColor(srgbRed: 0.180, green: 0.447, blue: 0.910, alpha: 1.0)
     }()
 
     /// Specto's brand color, the accent until the user picks another.
@@ -31,6 +32,11 @@ enum PackageResourceLookup {
     /// re-tints it.
     @MainActor static var brandAccent: Color {
         SettingsManager.shared.accentColor
+    }
+
+    /// `brandAccent` for AppKit views (the queue's and Home's cells).
+    @MainActor static var brandAccentForAppKit: NSColor {
+        NSColor(SettingsManager.shared.accentColor)
     }
 
     private static let bundleSearchRoots: [Bundle] = {

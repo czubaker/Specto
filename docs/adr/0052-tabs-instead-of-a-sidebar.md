@@ -31,24 +31,26 @@ customization and pinning playlists to the sidebar, which the user gave up.
   player bar moved out of the pages into the window (ADR-0054).
 - **The toolbar is fixed.** Leading: Back and Forward
   (`ToolbarBackButton`, `ToolbarForwardButton`), which AppKit puts in one
-  glass capsule, as in Safari; Back dims on a section's first page, Forward
-  until Back has closed something (below). Middle: the section tabs
+  glass capsule, as in Safari, and which show only when they can be used:
+  no Back on a section's first page, no Forward until Back has closed
+  something (below), and no capsule when neither applies. Middle: the section tabs
   (`ToolbarTabBar`) as text in one glass capsule, the selected tab on a soft
   grey pill, thin separators between the others; picking the selected tab
   again pops its stack, as reselecting a sidebar row did. Trailing: the
   watch page's Ask Gemini while a watch page is on top (each watch page
   registers its conversation with `YouTubeViewModelStore`, and the toolbar
   takes the one for the route on top of the path, since a covered page gets
-  no `onDisappear`), then, when the app mode shows both experiences, the
-  button to the other source (`ToolbarSourceButton`: YouTube's ▶ on the
-  YouTube Music side, ♪ on the YouTube side, "Switch to YouTube" or "Switch
-  to YouTube Music"), Search, YouTube's notifications with a personal
-  account, and the account avatar, each in a circle of its own. The source
+  no `onDisappear`), YouTube's notifications with a personal account,
+  Search, then, when the app mode shows both experiences, the button to the
+  other source (`ToolbarSourceButton`: YouTube's ▶ on the YouTube Music
+  side, ♪ on the YouTube side, "Switch to YouTube" or "Switch to YouTube
+  Music"), and the account avatar, each in a circle of its own. Search and
+  the source button keep their places on both sides; the bell, which only
+  YouTube has, comes before them. The source
   button replaced a ♪ / ▶ switcher beside Back, which looked glued to it: at
   the leading end AppKit puts every item in Back's capsule — it ignores a
   fixed space there, and a clear item to split them is at least 44pt wide —
-  so it sits before Search, after Ask, which comes and goes without moving
-  it. No window title (`.toolbar(removing: .title)`); pages keep
+  so it sits after Search, right before the avatar. No window title (`.toolbar(removing: .title)`); pages keep
   `navigationTitle` for the Window menu.
 - **Back and Forward** (`NavigationHistory`). Back goes back from the pushed
   page on top, found by an anchor view each pushed page carries (SwiftUI
@@ -65,7 +67,9 @@ customization and pinning playlists to the sidebar, which the user gave up.
   the source changes, since the music stacks start over then.
 - **Search toggles.** The Search button opens Search and puts the cursor in
   its field; on Search, a second click leaves it the way it came: back to the
-  tab Search covered and the page that was on it. Each section's stack notes
+  tab Search covered and the page that was on it. The button is accented only
+  while the Search page itself is on screen; over a page opened from its
+  results (a channel, say) it isn't, and a click shows the results again. Each section's stack notes
   its path as it changes (the main window names the stack with
   `navigationStackKey`), Search notes the section it covers however it opens
   (the button, ⌘F, the command bar), and leaving puts the path back: a music

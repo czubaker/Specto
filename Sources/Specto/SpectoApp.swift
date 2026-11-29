@@ -398,6 +398,10 @@ struct SpectoApp: App {
                 .environment(self.scrobblingCoordinator)
                 .environment(self.equalizerService)
         }
+        // The main window's toolbar, not a Settings window's default
+        // preferences toolbar: that one is sized for icons over labels and
+        // leaves the tab capsule in a tall band.
+        .windowToolbarStyle(.unified)
         .commands {
             PlayerBarCustomizationCommands()
             YouTubeGridZoomCommands(
@@ -1049,6 +1053,7 @@ struct SettingsView: View {
                 }
             }
             .toolbar(removing: .title)
+            .background(SettingsWindowToolbarStyle().frame(width: 0, height: 0).accessibilityHidden(true))
             .frame(width: SettingsLayout.width)
             .frame(minHeight: 480, idealHeight: 560)
     }

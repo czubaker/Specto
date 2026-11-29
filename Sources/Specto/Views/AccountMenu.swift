@@ -39,7 +39,6 @@ enum AccountMenuAction: Hashable {
     case toggleTab(id: String)
     case openTab(id: String)
     case customizeTabs
-    case switchSource
     case appearance(AppAppearance)
     case refresh
     case zoomIn
@@ -112,7 +111,6 @@ struct AccountMenuState {
     var isSwitchingAccounts = false
     var isSigningOut = false
     var source: AppSource = .music
-    var appMode: AppMode = .both
     var tabs: [Tab] = []
     var appearance: AppAppearance = .system
     var canZoomIn = false
@@ -252,10 +250,6 @@ enum AccountMenuContent {
         tabEntries.append(.divider(id: "tabs"))
         tabEntries.append(.button(.customizeTabs, title: String(localized: "Customize Tabs…")))
         entries.append(.submenu(id: "tabsInBar", title: String(localized: "Tabs in Bar"), systemImage: "menubar.rectangle", entries: tabEntries))
-        if state.appMode == .both {
-            let other: AppSource = state.source == .music ? .video : .music
-            entries.append(.button(.switchSource, title: AppSourceSwitch.title(switchingTo: other), systemImage: other.icon))
-        }
         entries.append(.submenu(
             id: "appearance",
             title: String(localized: "Appearance"),

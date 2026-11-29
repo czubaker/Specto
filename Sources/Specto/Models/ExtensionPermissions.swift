@@ -52,7 +52,13 @@ struct ExtensionPermissions: Codable, Equatable {
     /// Permissions that get their own row in the review, in order. `cookies` is excluded
     /// because the review always lists it first.
     static func describedPermissions(in permissions: [String]) -> [String] {
-        permissions.filter { $0 != "cookies" && self.accessDescription(for: $0) != nil }
+        // Permissions that mean the same thing to a person (declarativeNetRequest
+        // and its WithHostAccess form) share one row.
+        var seen = Set<String>()
+        return permissions.filter { permission in
+            guard permission != "cookies", let description = self.accessDescription(for: permission) else { return false }
+            return seen.insert("\(description.title)\n\(description.detail)").inserted
+        }
     }
 
     /// Whether any permission lacks a plain-language description. All such permissions

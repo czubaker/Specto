@@ -181,13 +181,14 @@ final class HomeItemCell: NSView {
     private static var likeImages: [String: CGImage] = [:]
 
     private func likeImage(liked: Bool, scale: CGFloat) -> CGImage? {
-        let key = "\(liked)-\(self.effectiveAppearance.name.rawValue)-\(scale)"
+        let accent = PackageResourceLookup.brandAccentForAppKit
+        let key = "\(liked)-\(self.effectiveAppearance.name.rawValue)-\(scale)-\(SettingsManager.hex(from: Color(nsColor: accent)))"
         if let cached = Self.likeImages[key] {
             return cached
         }
         let symbol = liked ? "hand.thumbsup.fill" : "hand.thumbsup"
         let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .regular)
-            .applying(.init(paletteColors: [liked ? .systemRed : .secondaryLabelColor]))
+            .applying(.init(paletteColors: [liked ? accent : .secondaryLabelColor]))
         guard let image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?.withSymbolConfiguration(config) else {
             return nil
         }

@@ -33,6 +33,7 @@ Everything goes through the `compatGlass…` helpers, so macOS 15 and the legacy
 ## Consequences
 
 - The Settings window is wider: a fixed 760pt, like System Settings, so forms don't stretch into long rows. Only its height can be changed.
+- The Settings window uses the main window's unified toolbar, not a Settings scene's default preferences toolbar, which is sized for icons over labels and left the tab capsule in a tall band (`SettingsWindowToolbarStyle`, as well as the scene's `windowToolbarStyle`).
 - Panes are addressed by `SettingsPane`; a new pane is a case there, and an eighth tab would need the width check in `SettingsPaneTests` to still pass (or go into More).
 - A new page-level secondary button should use `compatGlassButton()`, not `.bordered`.
 - A new floating surface uses `compatGlass` and, if it needs a shadow, `compatGlassFallbackShadow()`; content panels on a page stay off glass.

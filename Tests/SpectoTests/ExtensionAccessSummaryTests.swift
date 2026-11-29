@@ -42,4 +42,10 @@ struct ExtensionAccessSummaryTests {
         #expect(ExtensionPermissions.containsUndescribedPermission(permissions))
         #expect(!ExtensionPermissions.containsUndescribedPermission(["cookies", "storage"]))
     }
+
+    @Test("Permissions that read the same get one row")
+    func samePermissionDescriptionsShareOneRow() {
+        let permissions = ["declarativeNetRequest", "declarativeNetRequestWithHostAccess", "storage"]
+        #expect(ExtensionPermissions.describedPermissions(in: permissions) == ["declarativeNetRequest", "storage"])
+    }
 }

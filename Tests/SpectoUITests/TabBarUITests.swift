@@ -160,21 +160,25 @@ final class TabBarUITests: SpectoUITestCase {
 
         self.navigateToLibrary()
         XCTAssertTrue(self.waitForPage(titled: "Library"))
+        let back = self.app.buttons[TestAccessibilityID.MainWindow.backButton].firstMatch
+        let forward = self.app.buttons[TestAccessibilityID.MainWindow.forwardButton].firstMatch
+        // As in Safari, Back and Forward show only when they can be used.
+        XCTAssertFalse(back.exists, "Back shouldn't show on a section's first page")
+        XCTAssertFalse(forward.exists, "Forward shouldn't show before Back closed anything")
 
         let playlistCard = self.app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Playlist 0")).firstMatch
         XCTAssertTrue(self.waitForHittable(playlistCard, timeout: 15), "The mock playlist should be in the Library")
         playlistCard.click()
         XCTAssertTrue(self.waitForPage(titled: "Playlist 0"), "The playlist should open on the Library tab")
 
-        let back = self.app.buttons[TestAccessibilityID.MainWindow.backButton].firstMatch
-        XCTAssertTrue(self.waitForHittable(back), "Back should be enabled on the playlist")
+        XCTAssertTrue(self.waitForHittable(back), "Back should show on the playlist")
         back.click()
         XCTAssertTrue(self.waitForPageToClose(titled: "Playlist 0"), "Back should leave the playlist")
 
-        let forward = self.app.buttons[TestAccessibilityID.MainWindow.forwardButton].firstMatch
-        XCTAssertTrue(self.waitForHittable(forward), "Forward should be enabled after Back")
+        XCTAssertTrue(self.waitForHittable(forward), "Forward should show after Back")
         forward.click()
         XCTAssertTrue(self.waitForPage(titled: "Playlist 0"), "Forward should open the playlist again")
+        XCTAssertTrue(self.waitForElementToDisappear(forward), "Forward should go once there's nothing to reopen")
     }
 
     // MARK: - Search

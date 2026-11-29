@@ -636,6 +636,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         MainWindowToolbar(
             source: self.settings.appSource,
             showsSourceButton: self.settings.appMode == .both,
+            canGoBack: NavigationHistory.shared.canGoBack,
+            canGoForward: NavigationHistory.shared.canGoForward,
             musicTabs: self.displayedMusicTabs,
             musicSelection: self.navigationSelection,
             youtubeTabs: self.displayedYouTubeTabs,
@@ -695,8 +697,24 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     }
 
     /// The Search button: opens Search, or, on Search, goes back to the page
-    /// it covered.
+    /// it covered. Over a page opened from the results, it shows the results
+    /// again.
     private func toggleSearch() {
+        let onSearchTab = switch self.settings.appSource {
+        case .music: self.navigationSelection == .search
+        case .video: self.youtubeNavigationSelection == .search
+        }
+        if onSearchTab, NavigationHistory.shared.canGoBack {
+            switch self.settings.appSource {
+            case .music: self.selectMusicTab(.search)
+            case .video: self.selectYouTubeTab(.search)
+            }
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(100))
+                self.searchFocusTrigger.wrappedValue = true
+            }
+            return
+        }
         switch self.settings.appSource {
         case .music where self.navigationSelection == .search:
             self.leaveMusicSearch()
@@ -819,7 +837,6 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             isSwitchingAccounts: self.accountService.isLoading,
             isSigningOut: self.toolbarState.isSigningOut,
             source: self.settings.appSource,
-            appMode: self.settings.appMode,
             tabs: self.tabMenuItems,
             appearance: self.settings.appearance,
             canZoomIn: isGridOnScreen && YouTubeGridZoom.zoomedIn(from: zoom) != nil,
@@ -899,8 +916,6 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             }
         case .customizeTabs:
             PlayerBarCustomization.shared.present(for: self.settings.appSource, page: .tabs)
-        case .switchSource:
-            AppSourceSwitch.toggle(youtubePlayer: self.youtubePlayerService)
         case let .appearance(appearance):
             self.settings.appearance = appearance
         case .refresh:
@@ -1184,8 +1199,10 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     /// View shown while checking initial login status.
     private var initializingView: some View {
         VStack(spacing: 16) {
-            CassetteIcon(size: 60)
-                .foregroundStyle(.tint)
+            SpectoAppIcon(size: 96)
+            // The app's name, not a phrase: the same in every language.
+            Text(verbatim: "Specto")
+                .font(.title2.weight(.semibold))
             ProgressView()
                 .controlSize(.regular)
                 .frame(width: 20, height: 20)

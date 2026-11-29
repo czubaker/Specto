@@ -137,11 +137,16 @@ struct AccountMenuContentTests {
         #expect(refreshIsEnabled(AccountMenuState(account: .signedOut, source: .video)) == true)
     }
 
-    @Test("Switching sources shows only when the app shows both")
-    func sourceSwitch() {
-        #expect(Self.actions(AccountMenuState(account: .signedOut, appMode: .both)).contains(.switchSource))
-        #expect(!Self.actions(AccountMenuState(account: .signedOut, appMode: .musicOnly)).contains(.switchSource))
-        #expect(!Self.actions(AccountMenuState(account: .signedOut, appMode: .youtubeOnly)).contains(.switchSource))
+    @Test("The menu leaves switching sources to the toolbar's button")
+    func noSourceSwitch() {
+        let titles = AccountMenuContent.entries(for: AccountMenuState(account: .signedOut, source: .music))
+            .compactMap { entry -> String? in
+                if case let .button(_, title, _, _, _) = entry {
+                    return title
+                }
+                return nil
+            }
+        #expect(!titles.contains(AppSourceSwitch.title(switchingTo: .video)))
     }
 
     @Test("Tabs in Bar lists every tab, checked when shown, the last one locked on")

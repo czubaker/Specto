@@ -243,7 +243,7 @@ private struct QueueRowView: View {
 
     private var backgroundColor: Color {
         if self.isCurrentTrack {
-            return Color.red.opacity(0.1)
+            return PackageResourceLookup.brandAccent.opacity(0.1)
         } else if self.isHovering {
             return Color.primary.opacity(0.05)
         }
