@@ -125,7 +125,7 @@ struct TopSongsView: View {
                 .padding(.horizontal, 4)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.interactiveRow(cornerRadius: 6, isHovered: isHovered))
         }
         .contextMenu {
             SongContextMenu(

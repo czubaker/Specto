@@ -145,6 +145,91 @@ struct ChipButtonStyle: ButtonStyle {
     }
 }
 
+// MARK: - ThumbnailHoverLift
+
+/// Lifts a card's artwork on hover: a slight scale over a soft shadow, as
+/// Home's cards do. Only the artwork lifts, not the card's titles.
+struct ThumbnailHoverLift<S: Shape>: ViewModifier {
+    let isHovering: Bool
+    /// The artwork's shape, so the shadow behind it matches (a circle for an artist).
+    let shape: S
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                // Keep the stateful image outside the conditional branch.
+                if self.isHovering {
+                    self.shape
+                        .fill(.black.opacity(0.15))
+                        .blur(radius: 12)
+                        .offset(y: 4)
+                        .allowsHitTesting(false)
+                }
+            }
+            .scaleEffect(self.isHovering ? 1.02 : 1)
+            .animation(AppAnimation.spring, value: self.isHovering)
+    }
+}
+
+extension ThumbnailHoverLift where S == RoundedRectangle {
+    /// Artwork in the cards' usual 8 pt rounded rectangle.
+    init(isHovering: Bool) {
+        self.init(isHovering: isHovering, shape: RoundedRectangle(cornerRadius: 8))
+    }
+}
+
+// MARK: - Card Hover
+
+extension EnvironmentValues {
+    /// Whether the pointer is over the card around this view; set by
+    /// ``SwiftUI/View/cardHoverTracking()``.
+    @Entry var isCardHovered = false
+}
+
+extension View {
+    /// Tracks the pointer over this card (its artwork and titles), for
+    /// ``SwiftUI/View/cardArtworkHoverLift()`` on its artwork. One hover
+    /// tracker per card.
+    func cardHoverTracking() -> some View {
+        self.modifier(CardHoverTrackingModifier())
+    }
+
+    /// Lifts this artwork while the pointer is over its card, as Home's cards do.
+    func cardArtworkHoverLift() -> some View {
+        self.modifier(CardArtworkHoverLiftModifier(shape: RoundedRectangle(cornerRadius: 8)))
+    }
+
+    /// Lifts this artwork, drawn in `shape`, while the pointer is over its card.
+    func cardArtworkHoverLift(in shape: some Shape) -> some View {
+        self.modifier(CardArtworkHoverLiftModifier(shape: shape))
+    }
+}
+
+// MARK: - CardHoverTrackingModifier
+
+private struct CardHoverTrackingModifier: ViewModifier {
+    @State private var isHovering = false
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.isCardHovered, self.isHovering)
+            .onHover { hovering in
+                self.isHovering = hovering
+            }
+    }
+}
+
+// MARK: - CardArtworkHoverLiftModifier
+
+private struct CardArtworkHoverLiftModifier<S: Shape>: ViewModifier {
+    @Environment(\.isCardHovered) private var isCardHovered
+    let shape: S
+
+    func body(content: Content) -> some View {
+        content.modifier(ThumbnailHoverLift(isHovering: self.isCardHovered, shape: self.shape))
+    }
+}
+
 // MARK: - Button Style Extensions
 
 extension ButtonStyle where Self == InteractiveCardStyle {

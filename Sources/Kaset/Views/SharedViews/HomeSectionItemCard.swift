@@ -315,28 +315,6 @@ struct HomeSectionItemCard: View, Equatable {
     }
 }
 
-// MARK: - ThumbnailHoverLift
-
-private struct ThumbnailHoverLift: ViewModifier {
-    let isHovering: Bool
-
-    func body(content: Content) -> some View {
-        content
-            .background {
-                // Keep the stateful image outside the conditional branch.
-                if self.isHovering {
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(.black.opacity(0.15))
-                        .blur(radius: 12)
-                        .offset(y: 4)
-                        .allowsHitTesting(false)
-                }
-            }
-            .scaleEffect(self.isHovering ? 1.02 : 1)
-            .animation(AppAnimation.spring, value: self.isHovering)
-    }
-}
-
 // MARK: - LiquidGlassPlayIcon
 
 private struct LiquidGlassPlayIcon: View {

@@ -164,7 +164,10 @@ private struct FavoriteItemCard: View {
                 self.titleAndSubtitle
             }
         }
-        .buttonStyle(.interactiveCard)
+        // As on Home's other shelves, only the artwork lifts on hover (see
+        // `thumbnail`); the button style adds press feedback and no hover
+        // tracker of its own.
+        .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
         .onHover { hovering in
             withAnimation(AppAnimation.quick) {
                 self.isHovering = hovering
@@ -190,6 +193,7 @@ private struct FavoriteItemCard: View {
         }
         .frame(width: Self.cardWidth, height: Self.cardHeight)
         .clipShape(.rect(cornerRadius: 8))
+        .modifier(ThumbnailHoverLift(isHovering: self.isHovering))
         .overlay {
             // Play overlay on hover (for songs)
             if case .song = self.item.itemType, self.isHovering {

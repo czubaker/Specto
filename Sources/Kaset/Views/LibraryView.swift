@@ -334,6 +334,7 @@ struct LibraryView: View {
                 }
                 .frame(width: self.libraryItemSize, height: self.libraryItemSize)
                 .clipShape(.rect(cornerRadius: 8))
+                .cardArtworkHoverLift()
 
                 // Title
                 Text(playlist.title)
@@ -352,7 +353,8 @@ struct LibraryView: View {
             }
             .frame(width: self.libraryItemSize, height: self.libraryItemCardHeight, alignment: .topLeading)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
+        .cardHoverTracking()
         .contextMenu {
             PlaylistContextMenu(
                 playlist: playlist,
@@ -401,6 +403,7 @@ struct LibraryView: View {
                 }
                 .frame(width: self.libraryItemSize, height: self.libraryItemSize)
                 .clipShape(.rect(cornerRadius: 8))
+                .cardArtworkHoverLift()
 
                 Text(album.title)
                     .font(.system(size: 13, weight: .medium))
@@ -416,7 +419,8 @@ struct LibraryView: View {
             }
             .frame(width: self.libraryItemSize, height: self.libraryItemCardHeight, alignment: .topLeading)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
+        .cardHoverTracking()
         .contextMenu {
             AlbumContextMenu(
                 album: album,
@@ -460,6 +464,7 @@ struct LibraryView: View {
                 }
                 .frame(width: self.libraryItemSize, height: self.libraryItemSize)
                 .clipShape(.rect(cornerRadius: 8))
+                .cardArtworkHoverLift()
 
                 Text(playlist.title)
                     .font(.system(size: 13, weight: .medium))
@@ -481,7 +486,8 @@ struct LibraryView: View {
             }
             .frame(width: self.libraryItemSize, height: self.libraryItemCardHeight, alignment: .topLeading)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
+        .cardHoverTracking()
     }
 
     private func podcastCard(_ show: PodcastShow) -> some View {
@@ -505,6 +511,7 @@ struct LibraryView: View {
                 }
                 .frame(width: self.libraryItemSize, height: self.libraryItemSize)
                 .clipShape(.rect(cornerRadius: 8))
+                .cardArtworkHoverLift()
 
                 // Title
                 Text(show.title)
@@ -524,7 +531,8 @@ struct LibraryView: View {
             }
             .frame(width: self.libraryItemSize, height: self.libraryItemCardHeight, alignment: .topLeading)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
+        .cardHoverTracking()
         .contextMenu {
             PodcastShowContextMenu(show: show, navigate: { self.navigationPath.append($0) })
         }
@@ -550,6 +558,7 @@ struct LibraryView: View {
                 }
                 .frame(width: self.libraryItemSize, height: self.libraryItemSize)
                 .clipShape(Circle())
+                .cardArtworkHoverLift(in: .circle)
 
                 Text(artist.name)
                     .font(.system(size: 13, weight: .medium))
@@ -564,7 +573,8 @@ struct LibraryView: View {
             }
             .frame(width: self.libraryItemSize, height: self.libraryItemCardHeight, alignment: .top)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
+        .cardHoverTracking()
         .contextMenu {
             ArtistContextMenu(artist: artist, navigate: { self.navigationPath.append($0) })
         }

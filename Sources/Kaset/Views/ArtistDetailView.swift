@@ -371,7 +371,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                 .padding(.horizontal, 4)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.interactiveRow(cornerRadius: 6, isHovered: isHovered))
         }
         .contextMenu {
             SongContextMenu(
@@ -425,7 +425,8 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             NavigationLink(value: self.playlistFromAlbum(album)) {
                 self.albumCard(album)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
+            .cardHoverTracking()
             .contextMenu {
                 AlbumContextMenu(album: album, client: self.viewModel.client)
             }
@@ -443,7 +444,8 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             NavigationLink(value: playlist) {
                 self.playlistCard(playlist)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
+            .cardHoverTracking()
             .contextMenu {
                 PlaylistContextMenu(playlist: playlist, client: self.viewModel.client)
             }
@@ -461,7 +463,8 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             NavigationLink(value: artist) {
                 self.artistCard(artist)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
+            .cardHoverTracking()
             .contextMenu {
                 ArtistContextMenu(artist: artist)
             }
@@ -497,6 +500,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             }
             .frame(width: 140, height: 140)
             .clipShape(.rect(cornerRadius: 8))
+            .cardArtworkHoverLift()
 
             // Title
             Text(album.title)
@@ -532,6 +536,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             }
             .frame(width: 140, height: 140)
             .clipShape(.rect(cornerRadius: 8))
+            .cardArtworkHoverLift()
 
             Text(playlist.title)
                 .font(.system(size: 12, weight: .medium))
@@ -571,6 +576,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             }
             .frame(width: 140, height: 140)
             .clipShape(.circle)
+            .cardArtworkHoverLift(in: .circle)
 
             Text(artist.name)
                 .font(.system(size: 12, weight: .medium))
@@ -648,7 +654,8 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             } label: {
                 self.episodeCard(episode)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
+            .cardHoverTracking()
         }
     }
 
@@ -687,6 +694,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                     .padding(8)
                 }
             }
+            .cardArtworkHoverLift()
 
             Text(episode.title)
                 .font(.system(size: 12, weight: .medium))
@@ -716,7 +724,8 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             NavigationLink(value: self.playlistFromAlbum(album)) {
                 self.albumCard(album)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
+            .cardHoverTracking()
             .contextMenu {
                 AlbumContextMenu(album: album, client: self.viewModel.client)
             }
@@ -750,6 +759,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                     }
                     .frame(width: 140, height: 140)
                     .clipShape(.rect(cornerRadius: 8))
+                    .cardArtworkHoverLift()
 
                     Text(playlist.title)
                         .font(.system(size: 12, weight: .medium))
@@ -758,7 +768,8 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                         .frame(width: 140, alignment: .leading)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
+            .cardHoverTracking()
             .contextMenu {
                 PlaylistContextMenu(playlist: playlist, client: self.viewModel.client)
             }
@@ -778,7 +789,8 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             NavigationLink(value: show) {
                 self.podcastCard(show)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
+            .cardHoverTracking()
             .contextMenu {
                 PodcastShowContextMenu(show: show)
             }
@@ -802,6 +814,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             }
             .frame(width: 140, height: 140)
             .clipShape(.rect(cornerRadius: 8))
+            .cardArtworkHoverLift()
 
             Text(show.title)
                 .font(.system(size: 12, weight: .medium))
@@ -824,7 +837,8 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             NavigationLink(value: artist) {
                 self.relatedArtistCard(artist)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
+            .cardHoverTracking()
             .contextMenu {
                 ArtistContextMenu(artist: artist)
             }
@@ -848,6 +862,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             }
             .frame(width: 120, height: 120)
             .clipShape(.circle)
+            .cardArtworkHoverLift(in: .circle)
 
             Text(artist.name)
                 .font(.system(size: 12, weight: .medium))

@@ -214,7 +214,7 @@ struct HistoryView: View {
                 .padding(.vertical, 8)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.interactiveRow(cornerRadius: 6, isHovered: isHovered))
         }
         .contextMenu {
             SongContextMenu(

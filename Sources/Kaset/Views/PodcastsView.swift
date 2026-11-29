@@ -150,6 +150,7 @@ private struct PodcastShowCard: View {
                 }
                 .frame(width: 160, height: 160)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
+                .cardArtworkHoverLift()
 
                 // Title
                 Text(self.show.title)
@@ -168,7 +169,8 @@ private struct PodcastShowCard: View {
             }
             .frame(width: 160)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
+        .cardHoverTracking()
         .contextMenu {
             PodcastShowContextMenu(show: self.show)
         }
@@ -206,6 +208,7 @@ private struct PodcastEpisodeCard: View {
                             .padding(6)
                     }
                 }
+                .cardArtworkHoverLift()
 
                 // Title
                 Text(self.episode.title)
@@ -238,7 +241,8 @@ private struct PodcastEpisodeCard: View {
             }
             .frame(width: 200)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
+        .cardHoverTracking()
     }
 }
 

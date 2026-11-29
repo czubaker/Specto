@@ -106,12 +106,12 @@ struct MoodCategoryDetailView: View {
                 NavigationLink(value: category) {
                     ItemCardContent(item: item)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
             } else {
                 NavigationLink(value: playlist) {
                     ItemCardContent(item: item)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
                 .contextMenu { self.contextMenu(for: item) }
             }
         case let .album(album):
@@ -126,13 +126,13 @@ struct MoodCategoryDetailView: View {
             NavigationLink(value: playlist) {
                 ItemCardContent(item: item)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
             .contextMenu { self.contextMenu(for: item) }
         case let .artist(artist):
             NavigationLink(value: artist) {
                 ItemCardContent(item: item)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
             .contextMenu { self.contextMenu(for: item) }
         }
     }
@@ -158,14 +158,6 @@ private struct ItemCardContent: View {
             self.thumbnail
             self.titleAndSubtitle
         }
-        .scaleEffect(self.isHovering ? 1.02 : 1.0)
-        .shadow(
-            color: self.isHovering ? .black.opacity(0.15) : .clear,
-            radius: self.isHovering ? 12 : 0,
-            x: 0,
-            y: self.isHovering ? 4 : 0
-        )
-        .animation(.spring(duration: 0.2), value: self.isHovering)
         .onHover { hovering in
             self.isHovering = hovering
         }
@@ -187,6 +179,8 @@ private struct ItemCardContent: View {
         }
         .frame(width: Self.cardWidth, height: Self.cardHeight)
         .clipShape(.rect(cornerRadius: 8))
+        // Only the artwork lifts, as the song cards beside it in the shelf do.
+        .modifier(ThumbnailHoverLift(isHovering: self.isHovering))
     }
 
     private var placeholderView: some View {

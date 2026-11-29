@@ -46,7 +46,8 @@ struct ArtistDiscographyView: View {
                     NavigationLink(value: self.playlistFromAlbum(album)) {
                         self.albumCard(album)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
+                    .cardHoverTracking()
                     .contextMenu {
                         AlbumContextMenu(album: album, client: self.viewModel.client)
                     }
@@ -84,6 +85,7 @@ struct ArtistDiscographyView: View {
             }
             .frame(width: 160, height: 160)
             .clipShape(.rect(cornerRadius: 8))
+            .cardArtworkHoverLift()
 
             Text(album.title)
                 .font(.system(size: 13, weight: .medium))
