@@ -25,6 +25,9 @@ struct CommandBarView: View {
 
     @Namespace private var commandBarNamespace
 
+    /// Half the field row's height: a 20pt line and 14pt above and below.
+    private static let panelCornerRadius: CGFloat = 26
+
     init(
         client: any YTMusicClientProtocol,
         playerService: PlayerService,
@@ -69,15 +72,15 @@ struct CommandBarView: View {
 
         CompatGlassContainer(spacing: 0) {
             VStack(spacing: 0) {
-                // Input field
+                // Input field: large, as Spotlight's.
                 HStack(spacing: 12) {
                     Image(systemName: "sparkles")
-                        .font(.system(size: 16))
+                        .font(.system(size: 18))
                         .foregroundStyle(.tint)
 
                     TextField(String(localized: "Ask anything about music..."), text: $viewModel.inputText)
                         .textFieldStyle(.plain)
-                        .font(.system(size: 16))
+                        .font(.system(size: 20))
                         .focused(self.$isInputFocused)
                         .accessibilityIdentifier(AccessibilityID.MainWindow.commandBarInput)
                         .onSubmit {
@@ -118,7 +121,10 @@ struct CommandBarView: View {
                 }
             }
             .frame(width: 500)
-            .compatGlass(interactive: true, in: .rect(cornerRadius: 20))
+            // A floating panel, as Spotlight's: plain (not interactive) glass,
+            // since the panel holds controls rather than being one, with the
+            // field row's ends fully round.
+            .compatGlass(in: .rect(cornerRadius: Self.panelCornerRadius))
             .compatGlassID("commandBar", in: self.commandBarNamespace)
         }
         .compatGlassTransition(.materialize)
@@ -263,16 +269,22 @@ private struct SuggestionChip: View {
     let text: String
     let action: () -> Void
 
+    @Environment(\.isEnabled) private var isEnabled
+    @State private var isHovered = false
+
     var body: some View {
         Button(action: self.action) {
             Text(self.text)
                 .font(.caption)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(.quaternary)
-                .clipShape(Capsule())
+                .background(.quaternary, in: Capsule())
+                // Highlights on hover, as Spotlight's results do.
+                .background(self.isHovered && self.isEnabled ? Color.primary.opacity(0.08) : Color.clear, in: Capsule())
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .onHover { self.isHovered = $0 }
     }
 }
 
