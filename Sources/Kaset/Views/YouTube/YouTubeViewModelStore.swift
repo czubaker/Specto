@@ -17,7 +17,7 @@ final class YouTubeViewModelStore {
         didSet {
             // A page that left the stack may never report it (see below).
             let videoIds = Set(self.navigationPath.compactMap(\.watchVideoId))
-            self.watchPageAsks.removeAll { !videoIds.contains($0.videoId) }
+            self.watchPages.removeAll { !videoIds.contains($0.videoId) }
         }
     }
 
@@ -29,28 +29,35 @@ final class YouTubeViewModelStore {
     private(set) var history: YouTubeHistoryViewModel
     private(set) var playlists: YouTubePlaylistsViewModel
     private(set) var notifications: YouTubeNotificationsViewModel
-    /// The Ask Gemini conversations of the watch pages in the stack, oldest
-    /// first, for the window's toolbar to show the button beside Search (a
-    /// page's own toolbar items would land after the account menu). A watch
-    /// page that another page covers gets no `onDisappear`, so the toolbar
-    /// asks for the one on top of the path (`watchPageAskOnTop`) rather
-    /// than trusting the last page to appear.
-    private(set) var watchPageAsks: [(videoId: String, ask: YouTubeAskViewModel)] = []
+    /// What the window reaches on a watch page: its Ask Gemini conversation
+    /// (the toolbar's button beside Search; a page's own toolbar items would
+    /// land after the account menu) and its lyrics (Find Lyrics in the
+    /// account menu).
+    struct WatchPage {
+        let videoId: String
+        let ask: YouTubeAskViewModel
+        let lyrics: YouTubeLyricsViewModel
+    }
 
-    /// The Ask conversation of the watch page on top of the stack, if a
-    /// watch page is on top.
-    var watchPageAskOnTop: YouTubeAskViewModel? {
+    /// The watch pages in the stack, oldest first. A watch page that another
+    /// page covers gets no `onDisappear`, so the window asks for the one on
+    /// top of the path (`watchPageOnTop`) rather than trusting the last page
+    /// to appear.
+    private(set) var watchPages: [WatchPage] = []
+
+    /// The watch page on top of the stack, if a watch page is on top.
+    var watchPageOnTop: WatchPage? {
         guard let videoId = self.navigationPath.last?.watchVideoId else { return nil }
-        return self.watchPageAsks.last { $0.videoId == videoId }?.ask
+        return self.watchPages.last { $0.videoId == videoId }
     }
 
-    func registerWatchPageAsk(_ ask: YouTubeAskViewModel, videoId: String) {
-        guard !self.watchPageAsks.contains(where: { $0.ask === ask }) else { return }
-        self.watchPageAsks.append((videoId: videoId, ask: ask))
+    func registerWatchPage(_ page: WatchPage) {
+        guard !self.watchPages.contains(where: { $0.ask === page.ask }) else { return }
+        self.watchPages.append(page)
     }
 
-    func unregisterWatchPageAsk(_ ask: YouTubeAskViewModel) {
-        self.watchPageAsks.removeAll { $0.ask === ask }
+    func unregisterWatchPage(ask: YouTubeAskViewModel) {
+        self.watchPages.removeAll { $0.ask === ask }
     }
 
     init(client: any YouTubeClientProtocol) {

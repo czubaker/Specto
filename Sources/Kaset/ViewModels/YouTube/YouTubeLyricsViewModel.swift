@@ -24,6 +24,19 @@ final class YouTubeLyricsViewModel {
     private(set) var offset: TimeInterval = 0
     /// What the lookup searches for; editable.
     var query: YouTubeLyricsQuery
+    /// Whether the watch page shows the lyrics panel: once lyrics were
+    /// found, or once the user chose to search by hand. Find Lyrics lives
+    /// in the account menu, so the panel stays off the page until then.
+    private(set) var showsPanel = false
+    /// Whether this video can show lyrics (not live, no live chat, lyrics
+    /// on in the watch page's layout); set by the watch page.
+    var isAvailable = false
+    /// The video's length for the length check; set by the watch page.
+    var durationProvider: (@MainActor () -> TimeInterval?)?
+    /// A short note for the page after a lookup the user asked for found
+    /// nothing or failed, while the panel is off the page.
+    private(set) var notice: String?
+    private var isUserLookup = false
 
     let videoId: String
     private let lookup: YouTubeLyricsLookup
@@ -74,8 +87,29 @@ final class YouTubeLyricsViewModel {
 
     /// Looks the lyrics up, replacing a lookup in progress.
     func find(duration: TimeInterval?) {
+        self.startLookup(duration: duration, isUserLookup: false)
+    }
+
+    /// Find Lyrics in the account menu: looks them up and, when that finds
+    /// nothing, leaves a note rather than an empty panel.
+    func findLyrics() {
+        self.notice = nil
+        self.startLookup(duration: self.durationProvider?(), isUserLookup: true)
+    }
+
+    private func startLookup(duration: TimeInterval?, isUserLookup: Bool) {
         self.task?.cancel()
-        self.task = Task { await self.run(duration: duration) }
+        self.task = Task { await self.lookUp(duration: duration, isUserLookup: isUserLookup) }
+    }
+
+    /// One lookup, asked for by the user or not; internal so tests can await it.
+    func lookUp(duration: TimeInterval?, isUserLookup: Bool) async {
+        self.isUserLookup = isUserLookup
+        await self.run(duration: duration)
+    }
+
+    func clearNotice() {
+        self.notice = nil
     }
 
     /// Looks up what the user typed, as free text, taking the closest song
@@ -84,6 +118,7 @@ final class YouTubeLyricsViewModel {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         self.query = YouTubeLyricsQuery(artist: nil, title: trimmed)
+        self.isUserLookup = false
         self.task?.cancel()
         self.task = Task { await self.run(duration: duration, enforcingLength: false) }
     }
@@ -92,6 +127,8 @@ final class YouTubeLyricsViewModel {
     func showSearch() {
         self.task?.cancel()
         self.generation += 1
+        self.notice = nil
+        self.showsPanel = true
         self.state = .editing
     }
 
@@ -116,6 +153,16 @@ final class YouTubeLyricsViewModel {
             guard generation == self.generation, !Task.isCancelled else { return }
             self.logger.error("YouTube lyrics lookup failed: \(error.localizedDescription)")
             self.state = .failed
+        }
+        switch self.state {
+        case .found:
+            self.showsPanel = true
+        case .notFound where self.isUserLookup && !self.showsPanel:
+            self.notice = String(localized: "No lyrics found for “\(self.query.text)”.")
+        case .failed where self.isUserLookup && !self.showsPanel:
+            self.notice = String(localized: "Couldn’t reach LRCLib.")
+        default:
+            break
         }
     }
 }

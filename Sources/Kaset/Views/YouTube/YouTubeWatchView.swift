@@ -22,11 +22,17 @@ struct YouTubeWatchView: View {
     @Environment(YouTubePlayerService.self) private var youtubePlayer
     @Environment(YouTubeViewModelStore.self) private var youtubeStore: YouTubeViewModelStore?
     @State private var viewModel: YouTubeWatchViewModel
+    /// The song's lyrics: Find Lyrics in the account menu looks them up, and
+    /// the panel comes in once they're found.
+    @State private var lyrics: YouTubeLyricsViewModel
 
     init(video: YouTubeVideo, client: any YouTubeClientProtocol) {
         self.video = video
         self._viewModel = State(
             initialValue: YouTubeWatchViewModel(video: video, client: client)
+        )
+        self._lyrics = State(
+            initialValue: YouTubeLyricsViewModel(videoId: video.videoId, title: video.title, channelName: video.channelName)
         )
     }
 
@@ -109,8 +115,8 @@ struct YouTubeWatchView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                    let liveChat = self.shows(.liveChat) ? self.viewModel.data.liveChatContinuation : nil
-                    let showsLyrics = self.shows(.lyrics) && !self.video.isLive && liveChat == nil
+                    let liveChat = self.liveChat
+                    let showsLyrics = self.lyricsAvailable && self.lyrics.showsPanel
                     if liveChat != nil || showsLyrics || self.shows(.related) {
                         VStack(alignment: .leading, spacing: 16) {
                             if let liveChat {
@@ -121,12 +127,9 @@ struct YouTubeWatchView: View {
                                 )
                             }
                             if showsLyrics {
-                                YouTubeLyricsPanel(
-                                    video: self.video,
-                                    title: self.viewModel.data.videoTitle ?? self.video.title,
-                                    channelName: self.viewModel.data.channel?.name ?? self.video.channelName
-                                )
-                                .id(self.video.videoId)
+                                YouTubeLyricsPanel(model: self.lyrics)
+                                    .id(self.video.videoId)
+                                    .transition(.opacity)
                             }
                             if self.shows(.related) {
                                 self.relatedColumn
@@ -150,13 +153,51 @@ struct YouTubeWatchView: View {
         .navigationTitle(String(localized: ""))
         // Let the ambient reach under the nav bar, like the other accent pages.
         .toolbarBackgroundVisibility(.hidden, for: .automatic)
-        // The window's toolbar shows the Ask button beside Search while
-        // this page is on top of the stack.
+        // The window shows the Ask button beside Search, and Find Lyrics in
+        // the account menu, while this page is on top of the stack.
         .onAppear {
-            self.youtubeStore?.registerWatchPageAsk(self.viewModel.ask, videoId: self.video.videoId)
+            self.lyrics.durationProvider = { [youtubePlayer, video] in
+                Self.lyricsDuration(of: video, player: youtubePlayer)
+            }
+            self.youtubeStore?.registerWatchPage(
+                .init(videoId: self.video.videoId, ask: self.viewModel.ask, lyrics: self.lyrics)
+            )
         }
         .onDisappear {
-            self.youtubeStore?.unregisterWatchPageAsk(self.viewModel.ask)
+            self.lyrics.cancel()
+            self.youtubeStore?.unregisterWatchPage(ask: self.viewModel.ask)
+        }
+        .onChange(of: self.lyricsAvailable, initial: true) { _, available in
+            self.lyrics.isAvailable = available
+        }
+        .onChange(of: self.lyricsQueryKey, initial: true) {
+            self.lyrics.updateQuery(
+                title: self.viewModel.data.videoTitle ?? self.video.title,
+                channelName: self.viewModel.data.channel?.name ?? self.video.channelName
+            )
+        }
+        // With Find Lyrics Automatically on (Settings), looks up by itself
+        // once the video's length is known, so the length check can turn
+        // away songs that aren't this video.
+        .task(id: "\(self.settings.youtubeLyricsAutoFind)|\(self.lyricsAvailable)|\(self.lyricsDurationKnown)") {
+            if self.settings.youtubeLyricsAutoFind, self.lyricsAvailable, self.lyrics.state == .idle,
+               let duration = Self.lyricsDuration(of: self.video, player: self.youtubePlayer)
+            {
+                self.lyrics.find(duration: duration)
+            }
+        }
+        .animation(AppAnimation.standard, value: self.lyrics.showsPanel)
+        .overlay(alignment: .top) {
+            if let notice = self.lyrics.notice {
+                ToastView(message: notice) {
+                    self.lyrics.clearNotice()
+                }
+                .padding(.top, 12)
+                .task(id: notice) {
+                    try? await Task.sleep(for: .seconds(4))
+                    self.lyrics.clearNotice()
+                }
+            }
         }
         .overlay {
             YouTubeWatchAskOverlay(videoId: self.video.videoId, viewModel: self.viewModel.ask)
@@ -319,6 +360,33 @@ struct YouTubeWatchView: View {
 
     /// Whether the user's watch page layout shows `element`, given what the
     /// player bar shows.
+    private var liveChat: String? {
+        self.shows(.liveChat) ? self.viewModel.data.liveChatContinuation : nil
+    }
+
+    /// Whether this video can show lyrics: they're on in the page's layout,
+    /// and it's neither live nor showing a live chat.
+    private var lyricsAvailable: Bool {
+        self.shows(.lyrics) && !self.video.isLive && self.liveChat == nil
+    }
+
+    private var lyricsQueryKey: String {
+        "\(self.viewModel.data.videoTitle ?? self.video.title)|\(self.viewModel.data.channel?.name ?? self.video.channelName ?? "")"
+    }
+
+    private var lyricsDurationKnown: Bool {
+        Self.lyricsDuration(of: self.video, player: self.youtubePlayer) != nil
+    }
+
+    /// The video's length, so a song of another length isn't taken for it:
+    /// the player's while it plays this video, else the listed one.
+    static func lyricsDuration(of video: YouTubeVideo, player: YouTubePlayerService) -> TimeInterval? {
+        if player.currentVideo?.videoId == video.videoId, player.duration > 0 {
+            return player.duration
+        }
+        return video.lengthText.flatMap(YouTubeLyricsPanel.seconds(fromLength:))
+    }
+
     private func shows(_ element: YouTubeWatchPageElement) -> Bool {
         self.settings.youtubeWatchPage.shows(
             element,

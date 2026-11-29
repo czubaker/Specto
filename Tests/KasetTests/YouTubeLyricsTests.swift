@@ -145,6 +145,35 @@ struct YouTubeLyricsTests {
         #expect(model.state == .editing)
     }
 
+    @Test("The panel comes in once lyrics are found or the user searches; a miss leaves a note")
+    func panelVisibility() async {
+        var lookup = YouTubeLyricsLookup()
+        lookup.fetch = { url in
+            let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            let found = query.contains { $0.value == "Song" }
+            return try JSONSerialization.data(withJSONObject: found ? [Self.result("Song", duration: 180)] : [])
+        }
+        let missing = YouTubeLyricsViewModel(videoId: "video02", title: "Nobody - Nothing", channelName: nil, lookup: lookup)
+        #expect(!missing.showsPanel)
+
+        // Looked up by itself (Find Lyrics Automatically): a miss says nothing.
+        await missing.lookUp(duration: 180, isUserLookup: false)
+        #expect(missing.state == .notFound && !missing.showsPanel && missing.notice == nil)
+
+        // Asked for from the menu: a miss leaves a note, not an empty panel.
+        await missing.lookUp(duration: 180, isUserLookup: true)
+        #expect(!missing.showsPanel)
+        #expect(missing.notice != nil)
+
+        // Searching by hand brings the panel in, with its field.
+        missing.showSearch()
+        #expect(missing.showsPanel && missing.state == .editing && missing.notice == nil)
+
+        let found = YouTubeLyricsViewModel(videoId: "video03", title: "Artist - Song", channelName: "Artist", lookup: lookup)
+        await found.lookUp(duration: 180, isUserLookup: true)
+        #expect(found.showsPanel && found.notice == nil)
+    }
+
     @Test("The query follows the watch page's title until something is looked up")
     func queryFollowsTitle() async {
         var lookup = YouTubeLyricsLookup()

@@ -146,6 +146,45 @@ struct AccountMenuContentTests {
         #expect(Self.actions(state).contains(.customizeTabs))
     }
 
+    @Test("Tabs switched off in the bar open from the menu, checked when on screen")
+    func hiddenTabsOpenFromTheMenu() {
+        let state = AccountMenuState(
+            account: .signedOut,
+            tabs: [
+                AccountMenuState.Tab(id: "Home", title: "Home", isVisible: true, canHide: true),
+                AccountMenuState.Tab(id: "Explore", title: "Explore", isVisible: false, canHide: true, isSelected: true),
+                AccountMenuState.Tab(id: "Shorts", title: "Shorts", isVisible: false, canHide: true),
+            ]
+        )
+        let entries = AccountMenuContent.entries(for: state)
+        let topLevel = Self.toggles(in: entries.filter {
+            if case .submenu = $0 {
+                return false
+            }
+            return true
+        })
+        #expect(topLevel.contains { $0.action == .openTab(id: "Explore") && $0.isOn })
+        #expect(topLevel.contains { $0.action == .openTab(id: "Shorts") && !$0.isOn })
+        #expect(!Self.actions(state).contains(.openTab(id: "Home")))
+    }
+
+    @Test("Find Lyrics follows the watch page's lookup")
+    func findLyrics() {
+        var state = AccountMenuState(account: .signedOut, source: .video)
+        #expect(!Self.actions(state).contains(.findLyrics))
+
+        state.lyrics = .canFind
+        #expect(Self.actions(state).contains(.findLyrics))
+        #expect(!Self.actions(state).contains(.searchLyricsAgain))
+
+        state.lyrics = .canSearchAgain
+        #expect(Self.actions(state).contains(.findLyrics))
+        #expect(Self.actions(state).contains(.searchLyricsAgain))
+
+        state.source = .music
+        #expect(!Self.actions(state).contains(.findLyrics))
+    }
+
     @Test("Appearance checks the current choice")
     func appearance() {
         let state = AccountMenuState(account: .signedOut, appearance: .dark)

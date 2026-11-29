@@ -3,26 +3,14 @@ import SwiftUI
 // MARK: - YouTubeLyricsPanel
 
 /// The song's lyrics beside a music video, from LRCLib: synced lines follow
-/// the video and seek it when clicked. Looked up when asked, or for every
-/// video with Find Automatically on. Adapted from KasetPlus
-/// (github.com/Yoddikko/kasetPlus, MIT).
+/// the video and seek it when clicked. The watch page owns the lookup and
+/// shows this panel once lyrics are found (Find Lyrics in the account menu,
+/// or Find Lyrics Automatically in Settings), or once the user searches by
+/// hand. Adapted from KasetPlus (github.com/Yoddikko/kasetPlus, MIT).
 struct YouTubeLyricsPanel: View {
-    @Environment(YouTubePlayerService.self) private var youtubePlayer
-    @Bindable private var settings = SettingsManager.shared
-    let title: String
-    let channelName: String?
-    /// The length YouTube lists for the video, until the player reports one.
-    private let listedDuration: TimeInterval?
+    let model: YouTubeLyricsViewModel
 
-    @State private var model: YouTubeLyricsViewModel
     @State private var searchText = ""
-
-    init(video: YouTubeVideo, title: String, channelName: String?) {
-        self.title = title
-        self.channelName = channelName
-        self.listedDuration = video.lengthText.flatMap(YouTubeLyricsPanel.seconds(fromLength:))
-        _model = State(initialValue: YouTubeLyricsViewModel(videoId: video.videoId, title: title, channelName: channelName))
-    }
 
     /// "3:33" or "1:02:03" in seconds.
     static func seconds(fromLength text: String) -> TimeInterval? {
@@ -51,34 +39,14 @@ struct YouTubeLyricsPanel: View {
         }
         .frame(height: self.isShowingLyrics ? 420 : nil)
         .youtubeWatchPanel()
-        .onChange(of: "\(self.title)|\(self.channelName ?? "")", initial: true) {
-            self.model.updateQuery(title: self.title, channelName: self.channelName)
-        }
-        // Looks up by itself only once the video's length is known, so the
-        // length check can turn away songs that aren't this video.
-        .task(id: "\(self.settings.youtubeLyricsAutoFind)|\(self.duration != nil)") {
-            if self.settings.youtubeLyricsAutoFind, self.model.state == .idle, let duration = self.duration {
-                self.model.find(duration: duration)
-            }
-        }
-        .onDisappear {
-            self.model.cancel()
-        }
     }
 
     @ViewBuilder
     private var content: some View {
         switch self.model.state {
         case .idle:
-            VStack(alignment: .leading, spacing: 10) {
-                Button(String(localized: "Find Lyrics")) {
-                    self.model.find(duration: self.duration)
-                }
-                .compatGlassButton()
-                .controlSize(.small)
-                self.autoFindToggle
-            }
-            .padding(12)
+            // Not shown: the page brings the panel in once there's something.
+            EmptyView()
         case .searching:
             self.note(String(localized: "Looking for “\(self.model.query.text)” on LRCLib…"))
                 .padding(12)
@@ -92,7 +60,6 @@ struct YouTubeLyricsPanel: View {
                     self.note(String(localized: "No lyrics found for “\(self.model.query.text)”."))
                 }
                 self.searchField
-                self.autoFindToggle
             }
             .padding(12)
         }
@@ -130,7 +97,6 @@ struct YouTubeLyricsPanel: View {
                         self.searchText = self.model.query.text
                         self.model.showSearch()
                     }
-                    Toggle(String(localized: "Find Automatically"), isOn: self.$settings.youtubeLyricsAutoFind)
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }
@@ -189,20 +155,13 @@ struct YouTubeLyricsPanel: View {
             .textFieldStyle(.roundedBorder)
             .controlSize(.small)
             .onSubmit {
-                self.model.search(self.searchText, duration: self.duration)
+                self.model.search(self.searchText, duration: self.model.durationProvider?())
             }
             .onAppear {
                 if self.searchText.isEmpty {
                     self.searchText = self.model.query.text
                 }
             }
-    }
-
-    private var autoFindToggle: some View {
-        Toggle(String(localized: "Find Automatically"), isOn: self.$settings.youtubeLyricsAutoFind)
-            .toggleStyle(.checkbox)
-            .controlSize(.small)
-            .help(String(localized: "Look up lyrics on LRCLib for every video you open."))
     }
 
     private func note(_ text: String) -> some View {
@@ -222,15 +181,6 @@ struct YouTubeLyricsPanel: View {
             return true
         }
         return false
-    }
-
-    /// The video's length, so a song of another length isn't taken for it:
-    /// the player's while it plays this video, else the listed one.
-    private var duration: TimeInterval? {
-        if self.youtubePlayer.currentVideo?.videoId == self.model.videoId, self.youtubePlayer.duration > 0 {
-            return self.youtubePlayer.duration
-        }
-        return self.listedDuration
     }
 }
 

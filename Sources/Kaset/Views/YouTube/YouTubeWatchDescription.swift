@@ -3,7 +3,9 @@ import SwiftUI
 // MARK: - YouTubeWatchDescription
 
 /// The video's description under its title, three lines until expanded, with
-/// its links and timestamps clickable.
+/// its links and timestamps clickable. While collapsed, a click anywhere on
+/// it expands it, as on youtube.com; Show More does too, and Show Less
+/// folds it again.
 struct YouTubeWatchDescription: View {
     let text: String
     /// Timestamps up to this many seconds seek the video; 0 links none.
@@ -22,9 +24,12 @@ struct YouTubeWatchDescription: View {
                 .youtubeSeekLinks(self.youtubePlayer)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
+            // Sets the state it shows rather than toggling: while collapsed,
+            // the block's own click expands it in the same click.
+            let expands = !self.isExpanded
             Button {
                 withAnimation(AppAnimation.quick) {
-                    self.isExpanded.toggle()
+                    self.isExpanded = expands
                 }
             } label: {
                 Text(self.isExpanded ? String(localized: "Show Less") : String(localized: "Show More"))
@@ -35,6 +40,17 @@ struct YouTubeWatchDescription: View {
         }
         .padding(12)
         .youtubeWatchPanel()
+        .contentShape(.rect)
+        // Alongside the text's own selection and links, which a plain tap
+        // gesture would lose to; only while collapsed, so Show Less folds it.
+        .simultaneousGesture(
+            TapGesture().onEnded {
+                withAnimation(AppAnimation.quick) {
+                    self.isExpanded = true
+                }
+            },
+            including: self.isExpanded ? .subviews : .all
+        )
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Description"))
     }

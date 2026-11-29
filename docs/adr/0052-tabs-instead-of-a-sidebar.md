@@ -72,7 +72,9 @@ customization and pinning playlists to the sidebar, which the user gave up.
   off; the customization sheet's Sidebar page became a Tabs page, for both
   sources, which orders them (and turns them on and off) with a preview of the
   capsule. View → Customize Tabs…, and Customize Tabs… beside Customize
-  Player Bar… in the Music and YouTube settings panes, open it.
+  Player Bar… in the Music and YouTube settings panes, open it. A tab that's
+  off stays one click away: the account menu lists the switched-off tabs
+  right under the account, checked while their page is on screen.
 - **The account menu** (`AccountMenuButton`; its contents are data,
   `AccountMenuContent`, so each state is testable) holds what the sidebar's
   footer and the toolbar held: the account (a header with its name), Switch

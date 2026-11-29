@@ -37,6 +37,7 @@ enum AccountMenuAction: Hashable {
     case signOut
     case settings
     case toggleTab(id: String)
+    case openTab(id: String)
     case customizeTabs
     case switchSource
     case appearance(AppAppearance)
@@ -47,6 +48,8 @@ enum AccountMenuAction: Hashable {
     case newPlaylist
     case customizePlayerBar
     case customizeWatchPage
+    case findLyrics
+    case searchLyricsAgain
 }
 
 // MARK: - AccountMenuEntry
@@ -100,6 +103,8 @@ struct AccountMenuState {
         let title: String
         let isVisible: Bool
         let canHide: Bool
+        /// Whether its page is the one on screen.
+        var isSelected = false
     }
 
     var account: Account
@@ -114,6 +119,16 @@ struct AccountMenuState {
     var canZoomOut = false
     var supportsCommandBar = false
     var canCreatePlaylist = false
+    /// Find Lyrics for the YouTube watch page on top, when it can show lyrics.
+    var lyrics: Lyrics?
+
+    enum Lyrics: Equatable {
+        /// Nothing looked up yet.
+        case canFind
+        case searching
+        /// Looked up: found (the panel is on the page), not found, or failed.
+        case canSearchAgain
+    }
 }
 
 // MARK: - AccountMenuContent
@@ -126,6 +141,14 @@ enum AccountMenuContent {
     static func entries(for state: AccountMenuState) -> [AccountMenuEntry] {
         var entries = self.accountEntries(for: state)
         entries.append(.divider(id: "account"))
+        // The sections switched off in Tabs in Bar stay a click away here.
+        let hiddenTabs = state.tabs.filter { !$0.isVisible }
+        if !hiddenTabs.isEmpty {
+            entries += hiddenTabs.map { tab in
+                .toggle(.openTab(id: tab.id), title: tab.title, isOn: tab.isSelected)
+            }
+            entries.append(.divider(id: "hiddenTabs"))
+        }
         entries += self.appEntries(for: state)
         let sourceEntries = self.sourceEntries(for: state)
         if !sourceEntries.isEmpty {
@@ -247,11 +270,27 @@ enum AccountMenuContent {
     private static func sourceEntries(for state: AccountMenuState) -> [AccountMenuEntry] {
         switch state.source {
         case .video:
-            return [
+            var entries: [AccountMenuEntry] = [
                 .button(.refresh, title: String(localized: "Refresh"), systemImage: "arrow.clockwise"),
                 .button(.zoomIn, title: String(localized: "Zoom In"), systemImage: "plus.magnifyingglass", isEnabled: state.canZoomIn),
                 .button(.zoomOut, title: String(localized: "Zoom Out"), systemImage: "minus.magnifyingglass", isEnabled: state.canZoomOut),
             ]
+            // The watch page's lyrics: the panel comes in once they're found.
+            switch state.lyrics {
+            case .canFind, .searching:
+                entries.append(.button(
+                    .findLyrics,
+                    title: String(localized: "Find Lyrics"),
+                    systemImage: "quote.bubble",
+                    isEnabled: state.lyrics == .canFind
+                ))
+            case .canSearchAgain:
+                entries.append(.button(.findLyrics, title: String(localized: "Find Lyrics"), systemImage: "quote.bubble"))
+                entries.append(.button(.searchLyricsAgain, title: String(localized: "Search Again…"), systemImage: "magnifyingglass"))
+            case nil:
+                break
+            }
+            return entries
         case .music:
             var entries: [AccountMenuEntry] = []
             if state.supportsCommandBar {

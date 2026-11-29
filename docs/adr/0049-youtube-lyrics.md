@@ -28,9 +28,15 @@ free-form title instead of a song and an artist, and most videos aren't songs.
   is remembered (the last 300). Synced lines show whenever LRCLib has them. A video
   that isn't a song finds nothing instead of someone else's lyrics.
 - **When.** A Lyrics panel sits beside the video, above Related, as a watch
-  page element. It looks lyrics up when the user clicks Find Lyrics, or for
-  every video with Find Automatically on (off by default), since each lookup
-  sends the video's title to LRCLib. The automatic lookup waits until the
+  page element, but only once there are lyrics to show (or once the user
+  searches by hand): Find Lyrics is in the account menu (ADR-0052) while a
+  watch page is on top, and a lookup that finds nothing leaves a short note
+  instead of an empty panel, with Search Again… beside Find Lyrics in the
+  menu. Settings → YouTube → Find Lyrics Automatically looks up every video
+  (off by default; the panel's own checkbox went away), since each lookup
+  sends the video's title to LRCLib. The watch page owns the lookup
+  (`YouTubeLyricsViewModel`) and registers it with `YouTubeViewModelStore`
+  for the menu. The automatic lookup waits until the
   video's length is known (the player's, or the length YouTube lists), so the
   length check always applies. Synced lines follow the video and seek it
   when clicked, through the same `SyncedLyricsDisplayView` YouTube Music uses.
@@ -41,6 +47,6 @@ free-form title instead of a song and an artist, and most videos aren't songs.
 ## Consequences
 
 - One or two LRCLib requests per lookup; none unless the user asks or turns
-  on Find Automatically.
+  on Find Lyrics Automatically.
 - Covers, remixes, and live versions of other lengths find nothing until the
   user searches by hand; videos with an intro need the offset set once.

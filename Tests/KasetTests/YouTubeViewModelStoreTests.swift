@@ -4,35 +4,41 @@ import Testing
 @Suite("YouTubeViewModelStore", .serialized, .tags(.viewModel))
 @MainActor
 struct YouTubeViewModelStoreTests {
-    @Test("The toolbar's Ask follows the watch page on top of the stack")
-    func watchPageAskFollowsTopOfStack() {
+    @Test("The window reaches the watch page on top of the stack")
+    func watchPageOnTopFollowsTheStack() {
         let client = MockYouTubeClient()
         let sut = YouTubeViewModelStore(client: client)
-        let first = MockYouTubeClient.makeVideo(videoId: "first")
-        let second = MockYouTubeClient.makeVideo(videoId: "second")
-        let firstAsk = YouTubeAskViewModel(videoID: "first", client: client)
-        let secondAsk = YouTubeAskViewModel(videoID: "second", client: client)
+        func page(_ videoId: String) -> YouTubeViewModelStore.WatchPage {
+            .init(
+                videoId: videoId,
+                ask: YouTubeAskViewModel(videoID: videoId, client: client),
+                lyrics: YouTubeLyricsViewModel(videoId: videoId, title: videoId, channelName: nil)
+            )
+        }
+        let first = page("first")
+        let second = page("second")
 
-        sut.navigationPath = [.watch(first)]
-        sut.registerWatchPageAsk(firstAsk, videoId: "first")
-        #expect(sut.watchPageAskOnTop === firstAsk)
+        sut.navigationPath = [.watch(MockYouTubeClient.makeVideo(videoId: "first"))]
+        sut.registerWatchPage(first)
+        #expect(sut.watchPageOnTop?.ask === first.ask)
+        #expect(sut.watchPageOnTop?.lyrics === first.lyrics)
 
         // A channel covers the watch page, which reports no disappearance.
         sut.navigationPath.append(.channel(channelId: "UCtest"))
-        #expect(sut.watchPageAskOnTop == nil)
+        #expect(sut.watchPageOnTop == nil)
 
         // A related video on top, then Back to the first one.
-        sut.navigationPath.append(.watch(second))
-        sut.registerWatchPageAsk(secondAsk, videoId: "second")
-        #expect(sut.watchPageAskOnTop === secondAsk)
+        sut.navigationPath.append(.watch(MockYouTubeClient.makeVideo(videoId: "second")))
+        sut.registerWatchPage(second)
+        #expect(sut.watchPageOnTop?.ask === second.ask)
         sut.navigationPath.removeLast(2)
-        sut.unregisterWatchPageAsk(secondAsk)
-        #expect(sut.watchPageAskOnTop === firstAsk)
+        sut.unregisterWatchPage(ask: second.ask)
+        #expect(sut.watchPageOnTop?.ask === first.ask)
 
-        // Leaving the stack drops the page's conversation even unreported.
+        // Leaving the stack drops the page even unreported.
         sut.navigationPath = []
-        #expect(sut.watchPageAskOnTop == nil)
-        #expect(sut.watchPageAsks.isEmpty)
+        #expect(sut.watchPageOnTop == nil)
+        #expect(sut.watchPages.isEmpty)
     }
 
     @Test("Guest refresh reloads public video feeds")

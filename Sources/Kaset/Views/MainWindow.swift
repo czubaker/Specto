@@ -617,7 +617,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             selectMusicTab: { self.selectMusicTab($0) },
             selectYouTubeTab: { self.selectYouTubeTab($0) },
             search: { self.openSearch() },
-            watchPageAsk: self.settings.appSource == .video ? self.youtubeStore.watchPageAskOnTop : nil,
+            watchPageAsk: self.settings.appSource == .video ? self.youtubeStore.watchPageOnTop?.ask : nil,
             notifications: self.settings.appSource == .video && self.hasPersonalAccount
                 ? self.youtubeStore.notifications
                 : nil,
@@ -724,7 +724,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             canZoomIn: isGridOnScreen && YouTubeGridZoom.zoomedIn(from: zoom) != nil,
             canZoomOut: isGridOnScreen && YouTubeGridZoom.zoomedOut(from: zoom) != nil,
             supportsCommandBar: self.supportsCommandBarUI,
-            canCreatePlaylist: self.settings.appSource == .music && self.hasPersonalAccount && !self.toolbarState.isCreatingPlaylist
+            canCreatePlaylist: self.settings.appSource == .music && self.hasPersonalAccount && !self.toolbarState.isCreatingPlaylist,
+            lyrics: self.settings.appSource == .video ? self.watchPageLyricsMenuState : nil
         )
     }
 
@@ -734,12 +735,24 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         case .music:
             let layout = self.settings.musicTabs
             return layout.order.map { tab in
-                AccountMenuState.Tab(id: tab.id, title: tab.displayName, isVisible: layout.isVisible(tab), canHide: layout.canHide(tab))
+                AccountMenuState.Tab(
+                    id: tab.id,
+                    title: tab.displayName,
+                    isVisible: layout.isVisible(tab),
+                    canHide: layout.canHide(tab),
+                    isSelected: self.navigationSelection == tab
+                )
             }
         case .video:
             let layout = self.settings.youtubeTabs
             return layout.order.map { tab in
-                AccountMenuState.Tab(id: tab.id, title: tab.displayName, isVisible: layout.isVisible(tab), canHide: layout.canHide(tab))
+                AccountMenuState.Tab(
+                    id: tab.id,
+                    title: tab.displayName,
+                    isVisible: layout.isVisible(tab),
+                    canHide: layout.canHide(tab),
+                    isSelected: self.youtubeNavigationSelection == tab
+                )
             }
         }
     }
@@ -765,6 +778,17 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             self.openSettings()
         case let .toggleTab(id):
             self.toggleTab(id: id)
+        case let .openTab(id):
+            switch self.settings.appSource {
+            case .music:
+                if let tab = NavigationItem.tab(id: id) {
+                    self.selectMusicTab(tab)
+                }
+            case .video:
+                if let tab = YouTubeNavigationItem.tab(id: id) {
+                    self.selectYouTubeTab(tab)
+                }
+            }
         case .customizeTabs:
             PlayerBarCustomization.shared.present(for: self.settings.appSource, page: .tabs)
         case .switchSource:
@@ -785,6 +809,20 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             PlayerBarCustomization.shared.present(for: self.settings.appSource)
         case .customizeWatchPage:
             PlayerBarCustomization.shared.presentWatchPage()
+        case .findLyrics:
+            self.youtubeStore.watchPageOnTop?.lyrics.findLyrics()
+        case .searchLyricsAgain:
+            self.youtubeStore.watchPageOnTop?.lyrics.showSearch()
+        }
+    }
+
+    /// Find Lyrics in the account menu, for the watch page on top.
+    private var watchPageLyricsMenuState: AccountMenuState.Lyrics? {
+        guard let lyrics = self.youtubeStore.watchPageOnTop?.lyrics, lyrics.isAvailable else { return nil }
+        switch lyrics.state {
+        case .idle: return .canFind
+        case .searching: return .searching
+        case .found, .notFound, .failed, .editing: return .canSearchAgain
         }
     }
 
