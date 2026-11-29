@@ -125,8 +125,7 @@ final class SearchViewUITests: KasetUITestCase {
 
         navigateToSearch()
 
-        let title = app.staticTexts["Search"]
-        XCTAssertTrue(waitForElement(title), "Search title should be visible")
+        XCTAssertTrue(self.waitForPage(titled: "Search"), "Search title should be visible")
     }
 
     func testReselectingSearchPopsNestedNavigationToRoot() {

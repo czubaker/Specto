@@ -11,8 +11,7 @@ final class LibraryViewUITests: KasetUITestCase {
         navigateToLibrary()
 
         // Verify Library title is displayed
-        let title = app.staticTexts["Library"]
-        XCTAssertTrue(waitForElement(title), "Library title should be visible")
+        XCTAssertTrue(self.waitForPage(titled: "Library"), "Library title should be visible")
     }
 
     func testLibraryViewShowsLoadingState() {
@@ -21,8 +20,7 @@ final class LibraryViewUITests: KasetUITestCase {
         navigateToLibrary()
 
         // Should eventually show content or loading
-        let title = app.staticTexts["Library"]
-        XCTAssertTrue(waitForElement(title, timeout: 10))
+        XCTAssertTrue(self.waitForPage(titled: "Library", timeout: 10))
     }
 
     // MARK: - Playlist Display
@@ -51,14 +49,13 @@ final class LibraryViewUITests: KasetUITestCase {
 
     // MARK: - Navigation Integration
 
-    func testLibraryNavigationFromSidebar() {
+    func testLibraryNavigationFromTabBar() {
         launchDefault()
 
-        // Navigate to Library via sidebar using accessibility identifier
+        // Navigate to Library with its tab, by accessibility identifier
         navigateToLibrary()
 
-        let title = app.staticTexts["Library"]
-        XCTAssertTrue(waitForElement(title))
+        XCTAssertTrue(self.waitForPage(titled: "Library"))
     }
 
     // MARK: - Player Bar Integration

@@ -11,8 +11,7 @@ final class HomeViewUITests: KasetUITestCase {
         navigateToHome()
 
         // Verify Home title is displayed
-        let title = app.staticTexts["Home"]
-        XCTAssertTrue(waitForElement(title), "Home title should be visible")
+        XCTAssertTrue(self.waitForPage(titled: "Home"), "Home title should be visible")
     }
 
     func testHomeViewShowsLoadingState() {
@@ -23,8 +22,7 @@ final class HomeViewUITests: KasetUITestCase {
 
         // The view should eventually load or show content
         // In test mode, it should transition quickly
-        let homeTitle = app.staticTexts["Home"]
-        XCTAssertTrue(waitForElement(homeTitle, timeout: 10))
+        XCTAssertTrue(self.waitForPage(titled: "Home", timeout: 10))
     }
 
     // MARK: - Content Display
@@ -77,12 +75,10 @@ final class HomeViewUITests: KasetUITestCase {
 
         // Navigate to Search
         navigateToSearch()
-        let searchTitle = app.staticTexts["Search"]
-        XCTAssertTrue(waitForElement(searchTitle))
+        XCTAssertTrue(self.waitForPage(titled: "Search"))
 
         // Navigate back to Home
         navigateToHome()
-        let homeTitle = app.staticTexts["Home"]
-        XCTAssertTrue(waitForElement(homeTitle))
+        XCTAssertTrue(self.waitForPage(titled: "Home"))
     }
 }

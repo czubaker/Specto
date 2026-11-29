@@ -10,8 +10,7 @@ final class ExploreViewUITests: KasetUITestCase {
 
         navigateToExplore()
 
-        let title = app.staticTexts["Explore"]
-        XCTAssertTrue(waitForElement(title), "Explore title should be visible")
+        XCTAssertTrue(self.waitForPage(titled: "Explore"), "Explore title should be visible")
     }
 
     func testExploreViewShowsContent() {
@@ -37,13 +36,12 @@ final class ExploreViewUITests: KasetUITestCase {
 
     // MARK: - Navigation
 
-    func testExploreNavigationFromSidebar() {
+    func testExploreNavigationFromTabBar() {
         launchDefault()
 
         navigateToExplore()
 
-        let title = app.staticTexts["Explore"]
-        XCTAssertTrue(waitForElement(title))
+        XCTAssertTrue(self.waitForPage(titled: "Explore"))
     }
 
     // MARK: - Player Bar Integration

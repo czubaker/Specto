@@ -13,7 +13,7 @@ final class AccountSwitcherUITests: KasetUITestCase {
         // Launch with mock accounts to simulate logged-in state
         self.launchWithMockAccounts()
 
-        let profileButton = app.buttons[TestAccessibilityID.SidebarProfile.profileButton]
+        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
         XCTAssertTrue(
             profileButton.waitForExistence(timeout: 30),
             "Profile button should exist when logged in"
@@ -28,11 +28,11 @@ final class AccountSwitcherUITests: KasetUITestCase {
         app.launchEnvironment["MOCK_ACCOUNT_LOADING_DELAY"] = "true"
         app.launch()
 
-        let loadingState = app.otherElements[TestAccessibilityID.SidebarProfile.loadingState]
+        let loadingState = app.otherElements[TestAccessibilityID.AccountMenu.loadingState]
         // Loading state may appear briefly before accounts load
         // This test verifies the loading state identifier exists in the view hierarchy
         XCTAssertTrue(
-            loadingState.waitForExistence(timeout: 5) || app.buttons[TestAccessibilityID.SidebarProfile.profileButton].exists,
+            loadingState.waitForExistence(timeout: 5) || app.buttons[TestAccessibilityID.AccountMenu.button].exists,
             "Either loading state or profile button should be visible"
         )
     }
@@ -45,12 +45,12 @@ final class AccountSwitcherUITests: KasetUITestCase {
         app.launchEnvironment["MOCK_LOGGED_OUT"] = "true"
         app.launch()
 
-        let loggedOutState = app.otherElements[TestAccessibilityID.SidebarProfile.loggedOutState]
+        let loggedOutState = app.otherElements[TestAccessibilityID.AccountMenu.loggedOutState]
         if loggedOutState.waitForExistence(timeout: 10) {
             XCTAssertTrue(loggedOutState.exists, "Logged out state should be visible when not authenticated")
         } else {
             // If mock doesn't trigger logged-out state, verify profile button doesn't show multiple accounts
-            let profileButton = app.buttons[TestAccessibilityID.SidebarProfile.profileButton]
+            let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
             if profileButton.exists {
                 // Profile exists but should not have account switcher functionality
                 XCTAssertTrue(true, "Profile section state is acceptable")
@@ -64,7 +64,7 @@ final class AccountSwitcherUITests: KasetUITestCase {
     func testTappingProfileOpensPopoverWhenMultipleAccounts() {
         self.launchWithMockAccounts(accountCount: 2)
 
-        let profileButton = app.buttons[TestAccessibilityID.SidebarProfile.profileButton]
+        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
         guard profileButton.waitForExistence(timeout: 30) else {
             XCTFail("Profile button should exist")
             return
@@ -87,7 +87,7 @@ final class AccountSwitcherUITests: KasetUITestCase {
     func testTappingProfileOpensGuestModePopoverWhenSingleAccount() {
         self.launchWithMockAccounts(accountCount: 1)
 
-        let profileButton = app.buttons[TestAccessibilityID.SidebarProfile.profileButton]
+        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
         guard profileButton.waitForExistence(timeout: 30) else {
             XCTFail("Profile button should exist")
             return
@@ -109,7 +109,7 @@ final class AccountSwitcherUITests: KasetUITestCase {
     func testPopoverShowsHeader() {
         self.launchWithMockAccounts(accountCount: 2)
 
-        let profileButton = app.buttons[TestAccessibilityID.SidebarProfile.profileButton]
+        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
         guard profileButton.waitForExistence(timeout: 30) else {
             XCTFail("Profile button should exist")
             return
@@ -131,7 +131,7 @@ final class AccountSwitcherUITests: KasetUITestCase {
     func testPopoverShowsAccountList() {
         self.launchWithMockAccounts(accountCount: 3)
 
-        let profileButton = app.buttons[TestAccessibilityID.SidebarProfile.profileButton]
+        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
         guard profileButton.waitForExistence(timeout: 30) else {
             XCTFail("Profile button should exist")
             return
@@ -154,7 +154,7 @@ final class AccountSwitcherUITests: KasetUITestCase {
     func testSelectedAccountHasCheckmark() {
         self.launchWithMockAccounts(accountCount: 2)
 
-        let profileButton = app.buttons[TestAccessibilityID.SidebarProfile.profileButton]
+        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
         guard profileButton.waitForExistence(timeout: 30) else {
             XCTFail("Profile button should exist")
             return
@@ -177,7 +177,7 @@ final class AccountSwitcherUITests: KasetUITestCase {
     func testAccountRowsShowTypeBadges() {
         self.launchWithMockAccounts(accountCount: 2, includeBrandAccount: true)
 
-        let profileButton = app.buttons[TestAccessibilityID.SidebarProfile.profileButton]
+        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
         guard profileButton.waitForExistence(timeout: 30) else {
             XCTFail("Profile button should exist")
             return
@@ -204,7 +204,7 @@ final class AccountSwitcherUITests: KasetUITestCase {
     func testSwitchingAccountUpdatesProfile() {
         self.launchWithMockAccounts(accountCount: 2, includeBrandAccount: true)
 
-        let profileButton = app.buttons[TestAccessibilityID.SidebarProfile.profileButton]
+        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
         guard profileButton.waitForExistence(timeout: 30) else {
             XCTFail("Profile button should exist")
             return
@@ -259,7 +259,7 @@ final class AccountSwitcherUITests: KasetUITestCase {
         _ = libraryContent.waitForExistence(timeout: 5)
 
         // Now switch accounts
-        let profileButton = app.buttons[TestAccessibilityID.SidebarProfile.profileButton]
+        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
         guard profileButton.waitForExistence(timeout: 30) else {
             XCTFail("Profile button should exist")
             return
@@ -301,7 +301,7 @@ final class AccountSwitcherUITests: KasetUITestCase {
     func testClickingOutsideDismissesPopover() {
         self.launchWithMockAccounts(accountCount: 2)
 
-        let profileButton = app.buttons[TestAccessibilityID.SidebarProfile.profileButton]
+        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
         guard profileButton.waitForExistence(timeout: 30) else {
             XCTFail("Profile button should exist")
             return
@@ -337,7 +337,7 @@ final class AccountSwitcherUITests: KasetUITestCase {
     func testPressingEscapeDismissesPopover() {
         self.launchWithMockAccounts(accountCount: 2)
 
-        let profileButton = app.buttons[TestAccessibilityID.SidebarProfile.profileButton]
+        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
         guard profileButton.waitForExistence(timeout: 30) else {
             XCTFail("Profile button should exist")
             return
@@ -364,7 +364,7 @@ final class AccountSwitcherUITests: KasetUITestCase {
     func testSelectingAccountDismissesPopover() {
         self.launchWithMockAccounts(accountCount: 2)
 
-        let profileButton = app.buttons[TestAccessibilityID.SidebarProfile.profileButton]
+        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
         guard profileButton.waitForExistence(timeout: 30) else {
             XCTFail("Profile button should exist")
             return
@@ -399,7 +399,7 @@ final class AccountSwitcherUITests: KasetUITestCase {
     func testProfileButtonHasAccessibilityLabel() {
         self.launchWithMockAccounts(accountCount: 2)
 
-        let profileButton = app.buttons[TestAccessibilityID.SidebarProfile.profileButton]
+        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
         guard profileButton.waitForExistence(timeout: 30) else {
             XCTFail("Profile button should exist")
             return
@@ -417,7 +417,7 @@ final class AccountSwitcherUITests: KasetUITestCase {
     func testProfileButtonHasAccessibilityHintWithMultipleAccounts() {
         self.launchWithMockAccounts(accountCount: 2)
 
-        let profileButton = app.buttons[TestAccessibilityID.SidebarProfile.profileButton]
+        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
         guard profileButton.waitForExistence(timeout: 30) else {
             XCTFail("Profile button should exist")
             return
@@ -437,7 +437,7 @@ final class AccountSwitcherUITests: KasetUITestCase {
         app.launchEnvironment["MOCK_ACCOUNT_SWITCH_FAIL"] = "true"
         self.launchWithMockAccounts(accountCount: 2)
 
-        let profileButton = app.buttons[TestAccessibilityID.SidebarProfile.profileButton]
+        let profileButton = app.buttons[TestAccessibilityID.AccountMenu.button]
         guard profileButton.waitForExistence(timeout: 30) else {
             XCTFail("Profile button should exist")
             return

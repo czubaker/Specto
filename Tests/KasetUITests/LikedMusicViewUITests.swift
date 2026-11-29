@@ -10,8 +10,7 @@ final class LikedMusicViewUITests: KasetUITestCase {
 
         navigateToLikedMusic()
 
-        let title = app.staticTexts["Liked Music"]
-        XCTAssertTrue(waitForElement(title), "Liked Music title should be visible")
+        XCTAssertTrue(self.waitForPage(titled: "Liked Music"), "Liked Music title should be visible")
     }
 
     func testLikedMusicViewShowsEmptyState() {
@@ -20,19 +19,17 @@ final class LikedMusicViewUITests: KasetUITestCase {
         navigateToLikedMusic()
 
         // With no liked songs, should show empty state or loading
-        let title = app.staticTexts["Liked Music"]
-        XCTAssertTrue(waitForElement(title, timeout: 10))
+        XCTAssertTrue(self.waitForPage(titled: "Liked Music", timeout: 10))
     }
 
     // MARK: - Navigation
 
-    func testLikedMusicNavigationFromSidebar() {
+    func testLikedMusicNavigationFromTabBar() {
         launchDefault()
 
         navigateToLikedMusic()
 
-        let title = app.staticTexts["Liked Music"]
-        XCTAssertTrue(waitForElement(title))
+        XCTAssertTrue(self.waitForPage(titled: "Liked Music"))
     }
 
     // MARK: - Player Bar Integration

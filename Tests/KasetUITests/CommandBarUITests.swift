@@ -23,10 +23,10 @@ final class CommandBarUITests: KasetUITestCase {
             "Main window should exist before opening the command bar.\n\(self.app.debugDescription)"
         )
 
-        let homeItem = self.app.buttons[TestAccessibilityID.Sidebar.homeItem].firstMatch
+        let homeTab = self.app.buttons[TestAccessibilityID.TabBar.homeTab].firstMatch
         XCTAssertTrue(
-            homeItem.waitForExistence(timeout: 10),
-            "Sidebar should be visible before opening the command bar.\n\(self.app.debugDescription)"
+            homeTab.waitForExistence(timeout: 10),
+            "The toolbar's tabs should be visible before opening the command bar.\n\(self.app.debugDescription)"
         )
 
         self.app.typeKey("k", modifierFlags: .command)

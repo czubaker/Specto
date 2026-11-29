@@ -20,8 +20,8 @@ final class MacOS15FallbackUITests: KasetUITestCase {
     func testAppLaunchesOnHostOS() {
         launchDefault()
 
-        let sidebar = app.outlineRows.firstMatch
-        XCTAssertTrue(waitForElement(sidebar, timeout: 15), "Sidebar should appear after launch")
+        let homeTab = self.app.buttons[TestAccessibilityID.TabBar.homeTab].firstMatch
+        XCTAssertTrue(waitForElement(homeTab, timeout: 15), "The toolbar's tabs should appear after launch")
         XCTAssertGreaterThan(app.windows.count, 0, "Main window should exist")
 
         if #available(macOS 26.0, *) {

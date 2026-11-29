@@ -5,13 +5,41 @@
 /// Accessibility identifiers matching those in AccessibilityID enum.
 /// Duplicated here to avoid import issues with the app target.
 enum TestAccessibilityID {
-    enum Sidebar {
-        static let container = "sidebar"
-        static let searchItem = "sidebar.search"
-        static let homeItem = "sidebar.home"
-        static let exploreItem = "sidebar.explore"
-        static let likedMusicItem = "sidebar.likedMusic"
-        static let libraryItem = "sidebar.library"
+    /// The YouTube Music tabs in the middle of the main window's toolbar
+    /// (ADR-0052). They kept the sidebar rows' identifiers, so the values
+    /// still say `sidebar`.
+    enum TabBar {
+        static let homeTab = "sidebar.home"
+        static let exploreTab = "sidebar.explore"
+        static let chartsTab = "sidebar.charts"
+        static let likedMusicTab = "sidebar.likedMusic"
+        static let libraryTab = "sidebar.library"
+        static let historyTab = "sidebar.history"
+        /// Off until the account menu's Tabs in Bar turns them on.
+        static let moodsAndGenresTab = "sidebar.moodsAndGenres"
+        static let newReleasesTab = "sidebar.newReleases"
+        static let podcastsTab = "sidebar.podcasts"
+        /// The toolbar's Search button: Search isn't a tab.
+        static let searchButton = "sidebar.search"
+        /// The menu at the end of the tabs that holds the ones that don't fit.
+        static let moreMenu = "tabBar.more"
+    }
+
+    /// The YouTube tabs, which kept the YouTube sidebar's identifiers.
+    enum YouTubeTabBar {
+        static let searchButton = "youtubeSidebar.Search"
+
+        /// The tab for a section by its ID, such as `Home` or `Watch Later`.
+        static func tab(_ sectionID: String) -> String {
+            "youtubeSidebar.\(sectionID)"
+        }
+    }
+
+    /// The ♪ / ▶ switcher beside Back, which kept the sidebar toggle's
+    /// identifiers.
+    enum SourceSwitcher {
+        static let music = "sidebar.sourceToggle.music"
+        static let video = "sidebar.sourceToggle.video"
     }
 
     enum Home {
@@ -52,21 +80,22 @@ enum TestAccessibilityID {
         static let fallbackPanel = "lyrics.fallbackPanel"
     }
 
-    // MARK: - Sidebar Profile
+    // MARK: - Account Menu
 
-    enum SidebarProfile {
-        static let container = "sidebarProfile"
-        static let profileButton = "sidebarProfile.profileButton"
+    /// The account avatar at the toolbar's trailing end, which opens the
+    /// account menu. It kept the sidebar profile's identifiers, one for each
+    /// state of the account.
+    enum AccountMenu {
+        /// Signed in with the account loaded, or browsing as a guest.
+        static let button = "sidebarProfile.profileButton"
         static let loadingState = "sidebarProfile.loading"
         static let loggedOutState = "sidebarProfile.loggedOut"
     }
 
     // MARK: - Account Switcher
 
+    /// The account menu's Switch Account submenu and Sign Out item.
     enum AccountSwitcher {
-        static let container = "accountSwitcher"
-        static let header = "accountSwitcher.header"
-        static let accountsList = "accountSwitcher.accountsList"
         static let guestModeRow = "accountSwitcher.guestMode"
         static let signOutButton = "accountSwitcher.signOut"
 
@@ -304,55 +333,188 @@ class KasetUITestCase: XCTestCase {
         return true
     }
 
+    /// Waits for an element to match `predicate`, such as
+    /// `exists == true AND label CONTAINS %@`. Test `exists` first before
+    /// another attribute: reading one of an element that is gone fails the
+    /// test.
+    @discardableResult
+    func waitFor(
+        _ element: XCUIElement,
+        toMatch predicate: NSPredicate,
+        timeout: TimeInterval = 10,
+        _ description: String,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
+        let result = XCTWaiter().wait(for: [expectation], timeout: timeout)
+
+        if result != .completed {
+            XCTFail("Timed out waiting until \(description): \(element)", file: file, line: line)
+            return false
+        }
+        return true
+    }
+
+    // MARK: - Page Helpers
+
+    /// The page named `title`, while it's on screen. The toolbar doesn't
+    /// show a page's name any more (ADR-0052), but the main window still
+    /// takes each page's navigation title, and pages with a header, such as
+    /// a playlist's, also show it as text.
+    func page(titled title: String) -> XCUIElement {
+        self.app.descendants(matching: .any).matching(NSPredicate(
+            format: "(elementType == %lu AND title == %@) OR (elementType == %lu AND (label == %@ OR value == %@))",
+            XCUIElement.ElementType.window.rawValue, title,
+            XCUIElement.ElementType.staticText.rawValue, title, title
+        )).firstMatch
+    }
+
+    /// Waits for the page named `title` to be on screen.
+    @discardableResult
+    func waitForPage(
+        titled title: String,
+        timeout: TimeInterval = 10,
+        file: StaticString = #file,
+        line: UInt = #line
+    ) -> Bool {
+        self.waitForElement(self.page(titled: title), timeout: timeout, file: file, line: line)
+    }
+
+    /// Waits for the page named `title` to leave the screen.
+    @discardableResult
+    func waitForPageToClose(
+        titled title: String,
+        timeout: TimeInterval = 10,
+        file: StaticString = #file,
+        line: UInt = #line
+    ) -> Bool {
+        self.waitForElementToDisappear(self.page(titled: title), timeout: timeout, file: file, line: line)
+    }
+
     // MARK: - Navigation Helpers
 
-    /// Navigates to a sidebar item by accessibility identifier.
-    func navigateToSidebarItem(_ accessibilityID: String) {
-        // Find by accessibility identifier first, fall back to label
-        var sidebarItem = self.app.buttons[accessibilityID].firstMatch
-        if !sidebarItem.exists {
-            // Try other element types
-            sidebarItem = self.app.cells[accessibilityID].firstMatch
-        }
+    /// Clicks a tab in the toolbar's tab bar by accessibility identifier.
+    func navigateToTab(_ accessibilityID: String, file: StaticString = #filePath, line: UInt = #line) {
+        let tab = self.app.buttons[accessibilityID].firstMatch
 
-        // First wait for element to exist
-        let existsPredicate = NSPredicate(format: "exists == true")
-        let existsExpectation = XCTNSPredicateExpectation(predicate: existsPredicate, object: sidebarItem)
-        let existsResult = XCTWaiter().wait(for: [existsExpectation], timeout: 15)
-
-        guard existsResult == .completed else {
-            XCTFail("Sidebar item '\(accessibilityID)' never appeared")
+        guard tab.waitForExistence(timeout: 15) else {
+            XCTFail("Tab '\(accessibilityID)' never appeared in the toolbar", file: file, line: line)
             return
         }
 
         // Then wait for it to be hittable (may need time for layout)
-        if self.waitForHittable(sidebarItem, timeout: 10) {
-            sidebarItem.click()
+        if self.waitForHittable(tab, timeout: 10, file: file, line: line) {
+            tab.click()
         }
     }
 
-    /// Navigates to Home via sidebar.
+    /// Navigates to Home with its tab.
     func navigateToHome() {
-        self.navigateToSidebarItem(TestAccessibilityID.Sidebar.homeItem)
+        self.navigateToTab(TestAccessibilityID.TabBar.homeTab)
     }
 
-    /// Navigates to Search via sidebar.
+    /// Opens Search with the toolbar's Search button, which also puts the
+    /// cursor in the search field. Clicking it again on Search goes back to
+    /// Search's first page.
     func navigateToSearch() {
-        self.navigateToSidebarItem(TestAccessibilityID.Sidebar.searchItem)
+        self.navigateToTab(TestAccessibilityID.TabBar.searchButton)
     }
 
-    /// Navigates to Explore via sidebar.
+    /// Navigates to Explore with its tab.
     func navigateToExplore() {
-        self.navigateToSidebarItem(TestAccessibilityID.Sidebar.exploreItem)
+        self.navigateToTab(TestAccessibilityID.TabBar.exploreTab)
     }
 
-    /// Navigates to Library via sidebar.
+    /// Navigates to Library with its tab.
     func navigateToLibrary() {
-        self.navigateToSidebarItem(TestAccessibilityID.Sidebar.libraryItem)
+        self.navigateToTab(TestAccessibilityID.TabBar.libraryTab)
     }
 
-    /// Navigates to Liked Music via sidebar.
+    /// Navigates to Liked Music with its tab.
     func navigateToLikedMusic() {
-        self.navigateToSidebarItem(TestAccessibilityID.Sidebar.likedMusicItem)
+        self.navigateToTab(TestAccessibilityID.TabBar.likedMusicTab)
+    }
+
+    // MARK: - Menu Helpers
+
+    /// A `Menu` in the toolbar, such as the account avatar or the tab bar's
+    /// More. SwiftUI reports a plain-styled menu as a menu button; pop-up
+    /// and plain buttons are matched too, in case a macOS release reports it
+    /// as one of those.
+    func menuButton(_ identifier: String) -> XCUIElement {
+        self.app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier == %@ AND (elementType == %lu OR elementType == %lu OR elementType == %lu)",
+            identifier,
+            XCUIElement.ElementType.menuButton.rawValue,
+            XCUIElement.ElementType.popUpButton.rawValue,
+            XCUIElement.ElementType.button.rawValue
+        )).firstMatch
+    }
+
+    /// A menu item by its identifier or the start of its title (an item
+    /// with a second line may report both lines as its title), inside
+    /// `scope`, such as the item that opens a submenu, or anywhere in the
+    /// app. The menu bar's items are in the app too, so a title the menu bar
+    /// shares needs a scope.
+    func menuItem(_ title: String, identifier: String? = nil, in scope: XCUIElement? = nil) -> XCUIElement {
+        let items = scope?.menuItems ?? self.app.menuItems
+        let byTitle = NSPredicate(format: "title BEGINSWITH %@ OR label BEGINSWITH %@", title, title)
+        guard let identifier else {
+            return items.matching(byTitle).firstMatch
+        }
+        let byIdentifier = NSPredicate(format: "identifier == %@", identifier)
+        return items.matching(NSCompoundPredicate(orPredicateWithSubpredicates: [byIdentifier, byTitle])).firstMatch
+    }
+
+    /// Opens the submenu of the open menu's item titled `title` and returns
+    /// that item, to scope queries for the submenu's items.
+    @discardableResult
+    func openSubmenu(_ title: String, file: StaticString = #file, line: UInt = #line) -> XCUIElement {
+        let item = self.menuItem(title)
+        if self.waitForHittable(item, timeout: 5, file: file, line: line) {
+            item.click()
+        }
+        return item
+    }
+
+    // MARK: - Account Menu Helpers
+
+    /// The account avatar at the toolbar's trailing end, by the identifier
+    /// of the account's state.
+    func accountMenuButton(_ identifier: String = TestAccessibilityID.AccountMenu.button) -> XCUIElement {
+        self.menuButton(identifier)
+    }
+
+    /// The account menu's Tabs in Bar item. Every state of the menu has it
+    /// and the menu bar doesn't, so it shows whether the menu is open.
+    var tabsInBarMenuItem: XCUIElement {
+        self.menuItem("Tabs in Bar")
+    }
+
+    /// Clicks the account avatar and waits for its menu.
+    @discardableResult
+    func openAccountMenu(
+        _ identifier: String = TestAccessibilityID.AccountMenu.button,
+        file: StaticString = #file,
+        line: UInt = #line
+    ) -> Bool {
+        let button = self.accountMenuButton(identifier)
+        guard self.waitForHittable(button, timeout: 30, file: file, line: line) else { return false }
+        button.click()
+        return self.waitForElement(self.tabsInBarMenuItem, timeout: 10, file: file, line: line)
+    }
+
+    /// Turns a tab on or off with the account menu's Tabs in Bar, the way
+    /// to reach the tabs that are off by default (Moods & Genres, New
+    /// Releases, and Podcasts in Music) from the tab bar. The setting is
+    /// saved, so a test that turns a tab on turns it off again.
+    func toggleTabInBar(_ title: String, file: StaticString = #file, line: UInt = #line) {
+        guard self.openAccountMenu(file: file, line: line) else { return }
+        let tabsInBar = self.openSubmenu("Tabs in Bar", file: file, line: line)
+        let tab = self.menuItem(title, in: tabsInBar)
+        if self.waitForHittable(tab, timeout: 5, file: file, line: line) {
+            tab.click()
+        }
     }
 }

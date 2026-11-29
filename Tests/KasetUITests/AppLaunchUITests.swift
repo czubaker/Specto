@@ -15,24 +15,19 @@ final class AppLaunchUITests: KasetUITestCase {
     func testAppShowsMainWindowAfterLaunch() {
         launchDefault()
 
-        // Wait for main window content
-        // Should show sidebar navigation - look for the sidebar container or any sidebar item
-        let sidebar = app.otherElements[TestAccessibilityID.Sidebar.container].firstMatch
-        let sidebarExists = sidebar.waitForExistence(timeout: 10)
+        // The main window's toolbar shows the section tabs and Search.
+        let homeTab = self.app.buttons[TestAccessibilityID.TabBar.homeTab].firstMatch
+        XCTAssertTrue(homeTab.waitForExistence(timeout: 10), "The toolbar's tabs should be visible")
 
-        // Also check for any sidebar item as a fallback
-        let homeItem = app.buttons[TestAccessibilityID.Sidebar.homeItem].firstMatch
-        let homeExists = homeItem.waitForExistence(timeout: 5)
-
-        XCTAssertTrue(sidebarExists || homeExists, "Sidebar should be visible")
+        let searchButton = self.app.buttons[TestAccessibilityID.TabBar.searchButton].firstMatch
+        XCTAssertTrue(searchButton.exists, "The toolbar's Search button should be visible")
     }
 
     func testAppDefaultsToHomeView() {
         launchDefault()
 
         // Home is the default selected view
-        let homeTitle = app.staticTexts["Home"]
-        XCTAssertTrue(waitForElement(homeTitle, timeout: 10), "Home should be the default view")
+        XCTAssertTrue(self.waitForPage(titled: "Home", timeout: 10), "Home should be the default view")
     }
 
     // MARK: - Window Properties
@@ -57,8 +52,8 @@ final class AppLaunchUITests: KasetUITestCase {
         app.launch()
 
         // Should skip auth and go directly to main content
-        let sidebarItem = app.outlineRows.firstMatch
-        XCTAssertTrue(waitForElement(sidebarItem, timeout: 10), "Should skip auth and show main content")
+        let homeTab = self.app.buttons[TestAccessibilityID.TabBar.homeTab].firstMatch
+        XCTAssertTrue(waitForElement(homeTab, timeout: 10), "Should skip auth and show main content")
     }
 
     // MARK: - Mock Data Loading
@@ -78,8 +73,8 @@ final class AppLaunchUITests: KasetUITestCase {
         app.launch()
 
         // App should launch successfully with mock data
-        let sidebar = app.outlineRows.firstMatch
-        XCTAssertTrue(waitForElement(sidebar, timeout: 10))
+        let homeTab = self.app.buttons[TestAccessibilityID.TabBar.homeTab].firstMatch
+        XCTAssertTrue(waitForElement(homeTab, timeout: 10))
     }
 
     // MARK: - Keyboard Shortcuts
@@ -88,15 +83,17 @@ final class AppLaunchUITests: KasetUITestCase {
         launchDefault()
 
         // Wait for app to be ready
-        let sidebar = app.outlineRows.firstMatch
-        XCTAssertTrue(waitForElement(sidebar, timeout: 10))
+        let homeTab = self.app.buttons[TestAccessibilityID.TabBar.homeTab].firstMatch
+        XCTAssertTrue(waitForElement(homeTab, timeout: 10))
 
-        // Test Cmd+1 for Home (common macOS convention)
-        app.typeKey("1", modifierFlags: .command)
-        Thread.sleep(forTimeInterval: 0.5)
-
-        // Test Cmd+2 for Search
+        // View → Explore, Library, and Home (⌘2, ⌘3, ⌘1) open their pages, tabs or not.
         app.typeKey("2", modifierFlags: .command)
-        Thread.sleep(forTimeInterval: 0.5)
+        XCTAssertTrue(self.waitForPage(titled: "Explore"), "Cmd+2 should open Explore")
+
+        app.typeKey("3", modifierFlags: .command)
+        XCTAssertTrue(self.waitForPage(titled: "Library"), "Cmd+3 should open Library")
+
+        app.typeKey("1", modifierFlags: .command)
+        XCTAssertTrue(self.waitForPage(titled: "Home"), "Cmd+1 should open Home")
     }
 }
