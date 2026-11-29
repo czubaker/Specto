@@ -151,24 +151,22 @@ struct LoginSheet: View {
     }
 
     private var loginRecoveryView: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 32))
-                .foregroundStyle(.orange)
-                .accessibilityHidden(true)
-
-            Text(self.authService.isCookieRestoreUnavailable
-                ? String(localized: "Sign-In Temporarily Unavailable")
-                : String(localized: "Sign-In Cleanup Required"))
-                .font(.headline)
-
+        ContentUnavailableView {
+            Label {
+                Text(self.authService.isCookieRestoreUnavailable
+                    ? String(localized: "Sign-In Temporarily Unavailable")
+                    : String(localized: "Sign-In Cleanup Required"))
+            } icon: {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.orange)
+                    .accessibilityHidden(true)
+            }
+        } description: {
             Text(self.authService.isCookieRestoreUnavailable
                 ? String(localized: "Kaset could not read saved sign-in data. Retry to restore your session.")
                 : String(localized: "Kaset could not safely clear saved sign-in data. Retry before signing in again.", comment: "Failed login cleanup explanation"))
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
                 .frame(maxWidth: 340)
-
+        } actions: {
             Button {
                 self.retryLoginRecovery()
             } label: {
@@ -179,16 +177,17 @@ struct LoginSheet: View {
                     Text(String(localized: "Retry"))
                 }
             }
+            .compatGlassProminentButton()
             .disabled(self.isRetryingRecovery || self.signOutTask != nil || self.authService.isLoginCleanupInProgress)
 
             if self.authService.isCookieRestoreUnavailable {
                 Button(String(localized: "Sign Out"), role: .destructive) {
                     self.signOutForRecovery()
                 }
+                .compatGlassButton()
                 .disabled(self.signOutTask != nil || self.authService.isLoginCleanupInProgress)
             }
         }
-        .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 

@@ -13,22 +13,14 @@ struct SignInRequiredView: View {
     var body: some View {
         let shouldExitGuestMode = self.authService.state.isLoggedIn && self.authService.isGuestModeEnabled
 
-        VStack(spacing: 16) {
-            Image(systemName: "person.crop.circle.badge.exclamationmark")
-                .font(.system(size: 48, weight: .regular))
-                .foregroundStyle(.secondary)
-
-            VStack(spacing: 6) {
-                Text(self.title)
-                    .font(.title3.weight(.semibold))
-
-                Text(self.message)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: 360)
-            }
-
+        // The system's empty-state layout, as the other empty and error
+        // states (`ErrorView`) use.
+        ContentUnavailableView {
+            Label(self.title, systemImage: "person.crop.circle.badge.exclamationmark")
+        } description: {
+            Text(self.message)
+                .frame(maxWidth: 360)
+        } actions: {
             Button {
                 if shouldExitGuestMode {
                     Task { @MainActor in
@@ -45,7 +37,6 @@ struct SignInRequiredView: View {
             .compatGlassProminentButton()
             .controlSize(.large)
         }
-        .padding(40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
