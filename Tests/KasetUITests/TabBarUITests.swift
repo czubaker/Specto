@@ -220,6 +220,11 @@ final class TabBarUITests: KasetUITestCase {
         )
 
         self.toggleTabInBar("Moods & Genres")
+        // The tab layout is saved: put it back even if a check below fails.
+        self.addTeardownBlock { @MainActor [weak self] in
+            guard let self, self.app.buttons[TestAccessibilityID.TabBar.moodsAndGenresTab].firstMatch.exists else { return }
+            self.toggleTabInBar("Moods & Genres")
+        }
         XCTAssertTrue(self.waitForHittable(moodsTab), "Turning Moods & Genres on in Tabs in Bar should add its tab")
 
         moodsTab.click()

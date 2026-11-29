@@ -836,12 +836,18 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         switch self.settings.appSource {
         case .music:
             let layout = self.settings.musicTabs
-            return layout.order.map { tab in
+            // Podcasts isn't offered where the account doesn't have it, as
+            // the bar leaves it out; and the last tab the bar can show stays.
+            let available = layout.order.filter { tab in
+                tab != .podcasts || self.podcastsAvailability.availability != .unavailable
+            }
+            let shownCount = available.count(where: { layout.isVisible($0) })
+            return available.map { tab in
                 AccountMenuState.Tab(
                     id: tab.id,
                     title: tab.displayName,
                     isVisible: layout.isVisible(tab),
-                    canHide: layout.canHide(tab),
+                    canHide: layout.canHide(tab) && shownCount > 1,
                     isSelected: self.navigationSelection == tab
                 )
             }

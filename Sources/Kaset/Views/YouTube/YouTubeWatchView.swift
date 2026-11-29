@@ -194,7 +194,8 @@ struct YouTubeWatchView: View {
                 }
                 .padding(.top, 12)
                 .task(id: notice) {
-                    try? await Task.sleep(for: .seconds(4))
+                    // A newer notice cancels this one's timer; it keeps its own.
+                    guard await (try? Task.sleep(for: .seconds(4))) != nil, self.lyrics.notice == notice else { return }
                     self.lyrics.clearNotice()
                 }
             }
