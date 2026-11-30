@@ -26,6 +26,18 @@ enum DetailContentLayout {
     /// Matches the previous fixed `.padding(.horizontal, 24)` so the resting
     /// layout is visually unchanged; only the scroll-under behavior is new.
     static let horizontalInset: CGFloat = 24
+
+    /// The top padding, below the toolbar, that puts content `gap` points
+    /// below the toolbar's buttons. On macOS 26 the toolbar's 36 pt buttons
+    /// leave 8 pt of the 52 pt bar under them; earlier toolbars keep `gap`
+    /// below the bar.
+    static func topPadding(belowToolbarButtons gap: CGFloat) -> CGFloat {
+        if #available(macOS 26.0, *) {
+            max(gap - 8, 0)
+        } else {
+            gap
+        }
+    }
 }
 
 extension View {

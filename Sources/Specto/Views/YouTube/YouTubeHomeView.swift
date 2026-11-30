@@ -88,6 +88,12 @@ struct YouTubeHomeView: View {
     private var feedContent: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 32) {
+                YouTubeTabPageTitle(tab: .home)
+                    .padding(.horizontal, DetailContentLayout.horizontalInset)
+                    // The rails' 32 pt spacing is for rail to rail; a title
+                    // sits 16 pt above what it names, as on the other pages.
+                    .padding(.bottom, -16)
+
                 ForEach(self.viewModel.sections) { section in
                     self.sectionRail(section)
                         .transition(.opacity)

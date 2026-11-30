@@ -69,6 +69,7 @@ struct YouTubeHistoryView: View {
                         }
                 }
             }
+            .youtubeTabPageTitle(.history)
             .padding(.vertical, 20)
             // Edge-to-edge with a resting inset so the grid extends under the
             // floating glass sidebar.
