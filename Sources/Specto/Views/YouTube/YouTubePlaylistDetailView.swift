@@ -2,6 +2,11 @@ import SwiftUI
 
 /// A YouTube playlist page: header plus its video rows.
 struct YouTubePlaylistDetailView: View {
+    /// Whether the page starts with the playlist's title and details. A
+    /// tab's page (Watch Later, Liked Videos) starts with its videos, like
+    /// History and Playlists: the tab bar already names it.
+    let showsHeader: Bool
+
     @State private var viewModel: YouTubePlaylistViewModel
     @Environment(AuthService.self) private var authService
 
@@ -15,7 +20,8 @@ struct YouTubePlaylistDetailView: View {
         YouTubeGridZoom.columns(zoom: self.gridSettings.youtubeGridZoom)
     }
 
-    init(playlistId: String, client: any YouTubeClientProtocol) {
+    init(playlistId: String, client: any YouTubeClientProtocol, showsHeader: Bool = true) {
+        self.showsHeader = showsHeader
         self._viewModel = State(
             initialValue: YouTubePlaylistViewModel(playlistId: playlistId, client: client)
         )
@@ -89,35 +95,42 @@ struct YouTubePlaylistDetailView: View {
         }
     }
 
+    /// The playlist's title, owner and video count, and Save to Library.
+    private func header(for detail: YouTubePlaylistDetail) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(detail.playlist.title)
+                .font(.title.bold())
+                .lineLimit(2)
+
+            let meta = [detail.playlist.channelName, detail.playlist.videoCountText]
+                .compactMap(\.self)
+            if !meta.isEmpty {
+                Text(meta.joined(separator: " · "))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+
+            if self.authService.hasPersonalAccount, let isSaved = detail.isSavedToLibrary {
+                Button {
+                    Task { await self.viewModel.toggleSaved() }
+                } label: {
+                    Label(
+                        isSaved ? String(localized: "Saved") : String(localized: "Save to Library"),
+                        systemImage: isSaved ? "checkmark" : "plus"
+                    )
+                }
+                .compatGlassButton()
+                .disabled(self.viewModel.isSaveInFlight)
+                .padding(.top, 6)
+            }
+        }
+    }
+
     private func content(for detail: YouTubePlaylistDetail) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(detail.playlist.title)
-                        .font(.title.bold())
-                        .lineLimit(2)
-
-                    let meta = [detail.playlist.channelName, detail.playlist.videoCountText]
-                        .compactMap(\.self)
-                    if !meta.isEmpty {
-                        Text(meta.joined(separator: " · "))
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    if self.authService.hasPersonalAccount, let isSaved = detail.isSavedToLibrary {
-                        Button {
-                            Task { await self.viewModel.toggleSaved() }
-                        } label: {
-                            Label(
-                                isSaved ? String(localized: "Saved") : String(localized: "Save to Library"),
-                                systemImage: isSaved ? "checkmark" : "plus"
-                            )
-                        }
-                        .compatGlassButton()
-                        .disabled(self.viewModel.isSaveInFlight)
-                        .padding(.top, 6)
-                    }
+                if self.showsHeader {
+                    self.header(for: detail)
                 }
 
                 if detail.videos.isEmpty {
