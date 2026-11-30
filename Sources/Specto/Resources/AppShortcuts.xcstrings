@@ -30,6 +30,15 @@
             ]
           }
         },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pusť hudbu v aplikaci ${applicationName}",
+              "Pusť něco v aplikaci ${applicationName}"
+            ]
+          }
+        },
         "de": {
           "stringSet": {
             "state": "translated",
@@ -202,6 +211,15 @@
             "values": [
               "Uklučy ŭpadabanyja pieśni ŭ ${applicationName}",
               "Uklučy maju lubimuju muzyku ŭ ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pusť moje oblíbené skladby v aplikaci ${applicationName}",
+              "Pusť oblíbenou hudbu v aplikaci ${applicationName}"
             ]
           }
         },
@@ -380,6 +398,15 @@
             ]
           }
         },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pusť ${target} v aplikaci ${applicationName}",
+              "Pusť můj playlist ${target} v aplikaci ${applicationName}"
+            ]
+          }
+        },
         "de": {
           "stringSet": {
             "state": "translated",
@@ -552,6 +579,15 @@
             "values": [
               "Pastaŭ ${applicationName} na paŭzu",
               "Pastaŭ muzyku na paŭzu ŭ ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pozastav ${applicationName}",
+              "Pozastav hudbu v aplikaci ${applicationName}"
             ]
           }
         },
@@ -730,6 +766,15 @@
             ]
           }
         },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Obnov přehrávání v aplikaci ${applicationName}",
+              "Pusť dál hudbu v aplikaci ${applicationName}"
+            ]
+          }
+        },
         "de": {
           "stringSet": {
             "state": "translated",
@@ -905,6 +950,15 @@
             ]
           }
         },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Přeskoč tuhle skladbu v aplikaci ${applicationName}",
+              "Další skladba v aplikaci ${applicationName}"
+            ]
+          }
+        },
         "de": {
           "stringSet": {
             "state": "translated",
@@ -1077,6 +1131,14 @@
             ]
           }
         },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Předchozí skladba v aplikaci ${applicationName}"
+            ]
+          }
+        },
         "de": {
           "stringSet": {
             "state": "translated",
@@ -1233,6 +1295,15 @@
             "values": [
               "Upadabaj hetu pieśniu ŭ ${applicationName}",
               "Upadabaj biahučuju pieśniu ŭ ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Označ tuhle skladbu jako oblíbenou v aplikaci ${applicationName}",
+              "Označ aktuální skladbu jako oblíbenou v aplikaci ${applicationName}"
             ]
           }
         },
@@ -1408,6 +1479,15 @@
             "values": [
               "Što hraje ŭ ${applicationName}",
               "Što heta za pieśnia ŭ ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Co hraje v aplikaci ${applicationName}",
+              "Co je to za skladbu v aplikaci ${applicationName}"
             ]
           }
         },

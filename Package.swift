@@ -46,6 +46,7 @@ let package = Package(
                 .process("Resources/ar.lproj"),
                 .process("Resources/be.lproj"),
                 .process("Resources/be-Latn.lproj"),
+                .process("Resources/cs.lproj"),
                 .process("Resources/de.lproj"),
                 .process("Resources/en.lproj"),
                 .process("Resources/es.lproj"),

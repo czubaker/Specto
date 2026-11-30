@@ -1183,6 +1183,7 @@ and `--youtube browse FEwhat_to_watch` with `--hl`:
 |------|---------------|---------|
 | `be` | HTTP 200, Belarusian ("Новыя альбомы і сінглы") | HTTP 200, Belarusian ("Галоўная старонка") |
 | `be-Latn` | HTTP 400 `INVALID_ARGUMENT` | HTTP 400 `INVALID_ARGUMENT` |
+| `cs` | HTTP 200, Czech ("Nová alba a singly") | HTTP 200, Czech |
 | `zz` (made up) | HTTP 400 `INVALID_ARGUMENT` | — |
 
 YouTube has no Belarusian Łacinka, so the `belarusianLatin` UI language sends `hl=be`

@@ -241,6 +241,7 @@ struct AppLocalizationTests {
             ("ar", "الخلط الذكي"),
             ("be", "Разумнае перамешванне"),
             ("be-Latn", "Razumnaje pieramiešvańnie"),
+            ("cs", "Chytré náhodné přehrávání"),
             ("de", "Intelligentes Mischen"),
             ("es", "Aleatorio inteligente"),
             ("fr", "Lecture aléatoire intelligente"),
@@ -422,6 +423,17 @@ struct AppLocalizationTests {
 
         #expect(artist == "Artista")
         #expect(title.hasPrefix("Subscrever"))
+        #expect(title.contains("34.6M"))
+    }
+
+    @Test("Czech bundle localizes artist and subscribe strings")
+    func czechLocalizationWorks() {
+        let artist = self.localizedValue(key: "Artist", localeIdentifier: "cs")
+        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "cs")
+        let title = String(format: localizedText, locale: Locale(identifier: "cs"), "34.6M")
+
+        #expect(artist == "Interpret")
+        #expect(title.hasPrefix("Odebírat"))
         #expect(title.contains("34.6M"))
     }
 

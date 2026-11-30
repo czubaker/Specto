@@ -70,7 +70,7 @@ meant for maps, not for reading.
 
 ## Consequences
 
-- Nineteen UI languages instead of eighteen. Belarusian Cyrillic follows the official 2008
+- Belarusian Cyrillic follows the official 2008
   orthography and YouTube's own Belarusian vocabulary ("плэй-ліст", "абагуліць", "упадабаныя").
 - A Łacinka user sees Cyrillic in YouTube's content (shelf titles, view counts) next to a Latin UI.
   Transliterating YouTube's strings on the client could close that gap later.

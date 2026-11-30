@@ -9,6 +9,7 @@ extension SettingsManager {
         case arabic
         case belarusian
         case belarusianLatin
+        case czech
         case german
         case english
         case spanish
@@ -36,6 +37,7 @@ extension SettingsManager {
             case .arabic: "العربية"
             case .belarusian: "Беларуская"
             case .belarusianLatin: "Biełaruskaja (łacinka)"
+            case .czech: "Čeština"
             case .dutch: "Nederlands"
             case .english: "English"
             case .french: "Français"
@@ -64,6 +66,7 @@ extension SettingsManager {
             // Łacinka is Belarusian in the Latin script, named by script like
             // Chinese. Apple and CLDR use the same identifier.
             case .belarusianLatin: "be-Latn"
+            case .czech: "cs"
             case .dutch: "nl"
             case .english: "en"
             case .french: "fr"

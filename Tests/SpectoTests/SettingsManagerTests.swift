@@ -246,8 +246,8 @@ struct SettingsManagerTests {
         // region, matching Apple's localization identifiers, so these three are
         // not ISO 639-1 codes.
         let expectedCodes = [
-            "ar", "be", "be-Latn", "de", "en", "es", "fr", "id", "it", "ja", "ko", "nl", "pl", "pt", "sv", "tr",
-            "uk", "zh-Hans", "zh-Hant",
+            "ar", "be", "be-Latn", "cs", "de", "en", "es", "fr", "id", "it", "ja", "ko", "nl", "pl", "pt", "sv",
+            "tr", "uk", "zh-Hans", "zh-Hant",
         ]
         let languages = SettingsManager.ContentLanguage.allCases
 
