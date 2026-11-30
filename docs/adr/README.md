@@ -93,3 +93,4 @@ What becomes easier or more difficult because of this change?
 | [0056](0056-kaset-becomes-specto.md) | Kaset becomes Specto | Accepted |
 | [0057](0057-single-now-playing-entry.md) | Single Now Playing entry | Accepted |
 | [0058](0058-secrets-in-the-app-container.md) | Secrets in the app container, not the Keychain | Accepted |
+| [0059](0059-belarusian-instead-of-russian.md) | Belarusian in two scripts instead of Russian | Accepted |

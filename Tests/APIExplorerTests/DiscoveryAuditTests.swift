@@ -804,9 +804,12 @@ extension DiscoveryAuditTests {
             $0.name == "test-session" && $0.value == "test-cookie"
         } == true
         #expect(preservedSnapshot)
+        // A signed-out configuration carries no account cookies, only the
+        // consent marker that keeps EU requests off consent.youtube.com.
         let guest = webClientConfiguration(authenticated: true, cookieSnapshot: [])
-        let guestHasNoCookies = guest.httpCookieStorage?.cookies?.isEmpty != false
-        #expect(guestHasNoCookies)
+        let guestCookies = guest.httpCookieStorage?.cookies ?? []
+        #expect(guestCookies.map(\.name) == ["SOCS"])
+        #expect(guestCookies.first?.value == "CAI")
     }
 
     private func outputAliases(for file: URL) throws -> [String] {

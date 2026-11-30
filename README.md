@@ -53,7 +53,7 @@ Specto puts YouTube and YouTube Music in one Mac app that looks and behaves like
 - **Automation** — [Shortcuts, Siri, and Spotlight](docs/shortcuts.md), [AppleScript](docs/applescript.md), and a [`specto://` URL scheme](docs/url-scheme.md).
 - **Integrations you opt into** — Last.fm scrobbling and Discord Rich Presence.
 - **Add-ons, only when you want them** — [uBlock Origin Lite](https://github.com/uBlockOrigin/uBOL-home) and [SponsorBlock](https://github.com/ajayyy/SponsorBlock), downloaded from their official releases only when you turn them on and removed completely when you turn them off; other [WebKit extensions](docs/extensions.md) too.
-- **18 languages** — Arabic, Chinese (Simplified and Traditional), Dutch, English, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Swedish, Turkish, and Ukrainian.
+- **19 languages** — Arabic, Belarusian (Cyrillic and Łacinka), Chinese (Simplified and Traditional), Dutch, English, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Spanish, Swedish, Turkish, and Ukrainian.
 - **One app or two** — show both YouTube and YouTube Music, or just one of them.
 
 ### Private by design
