@@ -16,6 +16,7 @@ marks only the softness the official Cyrillic spelling writes; see ADR-0059.
 
 import json
 import pathlib
+import re
 import sys
 
 RESOURCES = pathlib.Path(__file__).resolve().parent.parent / "Sources/Specto/Resources"
@@ -34,6 +35,8 @@ SOFTENED = {"з": "ź", "с": "ś", "н": "ń", "ц": "ć"}
 IOTATED = {"е": "e", "ё": "o", "ю": "u", "я": "a"}
 VOWELS = set("аеёіоуыэюя")
 APOSTROPHES = {"'", "’"}
+# Unit symbols are international in the Latin script: "Гц" is "Hz", not "Hc".
+LATIN_SYMBOLS = {"Гц": "Hz", "кГц": "kHz"}
 SOFTENING = set("ьіеёюя")
 # Assimilative softness, which official Cyrillic leaves unwritten but classical
 # Łacinka marks: these consonants are soft before the listed soft consonants
@@ -102,6 +105,12 @@ def assimilated(lowered, index):
 
 
 def transliterate(text):
+    # Words never affect each other, so unit symbols can be swapped whole.
+    parts = re.split(r"([^\w'’]+)", text)
+    return "".join(LATIN_SYMBOLS.get(part) or transliterate_run(part) for part in parts)
+
+
+def transliterate_run(text):
     lowered = text.lower()
     out = []
     index = 0

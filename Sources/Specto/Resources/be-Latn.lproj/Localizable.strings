@@ -3,9 +3,9 @@
 
 // Localizable.strings
 
-"%lld songs" = "%lld piesień";
+"%lld songs" = "Pieśni: %lld";
 "%lld songs listened today" = "Siońnia prasłuchana piesień: %lld";
-"\"Live\" shifts the colors as the video plays; the others stay constant" = "«Nažyva» mianiaje kolery padčas prajhravańnia videa; astatnija zastajucca niaźmiennymi";
+"\"Live\" shifts the colors as the video plays; the others stay constant" = "«Žyvy» mianiaje kolery padčas prajhravańnia videa; astatnija zastajucca niaźmiennymi";
 "A soft color glow drawn from the video plays behind the player. Applies to YouTube videos, not Music." = "Za prajhravalnikam śviecicca miakkaje kalarovaje źziańnie z videa. Dziejničaje dla videa YouTube, a nie dla Music.";
 "About" = "Pra prahramu";
 "About Extensions" = "Pra pašyreńni";
@@ -201,7 +201,7 @@
 "How far apart suggestions are placed (every N of your playlist's songs)" = "Jak časta ŭstaŭlajucca prapanovy (kožnyja N piesień vašaha płej-lista)";
 "How many recommendations to keep ready ahead of the current track" = "Kolki rekamiendacyj trymać hatovymi paśla biahučaha treka";
 "How many recommended tracks to drop in at each insertion point" = "Kolki rekamiendavanych trekaŭ dadavać u kožnym miescy ŭstaŭki";
-"Hz" = "Hc";
+"Hz" = "Hz";
 "I couldn't understand that request" = "Nie ŭdałosia zrazumieć hety zapyt";
 "Image Cache" = "Keš vyjaŭ";
 "In Library" = "U biblijatecy";
@@ -241,9 +241,9 @@
 "Liked Music" = "Upadabanaja muzyka";
 "Liked Videos" = "Upadabanyja videa";
 "Listening History" = "Historyja prasłuchoŭvańnia";
-"LIVE" = "NAŽYVA";
-"Live" = "Nažyva";
-"Live (follows video)" = "Nažyva (za videa)";
+"LIVE" = "U EFIRY";
+"Live" = "Tranślacyi";
+"Live (follows video)" = "Žyvy (za videa)";
 "Live stream" = "Pramaja tranślacyja";
 "Load More" = "Zahruzić jašče";
 "Loading account" = "Zahruzka ŭlikovaha zapisu";

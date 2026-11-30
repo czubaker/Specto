@@ -2559,13 +2559,13 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld песень"
+            "value": "Песні: %lld"
           }
         },
         "be-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld piesień"
+            "value": "Pieśni: %lld"
           }
         },
         "cs": {
@@ -51313,7 +51313,7 @@
         "be-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hc"
+            "value": "Hz"
           }
         },
         "cs": {
@@ -52370,13 +52370,13 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "НАЖЫВА"
+            "value": "У ЭФІРЫ"
           }
         },
         "be-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "NAŽYVA"
+            "value": "U EFIRY"
           }
         },
         "cs": {
@@ -53078,13 +53078,13 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нажыва"
+            "value": "Трансляцыі"
           }
         },
         "be-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nažyva"
+            "value": "Tranślacyi"
           }
         },
         "cs": {
@@ -53196,13 +53196,13 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нажыва (за відэа)"
+            "value": "Жывы (за відэа)"
           }
         },
         "be-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nažyva (za videa)"
+            "value": "Žyvy (za videa)"
           }
         },
         "cs": {
@@ -59226,7 +59226,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tady se zobrazí Shorts z vašeho kanálu."
+            "value": "Tady se zobrazí Shorts z vašich doporučení."
           }
         },
         "de": {
@@ -63238,7 +63238,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Podívejte se na několik videí a vytvořte si kanál."
+            "value": "Podívejte se na několik videí a začnou se vám zobrazovat doporučení."
           }
         },
         "de": {
@@ -63698,13 +63698,13 @@
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Нажыва» мяняе колеры падчас прайгравання відэа; астатнія застаюцца нязменнымі"
+            "value": "«Жывы» мяняе колеры падчас прайгравання відэа; астатнія застаюцца нязменнымі"
           }
         },
         "be-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Nažyva» mianiaje kolery padčas prajhravańnia videa; astatnija zastajucca niaźmiennymi"
+            "value": "«Žyvy» mianiaje kolery padčas prajhravańnia videa; astatnija zastajucca niaźmiennymi"
           }
         },
         "cs": {

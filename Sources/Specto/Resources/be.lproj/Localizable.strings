@@ -3,9 +3,9 @@
 
 // Localizable.strings
 
-"%lld songs" = "%lld песень";
+"%lld songs" = "Песні: %lld";
 "%lld songs listened today" = "Сёння праслухана песень: %lld";
-"\"Live\" shifts the colors as the video plays; the others stay constant" = "«Нажыва» мяняе колеры падчас прайгравання відэа; астатнія застаюцца нязменнымі";
+"\"Live\" shifts the colors as the video plays; the others stay constant" = "«Жывы» мяняе колеры падчас прайгравання відэа; астатнія застаюцца нязменнымі";
 "A soft color glow drawn from the video plays behind the player. Applies to YouTube videos, not Music." = "За прайгравальнікам свеціцца мяккае каляровае ззянне з відэа. Дзейнічае для відэа YouTube, а не для Music.";
 "About" = "Пра праграму";
 "About Extensions" = "Пра пашырэнні";
@@ -241,9 +241,9 @@
 "Liked Music" = "Упадабаная музыка";
 "Liked Videos" = "Упадабаныя відэа";
 "Listening History" = "Гісторыя праслухоўвання";
-"LIVE" = "НАЖЫВА";
-"Live" = "Нажыва";
-"Live (follows video)" = "Нажыва (за відэа)";
+"LIVE" = "У ЭФІРЫ";
+"Live" = "Трансляцыі";
+"Live (follows video)" = "Жывы (за відэа)";
 "Live stream" = "Прамая трансляцыя";
 "Load More" = "Загрузіць яшчэ";
 "Loading account" = "Загрузка ўліковага запісу";
