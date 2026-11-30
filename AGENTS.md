@@ -60,7 +60,7 @@ Project rules that differ from standard Swift/SwiftUI conventions and aren't mec
 - Siri phrases for App Shortcuts live in `Sources/Specto/Resources/AppShortcuts.xcstrings` (no `.lproj` mirror). `Scripts/build-app.sh` fails if it drifts from `SpectoShortcuts`, so update it whenever a phrase changes.
 - When adding a locale, also register its `.lproj` in `Package.swift`, add the `SettingsManager.ContentLanguage` case, and extend the localization tests.
 - Translate Belarusian into `be` only: `python3 Scripts/belarusian-lacinka.py` generates every `be-Latn` (Łacinka) entry in both catalogs from it. Then regenerate both `.lproj` mirrors.
-- Specto ships no Russian, in any form (ADR-0059). Don't add a `ru` locale or translations.
+- Specto ships no Russian, in any form (ADR-0060). Don't add a `ru` locale or translations.
 
 ## API Discovery
 

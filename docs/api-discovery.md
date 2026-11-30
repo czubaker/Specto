@@ -1187,7 +1187,7 @@ and `--youtube browse FEwhat_to_watch` with `--hl`:
 | `zz` (made up) | HTTP 400 `INVALID_ARGUMENT` | — |
 
 YouTube has no Belarusian Łacinka, so the `belarusianLatin` UI language sends `hl=be`
-(ADR-0059). An unsupported `hl` fails the whole request rather than falling back to English.
+(ADR-0060). An unsupported `hl` fails the whole request rather than falling back to English.
 
 ### Continuation Pattern
 

@@ -12,8 +12,12 @@ import Foundation
 /// - `https://music.youtube.com/browse/VLPLxxx` - Open playlist (browse format)
 /// - `https://music.youtube.com/channel/UCxxx` - Open artist
 /// - `https://music.youtube.com/browse/MPLAUCxxx` - Open library artist
-/// - `https://www.youtube.com/watch?v=dQw4w9WgXcQ` - Play regular YouTube video
-/// - `https://youtu.be/dQw4w9WgXcQ` - Play regular YouTube video
+/// - `https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1m30s` - Play regular YouTube video
+/// - `https://youtu.be/dQw4w9WgXcQ?t=90` - Play regular YouTube video
+/// - `https://www.youtube.com/shorts/xxx`, `/live/xxx`, `/embed/xxx` - Play regular YouTube video
+/// - `https://www.youtube.com/playlist?list=PLxxx` - Open YouTube playlist
+/// - `https://www.youtube.com/channel/UCxxx` - Open YouTube channel
+/// - `specto://open?url=https%3A%2F%2F…` - Any of the links above, wrapped (the Chrome extension, ADR-0059)
 /// - `specto://play?v=dQw4w9WgXcQ` - Custom scheme for song
 /// - `specto://playlist?list=PLxxx` - Custom scheme for playlist
 /// - `specto://album?id=MPRExxx` - Custom scheme for album
@@ -35,8 +39,15 @@ enum URLHandler {
         /// An artist/channel to open.
         case artist(id: String)
 
-        /// A regular YouTube video to play (switches to the video source).
-        case youtubeVideo(videoId: String)
+        /// A regular YouTube video to play (switches to the video source),
+        /// from `startTime` seconds when the link has a timestamp.
+        case youtubeVideo(videoId: String, startTime: Double? = nil)
+
+        /// A playlist on regular YouTube.
+        case youtubePlaylist(id: String)
+
+        /// A channel on regular YouTube.
+        case youtubeChannel(id: String)
     }
 
     // MARK: - URL Parsing
@@ -56,7 +67,7 @@ enum URLHandler {
         }
 
         // Handle regular YouTube web URLs (www.youtube.com, youtu.be)
-        if let youtubeContent = parseYouTubeVideoURL(url) {
+        if let youtubeContent = parseYouTubeURL(url) {
             return youtubeContent
         }
 
@@ -69,30 +80,113 @@ enum URLHandler {
         return host == "music.youtube.com" || host == "www.music.youtube.com"
     }
 
-    /// Parses regular YouTube video URLs:
-    /// `https://www.youtube.com/watch?v=xxx` and `https://youtu.be/xxx`.
-    private static func parseYouTubeVideoURL(_ url: URL) -> ParsedContent? {
+    /// Parses regular YouTube URLs: videos (`/watch?v=`, `youtu.be/`,
+    /// `/shorts/`, `/live/`, `/embed/`), playlists and channels.
+    private static func parseYouTubeURL(_ url: URL) -> ParsedContent? {
         guard let host = url.host?.lowercased() else { return nil }
+        let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        let queryItems = components?.queryItems ?? []
+        let pathComponents = url.pathComponents.filter { $0 != "/" }
 
-        if host == "youtu.be" {
-            let videoId = url.pathComponents.dropFirst().first ?? ""
-            return videoId.isEmpty ? nil : .youtubeVideo(videoId: videoId)
+        if host == "youtu.be" || host == "www.youtu.be" {
+            guard let videoId = pathComponents.first, Self.isVideoId(videoId) else { return nil }
+            return .youtubeVideo(videoId: videoId, startTime: Self.startTime(in: components))
         }
 
         guard host == "youtube.com" || host == "www.youtube.com" || host == "m.youtube.com" else {
             return nil
         }
 
-        if url.path.lowercased() == "/watch" {
-            let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
-            if let videoId = Self.queryValue(for: "v", in: components?.queryItems ?? []),
-               !videoId.isEmpty
-            {
-                return .youtubeVideo(videoId: videoId)
-            }
+        switch pathComponents.first?.lowercased() {
+        case "watch" where pathComponents.count == 1:
+            guard let videoId = Self.queryValue(for: "v", in: queryItems), Self.isVideoId(videoId) else { return nil }
+            return .youtubeVideo(videoId: videoId, startTime: Self.startTime(in: components))
+        case "embed":
+            return Self.parseYouTubeEmbed(pathComponents: pathComponents, components: components)
+        case "shorts", "live", "v":
+            guard pathComponents.count >= 2, Self.isVideoId(pathComponents[1]) else { return nil }
+            return .youtubeVideo(videoId: pathComponents[1], startTime: Self.startTime(in: components))
+        case "playlist" where pathComponents.count == 1:
+            guard let listId = Self.queryValue(for: "list", in: queryItems), !listId.isEmpty else { return nil }
+            return .youtubePlaylist(id: listId)
+        case "channel":
+            guard pathComponents.count >= 2, Artist.isChannelId(pathComponents[1]) else { return nil }
+            return .youtubeChannel(id: pathComponents[1])
+        default:
+            return nil
+        }
+    }
+
+    /// `/embed/<video>`, or the embeds of a playlist (`/embed/videoseries?list=`)
+    /// and of a channel's live stream (`/embed/live_stream?channel=`).
+    private static func parseYouTubeEmbed(pathComponents: [String], components: URLComponents?) -> ParsedContent? {
+        guard pathComponents.count >= 2 else { return nil }
+        let queryItems = components?.queryItems ?? []
+        switch pathComponents[1] {
+        case "videoseries":
+            guard let listId = Self.queryValue(for: "list", in: queryItems), !listId.isEmpty else { return nil }
+            return .youtubePlaylist(id: listId)
+        case "live_stream":
+            guard let channelId = Self.queryValue(for: "channel", in: queryItems), Artist.isChannelId(channelId) else { return nil }
+            return .youtubeChannel(id: channelId)
+        case let videoId where Self.isVideoId(videoId):
+            return .youtubeVideo(videoId: videoId, startTime: Self.startTime(in: components))
+        default:
+            return nil
+        }
+    }
+
+    /// Whether `value` looks like a YouTube video ID: letters, digits, `-`
+    /// and `_` only, so a path such as `/shorts/` or `/live/` without one
+    /// isn't taken for a video.
+    private static func isVideoId(_ value: String) -> Bool {
+        !value.isEmpty && value.count <= 64 && value.allSatisfy { character in
+            character.isASCII && (character.isLetter || character.isNumber || character == "-" || character == "_")
+        }
+    }
+
+    /// The link's timestamp in seconds: `t=` or `start=` in the query, or
+    /// `t=` in the fragment, as plain seconds (`90`, `90s`) or `1h2m3s`.
+    static func startTime(in components: URLComponents?) -> Double? {
+        let queryItems = components?.queryItems ?? []
+        let fragmentItems = components?.fragment.flatMap { fragment in
+            URLComponents(string: "?\(fragment)")?.queryItems
+        } ?? []
+        let raw = Self.queryValue(for: "t", in: queryItems)
+            ?? Self.queryValue(for: "start", in: queryItems)
+            ?? Self.queryValue(for: "t", in: fragmentItems)
+        guard let raw else { return nil }
+        return Self.seconds(fromTimestamp: raw)
+    }
+
+    /// Reads `90`, `90s`, `1m30s` or `1h2m3s`; nil for anything else, and for 0.
+    static func seconds(fromTimestamp raw: String) -> Double? {
+        let value = raw.lowercased()
+        if let seconds = Int(value) {
+            return seconds > 0 ? Double(seconds) : nil
         }
 
-        return nil
+        var total = 0
+        var digits = ""
+        var lastUnitRank = 0
+        let unitRanks: [Character: (rank: Int, seconds: Int)] = ["h": (1, 3600), "m": (2, 60), "s": (3, 1)]
+        for character in value {
+            if character.isASCII, character.isNumber {
+                digits.append(character)
+            } else if let unit = unitRanks[character], let amount = Int(digits), unit.rank > lastUnitRank {
+                // A link is untrusted input: a huge value must not overflow.
+                let (seconds, multiplyOverflow) = amount.multipliedReportingOverflow(by: unit.seconds)
+                let (sum, addOverflow) = total.addingReportingOverflow(seconds)
+                guard !multiplyOverflow, !addOverflow else { return nil }
+                total = sum
+                lastUnitRank = unit.rank
+                digits = ""
+            } else {
+                return nil
+            }
+        }
+        guard digits.isEmpty, total > 0 else { return nil }
+        return Double(total)
     }
 
     /// Parses a specto:// custom scheme URL.
@@ -104,6 +198,17 @@ enum URLHandler {
         let queryItems = components?.queryItems ?? []
 
         switch host {
+        case "open":
+            // specto://open?url=<a YouTube or YouTube Music link>, as the
+            // Chrome extension hands links over. Only web links: a wrapped
+            // specto:// link doesn't open another level down.
+            guard let wrapped = Self.queryValue(for: "url", in: queryItems),
+                  let wrappedURL = URL(string: wrapped),
+                  let scheme = wrappedURL.scheme?.lowercased(),
+                  scheme == "https" || scheme == "http"
+            else { return nil }
+            return self.parse(wrappedURL)
+
         case "play":
             // specto://play?v=videoId
             if let videoId = Self.queryValue(for: "v", in: queryItems), !videoId.isEmpty {

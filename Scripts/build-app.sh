@@ -572,7 +572,7 @@ if [[ -n "$SPARKLE_FRAMEWORK" ]]; then
   echo "✨ Embedding Sparkle.framework..."
   cp -R "$SPARKLE_FRAMEWORK" "$APP_BUNDLE/Contents/Frameworks/"
   chmod -R a+rX "$APP_BUNDLE/Contents/Frameworks/Sparkle.framework"
-  # Specto ships no Russian (ADR-0059), including Sparkle's update dialogs.
+  # Specto ships no Russian (ADR-0060), including Sparkle's update dialogs.
   # This runs before Sparkle is re-signed below.
   find "$APP_BUNDLE/Contents/Frameworks/Sparkle.framework" -type d -name 'ru.lproj' -prune -exec rm -rf {} +
   install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP_BUNDLE/Contents/MacOS/$APP_NAME" 2>/dev/null || true

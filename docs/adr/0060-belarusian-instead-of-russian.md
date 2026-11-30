@@ -1,4 +1,4 @@
-# ADR-0059: Belarusian in two scripts instead of Russian
+# ADR-0060: Belarusian in two scripts instead of Russian
 
 ## Status
 
@@ -35,6 +35,8 @@ the scene locale; the catalog has no plural variants.
 - Remove Russian: the `russian` case, `ru.lproj`, its `Package.swift` entry, and the `ru` entries in
   `Localizable.xcstrings` and `AppShortcuts.xcstrings`. `Scripts/build-app.sh` also deletes
   Sparkle's `ru.lproj` from the packaged framework, so no Russian ships in the bundle.
+- The Chrome extension (ADR-0059) ships no `ru` locale either, and gains `cs`. It has no `be`:
+  Chrome has no Belarusian UI, so the Belarusian setup steps quote Chrome's English labels.
 - Add `belarusian` (`be`, "Беларуская") and `belarusianLatin` (`be-Latn`, "Biełaruskaja
   (łacinka)"). `be-Latn` is the identifier Apple and CLDR use for Belarusian in the Latin script;
   like `zh-Hans`, it names a script, not a region. Both are fully translated, App Shortcut phrases

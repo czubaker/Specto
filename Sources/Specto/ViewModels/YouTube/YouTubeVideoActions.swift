@@ -143,6 +143,12 @@ final class YouTubeVideoActions {
         self.membershipGeneration += 1
     }
 
+    /// Shows a message over the YouTube pages that isn't about a video's
+    /// menu: a link that has nothing to open in YouTube Only (ADR-0059).
+    func showToast(message: String, isError: Bool) {
+        self.toast = Toast(message: message, isError: isError)
+    }
+
     func clearToast(id: UUID) {
         if self.toast?.id == id {
             self.toast = nil

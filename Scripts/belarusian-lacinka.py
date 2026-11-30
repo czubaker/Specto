@@ -11,7 +11,7 @@ Usage:
     python3 Scripts/belarusian-lacinka.py --check  # exit 1 if any entry is stale
 
 The transliteration follows classical Łacinka (ł/l, ć ś ź ń, č š ž, ch, ŭ) and
-marks only the softness the official Cyrillic spelling writes; see ADR-0059.
+marks only the softness the official Cyrillic spelling writes; see ADR-0060.
 """
 
 import json

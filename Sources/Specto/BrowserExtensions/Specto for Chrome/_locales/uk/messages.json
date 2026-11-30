@@ -1,0 +1,26 @@
+{
+  "extensionName": {
+    "message": "Відкрити в Specto"
+  },
+  "extensionDescription": {
+    "message": "Відкриває посилання YouTube і YouTube Music у застосунку Specto замість браузера."
+  },
+  "actionPause": {
+    "message": "Посилання YouTube відкриваються в Specto. Натисніть, щоб призупинити."
+  },
+  "actionResume": {
+    "message": "Призупинено. Натисніть, щоб знову відкривати посилання YouTube у Specto."
+  },
+  "badgeOff": {
+    "message": "Вимк"
+  },
+  "noticeTitle": {
+    "message": "Відкривається в Specto…"
+  },
+  "noticeDetail": {
+    "message": "Якщо Chrome запитає, чи відкрити Specto, дозвольте й поставте прапорець, щоб він більше не питав."
+  },
+  "watchHere": {
+    "message": "Дивитися тут"
+  }
+}

@@ -867,9 +867,11 @@ struct SpectoApp: App {
             "Repeat Off"
         }
     }
+}
 
-    // MARK: - URL Handling
+// MARK: - URL Handling
 
+extension SpectoApp {
     /// Handles an incoming URL (from custom scheme).
     private func handleIncomingURL(_ url: URL) {
         DiagnosticsLogger.app.info("Received URL: \(url.absoluteString)")
@@ -905,13 +907,27 @@ struct SpectoApp: App {
         self.handleParsedContent(content)
     }
 
-    /// Handles parsed URL content.
+    /// Handles parsed URL content: plays a song or video, or opens its page
+    /// on the side the app mode shows (ADR-0059).
     private func handleParsedContent(_ content: URLHandler.ParsedContent) {
         self.showMainWindow()
 
-        switch content {
-        case let .song(videoId):
+        guard let action = IncomingLinkAction.action(for: content, appMode: self.settings.appMode) else {
+            // Only YouTube Only drops links (YouTube Music albums and library
+            // artists), and its YouTube pages show the toast. Specto came
+            // forward and the browser tab is gone, so say why nothing opened.
+            DiagnosticsLogger.app.info("Link has no page on the side this app mode shows")
+            YouTubeVideoActions.shared.showToast(
+                message: String(localized: "YouTube Music albums and artists don’t open in YouTube Only mode."),
+                isError: true
+            )
+            return
+        }
+
+        switch action {
+        case let .playSong(videoId):
             DiagnosticsLogger.app.info("Playing song from URL: \(videoId)")
+            self.settings.appSource = .music
             let song = Song.placeholder(videoId: videoId)
             // Reserve intent synchronously so a later URL in the same batch
             // invalidates this asynchronous playback before it can start.
@@ -921,20 +937,32 @@ struct SpectoApp: App {
                 await self.playerService.playWithRadio(song: song, intent: intent)
             }
 
-        case let .youtubeVideo(videoId):
-            DiagnosticsLogger.app.info("Playing YouTube video from URL")
-            // Switch to the video experience and play in the floating
-            // window (no inline watch view is open yet).
+        case let .watchVideo(videoId, startTime):
+            DiagnosticsLogger.app.info("Opening YouTube video from URL")
             self.settings.appSource = .video
-            self.youtubePlayerService.play(
-                video: YouTubeVideo(videoId: videoId, title: String(localized: "YouTube video")),
-                usesCookieFreeDataStore: self.authService.shouldUseCookieFreePlaybackDataStore
-            )
-            self.youtubePlayerService.popOutToWindow()
+            let video = YouTubeVideo(videoId: videoId, title: YouTubePlayerService.linkPlaceholderTitle)
+            if let startTime {
+                // The watch page adopts the playing video instead of starting
+                // it again from the top.
+                self.youtubePlayerService.play(
+                    video: video,
+                    usesCookieFreeDataStore: self.authService.shouldUseCookieFreePlaybackDataStore,
+                    startAt: startTime
+                )
+            }
+            IncomingLinkNavigator.shared.open(.watch(video))
 
-        case .playlist, .album, .artist:
-            // Only song playback is supported via URL scheme
-            DiagnosticsLogger.app.info("URL scheme only supports song playback")
+        case let .openMusicPage(page):
+            DiagnosticsLogger.app.info("Opening music page from URL")
+            self.settings.appSource = .music
+            // The page goes under the full-screen player; show it instead.
+            self.playerService.showFullScreenPlayer = false
+            IncomingLinkNavigator.shared.open(page)
+
+        case let .openYouTubePage(route):
+            DiagnosticsLogger.app.info("Opening YouTube page from URL")
+            self.settings.appSource = .video
+            IncomingLinkNavigator.shared.open(route)
         }
     }
 }

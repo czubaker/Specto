@@ -484,6 +484,11 @@ struct AppLocalizationTests {
             .filter { $0.hasSuffix(".lproj") }
         #expect(!lprojNames.contains { $0.hasPrefix("ru") }, "Russian .lproj found: \(lprojNames)")
 
+        let extensions = self.repositoryRoot.appendingPathComponent("Sources/Specto/BrowserExtensions")
+        let russianExtensionLocales = try FileManager.default.subpathsOfDirectory(atPath: extensions.path)
+            .filter { $0.contains("_locales/ru") }
+        #expect(russianExtensionLocales.isEmpty, "Russian browser-extension locales: \(russianExtensionLocales)")
+
         for catalogName in ["Localizable.xcstrings", "AppShortcuts.xcstrings"] {
             let data = try Data(contentsOf: resources.appendingPathComponent(catalogName))
             let catalog = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])

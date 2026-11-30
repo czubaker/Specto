@@ -1963,6 +1963,36 @@ extension YouTubePlayerService {
         self.currentDetails?.publishedText ?? self.currentVideo?.publishedText
     }
 
+    /// The title a video opened from a link has until its watch page loads
+    /// (ADR-0059).
+    nonisolated static var linkPlaceholderTitle: String {
+        String(localized: "YouTube video")
+    }
+
+    /// Gives the current video its watch page's title when it started with
+    /// the link placeholder, so the player bar, Now Playing and Discord show
+    /// the real one. A title from a video card stays.
+    func adoptLoadedTitle(_ title: String?, videoId: String) {
+        guard let title, !title.isEmpty,
+              let current = self.currentVideo,
+              current.videoId == videoId,
+              current.title == Self.linkPlaceholderTitle
+        else { return }
+        self.currentVideo = YouTubeVideo(
+            videoId: current.videoId,
+            title: title,
+            channelName: current.channelName,
+            channelId: current.channelId,
+            lengthText: current.lengthText,
+            viewCountText: current.viewCountText,
+            publishedText: current.publishedText,
+            thumbnailURL: current.thumbnailURL,
+            isLive: current.isLive,
+            isShort: current.isShort,
+            watchedPercent: current.watchedPercent
+        )
+    }
+
     /// Supplies what the current video's watch page loaded.
     func setCurrentDetails(_ details: YouTubeWatchDetails?) {
         guard let videoId = self.currentVideo?.videoId else {

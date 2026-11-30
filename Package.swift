@@ -65,6 +65,9 @@ let package = Package(
                 .process("Resources/zh-Hant.lproj"),
                 .process("Resources/Specto.sdef"),
                 .copy("Extensions"),
+                // Browser extensions for other browsers, which load them from
+                // the app bundle (ADR-0059).
+                .copy("BrowserExtensions"),
             ],
             swiftSettings: [
                 .swiftLanguageMode(.v6),
