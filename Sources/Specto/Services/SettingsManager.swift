@@ -105,122 +105,6 @@ final class SettingsManager {
         }
     }
 
-    // MARK: - Content Language
-
-    /// Available language options for app UI localization.
-    enum ContentLanguage: String, CaseIterable, Identifiable {
-        case system
-        case arabic
-        case german
-        case english
-        case spanish
-        case french
-        case indonesian
-        case italian
-        case japanese
-        case korean
-        case dutch
-        case polish
-        case portuguese
-        case russian
-        case swedish
-        case turkish
-        case ukrainian
-        case simplifiedChinese
-        case traditionalChinese
-
-        var id: String {
-            rawValue
-        }
-
-        var displayName: String {
-            switch self {
-            case .system: String(localized: "System Default")
-            case .arabic: "العربية"
-            case .dutch: "Nederlands"
-            case .english: "English"
-            case .french: "Français"
-            case .german: "Deutsch"
-            case .indonesian: "Bahasa Indonesia"
-            case .italian: "Italiano"
-            case .japanese: "日本語"
-            case .korean: "한국어"
-            case .polish: "Polski"
-            case .portuguese: "Português"
-            case .russian: "Русский"
-            case .spanish: "Español"
-            case .simplifiedChinese: "简体中文"
-            case .swedish: "Svenska"
-            case .traditionalChinese: "繁體中文"
-            case .turkish: "Türkçe"
-            case .ukrainian: "Українська"
-            }
-        }
-
-        /// The language code for bundle lookup, or `nil` for the system default.
-        var languageCode: String? {
-            switch self {
-            case .system: nil
-            case .arabic: "ar"
-            case .dutch: "nl"
-            case .english: "en"
-            case .french: "fr"
-            case .german: "de"
-            case .indonesian: "id"
-            case .italian: "it"
-            case .japanese: "ja"
-            case .korean: "ko"
-            case .polish: "pl"
-            case .portuguese: "pt"
-            case .russian: "ru"
-            case .spanish: "es"
-            // Chinese is distinguished by script, not region, matching Apple's
-            // localization identifiers. Verified against the InnerTube API: these
-            // same codes are valid `hl` values and return correctly-scripted
-            // responses, so no separate API mapping is needed.
-            case .simplifiedChinese: "zh-Hans"
-            case .swedish: "sv"
-            case .traditionalChinese: "zh-Hant"
-            case .turkish: "tr"
-            case .ukrainian: "uk"
-            }
-        }
-
-        /// The language code for YouTube Music API requests (`hl` parameter).
-        /// Returns the explicit language code or derives one from the system locale,
-        /// falling back to `"en"`.
-        var apiLanguageCode: String {
-            self.apiLanguageCode(for: Locale.current)
-        }
-
-        /// Resolves the API language code against an injectable system locale.
-        func apiLanguageCode(for systemLocale: Locale) -> String {
-            if let languageCode = self.languageCode {
-                return languageCode
-            }
-
-            let language = systemLocale.language
-            guard let languageCode = language.languageCode?.identifier else {
-                return "en"
-            }
-
-            return switch (languageCode, language.script?.identifier) {
-            case ("zh", "Hans"): "zh-Hans"
-            case ("zh", "Hant"): "zh-Hant"
-            default: languageCode
-            }
-        }
-
-        /// The locale matching this language selection.
-        var locale: Locale {
-            if let code = self.languageCode {
-                Locale(identifier: code)
-            } else {
-                Locale.current
-            }
-        }
-    }
-
     // MARK: - Media Control Style
 
     /// Controls which buttons appear in the Now Playing widget (Control Center).
@@ -848,12 +732,12 @@ final class SettingsManager {
             self.defaultLaunchPage = .home
         }
 
-        if let rawValue = UserDefaults.standard.string(forKey: Keys.contentLanguage),
-           let language = ContentLanguage(rawValue: rawValue)
-        {
-            self.contentLanguage = language
-        } else {
-            self.contentLanguage = .system
+        let storedContentLanguage = UserDefaults.standard.string(forKey: Keys.contentLanguage)
+        self.contentLanguage = ContentLanguage.stored(rawValue: storedContentLanguage)
+        if storedContentLanguage == ContentLanguage.removedRussianRawValue {
+            // Drop the removed Russian option. Other unknown values may come from
+            // a newer build, so they stay for it to read.
+            UserDefaults.standard.removeObject(forKey: Keys.contentLanguage)
         }
 
         if let rawValue = UserDefaults.standard.string(forKey: Keys.appSource),

@@ -44,6 +44,9 @@ let package = Package(
             resources: [
                 .process("Resources/Assets.xcassets"),
                 .process("Resources/ar.lproj"),
+                .process("Resources/be.lproj"),
+                .process("Resources/be-Latn.lproj"),
+                .process("Resources/cs.lproj"),
                 .process("Resources/de.lproj"),
                 .process("Resources/en.lproj"),
                 .process("Resources/es.lproj"),
@@ -55,7 +58,6 @@ let package = Package(
                 .process("Resources/nl.lproj"),
                 .process("Resources/pl.lproj"),
                 .process("Resources/pt.lproj"),
-                .process("Resources/ru.lproj"),
                 .process("Resources/sv.lproj"),
                 .process("Resources/tr.lproj"),
                 .process("Resources/uk.lproj"),

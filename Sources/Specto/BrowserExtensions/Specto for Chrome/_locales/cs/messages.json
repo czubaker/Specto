@@ -1,0 +1,26 @@
+{
+  "extensionName": {
+    "message": "Otevřít ve Spectu"
+  },
+  "extensionDescription": {
+    "message": "Otevírá odkazy YouTube a YouTube Music v aplikaci Specto místo v prohlížeči."
+  },
+  "actionPause": {
+    "message": "Odkazy YouTube se otevírají ve Spectu. Kliknutím pozastavíte."
+  },
+  "actionResume": {
+    "message": "Pozastaveno. Kliknutím se odkazy YouTube budou zase otevírat ve Spectu."
+  },
+  "badgeOff": {
+    "message": "Vyp"
+  },
+  "noticeTitle": {
+    "message": "Otevírání ve Spectu…"
+  },
+  "noticeDetail": {
+    "message": "Pokud se Chrome zeptá, zda otevřít Specto, povolte to a zaškrtněte políčko, aby se už neptal."
+  },
+  "watchHere": {
+    "message": "Sledovat tady"
+  }
+}

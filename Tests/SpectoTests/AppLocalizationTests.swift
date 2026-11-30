@@ -239,6 +239,9 @@ struct AppLocalizationTests {
     func smartShuffleRuntimeStringsResolveFromLprojBundles() {
         let expectedValues = [
             ("ar", "الخلط الذكي"),
+            ("be", "Разумнае перамешванне"),
+            ("be-Latn", "Razumnaje pieramiešvańnie"),
+            ("cs", "Chytré náhodné přehrávání"),
             ("de", "Intelligentes Mischen"),
             ("es", "Aleatorio inteligente"),
             ("fr", "Lecture aléatoire intelligente"),
@@ -249,7 +252,6 @@ struct AppLocalizationTests {
             ("nl", "Slimme shuffle"),
             ("pl", "Inteligentne losowanie"),
             ("pt", "Aleatório inteligente"),
-            ("ru", "Умное перемешивание"),
             ("sv", "Smart blandning"),
             ("tr", "Akıllı Karıştırma"),
             ("uk", "Розумне перемішування"),
@@ -424,15 +426,79 @@ struct AppLocalizationTests {
         #expect(title.contains("34.6M"))
     }
 
-    @Test("Russian bundle localizes artist and subscribe strings")
-    func russianLocalizationWorks() {
-        let artist = self.localizedValue(key: "Artist", localeIdentifier: "ru")
-        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "ru")
-        let title = String(format: localizedText, locale: Locale(identifier: "ru"), "34.6M")
+    @Test("Czech bundle localizes artist and subscribe strings")
+    func czechLocalizationWorks() {
+        let artist = self.localizedValue(key: "Artist", localeIdentifier: "cs")
+        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "cs")
+        let title = String(format: localizedText, locale: Locale(identifier: "cs"), "34.6M")
 
-        #expect(artist == "Исполнитель")
-        #expect(title.hasPrefix("Подписаться"))
+        #expect(artist == "Interpret")
+        #expect(title.hasPrefix("Odebírat"))
         #expect(title.contains("34.6M"))
+    }
+
+    @Test("Belarusian bundle localizes artist and subscribe strings")
+    func belarusianLocalizationWorks() {
+        let artist = self.localizedValue(key: "Artist", localeIdentifier: "be")
+        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "be")
+        let title = String(format: localizedText, locale: Locale(identifier: "be"), "34.6M")
+
+        #expect(artist == "Выканаўца")
+        #expect(title.hasPrefix("Падпісацца"))
+        #expect(title.contains("34.6M"))
+    }
+
+    @Test("Belarusian Łacinka bundle localizes artist and subscribe strings")
+    func belarusianLatinLocalizationWorks() {
+        let artist = self.localizedValue(key: "Artist", localeIdentifier: "be-Latn")
+        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "be-Latn")
+        let title = String(format: localizedText, locale: Locale(identifier: "be-Latn"), "34.6M")
+
+        #expect(artist == "Vykanaŭca")
+        #expect(title.hasPrefix("Padpisacca"))
+        #expect(title.contains("34.6M"))
+    }
+
+    /// Both Belarusian bundles exist side by side, so a lookup that drops the
+    /// script subtag would silently show Cyrillic to someone who chose Łacinka.
+    @Test("Belarusian scripts resolve to separate bundles")
+    func belarusianScriptsResolveToSeparateBundles() throws {
+        let cyrillic = try #require(self.localizedBundle(for: "be"))
+        let latin = try #require(self.localizedBundle(for: "be-Latn"))
+
+        #expect(cyrillic.bundleURL != latin.bundleURL)
+        #expect(cyrillic.localizedString(forKey: "Home", value: nil, table: nil) == "Галоўная")
+        #expect(latin.localizedString(forKey: "Home", value: nil, table: nil) == "Hałoŭnaja")
+    }
+
+    /// Specto deliberately ships no Russian: not as a Content Language option,
+    /// not as a runtime bundle, and not in either string catalog, so neither
+    /// the picker nor the system language can switch the app to it.
+    @Test("Russian is not shipped in any form")
+    func russianIsNotShipped() throws {
+        #expect(!SettingsManager.ContentLanguage.allCases.contains { $0.languageCode?.hasPrefix("ru") == true })
+        #expect(!SettingsManager.ContentLanguage.allCases.map(\.rawValue).contains("russian"))
+
+        let resources = self.repositoryRoot.appendingPathComponent("Sources/Specto/Resources")
+        let lprojNames = try FileManager.default.contentsOfDirectory(atPath: resources.path)
+            .filter { $0.hasSuffix(".lproj") }
+        #expect(!lprojNames.contains { $0.hasPrefix("ru") }, "Russian .lproj found: \(lprojNames)")
+
+        let extensions = self.repositoryRoot.appendingPathComponent("Sources/Specto/BrowserExtensions")
+        let russianExtensionLocales = try FileManager.default.subpathsOfDirectory(atPath: extensions.path)
+            .filter { $0.contains("_locales/ru") }
+        #expect(russianExtensionLocales.isEmpty, "Russian browser-extension locales: \(russianExtensionLocales)")
+
+        for catalogName in ["Localizable.xcstrings", "AppShortcuts.xcstrings"] {
+            let data = try Data(contentsOf: resources.appendingPathComponent(catalogName))
+            let catalog = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            let strings = try #require(catalog["strings"] as? [String: Any])
+            let russianKeys = strings.compactMap { key, entry -> String? in
+                let localizations = (entry as? [String: Any])?["localizations"] as? [String: Any] ?? [:]
+                return localizations.keys.contains { $0.hasPrefix("ru") } ? key : nil
+            }
+            #expect(russianKeys.isEmpty, "\(catalogName) still has Russian for: \(russianKeys.sorted())")
+        }
     }
 
     @Test("Swedish bundle localizes artist and subscribe strings")

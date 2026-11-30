@@ -499,6 +499,16 @@ func webClientConfiguration(authenticated: Bool, cookieSnapshot: [HTTPCookie]? =
         }
         configuration.httpShouldSetCookies = true
         configuration.httpCookieAcceptPolicy = .always
+    } else if let storage = configuration.httpCookieStorage,
+              let consent = HTTPCookie(properties: [
+                  .domain: ".youtube.com", .path: "/", .name: "SOCS", .value: "CAI", .secure: true,
+              ])
+    {
+        // Signed-out requests from the EU are redirected to consent.youtube.com,
+        // whose page has no InnerTube configuration. `SOCS=CAI` records that
+        // non-essential cookies were declined, which skips that page.
+        storage.setCookie(consent)
+        configuration.httpShouldSetCookies = true
     }
     return configuration
 }

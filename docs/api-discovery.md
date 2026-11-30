@@ -85,6 +85,10 @@ Personal surfaces and mutations remain sign-in-only. Gate or hide UI for:
 - Music: library, history, liked music, add-to-playlist, like/dislike, save/remove from library, account/brand switching.
 - YouTube: subscriptions, history, playlists, liked videos, Watch Later, subscribe/rate/comment mutations.
 
+From the EU, signed-out requests for the web client page that holds the InnerTube
+configuration are redirected to `consent.youtube.com`. The API Explorer's guest mode
+sends `SOCS=CAI` (non-essential cookies declined) to skip that page.
+
 Do **not** rely on `/player` streaming URLs for guest playback. Signed-out
 `player` probes for both WEB_REMIX and WEB returned HTTP 200 but
 `playabilityStatus.status = UNPLAYABLE` and no `streamingData`; the browser
@@ -1167,6 +1171,23 @@ X-Goog-AuthUser: 0
   // ... endpoint-specific params
 }
 ```
+
+### Language (`hl`) values (verified 2026-11-30)
+
+`hl` sets the language of YouTube's own strings (shelf titles, view counts, menus).
+`SettingsManager.ContentLanguage.apiLanguageCode` sends the UI language's code, which
+works for every shipped locale, with one exception. Guest probes of `browse FEmusic_explore`
+and `--youtube browse FEwhat_to_watch` with `--hl`:
+
+| `hl` | YouTube Music | YouTube |
+|------|---------------|---------|
+| `be` | HTTP 200, Belarusian ("Новыя альбомы і сінглы") | HTTP 200, Belarusian ("Галоўная старонка") |
+| `be-Latn` | HTTP 400 `INVALID_ARGUMENT` | HTTP 400 `INVALID_ARGUMENT` |
+| `cs` | HTTP 200, Czech ("Nová alba a singly") | HTTP 200, Czech |
+| `zz` (made up) | HTTP 400 `INVALID_ARGUMENT` | — |
+
+YouTube has no Belarusian Łacinka, so the `belarusianLatin` UI language sends `hl=be`
+(ADR-0060). An unsupported `hl` fails the whole request rather than falling back to English.
 
 ### Continuation Pattern
 

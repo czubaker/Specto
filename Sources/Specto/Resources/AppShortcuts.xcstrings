@@ -12,6 +12,33 @@
             ]
           }
         },
+        "be": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Уключы музыку ў ${applicationName}",
+              "Уключы што-небудзь у ${applicationName}"
+            ]
+          }
+        },
+        "be-Latn": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Uklučy muzyku ŭ ${applicationName}",
+              "Uklučy što-niebudź u ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pusť hudbu v aplikaci ${applicationName}",
+              "Pusť něco v aplikaci ${applicationName}"
+            ]
+          }
+        },
         "de": {
           "stringSet": {
             "state": "translated",
@@ -111,15 +138,6 @@
             ]
           }
         },
-        "ru": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Включи музыку в ${applicationName}",
-              "Включи что-нибудь в ${applicationName}"
-            ]
-          }
-        },
         "sv": {
           "stringSet": {
             "state": "translated",
@@ -175,6 +193,33 @@
             "values": [
               "شغّل الأغاني التي أعجبتني في ${applicationName}",
               "شغّل الموسيقى المعجب بها في ${applicationName}"
+            ]
+          }
+        },
+        "be": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Уключы ўпадабаныя песні ў ${applicationName}",
+              "Уключы маю любімую музыку ў ${applicationName}"
+            ]
+          }
+        },
+        "be-Latn": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Uklučy ŭpadabanyja pieśni ŭ ${applicationName}",
+              "Uklučy maju lubimuju muzyku ŭ ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pusť moje oblíbené skladby v aplikaci ${applicationName}",
+              "Pusť oblíbenou hudbu v aplikaci ${applicationName}"
             ]
           }
         },
@@ -277,15 +322,6 @@
             ]
           }
         },
-        "ru": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Включи понравившиеся треки в ${applicationName}",
-              "Включи мою любимую музыку в ${applicationName}"
-            ]
-          }
-        },
         "sv": {
           "stringSet": {
             "state": "translated",
@@ -341,6 +377,33 @@
             "values": [
               "شغّل ${target} في ${applicationName}",
               "شغّل قائمة التشغيل ${target} في ${applicationName}"
+            ]
+          }
+        },
+        "be": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Уключы ${target} у ${applicationName}",
+              "Уключы мой плэй-ліст ${target} у ${applicationName}"
+            ]
+          }
+        },
+        "be-Latn": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Uklučy ${target} u ${applicationName}",
+              "Uklučy moj płej-list ${target} u ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pusť ${target} v aplikaci ${applicationName}",
+              "Pusť můj playlist ${target} v aplikaci ${applicationName}"
             ]
           }
         },
@@ -443,15 +506,6 @@
             ]
           }
         },
-        "ru": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Включи ${target} в ${applicationName}",
-              "Включи мой плейлист ${target} в ${applicationName}"
-            ]
-          }
-        },
         "sv": {
           "stringSet": {
             "state": "translated",
@@ -507,6 +561,33 @@
             "values": [
               "أوقف ${applicationName} مؤقتًا",
               "أوقف الموسيقى مؤقتًا في ${applicationName}"
+            ]
+          }
+        },
+        "be": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Пастаў ${applicationName} на паўзу",
+              "Пастаў музыку на паўзу ў ${applicationName}"
+            ]
+          }
+        },
+        "be-Latn": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pastaŭ ${applicationName} na paŭzu",
+              "Pastaŭ muzyku na paŭzu ŭ ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pozastav ${applicationName}",
+              "Pozastav hudbu v aplikaci ${applicationName}"
             ]
           }
         },
@@ -609,15 +690,6 @@
             ]
           }
         },
-        "ru": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Поставь ${applicationName} на паузу",
-              "Поставь музыку на паузу в ${applicationName}"
-            ]
-          }
-        },
         "sv": {
           "stringSet": {
             "state": "translated",
@@ -673,6 +745,33 @@
             "values": [
               "استأنف ${applicationName}",
               "استأنف الموسيقى في ${applicationName}"
+            ]
+          }
+        },
+        "be": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Працягні ${applicationName}",
+              "Працягні музыку ў ${applicationName}"
+            ]
+          }
+        },
+        "be-Latn": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Praciahni ${applicationName}",
+              "Praciahni muzyku ŭ ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Obnov přehrávání v aplikaci ${applicationName}",
+              "Pusť dál hudbu v aplikaci ${applicationName}"
             ]
           }
         },
@@ -775,15 +874,6 @@
             ]
           }
         },
-        "ru": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Продолжи ${applicationName}",
-              "Продолжи музыку в ${applicationName}"
-            ]
-          }
-        },
         "sv": {
           "stringSet": {
             "state": "translated",
@@ -839,6 +929,33 @@
             "values": [
               "تخطَّ هذه الأغنية في ${applicationName}",
               "الأغنية التالية في ${applicationName}"
+            ]
+          }
+        },
+        "be": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Прапусці гэту песню ў ${applicationName}",
+              "Наступная песня ў ${applicationName}"
+            ]
+          }
+        },
+        "be-Latn": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Prapuści hetu pieśniu ŭ ${applicationName}",
+              "Nastupnaja pieśnia ŭ ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Přeskoč tuhle skladbu v aplikaci ${applicationName}",
+              "Další skladba v aplikaci ${applicationName}"
             ]
           }
         },
@@ -941,15 +1058,6 @@
             ]
           }
         },
-        "ru": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Пропусти этот трек в ${applicationName}",
-              "Следующий трек в ${applicationName}"
-            ]
-          }
-        },
         "sv": {
           "stringSet": {
             "state": "translated",
@@ -1004,6 +1112,30 @@
             "state": "translated",
             "values": [
               "الأغنية السابقة في ${applicationName}"
+            ]
+          }
+        },
+        "be": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Папярэдняя песня ў ${applicationName}"
+            ]
+          }
+        },
+        "be-Latn": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Papiaredniaja pieśnia ŭ ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Předchozí skladba v aplikaci ${applicationName}"
             ]
           }
         },
@@ -1095,14 +1227,6 @@
             ]
           }
         },
-        "ru": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Предыдущий трек в ${applicationName}"
-            ]
-          }
-        },
         "sv": {
           "stringSet": {
             "state": "translated",
@@ -1153,6 +1277,33 @@
             "values": [
               "سجّل إعجابي بهذه الأغنية في ${applicationName}",
               "سجّل إعجابي بالأغنية الحالية في ${applicationName}"
+            ]
+          }
+        },
+        "be": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Упадабай гэту песню ў ${applicationName}",
+              "Упадабай бягучую песню ў ${applicationName}"
+            ]
+          }
+        },
+        "be-Latn": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Upadabaj hetu pieśniu ŭ ${applicationName}",
+              "Upadabaj biahučuju pieśniu ŭ ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Označ tuhle skladbu jako oblíbenou v aplikaci ${applicationName}",
+              "Označ aktuální skladbu jako oblíbenou v aplikaci ${applicationName}"
             ]
           }
         },
@@ -1255,15 +1406,6 @@
             ]
           }
         },
-        "ru": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Лайкни этот трек в ${applicationName}",
-              "Отметь текущий трек как понравившийся в ${applicationName}"
-            ]
-          }
-        },
         "sv": {
           "stringSet": {
             "state": "translated",
@@ -1319,6 +1461,33 @@
             "values": [
               "ما الذي يُشغَّل في ${applicationName}",
               "ما هذه الأغنية في ${applicationName}"
+            ]
+          }
+        },
+        "be": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Што грае ў ${applicationName}",
+              "Што гэта за песня ў ${applicationName}"
+            ]
+          }
+        },
+        "be-Latn": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Što hraje ŭ ${applicationName}",
+              "Što heta za pieśnia ŭ ${applicationName}"
+            ]
+          }
+        },
+        "cs": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Co hraje v aplikaci ${applicationName}",
+              "Co je to za skladbu v aplikaci ${applicationName}"
             ]
           }
         },
@@ -1418,15 +1587,6 @@
             "values": [
               "O que está a tocar no ${applicationName}",
               "Que música é esta no ${applicationName}"
-            ]
-          }
-        },
-        "ru": {
-          "stringSet": {
-            "state": "translated",
-            "values": [
-              "Что играет в ${applicationName}",
-              "Что это за трек в ${applicationName}"
             ]
           }
         },

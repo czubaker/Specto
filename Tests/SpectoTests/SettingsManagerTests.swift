@@ -242,11 +242,12 @@ struct SettingsManagerTests {
 
     @Test("Content languages expose stable API codes in locale-code order")
     func contentLanguagesExposeAPICodesInLocaleCodeOrder() {
-        // Chinese is identified by script rather than region, matching Apple's
-        // localization identifiers, so these two are not ISO 639-1 codes.
+        // Chinese and Belarusian Łacinka are identified by script rather than
+        // region, matching Apple's localization identifiers, so these three are
+        // not ISO 639-1 codes.
         let expectedCodes = [
-            "ar", "de", "en", "es", "fr", "id", "it", "ja", "ko", "nl", "pl", "pt", "ru", "sv", "tr", "uk",
-            "zh-Hans", "zh-Hant",
+            "ar", "be", "be-Latn", "cs", "de", "en", "es", "fr", "id", "it", "ja", "ko", "nl", "pl", "pt", "sv",
+            "tr", "uk", "zh-Hans", "zh-Hant",
         ]
         let languages = SettingsManager.ContentLanguage.allCases
 
@@ -262,6 +263,105 @@ struct SettingsManagerTests {
     func chineseContentLanguagesSendBundleCodeAsAPICode() {
         #expect(SettingsManager.ContentLanguage.simplifiedChinese.apiLanguageCode == "zh-Hans")
         #expect(SettingsManager.ContentLanguage.traditionalChinese.apiLanguageCode == "zh-Hant")
+    }
+
+    /// YouTube and YouTube Music answer `hl=be` in Belarusian but reject
+    /// `hl=be-Latn` with HTTP 400, so Łacinka changes only Specto's own UI.
+    @Test("Belarusian content languages send be as the API code")
+    func belarusianContentLanguagesSendBelarusianAPICode() {
+        #expect(SettingsManager.ContentLanguage.belarusian.apiLanguageCode == "be")
+        #expect(SettingsManager.ContentLanguage.belarusianLatin.apiLanguageCode == "be")
+        #expect(SettingsManager.ContentLanguage.belarusian.languageCode == "be")
+        #expect(SettingsManager.ContentLanguage.belarusianLatin.languageCode == "be-Latn")
+        #expect(SettingsManager.ContentLanguage.belarusianLatin.locale.language.script?.identifier == "Latn")
+    }
+
+    @Test(
+        "A saved language Specto no longer offers falls back to System Default",
+        arguments: ["russian", "ru", "", "unknown"]
+    )
+    func removedStoredContentLanguageFallsBackToSystem(rawValue: String) {
+        #expect(SettingsManager.ContentLanguage.stored(rawValue: rawValue) == .system)
+    }
+
+    @Test("Saved languages that still exist are kept")
+    func storedContentLanguageKeepsOfferedLanguages() {
+        #expect(SettingsManager.ContentLanguage.stored(rawValue: nil) == .system)
+        #expect(SettingsManager.ContentLanguage.stored(rawValue: "belarusian") == .belarusian)
+        #expect(SettingsManager.ContentLanguage.stored(rawValue: "belarusianLatin") == .belarusianLatin)
+        #expect(SettingsManager.ContentLanguage.stored(rawValue: "ukrainian") == .ukrainian)
+    }
+
+    /// A Russian system language must not reach YouTube either: System Default
+    /// takes the next preferred language, as the UI's bundle lookup does.
+    @Test(
+        "System content language skips Russian for the next preferred language",
+        arguments: [
+            ("ru-RU", ["ru-RU", "be-BY", "en-US"], "be"),
+            ("ru", ["ru", "ru-BY", "uk-UA"], "uk"),
+            ("ru-CZ", ["ru-CZ", "zh-Hant-TW"], "zh-Hant"),
+            ("ru-RU", ["ru-RU", "fi-FI", "cs-CZ"], "cs"),
+            ("ru-RU", ["ru-RU", "be-Latn-BY"], "be"),
+            ("ru-RU", ["ru-RU", "fi-FI"], "en"),
+            ("ru-RU", ["ru-RU"], "en"),
+            ("ru-RU", [], "en"),
+        ]
+    )
+    func systemContentLanguageSkipsRussian(
+        localeIdentifier: String,
+        preferredLanguages: [String],
+        expectedCode: String
+    ) {
+        let locale = Locale(identifier: localeIdentifier)
+        let code = SettingsManager.ContentLanguage.system.apiLanguageCode(
+            for: locale,
+            preferredLanguages: preferredLanguages
+        )
+
+        #expect(code == expectedCode)
+    }
+
+    @Test("System locale replaces a Russian language and keeps the region")
+    func systemLocaleSkipsRussian() {
+        let locale = SettingsManager.ContentLanguage.systemLocale(
+            Locale(identifier: "ru_RU"),
+            preferredLanguages: ["ru-RU", "be-BY"]
+        )
+
+        #expect(locale.language.languageCode?.identifier == "be")
+        #expect(locale.region?.identifier == "RU")
+        #expect(
+            SettingsManager.ContentLanguage.systemLocale(Locale(identifier: "ru_CZ"), preferredLanguages: [])
+                .language.languageCode?.identifier == "en"
+        )
+    }
+
+    @Test("System locale skips languages Specto doesn't ship")
+    func systemLocaleSkipsUnshippedLanguages() {
+        let locale = SettingsManager.ContentLanguage.systemLocale(
+            Locale(identifier: "ru_RU"),
+            preferredLanguages: ["ru-RU", "fi-FI", "cs-CZ"]
+        )
+
+        #expect(locale.language.languageCode?.identifier == "cs")
+        #expect(locale.region?.identifier == "RU")
+    }
+
+    @Test("System locale keeps every other system language")
+    func systemLocaleKeepsOfferedLanguage() {
+        let current = Locale(identifier: "cs_CZ")
+
+        #expect(SettingsManager.ContentLanguage.systemLocale(current, preferredLanguages: ["ru-RU"]) == current)
+    }
+
+    @Test("System content language ignores preferred languages when the system language is offered")
+    func systemContentLanguageUsesOfferedSystemLanguage() {
+        let code = SettingsManager.ContentLanguage.system.apiLanguageCode(
+            for: Locale(identifier: "be-BY"),
+            preferredLanguages: ["uk-UA"]
+        )
+
+        #expect(code == "be")
     }
 
     @Test("System content language delegates to the current locale")
