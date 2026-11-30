@@ -157,31 +157,28 @@ struct MainWindowToolbar: ToolbarContent {
     /// own: an item that drops a button keeps its old width, which left Back
     /// centered where Back and Forward had been. A property of its own, so
     /// `body` stays small enough for the compiler to type-check in time.
+    /// The branches share one concrete type, which keeps the getter quick to
+    /// type-check: generic items in each branch took CI's compiler too long.
     @ToolbarContentBuilder
     private var backAndForward: some ToolbarContent {
-        if self.canGoBack, self.canGoForward {
-            self.navigationItem {
-                ToolbarBackButton()
-                ToolbarForwardButton()
-            }
-        } else if self.canGoBack {
-            self.navigationItem {
-                ToolbarBackButton()
-            }
-        } else if self.canGoForward {
-            self.navigationItem {
-                ToolbarForwardButton()
+        if let buttons = self.backForwardButtons {
+            switch buttons {
+            case .both:
+                BackForwardItem(buttons: .both)
+            case .back:
+                BackForwardItem(buttons: .back)
+            case .forward:
+                BackForwardItem(buttons: .forward)
             }
         }
     }
 
-    /// Back and Forward's capsule at the leading end.
-    private func navigationItem(@ViewBuilder buttons: () -> some View) -> some ToolbarContent {
-        ToolbarItem(placement: .navigation) {
-            ControlGroup {
-                buttons()
-            }
-            .controlGroupStyle(.navigation)
+    private var backForwardButtons: BackForwardItem.Buttons? {
+        switch (self.canGoBack, self.canGoForward) {
+        case (true, true): .both
+        case (true, false): .back
+        case (false, true): .forward
+        case (false, false): nil
         }
     }
 
@@ -197,6 +194,33 @@ struct MainWindowToolbar: ToolbarContent {
             ToolbarItem(placement: placement) {
                 content()
             }
+        }
+    }
+}
+
+// MARK: - BackForwardItem
+
+/// Back and Forward's capsule at the toolbar's leading end.
+private struct BackForwardItem: ToolbarContent {
+    enum Buttons {
+        case both
+        case back
+        case forward
+    }
+
+    let buttons: Buttons
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .navigation) {
+            ControlGroup {
+                if self.buttons != .forward {
+                    ToolbarBackButton()
+                }
+                if self.buttons != .back {
+                    ToolbarForwardButton()
+                }
+            }
+            .controlGroupStyle(.navigation)
         }
     }
 }
