@@ -334,6 +334,11 @@ struct AccountMenuButton: View {
         .accessibilityIdentifier(self.accessibilityIdentifier)
     }
 
+    /// Changes whenever the label or the tooltip does.
+    var labelIdentity: String {
+        "\(self.accessibilityLabel)\n\(self.helpText)"
+    }
+
     private var helpText: String {
         switch self.state.account {
         case .signedOut: String(localized: "Sign In")

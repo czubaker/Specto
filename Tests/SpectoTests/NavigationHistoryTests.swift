@@ -17,6 +17,7 @@ struct NavigationHistoryTests {
 
         init(_ path: [Int]) {
             self.path = path
+            self.token.path = path
         }
 
         var binding: Binding<[Int]> {
@@ -30,6 +31,7 @@ struct NavigationHistoryTests {
         /// A change the stack's own modifier reports.
         func set(_ path: [Int], in history: NavigationHistory) {
             self.path = path
+            self.token.path = path
             history.stackPathDidChange()
         }
     }
@@ -42,6 +44,34 @@ struct NavigationHistoryTests {
     private func goForward(in history: NavigationHistory) {
         history.goForward()
         history.stackPathDidChange()
+    }
+
+    @Test("Forward stays when the page Back closed reads the path from before Back")
+    func forwardSurvivesStalePathFromClosedPage() {
+        let history = NavigationHistory()
+        let stack = Stack([1])
+        var readsPathFromBeforeBack = false
+        // While a closed page leaves the window, SwiftUI gives its binding
+        // the path it had before Back (seen with a playlist in Library).
+        let pageBinding = Binding(
+            get: { readsPathFromBeforeBack ? [1] : stack.path },
+            set: { stack.path = $0 }
+        )
+        let action = NavigationSwipeBackAction.popping(
+            pageBinding,
+            isEmpty: \.isEmpty,
+            removeLast: { $0.removeLast() },
+            stack: stack.token
+        )
+
+        history.goBack(with: action)
+        history.stackPathDidChange()
+        readsPathFromBeforeBack = true
+        history.revalidateForward()
+
+        #expect(history.canGoForward)
+        history.goForward()
+        #expect(stack.path == [1])
     }
 
     @Test("Forward opens what Back closed, a page at a time")

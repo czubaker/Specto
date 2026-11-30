@@ -200,7 +200,11 @@ private struct AccountMenuToolbarButton: View {
     let perform: (AccountMenuAction) -> Void
 
     var body: some View {
-        AccountMenuButton(state: self.makeState(), perform: self.perform)
+        let button = AccountMenuButton(state: self.makeState(), perform: self.perform)
+        // A menu in the toolbar keeps the accessibility label and tooltip it
+        // was created with, so a switched account would keep the old name in
+        // VoiceOver. A new identity for each label rebuilds it.
+        button.id(button.labelIdentity)
     }
 }
 
