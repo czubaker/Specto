@@ -318,6 +318,28 @@ struct SettingsManagerTests {
         #expect(code == expectedCode)
     }
 
+    @Test("System locale replaces a Russian language and keeps the region")
+    func systemLocaleSkipsRussian() {
+        let locale = SettingsManager.ContentLanguage.systemLocale(
+            Locale(identifier: "ru_RU"),
+            preferredLanguages: ["ru-RU", "be-BY"]
+        )
+
+        #expect(locale.language.languageCode?.identifier == "be")
+        #expect(locale.region?.identifier == "RU")
+        #expect(
+            SettingsManager.ContentLanguage.systemLocale(Locale(identifier: "ru_CZ"), preferredLanguages: [])
+                .language.languageCode?.identifier == "en"
+        )
+    }
+
+    @Test("System locale keeps every other system language")
+    func systemLocaleKeepsOfferedLanguage() {
+        let current = Locale(identifier: "cs_CZ")
+
+        #expect(SettingsManager.ContentLanguage.systemLocale(current, preferredLanguages: ["ru-RU"]) == current)
+    }
+
     @Test("System content language ignores preferred languages when the system language is offered")
     func systemContentLanguageUsesOfferedSystemLanguage() {
         let code = SettingsManager.ContentLanguage.system.apiLanguageCode(

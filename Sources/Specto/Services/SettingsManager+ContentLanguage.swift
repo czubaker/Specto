@@ -155,8 +155,22 @@ extension SettingsManager {
             if let code = self.languageCode {
                 Locale(identifier: code)
             } else {
-                Locale.current
+                Self.systemLocale(Locale.current, preferredLanguages: Locale.preferredLanguages)
             }
+        }
+
+        /// The system locale, unless its language is Russian: then the language
+        /// System Default sends to YouTube, keeping the system region, so dates and
+        /// numbers aren't formatted in Russian either.
+        static func systemLocale(_ current: Locale, preferredLanguages: [String]) -> Locale {
+            guard current.language.languageCode?.identifier == self.excludedLanguageCode else {
+                return current
+            }
+
+            let code = ContentLanguage.system.apiLanguageCode(for: current, preferredLanguages: preferredLanguages)
+            var components = Locale.Components(identifier: code)
+            components.region = current.region
+            return Locale(components: components)
         }
     }
 }

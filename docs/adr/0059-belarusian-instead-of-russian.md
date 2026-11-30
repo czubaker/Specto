@@ -53,6 +53,8 @@ the scene locale; the catalog has no plural variants.
 - System Default never asks YouTube for Russian either. When the system language is Russian,
   `apiLanguageCode(for:preferredLanguages:)` takes the next preferred language that isn't
   Russian, as the UI does, or English. Other system languages are sent as before.
+- System Default never formats in Russian: with a Russian system language, the scene locale
+  (`ContentLanguage.systemLocale`) takes that same language and keeps the system region.
 
 ### Łacinka is generated, not translated
 

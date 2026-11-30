@@ -173,6 +173,9 @@ def convert_localization(localization):
         for cases in converted["variations"].values():
             for case, nested in cases.items():
                 cases[case] = convert_localization(nested)
+    # Strings with several plural arguments keep their forms per argument.
+    for argument, substitution in converted.get("substitutions", {}).items():
+        converted["substitutions"][argument] = convert_localization(substitution)
     return converted
 
 
