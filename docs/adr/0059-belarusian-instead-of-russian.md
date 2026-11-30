@@ -47,12 +47,13 @@ the scene locale; the catalog has no plural variants.
 ### Nothing resolves to Russian
 
 - A saved `russian` selection no longer decodes. `ContentLanguage.stored(rawValue:)` maps any
-  unknown value to System Default, and `SettingsManager` removes the stale value from UserDefaults.
+  unknown value to System Default, and `SettingsManager` removes a stale `russian` value from
+  UserDefaults. Other unknown values stay, since a newer build may have written them.
 - System Default never shows Russian UI: there is no `ru` bundle, so macOS's bundle lookup takes
   the next preferred language that Specto ships, or English.
 - System Default never asks YouTube for Russian either. When the system language is Russian,
-  `apiLanguageCode(for:preferredLanguages:)` takes the next preferred language that isn't
-  Russian, as the UI does, or English. Other system languages are sent as before.
+  `apiLanguageCode(for:preferredLanguages:)` takes the next preferred language that Specto
+  ships, as the UI does, or English. Other system languages are sent as before.
 - System Default never formats in Russian: with a Russian system language, the scene locale
   (`ContentLanguage.systemLocale`) takes that same language and keeps the system region.
 

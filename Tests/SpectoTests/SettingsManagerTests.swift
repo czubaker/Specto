@@ -300,6 +300,9 @@ struct SettingsManagerTests {
             ("ru-RU", ["ru-RU", "be-BY", "en-US"], "be"),
             ("ru", ["ru", "ru-BY", "uk-UA"], "uk"),
             ("ru-CZ", ["ru-CZ", "zh-Hant-TW"], "zh-Hant"),
+            ("ru-RU", ["ru-RU", "fi-FI", "cs-CZ"], "cs"),
+            ("ru-RU", ["ru-RU", "be-Latn-BY"], "be"),
+            ("ru-RU", ["ru-RU", "fi-FI"], "en"),
             ("ru-RU", ["ru-RU"], "en"),
             ("ru-RU", [], "en"),
         ]
@@ -331,6 +334,17 @@ struct SettingsManagerTests {
             SettingsManager.ContentLanguage.systemLocale(Locale(identifier: "ru_CZ"), preferredLanguages: [])
                 .language.languageCode?.identifier == "en"
         )
+    }
+
+    @Test("System locale skips languages Specto doesn't ship")
+    func systemLocaleSkipsUnshippedLanguages() {
+        let locale = SettingsManager.ContentLanguage.systemLocale(
+            Locale(identifier: "ru_RU"),
+            preferredLanguages: ["ru-RU", "fi-FI", "cs-CZ"]
+        )
+
+        #expect(locale.language.languageCode?.identifier == "cs")
+        #expect(locale.region?.identifier == "RU")
     }
 
     @Test("System locale keeps every other system language")

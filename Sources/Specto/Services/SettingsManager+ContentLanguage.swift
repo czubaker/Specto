@@ -121,14 +121,24 @@ extension SettingsManager {
             }
 
             // Specto offers no Russian, so System Default never asks YouTube for
-            // it either: like the UI, it takes the next preferred language.
+            // it either: like the UI, it takes the next preferred language that
+            // Specto ships.
+            let shipped = Self.shippedAPILanguageCodes
             return preferredLanguages.lazy
                 .compactMap { Self.systemAPILanguageCode(for: Locale(identifier: $0)) }
-                .first { $0 != Self.excludedLanguageCode } ?? "en"
+                .first { shipped.contains($0) } ?? "en"
         }
 
         /// The language Specto never offers, in the UI or in requests to YouTube.
         private static let excludedLanguageCode = "ru"
+
+        /// The saved value of the Russian option, which Specto removed.
+        static let removedRussianRawValue = "russian"
+
+        /// The `hl` values of the languages Specto ships (Łacinka sends `be`).
+        private static var shippedAPILanguageCodes: Set<String> {
+            Set(allCases.filter { $0 != .system }.map(\.apiLanguageCode))
+        }
 
         /// The `hl` value for a system locale, or `nil` when it names no language.
         private static func systemAPILanguageCode(for locale: Locale) -> String? {

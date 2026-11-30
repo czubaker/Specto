@@ -734,8 +734,9 @@ final class SettingsManager {
 
         let storedContentLanguage = UserDefaults.standard.string(forKey: Keys.contentLanguage)
         self.contentLanguage = ContentLanguage.stored(rawValue: storedContentLanguage)
-        if let storedContentLanguage, ContentLanguage(rawValue: storedContentLanguage) == nil {
-            // Drop a value this build no longer offers (the removed Russian option).
+        if storedContentLanguage == ContentLanguage.removedRussianRawValue {
+            // Drop the removed Russian option. Other unknown values may come from
+            // a newer build, so they stay for it to read.
             UserDefaults.standard.removeObject(forKey: Keys.contentLanguage)
         }
 
