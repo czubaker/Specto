@@ -476,7 +476,7 @@ Caches and syncs like/dislike status for songs:
 
 **File**: `Sources/Specto/Services/URLHandler.swift`
 
-Parses YouTube Music URLs, regular YouTube watch links, and custom `specto://` URLs:
+Parses YouTube Music URLs, regular YouTube links, and custom `specto://` URLs:
 
 | URL Pattern | ParsedContent |
 |-------------|---------------|
@@ -484,14 +484,18 @@ Parses YouTube Music URLs, regular YouTube watch links, and custom `specto://` U
 | `music.youtube.com/playlist?list=xxx` | `.playlist(id:)` |
 | `music.youtube.com/browse/MPRExxx` | `.album(id:)` |
 | `music.youtube.com/channel/UCxxx` | `.artist(id:)` |
-| `youtube.com/watch?v=xxx` | `.youtubeVideo(videoId:)` |
-| `youtu.be/xxx` | `.youtubeVideo(videoId:)` |
+| `youtube.com/watch?v=xxx&t=90` | `.youtubeVideo(videoId:startTime:)` |
+| `youtu.be/xxx` | `.youtubeVideo(videoId:startTime:)` |
+| `youtube.com/shorts/xxx`, `/live/xxx`, `/embed/xxx` | `.youtubeVideo(videoId:startTime:)` |
+| `youtube.com/playlist?list=xxx` | `.youtubePlaylist(id:)` |
+| `youtube.com/channel/UCxxx` | `.youtubeChannel(id:)` |
 | `specto://play?v=xxx` | `.song(videoId:)` |
 | `specto://playlist?list=xxx` | `.playlist(id:)` |
 | `specto://album?id=xxx` | `.album(id:)` |
 | `specto://artist?id=xxx` | `.artist(id:)` |
+| `specto://open?url=<encoded https link>` | whatever the wrapped link parses as |
 
-**Usage**: Custom-scheme URLs enter through `AppDelegate.application(_:open:)`. The app delegate buffers cold-launch deliveries until the SwiftUI scene subscribes, then posts `.spectoOpenURLs` for `SpectoApp.handleIncomingURL` to parse and route. Music song links play through `PlayerService`; regular YouTube watch links switch to the YouTube source and open playback in the floating video window.
+**Usage**: Custom-scheme URLs enter through `AppDelegate.application(_:open:)`. The app delegate buffers cold-launch deliveries until the SwiftUI scene subscribes, then posts `.spectoOpenURLs` for `SpectoApp.handleIncomingURL` to parse and route. `IncomingLinkAction` (`Services/IncomingLinkRouter.swift`) picks the action for the app mode: songs play through `PlayerService`; videos, YouTube playlists and channels go onto the YouTube store's path and music playlists, albums and artists onto the music section on screen, through `IncomingLinkNavigator` (ADR-0059). The Chrome extension in `Sources/Specto/BrowserExtensions/` hands links over as `specto://open`.
 
 ### ScriptCommands (AppleScript)
 

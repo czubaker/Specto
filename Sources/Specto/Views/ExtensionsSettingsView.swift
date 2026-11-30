@@ -69,6 +69,9 @@ struct ExtensionsSettingsView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             }
+
+            // Extensions for other browsers, after Specto's own (ADR-0059).
+            BrowserExtensionsSection()
         }
         .formStyle(.grouped)
         .navigationTitle(String(localized: "Extensions"))

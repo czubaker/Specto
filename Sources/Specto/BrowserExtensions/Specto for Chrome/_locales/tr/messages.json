@@ -1,0 +1,26 @@
+{
+  "extensionName": {
+    "message": "Specto’da Aç"
+  },
+  "extensionDescription": {
+    "message": "YouTube ve YouTube Music bağlantılarını tarayıcı yerine Specto uygulamasında açar."
+  },
+  "actionPause": {
+    "message": "YouTube bağlantıları Specto’da açılıyor. Duraklatmak için tıklayın."
+  },
+  "actionResume": {
+    "message": "Duraklatıldı. YouTube bağlantılarını yeniden Specto’da açmak için tıklayın."
+  },
+  "badgeOff": {
+    "message": "Kapalı"
+  },
+  "noticeTitle": {
+    "message": "Specto’da açılıyor…"
+  },
+  "noticeDetail": {
+    "message": "Chrome, Specto’nun açılıp açılmayacağını sorarsa izin verin ve bir daha sormaması için kutuyu işaretleyin."
+  },
+  "watchHere": {
+    "message": "Burada izle"
+  }
+}

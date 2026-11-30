@@ -127,11 +127,21 @@ extension View {
 private struct MusicPlayerBarInsetModifier: ViewModifier {
     @Environment(PlayerService.self) private var playerService
     @State private var context = PlayerBarPageContext()
+    @State private var incomingLinks = IncomingLinkNavigator.shared
 
     func body(content: Content) -> some View {
         content
             .onPreferenceChange(PlayerBarPageContextKey.self) { context in
                 self.context = context
+            }
+            // A link's music page (ADR-0059) goes onto the section's stack,
+            // like the bar's own artist and album links. It waits for the
+            // stack when the link switched sources or reopened the window.
+            .onChange(of: self.incomingLinks.musicRequest, initial: true) {
+                self.openIncomingMusicLink()
+            }
+            .onChange(of: self.context.navigation) {
+                self.openIncomingMusicLink()
             }
             .modifier(PlayerBarInsetModifier(isAvailable: self.playerService.showsMainWindowPlayerBar) {
                 PlayerBar()
@@ -139,6 +149,12 @@ private struct MusicPlayerBarInsetModifier: ViewModifier {
                     .environment(\.playerBarCurrentAlbumIDs, self.context.page?.albumIDs ?? [])
                     .environment(\.playerBarCurrentArtistID, self.context.page?.artistID)
             })
+    }
+
+    private func openIncomingMusicLink() {
+        let navigation = self.context.navigation
+        guard navigation != .disabled, let page = self.incomingLinks.takeMusicPage() else { return }
+        IncomingLinkNavigator.open(page, with: navigation)
     }
 }
 

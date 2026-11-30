@@ -1,0 +1,26 @@
+{
+  "extensionName": {
+    "message": "Buka di Specto"
+  },
+  "extensionDescription": {
+    "message": "Membuka tautan YouTube dan YouTube Music di app Specto, bukan di browser."
+  },
+  "actionPause": {
+    "message": "Tautan YouTube dibuka di Specto. Klik untuk menjeda."
+  },
+  "actionResume": {
+    "message": "Dijeda. Klik untuk membuka tautan YouTube di Specto lagi."
+  },
+  "badgeOff": {
+    "message": "Mati"
+  },
+  "noticeTitle": {
+    "message": "Membuka di Specto…"
+  },
+  "noticeDetail": {
+    "message": "Jika Chrome bertanya apakah akan membuka Specto, izinkan, lalu centang kotaknya agar tidak ditanyakan lagi."
+  },
+  "watchHere": {
+    "message": "Tonton di sini saja"
+  }
+}

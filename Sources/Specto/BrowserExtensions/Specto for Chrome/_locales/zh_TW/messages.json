@@ -1,0 +1,26 @@
+{
+  "extensionName": {
+    "message": "在 Specto 中開啟"
+  },
+  "extensionDescription": {
+    "message": "在 Specto App 而非瀏覽器中開啟 YouTube 和 YouTube Music 連結。"
+  },
+  "actionPause": {
+    "message": "正在 Specto 中開啟 YouTube 連結。按一下以暫停。"
+  },
+  "actionResume": {
+    "message": "已暫停。按一下以重新在 Specto 中開啟 YouTube 連結。"
+  },
+  "badgeOff": {
+    "message": "關"
+  },
+  "noticeTitle": {
+    "message": "正在 Specto 中開啟…"
+  },
+  "noticeDetail": {
+    "message": "如果 Chrome 詢問是否開啟 Specto，請允許，並勾選核取方塊，之後就不會再詢問。"
+  },
+  "watchHere": {
+    "message": "改為在此觀看"
+  }
+}

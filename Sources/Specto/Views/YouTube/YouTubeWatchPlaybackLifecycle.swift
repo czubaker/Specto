@@ -32,6 +32,7 @@ enum YouTubeWatchPlaybackLifecycle {
         data: WatchNextData
     ) {
         guard player.currentVideo?.videoId == videoId else { return }
+        player.adoptLoadedTitle(data.videoTitle, videoId: videoId)
         player.setUpNext(data.related)
         player.setChapters(data.chapters)
         player.heatmap = data.heatmap

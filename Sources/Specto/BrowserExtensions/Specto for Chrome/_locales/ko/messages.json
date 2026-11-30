@@ -1,0 +1,26 @@
+{
+  "extensionName": {
+    "message": "Specto에서 열기"
+  },
+  "extensionDescription": {
+    "message": "YouTube 및 YouTube Music 링크를 브라우저 대신 Specto 앱에서 엽니다."
+  },
+  "actionPause": {
+    "message": "YouTube 링크를 Specto에서 엽니다. 클릭하면 일시 정지합니다."
+  },
+  "actionResume": {
+    "message": "일시 정지됨. 클릭하면 YouTube 링크를 다시 Specto에서 엽니다."
+  },
+  "badgeOff": {
+    "message": "끔"
+  },
+  "noticeTitle": {
+    "message": "Specto에서 여는 중…"
+  },
+  "noticeDetail": {
+    "message": "Chrome에서 Specto를 열지 물으면 허용하고, 다시 묻지 않도록 체크박스를 선택하세요."
+  },
+  "watchHere": {
+    "message": "여기에서 보기"
+  }
+}
