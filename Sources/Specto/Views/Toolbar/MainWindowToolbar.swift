@@ -40,25 +40,7 @@ struct MainWindowToolbar: ToolbarContent {
     let performAccountMenuAction: (AccountMenuAction) -> Void
 
     var body: some ToolbarContent {
-        // One capsule with a thin divider, as in Safari (two items would
-        // share a capsule without it), holding only what can be used: there
-        // are no dimmed Back or Forward buttons. Each combination is an item
-        // of its own: an item that drops a button keeps its old width, which
-        // left Back centered where Back and Forward had been.
-        if self.canGoBack, self.canGoForward {
-            self.navigationItem {
-                ToolbarBackButton()
-                ToolbarForwardButton()
-            }
-        } else if self.canGoBack {
-            self.navigationItem {
-                ToolbarBackButton()
-            }
-        } else if self.canGoForward {
-            self.navigationItem {
-                ToolbarForwardButton()
-            }
-        }
+        self.backAndForward
 
         // The toolbar's own glass capsule holds the tabs, as it does its
         // buttons.
@@ -166,6 +148,30 @@ struct MainWindowToolbar: ToolbarContent {
     private var gap: some ToolbarContent {
         if #available(macOS 26.0, *) {
             ToolbarSpacer(.fixed, placement: .automatic)
+        }
+    }
+
+    /// One capsule with a thin divider, as in Safari (two items would share
+    /// a capsule without it), holding only what can be used: there are no
+    /// dimmed Back or Forward buttons. Each combination is an item of its
+    /// own: an item that drops a button keeps its old width, which left Back
+    /// centered where Back and Forward had been. A property of its own, so
+    /// `body` stays small enough for the compiler to type-check in time.
+    @ToolbarContentBuilder
+    private var backAndForward: some ToolbarContent {
+        if self.canGoBack, self.canGoForward {
+            self.navigationItem {
+                ToolbarBackButton()
+                ToolbarForwardButton()
+            }
+        } else if self.canGoBack {
+            self.navigationItem {
+                ToolbarBackButton()
+            }
+        } else if self.canGoForward {
+            self.navigationItem {
+                ToolbarForwardButton()
+            }
         }
     }
 
