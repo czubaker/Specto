@@ -15,6 +15,20 @@ struct YouTubeWatchView: View {
         PackageResourceLookup.brandAccent
     }
 
+    /// The video's gap to the window's left and right edges.
+    private static let pageInset: CGFloat = 16
+
+    /// The page's top padding below the toolbar. On macOS 26 the toolbar's
+    /// 36 pt buttons leave 8 pt of the 52 pt bar under them, so this puts
+    /// the video as far below the buttons as it is from the window's sides.
+    private static var topInset: CGFloat {
+        if #available(macOS 26.0, *) {
+            pageInset - 8
+        } else {
+            20
+        }
+    }
+
     let video: YouTubeVideo
 
     @Environment(AuthService.self) private var authService
@@ -139,8 +153,9 @@ struct YouTubeWatchView: View {
                     }
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 20)
+            .padding(.horizontal, Self.pageInset)
+            .padding(.top, Self.topInset)
+            .padding(.bottom, 20)
         }
         .disabled(self.viewModel.ask.isExpanded)
         // PROTOTYPE: full-bleed ambient color behind the page. `.ignoresSafeArea`

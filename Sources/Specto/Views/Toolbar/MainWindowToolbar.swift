@@ -42,18 +42,21 @@ struct MainWindowToolbar: ToolbarContent {
     var body: some ToolbarContent {
         // One capsule with a thin divider, as in Safari (two items would
         // share a capsule without it), holding only what can be used: there
-        // are no dimmed Back or Forward buttons.
-        if self.canGoBack || self.canGoForward {
-            ToolbarItem(placement: .navigation) {
-                ControlGroup {
-                    if self.canGoBack {
-                        ToolbarBackButton()
-                    }
-                    if self.canGoForward {
-                        ToolbarForwardButton()
-                    }
-                }
-                .controlGroupStyle(.navigation)
+        // are no dimmed Back or Forward buttons. Each combination is an item
+        // of its own: an item that drops a button keeps its old width, which
+        // left Back centered where Back and Forward had been.
+        if self.canGoBack, self.canGoForward {
+            self.navigationItem {
+                ToolbarBackButton()
+                ToolbarForwardButton()
+            }
+        } else if self.canGoBack {
+            self.navigationItem {
+                ToolbarBackButton()
+            }
+        } else if self.canGoForward {
+            self.navigationItem {
+                ToolbarForwardButton()
             }
         }
 
@@ -110,10 +113,13 @@ struct MainWindowToolbar: ToolbarContent {
             }
         }
         if self.showsAccountPhoto {
-            // The photo is round on its own, not on the toolbar's glass.
+            // The photo is round on its own, not on the toolbar's glass. The
+            // trailing padding puts it as far from the window's right edge as
+            // from its top.
             self.ownBackground(placement: .automatic) {
                 self.accountMenuButton
                     .padding(.leading, 3)
+                    .padding(.trailing, 3)
             }
         } else {
             // A person symbol, on glass like the other buttons.
@@ -160,6 +166,16 @@ struct MainWindowToolbar: ToolbarContent {
     private var gap: some ToolbarContent {
         if #available(macOS 26.0, *) {
             ToolbarSpacer(.fixed, placement: .automatic)
+        }
+    }
+
+    /// Back and Forward's capsule at the leading end.
+    private func navigationItem(@ViewBuilder buttons: () -> some View) -> some ToolbarContent {
+        ToolbarItem(placement: .navigation) {
+            ControlGroup {
+                buttons()
+            }
+            .controlGroupStyle(.navigation)
         }
     }
 
