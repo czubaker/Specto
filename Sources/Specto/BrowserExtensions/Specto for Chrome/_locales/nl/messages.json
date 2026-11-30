@@ -1,0 +1,26 @@
+{
+  "extensionName": {
+    "message": "Openen in Specto"
+  },
+  "extensionDescription": {
+    "message": "Opent links naar YouTube en YouTube Music in de Specto-app in plaats van in de browser."
+  },
+  "actionPause": {
+    "message": "YouTube-links worden in Specto geopend. Klik om te pauzeren."
+  },
+  "actionResume": {
+    "message": "Gepauzeerd. Klik om YouTube-links weer in Specto te openen."
+  },
+  "badgeOff": {
+    "message": "Uit"
+  },
+  "noticeTitle": {
+    "message": "Openen in Specto…"
+  },
+  "noticeDetail": {
+    "message": "Als Chrome vraagt of Specto mag worden geopend, sta dit toe en vink het vakje aan zodat Chrome het niet opnieuw vraagt."
+  },
+  "watchHere": {
+    "message": "Hier bekijken"
+  }
+}

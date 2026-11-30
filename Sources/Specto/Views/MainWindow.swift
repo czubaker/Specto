@@ -77,6 +77,9 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     /// View models for the YouTube experience (persist across source toggles).
     @State private var youtubeStore: YouTubeViewModelStore
 
+    /// YouTube pages that links open (ADR-0059).
+    @State private var incomingLinks = IncomingLinkNavigator.shared
+
     @State private var showLoginSheet = false
     @State private var playerBarCustomization = PlayerBarCustomization.shared
     @State private var isCommandBarPresented = false
@@ -617,6 +620,14 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             // The music stacks start over on the way back, and Forward
             // belongs to the source it was made in.
             NavigationHistory.shared.clearForward()
+        }
+        // A link's YouTube page goes onto the YouTube stack, which outlives
+        // source switches, so it's there when the YouTube side shows.
+        .onChange(of: self.incomingLinks.youtubeRequest, initial: true) {
+            guard let route = self.incomingLinks.takeYouTubeRoute(),
+                  let push = IncomingLinkNavigator.route(route, toPushOnto: self.youtubeStore.navigationPath)
+            else { return }
+            self.youtubeStore.navigationPath.append(push)
         }
         .frame(minWidth: MainWindowLayout.minimumWidth, minHeight: MainWindowLayout.minimumHeight)
         .alert(

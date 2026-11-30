@@ -2,8 +2,10 @@
 
 Specto supports deep links for opening content directly from other apps, scripts, or the command line. There are two URL families:
 
-- `specto://...` custom-scheme links for YouTube Music content
-- Regular YouTube watch links (`youtube.com/watch` and `youtu.be`) routed into the YouTube source
+- `specto://...` custom-scheme links for YouTube Music content, and `specto://open?url=…` for any supported web link
+- Regular YouTube links (videos, Shorts, live streams, playlists, channels) routed into the YouTube source
+
+The Chrome extension in Settings → Extensions → Browser Extensions sends YouTube and YouTube Music links that Chrome is about to open to Specto through `specto://open` ([ADR-0059](adr/0059-chrome-extension-opens-links-in-specto.md)).
 
 ## YouTube Music Custom Scheme
 
@@ -25,8 +27,9 @@ open "specto://play?v=VIDEO_ID"
 | `specto://playlist?list=PLAYLIST_ID` | Music playlist |
 | `specto://album?id=ALBUM_ID` | Music album |
 | `specto://artist?id=CHANNEL_OR_LIBRARY_ARTIST_ID` | Music artist |
+| `specto://open?url=PERCENT_ENCODED_LINK` | Whatever the wrapped `https://` YouTube or YouTube Music link opens |
 
-> Current app routing starts playback for `specto://play`. Playlist, album, and artist parsing is available for navigation flows but is not exposed as a full external-routing UI yet.
+Songs start playing with their radio; playlists, albums and artists open their page on the music section on screen. In YouTube Only mode, music links open on the YouTube side where they can (a song as a video, a playlist or `OLAK…` album as a YouTube playlist, a `UC…` artist as a channel).
 
 ## YouTube Music Web Links
 
@@ -42,14 +45,22 @@ Specto also recognizes common `music.youtube.com` URLs:
 
 ## Regular YouTube Links
 
-Regular YouTube watch links switch Specto to the YouTube source and open the video in the floating YouTube player when they are delivered to Specto. From Terminal, target the app explicitly so macOS does not hand the HTTPS URL to the default browser:
+Regular YouTube links switch Specto to the YouTube source. Videos open their watch page in the main window, from the link's timestamp (`t=90`, `t=1m30s`, `start=30`, `#t=2m`) when it has one; playlists and channels open their page. In YouTube Music Only mode, videos play as songs and playlists and channels open on the music side. From Terminal, target the app explicitly so macOS does not hand the HTTPS URL to the default browser:
 
 ```bash
 open -a Specto "https://www.youtube.com/watch?v=VIDEO_ID"
-open -a Specto "https://youtu.be/VIDEO_ID"
+open -a Specto "https://youtu.be/VIDEO_ID?t=90"
 ```
 
-Recognized hosts are `youtube.com`, `www.youtube.com`, `m.youtube.com`, and `youtu.be`. Non-watch YouTube pages are ignored by the URL handler.
+| URL | Parsed content |
+|-----|----------------|
+| `https://www.youtube.com/watch?v=VIDEO_ID` | YouTube video |
+| `https://youtu.be/VIDEO_ID` | YouTube video |
+| `https://www.youtube.com/shorts/VIDEO_ID`, `/live/VIDEO_ID`, `/embed/VIDEO_ID` | YouTube video |
+| `https://www.youtube.com/playlist?list=PLAYLIST_ID` | YouTube playlist |
+| `https://www.youtube.com/channel/UC...` | YouTube channel |
+
+Recognized hosts are `youtube.com`, `www.youtube.com`, `m.youtube.com`, and `youtu.be`. Other YouTube pages, including `@handle` channel links, are ignored by the URL handler.
 
 ## Usage Examples
 

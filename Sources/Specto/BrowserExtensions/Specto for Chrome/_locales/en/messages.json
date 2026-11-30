@@ -1,0 +1,34 @@
+{
+  "extensionName": {
+    "message": "Open in Specto",
+    "description": "The extension's name in Chrome."
+  },
+  "extensionDescription": {
+    "message": "Opens YouTube and YouTube Music links in the Specto app instead of the browser.",
+    "description": "The extension's description in Chrome's extension list."
+  },
+  "actionPause": {
+    "message": "Opening YouTube links in Specto. Click to pause.",
+    "description": "Toolbar button tooltip while links open in Specto."
+  },
+  "actionResume": {
+    "message": "Paused. Click to open YouTube links in Specto again.",
+    "description": "Toolbar button tooltip while paused."
+  },
+  "badgeOff": {
+    "message": "Off",
+    "description": "Badge on the toolbar button while paused; keep it to about 3 characters."
+  },
+  "noticeTitle": {
+    "message": "Opening in Specto…",
+    "description": "Shown in the tab while the link opens in Specto."
+  },
+  "noticeDetail": {
+    "message": "If Chrome asks to open Specto, allow it, and tick the box so it doesn’t ask again.",
+    "description": "Explains Chrome's prompt to open the Specto app."
+  },
+  "watchHere": {
+    "message": "Watch here instead",
+    "description": "Link that loads the page in the browser instead."
+  }
+}

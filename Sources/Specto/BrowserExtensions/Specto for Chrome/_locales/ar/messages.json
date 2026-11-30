@@ -1,0 +1,26 @@
+{
+  "extensionName": {
+    "message": "فتح في Specto"
+  },
+  "extensionDescription": {
+    "message": "يفتح روابط YouTube وYouTube Music في تطبيق Specto بدلاً من المتصفح."
+  },
+  "actionPause": {
+    "message": "يتم فتح روابط YouTube في Specto. انقر للإيقاف المؤقت."
+  },
+  "actionResume": {
+    "message": "متوقف مؤقتًا. انقر لفتح روابط YouTube في Specto مجددًا."
+  },
+  "badgeOff": {
+    "message": "متوقف"
+  },
+  "noticeTitle": {
+    "message": "جارٍ الفتح في Specto…"
+  },
+  "noticeDetail": {
+    "message": "إذا سألك Chrome عن فتح Specto، فاسمح بذلك وحدِّد المربع حتى لا يسأل مرة أخرى."
+  },
+  "watchHere": {
+    "message": "المشاهدة هنا بدلاً من ذلك"
+  }
+}

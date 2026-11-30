@@ -99168,6 +99168,2656 @@
           }
         }
       }
+    },
+    "Google Chrome": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome"
+          }
+        }
+      }
+    },
+    "Safari": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari"
+          }
+        }
+      }
+    },
+    "Browser Extensions": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافات المتصفح"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browser-Erweiterungen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extensiones del navegador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extensions de navigateur"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekstensi Browser"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estensioni del browser"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブラウザ拡張機能"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브라우저 확장 프로그램"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browserextensies"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozszerzenia przeglądarki"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extensões do navegador"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расширения для браузеров"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webbläsartillägg"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarayıcı Uzantıları"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розширення для браузерів"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浏览器扩展"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "瀏覽器擴充功能"
+          }
+        }
+      }
+    },
+    "Opens YouTube and YouTube Music links from Discord, Notes and other apps in Specto instead of the browser.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح روابط YouTube وYouTube Music من Discord والملاحظات والتطبيقات الأخرى في Specto بدلاً من المتصفح."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet YouTube- und YouTube Music-Links aus Discord, Notizen und anderen Apps in Specto statt im Browser."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre en Specto, en lugar del navegador, los enlaces de YouTube y YouTube Music de Discord, Notas y otras apps."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre dans Specto, plutôt que dans le navigateur, les liens YouTube et YouTube Music de Discord, Notes et d’autres apps."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membuka tautan YouTube dan YouTube Music dari Discord, Catatan, dan app lain di Specto, bukan di browser."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre in Specto, invece che nel browser, i link di YouTube e YouTube Music da Discord, Note e altre app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discord、メモなどのアプリにあるYouTubeとYouTube Musicのリンクを、ブラウザではなくSpectoで開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discord, 메모 및 기타 앱의 YouTube 및 YouTube Music 링크를 브라우저 대신 Specto에서 엽니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opent links naar YouTube en YouTube Music uit Discord, Notities en andere apps in Specto in plaats van in de browser."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwiera linki do YouTube i YouTube Music z Discorda, Notatek i innych aplikacji w Specto zamiast w przeglądarce."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre no Specto, em vez do navegador, links do YouTube e do YouTube Music do Discord, Notas e outros apps."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает ссылки YouTube и YouTube Music из Discord, Заметок и других приложений в Specto, а не в браузере."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppnar länkar till YouTube och YouTube Music från Discord, Anteckningar och andra appar i Specto i stället för i webbläsaren."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discord, Notlar ve diğer uygulamalardaki YouTube ve YouTube Music bağlantılarını tarayıcı yerine Specto’da açar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкриває посилання YouTube і YouTube Music з Discord, Нотаток та інших застосунків у Specto, а не в браузері."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Specto 而非浏览器中打开来自 Discord、备忘录和其他 App 的 YouTube 和 YouTube Music 链接。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Specto 而非瀏覽器中開啟來自 Discord、備忘錄和其他 App 的 YouTube 和 YouTube Music 連結。"
+          }
+        }
+      }
+    },
+    "Opens YouTube links in Specto instead of Chrome.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح روابط YouTube في Specto بدلاً من Chrome."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet YouTube-Links in Specto statt in Chrome."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre los enlaces de YouTube en Specto en lugar de Chrome."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre les liens YouTube dans Specto plutôt que dans Chrome."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membuka tautan YouTube di Specto, bukan di Chrome."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre i link di YouTube in Specto invece che in Chrome."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTubeのリンクをChromeではなくSpectoで開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube 링크를 Chrome 대신 Specto에서 엽니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opent YouTube-links in Specto in plaats van in Chrome."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwiera linki YouTube w Specto zamiast w Chrome."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre links do YouTube no Specto em vez do Chrome."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает ссылки YouTube в Specto, а не в Chrome."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppnar YouTube-länkar i Specto i stället för i Chrome."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube bağlantılarını Chrome yerine Specto’da açar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкриває посилання YouTube у Specto, а не в Chrome."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Specto 而非 Chrome 中打开 YouTube 链接。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Specto 而非 Chrome 中開啟 YouTube 連結。"
+          }
+        }
+      }
+    },
+    "Google Chrome isn’t installed.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome غير مثبّت."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome ist nicht installiert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome no está instalado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome n’est pas installé."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome tidak terinstal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome non è installato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chromeがインストールされていません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome이 설치되어 있지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome is niet geïnstalleerd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome nie jest zainstalowany."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Google Chrome não está instalado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome не установлен."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome är inte installerat."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome yüklü değil."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google Chrome не встановлено."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未安装 Google Chrome。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未安裝 Google Chrome。"
+          }
+        }
+      }
+    },
+    "Install…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تثبيت…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installieren …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instal…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installa…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "インストール…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설치…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installeer…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zainstaluj…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установить…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installera …"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yükle…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Встановити…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安裝…"
+          }
+        }
+      }
+    },
+    "Safari runs extensions only from apps signed with an Apple Developer ID, which Specto’s builds aren’t.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يشغّل Safari الإضافات إلا من التطبيقات الموقّعة بمعرّف مطوّر من Apple، وإصدارات Specto ليست كذلك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari führt Erweiterungen nur aus Apps aus, die mit einer Apple-Entwickler-ID signiert sind – Specto ist es nicht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari solo ejecuta extensiones de apps firmadas con un ID de desarrollador de Apple, y las versiones de Specto no lo están."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari n’exécute que les extensions d’apps signées avec un identifiant de développeur Apple, ce qui n’est pas le cas de Specto."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari hanya menjalankan ekstensi dari app yang ditandatangani dengan Apple Developer ID, sedangkan build Specto tidak."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari esegue solo estensioni di app firmate con un ID sviluppatore Apple, e le build di Specto non lo sono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SafariはApple Developer IDで署名されたアプリの拡張機能しか実行しません。Spectoのビルドは署名されていません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari는 Apple 개발자 ID로 서명된 앱의 확장 프로그램만 실행하며, Specto 빌드는 서명되어 있지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari voert alleen extensies uit van apps die zijn ondertekend met een Apple-ontwikkelaars-ID, en Specto is dat niet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari uruchamia rozszerzenia tylko z aplikacji podpisanych identyfikatorem dewelopera Apple, a wersje Specto nie są podpisane."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Safari só executa extensões de apps assinados com um ID de Desenvolvedor da Apple, e as versões do Specto não são."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari запускает расширения только из приложений, подписанных Apple Developer ID, а сборки Specto не подписаны."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari kör bara tillägg från appar som är signerade med ett Apple Developer ID, och det är inte Specto."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari yalnızca Apple Developer ID ile imzalanmış uygulamalardaki uzantıları çalıştırır; Specto sürümleri imzalı değildir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari запускає розширення лише із застосунків, підписаних Apple Developer ID, а збірки Specto не підписані."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari 只运行使用 Apple 开发者 ID 签名的 App 中的扩展，而 Specto 的版本未经此签名。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari 只會執行以 Apple 開發者 ID 簽署之 App 中的擴充功能，而 Specto 的版本未經此簽署。"
+          }
+        }
+      }
+    },
+    "Install Specto for Chrome": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تثبيت Specto لـ Chrome"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto für Chrome installieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar Specto para Chrome"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer Specto pour Chrome"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instal Specto untuk Chrome"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installa Specto per Chrome"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto for Chromeをインストール"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome용 Specto 설치"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto voor Chrome installeren"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zainstaluj Specto dla Chrome"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar o Specto para Chrome"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установка Specto для Chrome"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installera Specto för Chrome"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome için Specto’yu Yükle"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Встановлення Specto для Chrome"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装适用于 Chrome 的 Specto"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安裝適用於 Chrome 的 Specto"
+          }
+        }
+      }
+    },
+    "Chrome adds extensions from outside the Chrome Web Store only in developer mode. It takes a minute, once.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يضيف Chrome الإضافات من خارج سوق Chrome الإلكتروني إلا في وضع مطوّر البرامج. يستغرق ذلك دقيقة واحدة لمرة واحدة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome fügt Erweiterungen von außerhalb des Chrome Web Store nur im Entwicklermodus hinzu. Das dauert einmalig eine Minute."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome solo añade extensiones de fuera de Chrome Web Store en el modo de desarrollador. Lleva un minuto y solo se hace una vez."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome n’ajoute des extensions hors du Chrome Web Store qu’en mode développeur. Cela prend une minute, une seule fois."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome hanya menambahkan ekstensi dari luar Chrome Web Store dalam mode developer. Cukup satu menit, sekali saja."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome aggiunge estensioni esterne al Chrome Web Store solo in modalità sviluppatore. Basta un minuto, una volta sola."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ChromeはChromeウェブストア以外の拡張機能をデベロッパー モードでのみ追加します。設定は一度だけ、1分ほどで済みます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome은 Chrome 웹 스토어 외부의 확장 프로그램을 개발자 모드에서만 추가합니다. 한 번만 1분 정도 걸립니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome voegt extensies van buiten de Chrome Web Store alleen toe in de ontwikkelaarsmodus. Het kost eenmalig een minuut."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome dodaje rozszerzenia spoza Chrome Web Store tylko w trybie dewelopera. To zajmie minutę, jednorazowo."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Chrome só adiciona extensões de fora da Chrome Web Store no modo do desenvolvedor. Leva um minuto, uma única vez."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome добавляет расширения не из Интернет-магазина Chrome только в режиме разработчика. Это займёт минуту, один раз."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome lägger bara till tillägg från andra ställen än Chrome Web Store i utvecklarläge. Det tar en minut, en gång."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome, Chrome Web Mağazası dışındaki uzantıları yalnızca geliştirici modunda ekler. Bir kerelik, bir dakikanızı alır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome додає розширення не з Інтернет-магазину Chrome лише в режимі розробника. Це займе хвилину, один раз."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome 只在开发者模式下添加 Chrome 应用商店以外的扩展。只需设置一次，约一分钟。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome 只在開發人員模式下新增 Chrome 線上應用程式商店以外的擴充功能。只需設定一次，約一分鐘。"
+          }
+        }
+      }
+    },
+    "Open Chrome’s Extensions page and turn on Developer mode in its top-right corner.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح صفحة الإضافات في Chrome وشغّل «وضع مطوّر البرامج» في زاويتها العلوية اليمنى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne in Chrome die Seite „Erweiterungen“ und aktiviere oben rechts den „Entwicklermodus“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre la página Extensiones de Chrome y activa “Modo de desarrollador” en la esquina superior derecha."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez la page Extensions de Chrome et activez « Mode développeur » en haut à droite."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka halaman Ekstensi Chrome dan aktifkan “Mode developer” di pojok kanan atas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri la pagina Estensioni di Chrome e attiva “Modalità sviluppatore” in alto a destra."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chromeの拡張機能ページを開き、右上の「デベロッパー モード」をオンにします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome의 확장 프로그램 페이지를 열고 오른쪽 상단의 ‘개발자 모드’를 켭니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open de pagina Extensies in Chrome en zet rechtsboven ‘Ontwikkelaarsmodus’ aan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz stronę Rozszerzenia w Chrome i włącz „Tryb dewelopera” w prawym górnym rogu."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra a página Extensões do Chrome e ative “Modo do desenvolvedor” no canto superior direito."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте в Chrome страницу «Расширения» и включите «Режим разработчика» в правом верхнем углу."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna sidan Tillägg i Chrome och slå på ”Utvecklarläge” uppe till höger."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome’un Uzantılar sayfasını açın ve sağ üst köşedeki “Geliştirici modu”nu açın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрийте в Chrome сторінку «Розширення» й увімкніть «Режим розробника» у правому верхньому куті."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 Chrome 的“扩展程序”页面，并开启右上角的“开发者模式”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟 Chrome 的「擴充功能」頁面，並開啟右上角的「開發人員模式」。"
+          }
+        }
+      }
+    },
+    "Open Extensions Page": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح صفحة الإضافات"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erweiterungsseite öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir página Extensiones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir la page Extensions"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Halaman Ekstensi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri pagina Estensioni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拡張機能ページを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확장 프로그램 페이지 열기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pagina Extensies openen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz stronę Rozszerzenia"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir página Extensões"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть страницу расширений"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna sidan Tillägg"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzantılar Sayfasını Aç"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити сторінку розширень"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开扩展程序页面"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟擴充功能頁面"
+          }
+        }
+      }
+    },
+    "Drag the “Specto for Chrome” folder onto the Extensions page.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسحب المجلد «Specto for Chrome» إلى صفحة الإضافات."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziehe den Ordner „Specto for Chrome“ auf die Seite „Erweiterungen“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrastra la carpeta “Specto for Chrome” a la página Extensiones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites glisser le dossier « Specto for Chrome » sur la page Extensions."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seret folder “Specto for Chrome” ke halaman Ekstensi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascina la cartella “Specto for Chrome” sulla pagina Estensioni."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「Specto for Chrome」フォルダを拡張機能ページにドラッグします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘Specto for Chrome’ 폴더를 확장 프로그램 페이지로 드래그합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep de map ‘Specto for Chrome’ naar de pagina Extensies."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przeciągnij folder „Specto for Chrome” na stronę Rozszerzenia."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arraste a pasta “Specto for Chrome” para a página Extensões."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащите папку «Specto for Chrome» на страницу «Расширения»."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dra mappen ”Specto for Chrome” till sidan Tillägg."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Specto for Chrome” klasörünü Uzantılar sayfasına sürükleyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетягніть папку «Specto for Chrome» на сторінку «Розширення»."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将“Specto for Chrome”文件夹拖到“扩展程序”页面上。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將「Specto for Chrome」資料夾拖到「擴充功能」頁面上。"
+          }
+        }
+      }
+    },
+    "Show Folder in Finder": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إظهار المجلد في Finder"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner im Finder zeigen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar carpeta en el Finder"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le dossier dans le Finder"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilkan Folder di Finder"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra cartella nel Finder"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finderでフォルダを表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder에서 폴더 보기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toon map in Finder"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokaż folder w Finderze"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar Pasta no Finder"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать папку в Finder"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visa mappen i Finder"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klasörü Finder’da Göster"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати папку у Finder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在访达中显示文件夹"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Finder 中顯示資料夾"
+          }
+        }
+      }
+    },
+    "Or click Load unpacked, press ⌘⇧G, paste the folder’s path and click Select.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أو انقر على «تحميل الإضافة غير المضغوطة»، واضغط على ⌘⇧G، والصق مسار المجلد، ثم انقر على «تحديد»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oder klicke auf „Entpackte Erweiterung laden“, drücke ⌘⇧G, füge den Pfad des Ordners ein und klicke auf „Auswählen“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O haz clic en “Cargar descomprimida”, pulsa ⌘⇧G, pega la ruta de la carpeta y haz clic en Seleccionar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ou cliquez sur « Charger l’extension non empaquetée », appuyez sur ⌘⇧G, collez le chemin du dossier et cliquez sur Sélectionner."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atau klik “Muat yang belum dibuka”, tekan ⌘⇧G, tempel jalur folder, lalu klik Pilih."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oppure fai clic su “Carica estensione non pacchettizzata”, premi ⌘⇧G, incolla il percorso della cartella e fai clic su Seleziona."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "または「パッケージ化されていない拡張機能を読み込む」をクリックし、⌘⇧Gを押してフォルダのパスをペーストし、「選択」をクリックします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "또는 ‘압축해제된 확장 프로그램을 로드합니다’를 클릭하고 ⌘⇧G를 눌러 폴더 경로를 붙여넣은 다음 ‘선택’을 클릭합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Of klik op ‘Uitgepakte extensie laden’, druk op ⌘⇧G, plak het pad van de map en klik op ‘Selecteer’."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albo kliknij „Załaduj rozpakowane”, naciśnij ⌘⇧G, wklej ścieżkę folderu i kliknij Wybierz."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ou clique em “Carregar sem compactação”, pressione ⌘⇧G, cole o caminho da pasta e clique em Selecionar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Или нажмите «Загрузить распакованное расширение», затем ⌘⇧G, вставьте путь к папке и нажмите «Выбрать»."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eller klicka på ”Läs in okomprimerat tillägg”, tryck på ⌘⇧G, klistra in mappens sökväg och klicka på Välj."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya da “Paketlenmemiş öğe yükle”yi tıklayın, ⌘⇧G’ye basın, klasörün yolunu yapıştırın ve Seç’i tıklayın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Або натисніть «Завантажити розпаковане розширення», потім ⌘⇧G, вставте шлях до папки й натисніть «Вибрати»."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "或者点按“加载已解压的扩展程序”，按下 ⌘⇧G，粘贴文件夹路径，然后点按“选择”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "或按一下「載入未封裝項目」，按下 ⌘⇧G，貼上資料夾路徑，然後按一下「選擇」。"
+          }
+        }
+      }
+    },
+    "Copy Folder Path": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخ مسار المجلد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordnerpfad kopieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar ruta de la carpeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier le chemin du dossier"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salin Jalur Folder"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia percorso cartella"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フォルダのパスをコピー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "폴더 경로 복사"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopieer pad van map"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiuj ścieżkę folderu"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar Caminho da Pasta"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировать путь к папке"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiera mappens sökväg"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klasör Yolunu Kopyala"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопіювати шлях до папки"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷贝文件夹路径"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷貝資料夾路徑"
+          }
+        }
+      }
+    },
+    "Check that “Open in Specto” is in the list with its switch on.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأكّد من ظهور «فتح في Specto» في القائمة ومن تشغيل مفتاحه."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe, dass „In Specto öffnen“ in der Liste steht und eingeschaltet ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba que “Abrir en Specto” aparece en la lista y está activado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez que « Ouvrir dans Specto » figure dans la liste et est activé."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pastikan “Buka di Specto” ada di daftar dan tombolnya aktif."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controlla che “Apri in Specto” sia nell’elenco e attivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一覧に「Spectoで開く」があり、スイッチがオンになっていることを確認します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록에 ‘Specto에서 열기’가 있고 스위치가 켜져 있는지 확인합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controleer of ‘Openen in Specto’ in de lijst staat en aanstaat."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprawdź, czy „Otwórz w Specto” jest na liście i ma włączony przełącznik."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confira se “Abrir no Specto” aparece na lista com a chave ativada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убедитесь, что «Открыть в Specto» есть в списке и его переключатель включён."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontrollera att ”Öppna i Specto” finns i listan och är påslaget."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Specto’da Aç”ın listede olduğunu ve anahtarının açık olduğunu kontrol edin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переконайтеся, що «Відкрити в Specto» є в списку і його перемикач увімкнено."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确认列表中有“在 Specto 中打开”，并且其开关已打开。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認列表中有「在 Specto 中開啟」，並且其開關已開啟。"
+          }
+        }
+      }
+    },
+    "Click a YouTube link in any app. When Chrome asks to open Specto, tick “Always allow” and click Open.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقر على رابط YouTube في أي تطبيق. عندما يسألك Chrome عن فتح Specto، حدِّد «السماح دائمًا» وانقر على «فتح»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicke in einer beliebigen App auf einen YouTube-Link. Wenn Chrome fragt, ob Specto geöffnet werden soll, setze das Häkchen bei „Immer zulassen“ und klicke auf „Öffnen“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz clic en un enlace de YouTube en cualquier app. Cuando Chrome pregunte si quieres abrir Specto, marca “Permitir siempre” y haz clic en Abrir."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur un lien YouTube dans n’importe quelle app. Quand Chrome demande s’il doit ouvrir Specto, cochez « Toujours autoriser » et cliquez sur Ouvrir."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klik tautan YouTube di app apa pun. Saat Chrome bertanya apakah akan membuka Specto, centang “Selalu izinkan” lalu klik Buka."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai clic su un link di YouTube in qualsiasi app. Quando Chrome chiede di aprire Specto, seleziona “Consenti sempre” e fai clic su Apri."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "任意のアプリでYouTubeのリンクをクリックします。ChromeからSpectoを開くか確認されたら「常に許可」にチェックを入れ、「開く」をクリックします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아무 앱에서나 YouTube 링크를 클릭합니다. Chrome에서 Specto를 열지 물으면 ‘항상 허용’을 선택하고 ‘열기’를 클릭합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klik in een willekeurige app op een YouTube-link. Als Chrome vraagt of Specto mag worden geopend, vink ‘Altijd toestaan’ aan en klik op ‘Open’."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kliknij link YouTube w dowolnej aplikacji. Gdy Chrome zapyta o otwarcie Specto, zaznacz „Zawsze zezwalaj” i kliknij Otwórz."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clique em um link do YouTube em qualquer app. Quando o Chrome perguntar se deve abrir o Specto, marque “Sempre permitir” e clique em Abrir."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажмите ссылку YouTube в любом приложении. Когда Chrome спросит, открыть ли Specto, поставьте флажок «Всегда разрешать» и нажмите «Открыть»."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicka på en YouTube-länk i valfri app. När Chrome frågar om Specto ska öppnas markerar du ”Tillåt alltid” och klickar på Öppna."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herhangi bir uygulamada bir YouTube bağlantısını tıklayın. Chrome, Specto’nun açılıp açılmayacağını sorduğunda “Her zaman izin ver”i işaretleyin ve Aç’ı tıklayın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Натисніть посилання YouTube у будь-якому застосунку. Коли Chrome запитає, чи відкрити Specto, поставте прапорець «Завжди дозволяти» й натисніть «Відкрити»."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在任意 App 中点按一个 YouTube 链接。当 Chrome 询问是否打开 Specto 时，勾选“始终允许”，然后点按“打开”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在任何 App 中按一下 YouTube 連結。當 Chrome 詢問是否開啟 Specto 時，勾選「一律允許」，然後按一下「開啟」。"
+          }
+        }
+      }
+    },
+    "To keep it working": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لكي تستمر في العمل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damit sie weiter funktioniert"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para que siga funcionando"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour qu’elle continue de fonctionner"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agar tetap berfungsi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perché continui a funzionare"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使い続けるために"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속 작동하게 하려면"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zo blijft het werken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby nadal działało"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para continuar funcionando"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чтобы расширение продолжало работать"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Så fortsätter det att fungera"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalışmaya devam etmesi için"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щоб розширення й далі працювало"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让它持续工作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讓它持續運作"
+          }
+        }
+      }
+    },
+    "Leave Developer mode on: turning it off turns the extension off.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اترك «وضع مطوّر البرامج» قيد التشغيل: إيقافه يوقف الإضافة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lass den Entwicklermodus eingeschaltet: Wenn du ihn ausschaltest, wird die Erweiterung deaktiviert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja activado el modo de desarrollador: si lo desactivas, la extensión se desactiva."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laissez le mode développeur activé : le désactiver désactive l’extension."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biarkan mode developer aktif: menonaktifkannya akan menonaktifkan ekstensi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lascia attiva la modalità sviluppatore: disattivarla disattiva l’estensione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デベロッパー モードはオンのままにしてください。オフにすると拡張機能もオフになります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개발자 모드를 켜 두세요. 끄면 확장 프로그램도 꺼집니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laat de ontwikkelaarsmodus aanstaan: als je die uitzet, gaat de extensie ook uit."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie wyłączaj trybu dewelopera: jego wyłączenie wyłącza rozszerzenie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixe o modo do desenvolvedor ativado: desativá-lo desativa a extensão."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не выключайте режим разработчика: вместе с ним выключится и расширение."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Låt utvecklarläget vara på: om du stänger av det stängs tillägget av."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geliştirici modunu açık bırakın: kapatırsanız uzantı da kapanır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вимикайте режим розробника: разом із ним вимкнеться й розширення."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请保持开发者模式开启：关闭它会同时停用此扩展。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請保持開發人員模式開啟：關閉它會同時停用此擴充功能。"
+          }
+        }
+      }
+    },
+    "Keep Specto in your Applications folder and don’t rename it: Chrome loads the extension from inside Specto.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أبقِ Specto في مجلد التطبيقات ولا تغيّر اسمه: يحمّل Chrome الإضافة من داخل Specto."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lass Specto im Ordner „Programme“ und benenne es nicht um: Chrome lädt die Erweiterung aus Specto heraus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja Specto en la carpeta Aplicaciones y no le cambies el nombre: Chrome carga la extensión desde dentro de Specto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laissez Specto dans le dossier Applications et ne le renommez pas : Chrome charge l’extension depuis Specto."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simpan Specto di folder Aplikasi dan jangan ganti namanya: Chrome memuat ekstensi dari dalam Specto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tieni Specto nella cartella Applicazioni e non rinominarlo: Chrome carica l’estensione dall’interno di Specto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spectoは「アプリケーション」フォルダに置いたまま、名前を変更しないでください。ChromeはSpectoの中から拡張機能を読み込みます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto를 응용 프로그램 폴더에 두고 이름을 바꾸지 마세요. Chrome은 Specto 안에서 확장 프로그램을 불러옵니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laat Specto in de map Apps staan en wijzig de naam niet: Chrome laadt de extensie vanuit Specto."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trzymaj Specto w folderze Aplikacje i nie zmieniaj jego nazwy: Chrome ładuje rozszerzenie z wnętrza Specto."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantenha o Specto na pasta Aplicativos e não o renomeie: o Chrome carrega a extensão de dentro do Specto."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Держите Specto в папке «Программы» и не переименовывайте его: Chrome загружает расширение изнутри Specto."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behåll Specto i mappen Program och byt inte namn på det: Chrome läser in tillägget inifrån Specto."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto’yu Uygulamalar klasöründe tutun ve adını değiştirmeyin: Chrome uzantıyı Specto’nun içinden yükler."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тримайте Specto в папці «Програми» й не перейменовуйте його: Chrome завантажує розширення зсередини Specto."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请将 Specto 保留在“应用程序”文件夹中，且不要重命名：Chrome 从 Specto 内部载入此扩展。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請將 Specto 保留在「應用程式」資料夾中，且不要重新命名：Chrome 會從 Specto 內部載入此擴充功能。"
+          }
+        }
+      }
+    },
+    "If Chrome suggests turning off developer-mode extensions, keep them.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إذا اقترح Chrome إيقاف إضافات وضع مطوّر البرامج، فأبقِها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn Chrome vorschlägt, Erweiterungen im Entwicklermodus zu deaktivieren, behalte sie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si Chrome sugiere desactivar las extensiones en modo de desarrollador, mantenlas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si Chrome propose de désactiver les extensions en mode développeur, conservez-les."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jika Chrome menyarankan untuk menonaktifkan ekstensi mode developer, tetap pertahankan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se Chrome suggerisce di disattivare le estensioni in modalità sviluppatore, mantienile."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chromeからデベロッパー モードの拡張機能を無効にするよう勧められても、そのままにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome에서 개발자 모드 확장 프로그램을 끄라고 제안해도 유지하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Chrome voorstelt extensies in de ontwikkelaarsmodus uit te zetten, houd ze dan aan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeśli Chrome zaproponuje wyłączenie rozszerzeń w trybie dewelopera, zachowaj je."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se o Chrome sugerir desativar extensões do modo do desenvolvedor, mantenha-as."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если Chrome предложит отключить расширения в режиме разработчика, оставьте их."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om Chrome föreslår att du stänger av tillägg i utvecklarläge behåller du dem."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome geliştirici modu uzantılarını kapatmayı önerirse onları koruyun."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо Chrome запропонує вимкнути розширення в режимі розробника, залиште їх."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果 Chrome 建议停用开发者模式扩展程序，请保留它们。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果 Chrome 建議停用開發人員模式擴充功能，請保留它們。"
+          }
+        }
+      }
+    },
+    "After a Specto update, restart Chrome. If the extension’s card shows an error, click its reload arrow.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد تحديث Specto، أعد تشغيل Chrome. إذا ظهر خطأ في بطاقة الإضافة، فانقر على سهم إعادة التحميل فيها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starte Chrome nach einem Specto-Update neu. Zeigt die Karte der Erweiterung einen Fehler, klicke auf ihren Pfeil zum Neuladen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después de actualizar Specto, reinicia Chrome. Si la tarjeta de la extensión muestra un error, haz clic en su flecha de recarga."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Après une mise à jour de Specto, redémarrez Chrome. Si la fiche de l’extension affiche une erreur, cliquez sur sa flèche d’actualisation."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setelah Specto diperbarui, mulai ulang Chrome. Jika kartu ekstensi menampilkan error, klik panah muat ulangnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopo un aggiornamento di Specto, riavvia Chrome. Se la scheda dell’estensione mostra un errore, fai clic sulla sua freccia di ricarica."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spectoのアップデート後はChromeを再起動してください。拡張機能のカードにエラーが表示されたら、再読み込みの矢印をクリックします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto를 업데이트한 후에는 Chrome을 다시 시작하세요. 확장 프로그램 카드에 오류가 표시되면 새로고침 화살표를 클릭합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Chrome opnieuw na een update van Specto. Toont de kaart van de extensie een fout, klik dan op de pijl om opnieuw te laden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po aktualizacji Specto uruchom ponownie Chrome. Jeśli karta rozszerzenia pokazuje błąd, kliknij jej strzałkę ponownego wczytania."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois de atualizar o Specto, reinicie o Chrome. Se o cartão da extensão mostrar um erro, clique na seta de recarregar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После обновления Specto перезапустите Chrome. Если на карточке расширения появится ошибка, нажмите на ней стрелку перезагрузки."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starta om Chrome efter en uppdatering av Specto. Om tilläggets kort visar ett fel klickar du på pilen för att läsa in det igen."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto güncellendikten sonra Chrome’u yeniden başlatın. Uzantının kartında hata görünürse yeniden yükleme okunu tıklayın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Після оновлення Specto перезапустіть Chrome. Якщо на картці розширення з’явиться помилка, натисніть на ній стрілку перезавантаження."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新 Specto 后，请重新启动 Chrome。如果此扩展的卡片显示错误，请点按其重新加载箭头。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新 Specto 後，請重新啟動 Chrome。如果此擴充功能的卡片顯示錯誤，請按一下其重新載入箭頭。"
+          }
+        }
+      }
+    },
+    "To pause it, pin it from Chrome’s puzzle-piece menu and click its button.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لإيقافها مؤقتًا، ثبّتها من قائمة قطعة الأحجية في Chrome وانقر على زرها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Pausieren hefte sie über das Puzzleteil-Menü von Chrome an und klicke auf ihre Taste."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para pausarla, fíjala desde el menú de la pieza de puzle de Chrome y haz clic en su botón."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour la mettre en pause, épinglez-la depuis le menu en forme de pièce de puzzle de Chrome et cliquez sur son bouton."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk menjedanya, sematkan dari menu kepingan puzzle Chrome lalu klik tombolnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per metterla in pausa, fissala dal menu a forma di tessera di puzzle di Chrome e fai clic sul suo pulsante."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一時停止するには、Chromeのパズルピースのメニューから固定し、そのボタンをクリックします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일시 정지하려면 Chrome의 퍼즐 조각 메뉴에서 고정한 다음 해당 버튼을 클릭합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om te pauzeren, zet je de extensie vast via het puzzelstukmenu van Chrome en klik je op de knop."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby wstrzymać, przypnij je z menu puzzla w Chrome i kliknij jego przycisk."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para pausar, fixe-a no menu de peça de quebra-cabeça do Chrome e clique no botão dela."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чтобы приостановить расширение, закрепите его через меню-пазл Chrome и нажмите его кнопку."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa det genom att fästa det från Chromes pusselbitsmeny och klicka på dess knapp."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duraklatmak için Chrome’un yapboz parçası menüsünden sabitleyin ve düğmesini tıklayın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щоб призупинити розширення, закріпіть його через меню-пазл Chrome і натисніть його кнопку."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若要暂停，请从 Chrome 的拼图菜单中固定此扩展，然后点按其按钮。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若要暫停，請從 Chrome 的拼圖選單中固定此擴充功能，然後按一下其按鈕。"
+          }
+        }
+      }
+    },
+    "YouTube Music albums and artists don’t open in YouTube Only mode.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تُفتح ألبومات وفنانو YouTube Music في وضع «YouTube فقط»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alben und Künstler:innen von YouTube Music öffnen sich nicht im Modus „Nur YouTube“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los álbumes y artistas de YouTube Music no se abren en el modo Solo YouTube."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les albums et artistes YouTube Music ne s’ouvrent pas en mode YouTube uniquement."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album dan artis YouTube Music tidak dapat dibuka dalam mode Hanya YouTube."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli album e gli artisti di YouTube Music non si aprono in modalità Solo YouTube."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Musicのアルバムとアーティストは「YouTube のみ」モードでは開けません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music 앨범과 아티스트는 ‘YouTube만’ 모드에서 열리지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albums en artiesten van YouTube Music worden niet geopend in de modus ‘Alleen YouTube’."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albumy i wykonawcy z YouTube Music nie otwierają się w trybie „Tylko YouTube”."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Álbuns e artistas do YouTube Music não abrem no modo Apenas YouTube."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Альбомы и исполнители YouTube Music не открываются в режиме «Только YouTube»."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album och artister från YouTube Music öppnas inte i läget Endast YouTube."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music albümleri ve sanatçıları Yalnızca YouTube modunda açılmaz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Альбоми й виконавці YouTube Music не відкриваються в режимі «Лише YouTube»."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在“仅 YouTube”模式下无法打开 YouTube Music 专辑和艺人。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「僅 YouTube」模式下無法開啟 YouTube Music 專輯和藝人。"
+          }
+        }
+      }
     }
   },
   "version": "1.1"
