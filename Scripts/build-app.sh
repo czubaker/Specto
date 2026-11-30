@@ -643,6 +643,19 @@ if [[ ${#SWIFTPM_BUNDLES[@]} -gt 0 ]]; then
   done
 fi
 
+# ── Empty localizations ───────────────────────────────────────────────────────
+# An incremental SwiftPM build keeps the folder of a removed localization: it
+# deletes the strings and leaves an empty <lang>.lproj in the resource bundle.
+# CFBundleLocalizations below would then tell macOS the app still speaks that
+# language (Specto 1.1.0's first build listed the removed Russian this way).
+EMPTY_LOCALIZATION_DIRS=$(find "$APP_BUNDLE/Contents/Resources" -type d -name '*.lproj' -empty -print)
+if [[ -n "$EMPTY_LOCALIZATION_DIRS" ]]; then
+  while IFS= read -r localization_dir; do
+    echo "  → Removing empty localization folder: ${localization_dir#"$APP_BUNDLE/"}"
+    rmdir "$localization_dir"
+  done <<< "$EMPTY_LOCALIZATION_DIRS"
+fi
+
 # ── Info.plist ────────────────────────────────────────────────────────────────
 
 APP_LOCALIZATIONS_PLIST=$(emit_bundle_localizations_plist "$APP_BUNDLE/Contents/Resources" "$DEVELOPMENT_LOCALIZATION")
