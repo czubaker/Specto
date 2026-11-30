@@ -1030,9 +1030,11 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         )
     }
 
-    /// Resets YouTube's account-scoped state.
+    /// Resets YouTube's account-scoped state, and Forward: the pages it would
+    /// open belong to the account they were opened under.
     private func resetYouTubeForAccountChange() {
         self.youtubeStore.resetForAccountChange()
+        NavigationHistory.shared.clearForward()
     }
 
     private var isShowingFullScreenPlayer: Bool {

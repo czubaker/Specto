@@ -15,6 +15,9 @@ struct YouTubeWatchView: View {
         PackageResourceLookup.brandAccent
     }
 
+    /// The video's gap to the window's left and right edges.
+    private static let pageInset: CGFloat = 16
+
     let video: YouTubeVideo
 
     @Environment(AuthService.self) private var authService
@@ -139,8 +142,10 @@ struct YouTubeWatchView: View {
                     }
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 20)
+            .padding(.horizontal, Self.pageInset)
+            // As far below the toolbar's buttons as from the window's sides.
+            .padding(.top, DetailContentLayout.topPadding(belowToolbarButtons: Self.pageInset))
+            .padding(.bottom, 20)
         }
         .disabled(self.viewModel.ask.isExpanded)
         // PROTOTYPE: full-bleed ambient color behind the page. `.ignoresSafeArea`

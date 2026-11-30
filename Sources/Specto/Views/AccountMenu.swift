@@ -334,6 +334,11 @@ struct AccountMenuButton: View {
         .accessibilityIdentifier(self.accessibilityIdentifier)
     }
 
+    /// Changes whenever the label or the tooltip does.
+    var labelIdentity: String {
+        "\(self.accessibilityLabel)\n\(self.helpText)"
+    }
+
     private var helpText: String {
         switch self.state.account {
         case .signedOut: String(localized: "Sign In")
@@ -453,8 +458,8 @@ private struct MenuItemAccessibilityIdentifier: ViewModifier {
 /// it; a person symbol, on the toolbar's glass like its buttons, while
 /// signed out, browsing as a guest, or loading.
 struct AccountAvatar: View {
-    static let photoSize: CGFloat = 30
-    static let symbolSize: CGFloat = 36
+    /// The toolbar's buttons' size, so the photo lines up with them.
+    static let size: CGFloat = 36
 
     let account: AccountMenuState.Account
 
@@ -470,14 +475,14 @@ struct AccountAvatar: View {
         switch self.account {
         case let .personal(current?, _, _):
             if let thumbnailURL = current.thumbnailURL {
-                CachedAsyncImage(url: thumbnailURL, targetSize: CGSize(width: 64, height: 64)) { image in
+                CachedAsyncImage(url: thumbnailURL, targetSize: CGSize(width: 72, height: 72)) { image in
                     image
                         .resizable()
                         .scaledToFill()
                 } placeholder: {
                     self.initialPlaceholder(for: current)
                 }
-                .frame(width: Self.photoSize, height: Self.photoSize)
+                .frame(width: Self.size, height: Self.size)
                 .clipShape(.circle)
                 .overlay {
                     Circle().strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
@@ -499,15 +504,15 @@ struct AccountAvatar: View {
     private func initialPlaceholder(for account: UserAccount) -> some View {
         Circle()
             .fill(.quaternary)
-            .frame(width: Self.photoSize, height: Self.photoSize)
+            .frame(width: Self.size, height: Self.size)
             .overlay {
                 if let initial = account.name.first {
                     Text(String(initial).uppercased())
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(.secondary)
                 } else {
                     Image(systemName: "person.fill")
-                        .font(.system(size: 13))
+                        .font(.system(size: 15))
                         .foregroundStyle(.tertiary)
                 }
             }
@@ -518,7 +523,7 @@ struct AccountAvatar: View {
         Image(systemName: name)
             .font(.system(size: 15, weight: .regular))
             .foregroundStyle(isDimmed ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.primary))
-            .frame(width: Self.symbolSize, height: Self.symbolSize)
+            .frame(width: Self.size, height: Self.size)
             .toolbarItemBackground()
             .contentShape(.circle)
     }

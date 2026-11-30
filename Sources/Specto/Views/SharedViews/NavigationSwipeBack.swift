@@ -311,6 +311,7 @@ private struct NavigationStackHistoryModifier<Path: Equatable>: ViewModifier {
                     }
                 }
                 self.token.isOnScreen = true
+                self.token.path = self.path
                 self.notePath()
             }
             .onDisappear {
@@ -320,6 +321,7 @@ private struct NavigationStackHistoryModifier<Path: Equatable>: ViewModifier {
                 NavigationHistory.shared.revalidateForward()
             }
             .onChange(of: self.path) {
+                self.token.path = self.path
                 self.notePath()
                 NavigationHistory.shared.stackPathDidChange()
             }
@@ -353,9 +355,16 @@ extension NavigationSwipeBackAction {
                 let before = path.wrappedValue
                 removeLast(&path.wrappedValue)
                 let after = path.wrappedValue
+                token?.path = after
                 return NavigationForwardStep(
-                    isCurrent: { [weak token] in token?.isOnScreen == true && path.wrappedValue == after },
-                    goForward: { path.wrappedValue = before }
+                    isCurrent: { [weak token] in
+                        guard let token, token.isOnScreen else { return false }
+                        return token.path as? Path == after
+                    },
+                    goForward: { [weak token] in
+                        path.wrappedValue = before
+                        token?.path = before
+                    }
                 )
             }
         )
@@ -369,6 +378,10 @@ extension NavigationSwipeBackAction {
 @MainActor
 final class NavigationStackToken {
     var isOnScreen = true
+    /// The stack's path as the stack itself last saw it. A Forward step reads
+    /// it rather than the page's binding: while the page Back closed leaves
+    /// the window, SwiftUI hands that page's binding the path from before Back.
+    var path: Any?
 }
 
 // MARK: - SwipeBackNavigationDestinationModifier
