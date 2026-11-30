@@ -75,7 +75,9 @@ browser without signing. The user chose the Chrome extension only.
   player bar host's navigation action (the same stack as the bar's artist and album links), and
   YouTube pages onto the YouTube store's path, which survives source switches. Videos now open
   their watch page in the main window, like a notification does, instead of the floating window;
-  a timestamp starts playback there first, and the watch page adopts it.
+  a timestamp starts playback there first, and the watch page adopts it. Such a video starts with
+  a placeholder title, which the watch page's loaded title replaces for the player bar, Now
+  Playing and Discord.
 - **Settings → Extensions → Browser Extensions** has a row for Chrome and one for Safari. Chrome's
   Install… opens a guide: paste chrome://extensions into Chrome's address bar (a button copies it
   and brings Chrome forward) and turn on developer mode; drag the folder, shown in the guide, onto

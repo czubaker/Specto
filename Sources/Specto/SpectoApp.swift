@@ -940,7 +940,7 @@ extension SpectoApp {
         case let .watchVideo(videoId, startTime):
             DiagnosticsLogger.app.info("Opening YouTube video from URL")
             self.settings.appSource = .video
-            let video = YouTubeVideo(videoId: videoId, title: String(localized: "YouTube video"))
+            let video = YouTubeVideo(videoId: videoId, title: YouTubePlayerService.linkPlaceholderTitle)
             if let startTime {
                 // The watch page adopts the playing video instead of starting
                 // it again from the top.

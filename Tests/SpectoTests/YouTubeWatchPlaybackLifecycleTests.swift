@@ -4,6 +4,35 @@ import Testing
 @Suite("YouTube watch playback lifecycle", .serialized)
 @MainActor
 struct YouTubeWatchPlaybackLifecycleTests {
+    @Test("A video opened from a link takes its watch page's title")
+    func linkVideoTakesLoadedTitle() {
+        let player = YouTubePlayerService(
+            playbackController: MockYouTubeWatchPlaybackController(),
+            shouldPopOutOnNavigateAway: { true }
+        )
+        player.play(video: YouTubeVideo(videoId: "video-a", title: YouTubePlayerService.linkPlaceholderTitle))
+        let data = WatchNextData(videoTitle: "Loaded title", viewCountText: nil, publishedText: nil, channel: nil, related: [])
+
+        YouTubeWatchPlaybackLifecycle.synchronizeLoadedData(videoId: "video-a", player: player, data: data)
+
+        #expect(player.currentVideo?.title == "Loaded title")
+        #expect(player.currentVideo?.videoId == "video-a")
+    }
+
+    @Test("A video card's title stays when the watch page loads")
+    func cardTitleStays() {
+        let player = YouTubePlayerService(
+            playbackController: MockYouTubeWatchPlaybackController(),
+            shouldPopOutOnNavigateAway: { true }
+        )
+        player.play(video: YouTubeVideo(videoId: "video-a", title: "Card title"))
+        let data = WatchNextData(videoTitle: "Loaded title", viewCountText: nil, publishedText: nil, channel: nil, related: [])
+
+        YouTubeWatchPlaybackLifecycle.synchronizeLoadedData(videoId: "video-a", player: player, data: data)
+
+        #expect(player.currentVideo?.title == "Card title")
+    }
+
     @Test("Initial presentation starts a new video inline")
     func initialPresentationStartsInline() {
         let controller = MockYouTubeWatchPlaybackController()
