@@ -129,7 +129,12 @@ def transliterate_run(text):
             continue
 
         if char in APOSTROPHES and is_cyrillic_letter(previous) and (following in IOTATED or following == "і"):
-            index += 1  # the apostrophe only marks the "j" that the next vowel writes
+            # The apostrophe only marks a "j". е ё ю я write it themselves;
+            # і doesn't, so it goes here ("сям'і" → "siamji").
+            if following == "і":
+                next_char = text[index + 1]
+                out.append(apply_case("j", next_char, next_char.isupper() and word_is_uppercase(text, index + 1)))
+            index += 1
             continue
 
         if lower == "л":
