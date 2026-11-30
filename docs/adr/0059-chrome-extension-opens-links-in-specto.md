@@ -52,13 +52,16 @@ browser without signing. The user chose the Chrome extension only.
   it stops the load, shows a short notice with "Watch here instead", and navigates to
   `specto://open?url=<the link>`.
 - **The tab closes once Specto has the focus.** Chrome asks "Open Specto?" the first time for each
-  site, in a prompt that belongs to the tab, so closing the tab right away would dismiss the
-  prompt. The background worker remembers handed-over tabs for a minute and closes them, or goes
-  Back in a tab that had a page before, when `chrome.windows.onFocusChanged` reports that Chrome lost
-  the focus, but only a tab that still shows the page it handed over: one the user reloaded or kept
-  using after cancelling the prompt stays. The notice is text only, so no extension file has to be
-  web-accessible (an unpacked extension's ID follows from its path, so pages could detect it). The
-  toolbar button pauses and resumes the hand-over.
+  site, in a prompt that belongs to the tab, so closing the tab while it waits would dismiss the
+  prompt and lose the link. The background worker closes a handed-over tab, or goes Back in one
+  that had a page before, only when `chrome.windows.onFocusChanged` reports that Chrome lost the
+  focus within five seconds of the hand-over: Specto comes forward that fast once Chrome may open
+  it, or right after the user clicks Open. Focus lost later means the user switched apps with the
+  prompt still waiting (testing showed this happens), and the tab stays; at worst a tab showing
+  the notice is left behind. It also acts only on a tab that still shows the page it handed over:
+  one the user reloaded or kept using stays. The notice is text only, so no extension file has to
+  be web-accessible (an unpacked extension's ID follows from its path, so pages could detect it).
+  The toolbar button pauses and resumes the hand-over.
 - **Specto parses links in one place.** `URLHandler` learns the new shapes, timestamps (`t=`,
   `start=`, `#t=`, read with overflow checks since links are untrusted) and `specto://open?url=`,
   which takes only http(s) links and doesn't unwrap another `specto://` link. `links.js` is plain ES5 without browser APIs, so a unit test runs it in

@@ -1,9 +1,13 @@
 // Tidies up after a hand-over and runs the toolbar button (ADR-0059).
 "use strict";
 
-// How long a handed-over tab waits for Specto to take the focus. Chrome's
-// "Open Specto?" prompt keeps the tab until the user answers it.
-var PENDING_LIFETIME_MS = 60 * 1000;
+// How soon after a hand-over Chrome must lose the focus for the tab to
+// close. Specto comes forward within a second or two once Chrome may open it
+// ("Always allow"). Until then Chrome asks "Open Specto?" in a prompt that
+// belongs to the tab: if the focus goes elsewhere later, the user switched
+// apps without answering, and closing the tab would take the prompt, and the
+// link, with it. A tab that stays only shows the notice.
+var PENDING_LIFETIME_MS = 5 * 1000;
 
 chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
   var tabId = sender.tab && sender.tab.id;
@@ -25,8 +29,8 @@ chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
   return false;
 });
 
-// Chrome as a whole lost the focus: Specto opened. Its tabs aren't needed
-// any more, and closing one earlier would dismiss Chrome's prompt with it.
+// Chrome as a whole lost the focus right after a hand-over: Specto opened.
+// Its tabs aren't needed any more.
 chrome.windows.onFocusChanged.addListener(function (windowId) {
   if (windowId !== chrome.windows.WINDOW_ID_NONE) {
     return;
