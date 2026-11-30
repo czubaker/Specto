@@ -40,22 +40,7 @@ struct MainWindowToolbar: ToolbarContent {
     let performAccountMenuAction: (AccountMenuAction) -> Void
 
     var body: some ToolbarContent {
-        // One capsule with a thin divider, as in Safari (two items would
-        // share a capsule without it), holding only what can be used: there
-        // are no dimmed Back or Forward buttons.
-        if self.canGoBack || self.canGoForward {
-            ToolbarItem(placement: .navigation) {
-                ControlGroup {
-                    if self.canGoBack {
-                        ToolbarBackButton()
-                    }
-                    if self.canGoForward {
-                        ToolbarForwardButton()
-                    }
-                }
-                .controlGroupStyle(.navigation)
-            }
-        }
+        self.backAndForward
 
         // The toolbar's own glass capsule holds the tabs, as it does its
         // buttons.
@@ -110,10 +95,13 @@ struct MainWindowToolbar: ToolbarContent {
             }
         }
         if self.showsAccountPhoto {
-            // The photo is round on its own, not on the toolbar's glass.
+            // The photo is round on its own, not on the toolbar's glass. The
+            // trailing padding puts it as far from the window's right edge as
+            // from its top.
             self.ownBackground(placement: .automatic) {
                 self.accountMenuButton
                     .padding(.leading, 3)
+                    .padding(.trailing, 3)
             }
         } else {
             // A person symbol, on glass like the other buttons.
@@ -163,6 +151,37 @@ struct MainWindowToolbar: ToolbarContent {
         }
     }
 
+    /// One capsule with a thin divider, as in Safari (two items would share
+    /// a capsule without it), holding only what can be used: there are no
+    /// dimmed Back or Forward buttons. Each combination is an item of its
+    /// own: an item that drops a button keeps its old width, which left Back
+    /// centered where Back and Forward had been. A property of its own, so
+    /// `body` stays small enough for the compiler to type-check in time.
+    /// The branches share one concrete type, which keeps the getter quick to
+    /// type-check: generic items in each branch took CI's compiler too long.
+    @ToolbarContentBuilder
+    private var backAndForward: some ToolbarContent {
+        if let buttons = self.backForwardButtons {
+            switch buttons {
+            case .both:
+                BackForwardItem(buttons: .both)
+            case .back:
+                BackForwardItem(buttons: .back)
+            case .forward:
+                BackForwardItem(buttons: .forward)
+            }
+        }
+    }
+
+    private var backForwardButtons: BackForwardItem.Buttons? {
+        switch (self.canGoBack, self.canGoForward) {
+        case (true, true): .both
+        case (true, false): .back
+        case (false, true): .forward
+        case (false, false): nil
+        }
+    }
+
     /// An item that draws its own glass rather than the toolbar's.
     @ToolbarContentBuilder
     private func ownBackground(placement: ToolbarItemPlacement, @ViewBuilder content: () -> some View) -> some ToolbarContent {
@@ -175,6 +194,33 @@ struct MainWindowToolbar: ToolbarContent {
             ToolbarItem(placement: placement) {
                 content()
             }
+        }
+    }
+}
+
+// MARK: - BackForwardItem
+
+/// Back and Forward's capsule at the toolbar's leading end.
+private struct BackForwardItem: ToolbarContent {
+    enum Buttons {
+        case both
+        case back
+        case forward
+    }
+
+    let buttons: Buttons
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .navigation) {
+            ControlGroup {
+                if self.buttons != .forward {
+                    ToolbarBackButton()
+                }
+                if self.buttons != .back {
+                    ToolbarForwardButton()
+                }
+            }
+            .controlGroupStyle(.navigation)
         }
     }
 }
@@ -200,7 +246,11 @@ private struct AccountMenuToolbarButton: View {
     let perform: (AccountMenuAction) -> Void
 
     var body: some View {
-        AccountMenuButton(state: self.makeState(), perform: self.perform)
+        let button = AccountMenuButton(state: self.makeState(), perform: self.perform)
+        // A menu in the toolbar keeps the accessibility label and tooltip it
+        // was created with, so a switched account would keep the old name in
+        // VoiceOver. A new identity for each label rebuilds it.
+        button.id(button.labelIdentity)
     }
 }
 

@@ -60,6 +60,7 @@ struct YouTubePlaylistsView: View {
                     .buttonStyle(.interactiveCard)
                 }
             }
+            .youtubeTabPageTitle(.playlists)
             .padding(.vertical, 20)
             // Edge-to-edge with a resting inset so the grid extends under the
             // floating glass sidebar.

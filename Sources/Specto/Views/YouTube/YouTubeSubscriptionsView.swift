@@ -48,6 +48,9 @@ struct YouTubeSubscriptionsView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
+                YouTubeTabPageTitle(tab: .subscriptions)
+                    .padding(.horizontal, DetailContentLayout.horizontalInset)
+
                 if !self.viewModel.channels.isEmpty {
                     self.channelRail
                 }
