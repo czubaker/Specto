@@ -1038,10 +1038,7 @@
 "Safari runs extensions only from apps signed with an Apple Developer ID, which Specto’s builds aren’t." = "لا يشغّل Safari الإضافات إلا من التطبيقات الموقّعة بمعرّف مطوّر من Apple، وإصدارات Specto ليست كذلك.";
 "Install Specto for Chrome" = "تثبيت Specto لـ Chrome";
 "Chrome adds extensions from outside the Chrome Web Store only in developer mode. It takes a minute, once." = "لا يضيف Chrome الإضافات من خارج سوق Chrome الإلكتروني إلا في وضع مطوّر البرامج. يستغرق ذلك دقيقة واحدة لمرة واحدة.";
-"Open Chrome’s Extensions page and turn on Developer mode in its top-right corner." = "افتح صفحة الإضافات في Chrome وشغّل «وضع مطوّر البرامج» في زاويتها العلوية اليمنى.";
-"Open Extensions Page" = "فتح صفحة الإضافات";
 "Drag the “Specto for Chrome” folder onto the Extensions page." = "اسحب المجلد «Specto for Chrome» إلى صفحة الإضافات.";
-"Show Folder in Finder" = "إظهار المجلد في Finder";
 "Or click Load unpacked, press ⌘⇧G, paste the folder’s path and click Select." = "أو انقر على «تحميل الإضافة غير المضغوطة»، واضغط على ⌘⇧G، والصق مسار المجلد، ثم انقر على «تحديد».";
 "Copy Folder Path" = "نسخ مسار المجلد";
 "Check that “Open in Specto” is in the list with its switch on." = "تأكّد من ظهور «فتح في Specto» في القائمة ومن تشغيل مفتاحه.";
@@ -1053,3 +1050,5 @@
 "After a Specto update, restart Chrome. If the extension’s card shows an error, click its reload arrow." = "بعد تحديث Specto، أعد تشغيل Chrome. إذا ظهر خطأ في بطاقة الإضافة، فانقر على سهم إعادة التحميل فيها.";
 "To pause it, pin it from Chrome’s puzzle-piece menu and click its button." = "لإيقافها مؤقتًا، ثبّتها من قائمة قطعة الأحجية في Chrome وانقر على زرها.";
 "YouTube Music albums and artists don’t open in YouTube Only mode." = "لا تُفتح ألبومات وفنانو YouTube Music في وضع «YouTube فقط».";
+"In Chrome, paste chrome://extensions into the address bar and press Return. Then turn on Developer mode in the page’s top-right corner." = "في Chrome، الصق chrome://extensions في شريط العناوين واضغط على Return. ثم شغّل «وضع مطوّر البرامج» في الزاوية العلوية اليمنى من الصفحة.";
+"Copy Address and Open Chrome" = "نسخ العنوان وفتح Chrome";

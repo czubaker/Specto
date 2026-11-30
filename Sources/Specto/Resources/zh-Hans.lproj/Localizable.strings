@@ -1036,10 +1036,7 @@
 "Safari runs extensions only from apps signed with an Apple Developer ID, which Specto’s builds aren’t." = "Safari 只运行使用 Apple 开发者 ID 签名的 App 中的扩展，而 Specto 的版本未经此签名。";
 "Install Specto for Chrome" = "安装适用于 Chrome 的 Specto";
 "Chrome adds extensions from outside the Chrome Web Store only in developer mode. It takes a minute, once." = "Chrome 只在开发者模式下添加 Chrome 应用商店以外的扩展。只需设置一次，约一分钟。";
-"Open Chrome’s Extensions page and turn on Developer mode in its top-right corner." = "打开 Chrome 的“扩展程序”页面，并开启右上角的“开发者模式”。";
-"Open Extensions Page" = "打开扩展程序页面";
 "Drag the “Specto for Chrome” folder onto the Extensions page." = "将“Specto for Chrome”文件夹拖到“扩展程序”页面上。";
-"Show Folder in Finder" = "在访达中显示文件夹";
 "Or click Load unpacked, press ⌘⇧G, paste the folder’s path and click Select." = "或者点按“加载已解压的扩展程序”，按下 ⌘⇧G，粘贴文件夹路径，然后点按“选择”。";
 "Copy Folder Path" = "拷贝文件夹路径";
 "Check that “Open in Specto” is in the list with its switch on." = "确认列表中有“在 Specto 中打开”，并且其开关已打开。";
@@ -1051,3 +1048,5 @@
 "After a Specto update, restart Chrome. If the extension’s card shows an error, click its reload arrow." = "更新 Specto 后，请重新启动 Chrome。如果此扩展的卡片显示错误，请点按其重新加载箭头。";
 "To pause it, pin it from Chrome’s puzzle-piece menu and click its button." = "若要暂停，请从 Chrome 的拼图菜单中固定此扩展，然后点按其按钮。";
 "YouTube Music albums and artists don’t open in YouTube Only mode." = "在“仅 YouTube”模式下无法打开 YouTube Music 专辑和艺人。";
+"In Chrome, paste chrome://extensions into the address bar and press Return. Then turn on Developer mode in the page’s top-right corner." = "在 Chrome 的地址栏中粘贴 chrome://extensions 并按下 Return 键。然后开启页面右上角的“开发者模式”。";
+"Copy Address and Open Chrome" = "拷贝地址并打开 Chrome";

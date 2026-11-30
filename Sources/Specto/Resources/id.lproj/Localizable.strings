@@ -1038,10 +1038,7 @@
 "Safari runs extensions only from apps signed with an Apple Developer ID, which Specto’s builds aren’t." = "Safari hanya menjalankan ekstensi dari app yang ditandatangani dengan Apple Developer ID, sedangkan build Specto tidak.";
 "Install Specto for Chrome" = "Instal Specto untuk Chrome";
 "Chrome adds extensions from outside the Chrome Web Store only in developer mode. It takes a minute, once." = "Chrome hanya menambahkan ekstensi dari luar Chrome Web Store dalam mode developer. Cukup satu menit, sekali saja.";
-"Open Chrome’s Extensions page and turn on Developer mode in its top-right corner." = "Buka halaman Ekstensi Chrome dan aktifkan “Mode developer” di pojok kanan atas.";
-"Open Extensions Page" = "Buka Halaman Ekstensi";
 "Drag the “Specto for Chrome” folder onto the Extensions page." = "Seret folder “Specto for Chrome” ke halaman Ekstensi.";
-"Show Folder in Finder" = "Tampilkan Folder di Finder";
 "Or click Load unpacked, press ⌘⇧G, paste the folder’s path and click Select." = "Atau klik “Muat yang belum dibuka”, tekan ⌘⇧G, tempel jalur folder, lalu klik Pilih.";
 "Copy Folder Path" = "Salin Jalur Folder";
 "Check that “Open in Specto” is in the list with its switch on." = "Pastikan “Buka di Specto” ada di daftar dan tombolnya aktif.";
@@ -1053,3 +1050,5 @@
 "After a Specto update, restart Chrome. If the extension’s card shows an error, click its reload arrow." = "Setelah Specto diperbarui, mulai ulang Chrome. Jika kartu ekstensi menampilkan error, klik panah muat ulangnya.";
 "To pause it, pin it from Chrome’s puzzle-piece menu and click its button." = "Untuk menjedanya, sematkan dari menu kepingan puzzle Chrome lalu klik tombolnya.";
 "YouTube Music albums and artists don’t open in YouTube Only mode." = "Album dan artis YouTube Music tidak dapat dibuka dalam mode Hanya YouTube.";
+"In Chrome, paste chrome://extensions into the address bar and press Return. Then turn on Developer mode in the page’s top-right corner." = "Di Chrome, tempel chrome://extensions ke bilah alamat lalu tekan Return. Kemudian aktifkan “Mode developer” di pojok kanan atas halaman.";
+"Copy Address and Open Chrome" = "Salin Alamat dan Buka Chrome";

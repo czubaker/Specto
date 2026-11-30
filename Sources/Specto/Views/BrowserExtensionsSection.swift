@@ -10,7 +10,7 @@ import SwiftUI
 enum BrowserLinkExtensions {
     static let chromeBundleIdentifier = "com.google.Chrome"
     static let chromeExtensionFolderName = "Specto for Chrome"
-    static let chromeExtensionsPage = URL(string: "chrome://extensions")
+    static let chromeExtensionsPageAddress = "chrome://extensions"
 
     /// The unpacked Chrome extension in Specto's resources.
     static var chromeExtensionFolder: URL? {
@@ -26,21 +26,19 @@ enum BrowserLinkExtensions {
         NSWorkspace.shared.urlForApplication(withBundleIdentifier: chromeBundleIdentifier)
     }
 
-    /// Opens chrome://extensions in Chrome, where the user turns on
-    /// developer mode and drops the extension's folder.
-    static func openChromeExtensionsPage() {
-        guard let page = chromeExtensionsPage, let chrome = chromeApplicationURL else { return }
-        NSWorkspace.shared.open([page], withApplicationAt: chrome, configuration: NSWorkspace.OpenConfiguration()) { _, error in
+    /// Copies chrome://extensions and brings Chrome forward, for the user to
+    /// paste into its address bar. The sandbox doesn't let Specto hand a
+    /// chrome:// address to Chrome, or reveal a folder inside the app in
+    /// Finder, so the guide copies the address and drags the folder itself.
+    static func copyExtensionsPageAddressAndOpenChrome() {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(self.chromeExtensionsPageAddress, forType: .string)
+        guard let chrome = chromeApplicationURL else { return }
+        NSWorkspace.shared.openApplication(at: chrome, configuration: NSWorkspace.OpenConfiguration()) { _, error in
             if let error {
-                DiagnosticsLogger.extensions.error("Couldn't open Chrome's extensions page: \(error.localizedDescription, privacy: .public)")
+                DiagnosticsLogger.extensions.error("Couldn't open Chrome: \(error.localizedDescription, privacy: .public)")
             }
         }
-    }
-
-    /// Selects the extension's folder in Finder, ready to drag into Chrome.
-    static func revealChromeExtensionFolder() {
-        guard let folder = chromeExtensionFolder else { return }
-        NSWorkspace.shared.activateFileViewerSelecting([folder])
     }
 
     /// For Chrome's Load unpacked panel, where ⌘⇧G takes a path: the folder
@@ -163,7 +161,9 @@ struct ChromeExtensionSetupView: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 16)
         }
-        .frame(width: 520, height: 640)
+        // Fits inside the Settings window at its usual height; the notes
+        // scroll.
+        .frame(width: 600, height: 500)
     }
 
     private var header: some View {
@@ -173,7 +173,7 @@ struct ChromeExtensionSetupView: View {
                 .symbolRenderingMode(.hierarchical)
                 .foregroundStyle(.tint)
                 .frame(width: 52, height: 52)
-                .background(Color.accentColor.opacity(0.1), in: .rect(cornerRadius: 14))
+                .background(Color.accentColor.opacity(0.1), in: .rounded(CornerRadius.large))
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
@@ -191,17 +191,17 @@ struct ChromeExtensionSetupView: View {
 
     private var steps: some View {
         VStack(alignment: .leading, spacing: 18) {
-            self.step(1, String(localized: "Open Chrome’s Extensions page and turn on Developer mode in its top-right corner.")) {
-                Button(String(localized: "Open Extensions Page")) {
-                    BrowserLinkExtensions.openChromeExtensionsPage()
+            self.step(1, String(localized: "In Chrome, paste chrome://extensions into the address bar and press Return. Then turn on Developer mode in the page’s top-right corner.")) {
+                Button(String(localized: "Copy Address and Open Chrome")) {
+                    BrowserLinkExtensions.copyExtensionsPageAddressAndOpenChrome()
                 }
                 .disabled(BrowserLinkExtensions.chromeApplicationURL == nil)
             }
 
             self.step(2, String(localized: "Drag the “Specto for Chrome” folder onto the Extensions page.")) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Button(String(localized: "Show Folder in Finder")) {
-                        BrowserLinkExtensions.revealChromeExtensionFolder()
+                    if let folder = BrowserLinkExtensions.chromeExtensionFolder {
+                        DraggableFolder(folder: folder)
                     }
                     Text(String(localized: "Or click Load unpacked, press ⌘⇧G, paste the folder’s path and click Select."))
                         .font(.caption)
@@ -267,6 +267,40 @@ struct ChromeExtensionSetupView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
+        }
+    }
+}
+
+// MARK: - DraggableFolder
+
+/// The extension's folder, to drag straight onto Chrome's Extensions page:
+/// the folder is inside the app, where Finder can't be pointed from the
+/// sandbox.
+private struct DraggableFolder: View {
+    let folder: URL
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(nsImage: NSWorkspace.shared.icon(forFile: self.folder.path))
+                .resizable()
+                .frame(width: 32, height: 32)
+                .accessibilityHidden(true)
+            Text(verbatim: self.folder.lastPathComponent)
+                .font(.callout.weight(.medium))
+            Image(systemName: "hand.draw")
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(Color(nsColor: .controlBackgroundColor), in: .rounded(CornerRadius.medium))
+        .overlay {
+            RoundedRectangle(cornerRadius: CornerRadius.medium, style: .continuous)
+                .strokeBorder(Color(nsColor: .separatorColor))
+        }
+        .contentShape(.rect)
+        .onDrag {
+            NSItemProvider(object: self.folder as NSURL)
         }
     }
 }

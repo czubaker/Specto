@@ -100229,218 +100229,6 @@
         }
       }
     },
-    "Open Chrome’s Extensions page and turn on Developer mode in its top-right corner.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "افتح صفحة الإضافات في Chrome وشغّل «وضع مطوّر البرامج» في زاويتها العلوية اليمنى."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öffne in Chrome die Seite „Erweiterungen“ und aktiviere oben rechts den „Entwicklermodus“."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abre la página Extensiones de Chrome y activa “Modo de desarrollador” en la esquina superior derecha."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrez la page Extensions de Chrome et activez « Mode développeur » en haut à droite."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buka halaman Ekstensi Chrome dan aktifkan “Mode developer” di pojok kanan atas."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apri la pagina Estensioni di Chrome e attiva “Modalità sviluppatore” in alto a destra."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chromeの拡張機能ページを開き、右上の「デベロッパー モード」をオンにします。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome의 확장 프로그램 페이지를 열고 오른쪽 상단의 ‘개발자 모드’를 켭니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open de pagina Extensies in Chrome en zet rechtsboven ‘Ontwikkelaarsmodus’ aan."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otwórz stronę Rozszerzenia w Chrome i włącz „Tryb dewelopera” w prawym górnym rogu."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abra a página Extensões do Chrome e ative “Modo do desenvolvedor” no canto superior direito."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Откройте в Chrome страницу «Расширения» и включите «Режим разработчика» в правом верхнем углу."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öppna sidan Tillägg i Chrome och slå på ”Utvecklarläge” uppe till höger."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome’un Uzantılar sayfasını açın ve sağ üst köşedeki “Geliştirici modu”nu açın."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Відкрийте в Chrome сторінку «Розширення» й увімкніть «Режим розробника» у правому верхньому куті."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打开 Chrome 的“扩展程序”页面，并开启右上角的“开发者模式”。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "開啟 Chrome 的「擴充功能」頁面，並開啟右上角的「開發人員模式」。"
-          }
-        }
-      }
-    },
-    "Open Extensions Page": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "فتح صفحة الإضافات"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erweiterungsseite öffnen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abrir página Extensiones"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir la page Extensions"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buka Halaman Ekstensi"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apri pagina Estensioni"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拡張機能ページを開く"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "확장 프로그램 페이지 열기"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pagina Extensies openen"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otwórz stronę Rozszerzenia"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abrir página Extensões"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Открыть страницу расширений"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öppna sidan Tillägg"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uzantılar Sayfasını Aç"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Відкрити сторінку розширень"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打开扩展程序页面"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "開啟擴充功能頁面"
-          }
-        }
-      }
-    },
     "Drag the “Specto for Chrome” folder onto the Extensions page.": {
       "localizations": {
         "ar": {
@@ -100543,112 +100331,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "將「Specto for Chrome」資料夾拖到「擴充功能」頁面上。"
-          }
-        }
-      }
-    },
-    "Show Folder in Finder": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إظهار المجلد في Finder"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ordner im Finder zeigen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostrar carpeta en el Finder"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afficher le dossier dans le Finder"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tampilkan Folder di Finder"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostra cartella nel Finder"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Finderでフォルダを表示"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Finder에서 폴더 보기"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toon map in Finder"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pokaż folder w Finderze"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostrar Pasta no Finder"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Показать папку в Finder"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Visa mappen i Finder"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klasörü Finder’da Göster"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Показати папку у Finder"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在访达中显示文件夹"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在 Finder 中顯示資料夾"
           }
         }
       }
@@ -101815,6 +101497,218 @@
           "stringUnit": {
             "state": "translated",
             "value": "在「僅 YouTube」模式下無法開啟 YouTube Music 專輯和藝人。"
+          }
+        }
+      }
+    },
+    "In Chrome, paste chrome://extensions into the address bar and press Return. Then turn on Developer mode in the page’s top-right corner.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في Chrome، الصق chrome://extensions في شريط العناوين واضغط على Return. ثم شغّل «وضع مطوّر البرامج» في الزاوية العلوية اليمنى من الصفحة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge in Chrome chrome://extensions in die Adressleiste ein und drücke den Zeilenschalter. Aktiviere dann oben rechts auf der Seite den „Entwicklermodus“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En Chrome, pega chrome://extensions en la barra de direcciones y pulsa Retorno. Después, activa “Modo de desarrollador” en la esquina superior derecha de la página."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans Chrome, collez chrome://extensions dans la barre d’adresse et appuyez sur Retour. Activez ensuite « Mode développeur » en haut à droite de la page."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di Chrome, tempel chrome://extensions ke bilah alamat lalu tekan Return. Kemudian aktifkan “Mode developer” di pojok kanan atas halaman."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Chrome, incolla chrome://extensions nella barra degli indirizzi e premi Invio. Poi attiva “Modalità sviluppatore” in alto a destra nella pagina."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chromeのアドレスバーにchrome://extensionsをペーストしてReturnキーを押します。次に、ページ右上の「デベロッパー モード」をオンにします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome의 주소 표시줄에 chrome://extensions를 붙여넣고 Return 키를 누릅니다. 그런 다음 페이지 오른쪽 상단의 ‘개발자 모드’를 켭니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plak in Chrome chrome://extensions in de adresbalk en druk op Return. Zet daarna rechtsboven op de pagina ‘Ontwikkelaarsmodus’ aan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W Chrome wklej chrome://extensions na pasku adresu i naciśnij Return. Następnie włącz „Tryb dewelopera” w prawym górnym rogu strony."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Chrome, cole chrome://extensions na barra de endereço e pressione Return. Depois, ative “Modo do desenvolvedor” no canto superior direito da página."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставьте chrome://extensions в адресную строку Chrome и нажмите Return. Затем включите «Режим разработчика» в правом верхнем углу страницы."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klistra in chrome://extensions i adressfältet i Chrome och tryck på returtangenten. Slå sedan på ”Utvecklarläge” uppe till höger på sidan."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome’da adres çubuğuna chrome://extensions yapıştırın ve Return tuşuna basın. Ardından sayfanın sağ üst köşesindeki “Geliştirici modu”nu açın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставте chrome://extensions в адресний рядок Chrome і натисніть Return. Потім увімкніть «Режим розробника» у правому верхньому куті сторінки."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Chrome 的地址栏中粘贴 chrome://extensions 并按下 Return 键。然后开启页面右上角的“开发者模式”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Chrome 的網址列中貼上 chrome://extensions 並按下 Return 鍵。然後開啟頁面右上角的「開發人員模式」。"
+          }
+        }
+      }
+    },
+    "Copy Address and Open Chrome": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخ العنوان وفتح Chrome"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse kopieren und Chrome öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar dirección y abrir Chrome"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier l’adresse et ouvrir Chrome"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salin Alamat dan Buka Chrome"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia indirizzo e apri Chrome"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アドレスをコピーしてChromeを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주소 복사 후 Chrome 열기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopieer adres en open Chrome"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiuj adres i otwórz Chrome"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar Endereço e Abrir o Chrome"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировать адрес и открыть Chrome"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiera adressen och öppna Chrome"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresi Kopyala ve Chrome’u Aç"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопіювати адресу й відкрити Chrome"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷贝地址并打开 Chrome"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷貝網址並開啟 Chrome"
           }
         }
       }

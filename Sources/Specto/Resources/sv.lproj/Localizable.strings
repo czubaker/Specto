@@ -1038,10 +1038,7 @@
 "Safari runs extensions only from apps signed with an Apple Developer ID, which Specto’s builds aren’t." = "Safari kör bara tillägg från appar som är signerade med ett Apple Developer ID, och det är inte Specto.";
 "Install Specto for Chrome" = "Installera Specto för Chrome";
 "Chrome adds extensions from outside the Chrome Web Store only in developer mode. It takes a minute, once." = "Chrome lägger bara till tillägg från andra ställen än Chrome Web Store i utvecklarläge. Det tar en minut, en gång.";
-"Open Chrome’s Extensions page and turn on Developer mode in its top-right corner." = "Öppna sidan Tillägg i Chrome och slå på ”Utvecklarläge” uppe till höger.";
-"Open Extensions Page" = "Öppna sidan Tillägg";
 "Drag the “Specto for Chrome” folder onto the Extensions page." = "Dra mappen ”Specto for Chrome” till sidan Tillägg.";
-"Show Folder in Finder" = "Visa mappen i Finder";
 "Or click Load unpacked, press ⌘⇧G, paste the folder’s path and click Select." = "Eller klicka på ”Läs in okomprimerat tillägg”, tryck på ⌘⇧G, klistra in mappens sökväg och klicka på Välj.";
 "Copy Folder Path" = "Kopiera mappens sökväg";
 "Check that “Open in Specto” is in the list with its switch on." = "Kontrollera att ”Öppna i Specto” finns i listan och är påslaget.";
@@ -1053,3 +1050,5 @@
 "After a Specto update, restart Chrome. If the extension’s card shows an error, click its reload arrow." = "Starta om Chrome efter en uppdatering av Specto. Om tilläggets kort visar ett fel klickar du på pilen för att läsa in det igen.";
 "To pause it, pin it from Chrome’s puzzle-piece menu and click its button." = "Pausa det genom att fästa det från Chromes pusselbitsmeny och klicka på dess knapp.";
 "YouTube Music albums and artists don’t open in YouTube Only mode." = "Album och artister från YouTube Music öppnas inte i läget Endast YouTube.";
+"In Chrome, paste chrome://extensions into the address bar and press Return. Then turn on Developer mode in the page’s top-right corner." = "Klistra in chrome://extensions i adressfältet i Chrome och tryck på returtangenten. Slå sedan på ”Utvecklarläge” uppe till höger på sidan.";
+"Copy Address and Open Chrome" = "Kopiera adressen och öppna Chrome";

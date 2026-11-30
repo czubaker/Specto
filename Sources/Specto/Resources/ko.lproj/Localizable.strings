@@ -1038,10 +1038,7 @@
 "Safari runs extensions only from apps signed with an Apple Developer ID, which Specto’s builds aren’t." = "Safari는 Apple 개발자 ID로 서명된 앱의 확장 프로그램만 실행하며, Specto 빌드는 서명되어 있지 않습니다.";
 "Install Specto for Chrome" = "Chrome용 Specto 설치";
 "Chrome adds extensions from outside the Chrome Web Store only in developer mode. It takes a minute, once." = "Chrome은 Chrome 웹 스토어 외부의 확장 프로그램을 개발자 모드에서만 추가합니다. 한 번만 1분 정도 걸립니다.";
-"Open Chrome’s Extensions page and turn on Developer mode in its top-right corner." = "Chrome의 확장 프로그램 페이지를 열고 오른쪽 상단의 ‘개발자 모드’를 켭니다.";
-"Open Extensions Page" = "확장 프로그램 페이지 열기";
 "Drag the “Specto for Chrome” folder onto the Extensions page." = "‘Specto for Chrome’ 폴더를 확장 프로그램 페이지로 드래그합니다.";
-"Show Folder in Finder" = "Finder에서 폴더 보기";
 "Or click Load unpacked, press ⌘⇧G, paste the folder’s path and click Select." = "또는 ‘압축해제된 확장 프로그램을 로드합니다’를 클릭하고 ⌘⇧G를 눌러 폴더 경로를 붙여넣은 다음 ‘선택’을 클릭합니다.";
 "Copy Folder Path" = "폴더 경로 복사";
 "Check that “Open in Specto” is in the list with its switch on." = "목록에 ‘Specto에서 열기’가 있고 스위치가 켜져 있는지 확인합니다.";
@@ -1053,3 +1050,5 @@
 "After a Specto update, restart Chrome. If the extension’s card shows an error, click its reload arrow." = "Specto를 업데이트한 후에는 Chrome을 다시 시작하세요. 확장 프로그램 카드에 오류가 표시되면 새로고침 화살표를 클릭합니다.";
 "To pause it, pin it from Chrome’s puzzle-piece menu and click its button." = "일시 정지하려면 Chrome의 퍼즐 조각 메뉴에서 고정한 다음 해당 버튼을 클릭합니다.";
 "YouTube Music albums and artists don’t open in YouTube Only mode." = "YouTube Music 앨범과 아티스트는 ‘YouTube만’ 모드에서 열리지 않습니다.";
+"In Chrome, paste chrome://extensions into the address bar and press Return. Then turn on Developer mode in the page’s top-right corner." = "Chrome의 주소 표시줄에 chrome://extensions를 붙여넣고 Return 키를 누릅니다. 그런 다음 페이지 오른쪽 상단의 ‘개발자 모드’를 켭니다.";
+"Copy Address and Open Chrome" = "주소 복사 후 Chrome 열기";

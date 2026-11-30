@@ -1033,10 +1033,7 @@
 "Safari runs extensions only from apps signed with an Apple Developer ID, which Specto’s builds aren’t." = "SafariはApple Developer IDで署名されたアプリの拡張機能しか実行しません。Spectoのビルドは署名されていません。";
 "Install Specto for Chrome" = "Specto for Chromeをインストール";
 "Chrome adds extensions from outside the Chrome Web Store only in developer mode. It takes a minute, once." = "ChromeはChromeウェブストア以外の拡張機能をデベロッパー モードでのみ追加します。設定は一度だけ、1分ほどで済みます。";
-"Open Chrome’s Extensions page and turn on Developer mode in its top-right corner." = "Chromeの拡張機能ページを開き、右上の「デベロッパー モード」をオンにします。";
-"Open Extensions Page" = "拡張機能ページを開く";
 "Drag the “Specto for Chrome” folder onto the Extensions page." = "「Specto for Chrome」フォルダを拡張機能ページにドラッグします。";
-"Show Folder in Finder" = "Finderでフォルダを表示";
 "Or click Load unpacked, press ⌘⇧G, paste the folder’s path and click Select." = "または「パッケージ化されていない拡張機能を読み込む」をクリックし、⌘⇧Gを押してフォルダのパスをペーストし、「選択」をクリックします。";
 "Copy Folder Path" = "フォルダのパスをコピー";
 "Check that “Open in Specto” is in the list with its switch on." = "一覧に「Spectoで開く」があり、スイッチがオンになっていることを確認します。";
@@ -1048,3 +1045,5 @@
 "After a Specto update, restart Chrome. If the extension’s card shows an error, click its reload arrow." = "Spectoのアップデート後はChromeを再起動してください。拡張機能のカードにエラーが表示されたら、再読み込みの矢印をクリックします。";
 "To pause it, pin it from Chrome’s puzzle-piece menu and click its button." = "一時停止するには、Chromeのパズルピースのメニューから固定し、そのボタンをクリックします。";
 "YouTube Music albums and artists don’t open in YouTube Only mode." = "YouTube Musicのアルバムとアーティストは「YouTube のみ」モードでは開けません。";
+"In Chrome, paste chrome://extensions into the address bar and press Return. Then turn on Developer mode in the page’s top-right corner." = "Chromeのアドレスバーにchrome://extensionsをペーストしてReturnキーを押します。次に、ページ右上の「デベロッパー モード」をオンにします。";
+"Copy Address and Open Chrome" = "アドレスをコピーしてChromeを開く";

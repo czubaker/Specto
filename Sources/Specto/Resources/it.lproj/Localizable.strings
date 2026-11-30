@@ -1038,10 +1038,7 @@
 "Safari runs extensions only from apps signed with an Apple Developer ID, which Specto’s builds aren’t." = "Safari esegue solo estensioni di app firmate con un ID sviluppatore Apple, e le build di Specto non lo sono.";
 "Install Specto for Chrome" = "Installa Specto per Chrome";
 "Chrome adds extensions from outside the Chrome Web Store only in developer mode. It takes a minute, once." = "Chrome aggiunge estensioni esterne al Chrome Web Store solo in modalità sviluppatore. Basta un minuto, una volta sola.";
-"Open Chrome’s Extensions page and turn on Developer mode in its top-right corner." = "Apri la pagina Estensioni di Chrome e attiva “Modalità sviluppatore” in alto a destra.";
-"Open Extensions Page" = "Apri pagina Estensioni";
 "Drag the “Specto for Chrome” folder onto the Extensions page." = "Trascina la cartella “Specto for Chrome” sulla pagina Estensioni.";
-"Show Folder in Finder" = "Mostra cartella nel Finder";
 "Or click Load unpacked, press ⌘⇧G, paste the folder’s path and click Select." = "Oppure fai clic su “Carica estensione non pacchettizzata”, premi ⌘⇧G, incolla il percorso della cartella e fai clic su Seleziona.";
 "Copy Folder Path" = "Copia percorso cartella";
 "Check that “Open in Specto” is in the list with its switch on." = "Controlla che “Apri in Specto” sia nell’elenco e attivo.";
@@ -1053,3 +1050,5 @@
 "After a Specto update, restart Chrome. If the extension’s card shows an error, click its reload arrow." = "Dopo un aggiornamento di Specto, riavvia Chrome. Se la scheda dell’estensione mostra un errore, fai clic sulla sua freccia di ricarica.";
 "To pause it, pin it from Chrome’s puzzle-piece menu and click its button." = "Per metterla in pausa, fissala dal menu a forma di tessera di puzzle di Chrome e fai clic sul suo pulsante.";
 "YouTube Music albums and artists don’t open in YouTube Only mode." = "Gli album e gli artisti di YouTube Music non si aprono in modalità Solo YouTube.";
+"In Chrome, paste chrome://extensions into the address bar and press Return. Then turn on Developer mode in the page’s top-right corner." = "In Chrome, incolla chrome://extensions nella barra degli indirizzi e premi Invio. Poi attiva “Modalità sviluppatore” in alto a destra nella pagina.";
+"Copy Address and Open Chrome" = "Copia indirizzo e apri Chrome";

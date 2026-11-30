@@ -1038,10 +1038,7 @@
 "Safari runs extensions only from apps signed with an Apple Developer ID, which Specto’s builds aren’t." = "Safari uruchamia rozszerzenia tylko z aplikacji podpisanych identyfikatorem dewelopera Apple, a wersje Specto nie są podpisane.";
 "Install Specto for Chrome" = "Zainstaluj Specto dla Chrome";
 "Chrome adds extensions from outside the Chrome Web Store only in developer mode. It takes a minute, once." = "Chrome dodaje rozszerzenia spoza Chrome Web Store tylko w trybie dewelopera. To zajmie minutę, jednorazowo.";
-"Open Chrome’s Extensions page and turn on Developer mode in its top-right corner." = "Otwórz stronę Rozszerzenia w Chrome i włącz „Tryb dewelopera” w prawym górnym rogu.";
-"Open Extensions Page" = "Otwórz stronę Rozszerzenia";
 "Drag the “Specto for Chrome” folder onto the Extensions page." = "Przeciągnij folder „Specto for Chrome” na stronę Rozszerzenia.";
-"Show Folder in Finder" = "Pokaż folder w Finderze";
 "Or click Load unpacked, press ⌘⇧G, paste the folder’s path and click Select." = "Albo kliknij „Załaduj rozpakowane”, naciśnij ⌘⇧G, wklej ścieżkę folderu i kliknij Wybierz.";
 "Copy Folder Path" = "Kopiuj ścieżkę folderu";
 "Check that “Open in Specto” is in the list with its switch on." = "Sprawdź, czy „Otwórz w Specto” jest na liście i ma włączony przełącznik.";
@@ -1053,3 +1050,5 @@
 "After a Specto update, restart Chrome. If the extension’s card shows an error, click its reload arrow." = "Po aktualizacji Specto uruchom ponownie Chrome. Jeśli karta rozszerzenia pokazuje błąd, kliknij jej strzałkę ponownego wczytania.";
 "To pause it, pin it from Chrome’s puzzle-piece menu and click its button." = "Aby wstrzymać, przypnij je z menu puzzla w Chrome i kliknij jego przycisk.";
 "YouTube Music albums and artists don’t open in YouTube Only mode." = "Albumy i wykonawcy z YouTube Music nie otwierają się w trybie „Tylko YouTube”.";
+"In Chrome, paste chrome://extensions into the address bar and press Return. Then turn on Developer mode in the page’s top-right corner." = "W Chrome wklej chrome://extensions na pasku adresu i naciśnij Return. Następnie włącz „Tryb dewelopera” w prawym górnym rogu strony.";
+"Copy Address and Open Chrome" = "Kopiuj adres i otwórz Chrome";

@@ -1038,10 +1038,7 @@
 "Safari runs extensions only from apps signed with an Apple Developer ID, which Specto’s builds aren’t." = "Safari запускает расширения только из приложений, подписанных Apple Developer ID, а сборки Specto не подписаны.";
 "Install Specto for Chrome" = "Установка Specto для Chrome";
 "Chrome adds extensions from outside the Chrome Web Store only in developer mode. It takes a minute, once." = "Chrome добавляет расширения не из Интернет-магазина Chrome только в режиме разработчика. Это займёт минуту, один раз.";
-"Open Chrome’s Extensions page and turn on Developer mode in its top-right corner." = "Откройте в Chrome страницу «Расширения» и включите «Режим разработчика» в правом верхнем углу.";
-"Open Extensions Page" = "Открыть страницу расширений";
 "Drag the “Specto for Chrome” folder onto the Extensions page." = "Перетащите папку «Specto for Chrome» на страницу «Расширения».";
-"Show Folder in Finder" = "Показать папку в Finder";
 "Or click Load unpacked, press ⌘⇧G, paste the folder’s path and click Select." = "Или нажмите «Загрузить распакованное расширение», затем ⌘⇧G, вставьте путь к папке и нажмите «Выбрать».";
 "Copy Folder Path" = "Скопировать путь к папке";
 "Check that “Open in Specto” is in the list with its switch on." = "Убедитесь, что «Открыть в Specto» есть в списке и его переключатель включён.";
@@ -1053,3 +1050,5 @@
 "After a Specto update, restart Chrome. If the extension’s card shows an error, click its reload arrow." = "После обновления Specto перезапустите Chrome. Если на карточке расширения появится ошибка, нажмите на ней стрелку перезагрузки.";
 "To pause it, pin it from Chrome’s puzzle-piece menu and click its button." = "Чтобы приостановить расширение, закрепите его через меню-пазл Chrome и нажмите его кнопку.";
 "YouTube Music albums and artists don’t open in YouTube Only mode." = "Альбомы и исполнители YouTube Music не открываются в режиме «Только YouTube».";
+"In Chrome, paste chrome://extensions into the address bar and press Return. Then turn on Developer mode in the page’s top-right corner." = "Вставьте chrome://extensions в адресную строку Chrome и нажмите Return. Затем включите «Режим разработчика» в правом верхнем углу страницы.";
+"Copy Address and Open Chrome" = "Скопировать адрес и открыть Chrome";

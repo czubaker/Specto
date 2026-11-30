@@ -74,10 +74,13 @@ browser without signing. The user chose the Chrome extension only.
   their watch page in the main window, like a notification does, instead of the floating window;
   a timestamp starts playback there first, and the watch page adopts it.
 - **Settings → Extensions → Browser Extensions** has a row for Chrome and one for Safari. Chrome's
-  Install… opens a guide: open chrome://extensions (a button opens it in Chrome) and turn on
-  developer mode, drag the folder in (a button shows it in Finder; another copies its path for Load
-  unpacked), check the switch, and tick "Always allow" in Chrome's prompt. It also says what keeps
-  the extension working: leave developer mode on, keep Specto in Applications under its name, and
+  Install… opens a guide: paste chrome://extensions into Chrome's address bar (a button copies it
+  and brings Chrome forward) and turn on developer mode; drag the folder, shown in the guide, onto
+  the page (a button copies its path for Load unpacked and ⌘⇧G); check the switch; and tick
+  "Always allow" in Chrome's prompt. The sandbox doesn't let Specto hand a chrome:// address to
+  Chrome or reveal a folder inside the app in Finder (both fail without a sandbox exception), so
+  the guide copies the address and offers the folder to drag itself. It also says what keeps the
+  extension working: leave developer mode on, keep Specto in Applications under its name, and
   restart Chrome after a Specto update. Safari's row says it needs a Developer ID-signed Specto.
 
 ## Consequences
