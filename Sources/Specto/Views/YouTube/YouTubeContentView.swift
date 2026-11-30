@@ -192,10 +192,10 @@ struct YouTubeContentView: View {
             YouTubeSubscriptionsView(viewModel: self.store.subscriptions)
         case .likedVideos:
             // "LL" is YouTube's fixed liked-videos playlist.
-            YouTubePlaylistDetailView(playlistId: "LL", client: self.store.client, showsHeader: false)
+            YouTubePlaylistDetailView(playlistId: "LL", client: self.store.client, tab: .likedVideos)
         case .watchLater:
             // "WL" is YouTube's fixed Watch Later playlist.
-            YouTubePlaylistDetailView(playlistId: "WL", client: self.store.client, showsHeader: false)
+            YouTubePlaylistDetailView(playlistId: "WL", client: self.store.client, tab: .watchLater)
         case .playlists:
             YouTubePlaylistsView(viewModel: self.store.playlists)
         case .history:

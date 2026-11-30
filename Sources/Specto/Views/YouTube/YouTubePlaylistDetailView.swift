@@ -2,10 +2,11 @@ import SwiftUI
 
 /// A YouTube playlist page: header plus its video rows.
 struct YouTubePlaylistDetailView: View {
-    /// Whether the page starts with the playlist's title and details. A
-    /// tab's page (Watch Later, Liked Videos) starts with its videos, like
-    /// History and Playlists: the tab bar already names it.
-    let showsHeader: Bool
+    /// The tab whose page this is (Watch Later, Liked Videos), or nil for a
+    /// playlist opened from a list. A tab's page names itself only while the
+    /// tab isn't in the bar (``YouTubeTabPageTitle``), instead of showing
+    /// the playlist's header.
+    let tab: YouTubeNavigationItem?
 
     @State private var viewModel: YouTubePlaylistViewModel
     @Environment(AuthService.self) private var authService
@@ -20,8 +21,8 @@ struct YouTubePlaylistDetailView: View {
         YouTubeGridZoom.columns(zoom: self.gridSettings.youtubeGridZoom)
     }
 
-    init(playlistId: String, client: any YouTubeClientProtocol, showsHeader: Bool = true) {
-        self.showsHeader = showsHeader
+    init(playlistId: String, client: any YouTubeClientProtocol, tab: YouTubeNavigationItem? = nil) {
+        self.tab = tab
         self._viewModel = State(
             initialValue: YouTubePlaylistViewModel(playlistId: playlistId, client: client)
         )
@@ -129,7 +130,9 @@ struct YouTubePlaylistDetailView: View {
     private func content(for detail: YouTubePlaylistDetail) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if self.showsHeader {
+                if let tab = self.tab {
+                    YouTubeTabPageTitle(tab: tab)
+                } else {
                     self.header(for: detail)
                 }
 
