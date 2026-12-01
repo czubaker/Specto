@@ -70,6 +70,15 @@ extension PlayerService {
         self.scheduleAutoplayStallRecovery()
     }
 
+    /// Pauses for system sleep the way the user would: stall recovery must
+    /// not take the pause for a stall and start playback again after wake.
+    /// The next play clears the intent, as after any explicit pause.
+    func pauseForSystemSleep() {
+        self.isExplicitPauseIntentActive = true
+        self.cancelAutoplayStallRecovery()
+        SingletonPlayerWebView.shared.pause()
+    }
+
     func cancelAutoplayStallRecovery() {
         self.autoplayStallRecoveryTask?.cancel()
         self.autoplayStallRecoveryTask = nil

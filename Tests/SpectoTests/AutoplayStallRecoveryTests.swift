@@ -56,6 +56,33 @@ struct AutoplayStallRecoveryTests {
         #expect(playRequests == 0)
     }
 
+    @Test("A pause for system sleep is never taken for a stall")
+    func systemSleepPauseIsRespected() async {
+        let playerService = self.makeStalledPlayerService()
+        var playRequests = 0
+        playerService.autoplayStallRecoveryPlayAction = { playRequests += 1 }
+
+        playerService.scheduleAutoplayStallRecovery(delays: [.milliseconds(20)])
+        let task = playerService.autoplayStallRecoveryTask
+        playerService.pauseForSystemSleep()
+        playerService.state = .paused
+        await task?.value
+        playerService.scheduleAutoplayStallRecovery(delays: [.milliseconds(5)])
+
+        #expect(playRequests == 0)
+        #expect(playerService.autoplayStallRecoveryTask == nil)
+    }
+
+    @Test("Only the injection script's fixed codes count as failure codes", arguments: [
+        ("queue-source-not-ready", true),
+        ("timeout", true),
+        ("", false),
+        ("A JavaScript exception occurred", false),
+    ])
+    func webQueueFailureCodes(reason: String, isCode: Bool) {
+        #expect(PlayerService.isWebQueueFailureCode(reason) == isCode)
+    }
+
     @Test("A newer track load stops recovery for the previous one")
     func newerLoadStopsStaleRecovery() async {
         let playerService = self.makeStalledPlayerService()
