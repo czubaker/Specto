@@ -222,6 +222,21 @@ struct AppLocalizationTests {
     /// Verifies the renamed account-status key resolves through the runtime
     /// `.lproj` override bundles (not just the catalog), since the per-language
     /// `.lproj` files are the source the language override reads at runtime.
+    @Test("Strings with a translator comment follow the app language", arguments: [
+        ("de", "Weiterschauen"),
+        ("cs", "Pokračovat ve sledování"),
+        ("be-Latn", "Praciahnuć prahlad"),
+    ])
+    func commentedStringsFollowAppLanguage(language: String, expected: String) {
+        let previous = AppLocalization.overrideLanguageCode
+        defer { AppLocalization.setLanguage(previous) }
+        AppLocalization.setLanguage(language)
+
+        let title = String(localized: "Continue Watching", comment: "YouTube home rail of partially-watched videos")
+
+        #expect(title == expected)
+    }
+
     @Test("Renamed signed-in status resolves in lproj override bundles")
     func renamedSignedInStatusResolvesInLprojBundles() {
         let expected = [
