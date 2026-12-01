@@ -54,6 +54,18 @@ extension YouTubeWatchWebView {
                 return document.getElementById('movie_player');
             }
 
+            // The caption track on screen: its code, '' while captions are
+            // off, or null before the captions module can say.
+            function currentCaptionTrackCode() {
+                try {
+                    const player = moviePlayer();
+                    if (!player || typeof player.getOption !== 'function') { return null; }
+                    const track = player.getOption('captions', 'track');
+                    if (track === undefined || track === null) { return null; }
+                    return track.vssId || track.languageCode || '';
+                } catch (e) { return null; }
+            }
+
             function videoEl() {
                 return document.querySelector('#movie_player video') || document.querySelector('video');
             }
@@ -172,7 +184,8 @@ extension YouTubeWatchWebView {
                         pendingSeekTarget: pendingSeekTarget,
                         pendingSeekVideoId: pendingSeekVideoId,
                         pendingSeekAttempt: pendingSeekAttempt,
-                        nativePausePending: nativePausePending
+                        nativePausePending: nativePausePending,
+                        captionTrack: currentCaptionTrackCode()
                         ,eventIssuedAtMilliseconds: (typeof performance !== 'undefined'
                             && Number.isFinite(performance.timeOrigin)
                             && typeof performance.now === 'function')
