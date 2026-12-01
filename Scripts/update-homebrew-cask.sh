@@ -34,6 +34,7 @@ TAP_REPO="czubaker/homebrew-tap"
 CASK_PATH="Casks/specto.rb"
 ASSET="Specto-${VERSION}.dmg"
 SIGN_UPDATE="${SPECTO_SIGN_UPDATE:-$ROOT/.build/artifacts/sparkle/Sparkle/bin/sign_update}"
+FEED_URL="https://raw.githubusercontent.com/$APP_REPO/main/appcast.xml"
 
 if [[ ! -x "$SIGN_UPDATE" ]]; then
   echo "ERROR: $SIGN_UPDATE is needed to check the release against the update feed; run swift build first." >&2
@@ -102,16 +103,19 @@ if [[ "$(shasum -a 256 "$WORK/$ASSET" | cut -d ' ' -f 1)" != "$SHA256" ]]; then
   echo "ERROR: the downloaded $ASSET doesn't match release $VERSION's digest." >&2
   exit 1
 fi
-FEED_SIGNATURE=$(gh api "repos/$APP_REPO/contents/appcast.xml" --jq .content | base64 -D \
+# The feed's entry for this version: its signature, then its build number.
+FEED_ENTRY=$(gh api "repos/$APP_REPO/contents/appcast.xml" --jq .content | base64 -D \
   | python3 -I -c '
 import sys
 import xml.etree.ElementTree as ET
 SPARKLE = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
 for enclosure in ET.parse(sys.stdin).getroot().iter("enclosure"):
     if enclosure.get(SPARKLE + "shortVersionString") == sys.argv[1]:
-        print(enclosure.get(SPARKLE + "edSignature", ""))
+        print(enclosure.get(SPARKLE + "edSignature", ""), enclosure.get(SPARKLE + "version", ""))
         break
 ' "$VERSION")
+FEED_SIGNATURE="${FEED_ENTRY%% *}"
+FEED_BUILD="${FEED_ENTRY#* }"
 if [[ -z "$FEED_SIGNATURE" ]]; then
   echo "ERROR: Specto $VERSION isn't in appcast.xml on main yet; list it there first (docs/releasing.md)." >&2
   exit 1
@@ -128,9 +132,21 @@ hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$MOUNT" "$WORK/$ASSE
 APP_PLIST="$MOUNT/Specto.app/Contents/Info.plist"
 APP_KEY=$(/usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" "$APP_PLIST" 2>/dev/null || true)
 APP_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PLIST" 2>/dev/null || true)
+APP_BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PLIST" 2>/dev/null || true)
+APP_FEED=$(/usr/libexec/PlistBuddy -c "Print :SUFeedURL" "$APP_PLIST" 2>/dev/null || true)
 hdiutil detach "$MOUNT" -quiet
 if [[ "$APP_VERSION" != "$VERSION" ]]; then
   echo "ERROR: release $VERSION's $ASSET holds Specto ${APP_VERSION:-of no known version}, not $VERSION." >&2
+  exit 1
+fi
+# Homebrew installs keep updating through Sparkle, so the app has to read the
+# real feed and carry the build number the feed lists for this version.
+if [[ "$APP_FEED" != "$FEED_URL" ]]; then
+  echo "ERROR: Specto.app in release $VERSION reads its updates from ${APP_FEED:-nowhere}, not $FEED_URL." >&2
+  exit 1
+fi
+if [[ -z "$FEED_BUILD" || "$APP_BUILD" != "$FEED_BUILD" ]]; then
+  echo "ERROR: Specto.app in release $VERSION is build ${APP_BUILD:-?}, but the feed lists build ${FEED_BUILD:-?}." >&2
   exit 1
 fi
 if [[ "$APP_KEY" != "$PINNED_KEY" ]]; then
