@@ -40,6 +40,10 @@ if [[ "$DIGEST" != sha256:* ]]; then
   exit 1
 fi
 SHA256="${DIGEST#sha256:}"
+if [[ ! "$SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+  echo "ERROR: release $VERSION's $ASSET digest isn't a SHA-256: $DIGEST" >&2
+  exit 1
+fi
 
 LOCAL_DMG="$ROOT/.build/release/$ASSET"
 if [[ -f "$LOCAL_DMG" ]]; then
