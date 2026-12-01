@@ -25,12 +25,18 @@ struct VideoWebViewContainer: NSViewRepresentable {
     @Environment(AuthService.self) private var authService
 
     let videoId: String?
+    /// Rounds the video's corners (the full screen player's); the video
+    /// window's fill it edge to edge.
+    var cornerRadius: CGFloat = 0
 
     func makeNSView(context _: Context) -> VideoContainerView {
         DiagnosticsLogger.player.info("VideoWebViewContainer.makeNSView called")
         let container = VideoContainerView()
         container.wantsLayer = true
         container.layer?.backgroundColor = NSColor.black.cgColor
+        container.layer?.cornerRadius = self.cornerRadius
+        container.layer?.cornerCurve = .continuous
+        container.layer?.masksToBounds = self.cornerRadius > 0
         self.attachPlayerWebView(to: container)
         return container
     }
@@ -89,6 +95,16 @@ final class VideoContainerView: NSView {
     }
 
     private var refreshTask: Task<Void, Never>?
+
+    /// Keeps the player page filling this view at every size. Autoresizing
+    /// alone left it at its first size when SwiftUI resized the full screen
+    /// player's video.
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        for subview in self.subviews where subview.frame != self.bounds {
+            subview.frame = self.bounds
+        }
+    }
 
     @objc private func frameDidChange(_: Notification) {
         // Debounce slightly to prevent JS overload during continuous resize

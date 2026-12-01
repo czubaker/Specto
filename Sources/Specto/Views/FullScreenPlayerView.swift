@@ -18,6 +18,9 @@ struct FullScreenPlayerView: View {
     @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
     @State private var seekState = MiniPlayerSeekState()
     @State private var sidePane: SidePane? = .lyrics
+    /// Where the window's traffic lights are, so the top capsules sit level
+    /// with them; nil until read.
+    @State private var trafficLights: TrafficLightsFrame?
 
     var body: some View {
         GeometryReader { geometry in
@@ -50,7 +53,14 @@ struct FullScreenPlayerView: View {
             .overlay(alignment: .topLeading) { self.windowControls }
             .overlay(alignment: .topTrailing) {
                 NowPlayingVolumeControl()
-                    .padding(Self.chromeInset)
+                    .background { WindowMoveBlocker() }
+                    .padding(.top, self.topCapsuleInset)
+                    .padding(.trailing, self.topCapsuleInset)
+            }
+            .background {
+                TrafficLightsReader { self.trafficLights = $0 }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
             .overlay(alignment: .bottomTrailing) {
                 self.sidePaneToggles
@@ -74,12 +84,25 @@ struct FullScreenPlayerView: View {
 
     // MARK: - Layout
 
-    /// Inset of the glass capsules from the window edges; it lines the top capsules up with
-    /// the traffic lights.
+    /// Inset of the glass capsules from the window edges.
     private static let chromeInset: CGFloat = 8
 
-    /// Leading offset of the close capsule, just past the traffic lights.
-    private static let windowControlsLeading: CGFloat = 78
+    /// The top capsules' height: their 28 pt buttons.
+    private static let topCapsuleHeight: CGFloat = 28
+
+    /// The top capsules' inset from the top (and the volume capsule's from the
+    /// trailing edge): centered on the traffic lights.
+    private var topCapsuleInset: CGFloat {
+        guard let trafficLights else { return Self.chromeInset }
+        return max(Self.chromeInset, (trafficLights.midY - Self.topCapsuleHeight / 2).rounded())
+    }
+
+    /// Leading offset of the close capsule: past the traffic lights, as far
+    /// from them as they are apart.
+    private var windowControlsLeading: CGFloat {
+        guard let trafficLights else { return 78 }
+        return (trafficLights.maxX + trafficLights.spacing).rounded()
+    }
 
     static func artworkSize(for size: CGSize, columnWidth: CGFloat) -> CGFloat {
         // Leave room below the artwork for title, seek bar and controls.
@@ -165,12 +188,10 @@ struct FullScreenPlayerView: View {
     /// moved here from the hidden player. Clicks don't reach it, so a click
     /// can't pause the page behind the controls' back.
     private func video(width: CGFloat) -> some View {
-        VideoWebViewContainer(videoId: self.playerService.pendingPlayVideoId)
+        // Rounded by its own layer, which clips the page's video with it.
+        VideoWebViewContainer(videoId: self.playerService.pendingPlayVideoId, cornerRadius: CornerRadius.large)
             .frame(width: width, height: (width * 9 / 16).rounded())
-            .background(.black)
-            .clipShape(RoundedRectangle.rounded(CornerRadius.large))
             .allowsHitTesting(false)
-            .shadow(color: .black.opacity(0.4), radius: 24, y: 10)
             .accessibilityElement()
             .accessibilityLabel(String(localized: "Video"))
             .accessibilityIdentifier(AccessibilityID.FullScreenPlayer.video)
@@ -353,8 +374,8 @@ struct FullScreenPlayerView: View {
         }
         .padding(.horizontal, 2)
         .compatGlass(interactive: true, in: .capsule)
-        .padding(.leading, Self.windowControlsLeading)
-        .padding(.top, Self.chromeInset)
+        .padding(.leading, self.windowControlsLeading)
+        .padding(.top, self.topCapsuleInset)
     }
 
     private var sidePaneToggles: some View {
