@@ -29,6 +29,9 @@ on:
       - ".github/workflows/tests.yml"
   workflow_dispatch:
 
+# Pull requests get the fast check: unit tests on macOS 26. Pushes to main and
+# manual runs (`gh workflow run tests.yml --ref <branch>`) get the full matrix:
+# unit and UI tests on macOS 26 and 15 (ADR-0065).
 jobs:
   macos_unit_tests:
     name: macOS Unit Tests (${{ matrix.os }})
@@ -39,8 +42,8 @@ jobs:
       matrix:
         # macos-15 covers the Sequoia fallback paths (LegacyFallbackViews,
         # `else` branches of LiquidGlassCompat). macos-26 covers the Tahoe
-        # Liquid Glass paths.
-        os: [macos-26, macos-15]
+        # Liquid Glass paths. Pull requests run macos-26 only.
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["macos-26"]' || '["macos-26", "macos-15"]') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
@@ -94,6 +97,8 @@ jobs:
 
   macos_ui_tests:
     name: macOS UI Tests (${{ matrix.os }})
+    # The slowest jobs: not on pull requests.
+    if: github.event_name != 'pull_request'
     timeout-minutes: 30
     runs-on: ${{ matrix.os }}
     strategy:
