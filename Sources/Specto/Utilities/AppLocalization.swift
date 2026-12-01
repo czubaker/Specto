@@ -87,8 +87,16 @@ enum AppLocalization {
 }
 
 extension String {
+    /// A string in the language picked in Settings. Foundation's own
+    /// `String(localized:)` reads `Bundle.main` in the system's language.
     init(localized key: LocalizationValue) {
         self = String(localized: key, bundle: AppLocalization.bundle)
+    }
+
+    /// The same, with a comment for translators. Without this overload, a call
+    /// with a comment would reach Foundation's and ignore the app language.
+    init(localized key: LocalizationValue, comment: StaticString?) {
+        self = String(localized: key, bundle: AppLocalization.bundle, comment: comment)
     }
 }
 
