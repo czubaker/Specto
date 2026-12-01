@@ -359,6 +359,14 @@ final class YouTubePlayerService {
     /// on the new one.
     private var audioReadSession = 0
 
+    /// Each channel's saved audio and caption choices (ADR-0061). Injected so
+    /// tests don't touch the shared store.
+    @ObservationIgnored var channelPlaybackStore = YouTubeChannelPlaybackStore.shared
+
+    /// Which of the channel's choices the current video already got, so a
+    /// pick the user makes afterwards stands.
+    @ObservationIgnored var appliedChannelPreferences: AppliedChannelPreferences = []
+
     /// Client used by rating actions from the playback controls.
     /// Set once by SpectoApp; optional so unit tests don't need it.
     @ObservationIgnored var youtubeClient: (any YouTubeClientProtocol)?
@@ -973,6 +981,7 @@ final class YouTubePlayerService {
         self.playbackOptionsVideoId = nil
         self.audioOptionsVideoId = nil
         self.audioReadSession &+= 1
+        self.appliedChannelPreferences = []
         // A genuinely new video starts under the user's own intent; never inherit
         // a deferred identity-reload latch from a prior video.
         self.pendingPausedIdentityReloadVideoId = nil
@@ -1032,7 +1041,11 @@ final class YouTubePlayerService {
             self.currentQuality = await self.playbackController.currentQualityLevel()
             self.activeCaptionLanguageCode = await self.playbackController.currentCaptionLanguageCode()
 
-            if !tracks.isEmpty || attempt == 2 {
+            if !tracks.isEmpty {
+                self.applyChannelCaptionPreferenceIfNeeded()
+                return
+            }
+            if attempt == 2 {
                 return
             }
             try? await Task.sleep(for: .milliseconds(1500))
@@ -1494,6 +1507,12 @@ extension YouTubePlayerService {
             }
         }
 
+        // A channel's captions choice waits out a preroll ad as well: captions
+        // set during one may not carry over to the video.
+        if !update.isAd {
+            self.applyChannelCaptionPreferenceIfNeeded()
+        }
+
         // The storyboard spec drives the progress bar's frame preview and the
         // `.live` ambient backdrop, so fetch it once real content (not a
         // preroll ad) plays: one page script per video. Not gated on the
@@ -1878,7 +1897,11 @@ extension YouTubePlayerService {
                 self.playbackController.setPlaybackRate(self.playbackRate)
             }
 
-            if (!audioTracks.isEmpty && activeAudioTrackID != nil) || attempt == 2 {
+            if !audioTracks.isEmpty, activeAudioTrackID != nil {
+                self.applyChannelAudioPreferenceIfNeeded()
+                return
+            }
+            if attempt == 2 {
                 return
             }
             try? await Task.sleep(for: .milliseconds(1500))
@@ -1894,10 +1917,15 @@ extension YouTubePlayerService {
 
     /// Selects a caption track (nil turns captions off).
     func selectCaptionTrack(languageCode: String?) {
+        self.switchCaptionTrack(to: languageCode)
+        HapticService.toggle()
+    }
+
+    /// Switches caption tracks without the haptic (nil turns captions off).
+    func switchCaptionTrack(to languageCode: String?) {
         self.activeCaptionLanguageCode = languageCode
         self.captionSelectionHeldUntil = Date().addingTimeInterval(Self.captionSelectionHold)
         self.playbackController.setCaptionTrack(languageCode: languageCode)
-        HapticService.toggle()
     }
 
     /// Selects a playback quality level.
@@ -1910,11 +1938,20 @@ extension YouTubePlayerService {
 
     /// Switches the current video to an audio track (original or a dub).
     func selectAudioTrack(id: String) {
-        guard !self.isShowingAd, self.audioTracks.contains(where: { $0.id == id }) else { return }
+        guard self.switchAudioTrack(to: id) else { return }
+        HapticService.toggle()
+    }
+
+    /// Switches audio tracks without the haptic: the user's pick and a
+    /// channel's saved choice both go through here. False when the video has
+    /// no such track or an ad is playing.
+    @discardableResult
+    func switchAudioTrack(to id: String) -> Bool {
+        guard !self.isShowingAd, self.audioTracks.contains(where: { $0.id == id }) else { return false }
         self.audioSelectionRevision &+= 1
         self.activeAudioTrackID = id
         self.playbackController.setAudioTrack(id: id)
-        HapticService.toggle()
+        return true
     }
 
     /// Sets the playback speed for this and later videos in the session.
@@ -2010,6 +2047,9 @@ extension YouTubePlayerService {
             return
         }
         self.loadedDetails = details.map { (videoId, $0) }
+        // The channel may arrive after the tracks did.
+        self.applyChannelCaptionPreferenceIfNeeded()
+        self.applyChannelAudioPreferenceIfNeeded()
     }
 }
 

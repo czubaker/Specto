@@ -321,10 +321,8 @@ struct YouTubeChannelHeaderView: View {
                     self.metadataLine
                     self.descriptionLine
                     self.linksLine
-                    if self.allowsSubscribing {
-                        self.actions
-                            .padding(.top, 6)
-                    }
+                    self.actions
+                        .padding(.top, 6)
                 }
 
                 Spacer(minLength: 0)
@@ -494,39 +492,48 @@ struct YouTubeChannelHeaderView: View {
         }
     }
 
-    /// Subscribe, or Subscribed and the bell (All, Personalized, None).
+    /// Subscribe, or Subscribed and the bell (All, Personalized, None), with
+    /// an account; then the channel's audio and captions.
     private var actions: some View {
-        let isSubscribed = self.viewModel.isSubscribed
-        return HStack(spacing: 8) {
-            Button {
-                if isSubscribed == true {
-                    self.isConfirmingUnsubscribe = true
-                } else {
-                    Task { await self.viewModel.setSubscribed(true) }
-                }
-            } label: {
-                Text(isSubscribed == true ? String(localized: "Subscribed") : String(localized: "Subscribe"))
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(isSubscribed == true ? AnyShapeStyle(.primary) : AnyShapeStyle(.white))
-                    .padding(.horizontal, 18)
-                    .frame(height: 36)
-                    .compatGlass(
-                        interactive: true,
-                        tint: isSubscribed == true ? nil : PackageResourceLookup.brandAccent,
-                        in: Capsule()
-                    )
-                    .contentShape(Capsule())
+        HStack(spacing: 8) {
+            if self.allowsSubscribing {
+                self.subscriptionActions
             }
-            .buttonStyle(.plain)
-            // Until a watch page has said whether the account follows the
-            // channel, a tap could only guess.
-            .disabled(isSubscribed == nil)
-            .accessibilityIdentifier(AccessibilityID.YouTubeContent.channelSubscribeButton)
+            YouTubeChannelPlaybackMenu(channelId: self.channel.channelId)
+        }
+    }
 
-            if let preference = self.viewModel.notificationPreference {
-                YouTubeNotificationBell(preference: preference) { option in
-                    Task { await self.viewModel.setNotificationPreference(option) }
-                }
+    @ViewBuilder
+    private var subscriptionActions: some View {
+        let isSubscribed = self.viewModel.isSubscribed
+        Button {
+            if isSubscribed == true {
+                self.isConfirmingUnsubscribe = true
+            } else {
+                Task { await self.viewModel.setSubscribed(true) }
+            }
+        } label: {
+            Text(isSubscribed == true ? String(localized: "Subscribed") : String(localized: "Subscribe"))
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(isSubscribed == true ? AnyShapeStyle(.primary) : AnyShapeStyle(.white))
+                .padding(.horizontal, 18)
+                .frame(height: 36)
+                .compatGlass(
+                    interactive: true,
+                    tint: isSubscribed == true ? nil : PackageResourceLookup.brandAccent,
+                    in: Capsule()
+                )
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        // Until a watch page has said whether the account follows the
+        // channel, a tap could only guess.
+        .disabled(isSubscribed == nil)
+        .accessibilityIdentifier(AccessibilityID.YouTubeContent.channelSubscribeButton)
+
+        if let preference = self.viewModel.notificationPreference {
+            YouTubeNotificationBell(preference: preference) { option in
+                Task { await self.viewModel.setNotificationPreference(option) }
             }
         }
     }

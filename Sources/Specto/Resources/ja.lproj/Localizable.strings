@@ -1047,3 +1047,6 @@
 "YouTube Music albums and artists don’t open in YouTube Only mode." = "YouTube Musicのアルバムとアーティストは「YouTube のみ」モードでは開けません。";
 "In Chrome, paste chrome://extensions into the address bar and press Return. Then turn on Developer mode in the page’s top-right corner." = "Chromeのアドレスバーにchrome://extensionsをペーストしてReturnキーを押します。次に、ページ右上の「デベロッパー モード」をオンにします。";
 "Copy Address and Open Chrome" = "アドレスをコピーしてChromeを開く";
+"Original" = "オリジナル";
+"Audio and Captions" = "音声と字幕";
+"Use for This Channel" = "このチャンネルで使用";
