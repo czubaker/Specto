@@ -248,7 +248,7 @@ extension PlayerService {
             if self.injectedWebQueueVideoId == videoId {
                 self.injectedWebQueueVideoId = nil
             }
-            self.logger.warning("Web queue injection failed for \(videoId): \(reason ?? "unknown")")
+            self.logger.warning("Web queue injection failed for \(videoId): \(reason ?? "unknown", privacy: .public)")
             // Right after a track change YouTube Music's queue may not list the new source yet.
             // Without a retry the target stays unprepared and Next falls back to a fresh load.
             if reason == "queue-source-not-ready" {

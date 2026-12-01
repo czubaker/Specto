@@ -571,6 +571,12 @@ final class PlayerService: NSObject, PlayerServiceProtocol {
     /// stale fill, replacing the old fire-and-forget `Task {}` + boolean re-entrancy guard.
     @ObservationIgnored var smartShuffleFillTask: Task<Void, Never>?
 
+    @ObservationIgnored var autoplayStallRecoveryTask: Task<Void, Never>?
+
+    @ObservationIgnored var autoplayStallRecoveryPlayAction: (@MainActor () -> Void)?
+
+    @ObservationIgnored var autoplayStallUnexpectedPauseCount: (snapshot: AutoplayStallSnapshot, count: Int)?
+
     /// Monotonic token for the current fill. `Task` is a value type (no identity), so the spawner
     /// captures this epoch and only clears the shared task/hint if it still owns them — a cancel or
     /// a newer fill bumps the epoch so a stale spawner cannot stomp the live one.
