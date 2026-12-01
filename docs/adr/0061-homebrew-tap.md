@@ -36,14 +36,21 @@ isn't notarized at "can't be verified", as it does for the DMG.
   EdDSA signature in Specto's update feed, which only the private update key can make: a DMG
   someone else attached to the release never reaches Homebrew users. It also checks the local DMG
   when it's still there. Pre-releases stay out, and an older version than the cask's needs
-  `ALLOW_DOWNGRADE=1`, so a retried old release can't roll fresh installs back.
+  `ALLOW_DOWNGRADE=1`, so a retried old release can't roll fresh installs back. `sign_update`
+  verifies with the Keychain's key, so the script also checks that key is the public key pinned in
+  `build-app.sh`, the one every Specto install trusts.
 - The cask's zap removes Specto's sandbox container and Application Scripts folder, which hold
   everything Specto stores.
 
 ## Consequences
 
 - Specto installs with one Homebrew command, without the "can't be verified" step.
-- Releasing has one more step (docs/releasing.md), and it needs push access to the tap.
+- Releasing has one more step (docs/releasing.md), and it needs push access to the tap. If it's
+  missed, Homebrew installs the previous release, which Sparkle updates within a day. If a
+  release's DMG is later replaced, Homebrew's checksum fails and it installs nothing.
+- Whoever can write to czubaker/homebrew-tap decides what Homebrew installs, and the script's
+  checks only cover changes made through it: write access to the tap stays with the maintainer,
+  like the update key.
 - `brew list --versions` shows the version Homebrew installed until the next `brew install`, even
   after Sparkle has updated Specto.
 - `depends_on macos: :sequoia` allows macOS 15.0 to 15.3, which Specto doesn't run on (it needs

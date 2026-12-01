@@ -40,6 +40,16 @@ if [[ ! -x "$SIGN_UPDATE" ]]; then
   exit 1
 fi
 
+# sign_update verifies with the Keychain's key, so that key has to be the one
+# every Specto install trusts: the public key pinned in build-app.sh.
+GENERATE_KEYS="$(dirname "$SIGN_UPDATE")/generate_keys"
+PINNED_KEY=$(sed -n -E 's/^SPARKLE_PUBLIC_ED_KEY=\$\{SPECTO_SPARKLE_PUBLIC_ED_KEY-([^}]*)\}$/\1/p' "$ROOT/Scripts/build-app.sh")
+KEYCHAIN_KEY=$("$GENERATE_KEYS" --account specto -p 2>/dev/null || true)
+if [[ -z "$PINNED_KEY" || "$KEYCHAIN_KEY" != "$PINNED_KEY" ]]; then
+  echo "ERROR: the Keychain's Sparkle key (account specto) isn't the public key Specto ships with in build-app.sh." >&2
+  exit 1
+fi
+
 # The published asset's digest is what Homebrew will check its download against.
 if ! DIGEST=$(gh release view "$VERSION" --repo "$APP_REPO" --json assets \
   --jq ".assets[] | select(.name == \"$ASSET\") | .digest"); then
