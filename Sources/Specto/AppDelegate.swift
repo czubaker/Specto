@@ -115,7 +115,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.wasPlayingBeforeSleep = self.playerService?.isPlaying ?? false
         if self.wasPlayingBeforeSleep {
             DiagnosticsLogger.player.info("System going to sleep, pausing playback")
-            SingletonPlayerWebView.shared.pause()
+            self.playerService?.pauseForSystemSleep()
         }
     }
 
@@ -138,6 +138,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // override. Stop the native timer and re-assert once immediately.
         SingletonPlayerWebView.shared.endBackgroundMediaControlReassertion()
         SingletonPlayerWebView.shared.reassertMediaControlOverride()
+        if self.playerService?.isAutoplayStalled == true {
+            self.playerService?.scheduleAutoplayStallRecovery(delays: [.milliseconds(300), .seconds(2)])
+        }
         // Generic activation normally reveals the main window, but activation
         // through an auxiliary player must leave a deliberately hidden main
         // window alone. Dock-icon reopening is handled explicitly below.

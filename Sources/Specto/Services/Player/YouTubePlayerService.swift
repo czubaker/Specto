@@ -296,7 +296,11 @@ final class YouTubePlayerService {
     private(set) var captionTracks: [YouTubeCaptionTrack] = []
 
     /// Language code of the active caption track (nil = captions off).
-    private(set) var activeCaptionLanguageCode: String?
+    var activeCaptionLanguageCode: String?
+    /// After a pick in the captions menu, the page's reports wait this long:
+    /// a report sent before the player applied the pick would undo it.
+    var captionSelectionHeldUntil: Date?
+    static let captionSelectionHold: TimeInterval = 2
 
     /// Quality levels available on the current watch page.
     private(set) var qualityLevels: [String] = []
@@ -954,6 +958,7 @@ final class YouTubePlayerService {
         self.heatmap = []
         self.captionTracks = []
         self.activeCaptionLanguageCode = nil
+        self.captionSelectionHeldUntil = nil
         self.qualityLevels = []
         self.currentQuality = nil
         self.userPinnedQuality = nil
@@ -1227,6 +1232,9 @@ extension YouTubePlayerService {
         var pendingSeekVideoId: String?
         var pendingSeekAttempt: UInt64?
         var nativePausePending = false
+        /// The caption track the page shows: its code, empty while captions
+        /// are off, or nil when the player can't say yet.
+        var captionTrack: String?
         var eventIssuedAtMilliseconds: Double?
         var playbackOccurrence: YouTubePlaybackOccurrence?
     }
@@ -1243,6 +1251,7 @@ extension YouTubePlayerService {
             return
         }
         self.bindPlaybackOccurrence(update.playbackOccurrence)
+        self.syncCaptionState(reportedTrack: update.captionTrack)
         let effectiveIsPlaying = reconciledPlayingState.isPlaying
         let shouldPreserveTerminalIntent = self.currentWatchConcluded
             && self.desiredPlaybackIntent == .paused
@@ -1886,6 +1895,7 @@ extension YouTubePlayerService {
     /// Selects a caption track (nil turns captions off).
     func selectCaptionTrack(languageCode: String?) {
         self.activeCaptionLanguageCode = languageCode
+        self.captionSelectionHeldUntil = Date().addingTimeInterval(Self.captionSelectionHold)
         self.playbackController.setCaptionTrack(languageCode: languageCode)
         HapticService.toggle()
     }
