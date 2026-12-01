@@ -278,7 +278,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                    isLoggedIn: self.authService.state.isLoggedIn,
                    pendingVideoId: self.playerService.pendingPlayVideoId,
                    isPendingRestoredLoadDeferred: self.playerService.isPendingRestoredLoadDeferred,
-                   showVideo: self.playerService.showVideo
+                   // The video window or the full screen player shows the video.
+                   showVideo: self.playerService.showVideo || self.playerService.isNowPlayingVideoVisible
                )
             {
                 PersistentPlayerView(videoId: self.playerService.pendingPlayVideoId, isExpanded: false)
@@ -600,11 +601,19 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             self.youtubeRefreshShortcut
         }
         // Outside the sections' navigation stacks, so pushed pages keep it.
-        .toolbar { self.mainToolbar }
+        // The full screen player has no toolbar items, but keeps the toolbar
+        // itself, clear: hiding it would hide the window's traffic lights too.
+        .toolbar {
+            if self.isShowingFullScreenPlayer {
+                FullScreenPlayerToolbarSpacer()
+            } else {
+                self.mainToolbar
+            }
+        }
         // Each page shows its own header; the title still names the window
         // in the Window menu.
         .toolbar(removing: .title)
-        .toolbar(self.isShowingFullScreenPlayer ? .hidden : .automatic, for: .windowToolbar)
+        .toolbarBackgroundVisibility(self.isShowingFullScreenPlayer ? .hidden : .automatic, for: .windowToolbar)
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.width.rounded()
         } action: { width in

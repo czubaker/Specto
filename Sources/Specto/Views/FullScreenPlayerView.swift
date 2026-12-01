@@ -5,6 +5,7 @@ import SwiftUI
 /// Now-playing view that covers the main window, laid out like Apple Music's full screen
 /// player: artwork, track info and transport controls on the left, lyrics or the queue on
 /// the right, over a blurred copy of the artwork. Closing it reveals the untouched window below.
+/// A track with a music video shows the video in place of the artwork (ADR-0064).
 struct FullScreenPlayerView: View {
     /// Content shown beside the player column.
     enum SidePane {
@@ -17,6 +18,9 @@ struct FullScreenPlayerView: View {
     @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
     @State private var seekState = MiniPlayerSeekState()
     @State private var sidePane: SidePane? = .lyrics
+    /// Where the window's traffic lights are, so the top capsules sit level
+    /// with them; nil until read.
+    @State private var trafficLights: TrafficLightsFrame?
 
     var body: some View {
         GeometryReader { geometry in
@@ -26,10 +30,13 @@ struct FullScreenPlayerView: View {
                 self.backdrop
 
                 HStack(spacing: 0) {
-                    let columnWidth = self.sidePane == nil ? size.width : size.width / 2
-                    let artworkSize = Self.artworkSize(for: size, columnWidth: columnWidth)
+                    let showsVideo = self.playerService.isNowPlayingVideoVisible
+                    let columnWidth = Self.playerColumnWidth(for: size, showsSidePane: self.sidePane != nil, showsVideo: showsVideo)
+                    let mediaWidth = showsVideo
+                        ? Self.videoWidth(for: size, columnWidth: columnWidth)
+                        : Self.artworkSize(for: size, columnWidth: columnWidth)
 
-                    self.playerColumn(artworkSize: artworkSize)
+                    self.playerColumn(mediaWidth: mediaWidth, showsVideo: showsVideo)
                         .frame(width: columnWidth)
                         .frame(maxHeight: .infinity)
 
@@ -46,7 +53,14 @@ struct FullScreenPlayerView: View {
             .overlay(alignment: .topLeading) { self.windowControls }
             .overlay(alignment: .topTrailing) {
                 NowPlayingVolumeControl()
-                    .padding(Self.chromeInset)
+                    .background { WindowMoveBlocker() }
+                    .padding(.top, self.topCapsuleInset)
+                    .padding(.trailing, self.topCapsuleInset)
+            }
+            .background {
+                TrafficLightsReader { self.trafficLights = $0 }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
             .overlay(alignment: .bottomTrailing) {
                 self.sidePaneToggles
@@ -55,16 +69,40 @@ struct FullScreenPlayerView: View {
         }
         .environment(\.colorScheme, .dark)
         .animation(AppAnimation.standard, value: self.sidePane)
+        .animation(AppAnimation.standard, value: self.playerService.isNowPlayingVideoVisible)
+        .onChange(of: self.playerService.isNowPlayingVideoVisible, initial: true) { _, isVisible in
+            if isVisible {
+                self.playerService.nowPlayingVideoDidAppear()
+            } else {
+                self.playerService.nowPlayingVideoDidDisappear()
+            }
+        }
+        .onDisappear {
+            self.playerService.nowPlayingVideoDidDisappear()
+        }
     }
 
     // MARK: - Layout
 
-    /// Inset of the glass capsules from the window edges; it lines the top capsules up with
-    /// the traffic lights.
+    /// Inset of the glass capsules from the window edges.
     private static let chromeInset: CGFloat = 8
 
-    /// Leading offset of the close capsule, just past the traffic lights.
-    private static let windowControlsLeading: CGFloat = 78
+    /// The top capsules' height: their 28 pt buttons.
+    private static let topCapsuleHeight: CGFloat = 28
+
+    /// The top capsules' inset from the top (and the volume capsule's from the
+    /// trailing edge): centered on the traffic lights.
+    private var topCapsuleInset: CGFloat {
+        guard let trafficLights else { return Self.chromeInset }
+        return max(Self.chromeInset, (trafficLights.midY - Self.topCapsuleHeight / 2).rounded())
+    }
+
+    /// Leading offset of the close capsule: past the traffic lights, as far
+    /// from them as they are apart.
+    private var windowControlsLeading: CGFloat {
+        guard let trafficLights else { return 78 }
+        return (trafficLights.maxX + trafficLights.spacing).rounded()
+    }
 
     static func artworkSize(for size: CGSize, columnWidth: CGFloat) -> CGFloat {
         // Leave room below the artwork for title, seek bar and controls.
@@ -72,6 +110,26 @@ struct FullScreenPlayerView: View {
         let byWidth = columnWidth - 120
         return max(180, min(byHeight, byWidth, 560))
     }
+
+    /// The player column's width: the whole window alone, half of it beside
+    /// lyrics or the queue, and a little more than half for a video, which is
+    /// wider than square artwork.
+    static func playerColumnWidth(for size: CGSize, showsSidePane: Bool, showsVideo: Bool) -> CGFloat {
+        guard showsSidePane else { return size.width }
+        return showsVideo ? (size.width * 0.58).rounded() : size.width / 2
+    }
+
+    /// A 16:9 video's width, leaving room below for title, seek bar and
+    /// controls.
+    static func videoWidth(for size: CGSize, columnWidth: CGFloat) -> CGFloat {
+        let byHeight = (size.height - 300) * 16 / 9
+        let byWidth = columnWidth - 96
+        return max(320, min(byHeight, byWidth, 1280)).rounded()
+    }
+
+    /// The transport controls' widest: they spread across artwork, and stay
+    /// together under a wide video.
+    private static let maxTransportWidth: CGFloat = 520
 
     // MARK: - Views
 
@@ -94,11 +152,15 @@ struct FullScreenPlayerView: View {
         .overlay { WindowDragHandle() }
     }
 
-    private func playerColumn(artworkSize: CGFloat) -> some View {
+    private func playerColumn(mediaWidth: CGFloat, showsVideo: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            self.artwork(size: artworkSize)
+            if showsVideo {
+                self.video(width: mediaWidth)
+            } else {
+                self.artwork(size: mediaWidth)
+            }
 
-            self.trackInfo(fontSize: max(14, min(20, artworkSize * 0.05)))
+            self.trackInfo(fontSize: max(14, min(20, min(mediaWidth, 560) * 0.05)))
                 .padding(.top, 16)
 
             Group {
@@ -115,9 +177,24 @@ struct FullScreenPlayerView: View {
             .padding(.top, 18)
 
             self.transportControls
+                .frame(maxWidth: Self.maxTransportWidth)
+                .frame(maxWidth: .infinity)
                 .padding(.top, 14)
         }
-        .frame(width: artworkSize)
+        .frame(width: mediaWidth)
+    }
+
+    /// The music video, playing with the song: the playback page itself,
+    /// moved here from the hidden player. Clicks don't reach it, so a click
+    /// can't pause the page behind the controls' back.
+    private func video(width: CGFloat) -> some View {
+        // Rounded by its own layer, which clips the page's video with it.
+        VideoWebViewContainer(videoId: self.playerService.pendingPlayVideoId, cornerRadius: CornerRadius.large)
+            .frame(width: width, height: (width * 9 / 16).rounded())
+            .allowsHitTesting(false)
+            .accessibilityElement()
+            .accessibilityLabel(String(localized: "Video"))
+            .accessibilityIdentifier(AccessibilityID.FullScreenPlayer.video)
     }
 
     private func artwork(size: CGFloat) -> some View {
@@ -297,17 +374,40 @@ struct FullScreenPlayerView: View {
         }
         .padding(.horizontal, 2)
         .compatGlass(interactive: true, in: .capsule)
-        .padding(.leading, Self.windowControlsLeading)
-        .padding(.top, Self.chromeInset)
+        .padding(.leading, self.windowControlsLeading)
+        .padding(.top, self.topCapsuleInset)
     }
 
     private var sidePaneToggles: some View {
         HStack(spacing: 2) {
+            if self.playerService.canShowCurrentTrackVideo || self.playerService.isNowPlayingVideoHeld {
+                self.videoToggle
+            }
             self.sidePaneToggle(.lyrics, systemName: "quote.bubble", selectedSystemName: "quote.bubble.fill", label: String(localized: "Lyrics"))
             self.sidePaneToggle(.queue, systemName: "list.bullet", selectedSystemName: "list.bullet", label: String(localized: "Queue"))
         }
         .padding(.horizontal, 2)
         .compatGlass(interactive: true, in: .capsule)
+    }
+
+    /// Video in place of the artwork, or the artwork again. Brings the video
+    /// over from the video window when that has it.
+    private var videoToggle: some View {
+        let isShowing = self.playerService.isNowPlayingVideoVisible
+        return NowPlayingGlassIconButton(
+            systemName: isShowing ? "play.rectangle.fill" : "play.rectangle",
+            label: String(localized: "Video"),
+            isSelected: isShowing,
+            accessibilityValue: isShowing ? String(localized: "Showing") : String(localized: "Hidden")
+        ) {
+            HapticService.toggle()
+            if isShowing {
+                self.playerService.prefersVideoInNowPlaying = false
+            } else {
+                self.playerService.showVideo = false
+                self.playerService.prefersVideoInNowPlaying = true
+            }
+        }
     }
 
     private func sidePaneToggle(_ pane: SidePane, systemName: String, selectedSystemName: String, label: String) -> some View {
@@ -407,5 +507,13 @@ struct FullScreenPlayerView: View {
         withAnimation(AppAnimation.standard) {
             self.playerService.showFullScreenPlayer = false
         }
+    }
+}
+
+// MARK: - AccessibilityID.FullScreenPlayer
+
+extension AccessibilityID {
+    enum FullScreenPlayer {
+        static let video = "fullScreenPlayer.video"
     }
 }

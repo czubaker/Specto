@@ -1163,6 +1163,9 @@ extension SingletonPlayerWebView.Coordinator {
         confirmedTrackTransition: Bool,
         observedVideoId: String?
     ) {
+        if confirmedTrackTransition {
+            self.playerService.releaseNowPlayingVideoAfterTrackChange()
+        }
         guard self.playerService.showVideo,
               confirmedTrackTransition,
               !self.playerService.isVideoGracePeriodActive

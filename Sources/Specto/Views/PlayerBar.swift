@@ -678,15 +678,7 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
     }
 
     private var canShowCurrentTrackVideo: Bool {
-        guard let track = self.playerService.currentTrack else { return false }
-        if UITestConfig.isUITestMode,
-           UITestConfig.environmentValue(for: UITestConfig.mockHasVideoKey) == "true"
-        {
-            return true
-        }
-        return self.playerService.currentTrackHasVideo
-            || track.musicVideoType?.hasVideoContent == true
-            || track.hasVideo == true
+        self.playerService.canShowCurrentTrackVideo
     }
 
     private var currentSeekIdentity: String {

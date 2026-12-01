@@ -95,3 +95,4 @@ What becomes easier or more difficult because of this change?
 | [0058](0058-secrets-in-the-app-container.md) | Secrets in the app container, not the Keychain | Accepted |
 | [0059](0059-chrome-extension-opens-links-in-specto.md) | A Chrome extension opens YouTube links in Specto | Accepted |
 | [0060](0060-belarusian-instead-of-russian.md) | Belarusian in two scripts instead of Russian | Accepted |
+| [0064](0064-music-video-in-now-playing.md) | The music video in the full screen player | Accepted |
