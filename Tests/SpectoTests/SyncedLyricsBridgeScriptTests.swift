@@ -45,6 +45,21 @@ struct SyncedLyricsBridgeScriptTests {
         #expect(overlapping.displayBucket(at: 2500) == 1)
     }
 
+    @Test("A lyrics offset moves every line's range by the same amount")
+    func lyricsOffsetShiftsLineRanges() {
+        let lyrics = SyncedLyrics(lines: [
+            SyncedLyricLine(timeInMs: 0, duration: 1000, text: "A", words: nil),
+            SyncedLyricLine(timeInMs: 1000, duration: 0, text: "B", words: nil),
+        ], source: "test")
+
+        #expect(lyrics.bridgeLineRanges(offsetMs: 1500) == [
+            ["startMs": 1500, "endMs": 2500],
+            ["startMs": 2500, "endMs": Int.max],
+        ])
+        #expect(lyrics.bridgeLineRanges(offsetMs: -500)[0] == ["startMs": -500, "endMs": 500])
+        #expect(lyrics.bridgeLineRanges(offsetMs: 0) == lyrics.bridgeLineRanges)
+    }
+
     @Test("Lyrics bridge posts only when the current line changes")
     func bridgePostsOnlyLineChanges() throws {
         let context = try #require(JSContext())
