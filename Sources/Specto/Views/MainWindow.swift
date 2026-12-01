@@ -278,7 +278,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                    isLoggedIn: self.authService.state.isLoggedIn,
                    pendingVideoId: self.playerService.pendingPlayVideoId,
                    isPendingRestoredLoadDeferred: self.playerService.isPendingRestoredLoadDeferred,
-                   showVideo: self.playerService.showVideo
+                   // The video window or the full screen player shows the video.
+                   showVideo: self.playerService.showVideo || self.playerService.isNowPlayingVideoVisible
                )
             {
                 PersistentPlayerView(videoId: self.playerService.pendingPlayVideoId, isExpanded: false)

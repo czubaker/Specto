@@ -40,6 +40,16 @@ struct VideoWebViewContainer: NSViewRepresentable {
         self.attachPlayerWebView(to: nsView)
     }
 
+    /// Hands the player back to the hidden player when this view goes, unless
+    /// another video view (the video window or the full screen player)
+    /// already shows it.
+    static func dismantleNSView(_ nsView: VideoContainerView, coordinator _: ()) {
+        guard let webView = SingletonPlayerWebView.shared.webView else { return }
+        if webView.superview === nsView || !(webView.superview is VideoContainerView) {
+            SingletonPlayerWebView.shared.updateDisplayMode(.hidden)
+        }
+    }
+
     private func attachPlayerWebView(to container: VideoContainerView) {
         _ = SingletonPlayerWebView.shared.getWebView(
             webKitManager: self.webKitManager,
