@@ -121,11 +121,18 @@ if ! "$SIGN_UPDATE" --verify "$WORK/$ASSET" "$FEED_SIGNATURE" --account specto >
   exit 1
 fi
 
-# The app inside has to trust the same key, or it would refuse every later update.
+# The app inside has to be this version and trust the same key, or it would
+# refuse every later update.
 mkdir -p "$MOUNT"
 hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$MOUNT" "$WORK/$ASSET" -quiet
-APP_KEY=$(/usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" "$MOUNT/Specto.app/Contents/Info.plist" 2>/dev/null || true)
+APP_PLIST="$MOUNT/Specto.app/Contents/Info.plist"
+APP_KEY=$(/usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" "$APP_PLIST" 2>/dev/null || true)
+APP_VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PLIST" 2>/dev/null || true)
 hdiutil detach "$MOUNT" -quiet
+if [[ "$APP_VERSION" != "$VERSION" ]]; then
+  echo "ERROR: release $VERSION's $ASSET holds Specto ${APP_VERSION:-of no known version}, not $VERSION." >&2
+  exit 1
+fi
 if [[ "$APP_KEY" != "$PINNED_KEY" ]]; then
   echo "ERROR: Specto.app in release $VERSION's $ASSET doesn't trust the update key pinned in build-app.sh." >&2
   exit 1

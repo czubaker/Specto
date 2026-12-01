@@ -38,8 +38,9 @@ isn't notarized at "can't be verified", as it does for the DMG.
   when it's still there. Pre-releases stay out, and an older version than the cask's needs
   `ALLOW_DOWNGRADE=1`, so a retried old release can't roll fresh installs back. `sign_update`
   verifies with the Keychain's key, so the script also checks that key is the public key pinned in
-  `build-app.sh`, the one every Specto install trusts, and that the app inside the DMG trusts that
-  key too (a release built with another key would refuse every later update).
+  `build-app.sh`, the one every Specto install trusts, and that the app inside the DMG is the
+  version being published and trusts that key too (a release built with another key would refuse
+  every later update).
 - The cask's zap removes Specto's sandbox container and Application Scripts folder, which hold
   everything Specto stores.
 
