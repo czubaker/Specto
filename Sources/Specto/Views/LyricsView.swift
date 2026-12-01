@@ -38,12 +38,11 @@ struct LyricsView: View {
 
     @State private var lastLoadedVideoId: String?
     @State private var isLoadingFallback = false
-    /// Seconds this song's lines come later than its lyrics say; saved per song.
-    @State private var lyricsOffset: TimeInterval = 0
-    private let lyricsOffsets = YouTubeLyricsOffsets()
+    /// How much later than its lyrics say this song's lines come.
+    @State private var lyricsOffset = MusicLyricsOffset.shared
 
     private var lyricsOffsetMs: Int {
-        Int((self.lyricsOffset * 1000).rounded())
+        self.lyricsOffset.milliseconds
     }
 
     // AI explanation state
@@ -76,11 +75,10 @@ struct LyricsView: View {
             .compatGlassID("lyricsPanel", in: self.lyricsNamespace)
         }
         .compatGlassTransition(.materialize)
+        // A new song's offset applies once its own lyrics load: until then
+        // the poll keeps the previous song's lines and timing.
         .onChange(of: self.playerService.currentTrack?.videoId, initial: true) { _, newVideoId in
-            self.lyricsOffset = newVideoId.map { self.lyricsOffsets.offset(for: $0) } ?? 0
-        }
-        .onChange(of: self.lyricsOffset) {
-            self.updateLyricsPolling(for: self.syncedLyricsService.currentLyrics)
+            self.lyricsOffset.load(for: newVideoId)
         }
         .onChange(of: self.playerService.currentTrack?.videoId) { _, newVideoId in
             if let videoId = newVideoId, videoId != lastLoadedVideoId {
@@ -224,9 +222,11 @@ struct LyricsView: View {
             SyncedLyricsDisplayView(
                 lyrics: synced,
                 currentLineIndex: self.playerService.currentLyricsLineIndex,
-                displayTimeMs: self.playerService.currentLyricsDisplayTimeMs.map { $0 - self.lyricsOffsetMs },
+                displayTimeMs: self.playerService.currentLyricsDisplayTimeMs.map {
+                    SyncedLyrics.shifted($0, by: -self.lyricsOffsetMs)
+                },
                 onSeek: { timeMs in
-                    let seconds = Double(timeMs + self.lyricsOffsetMs) / 1000.0
+                    let seconds = Double(SyncedLyrics.shifted(timeMs, by: self.lyricsOffsetMs)) / 1000.0
                     Task { await self.playerService.seek(to: max(0, seconds)) }
                 }
             )
@@ -243,7 +243,7 @@ struct LyricsView: View {
     private var lyricsOffsetControls: some View {
         HStack(spacing: 2) {
             Button {
-                self.setLyricsOffset(self.lyricsOffset - YouTubeLyricsViewModel.offsetStep)
+                self.setLyricsOffset(self.lyricsOffset.seconds - YouTubeLyricsViewModel.offsetStep)
             } label: {
                 Image(systemName: "minus")
             }
@@ -253,15 +253,15 @@ struct LyricsView: View {
             Button {
                 self.setLyricsOffset(0)
             } label: {
-                Text(YouTubeLyricsPanel.offsetText(self.lyricsOffset))
+                Text(YouTubeLyricsPanel.offsetText(self.lyricsOffset.seconds))
                     .font(.caption.monospacedDigit())
                     .frame(minWidth: 42)
             }
             .help(String(localized: "Lyrics Timing (click to reset)"))
-            .disabled(self.lyricsOffset == 0)
+            .disabled(self.lyricsOffset.seconds == 0)
 
             Button {
-                self.setLyricsOffset(self.lyricsOffset + YouTubeLyricsViewModel.offsetStep)
+                self.setLyricsOffset(self.lyricsOffset.seconds + YouTubeLyricsViewModel.offsetStep)
             } label: {
                 Image(systemName: "plus")
             }
@@ -272,14 +272,10 @@ struct LyricsView: View {
         .controlSize(.small)
     }
 
-    /// Steps of half a second, within a minute either way, saved for the song.
-    private func setLyricsOffset(_ value: TimeInterval) {
-        let step = YouTubeLyricsViewModel.offsetStep
-        let stepped = (min(max(value, -60), 60) / step).rounded() * step
-        self.lyricsOffset = stepped
-        if let videoId = self.playerService.currentTrack?.videoId {
-            self.lyricsOffsets.setOffset(stepped, for: videoId)
-        }
+    /// Saves the song's new offset and moves the poll's lines with it.
+    private func setLyricsOffset(_ seconds: TimeInterval) {
+        self.lyricsOffset.set(seconds)
+        self.updateLyricsPolling(for: self.syncedLyricsService.currentLyrics)
     }
 
     private func plainLyricsContentView(_ lyrics: Lyrics) -> some View {

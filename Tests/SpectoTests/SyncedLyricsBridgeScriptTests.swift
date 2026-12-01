@@ -60,6 +60,13 @@ struct SyncedLyricsBridgeScriptTests {
         #expect(lyrics.bridgeLineRanges(offsetMs: 0) == lyrics.bridgeLineRanges)
     }
 
+    @Test("Shifted times hold at Int's bounds instead of trapping")
+    func shiftedTimesSaturate() {
+        #expect(SyncedLyrics.shifted(1000, by: 500) == 1500)
+        #expect(SyncedLyrics.shifted(Int.max - 10, by: 500) == Int.max)
+        #expect(SyncedLyrics.shifted(Int.min + 10, by: -500) == Int.min)
+    }
+
     @Test("Lyrics bridge posts only when the current line changes")
     func bridgePostsOnlyLineChanges() throws {
         let context = try #require(JSContext())

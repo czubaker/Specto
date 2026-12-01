@@ -97,10 +97,18 @@ struct SyncedLyrics: Equatable {
             }
             let endMs = min(naturalEndMs, nextStartMs)
             return [
-                "startMs": line.timeInMs + offsetMs,
-                "endMs": endMs == Int.max ? Int.max : endMs + offsetMs,
+                "startMs": Self.shifted(line.timeInMs, by: offsetMs),
+                "endMs": endMs == Int.max ? Int.max : Self.shifted(endMs, by: offsetMs),
             ]
         }
+    }
+
+    /// A time moved by an offset, held at Int's bounds instead of trapping on
+    /// an extreme timestamp.
+    static func shifted(_ timeMs: Int, by offsetMs: Int) -> Int {
+        let (sum, overflow) = timeMs.addingReportingOverflow(offsetMs)
+        guard overflow else { return sum }
+        return offsetMs > 0 ? Int.max : Int.min
     }
 }
 
