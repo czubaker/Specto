@@ -5,8 +5,13 @@
 #
 # Run it after `gh release create` and the appcast update (docs/releasing.md).
 # The cask gets the SHA-256 of the DMG attached to the GitHub release, which is
-# what Homebrew downloads; when .build/release/Specto-VERSION.dmg is still here,
-# it has to match. Pre-releases (a version with a "-") stay out of the cask.
+# what Homebrew downloads. Before that, the DMG has to match the signature in
+# Specto's update feed, which only Specto's private update key can make, so the
+# cask never pins a DMG someone else attached to the release; and when
+# .build/release/Specto-VERSION.dmg is still here, it has to match too.
+#
+# Pre-releases (a version with a "-") stay out of the cask. Moving the cask to
+# an older version than it has needs ALLOW_DOWNGRADE=1.
 set -euo pipefail
 
 VERSION="${1:-}"
@@ -28,6 +33,12 @@ APP_REPO="czubaker/Specto"
 TAP_REPO="czubaker/homebrew-tap"
 CASK_PATH="Casks/specto.rb"
 ASSET="Specto-${VERSION}.dmg"
+SIGN_UPDATE="${SPECTO_SIGN_UPDATE:-$ROOT/.build/artifacts/sparkle/Sparkle/bin/sign_update}"
+
+if [[ ! -x "$SIGN_UPDATE" ]]; then
+  echo "ERROR: $SIGN_UPDATE is needed to check the release against the update feed; run swift build first." >&2
+  exit 1
+fi
 
 # The published asset's digest is what Homebrew will check its download against.
 if ! DIGEST=$(gh release view "$VERSION" --repo "$APP_REPO" --json assets \
@@ -58,6 +69,40 @@ WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 gh repo clone "$TAP_REPO" "$WORK/tap" -- --quiet --depth 1
 CASK="$WORK/tap/$CASK_PATH"
+
+CURRENT=$(sed -n -E 's/^  version "([^"]*)"$/\1/p' "$CASK")
+if [[ -n "$CURRENT" && "$CURRENT" != "$VERSION" ]]; then
+  NEWER=$(printf '%s\n%s\n' "$CURRENT" "$VERSION" | sort -V | tail -n 1)
+  if [[ "$NEWER" != "$VERSION" && "${ALLOW_DOWNGRADE:-}" != "1" ]]; then
+    echo "ERROR: the cask installs Specto $CURRENT, newer than $VERSION. Run with ALLOW_DOWNGRADE=1 to roll it back." >&2
+    exit 1
+  fi
+fi
+
+# The DMG Homebrew will download, checked against the update feed's signature.
+curl -fsSL -o "$WORK/$ASSET" "https://github.com/$APP_REPO/releases/download/$VERSION/$ASSET"
+if [[ "$(shasum -a 256 "$WORK/$ASSET" | cut -d ' ' -f 1)" != "$SHA256" ]]; then
+  echo "ERROR: the downloaded $ASSET doesn't match release $VERSION's digest." >&2
+  exit 1
+fi
+FEED_SIGNATURE=$(gh api "repos/$APP_REPO/contents/appcast.xml" --jq .content | base64 -D \
+  | python3 -I -c '
+import sys
+import xml.etree.ElementTree as ET
+SPARKLE = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
+for enclosure in ET.parse(sys.stdin).getroot().iter("enclosure"):
+    if enclosure.get(SPARKLE + "shortVersionString") == sys.argv[1]:
+        print(enclosure.get(SPARKLE + "edSignature", ""))
+        break
+' "$VERSION")
+if [[ -z "$FEED_SIGNATURE" ]]; then
+  echo "ERROR: Specto $VERSION isn't in appcast.xml on main yet; list it there first (docs/releasing.md)." >&2
+  exit 1
+fi
+if ! "$SIGN_UPDATE" --verify "$WORK/$ASSET" "$FEED_SIGNATURE" --account specto >/dev/null; then
+  echo "ERROR: release $VERSION's $ASSET doesn't match the update feed's signature." >&2
+  exit 1
+fi
 
 sed -i '' -E \
   -e "s/^  version \"[^\"]*\"$/  version \"$VERSION\"/" \

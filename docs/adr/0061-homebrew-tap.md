@@ -31,8 +31,12 @@ isn't notarized at "can't be verified", as it does for the DMG.
 - **Sparkle updates Specto, not Homebrew.** The cask is `auto_updates`, so `brew upgrade` skips it,
   and its livecheck reads Specto's appcast, comparing the short version (`1.1.0`, not `1.1.0,4`).
 - **Each release updates the cask.** `Scripts/update-homebrew-cask.sh VERSION` sets the version and
-  the SHA-256 of the DMG attached to the GitHub release, checks it against the local DMG when it's
-  still there, and pushes to the tap. Pre-releases stay out.
+  the SHA-256 of the DMG attached to the GitHub release and pushes to the tap. Because the cask
+  skips macOS's quarantine check, the script first downloads that DMG and verifies it against the
+  EdDSA signature in Specto's update feed, which only the private update key can make: a DMG
+  someone else attached to the release never reaches Homebrew users. It also checks the local DMG
+  when it's still there. Pre-releases stay out, and an older version than the cask's needs
+  `ALLOW_DOWNGRADE=1`, so a retried old release can't roll fresh installs back.
 - The cask's zap removes Specto's sandbox container and Application Scripts folder, which hold
   everything Specto stores.
 
