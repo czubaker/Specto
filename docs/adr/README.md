@@ -95,3 +95,4 @@ What becomes easier or more difficult because of this change?
 | [0058](0058-secrets-in-the-app-container.md) | Secrets in the app container, not the Keychain | Accepted |
 | [0059](0059-chrome-extension-opens-links-in-specto.md) | A Chrome extension opens YouTube links in Specto | Accepted |
 | [0060](0060-belarusian-instead-of-russian.md) | Belarusian in two scripts instead of Russian | Accepted |
+| [0061](0061-homebrew-tap.md) | Specto's own Homebrew tap | Accepted |

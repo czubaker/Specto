@@ -67,6 +67,16 @@ Specto has no analytics and no telemetry. You sign in on Google's own page insid
 
 ## Installation
 
+### With Homebrew
+
+```bash
+brew install --cask czubaker/tap/specto
+```
+
+This installs the latest release from [Specto's tap](https://github.com/czubaker/homebrew-tap) and clears macOS's quarantine flag, so Specto opens without the warning below. Specto then updates itself, as below. `brew uninstall --zap --cask specto` removes it with its settings, sign-in and caches.
+
+### From the DMG
+
 1. Open the [latest release](https://github.com/czubaker/Specto/releases/latest) and download the `.dmg` file under **Assets**.
 2. Open it and drag **Specto** onto **Applications**.
 3. Open **Specto** from **Applications**.
