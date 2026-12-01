@@ -4,7 +4,7 @@ import SwiftUI
 
 /// A channel's audio and caption choices, as two submenus: Auto, Original or
 /// a dub language; Auto, Off or a caption language. Every video of the
-/// channel starts with them (ADR-0061).
+/// channel starts with them (ADR-0063).
 struct YouTubeChannelPlaybackPickers: View {
     let channelId: String
 

@@ -359,7 +359,7 @@ final class YouTubePlayerService {
     /// on the new one.
     private var audioReadSession = 0
 
-    /// Each channel's saved audio and caption choices (ADR-0061). Injected so
+    /// Each channel's saved audio and caption choices (ADR-0063). Injected so
     /// tests don't touch the shared store.
     @ObservationIgnored var channelPlaybackStore = YouTubeChannelPlaybackStore.shared
 
