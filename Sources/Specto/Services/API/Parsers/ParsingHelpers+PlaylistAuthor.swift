@@ -127,6 +127,11 @@ extension ParsingHelpers {
         "låt", "låtar", "трек", "трека", "треков", "песня", "песни", "песен",
         "пісня", "пісні", "пісень", "lagu", "أغنية", "أغاني", "مقطع", "مقاطع",
         "曲", "首歌曲", "곡", "首",
+        // Belarusian (Cyrillic and Łacinka) and Czech.
+        "кампазіцыя", "кампазіцыі", "кампазіцый", "трэк", "трэкі", "трэкаў", "песня", "песні", "песень", "відэа",
+        "эпізод", "эпізоды", "эпізодаў", "kampazicyja", "kampazicyi", "kampazicyj", "trek", "treki", "trekaŭ",
+        "pieśnia", "pieśni", "piesień", "videa", "epizod", "epizody", "epizodaŭ", "skladba", "skladby", "skladeb",
+        "videa", "videí", "epizoda", "epizody", "epizod",
     ]
 
     private static func isPlaylistAuthorSegmentCandidate(_ text: String) -> Bool {

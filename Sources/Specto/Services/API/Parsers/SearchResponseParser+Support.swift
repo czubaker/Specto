@@ -202,6 +202,15 @@ extension SearchResponseParser {
         "faixa", "faixas", "выпуск", "выпуски", "трек", "треки", "треков", "avsnitt", "låt", "låtar",
         "spår", "bölüm", "bölümler", "şarkı", "şarkılar", "parça", "епізод", "епізоди", "пісня",
         "пісні", "пісень", "треків",
+        // Belarusian (Cyrillic and Łacinka) and Czech.
+        "кампазіцыя", "кампазіцыі", "кампазіцый", "трэк", "трэкі", "трэкаў", "песня", "песні", "песень", "эпізод",
+        "эпізоды", "эпізодаў", "серыя", "серыі", "серый", "відэа", "прайграванне", "прайграванні", "прайграванняў",
+        "прагляд", "прагляды", "праглядаў", "падпісчык", "падпісчыкі", "падпісчыкаў", "kampazicyja", "kampazicyi",
+        "kampazicyj", "trek", "treki", "trekaŭ", "pieśnia", "pieśni", "piesień", "epizod", "epizody", "epizodaŭ",
+        "sieryja", "sieryi", "sieryj", "videa", "prajhravańnie", "prajhravańni", "prajhravańniaŭ", "prahlad",
+        "prahlady", "prahladaŭ", "padpisčyk", "padpisčyki", "padpisčykaŭ", "skladba", "skladby", "skladeb",
+        "epizoda", "epizody", "epizod", "video", "videa", "videí", "zhlédnutí", "přehrání", "odběratel",
+        "odběratelé", "odběratelů",
     ]
 
     static func hasLocalizedCountUnit(_ text: String) -> Bool {

@@ -2173,7 +2173,7 @@ final class YTMusicClient: YTMusicClientProtocol {
             guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
                 throw YTMusicError.parseError(message: "Response is not a JSON object")
             }
-            return json
+            return YouTubeLacinkaRewriter.rewriteIfActive(json)
         case let .authError(statusCode):
             self.logger.error("Auth error: HTTP \(statusCode)")
             if authenticated {
