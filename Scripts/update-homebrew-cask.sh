@@ -76,7 +76,14 @@ if [[ -f "$LOCAL_DMG" ]]; then
 fi
 
 WORK=$(mktemp -d)
-trap 'rm -rf "$WORK"' EXIT
+MOUNT="$WORK/dmg"
+cleanup() {
+  if [[ -d "$MOUNT" ]]; then
+    hdiutil detach "$MOUNT" -quiet 2>/dev/null || true
+  fi
+  rm -rf "$WORK"
+}
+trap cleanup EXIT
 gh repo clone "$TAP_REPO" "$WORK/tap" -- --quiet --depth 1
 CASK="$WORK/tap/$CASK_PATH"
 
@@ -111,6 +118,16 @@ if [[ -z "$FEED_SIGNATURE" ]]; then
 fi
 if ! "$SIGN_UPDATE" --verify "$WORK/$ASSET" "$FEED_SIGNATURE" --account specto >/dev/null; then
   echo "ERROR: release $VERSION's $ASSET doesn't match the update feed's signature." >&2
+  exit 1
+fi
+
+# The app inside has to trust the same key, or it would refuse every later update.
+mkdir -p "$MOUNT"
+hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$MOUNT" "$WORK/$ASSET" -quiet
+APP_KEY=$(/usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" "$MOUNT/Specto.app/Contents/Info.plist" 2>/dev/null || true)
+hdiutil detach "$MOUNT" -quiet
+if [[ "$APP_KEY" != "$PINNED_KEY" ]]; then
+  echo "ERROR: Specto.app in release $VERSION's $ASSET doesn't trust the update key pinned in build-app.sh." >&2
   exit 1
 fi
 
