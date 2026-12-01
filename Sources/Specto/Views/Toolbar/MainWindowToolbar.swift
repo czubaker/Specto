@@ -332,3 +332,27 @@ extension AccessibilityID.Sidebar {
         }
     }
 }
+
+// MARK: - FullScreenPlayerToolbarSpacer
+
+/// The toolbar's only item under the full screen player: invisible, and there
+/// so the toolbar keeps its height and the traffic lights stay where they are
+/// on every other page. An empty toolbar shrinks and lifts them.
+struct FullScreenPlayerToolbarSpacer: ToolbarContent {
+    var body: some ToolbarContent {
+        if #available(macOS 26.0, *) {
+            self.item
+                .sharedBackgroundVisibility(.hidden)
+        } else {
+            self.item
+        }
+    }
+
+    private var item: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            Color.clear
+                .frame(width: 1, height: 1)
+                .accessibilityHidden(true)
+        }
+    }
+}

@@ -497,6 +497,20 @@ final class PlayerService: NSObject, PlayerServiceProtocol {
     /// the detection can be unreliable when video mode CSS is active.
     var showVideo: Bool = false
 
+    /// Whether the full screen player shows a track's music video in place of
+    /// its artwork. Saved; on until the user turns it off.
+    var prefersVideoInNowPlaying = UserDefaults.standard.object(forKey: PlayerService.prefersVideoInNowPlayingKey)
+        as? Bool ?? true
+    {
+        didSet {
+            UserDefaults.standard.set(self.prefersVideoInNowPlaying, forKey: Self.prefersVideoInNowPlayingKey)
+        }
+    }
+
+    /// Whether the full screen player keeps showing the video it showed,
+    /// whatever video detection says, until the next confirmed track change.
+    var isNowPlayingVideoHeld = false
+
     /// Whether AirPlay is currently connected (playing to a wireless target).
     var isAirPlayConnected: Bool = false
 
@@ -570,6 +584,12 @@ final class PlayerService: NSObject, PlayerServiceProtocol {
     /// (mode cycling, rapid advances) onto one fill loop and lets a queue replacement cancel a
     /// stale fill, replacing the old fire-and-forget `Task {}` + boolean re-entrancy guard.
     @ObservationIgnored var smartShuffleFillTask: Task<Void, Never>?
+
+    @ObservationIgnored var autoplayStallRecoveryTask: Task<Void, Never>?
+
+    @ObservationIgnored var autoplayStallRecoveryPlayAction: (@MainActor () -> Void)?
+
+    @ObservationIgnored var autoplayStallUnexpectedPauseCount: (snapshot: AutoplayStallSnapshot, count: Int)?
 
     /// Monotonic token for the current fill. `Task` is a value type (no identity), so the spawner
     /// captures this epoch and only clears the shared task/hint if it still owns them — a cancel or

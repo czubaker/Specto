@@ -248,7 +248,13 @@ extension PlayerService {
             if self.injectedWebQueueVideoId == videoId {
                 self.injectedWebQueueVideoId = nil
             }
-            self.logger.warning("Web queue injection failed for \(videoId): \(reason ?? "unknown")")
+            // The script's own codes ("queue-source-not-ready") are public; a
+            // WebKit error's description stays private.
+            if let reason, !Self.isWebQueueFailureCode(reason) {
+                self.logger.warning("Web queue injection failed for \(videoId): \(reason, privacy: .private)")
+            } else {
+                self.logger.warning("Web queue injection failed for \(videoId): \(reason ?? "unknown", privacy: .public)")
+            }
             // Right after a track change YouTube Music's queue may not list the new source yet.
             // Without a retry the target stays unprepared and Next falls back to a fresh load.
             if reason == "queue-source-not-ready" {
@@ -1396,5 +1402,13 @@ extension PlayerService {
         return segments.dropLast()
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .joined(separator: " • ")
+    }
+}
+
+extension PlayerService {
+    /// Whether a web queue failure reason is one of the injection script's
+    /// fixed codes, such as "queue-source-not-ready", rather than free text.
+    nonisolated static func isWebQueueFailureCode(_ reason: String) -> Bool {
+        !reason.isEmpty && reason.allSatisfy { ("a" ... "z").contains($0) || $0 == "-" }
     }
 }

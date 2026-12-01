@@ -757,6 +757,7 @@ extension SingletonPlayerWebView {
             ) else { return }
             SingletonPlayerWebView.shared.syncAutoplayIntent(on: webView)
             self.playerService.syncWebQueue()
+            self.playerService.scheduleAutoplayStallRecovery()
             DiagnosticsLogger.player.info(
                 "Singleton WebView finished loading: \(webView.url?.absoluteString ?? "nil")"
             )
@@ -1162,6 +1163,9 @@ extension SingletonPlayerWebView.Coordinator {
         confirmedTrackTransition: Bool,
         observedVideoId: String?
     ) {
+        if confirmedTrackTransition {
+            self.playerService.releaseNowPlayingVideoAfterTrackChange()
+        }
         guard self.playerService.showVideo,
               confirmedTrackTransition,
               !self.playerService.isVideoGracePeriodActive

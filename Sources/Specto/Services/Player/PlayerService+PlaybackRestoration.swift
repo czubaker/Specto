@@ -549,6 +549,7 @@ private extension PlayerService {
             case .idle, .paused, .ended, .error:
                 break
             }
+            self.scheduleAutoplayStallRecoveryAfterUnexpectedPause()
         }
 
         // Detect when song is about to end (within last 2 seconds)

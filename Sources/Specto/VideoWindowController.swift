@@ -149,8 +149,12 @@ final class VideoWindowController {
         // Clear grace period
         self.playerService?.videoWindowDidClose()
 
-        // Return WebView to hidden mode (removes video container CSS)
-        SingletonPlayerWebView.shared.updateDisplayMode(.hidden)
+        // Return WebView to hidden mode (removes video container CSS), unless
+        // the full screen player already took it to show the video there.
+        let webView = SingletonPlayerWebView.shared.webView
+        if webView?.window == nil || webView?.window === self.window {
+            SingletonPlayerWebView.shared.updateDisplayMode(.hidden)
+        }
 
         // Clear references
         self.window = nil

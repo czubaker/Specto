@@ -96,3 +96,4 @@ What becomes easier or more difficult because of this change?
 | [0059](0059-chrome-extension-opens-links-in-specto.md) | A Chrome extension opens YouTube links in Specto | Accepted |
 | [0060](0060-belarusian-instead-of-russian.md) | Belarusian in two scripts instead of Russian | Accepted |
 | [0061](0061-homebrew-tap.md) | Specto's own Homebrew tap | Accepted |
+| [0064](0064-music-video-in-now-playing.md) | The music video in the full screen player | Accepted |
