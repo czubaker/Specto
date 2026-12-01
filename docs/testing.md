@@ -605,8 +605,8 @@ GitHub Actions runs fast checks on pull requests and the full matrix on `main` (
 
 | | Pull request | `main`, or `gh workflow run tests.yml --ref <branch>` |
 |---|---|---|
-| SwiftLint, SwiftFormat (Linux) | ✓ | ✓ |
-| Unit tests, macOS 26 | ✓ | ✓ |
+| SwiftLint (Linux) | ✓ | ✓ |
+| SwiftFormat and unit tests, macOS 26 | ✓ | ✓ |
 | Unit tests, macOS 15 | | ✓ |
 | UI tests, macOS 26 and 15 | | ✓ |
 | Release build and DMG (`dev-build.yml`) | only when packaging changes | ✓ |

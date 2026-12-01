@@ -10,18 +10,18 @@ on:
     paths:
       - "**.swift"
       - ".swiftlint.yml"
-      - ".swiftformat"
       - ".github/workflows/lint.yml"
   pull_request:
     branches: [main]
     paths:
       - "**.swift"
       - ".swiftlint.yml"
-      - ".swiftformat"
       - ".github/workflows/lint.yml"
 
-# Linux runners: both tools run there, and they don't wait for one of the few
-# macOS runners (ADR-0065).
+# On Linux, so it doesn't wait for one of the few macOS runners (ADR-0065).
+# SwiftFormat runs in the macOS 26 unit test job instead (tests.yml): its
+# Linux build times out on a rule (enumNamespaces) that takes milliseconds on
+# macOS.
 jobs:
   swiftlint:
     name: SwiftLint
@@ -40,34 +40,3 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/work" -w /work "$SWIFTLINT_IMAGE" \
             swiftlint lint --strict --reporter github-actions-logging
-
-  swiftformat:
-    name: SwiftFormat
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
-
-      # Pinned: a newer release picks up rules the codebase isn't formatted for.
-      - name: Install SwiftFormat
-        env:
-          SWIFTFORMAT_VERSION: "0.63.1"
-          SWIFTFORMAT_SHA256: "9e10090e0213378c68cedb42adc2c6461916a9c8e457cf452b5585b84096c333"
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/swiftformat.zip" \
-            "https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat_linux.zip"
-          echo "${SWIFTFORMAT_SHA256}  $RUNNER_TEMP/swiftformat.zip" | sha256sum -c -
-          unzip -q -o "$RUNNER_TEMP/swiftformat.zip" -d "$RUNNER_TEMP/swiftformat"
-          mv "$RUNNER_TEMP/swiftformat/swiftformat_linux" "$RUNNER_TEMP/swiftformat/swiftformat"
-          chmod +x "$RUNNER_TEMP/swiftformat/swiftformat"
-          echo "$RUNNER_TEMP/swiftformat" >> "$GITHUB_PATH"
-          "$RUNNER_TEMP/swiftformat/swiftformat" --version
-
-      - name: Check formatting
-        run: |
-          swiftformat --lint . 2>&1 || {
-            echo "::error::Code is not formatted. Run 'swiftformat .' locally and commit the changes."
-            exit 1
-          }

@@ -24,9 +24,10 @@ run mostly repeated that.
 ## Decision
 
 - **Pull requests** run:
-  - SwiftLint and SwiftFormat, on Linux runners: SwiftLint 0.65.1 in its own image, SwiftFormat
-    0.63.1's Linux build;
-  - unit tests on macOS 26.
+  - SwiftLint 0.65.1 on a Linux runner, in SwiftLint's own image;
+  - SwiftFormat 0.63.1 and the unit tests on macOS 26, in one job. SwiftFormat's Linux build timed
+    out on its `enumNamespaces` rule for a file it checks in 70 ms on macOS, so it shares the
+    macOS runner instead.
 
   The release build runs only when packaging changes (`Scripts/`, `Package.swift`,
   `Package.resolved`, `Info.plist`, entitlements, the workflow).
@@ -47,4 +48,6 @@ run mostly repeated that.
 - A regression on macOS 15, in the UI tests or in packaging can reach `main`. It shows on `main`'s
   run and is fixed in a follow-up pull request. Releases wait for `main` to be green.
 - SwiftLint on Linux could disagree with the macOS SwiftLint used locally. Both run the same version,
-  and the rules this project uses are syntax-based.
+  and on this codebase they agreed on the first run.
+- A formatting error now fails the macOS 26 unit test job, before the tests run, rather than a
+  check of its own.

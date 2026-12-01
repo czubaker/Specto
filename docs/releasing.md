@@ -68,10 +68,10 @@ Pull requests get fast checks; `main` gets the full matrix (ADR-0065). Before a 
 that `main`'s latest Test Suite and Dev Build runs passed: pull requests don't run the UI tests,
 macOS 15 or the release build.
 
-- `tests.yml` runs the unit tests on macOS 26 for pull requests. On `main`, and when run by hand
+- `tests.yml` runs the pinned SwiftFormat and the unit tests on macOS 26 for pull requests. On `main`, and when run by hand
   (`gh workflow run tests.yml --ref <branch>`), it runs them on macOS 26 and 15, along with the UI
   tests against a packaged debug build.
-- `lint.yml` runs SwiftLint and the pinned SwiftFormat on Linux.
+- `lint.yml` runs SwiftLint on Linux.
 - `dev-build.yml` packages a universal `0.0.0-dev.<sha>` build and keeps its DMG as a workflow
   artifact for 30 days. It runs on `main`, and on pull requests that change packaging.
 - `api-explorer.yml` builds the API explorer and smoke-tests it against YouTube Music.
