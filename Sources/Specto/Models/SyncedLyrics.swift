@@ -81,6 +81,12 @@ struct SyncedLyrics: Equatable {
 
     /// Compact line timing ranges passed to the playback WebView for line-boundary bridge updates.
     var bridgeLineRanges: [[String: Int]] {
+        self.bridgeLineRanges(offsetMs: 0)
+    }
+
+    /// The line ranges with every line `offsetMs` later (earlier when
+    /// negative), for a song whose lyrics run ahead of or behind the audio.
+    func bridgeLineRanges(offsetMs: Int) -> [[String: Int]] {
         self.lines.indices.map { index in
             let line = self.lines[index]
             let nextStartMs = self.lines.indices.contains(index + 1) ? self.lines[index + 1].timeInMs : Int.max
@@ -90,8 +96,19 @@ struct SyncedLyrics: Equatable {
                 Int.max
             }
             let endMs = min(naturalEndMs, nextStartMs)
-            return ["startMs": line.timeInMs, "endMs": endMs]
+            return [
+                "startMs": Self.shifted(line.timeInMs, by: offsetMs),
+                "endMs": endMs == Int.max ? Int.max : Self.shifted(endMs, by: offsetMs),
+            ]
         }
+    }
+
+    /// A time moved by an offset, held at Int's bounds instead of trapping on
+    /// an extreme timestamp.
+    static func shifted(_ timeMs: Int, by offsetMs: Int) -> Int {
+        let (sum, overflow) = timeMs.addingReportingOverflow(offsetMs)
+        guard overflow else { return sum }
+        return offsetMs > 0 ? Int.max : Int.min
     }
 }
 

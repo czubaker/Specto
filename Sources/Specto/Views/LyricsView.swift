@@ -38,6 +38,12 @@ struct LyricsView: View {
 
     @State private var lastLoadedVideoId: String?
     @State private var isLoadingFallback = false
+    /// How much later than its lyrics say this song's lines come.
+    @State private var lyricsOffset = MusicLyricsOffset.shared
+
+    private var lyricsOffsetMs: Int {
+        self.lyricsOffset.milliseconds
+    }
 
     // AI explanation state
     @State private var lyricsSummary: LyricsSummary?
@@ -69,6 +75,11 @@ struct LyricsView: View {
             .compatGlassID("lyricsPanel", in: self.lyricsNamespace)
         }
         .compatGlassTransition(.materialize)
+        // A new song's offset applies once its own lyrics load: until then
+        // the poll keeps the previous song's lines and timing.
+        .onChange(of: self.playerService.currentTrack?.videoId, initial: true) { _, newVideoId in
+            self.lyricsOffset.load(for: newVideoId)
+        }
         .onChange(of: self.playerService.currentTrack?.videoId) { _, newVideoId in
             if let videoId = newVideoId, videoId != lastLoadedVideoId {
                 // Reset explanation when track changes
@@ -102,7 +113,9 @@ struct LyricsView: View {
         if case let .synced(synced) = result {
             self.playerService.currentLyricsLineIndex = nil
             self.playerService.currentLyricsDisplayTimeMs = nil
-            SingletonPlayerWebView.shared.startLyricsPoll(lineRanges: synced.bridgeLineRanges)
+            SingletonPlayerWebView.shared.startLyricsPoll(
+                lineRanges: synced.bridgeLineRanges(offsetMs: self.lyricsOffsetMs)
+            )
         } else {
             SingletonPlayerWebView.shared.stopLyricsPoll()
             self.playerService.currentLyricsLineIndex = nil
@@ -204,16 +217,65 @@ struct LyricsView: View {
                 Divider().opacity(0.3)
             }
 
+            // The page reports the song's time; the lines are in the lyrics'
+            // time, `lyricsOffset` apart.
             SyncedLyricsDisplayView(
                 lyrics: synced,
                 currentLineIndex: self.playerService.currentLyricsLineIndex,
-                displayTimeMs: self.playerService.currentLyricsDisplayTimeMs,
+                displayTimeMs: self.playerService.currentLyricsDisplayTimeMs.map {
+                    SyncedLyrics.shifted($0, by: -self.lyricsOffsetMs)
+                },
                 onSeek: { timeMs in
-                    Task { await self.playerService.seek(to: Double(timeMs) / 1000.0) }
+                    let seconds = Double(SyncedLyrics.shifted(timeMs, by: self.lyricsOffsetMs)) / 1000.0
+                    Task { await self.playerService.seek(to: max(0, seconds)) }
                 }
             )
             .background(Color.clear)
+
+            self.lyricsOffsetControls
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
         }
+    }
+
+    /// Earlier / the offset / Later, for a song whose lyrics run ahead of or
+    /// behind the audio. The same controls as the YouTube lyrics panel.
+    private var lyricsOffsetControls: some View {
+        HStack(spacing: 2) {
+            Button {
+                self.setLyricsOffset(self.lyricsOffset.seconds - YouTubeLyricsViewModel.offsetStep)
+            } label: {
+                Image(systemName: "minus")
+            }
+            .help(String(localized: "Show Lines Earlier"))
+            .accessibilityLabel(String(localized: "Show Lines Earlier"))
+
+            Button {
+                self.setLyricsOffset(0)
+            } label: {
+                Text(YouTubeLyricsPanel.offsetText(self.lyricsOffset.seconds))
+                    .font(.caption.monospacedDigit())
+                    .frame(minWidth: 42)
+            }
+            .help(String(localized: "Lyrics Timing (click to reset)"))
+            .disabled(self.lyricsOffset.seconds == 0)
+
+            Button {
+                self.setLyricsOffset(self.lyricsOffset.seconds + YouTubeLyricsViewModel.offsetStep)
+            } label: {
+                Image(systemName: "plus")
+            }
+            .help(String(localized: "Show Lines Later"))
+            .accessibilityLabel(String(localized: "Show Lines Later"))
+        }
+        .buttonStyle(.borderless)
+        .controlSize(.small)
+    }
+
+    /// Saves the song's new offset and moves the poll's lines with it.
+    private func setLyricsOffset(_ seconds: TimeInterval) {
+        self.lyricsOffset.set(seconds)
+        self.updateLyricsPolling(for: self.syncedLyricsService.currentLyrics)
     }
 
     private func plainLyricsContentView(_ lyrics: Lyrics) -> some View {
