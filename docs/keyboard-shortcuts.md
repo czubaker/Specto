@@ -80,7 +80,8 @@ button put the window in full screen, the same as the green button (ADR-0066).
 In full screen, the watch page's video fills the screen and the rest of the page
 scrolls up from below it. While the video plays, the player bar on it fades out
 with the cursor when the pointer rests, and the toolbar stays hidden until the
-pointer reaches the top of the screen; paused, both stay. `Esc` leaves full screen.
+pointer reaches the top of the screen; paused, both stay. `Esc` leaves full screen,
+also when the window was already full screen before the video opened.
 
 With **Show Controls on Video** on (Settings → YouTube), any key press outside a
 text field reveals the watch page's on-video controls for a few seconds. With

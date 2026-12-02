@@ -33,8 +33,10 @@ video out to the floating window and, 250 ms later, made that window full screen
   - the page's scroller is hidden.
 
   `YouTubeFullView` follows the window's full screen notifications. The layout changes as the
-  window starts to grow or shrink, so the full screen animation carries it. Other pages in a full
-  screen window look as they always do.
+  window starts to grow or shrink, so the full screen animation carries it. The change itself isn't
+  animated: SwiftUI then animated the window's size against AppKit's animation, and leaving full
+  screen crashed with an AppKit layout exception. Other pages in a full screen window look as they
+  always do.
 - **Controls on the video.** Full view puts the player bar on the video, as **Show Controls on
   Video** does. It fades out with the cursor after a few idle seconds of playback, comes back when
   the pointer moves or a key is pressed, and stays while the video is paused. Scrolled down to the
@@ -48,9 +50,16 @@ video out to the floating window and, 250 ms later, made that window full screen
     itself, ten times a second, only during full view, and only on the window's own screen: a
     pointer on a display above counts as "above the top" too.
   - The traffic lights and the menu bar are macOS's in full screen: they come down at the top edge.
+  - The toolbar is shown and hidden with AppKit's `NSToolbar.isVisible`: SwiftUI's toolbar
+    visibility, once hidden in full screen, didn't bring it back. AppKit puts the toolbar back as it
+    was when a full screen transition started, so `YouTubeFullView` sets it again when the
+    transition ends.
 - **Leaving.** `Esc` leaves full screen, unless a text field has focus. So do the full view button,
   `F`, a double click, the green button and the View menu. Picture in Picture and leaving the watch
-  page keep the window full screen, with the usual page.
+  page keep the window full screen, with the usual page. `Esc` or the button pressed while the
+  window is still going into full screen takes it out once it's there, since AppKit ignores a
+  toggle mid-transition. A transition that hasn't finished after three seconds (AppKit reports a
+  failed one only to the window's delegate, which is SwiftUI's) goes by the window's own state.
 
 ## Consequences
 

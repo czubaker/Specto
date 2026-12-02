@@ -36,4 +36,13 @@ struct YouTubeFullViewTests {
         // Outside full view (any other page, or a window that isn't full screen) it shows.
         #expect(!YouTubeFullView.hidesToolbar(isActive: false, isRevealed: false, isVideoPlaying: true))
     }
+
+    @Test("A full screen transition that never finishes goes by the window after a few seconds")
+    func stalledTransitionSettles() {
+        // The animation takes under a second: full view waits for it.
+        #expect(!YouTubeFullView.settlesTransition(after: .milliseconds(800)))
+        #expect(!YouTubeFullView.settlesTransition(after: .seconds(2)))
+        // A failed entry sends no did-enter notification.
+        #expect(YouTubeFullView.settlesTransition(after: .seconds(4)))
+    }
 }

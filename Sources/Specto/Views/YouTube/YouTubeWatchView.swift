@@ -45,6 +45,8 @@ struct YouTubeWatchView: View {
     @State private var isVideoControlsRegionOnScreen = true
     /// The window this page is in, for full view.
     @State private var hostWindow: NSWindow?
+    /// This page, to full view: another watch page can take over the window.
+    @State private var fullViewPage = UUID()
     /// How many comments and related videos the page has built so far.
     @State private var commentsReveal = ScrollRowReveal(initial: 6, step: 12)
     @State private var relatedReveal = ScrollRowReveal(initial: 8, step: 12)
@@ -204,15 +206,15 @@ struct YouTubeWatchView: View {
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
-        .onChange(of: FullViewHost(window: self.hostWindow, presentsLiveSurface: self.presentsLiveSurface), initial: true) { old, new in
-            if let window = new.window, new.presentsLiveSurface {
-                self.fullView.register(window: window, player: self.youtubePlayer)
-            } else if old.presentsLiveSurface {
-                self.fullView.unregister(window: old.window)
-            }
+        .onChange(of: FullViewHost(window: self.hostWindow, presentsLiveSurface: self.presentsLiveSurface), initial: true) {
+            self.updateFullViewRegistration()
+        }
+        // Back on this page after another watch page had the window.
+        .onAppear {
+            self.updateFullViewRegistration()
         }
         .onDisappear {
-            self.fullView.unregister(window: self.hostWindow)
+            self.fullView.unregister(page: self.fullViewPage)
         }
         // Escape, or Cancel from accessibility, leaves full view.
         .onExitCommand {
@@ -1541,6 +1543,16 @@ private extension YouTubeWatchView {
     /// Whether this page shows its video in full view (ADR-0066).
     var isFullView: Bool {
         self.fullView.isActive && self.presentsLiveSurface
+    }
+
+    /// Offers full view for this page's window while the page shows the
+    /// playing video, and takes it back when the page stops showing it.
+    func updateFullViewRegistration() {
+        if let window = self.hostWindow, self.presentsLiveSurface {
+            self.fullView.register(window: window, player: self.youtubePlayer, page: self.fullViewPage)
+        } else {
+            self.fullView.unregister(page: self.fullViewPage)
+        }
     }
 
     /// The playing video, 16:9.
