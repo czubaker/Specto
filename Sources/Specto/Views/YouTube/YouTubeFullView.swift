@@ -59,9 +59,10 @@ final class YouTubeFullView {
     /// The watch page that registered last. A page that leaves after another
     /// took its place in the same window doesn't clear the newer one.
     @ObservationIgnored private var page: UUID?
-    /// When the window started going into or out of full screen, until it
-    /// got there.
-    @ObservationIgnored private var transitionStart: ContinuousClock.Instant?
+    /// Whether the window is going into or out of full screen.
+    @ObservationIgnored private var isInTransition = false
+    /// Takes the window as it is if a transition doesn't finish.
+    @ObservationIgnored private var transitionWatchdog: Task<Void, Never>?
     /// Whether Escape or the full view button came while the window was still
     /// going into full screen. AppKit ignores a toggle in the middle of a
     /// transition, so the window leaves full screen once it's there.
@@ -88,13 +89,7 @@ final class YouTubeFullView {
 
     /// Whether the window is on its way into full screen.
     private var isEnteringFullScreen: Bool {
-        self.transitionStart != nil && self.isWindowFullScreen
-    }
-
-    /// Whether a window that started going into or out of full screen
-    /// `elapsed` ago and hasn't got there should be taken as it is.
-    nonisolated static func settlesTransition(after elapsed: Duration) -> Bool {
-        elapsed > transitionTimeout
+        self.isInTransition && self.isWindowFullScreen
     }
 
     /// The watch page `page` shows the playing video in `window`.
@@ -105,9 +100,9 @@ final class YouTubeFullView {
             // The window full view leaves gets its toolbar back.
             self.showToolbar()
             self.stopObserving()
+            self.endTransition()
             self.window = window
             self.isWindowFullScreen = window.styleMask.contains(.fullScreen)
-            self.transitionStart = nil
             self.exitsAfterEntering = false
             self.observe(window)
         }
@@ -123,13 +118,18 @@ final class YouTubeFullView {
     }
 
     private func clear() {
-        self.stopObserving()
+        // A window let go of in the middle of a transition stays observed
+        // until the transition ends: AppKit then puts the toolbar back as it
+        // was when the transition started, and it's shown again.
+        if !self.isInTransition {
+            self.stopObserving()
+        }
         self.showToolbar()
+        self.endTransition()
         self.window = nil
         self.page = nil
         self.hasWatchPage = false
         self.isWindowFullScreen = false
-        self.transitionStart = nil
         self.exitsAfterEntering = false
         self.updateFullView()
     }
@@ -215,60 +215,96 @@ final class YouTubeFullView {
             (NSWindow.didExitFullScreenNotification, .didExit),
         ]
         self.windowObservers = transitions.map { name, transition in
-            center.addObserver(forName: name, object: window, queue: .main) { _ in
+            center.addObserver(forName: name, object: window, queue: .main) { [weak window] _ in
                 MainActor.assumeIsolated {
-                    self.handle(transition)
+                    guard let window else { return }
+                    self.handle(transition, of: window)
                 }
             }
         }
         self.windowObservers.append(
-            center.addObserver(forName: NSWindow.willCloseNotification, object: window, queue: .main) { _ in
+            center.addObserver(forName: NSWindow.willCloseNotification, object: window, queue: .main) { [weak window] _ in
                 MainActor.assumeIsolated {
-                    self.clear()
+                    if let window, self.window === window {
+                        self.clear()
+                    }
+                    self.stopObserving()
                 }
             }
         )
     }
 
-    private func handle(_ transition: Transition) {
-        guard let window = self.window else { return }
+    private func handle(_ transition: Transition, of window: NSWindow) {
+        guard self.window === window else {
+            // A window let go of in the middle of a transition: shown with
+            // its toolbar once the transition ends.
+            if transition == .didEnter || transition == .didExit {
+                self.stopObserving()
+                if let toolbar = window.toolbar, !toolbar.isVisible {
+                    toolbar.isVisible = true
+                }
+            }
+            return
+        }
         switch transition {
         case .willEnter:
-            self.transitionStart = .now
+            self.beginTransition(of: window)
             self.setWindowFullScreen(true)
         case .willExit:
-            self.transitionStart = .now
+            self.beginTransition(of: window)
             self.exitsAfterEntering = false
             self.setWindowFullScreen(false)
         case .didEnter, .didExit:
-            // Where the window ended up, not where it was headed.
-            self.transitionStart = nil
-            self.setWindowFullScreen(window.styleMask.contains(.fullScreen))
-            // AppKit puts the toolbar back as it was when the transition
-            // started, so a toolbar shown on the way out of full screen while
-            // the video played stayed hidden.
-            self.applyToolbarVisibility()
+            self.endTransition()
+            self.settle(window)
             if self.exitsAfterEntering {
                 self.exitsAfterEntering = false
-                // After AppKit is done with this notification.
-                Task { @MainActor [weak self] in
-                    self?.exit()
+                if window.styleMask.contains(.fullScreen) {
+                    // After AppKit is done with this notification, and only
+                    // for this window.
+                    Task { @MainActor [weak self, weak window] in
+                        guard let self, let window, self.window === window else { return }
+                        self.exit()
+                    }
                 }
             }
         }
     }
 
-    /// AppKit tells only the window's delegate, which is SwiftUI's, when
-    /// going into full screen fails, and no did-enter notification comes.
-    /// A transition that hasn't finished after a few seconds goes by the
-    /// window's own state.
-    private func settleStalledTransition(of window: NSWindow) {
-        guard let start = self.transitionStart,
-              Self.settlesTransition(after: ContinuousClock.now - start)
-        else { return }
-        self.transitionStart = nil
-        self.exitsAfterEntering = false
+    /// Takes the window as it is: where it ended up, not where it was headed.
+    private func settle(_ window: NSWindow) {
         self.setWindowFullScreen(window.styleMask.contains(.fullScreen))
+        // AppKit puts the toolbar back as it was when the transition started,
+        // so a toolbar shown on the way out of full screen while the video
+        // played stayed hidden.
+        self.applyToolbarVisibility()
+    }
+
+    /// AppKit tells only the window's delegate, which is SwiftUI's, when a
+    /// full screen transition fails, and no did-enter or did-exit
+    /// notification comes. A transition that hasn't finished after a few
+    /// seconds goes by the window's own state.
+    private func beginTransition(of window: NSWindow) {
+        self.isInTransition = true
+        self.transitionWatchdog?.cancel()
+        self.transitionWatchdog = Task { @MainActor [weak self, weak window] in
+            try? await Task.sleep(for: transitionTimeout)
+            guard !Task.isCancelled, let self, let window, self.window === window else { return }
+            self.isInTransition = false
+            self.transitionWatchdog = nil
+            // A queued Escape waits for a did-enter that may still come; a
+            // window that didn't get to full screen has nothing to leave.
+            if !window.styleMask.contains(.fullScreen) {
+                self.exitsAfterEntering = false
+            }
+            self.settle(window)
+        }
+    }
+
+    private func endTransition() {
+        self.isInTransition = false
+        self.transitionWatchdog?.cancel()
+        self.transitionWatchdog = nil
     }
 
     private func stopObserving() {
@@ -286,16 +322,14 @@ final class YouTubeFullView {
         isRevealed ? distanceFromTop <= toolbarKeepDistance : distanceFromTop <= toolbarRevealDistance
     }
 
-    /// Follows the pointer, play and pause, and a full screen transition
-    /// that doesn't finish, ten times a second while full view is on. AppKit
-    /// sends no mouse-moved events over the menu bar, where the pointer ends
-    /// up.
+    /// Follows the pointer, and play and pause, ten times a second while full
+    /// view is on. AppKit sends no mouse-moved events over the menu bar, where
+    /// the pointer ends up.
     private func startWatchingPointer() {
         self.pointerTask?.cancel()
         self.pointerTask = Task { @MainActor [weak self] in
             while !Task.isCancelled {
                 guard let self, self.isActive, let window = self.window else { return }
-                self.settleStalledTransition(of: window)
                 // Only on the window's own screen: a pointer on a display
                 // above it is "above the top" too.
                 let pointer = NSEvent.mouseLocation
