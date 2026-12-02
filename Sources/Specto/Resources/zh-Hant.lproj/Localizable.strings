@@ -1050,3 +1050,6 @@
 "YouTube Music albums and artists don’t open in YouTube Only mode." = "在「僅 YouTube」模式下無法開啟 YouTube Music 專輯和藝人。";
 "In Chrome, paste chrome://extensions into the address bar and press Return. Then turn on Developer mode in the page’s top-right corner." = "在 Chrome 的網址列中貼上 chrome://extensions 並按下 Return 鍵。然後開啟頁面右上角的「開發人員模式」。";
 "Copy Address and Open Chrome" = "拷貝網址並開啟 Chrome";
+"Original" = "原聲";
+"Audio and Captions" = "音訊和字幕";
+"Use for This Channel" = "用於此頻道";

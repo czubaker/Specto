@@ -6,14 +6,27 @@ import SwiftUI
 // audio track each work as a button of their own or inside the video
 // settings (gear) menu, wherever the customized layout puts them.
 
-/// Captions: Off plus each caption track. An inline picker gives the active
-/// row the menu's own checkmark; a Label's icon isn't drawn in macOS 26 menus.
+/// Captions: Off plus each caption track, then Use for This Channel. An
+/// inline picker gives the active row the menu's own checkmark; a Label's
+/// icon isn't drawn in macOS 26 menus.
 private struct YouTubeCaptionsPicker: View {
     @Environment(YouTubePlayerService.self) private var player
     let style: YouTubePlayerBarMenuPickerStyle
 
     var body: some View {
-        let picker = Picker(String(localized: "Closed captions"), selection: self.selection) {
+        switch self.style {
+        case .inline:
+            self.content
+        case .submenu:
+            Menu(String(localized: "Closed captions")) {
+                self.content
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        Picker(String(localized: "Closed captions"), selection: self.selection) {
             Text("Off", comment: "Captions off menu item")
                 .tag(String?.none)
             ForEach(self.player.captionTracks) { track in
@@ -21,12 +34,10 @@ private struct YouTubeCaptionsPicker: View {
                     .tag(String?.some(track.languageCode))
             }
         }
-        switch self.style {
-        case .inline:
-            picker.pickerStyle(.inline).labelsHidden()
-        case .submenu:
-            picker.pickerStyle(.menu)
-        }
+        .pickerStyle(.inline)
+        .labelsHidden()
+        Divider()
+        YouTubeChannelPlaybackToggle(kind: .captions)
     }
 
     /// The active caption track; `nil` is Off.
@@ -94,24 +105,37 @@ private struct YouTubePlaybackSpeedPicker: View {
 
 // MARK: - YouTubeAudioTrackPicker
 
+/// The original audio and each dub, then Use for This Channel.
 private struct YouTubeAudioTrackPicker: View {
     @Environment(YouTubePlayerService.self) private var player
     let style: YouTubePlayerBarMenuPickerStyle
 
     var body: some View {
-        let picker = Picker(String(localized: "Audio track"), selection: self.selection) {
+        switch self.style {
+        case .inline:
+            self.content
+        case .submenu:
+            Menu(String(localized: "Audio track")) {
+                self.content
+            }
+            .accessibilityIdentifier(AccessibilityID.YouTubeContent.audioTrackMenu)
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        Picker(String(localized: "Audio track"), selection: self.selection) {
             ForEach(self.player.audioTracks) { track in
                 Text(track.displayName).tag(track.id)
             }
         }
+        .pickerStyle(.inline)
+        .labelsHidden()
         .disabled(self.player.isShowingAd)
         .accessibilityIdentifier(AccessibilityID.YouTubeContent.audioTrackMenu)
-        switch self.style {
-        case .inline:
-            picker.pickerStyle(.inline).labelsHidden()
-        case .submenu:
-            picker.pickerStyle(.menu)
-        }
+        Divider()
+        YouTubeChannelPlaybackToggle(kind: .audio)
+            .disabled(self.player.isShowingAd)
     }
 
     private var selection: Binding<String> {

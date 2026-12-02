@@ -1052,3 +1052,6 @@
 "YouTube Music albums and artists don’t open in YouTube Only mode." = "Alben und Künstler:innen von YouTube Music öffnen sich nicht im Modus „Nur YouTube“.";
 "In Chrome, paste chrome://extensions into the address bar and press Return. Then turn on Developer mode in the page’s top-right corner." = "Füge in Chrome chrome://extensions in die Adressleiste ein und drücke den Zeilenschalter. Aktiviere dann oben rechts auf der Seite den „Entwicklermodus“.";
 "Copy Address and Open Chrome" = "Adresse kopieren und Chrome öffnen";
+"Original" = "Original";
+"Audio and Captions" = "Audio und Untertitel";
+"Use for This Channel" = "Für diesen Kanal verwenden";

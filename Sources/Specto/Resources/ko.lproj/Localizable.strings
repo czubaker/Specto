@@ -1052,3 +1052,6 @@
 "YouTube Music albums and artists don’t open in YouTube Only mode." = "YouTube Music 앨범과 아티스트는 ‘YouTube만’ 모드에서 열리지 않습니다.";
 "In Chrome, paste chrome://extensions into the address bar and press Return. Then turn on Developer mode in the page’s top-right corner." = "Chrome의 주소 표시줄에 chrome://extensions를 붙여넣고 Return 키를 누릅니다. 그런 다음 페이지 오른쪽 상단의 ‘개발자 모드’를 켭니다.";
 "Copy Address and Open Chrome" = "주소 복사 후 Chrome 열기";
+"Original" = "원본";
+"Audio and Captions" = "오디오 및 자막";
+"Use for This Channel" = "이 채널에 사용";
