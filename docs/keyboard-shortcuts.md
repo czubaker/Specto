@@ -75,8 +75,12 @@ With macOS Keyboard navigation enabled, `Tab` moves between shelf cards and each
 song's Like/Unlike control. `⇧Tab` moves in reverse. `Return` or `Space` activates
 the focused card or toggles the focused Like/Unlike control.
 
-On a YouTube video, `F` or double-clicking the video toggles Specto's full screen
-player, the same as the player bar's full screen button.
+On a YouTube video, `F` or double-clicking the video toggles full view, the same
+as the player bar's full view button (ADR-0066). The video fills the screen, the
+rest of the watch page scrolls up from below it, and the toolbar comes down with
+the menu bar when the pointer reaches the top of the screen. While the video
+plays, the player bar on it fades out with the cursor when the pointer rests.
+`Esc` leaves full view; a window you made full screen yourself stays full screen.
 
 With **Show Controls on Video** on (Settings → YouTube), any key press outside a
 text field reveals the watch page's on-video controls for a few seconds. With

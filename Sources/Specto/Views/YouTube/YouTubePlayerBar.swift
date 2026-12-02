@@ -502,10 +502,13 @@ struct YouTubePlayerBar: View {
             accessibilityID: AccessibilityID.YouTubeContent.watchFullView,
             accessibilityLabel: String(localized: "Full view"),
             icon: {
-                Image(systemName: "arrow.up.left.and.arrow.down.right")
+                Image(systemName: YouTubeFullView.shared.isActive
+                    ? "arrow.down.right.and.arrow.up.left"
+                    : "arrow.up.left.and.arrow.down.right")
                     .font(.system(size: 15, weight: .regular))
                     .frame(width: 16, height: 16)
                     .foregroundStyle(.primary)
+                    .contentTransition(.symbolEffect(.replace))
             }
         )
         .disabled(self.youtubePlayer.currentVideo == nil)
@@ -779,11 +782,7 @@ struct YouTubePlayerBar: View {
     private func toggleYouTubePictureInPicture() {
         guard !self.youtubePlayer.isWindowFullscreen else { return }
         HapticService.toggle()
-        if self.youtubePlayer.surfaceLocation == .floating {
-            self.youtubePlayer.requestPopIn()
-        } else {
-            self.youtubePlayer.popOutToWindow()
-        }
+        self.youtubePlayer.togglePictureInPicture()
     }
 }
 

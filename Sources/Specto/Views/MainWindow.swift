@@ -613,6 +613,10 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         // Each page shows its own header; the title still names the window
         // in the Window menu.
         .toolbar(removing: .title)
+        // A video's full view keeps the toolbar out of the way until the
+        // pointer reaches the top of the screen, where macOS brings down the
+        // menu bar and the traffic lights with it (ADR-0066).
+        .toolbar(YouTubeFullView.shared.hidesToolbar ? .hidden : .automatic, for: .windowToolbar)
         .toolbarBackgroundVisibility(self.isShowingFullScreenPlayer ? .hidden : .automatic, for: .windowToolbar)
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.width.rounded()
