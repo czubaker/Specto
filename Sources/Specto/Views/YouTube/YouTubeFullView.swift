@@ -250,7 +250,10 @@ final class YouTubeFullView {
             self.applyToolbarVisibility()
             if self.exitsAfterEntering {
                 self.exitsAfterEntering = false
-                self.exit()
+                // After AppKit is done with this notification.
+                Task { @MainActor [weak self] in
+                    self?.exit()
+                }
             }
         }
     }
@@ -284,8 +287,9 @@ final class YouTubeFullView {
     }
 
     /// Follows the pointer, play and pause, and a full screen transition
-    /// that doesn't finish, ten times a second while full view is on. AppKit sends no mouse-moved events over the menu bar, where
-    /// the pointer ends up.
+    /// that doesn't finish, ten times a second while full view is on. AppKit
+    /// sends no mouse-moved events over the menu bar, where the pointer ends
+    /// up.
     private func startWatchingPointer() {
         self.pointerTask?.cancel()
         self.pointerTask = Task { @MainActor [weak self] in
