@@ -63,9 +63,10 @@ enum YouTubeFeedParser {
     /// `Data` in, value types out — safe to run off the main actor (the
     /// intermediate `[String: Any]` never escapes this function).
     static func parseHomeBundle(from data: Data) throws -> YouTubeHomeBundle {
-        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+        guard let decoded = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw YTMusicError.parseError(message: "Response is not a JSON object")
         }
+        let json = YouTubeLacinkaRewriter.rewriteIfActive(decoded)
         return YouTubeHomeBundle(
             feed: Self.parse(json),
             chips: Self.parseChips(json),

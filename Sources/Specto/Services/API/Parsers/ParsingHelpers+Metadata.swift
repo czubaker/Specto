@@ -41,6 +41,13 @@ extension ParsingHelpers {
         "song", "أغنية", "titel", "canción", "morceau", "lagu", "brano", "노래", "nummer", "utwór",
         "música", "трек", "låt", "şarkı", "пісня",
         "video", "فيديو", "vídeo", "vidéo", "동영상", "wideo", "видео", "відео",
+        // Belarusian, and Czech, as YouTube Music writes them (hl=be, hl=cs).
+        "песня", "плэй-ліст", "выканаўца", "серыя", "падкаст", "відэа", "сінгл", "трэк",
+        "міні-альбом", "хіт-парад", "аўдыякніга", "эпізод",
+        "skladba", "epizoda", "hitparáda", "audiokniha",
+        // Belarusian in Łacinka, after YouTubeLacinkaRewriter.
+        "pieśnia", "płej-list", "vykanaŭca", "sieryja", "padkast", "albom", "videa", "sinhł", "trek",
+        "mini-albom", "chit-parad", "aŭdyjakniha", "epizod",
     ]
     static func isMetadataText(_ text: String) -> Bool {
         if self.isLocalizedContentTypeText(text) {

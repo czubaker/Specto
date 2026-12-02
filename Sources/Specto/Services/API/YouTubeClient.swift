@@ -340,7 +340,7 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
             guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
                 throw YTMusicError.parseError(message: "Watch response is not a JSON object")
             }
-            return WatchNextParser.parse(json)
+            return WatchNextParser.parse(YouTubeLacinkaRewriter.rewriteIfActive(json))
         }.value
         guard requestAuth.authenticated,
               let authenticationGeneration = requestAuth.authIdentityGeneration,
@@ -1308,7 +1308,7 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
             guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
                 throw YTMusicError.parseError(message: "Response is not a JSON object")
             }
-            return try parse(json)
+            return try parse(YouTubeLacinkaRewriter.rewriteIfActive(json))
         }.value
     }
 
@@ -1423,7 +1423,7 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
             guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
                 throw YTMusicError.parseError(message: "Response is not a JSON object")
             }
-            return json
+            return YouTubeLacinkaRewriter.rewriteIfActive(json)
         case let .authError(statusCode):
             self.logger.error("YouTube auth error: HTTP \(statusCode)")
             if authenticated {

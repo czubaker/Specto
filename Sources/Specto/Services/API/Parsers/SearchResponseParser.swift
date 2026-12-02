@@ -623,28 +623,33 @@ private extension SearchResponseParser {
     private static func contentKind(fromLabel label: String) -> ContentKind? {
         switch label.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
         case "song", "أغنية", "titel", "canción", "morceau", "lagu", "brano", "노래",
-             "nummer", "utwór", "música", "трек", "låt", "şarkı", "пісня":
+             "nummer", "utwór", "música", "трек", "låt", "şarkı", "пісня", "песня", "трэк", "skladba",
+             "pieśnia", "trek":
             .song
-        case "video", "فيديو", "vídeo", "vidéo", "동영상", "wideo", "видео", "відео":
+        case "video", "فيديو", "vídeo", "vidéo", "동영상", "wideo", "видео", "відео", "відэа", "videa":
             .video
-        case "album", "single", "ep", "ألبوم", "álbum", "앨범", "альбом", "albüm":
+        case "album", "single", "ep", "ألبوم", "álbum", "앨범", "альбом", "albüm", "сінгл", "міні-альбом",
+             "singl", "albom", "sinhł", "mini-albom":
             .album
         case "audiobook", "كتاب صوتي", "hörbuch", "audiolibro", "livre audio", "buku audio",
-             "오디오북", "luisterboek", "аудиокнига", "ljudbok", "sesli kitap", "аудіокнига":
+             "오디오북", "luisterboek", "аудиокнига", "ljudbok", "sesli kitap", "аудіокнига", "аўдыякніга",
+             "audiokniha", "aŭdyjakniha":
             .audiobook
         case "artist", "فنان", "interpret", "artista", "artiste", "artis", "아티스트",
-             "artiest", "artysta", "исполнитель", "sanatçı", "виконавець":
+             "artiest", "artysta", "исполнитель", "sanatçı", "виконавець", "выканаўца", "vykanaŭca":
             .artist
         case "profile", "الملف الشخصي", "profil", "perfil", "profilo", "프로필", "profiel",
              "профиль", "профіль":
             .profile
         case "playlist", "قائمة تشغيل", "lista de reproducción", "daftar putar", "재생목록",
-             "afspeellijst", "playlista", "lista de reprodução", "плейлист", "spellista", "çalma listesi":
+             "afspeellijst", "playlista", "lista de reprodução", "плейлист", "spellista", "çalma listesi",
+             "плэй-ліст", "płej-list":
             .playlist
-        case "podcast", "بودكاست", "팟캐스트", "подкаст", "podd":
+        case "podcast", "بودكاست", "팟캐스트", "подкаст", "podd", "падкаст", "padkast":
             .podcastShow
         case "episode", "podcast episode", "حلقة", "folge", "episodio", "épisode", "에피소드",
-             "aflevering", "odcinek", "episódio", "выпуск", "avsnitt", "bölüm", "епізод":
+             "aflevering", "odcinek", "episódio", "выпуск", "avsnitt", "bölüm", "епізод", "серыя", "эпізод",
+             "epizoda", "sieryja", "epizod":
             .podcastEpisode
         default:
             nil
