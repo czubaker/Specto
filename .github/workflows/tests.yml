@@ -15,6 +15,7 @@ on:
       - "Sources/**"
       - "Scripts/**"
       - "Tests/**"
+      - ".swiftformat"
       - ".github/workflows/tests.yml"
   pull_request:
     branches: [main]
@@ -26,9 +27,13 @@ on:
       - "Sources/**"
       - "Scripts/**"
       - "Tests/**"
+      - ".swiftformat"
       - ".github/workflows/tests.yml"
   workflow_dispatch:
 
+# Pull requests get the fast check: SwiftFormat and unit tests on macOS 26. Pushes to main and
+# manual runs (`gh workflow run tests.yml --ref <branch>`) get the full matrix:
+# unit and UI tests on macOS 26 and 15 (ADR-0065).
 jobs:
   macos_unit_tests:
     name: macOS Unit Tests (${{ matrix.os }})
@@ -39,8 +44,8 @@ jobs:
       matrix:
         # macos-15 covers the Sequoia fallback paths (LegacyFallbackViews,
         # `else` branches of LiquidGlassCompat). macos-26 covers the Tahoe
-        # Liquid Glass paths.
-        os: [macos-26, macos-15]
+        # Liquid Glass paths. Pull requests run macos-26 only.
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["macos-26"]' || '["macos-26", "macos-15"]') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
@@ -70,6 +75,25 @@ jobs:
       - name: Show Swift version
         run: swift --version
 
+      # Formatting, on this job's runner rather than one of its own: pull
+      # requests wait for only one macOS runner (ADR-0065). Pinned: a newer
+      # release picks up rules the codebase isn't formatted for.
+      - name: Check formatting (SwiftFormat)
+        if: matrix.os == 'macos-26'
+        env:
+          SWIFTFORMAT_VERSION: "0.63.1"
+          SWIFTFORMAT_SHA256: "385ef1a263ba28685157b98c5536b9c9105e124518f28b7ef8a2bee4b167eaeb"
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/swiftformat.zip" \
+            "https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat.zip"
+          echo "${SWIFTFORMAT_SHA256}  $RUNNER_TEMP/swiftformat.zip" | shasum -a 256 -c -
+          unzip -q -o "$RUNNER_TEMP/swiftformat.zip" -d "$RUNNER_TEMP/swiftformat"
+          "$RUNNER_TEMP/swiftformat/swiftformat" --version
+          "$RUNNER_TEMP/swiftformat/swiftformat" --lint . 2>&1 || {
+            echo "::error::Code is not formatted. Run 'swiftformat .' locally and commit the changes."
+            exit 1
+          }
+
       - name: Cache SPM dependencies
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -94,6 +118,8 @@ jobs:
 
   macos_ui_tests:
     name: macOS UI Tests (${{ matrix.os }})
+    # The slowest jobs: not on pull requests.
+    if: github.event_name != 'pull_request'
     timeout-minutes: 30
     runs-on: ${{ matrix.os }}
     strategy:

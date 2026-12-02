@@ -16,14 +16,14 @@ on:
       - "Tests/**"
       - "Scripts/**"
       - ".github/workflows/dev-build.yml"
+  # Pull requests package the app only when they change how it's packaged;
+  # main packages every change (ADR-0065).
   pull_request:
     paths:
-      - "**.swift"
       - "Package.swift"
+      - "Package.resolved"
       - "Info.plist"
       - "Specto.entitlements"
-      - "Sources/**"
-      - "Tests/**"
       - "Scripts/**"
       - ".github/workflows/dev-build.yml"
   workflow_dispatch:

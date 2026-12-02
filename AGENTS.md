@@ -31,7 +31,9 @@ swiftlint --strict && swiftformat .      # Lint & format
 
 A code change is done when these pass for the code you touched. Stay CLI-first; use Xcode or `xcodebuild` only for UI tests, runtime debugging, screenshots, or scheme-specific investigation.
 
-CI pins the SwiftFormat version in `.github/workflows/lint.yml`; format with that version, since newer releases can rewrite unrelated files.
+CI pins the SwiftFormat version in `.github/workflows/tests.yml`; format with that version, since newer releases can rewrite unrelated files.
+
+Pull requests run only SwiftLint, SwiftFormat and the macOS 26 unit tests in CI; `main` runs the full matrix, with the UI tests and macOS 15 (ADR-0065). Before merging UI-heavy or macOS 15-sensitive work, run the full matrix on the branch with `gh workflow run tests.yml --ref <branch>`.
 
 `.swiftformat` uses `--self insert`: in static methods call other static methods as `Self.methodName()`, and in instance methods write `self.property` explicitly.
 

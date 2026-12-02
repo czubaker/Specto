@@ -601,30 +601,16 @@ Right-click WebView → Inspect Element
 
 ## Continuous Integration
 
-### GitHub Actions Workflow
+GitHub Actions runs fast checks on pull requests and the full matrix on `main` (ADR-0065):
 
-CI can use Xcode-specific commands for macOS runner parity. Keep this separate from the default local CLI loop above.
+| | Pull request | `main`, or `gh workflow run tests.yml --ref <branch>` |
+|---|---|---|
+| SwiftLint (Linux) | ✓ | ✓ |
+| SwiftFormat and unit tests, macOS 26 | ✓ | ✓ |
+| Unit tests, macOS 15 | | ✓ |
+| UI tests, macOS 26 and 15 | | ✓ |
+| Release build and DMG (`dev-build.yml`) | only when packaging changes | ✓ |
 
-```yaml
-name: Build & Test
-
-on: [push, pull_request]
-
-jobs:
-  build:
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_26.2.app/Contents/Developer
-
-      - name: Build
-        run: xcodebuild -scheme Specto -destination 'platform=macOS' build
-
-      - name: Test
-        run: xcodebuild -scheme Specto -destination 'platform=macOS' test
-
-      - name: Lint
-        run: swiftlint --strict
-```
+Run the full matrix on a branch before merging UI-heavy or macOS 15-sensitive work. The workflows
+are in `.github/workflows/`; [`old-ci.md`](old-ci.md) describes the earlier CI, which ran every job
+on every pull request.

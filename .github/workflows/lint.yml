@@ -10,66 +10,33 @@ on:
     paths:
       - "**.swift"
       - ".swiftlint.yml"
-      - ".swiftformat"
       - ".github/workflows/lint.yml"
   pull_request:
     branches: [main]
     paths:
       - "**.swift"
       - ".swiftlint.yml"
-      - ".swiftformat"
       - ".github/workflows/lint.yml"
 
+# On Linux, so it doesn't wait for one of the few macOS runners (ADR-0065).
+# SwiftFormat runs in the macOS 26 unit test job instead (tests.yml): its
+# Linux build times out on a rule (enumNamespaces) that takes milliseconds on
+# macOS.
 jobs:
   swiftlint:
     name: SwiftLint
-    runs-on: macos-26
+    runs-on: ubuntu-latest
     timeout-minutes: 10
 
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
 
-      - name: Cache Homebrew
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            /usr/local/Homebrew
-            ~/Library/Caches/Homebrew
-          key: ${{ runner.os }}-homebrew-swiftlint
-
-      - name: Install SwiftLint
-        run: brew install swiftlint
-
+      # Pinned to the version used locally, in SwiftLint's own image (it
+      # carries the Swift runtime SwiftLint needs on Linux).
       - name: Run SwiftLint
-        run: |
-          swiftlint lint --strict --reporter github-actions-logging
-
-  swiftformat:
-    name: SwiftFormat
-    runs-on: macos-26
-    timeout-minutes: 10
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
-
-      # Pinned: an unpinned Homebrew install picks up new rules the codebase isn't formatted for.
-      - name: Install SwiftFormat
         env:
-          SWIFTFORMAT_VERSION: "0.63.1"
-          SWIFTFORMAT_SHA256: "385ef1a263ba28685157b98c5536b9c9105e124518f28b7ef8a2bee4b167eaeb"
+          SWIFTLINT_IMAGE: ghcr.io/realm/swiftlint:0.65.1
         run: |
-          curl -fsSL -o "$RUNNER_TEMP/swiftformat.zip" \
-            "https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat.zip"
-          echo "${SWIFTFORMAT_SHA256}  $RUNNER_TEMP/swiftformat.zip" | shasum -a 256 -c -
-          unzip -q -o "$RUNNER_TEMP/swiftformat.zip" -d "$RUNNER_TEMP/swiftformat"
-          echo "$RUNNER_TEMP/swiftformat" >> "$GITHUB_PATH"
-          "$RUNNER_TEMP/swiftformat/swiftformat" --version
-
-      - name: Check formatting
-        run: |
-          swiftformat --lint . 2>&1 || {
-            echo "::error::Code is not formatted. Run 'swiftformat .' locally and commit the changes."
-            exit 1
-          }
+          docker run --rm -v "$PWD:/work" -w /work "$SWIFTLINT_IMAGE" \
+            swiftlint lint --strict --reporter github-actions-logging
