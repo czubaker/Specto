@@ -15,128 +15,170 @@ private let toolbarKeepDistance: CGFloat = 90
 
 // MARK: - YouTubeFullView
 
-/// Full view for the video on the watch page (ADR-0066): the main window's own
-/// full screen, with the video filling it. The rest of the watch page scrolls
-/// up from below, the toolbar comes down with the menu bar at the top of the
-/// screen, and the player bar sits on the video, fading out with the cursor
-/// while the pointer rests. Escape leaves it.
+/// Full view for the video on the watch page (ADR-0066). It is the main
+/// window's full screen: the green button, the View menu, the player bar's full
+/// view button, `F` and a double click on the video all turn it on and off.
+/// While the window is full screen with a watch page showing the playing video,
+/// the page lays out for full view: the video fills the screen, the rest of the
+/// page scrolls up from below, and the player bar sits on the video, fading out
+/// with the cursor while the pointer rests during playback. The toolbar stays
+/// out of the way while the video plays, coming down with the menu bar at the
+/// top of the screen, and stays put while it's paused, like the player bar.
+/// Escape leaves full screen.
 ///
-/// It used to pop the video out to the floating window and make that window
-/// full screen. In a main window that was already full screen, that failed and
-/// left the video floating, as Picture in Picture.
+/// Full view used to pop the video out and make the floating window full
+/// screen. In a main window that was already full screen, that failed and left
+/// the video floating, as Picture in Picture.
 @MainActor
 @Observable
 final class YouTubeFullView {
     static let shared = YouTubeFullView()
 
-    /// Whether the watch page shows its video in full view.
-    private(set) var isActive = false
+    /// Whether the window with the watch page is full screen, or on its way
+    /// there.
+    private(set) var isWindowFullScreen = false
+
+    /// Whether a watch page shows the playing video.
+    private(set) var hasWatchPage = false
+
+    /// Whether the watch page lays out for full view: its window is full
+    /// screen.
+    var isActive: Bool {
+        self.hasWatchPage && self.isWindowFullScreen
+    }
 
     /// Whether the pointer is at the top of the screen in full view, which
     /// brings the toolbar down.
     private(set) var isToolbarRevealed = false
 
-    /// Whether the window hides its toolbar: in full view, until the pointer
-    /// reaches the top of the screen.
-    var hidesToolbar: Bool {
-        self.isActive && !self.isToolbarRevealed
-    }
-
     /// The window the watch page with the playing video is in.
     @ObservationIgnored private weak var window: NSWindow?
-    /// Whether full view put the window in full screen, and so takes it out.
-    /// A window the user made full screen stays full screen.
-    @ObservationIgnored private var enteredWindowFullScreen = false
+    /// The player, for whether the video plays.
+    @ObservationIgnored private weak var player: YouTubePlayerService?
     @ObservationIgnored private var windowObservers: [NSObjectProtocol] = []
     @ObservationIgnored private var escapeMonitor: Any?
     @ObservationIgnored private var pointerTask: Task<Void, Never>?
 
     private init() {}
 
-    /// Whether full view can open: a watch page with the playing video is on
-    /// screen.
+    /// Whether full view can open from the player: a watch page with the
+    /// playing video is on screen.
     var isAvailable: Bool {
         self.window != nil
     }
 
-    /// The watch page showing the playing video, in this window.
-    func register(window: NSWindow) {
-        guard self.window !== window else { return }
-        if self.isActive {
-            self.exit()
-        }
-        self.window = window
+    /// Whether the window hides its toolbar: in full view while the video
+    /// plays, until the pointer reaches the top of the screen.
+    nonisolated static func hidesToolbar(isActive: Bool, isRevealed: Bool, isVideoPlaying: Bool) -> Bool {
+        isActive && isVideoPlaying && !isRevealed
     }
 
-    /// The watch page stopped showing the playing video in this window.
+    /// The watch page showing the playing video, in this window.
+    func register(window: NSWindow, player: YouTubePlayerService) {
+        self.player = player
+        guard self.window !== window else { return }
+        self.stopObserving()
+        self.window = window
+        self.hasWatchPage = true
+        self.isWindowFullScreen = window.styleMask.contains(.fullScreen)
+        self.observe(window)
+        self.updateFullView()
+    }
+
+    /// The watch page stopped showing the playing video in this window. The
+    /// window stays as it is: full screen is the window's, not the page's.
     func unregister(window: NSWindow?) {
         guard window == nil || self.window === window else { return }
-        if self.isActive {
-            self.exit()
-        }
-        self.window = nil
-    }
-
-    func toggle() {
-        if self.isActive {
-            self.exit()
-        } else {
-            self.enter()
-        }
-    }
-
-    func enter() {
-        guard !self.isActive, let window = self.window else { return }
-        self.isActive = true
-        self.isToolbarRevealed = false
-        self.observe(window)
-        self.installEscapeMonitor()
-        self.startWatchingPointer()
-        // The scene hides the toolbar until the pointer reaches the top of
-        // the screen while full view is on (SpectoApp).
-        if window.styleMask.contains(.fullScreen) {
-            self.enteredWindowFullScreen = false
-        } else {
-            self.enteredWindowFullScreen = true
-            window.toggleFullScreen(nil)
-        }
-    }
-
-    func exit() {
-        guard self.isActive else { return }
-        self.isActive = false
-        self.isToolbarRevealed = false
-        self.removeEscapeMonitor()
-        self.pointerTask?.cancel()
-        self.pointerTask = nil
-        if self.enteredWindowFullScreen, let window = self.window, window.styleMask.contains(.fullScreen) {
-            window.toggleFullScreen(nil)
-        }
-        self.enteredWindowFullScreen = false
         self.stopObserving()
+        self.showToolbar()
+        self.window = nil
+        self.hasWatchPage = false
+        self.isWindowFullScreen = false
+        self.updateFullView()
+    }
+
+    /// The full view button, `F` and a double click: the window's full
+    /// screen, the same as the green button.
+    func toggle() {
+        self.window?.toggleFullScreen(nil)
+    }
+
+    /// Leaves full screen.
+    func exit() {
+        guard let window = self.window, window.styleMask.contains(.fullScreen) else { return }
+        window.toggleFullScreen(nil)
+    }
+
+    /// Starts or stops what full view needs: Escape, and the pointer for the
+    /// toolbar.
+    private func updateFullView() {
+        if self.isActive {
+            self.installEscapeMonitor()
+            self.startWatchingPointer()
+        } else {
+            self.removeEscapeMonitor()
+            self.pointerTask?.cancel()
+            self.pointerTask = nil
+            self.isToolbarRevealed = false
+            self.showToolbar()
+        }
+    }
+
+    /// Shows or hides the window's toolbar for full view. AppKit's own
+    /// switch: SwiftUI's toolbar visibility, once hidden in a full screen
+    /// window, didn't bring the toolbar back.
+    private func applyToolbarVisibility() {
+        guard let toolbar = self.window?.toolbar else { return }
+        let hides = Self.hidesToolbar(
+            isActive: self.isActive,
+            isRevealed: self.isToolbarRevealed,
+            isVideoPlaying: self.player?.isPlaying ?? false
+        )
+        if toolbar.isVisible == hides {
+            toolbar.isVisible = !hides
+        }
+    }
+
+    private func showToolbar() {
+        if let toolbar = self.window?.toolbar, !toolbar.isVisible {
+            toolbar.isVisible = true
+        }
+    }
+
+    private func setWindowFullScreen(_ isFullScreen: Bool) {
+        guard self.isWindowFullScreen != isFullScreen else { return }
+        // The page changes layout as the window starts to grow or shrink, so
+        // the full screen animation carries it.
+        withAnimation(.easeInOut(duration: 0.3)) {
+            self.isWindowFullScreen = isFullScreen
+        }
+        self.updateFullView()
     }
 
     // MARK: - Window
 
     private func observe(_ window: NSWindow) {
-        self.stopObserving()
         let center = NotificationCenter.default
-        self.windowObservers = [
-            // Leaving full screen another way (the green button, the View
-            // menu) leaves full view too.
-            center.addObserver(forName: NSWindow.didExitFullScreenNotification, object: window, queue: .main) { _ in
+        let changes: [(Notification.Name, Bool)] = [
+            (NSWindow.willEnterFullScreenNotification, true),
+            (NSWindow.didEnterFullScreenNotification, true),
+            (NSWindow.willExitFullScreenNotification, false),
+            (NSWindow.didExitFullScreenNotification, false),
+        ]
+        self.windowObservers = changes.map { name, isFullScreen in
+            center.addObserver(forName: name, object: window, queue: .main) { _ in
                 MainActor.assumeIsolated {
-                    guard self.isActive else { return }
-                    self.enteredWindowFullScreen = false
-                    self.exit()
+                    self.setWindowFullScreen(isFullScreen)
                 }
-            },
+            }
+        }
+        self.windowObservers.append(
             center.addObserver(forName: NSWindow.willCloseNotification, object: window, queue: .main) { _ in
                 MainActor.assumeIsolated {
                     self.unregister(window: nil)
                 }
-            },
-        ]
+            }
+        )
     }
 
     private func stopObserving() {
@@ -154,8 +196,9 @@ final class YouTubeFullView {
         isRevealed ? distanceFromTop <= toolbarKeepDistance : distanceFromTop <= toolbarRevealDistance
     }
 
-    /// Follows the pointer ten times a second while full view is on. AppKit
-    /// sends no mouse-moved events over the menu bar, where it ends up.
+    /// Follows the pointer, and play and pause, ten times a second while full
+    /// view is on. AppKit sends no mouse-moved events over the menu bar, where
+    /// the pointer ends up.
     private func startWatchingPointer() {
         self.pointerTask?.cancel()
         self.pointerTask = Task { @MainActor [weak self] in
@@ -169,10 +212,10 @@ final class YouTubeFullView {
                 let reveals = isOnScreen
                     && Self.revealsToolbar(distanceFromTop: distance, isRevealed: self.isToolbarRevealed)
                 if reveals != self.isToolbarRevealed {
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        self.isToolbarRevealed = reveals
-                    }
+                    self.isToolbarRevealed = reveals
                 }
+                // Also follows play and pause: paused, the toolbar stays.
+                self.applyToolbarVisibility()
                 try? await Task.sleep(for: .milliseconds(100))
             }
         }

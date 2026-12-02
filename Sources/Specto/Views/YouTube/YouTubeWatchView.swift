@@ -206,7 +206,7 @@ struct YouTubeWatchView: View {
         }
         .onChange(of: FullViewHost(window: self.hostWindow, presentsLiveSurface: self.presentsLiveSurface), initial: true) { old, new in
             if let window = new.window, new.presentsLiveSurface {
-                self.fullView.register(window: window)
+                self.fullView.register(window: window, player: self.youtubePlayer)
             } else if old.presentsLiveSurface {
                 self.fullView.unregister(window: old.window)
             }

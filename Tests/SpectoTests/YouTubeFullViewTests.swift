@@ -25,4 +25,15 @@ struct YouTubeFullViewTests {
         #expect(YouTubeFullView.revealsToolbar(distanceFromTop: 90, isRevealed: true))
         #expect(!YouTubeFullView.revealsToolbar(distanceFromTop: 120, isRevealed: true))
     }
+
+    @Test("The toolbar hides only in full view while the video plays")
+    func toolbarHidesWhilePlaying() {
+        #expect(YouTubeFullView.hidesToolbar(isActive: true, isRevealed: false, isVideoPlaying: true))
+        // Paused, it stays, like the player bar.
+        #expect(!YouTubeFullView.hidesToolbar(isActive: true, isRevealed: false, isVideoPlaying: false))
+        // The pointer at the top brings it down.
+        #expect(!YouTubeFullView.hidesToolbar(isActive: true, isRevealed: true, isVideoPlaying: true))
+        // Outside full view (any other page, or a window that isn't full screen) it shows.
+        #expect(!YouTubeFullView.hidesToolbar(isActive: false, isRevealed: false, isVideoPlaying: true))
+    }
 }

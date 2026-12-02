@@ -1,4 +1,4 @@
-# ADR-0066: YouTube full view in the main window
+# ADR-0066: YouTube full view is the main window's full screen
 
 ## Status
 
@@ -7,8 +7,7 @@ Accepted.
 ## Context
 
 Full view (the player bar's full view button, `F`, or a double click on the video) popped the
-video out to the floating window and, 250 ms later, made that window full screen. Three problems
-came with it:
+video out to the floating window and, 250 ms later, made that window full screen. Problems:
 
 - **A full screen main window broke it.** When the main window was already full screen (the green
   button), the floating window's full screen request failed, and the video stayed in the floating
@@ -17,35 +16,47 @@ came with it:
   and the toolbar (tabs, notifications, search, account) were out of reach until full view closed.
   On youtube.com, scrolling a full screen video brings the page up from below.
 - **Escape didn't leave it.**
+- **Two kinds of full screen.** The green button gave a full screen window with the usual page;
+  full view gave a video-only full screen. The maintainer wanted one full screen that behaves like
+  full view.
 
 ## Decision
 
-- **Full view is the main window's own full screen.** `YouTubeFullView` puts the main window in
-  full screen, or uses it as it is when the user already made it full screen. It knows the window
-  from the watch page that shows the playing video. While the video plays in the floating window,
-  full view still makes that window full screen, as before.
-- **The watch page lays out for full view.** The video fills the screen (its height comes from the
-  scroll view, with black around a video of another shape), and the rest of the page follows below
-  it in the same scroll view. Scrolling brings it up. The page's scroller is hidden.
+- **One full screen: the main window's.** The green button, View → Enter Full Screen, the full view
+  button, `F` and a double click all toggle the main window's full screen. While the video plays in
+  the floating window, full view still makes that window full screen, as before.
+- **The watch page lays out for it.** While its window is full screen and it shows the playing
+  video, the watch page lays out as full view:
+  - the video fills the screen (its height comes from the scroll view, with black around a video of
+    another shape);
+  - the rest of the page follows below it in the same scroll view, and scrolling brings it up;
+  - the page's scroller is hidden.
+
+  `YouTubeFullView` follows the window's full screen notifications. The layout changes as the
+  window starts to grow or shrink, so the full screen animation carries it. Other pages in a full
+  screen window look as they always do.
 - **Controls on the video.** Full view puts the player bar on the video, as **Show Controls on
-  Video** does. It fades out with the cursor after a few idle seconds of playback, and comes back
-  when the pointer moves or a key is pressed. Scrolled down to the page, the bar goes back to the
-  bottom of the window.
-- **The toolbar comes down from the top.** The window hides its toolbar in full view. While the
-  pointer is at the top of the window's screen, where macOS brings down the menu bar and the
-  traffic lights, the toolbar shows, and it hides again when the pointer moves more than 90 points
-  down. SwiftUI's `windowToolbarFullScreenVisibility(.onHover)` and AppKit's `autoHideToolbar`
-  presentation option had no effect on this window, so `YouTubeFullView` follows the pointer
-  itself, ten times a second, and only while full view is on.
-- **Leaving full view.** `Esc` leaves it, unless a text field has focus. So do the full view button,
-  `F` and a double click again, leaving the watch page, Picture in Picture, and the window's own
-  exit from full screen. A window that full view made full screen leaves full screen with it; a
-  window the user made full screen stays full screen.
+  Video** does. It fades out with the cursor after a few idle seconds of playback, comes back when
+  the pointer moves or a key is pressed, and stays while the video is paused. Scrolled down to the
+  page, the bar goes back to the bottom of the window.
+- **The toolbar follows the same rule.** While the video plays, the window hides its toolbar.
+  While the pointer is at the top of the window's screen, where macOS brings down the menu bar and
+  the traffic lights, the toolbar shows, and it hides again when the pointer moves more than 90
+  points down. While the video is paused, it stays, like the player bar.
+  - SwiftUI's `windowToolbarFullScreenVisibility(.onHover)` and AppKit's `autoHideToolbar`
+    presentation option had no effect on this window. So `YouTubeFullView` follows the pointer
+    itself, ten times a second, only during full view, and only on the window's own screen: a
+    pointer on a display above counts as "above the top" too.
+  - The traffic lights and the menu bar are macOS's in full screen: they come down at the top edge.
+- **Leaving.** `Esc` leaves full screen, unless a text field has focus. So do the full view button,
+  `F`, a double click, the green button and the View menu. Picture in Picture and leaving the watch
+  page keep the window full screen, with the usual page.
 
 ## Consequences
 
 - The PiP-instead-of-full-screen bug can't happen for the watch page: nothing is moved to another
   window.
+- Full view and the window's full screen can't disagree: they're the same state.
 - The pointer check runs ten times a second during full view. It reads the pointer's position and
   changes state only at the top edge.
 - The floating window keeps its own full screen, without the page below or the toolbar: it has
