@@ -29,6 +29,11 @@ Specto has no Apple Developer ID, so releases are ad-hoc signed and not notarize
    ```
 
 4. Sign the DMG and add it to `appcast.xml` (see [Signing a release](#signing-a-release)).
+5. Point the Homebrew cask at the release (see [Homebrew](#homebrew)):
+
+   ```bash
+   Scripts/update-homebrew-cask.sh 1.0.0
+   ```
 
 ## Updates (Sparkle)
 
@@ -61,6 +66,12 @@ After `swift build` has downloaded Sparkle's tools, sign the DMG with the key fr
 - `<sparkle:releaseNotesLink>` pointing at the GitHub release
 
 Commit it to `main` after the release is published (the asset must exist first); Sparkle sees it within minutes.
+
+## Homebrew
+
+`brew install --cask czubaker/tap/specto` installs Specto from the tap [czubaker/homebrew-tap](https://github.com/czubaker/homebrew-tap), a repository holding only `Casks/specto.rb` (ADR-0061). The cask is marked `auto_updates`, so `brew upgrade` leaves Specto to Sparkle, and it clears the quarantine flag on the installed app, because Specto isn't notarized.
+
+`Scripts/update-homebrew-cask.sh VERSION` sets the cask's version and SHA-256 to the release's DMG and pushes the change to the tap. Before it does, it downloads the DMG attached to the GitHub release and checks it against the signature in `appcast.xml` on `main`, which only Specto's private update key can make, so run it after the appcast is pushed. It also checks the DMG against `.build/release/Specto-VERSION.dmg` when that's still there. It needs `gh` signed in with push access to the tap, the update key in the Keychain, and Sparkle's `sign_update` from `swift build`. It leaves pre-releases out, and moves the cask to an older version only with `ALLOW_DOWNGRADE=1`. Homebrew users get the new version on their next `brew install` or `brew upgrade --greedy`; everyone else gets it from Sparkle as usual.
 
 ## CI
 
