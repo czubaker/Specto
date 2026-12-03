@@ -70,6 +70,9 @@ struct YouTubeWatchView: View {
     var body: some View {
         ScrollViewReader { scrollProxy in
             self.page
+                // Full view's bar is the screen's: at its bottom, over the
+                // video and over the page scrolled up under it.
+                .youtubeInlineVideoControls(isEnabled: self.showsControlsOverFullView)
                 // Full view opens on the video, wherever the page was scrolled.
                 .onChange(of: self.isFullView) { _, isFullView in
                     if isFullView {
@@ -165,7 +168,8 @@ struct YouTubeWatchView: View {
             // As far below the toolbar's buttons as from the window's sides;
             // in full view the video starts at the top of the screen.
             .padding(.top, self.isFullView ? 0 : DetailContentLayout.topPadding(belowToolbarButtons: Self.pageInset))
-            .padding(.bottom, 20)
+            // In full view the end of the page scrolls up above the bar.
+            .padding(.bottom, self.isFullView ? 20 + YouTubeInlineControlsVisibility.controlsRegionHeight : 20)
         }
         // Full view hides the toolbar until the pointer reaches the top, so
         // the video takes the space it keeps, and the screen shows no
@@ -295,7 +299,7 @@ struct YouTubeWatchView: View {
             self.youtubePlayer.inlineSurfaceWillDisappear(videoId: self.video.videoId)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .youtubePlayerBarInset(isHidden: self.showsControlsOnVideo)
+        .youtubePlayerBarInset(isHidden: self.hidesBottomPlayerBar)
     }
 
     // MARK: - Video Surface
@@ -314,15 +318,31 @@ struct YouTubeWatchView: View {
     /// covers the page, so the bottom bar (outside both) takes over while it's
     /// open.
     private var showsControlsOnVideo: Bool {
-        (self.settings.showYouTubeControlsOnVideo || self.isFullView)
+        self.settings.showYouTubeControlsOnVideo
+            && !self.isFullView
             && self.presentsLiveSurface
             && self.isVideoControlsRegionOnScreen
             && !self.viewModel.ask.isExpanded
     }
 
+    /// Whether the player controls sit at the bottom of the screen in full
+    /// view, wherever the page is scrolled: handing them from the video to
+    /// the window's bar as the video scrolled away made the bar jump. Ask
+    /// Gemini disables and covers the page, so the window's bar takes over
+    /// while it's open.
+    private var showsControlsOverFullView: Bool {
+        self.isFullView && !self.viewModel.ask.isExpanded
+    }
+
+    /// Whether the window's bottom bar gives way to controls on the video or
+    /// over full view.
+    private var hidesBottomPlayerBar: Bool {
+        self.showsControlsOnVideo || self.showsControlsOverFullView
+    }
+
     /// Height of the bottom bar inset while it is shown.
     private var bottomPlayerBarHeight: CGFloat {
-        self.showsControlsOnVideo ? 0 : YouTubeInlineControlsVisibility.controlsRegionHeight
+        self.hidesBottomPlayerBar ? 0 : YouTubeInlineControlsVisibility.controlsRegionHeight
     }
 
     /// Whether this view's video is currently playing in the floating window.
@@ -334,7 +354,8 @@ struct YouTubeWatchView: View {
     @ViewBuilder
     private var videoSurface: some View {
         if self.presentsLiveSurface, self.isFullView {
-            // The screen, black around the video; the bar sits at its bottom.
+            // The screen, black around the video; the bar sits at the
+            // screen's bottom, over the page (`body`).
             // Only its height comes from the screen: sizing the width to the
             // scroll view as well fed the scroller's width back into the
             // layout, and the page grew wider on every pass.
@@ -344,7 +365,6 @@ struct YouTubeWatchView: View {
             }
             .frame(maxWidth: .infinity)
             .containerRelativeFrame(.vertical)
-            .youtubeInlineVideoControls(isEnabled: self.showsControlsOnVideo)
         } else if self.presentsLiveSurface {
             // Clean video surface — playback is controlled from the Liquid
             // Glass player bar, at the bottom of the window or on the video.

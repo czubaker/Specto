@@ -39,8 +39,10 @@ video out to the floating window and, 250 ms later, made that window full screen
   always do.
 - **Controls on the video.** Full view puts the player bar on the video, as **Show Controls on
   Video** does. It fades out with the cursor after a few idle seconds of playback, comes back when
-  the pointer moves or a key is pressed, and stays while the video is paused. Scrolled down to the
-  page, the bar goes back to the bottom of the window.
+  the pointer moves or a key is pressed, and stays while the video is paused. The bar belongs to the
+  screen, not the video: it stays at the bottom of the screen as the page scrolls up under it, by
+  the same rules. Handing it from the video to the window's own bar once the video scrolled away
+  made it jump.
 - **The toolbar follows the same rule.** While the video plays, the window hides its toolbar.
   While the pointer is at the top of the window's screen, where macOS brings down the menu bar and
   the traffic lights, the toolbar shows, and it hides again when the pointer moves more than 90
