@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Testing
 @testable import Specto
@@ -182,6 +183,42 @@ struct AppTourTests {
         tour.mount(.search)
         await self.settle()
         #expect(tour.presented?.anchor == .search)
+    }
+
+    @Test("Switching to another app holds the tour, and the popover's step comes back")
+    func switchingAppsKeepsTheStep() async {
+        let tour = self.makeTour()
+        tour.restart()
+        tour.beginSteps()
+        tour.mount(.search)
+        await self.settle()
+        #expect(tour.presented?.anchor == .search)
+
+        tour.isAppActive = false
+        #expect(tour.presented == nil)
+        // The popover closes for the switch only after Specto hears of it.
+        tour.popoverDidClose(for: .search)
+        tour.mount(.tabs)
+        await self.settle()
+        #expect(tour.presented == nil)
+        #expect(tour.shownInRun == 0)
+        #expect(tour.pending.contains(TourEntry(anchor: .search)))
+
+        tour.isAppActive = true
+        await self.settle()
+        #expect(tour.presented?.anchor == .tabs)
+        #expect(tour.remainingOnScreen == 2)
+    }
+
+    @Test("The tour hears when Specto stops and starts being the active app")
+    func followsAppActivation() {
+        let center = NotificationCenter()
+        let tour = self.makeTour()
+        tour.followAppActivation(notificationCenter: center)
+        center.post(name: NSApplication.didResignActiveNotification, object: nil)
+        #expect(!tour.isAppActive)
+        center.post(name: NSApplication.didBecomeActiveNotification, object: nil)
+        #expect(tour.isAppActive)
     }
 
     @Test("Quitting with the welcome card up brings it back, not the popovers")

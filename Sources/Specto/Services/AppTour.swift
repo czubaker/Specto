@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Observation
 
@@ -214,9 +215,9 @@ enum TourPlanner {
 /// runs it again. After an update, the controls a release changed get their
 /// popovers once.
 ///
-/// A step shows only while its control is on screen and nothing else holds
-/// the window; one whose control isn't there waits for it, so the player bar's
-/// step comes up the first time something plays.
+/// A step shows only while its control is on screen, Specto is the active app
+/// and nothing else holds the window; one whose control isn't there waits for
+/// it, so the player bar's step comes up the first time something plays.
 @MainActor
 @Observable
 final class AppTour {
@@ -240,16 +241,22 @@ final class AppTour {
     var isBlocked = false {
         didSet {
             guard self.isBlocked != oldValue else { return }
-            if self.isBlocked {
-                self.presentationTask?.cancel()
-                self.presented = nil
-            } else {
-                self.schedulePresentation()
-            }
+            self.holdDidChange()
+        }
+    }
+
+    /// Whether Specto is the active app. While it isn't, the tour waits, and
+    /// the popover that's up goes away with its step still to show: switching
+    /// apps closes it, and that isn't having seen it.
+    var isAppActive = true {
+        didSet {
+            guard self.isAppActive != oldValue else { return }
+            self.holdDidChange()
         }
     }
 
     @ObservationIgnored private var mountedAnchors: [TourAnchor: Int] = [:]
+    @ObservationIgnored private var activationObservers: [NSObjectProtocol] = []
     @ObservationIgnored private var presentationTask: Task<Void, Never>?
     @ObservationIgnored private let store: TourProgressStore
     @ObservationIgnored private let presentationDelay: Duration
@@ -271,7 +278,27 @@ final class AppTour {
     /// tests run without the tour.
     static func prepareAtLaunch() {
         guard !UITestConfig.isUITestMode else { return }
+        self.shared.followAppActivation()
         self.shared.prepareForLaunch(isFreshInstall: LaunchHistory.isFreshInstall)
+    }
+
+    /// Keeps `isAppActive` up to date. Specto hears that it's no longer active
+    /// before a popover closes for it, so the step isn't counted as seen.
+    func followAppActivation(notificationCenter: NotificationCenter = .default) {
+        guard self.activationObservers.isEmpty else { return }
+        let changes = [
+            (NSApplication.didResignActiveNotification, false),
+            (NSApplication.didBecomeActiveNotification, true),
+        ]
+        self.activationObservers = changes.map { name, isActive in
+            // A nil queue runs the block as the notification is posted, on
+            // the main thread, before the popover hears of the switch.
+            notificationCenter.addObserver(forName: name, object: nil, queue: nil) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.isAppActive = isActive
+                }
+            }
+        }
     }
 
     /// Decides what this launch shows. A new person's first launch also counts
@@ -380,13 +407,29 @@ final class AppTour {
     /// The next step to show: the first in the catalog's order that's still
     /// to show and whose control is on screen.
     var nextEntry: TourEntry? {
-        guard !self.showsWelcome, !self.isBlocked else { return nil }
+        guard !self.showsWelcome, !self.isHeld else { return nil }
         for step in self.steps() where self.isMounted(step.anchor) {
             if let entry = self.pending.first(where: { $0.anchor == step.anchor }) {
                 return entry
             }
         }
         return nil
+    }
+
+    /// Whether something holds the tour: a sheet, or another app in front.
+    private var isHeld: Bool {
+        self.isBlocked || !self.isAppActive
+    }
+
+    /// Takes the popover down while the tour is held, its step still to
+    /// show, and brings it back once nothing holds it.
+    private func holdDidChange() {
+        if self.isHeld {
+            self.presentationTask?.cancel()
+            self.presented = nil
+        } else {
+            self.schedulePresentation()
+        }
     }
 
     private func setPending(_ entries: [TourEntry]) {
