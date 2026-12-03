@@ -15,7 +15,19 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
 </p>
 
----
+<p align="center">
+  <a href="https://github.com/czubaker/Specto/releases/latest"><b>Download</b></a>
+  &nbsp;·&nbsp;
+  <a href="#with-homebrew"><b>Homebrew</b></a>
+  &nbsp;·&nbsp;
+  <a href="#features"><b>Features</b></a>
+  &nbsp;·&nbsp;
+  <a href="#private-by-design"><b>Privacy</b></a>
+</p>
+
+<p align="center">
+  <img src="docs/images/screenshots/music-home.webp" alt="Specto showing YouTube Music's Home, with section tabs in the toolbar and the player bar at the bottom" width="900">
+</p>
 
 Specto puts YouTube and YouTube Music in one Mac app that looks and behaves like it belongs on macOS: section tabs in the toolbar instead of a sidebar, an account menu under your avatar, a player bar you can arrange yourself, and keyboard shortcuts for everything. Playback runs in WebKit with your own Google account, so Premium, your library, and your recommendations work as they do on the web, without the web page around them.
 
@@ -24,6 +36,11 @@ Specto puts YouTube and YouTube Music in one Mac app that looks and behaves like
 ## Features
 
 ### YouTube
+
+<p align="center">
+  <img src="docs/images/screenshots/youtube-watch.webp" alt="A YouTube watch page in Specto: the video, its description, and related videos beside it" width="49%">
+  <img src="docs/images/screenshots/youtube-channel.webp" alt="A YouTube channel page in Specto, with its banner, About, and a grid of videos" width="49%">
+</p>
 
 - **Everything you watch, one click away** — Home, Subscriptions, Watch Later, History, Playlists, and Shorts as toolbar tabs; Explore and Liked Videos one switch away. Tabs you hide stay in the account menu.
 - **A watch page made for the Mac** — chapters, a description with clickable timestamps and links, comments with replies, live chat, related videos, and an autoplay countdown you control.
@@ -37,6 +54,11 @@ Specto puts YouTube and YouTube Music in one Mac app that looks and behaves like
 
 ### YouTube Music
 
+<p align="center">
+  <img src="docs/images/screenshots/now-playing.webp" alt="Specto's full screen player with the album artwork, seek bar and playback controls" width="49%">
+  <img src="docs/images/screenshots/music-artist-light.webp" alt="An artist page in Specto in Light Mode, with top songs and the player bar" width="49%">
+</p>
+
 - **Your whole library** — Home, Explore, Charts, Liked Music, Library, and History as tabs; Moods & Genres, New Releases, and Podcasts when you want them.
 - **Queue and lyrics** side by side with what's playing, with synced lyrics and AI explanations on macOS 26.
 - **Smart Shuffle** that blends in suggestions, at a pace you set.
@@ -45,6 +67,10 @@ Specto puts YouTube and YouTube Music in one Mac app that looks and behaves like
 - **Command bar** (⌘K) — ask for music in plain language with Apple Intelligence on macOS 26.
 
 ### Made for macOS
+
+<p align="center">
+  <img src="docs/images/screenshots/quarter.webp" alt="Specto in a small window, a quarter of a MacBook screen, with tabs, artwork and the full player bar" width="49%">
+</p>
 
 - **Liquid Glass** on macOS 26 with a native fallback on macOS 15.
 - **Your toolbar, your player bar** — pick and order the tabs, arrange the player bar's controls and details, choose what the watch page shows, zoom the video grid.
@@ -55,6 +81,8 @@ Specto puts YouTube and YouTube Music in one Mac app that looks and behaves like
 - **Add-ons, only when you want them** — [uBlock Origin Lite](https://github.com/uBlockOrigin/uBOL-home) and [SponsorBlock](https://github.com/ajayyy/SponsorBlock), downloaded from their official releases only when you turn them on and removed completely when you turn them off; other [WebKit extensions](docs/extensions.md) too.
 - **20 languages** — Arabic, Belarusian (Cyrillic and Łacinka), Chinese (Simplified and Traditional), Czech, Dutch, English, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Spanish, Swedish, Turkish, and Ukrainian.
 - **One app or two** — show both YouTube and YouTube Music, or just one of them.
+- **Tiles anywhere** — the window gets as small as a quarter of a MacBook screen, so it fits beside other apps in tiling layouts or half the screen; the watch page turns into one column when it's narrow.
+- **Light and dark**, following the system or set in View → Appearance.
 
 ### Private by design
 

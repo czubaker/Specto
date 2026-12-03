@@ -102,3 +102,4 @@ What becomes easier or more difficult because of this change?
 | [0065](0065-fast-pull-request-checks.md) | Fast pull request checks, the full matrix on main | Accepted |
 | [0066](0066-youtube-full-view-in-the-main-window.md) | YouTube full view is the main window's full screen | Accepted |
 | [0067](0067-specto-tour.md) | The Specto tour: first launch, and what an update changed | Accepted |
+| [0068](0068-quarter-screen-window.md) | The main window fits a quarter of a MacBook screen | Accepted |
