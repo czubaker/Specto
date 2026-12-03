@@ -127,9 +127,10 @@ private struct YouTubePagePlayerBarInsetModifier: ViewModifier {
 // MARK: - Inline Video Controls
 
 extension View {
-    /// Overlays the YouTube player bar on the docked watch-page video. The bar
-    /// appears when the pointer moves over the video or a key is pressed, and
-    /// fades out (hiding the cursor) after a few idle seconds of playback.
+    /// Overlays the YouTube player bar on the docked watch-page video, or on
+    /// the whole page in full view. The bar appears when the pointer moves
+    /// over it or a key is pressed, and fades out (hiding the cursor) after a
+    /// few idle seconds of playback.
     func youtubeInlineVideoControls(isEnabled: Bool) -> some View {
         self.modifier(YouTubeInlineVideoControlsModifier(isEnabled: isEnabled))
     }
