@@ -1248,6 +1248,10 @@ extension YouTubePlayerService {
         /// The caption track the page shows: its code, empty while captions
         /// are off, or nil when the player can't say yet.
         var captionTrack: String?
+        /// When the user started this playback in the page (a click on the
+        /// video, a key the player handles), while it plays; nil for a play
+        /// the page started on its own.
+        var userPlayStartedAtMilliseconds: Double?
         var eventIssuedAtMilliseconds: Double?
         var playbackOccurrence: YouTubePlaybackOccurrence?
     }
@@ -1256,6 +1260,7 @@ extension YouTubePlayerService {
     func updatePlaybackState(_ update: PlaybackUpdate) {
         self.recordPostConclusionAutoplayTransitionIfNeeded(update)
         guard self.acceptsPlaybackOccurrence(update.playbackOccurrence) else { return }
+        self.resumeForUserStartedPagePlayback(update)
         let reconciledPlayingState = self.reconciledPlayingState(for: update)
         guard self.currentVideo != nil else {
             if reconciledPlayingState.wasSuppressed {
@@ -1621,6 +1626,35 @@ extension YouTubePlayerService {
             isShort: current.isShort,
             watchedPercent: current.watchedPercent
         )
+    }
+
+    /// A play the user started in the page after their last pause from
+    /// Specto's controls lifts that pause, like the play button. Otherwise the
+    /// pause took back every play the page started, so a click on the video
+    /// played it for a frame and paused it again. A play from before that
+    /// pause is the page catching up and stays paused. The page is already
+    /// playing, and this update confirms it; the rest of the update handles
+    /// it as any playback the page starts (music yields, a pending reload
+    /// runs).
+    private func resumeForUserStartedPagePlayback(_ update: PlaybackUpdate) {
+        guard update.isPlaying,
+              self.isExplicitPauseIntentActive,
+              self.currentVideo != nil,
+              let startedAt = update.userPlayStartedAtMilliseconds,
+              Self.isUserPlay(startedAt: startedAt, after: self.youtubePlaybackIntentIssuedAtMilliseconds)
+        else { return }
+        self.beginYouTubePlaybackIntent(issuedAtMilliseconds: startedAt)
+        self.autoplayRecoveryRequestGeneration &+= 1
+        self.desiredPlaybackIntent = .playing
+        self.isExplicitPauseIntentActive = false
+        self.isAwaitingResumeConfirmation = false
+        self.hasObservedPausedMedia = false
+    }
+
+    /// Whether a play the user started in the page at `startedAt` came after
+    /// Specto's last play or pause command, issued at `lastCommandAt`.
+    nonisolated static func isUserPlay(startedAt: Double, after lastCommandAt: Double) -> Bool {
+        startedAt.isFinite && startedAt > lastCommandAt
     }
 
     private func reconciledPlayingState(for update: PlaybackUpdate) -> (
