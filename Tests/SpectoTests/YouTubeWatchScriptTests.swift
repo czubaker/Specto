@@ -649,6 +649,64 @@ struct YouTubeWatchScriptTests {
         #expect(context.evaluateScript("postedMessages[0].isPlaying").toBool() == false)
     }
 
+    @Test("A play right after trusted input is the user's; autoplay and scripted clicks aren't")
+    func userStartedPlayIsMarked() throws {
+        let context = try self.makeObserverContext(paused: true)
+        try self.evaluate(
+            """
+            var windowListeners = {};
+            window.addEventListener = function(name, handler) {
+                (windowListeners[name] = windowListeners[name] || []).push(handler);
+            };
+            function fireWindowEvent(name, trusted) {
+                (windowListeners[name] || []).forEach(function(handler) {
+                    handler({ type: name, isTrusted: trusted });
+                });
+            }
+            function firePlaybackEvent(name, paused) {
+                video.paused = paused;
+                (videoListeners[name] || []).forEach(function(handler) {
+                    handler({ type: name, currentTarget: video });
+                });
+            }
+            function lastUserPlay() {
+                return postedMessages[postedMessages.length - 1].userPlayInputAtMilliseconds;
+            }
+            """,
+            in: context
+        )
+        try self.evaluate(YouTubeWatchWebView.observerScript, in: context)
+
+        // A click on the video, and the player plays: the play carries the
+        // click's time.
+        try self.evaluate("fireWindowEvent('pointerdown', true); now += 100; firePlaybackEvent('play', false);", in: context)
+        #expect(context.evaluateScript("lastUserPlay()").toDouble() == 1000)
+
+        try self.evaluate("firePlaybackEvent('pause', true);", in: context)
+        #expect(context.evaluateScript("lastUserPlay() === null").toBool())
+
+        // Playing again moments later still carries that click's time, so
+        // Specto can tell it came before a pause of its own.
+        try self.evaluate("now += 300; firePlaybackEvent('play', false);", in: context)
+        #expect(context.evaluateScript("lastUserPlay()").toDouble() == 1000)
+        try self.evaluate("firePlaybackEvent('pause', true);", in: context)
+
+        // YouTube plays on its own, long after any input.
+        try self.evaluate("now += 5000; firePlaybackEvent('play', false);", in: context)
+        #expect(context.evaluateScript("lastUserPlay() === null").toBool())
+
+        // A script's click isn't the user's.
+        try self.evaluate("firePlaybackEvent('pause', true); fireWindowEvent('click', false); now += 10; firePlaybackEvent('play', false);", in: context)
+        #expect(context.evaluateScript("lastUserPlay() === null").toBool())
+
+        // Input from before the clock was set back doesn't count, and still
+        // doesn't once the clock catches up with it.
+        try self.evaluate("firePlaybackEvent('pause', true); fireWindowEvent('pointerdown', true); now -= 500; firePlaybackEvent('play', false);", in: context)
+        #expect(context.evaluateScript("lastUserPlay() === null").toBool())
+        try self.evaluate("firePlaybackEvent('pause', true); now += 700; firePlaybackEvent('play', false);", in: context)
+        #expect(context.evaluateScript("lastUserPlay() === null").toBool())
+    }
+
     @Test("Rediscovered attached video only posts when video identity changes")
     func rediscoveredAttachedVideoPostsOnlyWhenIdentityChanges() throws {
         let context = try self.makeObserverContext(paused: true)

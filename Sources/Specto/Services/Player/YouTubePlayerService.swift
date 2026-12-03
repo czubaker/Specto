@@ -144,7 +144,18 @@ final class YouTubePlayerService {
     /// Explicit native pause dominates late playing samples until the next native
     /// resume/new-watch intent. Natural end is intentionally separate so genuine
     /// same-document autoplay can still become authoritative.
-    @ObservationIgnored private var isExplicitPauseIntentActive = false
+    @ObservationIgnored private var isExplicitPauseIntentActive = false {
+        didSet {
+            if self.isExplicitPauseIntentActive {
+                self.explicitPauseIntentActivatedAtMilliseconds = Date().timeIntervalSince1970 * 1000
+            }
+        }
+    }
+
+    /// When an explicit pause last took hold, including holds that issue no
+    /// pause command (a deferred reload, teardown). Page input from before it
+    /// can't lift it.
+    @ObservationIgnored private var explicitPauseIntentActivatedAtMilliseconds: Double = 0
     @ObservationIgnored private var isAwaitingResumeConfirmation = false
 
     private struct ExplicitStartTarget {
@@ -635,33 +646,6 @@ final class YouTubePlayerService {
         self.deferCurrentVideoReload(resumeAtOverride: resumeAtOverride)
     }
 
-    /// Preserves the newly selected native video when its provisional WebView
-    /// load is intentionally cancelled (for example, switching sources mid-load).
-    /// The outgoing page belongs to the previous video and must not be restored
-    /// as authoritative; resume reloads the selected video instead.
-    func handleWebNavigationCancellation(resumeAtOverride: Double? = nil) {
-        self.deferCurrentVideoReload(resumeAtOverride: resumeAtOverride)
-    }
-
-    private func deferCurrentVideoReload(resumeAtOverride: Double? = nil) {
-        guard let currentVideo = self.currentVideo else { return }
-        self.pendingPausedIdentityReloadVideoId = currentVideo.videoId
-        self.pendingPausedIdentityReloadResumeAt = resumeAtOverride
-            ?? self.interruptionResumeAt(for: currentVideo.videoId)
-        self.userUpdatedPendingPausedIdentityReloadSeek = false
-        self.isIdentityReloadInFlight = false
-        self.desiredPlaybackIntent = .paused
-        // A navigation may have finished before its media became ready, leaving
-        // no tracked load for the controller to cancel. Keep late playing
-        // samples from re-authorizing that document or consuming the deferred
-        // reload before an explicit user resume.
-        self.isExplicitPauseIntentActive = true
-        self.isAwaitingResumeConfirmation = false
-        self.hasObservedPausedMedia = true
-        self.isPlaying = false
-        self.finishPlaybackLoading()
-    }
-
     /// Toggles play/pause.
     func playPause() {
         self.beginYouTubePlaybackIntent()
@@ -1150,6 +1134,37 @@ final class YouTubePlayerService {
     private var pauseInPlaceOnDisappear = false
 }
 
+// MARK: - Deferred Reloads
+
+extension YouTubePlayerService {
+    /// Preserves the newly selected native video when its provisional WebView
+    /// load is intentionally cancelled (for example, switching sources mid-load).
+    /// The outgoing page belongs to the previous video and must not be restored
+    /// as authoritative; resume reloads the selected video instead.
+    func handleWebNavigationCancellation(resumeAtOverride: Double? = nil) {
+        self.deferCurrentVideoReload(resumeAtOverride: resumeAtOverride)
+    }
+
+    private func deferCurrentVideoReload(resumeAtOverride: Double? = nil) {
+        guard let currentVideo = self.currentVideo else { return }
+        self.pendingPausedIdentityReloadVideoId = currentVideo.videoId
+        self.pendingPausedIdentityReloadResumeAt = resumeAtOverride
+            ?? self.interruptionResumeAt(for: currentVideo.videoId)
+        self.userUpdatedPendingPausedIdentityReloadSeek = false
+        self.isIdentityReloadInFlight = false
+        self.desiredPlaybackIntent = .paused
+        // A navigation may have finished before its media became ready, leaving
+        // no tracked load for the controller to cancel. Keep late playing
+        // samples from re-authorizing that document or consuming the deferred
+        // reload before an explicit user resume.
+        self.isExplicitPauseIntentActive = true
+        self.isAwaitingResumeConfirmation = false
+        self.hasObservedPausedMedia = true
+        self.isPlaying = false
+        self.finishPlaybackLoading()
+    }
+}
+
 extension YouTubePlayerService {
     private func beginPlaybackLoading() {
         self.playbackLoadingTimeoutTask?.cancel()
@@ -1248,6 +1263,10 @@ extension YouTubePlayerService {
         /// The caption track the page shows: its code, empty while captions
         /// are off, or nil when the player can't say yet.
         var captionTrack: String?
+        /// When the user input that started this playback in the page
+        /// happened (a click on the video, a key the player handles), while
+        /// it plays; nil for a play the page started on its own.
+        var userPlayInputAtMilliseconds: Double?
         var eventIssuedAtMilliseconds: Double?
         var playbackOccurrence: YouTubePlaybackOccurrence?
     }
@@ -1256,6 +1275,7 @@ extension YouTubePlayerService {
     func updatePlaybackState(_ update: PlaybackUpdate) {
         self.recordPostConclusionAutoplayTransitionIfNeeded(update)
         guard self.acceptsPlaybackOccurrence(update.playbackOccurrence) else { return }
+        self.resumeForUserStartedPagePlayback(update)
         let reconciledPlayingState = self.reconciledPlayingState(for: update)
         guard self.currentVideo != nil else {
             if reconciledPlayingState.wasSuppressed {
@@ -1621,6 +1641,43 @@ extension YouTubePlayerService {
             isShort: current.isShort,
             watchedPercent: current.watchedPercent
         )
+    }
+
+    /// A play the user started in the page, with input after Specto's last
+    /// pause (from its controls, or a hold such as a deferred reload), lifts
+    /// that pause, like the play button.
+    /// Otherwise the pause took back every play the page started, so a click
+    /// on the video played it for a frame and paused it again. A play from
+    /// input before that pause stays paused: the page catching up, or the
+    /// page playing again on the strength of an older click. The page is already
+    /// playing, and this update confirms it; the rest of the update handles
+    /// it as any playback the page starts (music yields, a pending reload
+    /// runs).
+    private func resumeForUserStartedPagePlayback(_ update: PlaybackUpdate) {
+        guard update.isPlaying,
+              self.isExplicitPauseIntentActive,
+              self.currentVideo != nil,
+              let inputAt = update.userPlayInputAtMilliseconds,
+              Self.isUserPlay(
+                  inputAt: inputAt,
+                  after: max(self.youtubePlaybackIntentIssuedAtMilliseconds, self.explicitPauseIntentActivatedAtMilliseconds),
+                  now: Date().timeIntervalSince1970 * 1000
+              )
+        else { return }
+        self.beginYouTubePlaybackIntent(issuedAtMilliseconds: inputAt)
+        self.autoplayRecoveryRequestGeneration &+= 1
+        self.desiredPlaybackIntent = .playing
+        self.isExplicitPauseIntentActive = false
+        self.isAwaitingResumeConfirmation = false
+        self.hasObservedPausedMedia = false
+    }
+
+    /// Whether the user input at `inputAt` that started a play in the page
+    /// came after Specto's last play or pause command, issued at
+    /// `lastCommandAt`. The page reads the same clock as Specto, so input
+    /// from later than `now` isn't real and doesn't count.
+    nonisolated static func isUserPlay(inputAt: Double, after lastCommandAt: Double, now: Double) -> Bool {
+        inputAt.isFinite && inputAt > lastCommandAt && inputAt <= now
     }
 
     private func reconciledPlayingState(for update: PlaybackUpdate) -> (

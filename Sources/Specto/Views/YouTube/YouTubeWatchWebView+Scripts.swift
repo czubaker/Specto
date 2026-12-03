@@ -50,6 +50,35 @@ extension YouTubeWatchWebView {
             \(PlaybackAdDetectionScript.observation)
             const refreshAdObserver = observeAdStateChanges(function() { sendUpdate(true); });
 
+            // When a state update was sent, for ordering it against Specto's
+            // commands.
+            function epochMilliseconds() {
+                return (typeof performance !== 'undefined'
+                    && Number.isFinite(performance.timeOrigin)
+                    && typeof performance.now === 'function')
+                    ? performance.timeOrigin + performance.now()
+                    : Date.now();
+            }
+
+            // A play the user starts in the page (a click on the video, a key
+            // the player handles) is theirs, like Specto's play button: it
+            // follows real input by moments. Only trusted input counts, so
+            // Specto's own scripts and YouTube's autoplay can't pass for it.
+            // The play carries the input's time, so Specto can tell whether
+            // the input came after its own last pause. Wall time, like
+            // Specto's: WebKit's `performance.now()` stops while the Mac
+            // sleeps, and after a sleep a click looked older than the pause.
+            const USER_PLAY_INPUT_WINDOW_MS = 1000;
+            if (!window.__spectoTracksUserInput && typeof window.addEventListener === 'function') {
+                window.__spectoTracksUserInput = true;
+                window.__spectoLastUserInputAt = -Infinity;
+                ['pointerdown', 'pointerup', 'click', 'keydown'].forEach(function(type) {
+                    window.addEventListener(type, function(event) {
+                        if (event.isTrusted) { window.__spectoLastUserInputAt = Date.now(); }
+                    }, true);
+                });
+            }
+
             function moviePlayer() {
                 return document.getElementById('movie_player');
             }
@@ -185,12 +214,11 @@ extension YouTubeWatchWebView {
                         pendingSeekVideoId: pendingSeekVideoId,
                         pendingSeekAttempt: pendingSeekAttempt,
                         nativePausePending: nativePausePending,
-                        captionTrack: currentCaptionTrackCode()
-                        ,eventIssuedAtMilliseconds: (typeof performance !== 'undefined'
-                            && Number.isFinite(performance.timeOrigin)
-                            && typeof performance.now === 'function')
-                            ? performance.timeOrigin + performance.now()
-                            : Date.now()
+                        captionTrack: currentCaptionTrackCode(),
+                        userPlayInputAtMilliseconds: (!video.paused
+                            && typeof window.__spectoUserPlayInputAt === 'number')
+                            ? window.__spectoUserPlayInputAt : null,
+                        eventIssuedAtMilliseconds: epochMilliseconds()
                     });
                     if (pendingSeekApplied) window.__spectoPendingSeekApplied = false;
                     if (pendingSeekFailed) window.__spectoPendingSeekFailed = false;
@@ -524,6 +552,15 @@ extension YouTubeWatchWebView {
             function handlePlaybackStarted(event) {
                 const video = eventVideo(event);
                 if (!video) return;
+                if (event && event.type === 'play') {
+                    const inputAt = window.__spectoLastUserInputAt;
+                    const inputAge = Date.now() - inputAt;
+                    // Input from before the clock was set back doesn't count,
+                    // now or once the clock catches up with it.
+                    if (inputAge < 0) { window.__spectoLastUserInputAt = -Infinity; }
+                    window.__spectoUserPlayInputAt =
+                        inputAge >= 0 && inputAge <= USER_PLAY_INPUT_WINDOW_MS ? inputAt : null;
+                }
                 bindVideoIdentity(video, false);
                 armEndedOccurrence(video);
                 enforceVolume(video);
@@ -535,6 +572,7 @@ extension YouTubeWatchWebView {
                 if (!video) return;
                 if (event && event.type === 'pause') {
                     window.__spectoNativePausePending = false;
+                    window.__spectoUserPlayInputAt = null;
                 }
                 if (event && (event.type === 'loadedmetadata' || event.type === 'canplay')) {
                     bindVideoIdentity(video, true);
@@ -967,6 +1005,8 @@ extension YouTubeWatchWebView {
                     return 'playing';
                 } else {
                     window.__spectoNativePausePending = true;
+                    // Input from before Specto's pause can't start the next play.
+                    window.__spectoLastUserInputAt = -Infinity;
                     video.pause();
                     return 'paused';
                 }
@@ -995,8 +1035,12 @@ extension YouTubeWatchWebView {
         self.webView?.evaluateJavaScript(
             """
             (function() {
-                window.__spectoNativePausePending = true;
+                // Input from before Specto's pause can't start the next play.
+                window.__spectoLastUserInputAt = -Infinity;
                 const video = document.querySelector('#movie_player video') || document.querySelector('video');
+                // A paused video fires no pause event to clear the mark, so
+                // no pause is pending.
+                window.__spectoNativePausePending = !video || !video.paused;
                 if (video && !video.paused) { video.pause(); }
             })();
             """,
