@@ -343,10 +343,11 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         .frame(minWidth: MainWindowLayout.minimumWidth, minHeight: MainWindowLayout.minimumHeight)
     }
 
-    /// The tour's welcome card, once the window shows its content (ADR-0067).
+    /// The tour's welcome card, once the window shows its content and
+    /// nothing else holds it, as for the tour's popovers (ADR-0067).
     private var showsTourWelcome: Binding<Bool> {
         Binding {
-            self.tour.showsWelcome && !self.authService.state.isInitializing && self.whatsNewToPresent == nil
+            self.tour.showsWelcome && !self.isTourBlocked
         } set: { isPresented in
             if !isPresented, self.tour.showsWelcome {
                 self.tour.skip()

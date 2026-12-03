@@ -20,6 +20,9 @@ private struct TourAnchorModifier: ViewModifier {
     let isEnabled: Bool
 
     @State private var tour = AppTour.shared
+    /// The step this control's popover last showed, kept while it closes so
+    /// its card doesn't empty out or turn into the next step's.
+    @State private var shownEntry: TourEntry?
 
     func body(content: Content) -> some View {
         if self.isEnabled {
@@ -33,11 +36,25 @@ private struct TourAnchorModifier: ViewModifier {
         content
             .onAppear { self.tour.mount(self.anchor) }
             .onDisappear { self.tour.unmount(self.anchor) }
+            .onChange(of: self.tour.presented) { _, presented in
+                if let presented, presented.anchor == self.anchor {
+                    self.shownEntry = presented
+                }
+            }
             .popover(isPresented: self.isPresented, arrowEdge: self.arrowEdge) {
-                if let entry = self.tour.presented, let step = self.tour.step(for: entry) {
+                if let entry = self.entry, let step = self.tour.step(for: entry) {
                     TourStepCard(step: step, entry: entry, tour: self.tour)
                 }
             }
+    }
+
+    /// This control's step: the one up, or while the popover closes, the one
+    /// it showed.
+    private var entry: TourEntry? {
+        if let presented = self.tour.presented, presented.anchor == self.anchor {
+            return presented
+        }
+        return self.shownEntry
     }
 
     private var isPresented: Binding<Bool> {
