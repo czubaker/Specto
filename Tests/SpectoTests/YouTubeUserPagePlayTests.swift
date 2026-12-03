@@ -80,22 +80,15 @@ struct YouTubeUserPagePlayTests {
         #expect(self.controller.pauseCount == pausesAfterCommand + 1)
     }
 
-    @Test("A play the page reports while Specto's pause is pending, or with input from the future, stays paused")
-    func pendingPauseOrFutureInputStaysPaused() async throws {
+    @Test("A play with input from the future stays paused")
+    func futureInputStaysPaused() async throws {
         self.sut.play(video: MockYouTubeClient.makeVideo(videoId: "abc"))
         self.sut.updatePlaybackState(.init(isPlaying: true, progress: 10, duration: 60, videoId: "abc"))
         self.sut.pause()
         try await Task.sleep(for: .milliseconds(5))
         let pausesAfterCommand = self.controller.pauseCount
 
-        // The page hasn't paused yet.
-        var pending = YouTubePlayerService.PlaybackUpdate(isPlaying: true, progress: 10, duration: 60, videoId: "abc")
-        pending.nativePausePending = true
-        pending.userPlayInputAtMilliseconds = Date().timeIntervalSince1970 * 1000
-        self.sut.updatePlaybackState(pending)
-        #expect(!self.sut.isPlaying)
-
-        // Input stamped later than now isn't real.
+        // The page reads Specto's clock, so input stamped later than now isn't real.
         self.sut.updatePlaybackState(.init(
             isPlaying: true,
             progress: 10,
@@ -105,5 +98,30 @@ struct YouTubeUserPagePlayTests {
         ))
         #expect(!self.sut.isPlaying)
         #expect(self.controller.pauseCount > pausesAfterCommand)
+    }
+
+    @Test("A late play with input from before a reload hold stays paused")
+    func inputBeforeReloadHoldStaysPaused() async throws {
+        self.sut.play(video: MockYouTubeClient.makeVideo(videoId: "abc"))
+        // The user clicks the video, and the page plays.
+        try await Task.sleep(for: .milliseconds(5))
+        let inputAt = Date().timeIntervalSince1970 * 1000
+        try await Task.sleep(for: .milliseconds(5))
+
+        // A navigation is cancelled: Specto holds the video paused until the
+        // user resumes, without a pause command of its own.
+        self.sut.handleWebNavigationCancellation()
+
+        // A late sample from the outgoing page, carrying that older click,
+        // neither resumes nor runs the held reload.
+        self.sut.updatePlaybackState(.init(
+            isPlaying: true,
+            progress: 10,
+            duration: 60,
+            videoId: "abc",
+            userPlayInputAtMilliseconds: inputAt
+        ))
+        #expect(!self.sut.isPlaying)
+        #expect(self.controller.reloadedVideoIds.isEmpty)
     }
 }

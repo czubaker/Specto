@@ -1035,10 +1035,12 @@ extension YouTubeWatchWebView {
         self.webView?.evaluateJavaScript(
             """
             (function() {
-                window.__spectoNativePausePending = true;
                 // Input from before Specto's pause can't start the next play.
                 window.__spectoLastUserInputAt = -Infinity;
                 const video = document.querySelector('#movie_player video') || document.querySelector('video');
+                // A paused video fires no pause event to clear the mark, so
+                // no pause is pending.
+                window.__spectoNativePausePending = !video || !video.paused;
                 if (video && !video.paused) { video.pause(); }
             })();
             """,
