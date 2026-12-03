@@ -105,9 +105,10 @@ struct FullScreenPlayerView: View {
     }
 
     static func artworkSize(for size: CGSize, columnWidth: CGFloat) -> CGFloat {
-        // Leave room below the artwork for title, seek bar and controls. The
-        // floor keeps a window at its smallest (MainWindowLayout) from
-        // pushing the artwork up under the top capsules.
+        // Leave room below the artwork for title, seek bar and controls. They
+        // take about 180 points, and the top capsules about 56 above, so a
+        // window at its smallest (392 points, MainWindowLayout) still fits
+        // the floor's 120 below the capsules; the 330 is a roomier margin.
         let byHeight = size.height - 330
         let byWidth = columnWidth - 120
         return max(120, min(byHeight, byWidth, 560))

@@ -105,9 +105,9 @@ struct YouTubeWatchView: View {
                     }
 
                 // Below the video: title/metadata + chapters/comments down the
-                // left, the related rail down the right, or below them when
-                // the window is narrow. In full view it's below the screen,
-                // and comes up as the page scrolls.
+                // left, the related rail down the right; in a narrow window,
+                // one column with the rail before the comments. In full view
+                // it's below the screen, and comes up as the page scrolls.
                 // Each part shows unless the user hid it (Customize Watch Page).
                 let columns = self.stacksSideColumn
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: 24))
@@ -141,7 +141,10 @@ struct YouTubeWatchView: View {
                             self.chaptersSection
                         }
 
-                        if self.shows(.comments) {
+                        // Beside the rail, comments end this column; below
+                        // it they come last, as on YouTube's narrow page, so
+                        // their endless pages don't push the rail out of reach.
+                        if self.shows(.comments), !self.stacksSideColumn {
                             if showsMetadata || showsChapters {
                                 Divider()
                             }
@@ -173,6 +176,13 @@ struct YouTubeWatchView: View {
                         }
                         .frame(width: self.stacksSideColumn ? nil : Self.sideColumnWidth)
                         .frame(maxWidth: self.stacksSideColumn ? .infinity : nil, alignment: .leading)
+                    }
+
+                    if self.shows(.comments), self.stacksSideColumn {
+                        VStack(alignment: .leading, spacing: 16) {
+                            Divider()
+                            self.commentsSection
+                        }
                     }
                 }
                 .onGeometryChange(for: Bool.self) { proxy in
