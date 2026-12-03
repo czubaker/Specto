@@ -103,20 +103,26 @@ extension YTMusicClient {
     static func guestHistorySections(
         _ entries: [GuestHistoryEntry],
         calendar: Calendar,
-        now: Date
+        now: Date,
+        locale: Locale = .current
     ) -> [HomeSection] {
         let today = calendar.startOfDay(for: now)
         let weekAgo = calendar.date(byAdding: .day, value: -6, to: today) ?? today
         let dayFormatter = DateFormatter()
+        dayFormatter.locale = locale
         dayFormatter.calendar = calendar
         dayFormatter.timeZone = calendar.timeZone
         dayFormatter.dateStyle = .medium
         dayFormatter.timeStyle = .none
         dayFormatter.doesRelativeDateFormatting = true
+        // Headings start a sentence: "Today", "Diciembre de 2026", "1 déc. 2026".
+        dayFormatter.formattingContext = .beginningOfSentence
         let monthFormatter = DateFormatter()
+        monthFormatter.locale = locale
         monthFormatter.calendar = calendar
         monthFormatter.timeZone = calendar.timeZone
         monthFormatter.setLocalizedDateFormatFromTemplate("MMMMyyyy")
+        monthFormatter.formattingContext = .beginningOfSentence
 
         var sections: [HomeSection] = []
         var currentKey: String?
@@ -136,11 +142,11 @@ extension YTMusicClient {
             if day >= weekAgo {
                 let components = calendar.dateComponents([.year, .month, .day], from: day)
                 key = "\(components.year ?? 0)-\(components.month ?? 0)-\(components.day ?? 0)"
-                title = dayFormatter.string(from: day).capitalized(with: dayFormatter.locale)
+                title = dayFormatter.string(from: day)
             } else {
                 let components = calendar.dateComponents([.year, .month], from: day)
                 key = "\(components.year ?? 0)-\(components.month ?? 0)"
-                title = monthFormatter.string(from: day).capitalized(with: monthFormatter.locale)
+                title = monthFormatter.string(from: day)
             }
             if key != currentKey {
                 closeSection()

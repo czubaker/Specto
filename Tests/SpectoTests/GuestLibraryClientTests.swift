@@ -296,6 +296,27 @@ struct GuestLibraryClientTests {
         #expect(Set(sections.map(\.id)).count == 3)
     }
 
+    @Test("History headings capitalize only where a sentence would")
+    func historyHeadingsUseSentenceCase() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 3, hour: 12)))
+        let entry = GuestHistoryEntry(
+            id: UUID().uuidString,
+            song: self.song("a"),
+            playedAt: now.addingTimeInterval(-40 * 86400)
+        )
+
+        let sections = YTMusicClient.guestHistorySections(
+            [entry],
+            calendar: calendar,
+            now: now,
+            locale: Locale(identifier: "es")
+        )
+
+        #expect(sections.map(\.title) == ["Octubre de 2026"])
+    }
+
     @Test("Saving a song with server tokens still needs a Google account")
     func songLibraryNeedsGoogle() async {
         let harness = await self.makeGuestHarness()
