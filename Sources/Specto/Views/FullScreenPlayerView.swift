@@ -105,10 +105,12 @@ struct FullScreenPlayerView: View {
     }
 
     static func artworkSize(for size: CGSize, columnWidth: CGFloat) -> CGFloat {
-        // Leave room below the artwork for title, seek bar and controls.
+        // Leave room below the artwork for title, seek bar and controls. The
+        // floor keeps a window at its smallest (MainWindowLayout) from
+        // pushing the artwork up under the top capsules.
         let byHeight = size.height - 330
         let byWidth = columnWidth - 120
-        return max(180, min(byHeight, byWidth, 560))
+        return max(120, min(byHeight, byWidth, 560))
     }
 
     /// The player column's width: the whole window alone, half of it beside
@@ -124,7 +126,8 @@ struct FullScreenPlayerView: View {
     static func videoWidth(for size: CGSize, columnWidth: CGFloat) -> CGFloat {
         let byHeight = (size.height - 300) * 16 / 9
         let byWidth = columnWidth - 96
-        return max(320, min(byHeight, byWidth, 1280)).rounded()
+        // As tall as the artwork's floor, for the same reason.
+        return max(120 * 16 / 9, min(byHeight, byWidth, 1280)).rounded()
     }
 
     /// The transport controls' widest: they spread across artwork, and stay

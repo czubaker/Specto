@@ -101,3 +101,4 @@ What becomes easier or more difficult because of this change?
 | [0064](0064-music-video-in-now-playing.md) | The music video in the full screen player | Accepted |
 | [0065](0065-fast-pull-request-checks.md) | Fast pull request checks, the full matrix on main | Accepted |
 | [0066](0066-youtube-full-view-in-the-main-window.md) | YouTube full view is the main window's full screen | Accepted |
+| [0068](0068-quarter-screen-window.md) | The main window fits a quarter of a MacBook screen | Accepted |

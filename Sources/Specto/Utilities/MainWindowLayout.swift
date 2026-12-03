@@ -13,8 +13,13 @@ enum MainWindowLayout {
     static let sceneIdentifier = "main"
     static let autosaveName = "SpectoMainWindow"
     static let windowTitle = "Specto"
-    static let minimumWidth: CGFloat = 980
-    static let minimumHeight: CGFloat = 600
+    /// The content's floor: with the 52-point toolbar above it the window can
+    /// get as small as 640 × 392, a quarter of the smallest MacBook screen
+    /// (1440 × 900 points) less the menu bar, a Dock at the bottom and tiling
+    /// gaps. So the window tiles 2 × 2 with three other apps, or takes half
+    /// the screen.
+    static let minimumWidth: CGFloat = 640
+    static let minimumHeight: CGFloat = 340
     static let defaultWidth: CGFloat = 1100
     static let defaultHeight: CGFloat = 760
     /// Shared top inset for the Music command bar and YouTube Ask panel.

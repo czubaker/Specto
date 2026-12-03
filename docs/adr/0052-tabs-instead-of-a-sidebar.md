@@ -97,7 +97,8 @@ customization and pinning playlists to the sidebar, which the user gave up.
   width less twice the wider end (window buttons, Back and Forward; the
   source button, Search, notifications, the avatar, and room for one page
   button), measured on macOS 26, and fits as many tabs as that allows beside
-  More. The standard tabs fit the narrowest window (980pt) in English.
+  More. The standard tabs fit a 980pt window in English; narrower windows
+  (down to 640pt, ADR-0068) keep at least the first tab beside More.
 - **Tabs per source.** `TabBarLayout<Tab>` stores every tab's order and which
   are hidden, with the tabs the saving version knew (`knownTabs`), so a tab a
   later version adds starts as it does by default. One tab always stays;

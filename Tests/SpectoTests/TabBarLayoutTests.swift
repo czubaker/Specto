@@ -150,19 +150,26 @@ struct ToolbarTabBarLayoutTests {
         #expect(ToolbarTabBarLayout.trailingExtent(showsSourceButton: true, showsNotifications: false) > plain)
     }
 
-    @Test("The standard tabs fit the narrowest window in English")
+    @Test("The standard tabs fit a 980-point window in English, and the narrowest keeps a tab beside More")
     @MainActor
-    func standardTabsFitNarrowestWindow() {
-        let maxWidth = ToolbarTabBarLayout.maxWidth(
+    func standardTabsFitWideWindows() {
+        let trailing = ToolbarTabBarLayout.trailingExtent(showsSourceButton: true, showsNotifications: true)
+        let wide = ToolbarTabBarLayout.maxWidth(
+            windowWidth: 980,
+            leadingExtent: ToolbarTabBarLayout.leadingExtent,
+            trailingExtent: trailing
+        )
+        let narrowest = ToolbarTabBarLayout.maxWidth(
             windowWidth: MainWindowLayout.minimumWidth,
             leadingExtent: ToolbarTabBarLayout.leadingExtent,
-            trailingExtent: ToolbarTabBarLayout.trailingExtent(showsSourceButton: true, showsNotifications: true)
+            trailingExtent: trailing
         )
         for titles in [
             ["Home", "Subscriptions", "Watch Later", "History", "Playlists", "Shorts"],
             ["Home", "Explore", "Charts", "Liked Music", "Library", "History"],
         ] {
-            #expect(ToolbarTabBarLayout.visibleCount(titles: titles, moreTitle: "More", maxWidth: maxWidth) == titles.count)
+            #expect(ToolbarTabBarLayout.visibleCount(titles: titles, moreTitle: "More", maxWidth: wide) == titles.count)
+            #expect(ToolbarTabBarLayout.visibleCount(titles: titles, moreTitle: "More", maxWidth: narrowest) >= 1)
         }
     }
 }

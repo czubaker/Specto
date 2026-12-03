@@ -11,10 +11,20 @@ struct MainWindowLayoutTests {
 
     @Test("Clamps undersized restored content frames")
     func clampsUndersizedContentFrames() {
-        let clamped = MainWindowLayout.clampedContentSize(NSSize(width: 640, height: 420))
+        let clamped = MainWindowLayout.clampedContentSize(NSSize(width: 500, height: 300))
 
         #expect(clamped.width == MainWindowLayout.minimumWidth)
         #expect(clamped.height == MainWindowLayout.minimumHeight)
+    }
+
+    @Test("The window fits a quarter of a 1440 × 900 MacBook screen")
+    func fitsQuarterOfSmallestMacBookScreen() {
+        // The menu bar and a Dock at the bottom take about 90 points of the
+        // 900; tiling managers leave gaps between the windows. The toolbar
+        // adds 52 points above the content.
+        let quarter = NSSize(width: 1440 / 2, height: (900 - 90) / 2)
+        #expect(MainWindowLayout.minimumWidth <= quarter.width - 16)
+        #expect(MainWindowLayout.minimumHeight + 52 <= quarter.height)
     }
 
     @Test("Leaves larger content frames unchanged")
