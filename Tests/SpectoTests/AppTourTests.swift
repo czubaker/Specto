@@ -184,6 +184,29 @@ struct AppTourTests {
         #expect(tour.presented?.anchor == .search)
     }
 
+    @Test("Quitting with the welcome card up brings it back, not the popovers")
+    func unansweredWelcomeComesBack() async {
+        let whatsNewStore = WhatsNewVersionStore(defaults: self.defaults)
+        self.makeTour().prepareForLaunch(isFreshInstall: true, currentVersion: "1.4.0", whatsNewStore: whatsNewStore)
+
+        // The next launch, with the card never answered.
+        let tour = self.makeTour()
+        tour.prepareForLaunch(isFreshInstall: false, currentVersion: "1.4.0", whatsNewStore: whatsNewStore)
+        tour.mount(.search)
+        await self.settle()
+        #expect(tour.showsWelcome)
+        #expect(tour.presented == nil)
+
+        tour.beginSteps()
+        await self.settle()
+        #expect(tour.presented?.anchor == .search)
+
+        // Answered: a later launch doesn't bring it back.
+        let later = self.makeTour()
+        later.prepareForLaunch(isFreshInstall: false, currentVersion: "1.4.0", whatsNewStore: whatsNewStore)
+        #expect(!later.showsWelcome)
+    }
+
     @Test("Help → Specto Tour runs every step again")
     func restartRunsEverything() {
         let tour = self.makeTour()

@@ -29,8 +29,9 @@ The maintainer asked for:
   Popovers point at the controls themselves, so nothing has to be matched up with a drawing, and
   they are the system's own (`.popover`), so they look and behave like macOS.
 - **Once.** The tour state lives in UserDefaults (`TourProgressStore`). A step is done when its
-  popover's button is clicked or it is closed. Skip Tour drops every step. Help → Specto Tour runs
-  the whole tour again.
+  popover's button is clicked or it is closed. Skip Tour drops every step. The welcome card stays
+  due until it's answered: quitting with it up brings it back next time, not the popovers.
+  Help → Specto Tour runs the whole tour again.
 - **A step waits for its control.** A step shows only while its control is on screen
   (`.tourAnchor(_:)` reports it) and nothing else holds the window: a sheet, sign-in, the command
   bar, or startup. A step whose control isn't there stays pending, across launches too. Nothing

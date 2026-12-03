@@ -121,6 +121,7 @@ struct TourEntry: Hashable, Sendable {
 struct TourProgressStore: @unchecked Sendable {
     private static let pendingKey = "com.czubaker.specto.tour.pending"
     private static let lastVersionKey = "com.czubaker.specto.tour.lastVersion"
+    private static let welcomePendingKey = "com.czubaker.specto.tour.welcomePending"
 
     private let defaults: UserDefaults
 
@@ -143,6 +144,17 @@ struct TourProgressStore: @unchecked Sendable {
         }
         nonmutating set {
             self.defaults.set(newValue?.description, forKey: Self.lastVersionKey)
+        }
+    }
+
+    /// Whether the welcome card is still to be answered: quitting with it up
+    /// brings it back, rather than starting the popovers unasked.
+    var isWelcomePending: Bool {
+        get {
+            self.defaults.bool(forKey: Self.welcomePendingKey)
+        }
+        nonmutating set {
+            self.defaults.set(newValue, forKey: Self.welcomePendingKey)
         }
     }
 }
@@ -277,12 +289,12 @@ final class AppTour {
         )
         let plan = TourPlanner.plan(current: currentVersion, history: history, steps: self.steps())
         self.pending = plan.pending
-        self.showsWelcome = plan.showsWelcome
         self.store.pending = plan.pending
         self.store.lastVersion = plan.lastVersion
         if plan.showsWelcome {
             whatsNewStore.markPresented(currentVersion)
         }
+        self.setShowsWelcome(plan.showsWelcome || self.store.isWelcomePending)
         self.schedulePresentation()
     }
 
@@ -292,14 +304,14 @@ final class AppTour {
         self.presented = nil
         self.setPending(self.steps().map { TourEntry(anchor: $0.anchor) })
         self.shownInRun = 0
-        self.showsWelcome = true
+        self.setShowsWelcome(true)
     }
 
     // MARK: Welcome card
 
     /// The welcome card's Show Me Around.
     func beginSteps() {
-        self.showsWelcome = false
+        self.setShowsWelcome(false)
         self.shownInRun = 0
         self.schedulePresentation()
     }
@@ -308,7 +320,7 @@ final class AppTour {
     /// including steps still waiting for their controls.
     func skip() {
         self.presentationTask?.cancel()
-        self.showsWelcome = false
+        self.setShowsWelcome(false)
         self.presented = nil
         self.setPending([])
     }
@@ -380,6 +392,11 @@ final class AppTour {
     private func setPending(_ entries: [TourEntry]) {
         self.pending = entries
         self.store.pending = entries
+    }
+
+    private func setShowsWelcome(_ showsWelcome: Bool) {
+        self.showsWelcome = showsWelcome
+        self.store.isWelcomePending = showsWelcome
     }
 
     /// Shows the next step after a beat, so one popover closes before the
