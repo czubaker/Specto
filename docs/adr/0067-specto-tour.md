@@ -36,10 +36,11 @@ The maintainer asked for:
   Help → Specto Tour runs the whole tour again.
 - **A step waits for its control.** A step shows only while its control is on screen
   (`.tourAnchor(_:)` reports it), Specto is the active app, and nothing else holds the window: a
-  sheet, sign-in, the command bar, or startup. A step whose control isn't there stays pending, across launches too. Nothing
-  plays on a first launch, so the player bar's step comes up the first time something plays. Steps
-  run in the catalog's order, whatever order their controls appear in. A step whose popover a hold or
-  its control going away took down comes back first.
+  sheet, sign-in, the command bar, or startup. A step whose control isn't there stays pending,
+  across launches too, and doesn't hold back the others. Nothing plays on a first launch, so the
+  player bar's step comes up the first time something plays.
+- **Order.** Of the steps whose controls are on screen, the first in the catalog shows next. A
+  step whose popover a hold or its control going away took down comes back first.
 - **The first launch is a fresh install.** The app reads its preferences domain before anything at
   launch writes to it (the first stored property of `SpectoApp`). An empty domain means a first
   launch. A first launch also counts the release's What's New as seen: there is nothing new to a
