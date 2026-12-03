@@ -56,6 +56,22 @@ struct AppDelegateOpenURLTests {
         #expect(recorder.deliveries == [[first, second]])
     }
 
+    @Test("A Get URL event's link is read from its direct object")
+    func getURLEventCarriesItsLink() throws {
+        let event = NSAppleEventDescriptor(
+            eventClass: AEEventClass(kInternetEventClass),
+            eventID: AEEventID(kAEGetURL),
+            targetDescriptor: nil,
+            returnID: AEReturnID(kAutoGenerateReturnID),
+            transactionID: AETransactionID(kAnyTransactionID)
+        )
+        #expect(AppDelegate.url(fromGetURLEvent: event) == nil)
+
+        let link = "specto://open?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Dexample"
+        event.setParam(NSAppleEventDescriptor(string: link), forKeyword: keyDirectObject)
+        #expect(try AppDelegate.url(fromGetURLEvent: event) == self.makeURL(link))
+    }
+
     @Test("URLs received after delivery begins are emitted immediately")
     func readyDeliveryEmitsImmediately() throws {
         let delegate = AppDelegate()

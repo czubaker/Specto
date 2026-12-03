@@ -295,7 +295,44 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
-    /// Deep-link entry point for custom URL schemes.
+    /// Takes `specto://` links before SwiftUI does once the main window is
+    /// up. SwiftUI's own handler closed the main window for every link and
+    /// the app then showed it again: the window blinked, and a full screen
+    /// window left full screen. Before that, SwiftUI keeps them: a launch
+    /// for a link gets its main window from SwiftUI's handler, which hands
+    /// the link on through `application(_:open:)`.
+    private func installOpenURLHandler() {
+        // Unit tests make throwaway delegates, and the event manager doesn't
+        // keep its handler alive.
+        guard !UITestConfig.isRunningUnitTests else { return }
+        NSAppleEventManager.shared().setEventHandler(
+            self,
+            andSelector: #selector(self.handleGetURLEvent(_:withReplyEvent:)),
+            forEventClass: AEEventClass(kInternetEventClass),
+            andEventID: AEEventID(kAEGetURL)
+        )
+    }
+
+    @objc private func handleGetURLEvent(
+        _ event: NSAppleEventDescriptor,
+        withReplyEvent _: NSAppleEventDescriptor
+    ) {
+        guard let url = Self.url(fromGetURLEvent: event) else {
+            DiagnosticsLogger.app.warning("AppDelegate: link event without a URL")
+            return
+        }
+        DiagnosticsLogger.app.info("AppDelegate: open 1 URL")
+        self.deliverOpenURLs([url])
+    }
+
+    /// The link a Get URL Apple event carries.
+    nonisolated static func url(fromGetURLEvent event: NSAppleEventDescriptor) -> URL? {
+        guard let value = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue else { return nil }
+        return URL(string: value)
+    }
+
+    /// Links SwiftUI hands on: those that open Specto, before the main
+    /// window is up.
     func application(_: NSApplication, open urls: [URL]) {
         DiagnosticsLogger.app.info("AppDelegate: open \(urls.count) URL(s)")
         self.deliverOpenURLs(urls)
@@ -303,6 +340,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Call once the main scene is observing `.spectoOpenURLs`.
     func beginOpenURLDelivery() {
+        if !self.isOpenURLDeliveryReady {
+            self.installOpenURLHandler()
+        }
         self.isOpenURLDeliveryReady = true
         let pending = self.pendingOpenURLs
         self.pendingOpenURLs.removeAll()
