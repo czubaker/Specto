@@ -50,6 +50,7 @@ enum LibraryFilter: String, CaseIterable, Identifiable {
 struct LibraryView: View {
     @State var viewModel: LibraryViewModel
     @Environment(PlayerService.self) private var playerService
+    @Environment(AuthService.self) private var authService
     @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
     @State private var networkMonitor = NetworkMonitor.shared
 
@@ -169,8 +170,19 @@ struct LibraryView: View {
         ChipBar(
             String(localized: "Filter"),
             selection: self.$selectedFilter.animation(.easeInOut(duration: 0.2)),
-            options: LibraryFilter.allCases
+            options: self.filterOptions
         ) { $0.displayName }
+            .onChange(of: self.filterOptions) { _, options in
+                if !options.contains(self.selectedFilter) {
+                    self.selectedFilter = .all
+                }
+            }
+    }
+
+    /// The Guest has no uploads (ADR-0069).
+    private var filterOptions: [LibraryFilter] {
+        guard self.authService.usesGuestLibrary else { return LibraryFilter.allCases }
+        return LibraryFilter.allCases.filter { $0 != .uploads }
     }
 
     /// All library items combined and filtered.
@@ -584,6 +596,7 @@ enum LibraryItem: Identifiable {
     let authService = AuthService()
     let client = YTMusicClient(authService: authService, webKitManager: .shared)
     LibraryView(viewModel: LibraryViewModel(client: client))
+        .environment(authService)
         .environment(PlayerService())
         .environment(FavoritesManager.shared)
 }
