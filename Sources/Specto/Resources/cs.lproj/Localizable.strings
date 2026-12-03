@@ -1055,3 +1055,27 @@
 "Original" = "Originál";
 "Audio and Captions" = "Zvuk a titulky";
 "Use for This Channel" = "Použít pro tento kanál";
+
+// Specto tour (ADR-0067)
+"Two Apps in One" = "Dvě aplikace v jedné";
+"This button switches between YouTube Music and YouTube. Each keeps its own pages and player." = "Toto tlačítko přepíná mezi YouTube Music a YouTube. Každá z nich si drží vlastní stránky i přehrávač.";
+"Shortcut" = "Zkratka";
+"Your Sections" = "Vaše sekce";
+"Home, Explore, Library, and more. Tabs in Bar, in the account menu, picks which ones show here." = "Domů, Prozkoumat, Knihovna a další. Které se tu zobrazí, vyberete v nabídce účtu v části Karty na liště.";
+"Search Everything" = "Hledejte cokoli";
+"Songs, artists, albums, videos, and channels, from any page." = "Skladby, interpreti, alba, videa a kanály – z kterékoli stránky.";
+"Account and Settings" = "Účet a nastavení";
+"Sign in, switch accounts, change the look, and customize the player bar from this menu." = "V této nabídce se přihlásíte, přepnete účty, změníte vzhled a přizpůsobíte panel přehrávače.";
+"Settings" = "Nastavení";
+"Your Player" = "Váš přehrávač";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Přehrávejte, pozastavujte a přeskakujte zde nebo multimediálními klávesami. Klikněte na panel pravým tlačítkem a vyberte jeho tlačítka.";
+"Play or pause" = "Přehrát nebo pozastavit";
+"Space Bar" = "Mezerník";
+"New in %@" = "Novinka ve verzi %@";
+"Skip Tour" = "Přeskočit prohlídku";
+"%lld of %lld" = "%1$lld z %2$lld";
+"Got It" = "Rozumím";
+"Show Me Around" = "Provést aplikací";
+"YouTube Music and YouTube in one Mac app." = "YouTube Music a YouTube v jedné aplikaci pro Mac.";
+"The tour takes under a minute. Find it again in the Help menu." = "Prohlídka zabere méně než minutu. Najdete ji znovu v nabídce Nápověda.";
+"Specto Tour" = "Prohlídka Specta";

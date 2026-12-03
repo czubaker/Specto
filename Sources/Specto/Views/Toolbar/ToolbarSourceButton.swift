@@ -27,6 +27,7 @@ struct ToolbarSourceButton: View {
                 .foregroundStyle(.primary)
         }
         .help(AppSourceSwitch.title(switchingTo: target))
+        .tourAnchor(.sourceSwitch)
         .accessibilityIdentifier(AccessibilityID.SourceToggle.segment(for: target))
     }
 }

@@ -84,6 +84,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     @State private var playerBarCustomization = PlayerBarCustomization.shared
     @State private var isCommandBarPresented = false
     @State private var whatsNewToPresent: PresentedWhatsNew?
+    @State private var tour = AppTour.shared
     @State private var contentResetID = UUID()
     @State private var toolbarState = MainWindowToolbarState()
     @State private var signOutFailurePresented = false
@@ -302,6 +303,12 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                 self.dismissWhatsNew(presentedWhatsNew)
             }
         }
+        .sheet(isPresented: self.showsTourWelcome) {
+            TourWelcomeView(showMeAround: self.tour.beginSteps, skip: self.tour.skip)
+        }
+        .onChange(of: self.isTourBlocked, initial: true) { _, isBlocked in
+            self.tour.isBlocked = isBlocked
+        }
         .overlay {
             // Command bar overlay - dismisses when clicking outside
             if self.supportsCommandBarUI, self.isCommandBarPresented {
@@ -334,6 +341,27 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                 .padding(.top, 60)
         }
         .frame(minWidth: MainWindowLayout.minimumWidth, minHeight: MainWindowLayout.minimumHeight)
+    }
+
+    /// The tour's welcome card, once the window shows its content (ADR-0067).
+    private var showsTourWelcome: Binding<Bool> {
+        Binding {
+            self.tour.showsWelcome && !self.authService.state.isInitializing && self.whatsNewToPresent == nil
+        } set: { isPresented in
+            if !isPresented, self.tour.showsWelcome {
+                self.tour.skip()
+            }
+        }
+    }
+
+    /// Whether something else holds the window, so the tour's popovers wait:
+    /// a sheet, the command bar, or the window still starting up.
+    private var isTourBlocked: Bool {
+        self.authService.state.isInitializing
+            || self.whatsNewToPresent != nil
+            || self.showLoginSheet
+            || self.playerBarCustomization.isPresented
+            || self.isCommandBarPresented
     }
 
     private var podcastsProbeTaskID: PodcastsProbeTaskID? {

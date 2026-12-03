@@ -1055,3 +1055,27 @@
 "Original" = "Original";
 "Audio and Captions" = "Audio et sous-titres";
 "Use for This Channel" = "Utiliser pour cette chaîne";
+
+// Specto tour (ADR-0067)
+"Two Apps in One" = "Deux apps en une";
+"This button switches between YouTube Music and YouTube. Each keeps its own pages and player." = "Ce bouton bascule entre YouTube Music et YouTube. Chacun garde ses propres pages et son lecteur.";
+"Shortcut" = "Raccourci";
+"Your Sections" = "Vos rubriques";
+"Home, Explore, Library, and more. Tabs in Bar, in the account menu, picks which ones show here." = "Accueil, Explorer, Bibliothèque et plus. Choisissez ceux affichés ici avec Onglets dans la barre, dans le menu du compte.";
+"Search Everything" = "Recherchez tout";
+"Songs, artists, albums, videos, and channels, from any page." = "Morceaux, artistes, albums, vidéos et chaînes, depuis n’importe quelle page.";
+"Account and Settings" = "Compte et réglages";
+"Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Connectez-vous, changez de compte, modifiez l’apparence et personnalisez la barre du lecteur depuis ce menu.";
+"Settings" = "Réglages";
+"Your Player" = "Votre lecteur";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Lancez, mettez en pause et passez les morceaux ici ou avec les touches multimédia du clavier. Faites un clic droit sur la barre pour choisir ses boutons.";
+"Play or pause" = "Lecture ou pause";
+"Space Bar" = "Barre d’espace";
+"New in %@" = "Nouveau dans %@";
+"Skip Tour" = "Passer la visite";
+"%lld of %lld" = "%1$lld sur %2$lld";
+"Got It" = "Compris";
+"Show Me Around" = "Faire la visite";
+"YouTube Music and YouTube in one Mac app." = "YouTube Music et YouTube dans une seule app Mac.";
+"The tour takes under a minute. Find it again in the Help menu." = "La visite prend moins d’une minute. Retrouvez-la dans le menu Aide.";
+"Specto Tour" = "Visite de Specto";

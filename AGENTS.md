@@ -13,6 +13,7 @@ Specto is a native macOS client for YouTube Music and YouTube, written in Swift 
 - **Extend the API explorer instead of writing one-off scripts.** API exploration and debugging tooling belongs in `Sources/APIExplorer/main.swift` so the next person can reuse it.
 - **Keep standard macOS shortcuts.** Don't rebind `⌘M`, `⌘W`, `⌘Q`, `⌘H`, or `⌘,` unless the human asks. For media shortcuts, follow macOS and Apple Music conventions and update `docs/keyboard-shortcuts.md`.
 - **Record significant design changes** as an ADR in `docs/adr/`.
+- **Show people the app, and what changed in it.** The first launch runs the Specto tour: a welcome card, then a popover at each main control, with Skip Tour (ADR-0067). It runs once; Help → Specto Tour runs it again. Keep it short: one step per main control. A change that adds, moves, or changes a control people use updates that control's step in `TourCatalog` (`Sources/Specto/Services/AppTour.swift`), or adds a step with `.tourAnchor(_:)` on the control, and sets the step's `revision` to the release the change ships in, so people updating are shown it once. Release notes still list the change for What's New.
 
 ## Working Style
 

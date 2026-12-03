@@ -77,6 +77,7 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
             }
             .compatGlass(interactive: true, in: .capsule)
             .compatGlassID("playerBar", in: self.playerNamespace)
+            .tourAnchor(.playerBar, arrowEdge: .top)
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 8)

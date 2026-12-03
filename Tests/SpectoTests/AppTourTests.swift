@@ -1,0 +1,202 @@
+import Foundation
+import Testing
+@testable import Specto
+
+/// The Specto tour (ADR-0067): the whole tour once on the first launch, the
+/// steps a release changed once after an update, and steps that wait for
+/// their controls.
+@Suite("Specto tour", .serialized)
+@MainActor
+struct AppTourTests {
+    private let defaults: UserDefaults
+    private let suiteName = "AppTourTests.\(UUID().uuidString)"
+
+    init() throws {
+        self.defaults = try #require(UserDefaults(suiteName: self.suiteName))
+    }
+
+    private func makeTour(steps: [TourStep] = TourCatalog.steps) -> AppTour {
+        AppTour(store: TourProgressStore(defaults: self.defaults), presentationDelay: .zero, steps: { steps })
+    }
+
+    private func step(_ anchor: TourAnchor, revision: WhatsNew.Version? = nil) -> TourStep {
+        TourStep(anchor: anchor, symbol: "circle", title: "Title", message: "Message", revision: revision)
+    }
+
+    /// Waits for the tour's deferred presentation to settle.
+    private func settle() async {
+        for _ in 0 ..< 20 {
+            await Task.yield()
+        }
+        try? await Task.sleep(for: .milliseconds(20))
+    }
+
+    // MARK: Planner
+
+    @Test("The first launch shows the welcome card and every step")
+    func firstLaunchShowsEverything() {
+        let steps = [self.step(.sourceSwitch), self.step(.search, revision: "1.2.0")]
+        let plan = TourPlanner.plan(current: "1.4.0", history: .init(isFreshInstall: true), steps: steps)
+        #expect(plan.showsWelcome)
+        #expect(plan.pending == [TourEntry(anchor: .sourceSwitch), TourEntry(anchor: .search)])
+        #expect(plan.lastVersion == "1.4.0")
+    }
+
+    @Test("Someone who used Specto before the tour isn't shown it, only later changes")
+    func existingUserSeesOnlyLaterChanges() {
+        let steps = [
+            self.step(.sourceSwitch),
+            self.step(.tabs, revision: "1.3.0"),
+            self.step(.search, revision: "1.4.0"),
+            self.step(.playerBar, revision: "1.5.0"),
+        ]
+        let plan = TourPlanner.plan(current: "1.4.0", history: .init(lastPresentedWhatsNew: "1.3.2"), steps: steps)
+        #expect(!plan.showsWelcome)
+        // 1.3.0's change came before the release they ran; 1.5.0's isn't out.
+        #expect(plan.pending == [TourEntry(anchor: .search, changedIn: "1.4.0")])
+        #expect(plan.lastVersion == "1.4.0")
+    }
+
+    @Test("An update shows the steps changed since the release last run, and keeps what was waiting")
+    func updateShowsChangedSteps() {
+        let steps = [self.step(.sourceSwitch), self.step(.search, revision: "1.6.0"), self.step(.playerBar)]
+        let waiting = [TourEntry(anchor: .playerBar)]
+        let plan = TourPlanner.plan(current: "1.6.1", history: .init(lastVersion: "1.5.0", pending: waiting), steps: steps)
+        #expect(!plan.showsWelcome)
+        #expect(plan.pending == [TourEntry(anchor: .playerBar), TourEntry(anchor: .search, changedIn: "1.6.0")])
+        #expect(plan.lastVersion == "1.6.1")
+
+        // The next launch of the same release adds nothing.
+        let again = TourPlanner.plan(current: "1.6.1", history: .init(lastVersion: plan.lastVersion), steps: steps)
+        #expect(again.pending.isEmpty)
+    }
+
+    @Test("Going back to an older release keeps the newer one as the last run")
+    func downgradeKeepsNewerVersion() {
+        let plan = TourPlanner.plan(
+            current: "1.4.0",
+            history: .init(lastVersion: "1.5.0"),
+            steps: [self.step(.search, revision: "1.5.0")]
+        )
+        #expect(plan.pending.isEmpty)
+        #expect(plan.lastVersion == "1.5.0")
+    }
+
+    @Test("Entries survive storage")
+    func entryStorageRoundTrip() {
+        for entry in [TourEntry(anchor: .tabs), TourEntry(anchor: .playerBar, changedIn: "1.5.2")] {
+            #expect(TourEntry(storageValue: entry.storageValue) == entry)
+        }
+        #expect(TourEntry(storageValue: "unknownAnchor") == nil)
+    }
+
+    @Test("Every control has exactly one step")
+    func catalogCoversEveryAnchorOnce() {
+        let anchors = TourCatalog.steps.map(\.anchor)
+        #expect(anchors.count == Set(anchors).count)
+        #expect(Set(anchors) == Set(TourAnchor.allCases))
+    }
+
+    // MARK: Running the tour
+
+    @Test("A first launch counts this release's What's New as seen")
+    func firstLaunchMarksWhatsNewPresented() {
+        let tour = self.makeTour()
+        let whatsNewStore = WhatsNewVersionStore(defaults: self.defaults)
+        tour.prepareForLaunch(isFreshInstall: true, currentVersion: "1.4.0", whatsNewStore: whatsNewStore)
+        #expect(tour.showsWelcome)
+        #expect(whatsNewStore.hasPresented("1.4.0"))
+    }
+
+    @Test("Steps run in the catalog's order, only for controls on screen, and the rest wait")
+    func stepsRunInOrderAndWaitForControls() async {
+        let tour = self.makeTour()
+        tour.prepareForLaunch(
+            isFreshInstall: true,
+            currentVersion: "1.4.0",
+            whatsNewStore: WhatsNewVersionStore(defaults: self.defaults)
+        )
+        tour.mount(.search)
+        tour.mount(.tabs)
+        await self.settle()
+        // The welcome card is up: no popover yet.
+        #expect(tour.presented == nil)
+
+        tour.beginSteps()
+        await self.settle()
+        #expect(tour.presented?.anchor == .tabs)
+        #expect(tour.remainingOnScreen == 2)
+
+        tour.advance()
+        await self.settle()
+        #expect(tour.presented?.anchor == .search)
+        #expect(tour.shownInRun == 1)
+
+        tour.popoverDidClose(for: .search)
+        await self.settle()
+        #expect(tour.presented == nil)
+
+        // The player bar's step waits for the bar, across launches too.
+        let stored = TourProgressStore(defaults: self.defaults).pending.map(\.anchor)
+        #expect(Set(stored) == [.sourceSwitch, .accountMenu, .playerBar])
+
+        tour.mount(.playerBar)
+        await self.settle()
+        #expect(tour.presented?.anchor == .playerBar)
+    }
+
+    @Test("Skip Tour drops every step, including those waiting for their controls")
+    func skipDropsEverything() async {
+        let tour = self.makeTour()
+        tour.prepareForLaunch(
+            isFreshInstall: true,
+            currentVersion: "1.4.0",
+            whatsNewStore: WhatsNewVersionStore(defaults: self.defaults)
+        )
+        tour.skip()
+        tour.mount(.playerBar)
+        await self.settle()
+        #expect(!tour.showsWelcome)
+        #expect(tour.presented == nil)
+        #expect(TourProgressStore(defaults: self.defaults).pending.isEmpty)
+    }
+
+    @Test("A sheet or the command bar holds the tour, and a control that goes away keeps its step")
+    func blockingAndUnmountingKeepTheStep() async {
+        let tour = self.makeTour()
+        tour.restart()
+        tour.beginSteps()
+        tour.mount(.search)
+        await self.settle()
+        #expect(tour.presented?.anchor == .search)
+
+        tour.isBlocked = true
+        #expect(tour.presented == nil)
+        tour.isBlocked = false
+        await self.settle()
+        #expect(tour.presented?.anchor == .search)
+
+        tour.unmount(.search)
+        #expect(tour.presented == nil)
+        #expect(tour.pending.contains(TourEntry(anchor: .search)))
+        tour.mount(.search)
+        await self.settle()
+        #expect(tour.presented?.anchor == .search)
+    }
+
+    @Test("Help → Specto Tour runs every step again")
+    func restartRunsEverything() {
+        let tour = self.makeTour()
+        tour.prepareForLaunch(
+            isFreshInstall: false,
+            currentVersion: "1.4.0",
+            whatsNewStore: WhatsNewVersionStore(defaults: self.defaults)
+        )
+        #expect(!tour.showsWelcome)
+        #expect(tour.pending.isEmpty)
+
+        tour.restart()
+        #expect(tour.showsWelcome)
+        #expect(tour.pending.count == TourAnchor.allCases.count)
+    }
+}
