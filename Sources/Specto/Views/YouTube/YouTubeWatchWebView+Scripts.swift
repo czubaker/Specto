@@ -50,13 +50,8 @@ extension YouTubeWatchWebView {
             \(PlaybackAdDetectionScript.observation)
             const refreshAdObserver = observeAdStateChanges(function() { sendUpdate(true); });
 
-            // A play the user starts in the page (a click on the video, a key
-            // the player handles) is theirs, like Specto's play button: it
-            // follows real input by moments. Only trusted input counts, so
-            // Specto's own scripts and YouTube's autoplay can't pass for it.
-            // The play carries the input's time, so Specto can tell whether
-            // the input came after its own last pause.
-            const USER_PLAY_INPUT_WINDOW_MS = 1000;
+            // When a state update was sent, for ordering it against Specto's
+            // commands.
             function epochMilliseconds() {
                 return (typeof performance !== 'undefined'
                     && Number.isFinite(performance.timeOrigin)
@@ -64,12 +59,22 @@ extension YouTubeWatchWebView {
                     ? performance.timeOrigin + performance.now()
                     : Date.now();
             }
+
+            // A play the user starts in the page (a click on the video, a key
+            // the player handles) is theirs, like Specto's play button: it
+            // follows real input by moments. Only trusted input counts, so
+            // Specto's own scripts and YouTube's autoplay can't pass for it.
+            // The play carries the input's time, so Specto can tell whether
+            // the input came after its own last pause. Wall time, like
+            // Specto's: WebKit's `performance.now()` stops while the Mac
+            // sleeps, and after a sleep a click looked older than the pause.
+            const USER_PLAY_INPUT_WINDOW_MS = 1000;
             if (!window.__spectoTracksUserInput && typeof window.addEventListener === 'function') {
                 window.__spectoTracksUserInput = true;
                 window.__spectoLastUserInputAt = -Infinity;
                 ['pointerdown', 'pointerup', 'click', 'keydown'].forEach(function(type) {
                     window.addEventListener(type, function(event) {
-                        if (event.isTrusted) { window.__spectoLastUserInputAt = epochMilliseconds(); }
+                        if (event.isTrusted) { window.__spectoLastUserInputAt = Date.now(); }
                     }, true);
                 });
             }
@@ -550,7 +555,7 @@ extension YouTubeWatchWebView {
                 if (event && event.type === 'play') {
                     const inputAt = window.__spectoLastUserInputAt;
                     window.__spectoUserPlayInputAt =
-                        epochMilliseconds() - inputAt <= USER_PLAY_INPUT_WINDOW_MS ? inputAt : null;
+                        Date.now() - inputAt <= USER_PLAY_INPUT_WINDOW_MS ? inputAt : null;
                 }
                 bindVideoIdentity(video, false);
                 armEndedOccurrence(video);
