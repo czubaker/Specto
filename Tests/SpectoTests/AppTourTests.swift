@@ -218,10 +218,16 @@ struct AppTourTests {
         #expect(tour.shownInRun == 0)
         #expect(tour.pending.contains(TourEntry(anchor: .search)))
 
+        // Back in Specto, the interrupted step comes back first, though the
+        // tabs come before it in the catalog.
         tour.isAppActive = true
         await self.settle()
-        #expect(tour.presented?.anchor == .tabs)
+        #expect(tour.presented?.anchor == .search)
         #expect(tour.remainingOnScreen == 2)
+
+        tour.advance()
+        await self.settle()
+        #expect(tour.presented?.anchor == .tabs)
     }
 
     @Test("The tour hears when Specto stops and starts being the active app")

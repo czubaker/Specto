@@ -256,6 +256,9 @@ final class AppTour {
     }
 
     @ObservationIgnored private var mountedAnchors: [TourAnchor: Int] = [:]
+    /// The step whose popover a hold or its control going away took down: it
+    /// comes back first, before steps earlier in the catalog.
+    @ObservationIgnored private var interrupted: TourEntry?
     @ObservationIgnored private var activationObservers: [NSObjectProtocol] = []
     @ObservationIgnored private var presentationTask: Task<Void, Never>?
     @ObservationIgnored private let store: TourProgressStore
@@ -409,7 +412,7 @@ final class AppTour {
         self.mountedAnchors[anchor] = count > 0 ? count : nil
         guard count <= 0, self.presented?.anchor == anchor else { return }
         // The control went away with its step up: show it again when it's back.
-        self.presented = nil
+        self.interrupt()
         self.schedulePresentation()
     }
 
@@ -423,6 +426,11 @@ final class AppTour {
     /// to show and whose control is on screen.
     var nextEntry: TourEntry? {
         guard !self.showsWelcome, !self.isHeld else { return nil }
+        if let interrupted = self.interrupted, self.pending.contains(interrupted),
+           self.isMounted(interrupted.anchor)
+        {
+            return interrupted
+        }
         for step in self.steps() where self.isMounted(step.anchor) {
             if let entry = self.pending.first(where: { $0.anchor == step.anchor }) {
                 return entry
@@ -441,10 +449,18 @@ final class AppTour {
     private func holdDidChange() {
         if self.isHeld {
             self.presentationTask?.cancel()
-            self.presented = nil
+            self.interrupt()
         } else {
             self.schedulePresentation()
         }
+    }
+
+    /// Takes the popover down without counting its step as seen.
+    private func interrupt() {
+        if let presented = self.presented {
+            self.interrupted = presented
+        }
+        self.presented = nil
     }
 
     private func setPending(_ entries: [TourEntry]) {
@@ -466,6 +482,9 @@ final class AppTour {
             try? await Task.sleep(for: presentationDelay)
             guard !Task.isCancelled, let self, self.presented == nil else { return }
             self.presented = self.nextEntry
+            if let presented = self.presented, presented == self.interrupted {
+                self.interrupted = nil
+            }
         }
     }
 }
