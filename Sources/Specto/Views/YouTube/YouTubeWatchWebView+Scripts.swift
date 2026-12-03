@@ -554,8 +554,10 @@ extension YouTubeWatchWebView {
                 if (!video) return;
                 if (event && event.type === 'play') {
                     const inputAt = window.__spectoLastUserInputAt;
+                    // A clock set back makes older input look new; it doesn't count.
+                    const inputAge = Date.now() - inputAt;
                     window.__spectoUserPlayInputAt =
-                        Date.now() - inputAt <= USER_PLAY_INPUT_WINDOW_MS ? inputAt : null;
+                        inputAge >= 0 && inputAge <= USER_PLAY_INPUT_WINDOW_MS ? inputAt : null;
                 }
                 bindVideoIdentity(video, false);
                 armEndedOccurrence(video);

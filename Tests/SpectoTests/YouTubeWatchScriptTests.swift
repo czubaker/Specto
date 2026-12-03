@@ -701,6 +701,13 @@ struct YouTubeWatchScriptTests {
             in: context
         )
         #expect(context.evaluateScript("lastUserPlay() === null").toBool())
+
+        // Input from before the clock was set back doesn't count.
+        try self.evaluate(
+            "firePlaybackEvent('pause', true); fireWindowEvent('pointerdown', true); now -= 500; firePlaybackEvent('play', false);",
+            in: context
+        )
+        #expect(context.evaluateScript("lastUserPlay() === null").toBool())
     }
 
     @Test("Rediscovered attached video only posts when video identity changes")
