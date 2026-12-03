@@ -41,7 +41,12 @@ struct YouTubeWatchView: View {
 
     @State private var commentDraft = ""
     @State private var settings = SettingsManager.shared
+    @State private var fullView = YouTubeFullView.shared
     @State private var isVideoControlsRegionOnScreen = true
+    /// The window this page is in, for full view.
+    @State private var hostWindow: NSWindow?
+    /// This page, to full view: another watch page can take over the window.
+    @State private var fullViewPage = UUID()
     /// How many comments and related videos the page has built so far.
     @State private var commentsReveal = ScrollRowReveal(initial: 6, step: 12)
     @State private var relatedReveal = ScrollRowReveal(initial: 8, step: 12)
@@ -63,9 +68,22 @@ struct YouTubeWatchView: View {
     }
 
     var body: some View {
+        ScrollViewReader { scrollProxy in
+            self.page
+                // Full view opens on the video, wherever the page was scrolled.
+                .onChange(of: self.isFullView) { _, isFullView in
+                    if isFullView {
+                        scrollProxy.scrollTo(Self.videoScrollID, anchor: .top)
+                    }
+                }
+        }
+    }
+
+    private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 self.videoSurface
+                    .id(Self.videoScrollID)
                     .onGeometryChange(for: Bool.self) { [bottomInset = self.bottomPlayerBarHeight] proxy in
                         YouTubeInlineControlsVisibility.isControlsRegionVisible(
                             videoSize: proxy.size,
@@ -77,7 +95,8 @@ struct YouTubeWatchView: View {
                     }
 
                 // Below the video: title/metadata + chapters/comments down the
-                // left, the related rail down the right.
+                // left, the related rail down the right. In full view it's
+                // below the screen, and comes up as the page scrolls.
                 // Each part shows unless the user hid it (Customize Watch Page).
                 HStack(alignment: .top, spacing: 24) {
                     let showsMetadata = self.showsMetadata
@@ -141,12 +160,18 @@ struct YouTubeWatchView: View {
                         .frame(width: 360)
                     }
                 }
+                .padding(.horizontal, Self.pageInset)
             }
-            .padding(.horizontal, Self.pageInset)
-            // As far below the toolbar's buttons as from the window's sides.
-            .padding(.top, DetailContentLayout.topPadding(belowToolbarButtons: Self.pageInset))
+            // As far below the toolbar's buttons as from the window's sides;
+            // in full view the video starts at the top of the screen.
+            .padding(.top, self.isFullView ? 0 : DetailContentLayout.topPadding(belowToolbarButtons: Self.pageInset))
             .padding(.bottom, 20)
         }
+        // Full view hides the toolbar until the pointer reaches the top, so
+        // the video takes the space it keeps, and the screen shows no
+        // scroller beside it.
+        .ignoresSafeArea(.container, edges: self.isFullView ? .top : [])
+        .scrollIndicators(self.isFullView ? .never : .automatic)
         .disabled(self.viewModel.ask.isExpanded)
         // PROTOTYPE: full-bleed ambient color behind the page. `.ignoresSafeArea`
         // (inside the modifier) lets it bleed under the bottom player-bar inset,
@@ -171,6 +196,31 @@ struct YouTubeWatchView: View {
         .onDisappear {
             self.lyrics.cancel()
             self.youtubeStore?.unregisterWatchPage(ask: self.viewModel.ask)
+        }
+        // Full view is for this page's window while it shows the playing
+        // video; leaving the page leaves full view.
+        .background {
+            HostWindowReader { window in
+                self.hostWindow = window
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+        .onChange(of: FullViewHost(window: self.hostWindow, presentsLiveSurface: self.presentsLiveSurface), initial: true) {
+            self.updateFullViewRegistration()
+        }
+        // Back on this page after another watch page had the window.
+        .onAppear {
+            self.updateFullViewRegistration()
+        }
+        .onDisappear {
+            self.fullView.unregister(page: self.fullViewPage)
+        }
+        // Escape, or Cancel from accessibility, leaves full view.
+        .onExitCommand {
+            if self.isFullView {
+                self.fullView.exit()
+            }
         }
         .onChange(of: self.lyricsAvailable, initial: true) { _, available in
             self.lyrics.isAvailable = available
@@ -264,7 +314,7 @@ struct YouTubeWatchView: View {
     /// covers the page, so the bottom bar (outside both) takes over while it's
     /// open.
     private var showsControlsOnVideo: Bool {
-        self.settings.showYouTubeControlsOnVideo
+        (self.settings.showYouTubeControlsOnVideo || self.isFullView)
             && self.presentsLiveSurface
             && self.isVideoControlsRegionOnScreen
             && !self.viewModel.ask.isExpanded
@@ -283,18 +333,25 @@ struct YouTubeWatchView: View {
 
     @ViewBuilder
     private var videoSurface: some View {
-        if self.presentsLiveSurface {
+        if self.presentsLiveSurface, self.isFullView {
+            // The screen, black around the video; the bar sits at its bottom.
+            // Only its height comes from the screen: sizing the width to the
+            // scroll view as well fed the scroller's width back into the
+            // layout, and the page grew wider on every pass.
+            ZStack {
+                Color.black
+                self.liveSurface
+            }
+            .frame(maxWidth: .infinity)
+            .containerRelativeFrame(.vertical)
+            .youtubeInlineVideoControls(isEnabled: self.showsControlsOnVideo)
+        } else if self.presentsLiveSurface {
             // Clean video surface — playback is controlled from the Liquid
             // Glass player bar, at the bottom of the window or on the video.
-            YouTubeWatchSurfaceView()
-                .accessibilityIdentifier(AccessibilityID.YouTubeContent.watchSurface)
-                .aspectRatio(16 / 9, contentMode: .fit)
-                .overlay {
-                    YouTubeAutoplayCountdownOverlay()
-                }
-                .animation(.easeInOut(duration: 0.25), value: self.youtubePlayer.autoplayPendingVideo == nil)
+            self.liveSurface
                 .youtubeInlineVideoControls(isEnabled: self.showsControlsOnVideo)
                 .clipShape(.rounded(CornerRadius.large))
+                .padding(.horizontal, Self.pageInset)
         } else if self.playsInFloatingWindow {
             // Native PiP-style placeholder while the video plays in the
             // pop-out window.
@@ -325,6 +382,7 @@ struct YouTubeWatchView: View {
                 }
                 .clipShape(.rounded(CornerRadius.large))
                 .accessibilityIdentifier(AccessibilityID.YouTubeContent.watchSurface)
+                .padding(.horizontal, Self.pageInset)
         } else {
             Button {
                 self.startOrAdoptPlayback()
@@ -352,6 +410,7 @@ struct YouTubeWatchView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "Play video"))
             .accessibilityIdentifier(AccessibilityID.YouTubeContent.watchSurface)
+            .padding(.horizontal, Self.pageInset)
         }
     }
 
@@ -1474,4 +1533,49 @@ extension AccessibilityID.YouTubeContent {
     static let commentPostButton = "youtubeContent.commentPostButton"
     static let subscribeButton = "youtubeContent.subscribeButton"
     static let watchMoveHere = "youtubeContent.watchMoveHere"
+}
+
+// MARK: - Full View
+
+private extension YouTubeWatchView {
+    static let videoScrollID = "watch-video"
+
+    /// Whether this page shows its video in full view (ADR-0066).
+    var isFullView: Bool {
+        self.fullView.isActive && self.presentsLiveSurface
+    }
+
+    /// Offers full view for this page's window while the page shows the
+    /// playing video, and takes it back when the page stops showing it.
+    func updateFullViewRegistration() {
+        if let window = self.hostWindow, self.presentsLiveSurface {
+            self.fullView.register(window: window, player: self.youtubePlayer, page: self.fullViewPage)
+        } else {
+            self.fullView.unregister(page: self.fullViewPage)
+        }
+    }
+
+    /// The playing video, 16:9.
+    var liveSurface: some View {
+        YouTubeWatchSurfaceView()
+            .accessibilityIdentifier(AccessibilityID.YouTubeContent.watchSurface)
+            .aspectRatio(16 / 9, contentMode: .fit)
+            .overlay {
+                YouTubeAutoplayCountdownOverlay()
+            }
+            .animation(.easeInOut(duration: 0.25), value: self.youtubePlayer.autoplayPendingVideo == nil)
+    }
+}
+
+// MARK: - FullViewHost
+
+/// What decides whether this page offers full view: its window, and whether
+/// it shows the playing video.
+private struct FullViewHost: Equatable {
+    let window: NSWindow?
+    let presentsLiveSurface: Bool
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.window === rhs.window && lhs.presentsLiveSurface == rhs.presentsLiveSurface
+    }
 }
