@@ -132,6 +132,9 @@ struct AppTourTests {
         await self.settle()
         #expect(tour.presented?.anchor == .search)
         #expect(tour.shownInRun == 1)
+        // The last step on screen still offers Skip Tour: others are waiting.
+        #expect(tour.remainingOnScreen == 1)
+        #expect(tour.canSkip)
 
         tour.popoverDidClose(for: .search)
         await self.settle()
@@ -144,6 +147,17 @@ struct AppTourTests {
         tour.mount(.playerBar)
         await self.settle()
         #expect(tour.presented?.anchor == .playerBar)
+    }
+
+    @Test("A tour of one step offers no Skip Tour")
+    func singleStepOffersNoSkip() async {
+        let tour = self.makeTour(steps: [self.step(.search)])
+        tour.restart()
+        tour.beginSteps()
+        tour.mount(.search)
+        await self.settle()
+        #expect(tour.presented?.anchor == .search)
+        #expect(!tour.canSkip)
     }
 
     @Test("Skip Tour drops every step, including those waiting for their controls")

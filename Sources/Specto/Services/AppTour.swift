@@ -380,6 +380,12 @@ final class AppTour {
         self.pending.count { self.isMounted($0.anchor) }
     }
 
+    /// Whether Skip Tour would drop more than the step that's up: others are
+    /// still to show, on screen or waiting for their controls.
+    var canSkip: Bool {
+        self.pending.count > 1
+    }
+
     // MARK: Anchors
 
     func mount(_ anchor: TourAnchor) {

@@ -119,7 +119,7 @@ struct TourStepCard: View {
             }
 
             HStack(spacing: 10) {
-                if self.remaining > 1 {
+                if self.tour.canSkip {
                     Button(String(localized: "Skip Tour")) {
                         self.tour.skip()
                     }
