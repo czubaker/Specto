@@ -331,10 +331,12 @@ final class YouTubeFullView {
             while !Task.isCancelled {
                 guard let self, self.isActive, let window = self.window else { return }
                 // Only on the window's own screen: a pointer on a display
-                // above it is "above the top" too.
+                // above it is "above the top" too. The pointer's y runs from
+                // just above the screen's bottom edge to its top edge, which
+                // `NSMouseInRect` counts in and `CGRect.contains` leaves out.
                 let pointer = NSEvent.mouseLocation
                 let distance = window.frame.maxY - pointer.y
-                let isOnScreen = window.screen?.frame.contains(pointer) ?? false
+                let isOnScreen = window.screen.map { NSMouseInRect(pointer, $0.frame, false) } ?? false
                 let reveals = isOnScreen
                     && Self.revealsToolbar(distanceFromTop: distance, isRevealed: self.isToolbarRevealed)
                 if reveals != self.isToolbarRevealed {
