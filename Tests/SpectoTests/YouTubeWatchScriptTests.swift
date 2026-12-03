@@ -670,19 +670,26 @@ struct YouTubeWatchScriptTests {
                 });
             }
             function lastUserPlay() {
-                return postedMessages[postedMessages.length - 1].userPlayStartedAtMilliseconds;
+                return postedMessages[postedMessages.length - 1].userPlayInputAtMilliseconds;
             }
             """,
             in: context
         )
         try self.evaluate(YouTubeWatchWebView.observerScript, in: context)
 
-        // A click on the video, and the player plays.
+        // A click on the video, and the player plays: the play carries the
+        // click's time.
         try self.evaluate("fireWindowEvent('pointerdown', true); now += 100; firePlaybackEvent('play', false);", in: context)
-        #expect(context.evaluateScript("lastUserPlay()").toDouble() == 1100)
+        #expect(context.evaluateScript("lastUserPlay()").toDouble() == 1000)
 
         try self.evaluate("firePlaybackEvent('pause', true);", in: context)
         #expect(context.evaluateScript("lastUserPlay() === null").toBool())
+
+        // Playing again moments later still carries that click's time, so
+        // Specto can tell it came before a pause of its own.
+        try self.evaluate("now += 300; firePlaybackEvent('play', false);", in: context)
+        #expect(context.evaluateScript("lastUserPlay()").toDouble() == 1000)
+        try self.evaluate("firePlaybackEvent('pause', true);", in: context)
 
         // YouTube plays on its own, long after any input.
         try self.evaluate("now += 5000; firePlaybackEvent('play', false);", in: context)

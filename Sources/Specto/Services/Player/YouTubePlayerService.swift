@@ -1248,10 +1248,10 @@ extension YouTubePlayerService {
         /// The caption track the page shows: its code, empty while captions
         /// are off, or nil when the player can't say yet.
         var captionTrack: String?
-        /// When the user started this playback in the page (a click on the
-        /// video, a key the player handles), while it plays; nil for a play
-        /// the page started on its own.
-        var userPlayStartedAtMilliseconds: Double?
+        /// When the user input that started this playback in the page
+        /// happened (a click on the video, a key the player handles), while
+        /// it plays; nil for a play the page started on its own.
+        var userPlayInputAtMilliseconds: Double?
         var eventIssuedAtMilliseconds: Double?
         var playbackOccurrence: YouTubePlaybackOccurrence?
     }
@@ -1628,11 +1628,12 @@ extension YouTubePlayerService {
         )
     }
 
-    /// A play the user started in the page after their last pause from
-    /// Specto's controls lifts that pause, like the play button. Otherwise the
-    /// pause took back every play the page started, so a click on the video
-    /// played it for a frame and paused it again. A play from before that
-    /// pause is the page catching up and stays paused. The page is already
+    /// A play the user started in the page, with input after their last
+    /// pause from Specto's controls, lifts that pause, like the play button.
+    /// Otherwise the pause took back every play the page started, so a click
+    /// on the video played it for a frame and paused it again. A play from
+    /// input before that pause stays paused: the page catching up, or the
+    /// page playing again on the strength of an older click. The page is already
     /// playing, and this update confirms it; the rest of the update handles
     /// it as any playback the page starts (music yields, a pending reload
     /// runs).
@@ -1640,10 +1641,10 @@ extension YouTubePlayerService {
         guard update.isPlaying,
               self.isExplicitPauseIntentActive,
               self.currentVideo != nil,
-              let startedAt = update.userPlayStartedAtMilliseconds,
-              Self.isUserPlay(startedAt: startedAt, after: self.youtubePlaybackIntentIssuedAtMilliseconds)
+              let inputAt = update.userPlayInputAtMilliseconds,
+              Self.isUserPlay(inputAt: inputAt, after: self.youtubePlaybackIntentIssuedAtMilliseconds)
         else { return }
-        self.beginYouTubePlaybackIntent(issuedAtMilliseconds: startedAt)
+        self.beginYouTubePlaybackIntent(issuedAtMilliseconds: inputAt)
         self.autoplayRecoveryRequestGeneration &+= 1
         self.desiredPlaybackIntent = .playing
         self.isExplicitPauseIntentActive = false
@@ -1651,10 +1652,11 @@ extension YouTubePlayerService {
         self.hasObservedPausedMedia = false
     }
 
-    /// Whether a play the user started in the page at `startedAt` came after
-    /// Specto's last play or pause command, issued at `lastCommandAt`.
-    nonisolated static func isUserPlay(startedAt: Double, after lastCommandAt: Double) -> Bool {
-        startedAt.isFinite && startedAt > lastCommandAt
+    /// Whether the user input at `inputAt` that started a play in the page
+    /// came after Specto's last play or pause command, issued at
+    /// `lastCommandAt`.
+    nonisolated static func isUserPlay(inputAt: Double, after lastCommandAt: Double) -> Bool {
+        inputAt.isFinite && inputAt > lastCommandAt
     }
 
     private func reconciledPlayingState(for update: PlaybackUpdate) -> (

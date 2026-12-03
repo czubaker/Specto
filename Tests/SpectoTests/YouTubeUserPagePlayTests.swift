@@ -25,20 +25,20 @@ struct YouTubeUserPagePlayTests {
         let pausesAfterCommand = self.controller.pauseCount
 
         // A click on the video, after the pause.
-        let startedAt = Date().timeIntervalSince1970 * 1000 + 1
+        let inputAt = Date().timeIntervalSince1970 * 1000 + 1
         self.sut.updatePlaybackState(.init(
             isPlaying: true,
             progress: 10,
             duration: 60,
             videoId: "abc",
-            userPlayStartedAtMilliseconds: startedAt
+            userPlayInputAtMilliseconds: inputAt
         ))
         self.sut.updatePlaybackState(.init(
             isPlaying: true,
             progress: 11,
             duration: 60,
             videoId: "abc",
-            userPlayStartedAtMilliseconds: startedAt
+            userPlayInputAtMilliseconds: inputAt
         ))
 
         #expect(self.sut.isPlaying)
@@ -51,27 +51,28 @@ struct YouTubeUserPagePlayTests {
         #expect(!self.sut.isPlaying)
     }
 
-    @Test("A play the user started before a pause from Specto stays paused")
+    @Test("A play from user input before a pause from Specto stays paused")
     func userPagePlayBeforeNativePauseStaysPaused() {
-        let startedAt = Date().timeIntervalSince1970 * 1000 - 1000
+        let inputAt = Date().timeIntervalSince1970 * 1000 - 1000
         self.sut.play(video: MockYouTubeClient.makeVideo(videoId: "abc"))
         self.sut.updatePlaybackState(.init(
             isPlaying: true,
             progress: 10,
             duration: 60,
             videoId: "abc",
-            userPlayStartedAtMilliseconds: startedAt
+            userPlayInputAtMilliseconds: inputAt
         ))
         self.sut.pause()
         let pausesAfterCommand = self.controller.pauseCount
 
-        // A sample the page sent before it got the pause.
+        // A sample the page sent before it got the pause, or the page playing
+        // again on the strength of the same click.
         self.sut.updatePlaybackState(.init(
             isPlaying: true,
             progress: 10,
             duration: 60,
             videoId: "abc",
-            userPlayStartedAtMilliseconds: startedAt
+            userPlayInputAtMilliseconds: inputAt
         ))
 
         #expect(!self.sut.isPlaying)

@@ -54,6 +54,8 @@ extension YouTubeWatchWebView {
             // the player handles) is theirs, like Specto's play button: it
             // follows real input by moments. Only trusted input counts, so
             // Specto's own scripts and YouTube's autoplay can't pass for it.
+            // The play carries the input's time, so Specto can tell whether
+            // the input came after its own last pause.
             const USER_PLAY_INPUT_WINDOW_MS = 1000;
             function epochMilliseconds() {
                 return (typeof performance !== 'undefined'
@@ -208,9 +210,9 @@ extension YouTubeWatchWebView {
                         pendingSeekAttempt: pendingSeekAttempt,
                         nativePausePending: nativePausePending,
                         captionTrack: currentCaptionTrackCode(),
-                        userPlayStartedAtMilliseconds: (!video.paused
-                            && typeof window.__spectoUserPlayStartedAt === 'number')
-                            ? window.__spectoUserPlayStartedAt : null,
+                        userPlayInputAtMilliseconds: (!video.paused
+                            && typeof window.__spectoUserPlayInputAt === 'number')
+                            ? window.__spectoUserPlayInputAt : null,
                         eventIssuedAtMilliseconds: epochMilliseconds()
                     });
                     if (pendingSeekApplied) window.__spectoPendingSeekApplied = false;
@@ -546,9 +548,9 @@ extension YouTubeWatchWebView {
                 const video = eventVideo(event);
                 if (!video) return;
                 if (event && event.type === 'play') {
-                    const now = epochMilliseconds();
-                    window.__spectoUserPlayStartedAt =
-                        now - window.__spectoLastUserInputAt <= USER_PLAY_INPUT_WINDOW_MS ? now : null;
+                    const inputAt = window.__spectoLastUserInputAt;
+                    window.__spectoUserPlayInputAt =
+                        epochMilliseconds() - inputAt <= USER_PLAY_INPUT_WINDOW_MS ? inputAt : null;
                 }
                 bindVideoIdentity(video, false);
                 armEndedOccurrence(video);
@@ -561,7 +563,7 @@ extension YouTubeWatchWebView {
                 if (!video) return;
                 if (event && event.type === 'pause') {
                     window.__spectoNativePausePending = false;
-                    window.__spectoUserPlayStartedAt = null;
+                    window.__spectoUserPlayInputAt = null;
                 }
                 if (event && (event.type === 'loadedmetadata' || event.type === 'canplay')) {
                     bindVideoIdentity(video, true);

@@ -71,7 +71,7 @@ extension YouTubeWatchWebView {
                 ),
                 nativePausePending: body["nativePausePending"] as? Bool ?? false,
                 captionTrack: body["captionTrack"] as? String,
-                userPlayStartedAtMilliseconds: body["userPlayStartedAtMilliseconds"] as? Double,
+                userPlayInputAtMilliseconds: body["userPlayInputAtMilliseconds"] as? Double,
                 eventIssuedAtMilliseconds: body["eventIssuedAtMilliseconds"] as? Double,
                 playbackOccurrence: Self.playbackOccurrence(
                     from: body,
