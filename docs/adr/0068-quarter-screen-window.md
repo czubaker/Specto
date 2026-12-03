@@ -29,9 +29,10 @@ The 980-point floor came from the sidebar Specto had before its tabs
   artwork without the title, and the YouTube bar drops its details first.
 - **The tab bar needs nothing new.** Tabs that don't fit already go into
   More (ADR-0052); at 640 points at least the first tab shows beside More.
-- **The YouTube watch page puts the related rail below the description and
-  comments** when the page is narrower than the 360-point rail beside a
-  400-point column.
+- **The YouTube watch page becomes one column** when it's narrower than the
+  360-point rail beside a 400-point column: the rail goes below the title and
+  description and above the comments, as on YouTube's own narrow page, so
+  the comments' endless pages can't push it out of reach.
 - **The full screen player lets artwork shrink to 120 points** (a 16:9 video
   to as tall), so in a small window it no longer reaches up under the top
   capsules.

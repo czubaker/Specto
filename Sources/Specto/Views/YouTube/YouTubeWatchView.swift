@@ -20,7 +20,8 @@ struct YouTubeWatchView: View {
     /// The related rail's width beside the metadata.
     private static let sideColumnWidth: CGFloat = 360
     /// Narrower than this, the rail would squeeze the title, description and
-    /// comments, so it goes below them (a narrow or tiled window).
+    /// comments, so the page becomes one column: the rail below the title and
+    /// description, above the comments (a narrow or tiled window).
     private static let sideBySideMinimumWidth: CGFloat = 400 + 24 + sideColumnWidth
 
     let video: YouTubeVideo
@@ -115,6 +116,9 @@ struct YouTubeWatchView: View {
                 columns {
                     let showsMetadata = self.showsMetadata
                     let showsChapters = self.shows(.chapters) && !self.viewModel.data.chapters.isEmpty
+                    let liveChat = self.liveChat
+                    let showsLyrics = self.lyricsAvailable && self.lyrics.showsPanel
+                    let showsSideColumn = liveChat != nil || showsLyrics || self.shows(.related)
                     VStack(alignment: .leading, spacing: 16) {
                         if showsMetadata {
                             self.metadataSection
@@ -154,9 +158,7 @@ struct YouTubeWatchView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                    let liveChat = self.liveChat
-                    let showsLyrics = self.lyricsAvailable && self.lyrics.showsPanel
-                    if liveChat != nil || showsLyrics || self.shows(.related) {
+                    if showsSideColumn {
                         VStack(alignment: .leading, spacing: 16) {
                             if let liveChat {
                                 YouTubeLiveChatPanel(
@@ -180,11 +182,14 @@ struct YouTubeWatchView: View {
 
                     if self.shows(.comments), self.stacksSideColumn {
                         VStack(alignment: .leading, spacing: 16) {
-                            Divider()
+                            if showsMetadata || showsChapters || showsSideColumn {
+                                Divider()
+                            }
                             self.commentsSection
                         }
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .onGeometryChange(for: Bool.self) { proxy in
                     proxy.size.width < Self.sideBySideMinimumWidth
                 } action: { stacks in
