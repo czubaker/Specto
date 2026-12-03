@@ -17,6 +17,12 @@ struct YouTubeWatchView: View {
 
     /// The video's gap to the window's left and right edges.
     private static let pageInset: CGFloat = 16
+    /// The related rail's width beside the metadata.
+    private static let sideColumnWidth: CGFloat = 360
+    /// Narrower than this, the rail would squeeze the title, description and
+    /// comments, so the page becomes one column: the rail below the title and
+    /// description, above the comments (a narrow or tiled window).
+    private static let sideBySideMinimumWidth: CGFloat = 400 + 24 + sideColumnWidth
 
     let video: YouTubeVideo
 
@@ -50,6 +56,8 @@ struct YouTubeWatchView: View {
     /// How many comments and related videos the page has built so far.
     @State private var commentsReveal = ScrollRowReveal(initial: 6, step: 12)
     @State private var relatedReveal = ScrollRowReveal(initial: 8, step: 12)
+    /// Whether the related rail goes below the metadata, in a narrow window.
+    @State private var stacksSideColumn = false
 
     /// The ambient backdrop style to render: the user's chosen style, or `.off`
     /// when they've disabled the feature in Settings → YouTube.
@@ -98,12 +106,19 @@ struct YouTubeWatchView: View {
                     }
 
                 // Below the video: title/metadata + chapters/comments down the
-                // left, the related rail down the right. In full view it's
-                // below the screen, and comes up as the page scrolls.
+                // left, the related rail down the right; in a narrow window,
+                // one column with the rail before the comments. In full view
+                // it's below the screen, and comes up as the page scrolls.
                 // Each part shows unless the user hid it (Customize Watch Page).
-                HStack(alignment: .top, spacing: 24) {
+                let columns = self.stacksSideColumn
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 24))
+                    : AnyLayout(HStackLayout(alignment: .top, spacing: 24))
+                columns {
                     let showsMetadata = self.showsMetadata
                     let showsChapters = self.shows(.chapters) && !self.viewModel.data.chapters.isEmpty
+                    let liveChat = self.liveChat
+                    let showsLyrics = self.lyricsAvailable && self.lyrics.showsPanel
+                    let showsSideColumn = liveChat != nil || showsLyrics || self.shows(.related)
                     VStack(alignment: .leading, spacing: 16) {
                         if showsMetadata {
                             self.metadataSection
@@ -130,7 +145,10 @@ struct YouTubeWatchView: View {
                             self.chaptersSection
                         }
 
-                        if self.shows(.comments) {
+                        // Beside the rail, comments end this column; below
+                        // it they come last, as on YouTube's narrow page, so
+                        // their endless pages don't push the rail out of reach.
+                        if self.shows(.comments), !self.stacksSideColumn {
                             if showsMetadata || showsChapters {
                                 Divider()
                             }
@@ -140,9 +158,7 @@ struct YouTubeWatchView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                    let liveChat = self.liveChat
-                    let showsLyrics = self.lyricsAvailable && self.lyrics.showsPanel
-                    if liveChat != nil || showsLyrics || self.shows(.related) {
+                    if showsSideColumn {
                         VStack(alignment: .leading, spacing: 16) {
                             if let liveChat {
                                 YouTubeLiveChatPanel(
@@ -160,8 +176,24 @@ struct YouTubeWatchView: View {
                                 self.relatedColumn
                             }
                         }
-                        .frame(width: 360)
+                        .frame(width: self.stacksSideColumn ? nil : Self.sideColumnWidth)
+                        .frame(maxWidth: self.stacksSideColumn ? .infinity : nil, alignment: .leading)
                     }
+
+                    if self.shows(.comments), self.stacksSideColumn {
+                        VStack(alignment: .leading, spacing: 16) {
+                            if showsMetadata || showsChapters || showsSideColumn {
+                                Divider()
+                            }
+                            self.commentsSection
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: Bool.self) { proxy in
+                    proxy.size.width < Self.sideBySideMinimumWidth
+                } action: { stacks in
+                    self.stacksSideColumn = stacks
                 }
                 .padding(.horizontal, Self.pageInset)
             }
@@ -689,64 +721,6 @@ struct YouTubeWatchView: View {
         self.youtubePlayer.currentVideo?.videoId == self.video.videoId ? self.youtubePlayer.duration : 0
     }
 
-    // MARK: - Related Column
-
-    private var relatedColumn: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Related", comment: "Related videos section header")
-                    .font(.title3.bold())
-                Spacer(minLength: 12)
-                // Like YouTube's switch over its Up Next list.
-                Toggle(isOn: self.$settings.youtubeAutoplayEnabled) {
-                    Text("Autoplay", comment: "Toggle: play the next related video when one ends")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(.secondary)
-                }
-                .toggleStyle(.switch)
-                .controlSize(.mini)
-                .fixedSize()
-                .help(String(localized: "When a video ends, count down and play the next related video."))
-            }
-
-            switch self.viewModel.loadingState {
-            case .idle, .loading:
-                ForEach(0 ..< 5, id: \.self) { _ in
-                    HStack(alignment: .top, spacing: 12) {
-                        SkeletonView.rectangle(cornerRadius: CornerRadius.medium)
-                            .frame(width: 140, height: 79)
-                        VStack(alignment: .leading, spacing: 6) {
-                            SkeletonView.rectangle(cornerRadius: CornerRadius.badge)
-                                .frame(width: 160, height: 12)
-                            SkeletonView.rectangle(cornerRadius: CornerRadius.badge)
-                                .frame(width: 100, height: 10)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                }
-            case let .error(error):
-                Text(error.message)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            case .loaded, .loadingMore:
-                LazyVStack(alignment: .leading, spacing: 10) {
-                    ForEach(self.viewModel.data.related.prefix(self.relatedReveal.count)) { related in
-                        // The highlight reaches past the row to round
-                        // concentric with its thumbnail (as in Search).
-                        NavigationLink(value: YouTubeRoute.watch(related)) {
-                            RelatedVideoRow(video: related)
-                                .padding(CornerRadius.videoRowHighlightInset)
-                        }
-                        .buttonStyle(.interactiveRow(cornerRadius: CornerRadius.large))
-                        .youtubeVideoContextMenu(for: related)
-                        .padding(-CornerRadius.videoRowHighlightInset)
-                    }
-                }
-                .revealsRowsOnScroll(self.$relatedReveal, of: self.viewModel.data.related.count)
-            }
-        }
-    }
-
     // MARK: - Comments
 
     private var commentsSection: some View {
@@ -866,6 +840,66 @@ struct YouTubeWatchView: View {
         Task {
             if await self.viewModel.postComment(text: draft) {
                 self.commentDraft = ""
+            }
+        }
+    }
+}
+
+// MARK: - YouTubeWatchView Related Column
+
+extension YouTubeWatchView {
+    private var relatedColumn: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Related", comment: "Related videos section header")
+                    .font(.title3.bold())
+                Spacer(minLength: 12)
+                // Like YouTube's switch over its Up Next list.
+                Toggle(isOn: self.$settings.youtubeAutoplayEnabled) {
+                    Text("Autoplay", comment: "Toggle: play the next related video when one ends")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.secondary)
+                }
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+                .fixedSize()
+                .help(String(localized: "When a video ends, count down and play the next related video."))
+            }
+
+            switch self.viewModel.loadingState {
+            case .idle, .loading:
+                ForEach(0 ..< 5, id: \.self) { _ in
+                    HStack(alignment: .top, spacing: 12) {
+                        SkeletonView.rectangle(cornerRadius: CornerRadius.medium)
+                            .frame(width: 140, height: 79)
+                        VStack(alignment: .leading, spacing: 6) {
+                            SkeletonView.rectangle(cornerRadius: CornerRadius.badge)
+                                .frame(width: 160, height: 12)
+                            SkeletonView.rectangle(cornerRadius: CornerRadius.badge)
+                                .frame(width: 100, height: 10)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                }
+            case let .error(error):
+                Text(error.message)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            case .loaded, .loadingMore:
+                LazyVStack(alignment: .leading, spacing: 10) {
+                    ForEach(self.viewModel.data.related.prefix(self.relatedReveal.count)) { related in
+                        // The highlight reaches past the row to round
+                        // concentric with its thumbnail (as in Search).
+                        NavigationLink(value: YouTubeRoute.watch(related)) {
+                            RelatedVideoRow(video: related)
+                                .padding(CornerRadius.videoRowHighlightInset)
+                        }
+                        .buttonStyle(.interactiveRow(cornerRadius: CornerRadius.large))
+                        .youtubeVideoContextMenu(for: related)
+                        .padding(-CornerRadius.videoRowHighlightInset)
+                    }
+                }
+                .revealsRowsOnScroll(self.$relatedReveal, of: self.viewModel.data.related.count)
             }
         }
     }
