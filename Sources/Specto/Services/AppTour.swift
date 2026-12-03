@@ -341,6 +341,7 @@ final class AppTour {
     func restart() {
         self.presentationTask?.cancel()
         self.presented = nil
+        self.interrupted = nil
         self.setPending(self.steps().map { TourEntry(anchor: $0.anchor) })
         self.shownInRun = 0
         self.setShowsWelcome(true)
@@ -361,6 +362,7 @@ final class AppTour {
         self.presentationTask?.cancel()
         self.setShowsWelcome(false)
         self.presented = nil
+        self.interrupted = nil
         self.setPending([])
     }
 

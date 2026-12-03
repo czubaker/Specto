@@ -230,6 +230,25 @@ struct AppTourTests {
         #expect(tour.presented?.anchor == .tabs)
     }
 
+    @Test("A tour run again starts in the catalog's order, not at a step an earlier run left")
+    func restartForgetsTheInterruptedStep() async {
+        let tour = self.makeTour()
+        tour.restart()
+        tour.beginSteps()
+        tour.mount(.search)
+        await self.settle()
+        #expect(tour.presented?.anchor == .search)
+        tour.isAppActive = false
+        tour.skip()
+        tour.isAppActive = true
+
+        tour.restart()
+        tour.beginSteps()
+        tour.mount(.tabs)
+        await self.settle()
+        #expect(tour.presented?.anchor == .tabs)
+    }
+
     @Test("The tour hears when Specto stops and starts being the active app")
     func followsAppActivation() {
         let center = NotificationCenter()
