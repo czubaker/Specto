@@ -284,18 +284,27 @@ final class AppTour {
 
     /// Keeps `isAppActive` up to date. Specto hears that it's no longer active
     /// before a popover closes for it, so the step isn't counted as seen.
-    func followAppActivation(notificationCenter: NotificationCenter = .default) {
+    ///
+    /// Called while the app is still starting, so it doesn't read
+    /// `NSApplication` yet: once Specto finishes launching, `isActiveNow` says
+    /// where it starts, for a launch that never comes to the front (a login
+    /// item, `open -g`).
+    func followAppActivation(
+        notificationCenter: NotificationCenter = .default,
+        isActiveNow: @escaping @MainActor @Sendable () -> Bool = { NSApp?.isActive ?? true }
+    ) {
         guard self.activationObservers.isEmpty else { return }
-        let changes = [
-            (NSApplication.didResignActiveNotification, false),
-            (NSApplication.didBecomeActiveNotification, true),
+        let changes: [(Notification.Name, @MainActor @Sendable () -> Bool)] = [
+            (NSApplication.didFinishLaunchingNotification, isActiveNow),
+            (NSApplication.didResignActiveNotification, { false }),
+            (NSApplication.didBecomeActiveNotification, { true }),
         ]
         self.activationObservers = changes.map { name, isActive in
             // A nil queue runs the block as the notification is posted, on
             // the main thread, before the popover hears of the switch.
             notificationCenter.addObserver(forName: name, object: nil, queue: nil) { [weak self] _ in
                 MainActor.assumeIsolated {
-                    self?.isAppActive = isActive
+                    self?.isAppActive = isActive()
                 }
             }
         }

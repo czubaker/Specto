@@ -228,7 +228,12 @@ struct AppTourTests {
     func followsAppActivation() {
         let center = NotificationCenter()
         let tour = self.makeTour()
-        tour.followAppActivation(notificationCenter: center)
+        tour.followAppActivation(notificationCenter: center, isActiveNow: { false })
+        // A launch that doesn't come to the front holds the tour from the start.
+        center.post(name: NSApplication.didFinishLaunchingNotification, object: nil)
+        #expect(!tour.isAppActive)
+        center.post(name: NSApplication.didBecomeActiveNotification, object: nil)
+        #expect(tour.isAppActive)
         center.post(name: NSApplication.didResignActiveNotification, object: nil)
         #expect(!tour.isAppActive)
         center.post(name: NSApplication.didBecomeActiveNotification, object: nil)
