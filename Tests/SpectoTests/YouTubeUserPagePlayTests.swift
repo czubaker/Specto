@@ -17,7 +17,7 @@ struct YouTubeUserPagePlayTests {
     }
 
     @Test("A play the user starts on the video after a pause from Specto plays")
-    func userPagePlayAfterNativePauseResumes() {
+    func userPagePlayAfterNativePauseResumes() async throws {
         self.sut.play(video: MockYouTubeClient.makeVideo(videoId: "abc"))
         self.sut.updatePlaybackState(.init(isPlaying: true, progress: 10, duration: 60, videoId: "abc"))
         self.sut.pause()
@@ -25,7 +25,8 @@ struct YouTubeUserPagePlayTests {
         let pausesAfterCommand = self.controller.pauseCount
 
         // A click on the video, after the pause.
-        let inputAt = Date().timeIntervalSince1970 * 1000 + 1
+        try await Task.sleep(for: .milliseconds(5))
+        let inputAt = Date().timeIntervalSince1970 * 1000
         self.sut.updatePlaybackState(.init(
             isPlaying: true,
             progress: 10,
@@ -77,5 +78,32 @@ struct YouTubeUserPagePlayTests {
 
         #expect(!self.sut.isPlaying)
         #expect(self.controller.pauseCount == pausesAfterCommand + 1)
+    }
+
+    @Test("A play the page reports while Specto's pause is pending, or with input from the future, stays paused")
+    func pendingPauseOrFutureInputStaysPaused() async throws {
+        self.sut.play(video: MockYouTubeClient.makeVideo(videoId: "abc"))
+        self.sut.updatePlaybackState(.init(isPlaying: true, progress: 10, duration: 60, videoId: "abc"))
+        self.sut.pause()
+        try await Task.sleep(for: .milliseconds(5))
+        let pausesAfterCommand = self.controller.pauseCount
+
+        // The page hasn't paused yet.
+        var pending = YouTubePlayerService.PlaybackUpdate(isPlaying: true, progress: 10, duration: 60, videoId: "abc")
+        pending.nativePausePending = true
+        pending.userPlayInputAtMilliseconds = Date().timeIntervalSince1970 * 1000
+        self.sut.updatePlaybackState(pending)
+        #expect(!self.sut.isPlaying)
+
+        // Input stamped later than now isn't real.
+        self.sut.updatePlaybackState(.init(
+            isPlaying: true,
+            progress: 10,
+            duration: 60,
+            videoId: "abc",
+            userPlayInputAtMilliseconds: Date().timeIntervalSince1970 * 1000 + 60000
+        ))
+        #expect(!self.sut.isPlaying)
+        #expect(self.controller.pauseCount > pausesAfterCommand)
     }
 }

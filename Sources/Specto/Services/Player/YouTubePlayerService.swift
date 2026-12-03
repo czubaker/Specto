@@ -1639,10 +1639,15 @@ extension YouTubePlayerService {
     /// runs).
     private func resumeForUserStartedPagePlayback(_ update: PlaybackUpdate) {
         guard update.isPlaying,
+              !update.nativePausePending,
               self.isExplicitPauseIntentActive,
               self.currentVideo != nil,
               let inputAt = update.userPlayInputAtMilliseconds,
-              Self.isUserPlay(inputAt: inputAt, after: self.youtubePlaybackIntentIssuedAtMilliseconds)
+              Self.isUserPlay(
+                  inputAt: inputAt,
+                  after: self.youtubePlaybackIntentIssuedAtMilliseconds,
+                  now: Date().timeIntervalSince1970 * 1000
+              )
         else { return }
         self.beginYouTubePlaybackIntent(issuedAtMilliseconds: inputAt)
         self.autoplayRecoveryRequestGeneration &+= 1
@@ -1654,9 +1659,10 @@ extension YouTubePlayerService {
 
     /// Whether the user input at `inputAt` that started a play in the page
     /// came after Specto's last play or pause command, issued at
-    /// `lastCommandAt`.
-    nonisolated static func isUserPlay(inputAt: Double, after lastCommandAt: Double) -> Bool {
-        inputAt.isFinite && inputAt > lastCommandAt
+    /// `lastCommandAt`. The page reads the same clock as Specto, so input
+    /// from later than `now` isn't real and doesn't count.
+    nonisolated static func isUserPlay(inputAt: Double, after lastCommandAt: Double, now: Double) -> Bool {
+        inputAt.isFinite && inputAt > lastCommandAt && inputAt <= now
     }
 
     private func reconciledPlayingState(for update: PlaybackUpdate) -> (
