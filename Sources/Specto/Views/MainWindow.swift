@@ -1265,9 +1265,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             if !isReauthTransition {
                 self.normalizeGuestSelections()
                 self.accountService.clearAccounts()
-                // The Guest keeps its own likes and favorites (ADR-0069).
-                SongLikeStatusManager.shared.setActiveAccountID(SongLikeStatusManager.guestAccountID)
-                FavoritesManager.shared.enterGuestMode()
+                GuestLibraryScopes.enter()
             }
             if shouldRefreshGuestContent {
                 self.scheduleGuestContentRefresh()
@@ -1279,12 +1277,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             self.guestRefreshTask = nil
             let shouldRefreshAuthenticatedContent = oldState == .loggingIn || oldState == .loggedOut
             if shouldRefreshAuthenticatedContent {
-                // Signing in from the Guest leaves the Guest's favorites. The
-                // account's scope arrives once its accounts load.
-                if !self.authService.isGuestModeEnabled,
-                   FavoritesManager.shared.activeScopeID == FavoritesManager.guestScopeID
-                {
-                    FavoritesManager.shared.exitGuestMode()
+                if !self.authService.isGuestModeEnabled {
+                    GuestLibraryScopes.leave()
                 }
                 // Replace any mounted guest/expired models so in-flight responses
                 // cannot populate the authenticated shell after login or reauth.

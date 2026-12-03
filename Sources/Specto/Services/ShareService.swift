@@ -55,7 +55,10 @@ extension Playlist: Shareable {
     }
 
     var shareURL: URL? {
-        guard let encodedId = self.id.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) else {
+        // A Guest's playlist lives only on this Mac, so it has no link (ADR-0069).
+        guard !GuestPlaylistID.isLocal(self.id),
+              let encodedId = self.id.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)
+        else {
             return nil
         }
         return URL(string: "https://music.youtube.com/playlist?list=\(encodedId)")

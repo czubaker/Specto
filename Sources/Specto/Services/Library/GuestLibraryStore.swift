@@ -11,20 +11,34 @@ import Foundation
 final class GuestLibraryStore {
     private let directory: URL?
     private let saveDelay: Duration
-    private let writer = GuestLibraryFileWriter()
+    private let writer: GuestLibraryFileWriter
 
     private(set) var isLibraryReadOnly = false
     private(set) var isHistoryReadOnly = false
 
     private var pendingLibrary: GuestLibrarySnapshot?
     private var pendingHistory: GuestHistorySnapshot?
+    /// The last snapshot handed to a background write, until it lands, so a
+    /// quit that interrupts the write can still save it.
+    private var backgroundLibraryWrite: BackgroundWrite<GuestLibrarySnapshot>?
+    private var backgroundHistoryWrite: BackgroundWrite<GuestHistorySnapshot>?
     private var librarySaveTask: Task<Void, Never>?
     private var historySaveTask: Task<Void, Never>?
 
+    private struct BackgroundWrite<Value> {
+        let value: Value
+        let sequence: UInt64
+    }
+
     /// Keeps everything in memory. `directory == nil` never touches the disk.
-    init(directory: URL?, saveDelay: Duration = .milliseconds(500)) {
+    init(
+        directory: URL?,
+        saveDelay: Duration = .milliseconds(500),
+        writer: GuestLibraryFileWriter = GuestLibraryFileWriter()
+    ) {
         self.directory = directory
         self.saveDelay = saveDelay
+        self.writer = writer
     }
 
     /// The app's store, or an in-memory one under tests.
@@ -128,7 +142,8 @@ final class GuestLibraryStore {
         }
     }
 
-    /// Writes whatever is pending right away, on the calling thread.
+    /// Writes whatever is pending, or still being written in the background,
+    /// right away on the calling thread. Called when the app quits.
     func flush() {
         self.librarySaveTask?.cancel()
         self.historySaveTask?.cancel()
@@ -137,17 +152,43 @@ final class GuestLibraryStore {
     }
 
     private func writePendingLibrary(synchronously: Bool = false) {
-        guard let snapshot = self.pendingLibrary else { return }
-        self.pendingLibrary = nil
-        guard let url = self.libraryURL else { return }
-        self.writer.write(snapshot, to: url, synchronously: synchronously)
+        self.writePending(
+            &self.pendingLibrary,
+            backgroundWrite: &self.backgroundLibraryWrite,
+            to: self.libraryURL,
+            synchronously: synchronously
+        )
     }
 
     private func writePendingHistory(synchronously: Bool = false) {
-        guard let snapshot = self.pendingHistory else { return }
-        self.pendingHistory = nil
-        guard let url = self.historyURL else { return }
-        self.writer.write(snapshot, to: url, synchronously: synchronously)
+        self.writePending(
+            &self.pendingHistory,
+            backgroundWrite: &self.backgroundHistoryWrite,
+            to: self.historyURL,
+            synchronously: synchronously
+        )
+    }
+
+    private func writePending<Value: Encodable & Sendable>(
+        _ pending: inout Value?,
+        backgroundWrite: inout BackgroundWrite<Value>?,
+        to url: URL?,
+        synchronously: Bool
+    ) {
+        let snapshot = pending
+        pending = nil
+        guard let url else { return }
+        if let snapshot {
+            let sequence = self.writer.write(snapshot, to: url, synchronously: synchronously)
+            backgroundWrite = synchronously ? nil : BackgroundWrite(value: snapshot, sequence: sequence)
+        } else if synchronously, let unfinished = backgroundWrite {
+            // A background write that hasn't landed would die with the app;
+            // write it again here. The late copy is then dropped as older.
+            backgroundWrite = nil
+            if !self.writer.hasWritten(unfinished.sequence, to: url) {
+                self.writer.write(unfinished.value, to: url, synchronously: true)
+            }
+        }
     }
 }
 
@@ -157,19 +198,37 @@ final class GuestLibraryStore {
 /// lock, and a write older than the last one done for its file is dropped, so
 /// background writes and a synchronous flush at quit can't land out of order.
 final class GuestLibraryFileWriter: @unchecked Sendable {
+    typealias BackgroundRunner = @Sendable (@escaping @Sendable () -> Void) -> Void
+
     private let lock = NSLock()
+    private let runInBackground: BackgroundRunner
     private var nextSequence: UInt64 = 0
     private var writtenSequenceByPath: [String: UInt64] = [:]
 
-    func write(_ value: some Encodable & Sendable, to url: URL, synchronously: Bool) {
+    /// `runInBackground` is replaceable so tests can hold a write back.
+    init(runInBackground: @escaping BackgroundRunner = { work in Task.detached(priority: .utility) { work() } }) {
+        self.runInBackground = runInBackground
+    }
+
+    /// Returns the write's sequence number.
+    @discardableResult
+    func write(_ value: some Encodable & Sendable, to url: URL, synchronously: Bool) -> UInt64 {
         let sequence = self.reserveSequence()
         if synchronously {
             self.perform(value, to: url, sequence: sequence)
         } else {
-            Task.detached(priority: .utility) {
+            self.runInBackground {
                 self.perform(value, to: url, sequence: sequence)
             }
         }
+        return sequence
+    }
+
+    /// Whether a write with this sequence number, or a newer one, reached the file.
+    func hasWritten(_ sequence: UInt64, to url: URL) -> Bool {
+        self.lock.lock()
+        defer { self.lock.unlock() }
+        return self.writtenSequenceByPath[url.path, default: 0] >= sequence
     }
 
     private func reserveSequence() -> UInt64 {

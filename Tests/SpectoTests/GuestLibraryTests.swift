@@ -88,6 +88,15 @@ struct GuestLibraryTests {
         #expect(!library.deletePlaylist(id: id))
     }
 
+    @Test("A local playlist has no share link")
+    func localPlaylistHasNoShareLink() {
+        let local = Playlist(id: GuestPlaylistID.make(), title: "Road", description: nil, thumbnailURL: nil, trackCount: 0)
+        let remote = Playlist(id: "PLmock", title: "Mix", description: nil, thumbnailURL: nil, trackCount: 0)
+
+        #expect(local.shareURL == nil)
+        #expect(remote.shareURL != nil)
+    }
+
     @Test("Renaming changes the title and clears an empty description")
     func renamePlaylist() {
         let library = self.makeLibrary()
@@ -230,6 +239,67 @@ struct GuestLibraryTests {
         #expect(reopened.playlist(id: playlistId)?.entries.map(\.song.videoId) == ["b"])
         #expect(reopened.historyEntries.map(\.song.videoId) == ["c"])
         #expect(!reopened.isReadOnly)
+    }
+
+    /// Background writes that only run when a test says so.
+    private final class HeldWrites: @unchecked Sendable {
+        private let lock = NSLock()
+        private var work: [@Sendable () -> Void] = []
+
+        var count: Int {
+            self.lock.withLock { self.work.count }
+        }
+
+        func hold(_ work: @escaping @Sendable () -> Void) {
+            self.lock.withLock { self.work.append(work) }
+        }
+
+        func runAll() {
+            let held = self.lock.withLock {
+                defer { self.work.removeAll() }
+                return self.work
+            }
+            held.forEach { $0() }
+        }
+    }
+
+    private func waitUntil(_ condition: () -> Bool) async -> Bool {
+        for _ in 0 ..< 200 {
+            if condition() {
+                return true
+            }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        return condition()
+    }
+
+    @Test("Quitting during a background write still saves it, and the late copy is dropped")
+    func flushCoversUnfinishedBackgroundWrite() async {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("GuestLibraryTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let held = HeldWrites()
+        let writer = GuestLibraryFileWriter(runInBackground: { held.hold($0) })
+        let library = GuestLibrary(store: GuestLibraryStore(directory: directory, saveDelay: .zero, writer: writer))
+        library.loadIfNeeded()
+
+        library.setRating(.like, song: self.song("a"))
+        #expect(await self.waitUntil { held.count == 1 })
+        library.flush()
+
+        let afterQuit = GuestLibrary(store: GuestLibraryStore(directory: directory))
+        afterQuit.loadIfNeeded()
+        #expect(afterQuit.likedSongs.map(\.videoId) == ["a"])
+
+        library.setRating(.like, song: self.song("b"))
+        #expect(await self.waitUntil { held.count == 2 })
+        library.setRating(.indifferent, song: self.song("b"))
+        library.flush()
+        held.runAll()
+
+        let reopened = GuestLibrary(store: GuestLibraryStore(directory: directory))
+        reopened.loadIfNeeded()
+        #expect(reopened.likedSongs.map(\.videoId) == ["a"])
     }
 
     @Test("A damaged file is left alone instead of being replaced by an empty one")
