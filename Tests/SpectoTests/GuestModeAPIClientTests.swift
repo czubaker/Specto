@@ -138,8 +138,10 @@ struct GuestModeAPIClientTests {
             resolver
         )
 
+        // Ratings now land in the Guest's library; saving a song with server
+        // feedback tokens still needs a Google account.
         await #expect(throws: YTMusicError.self) {
-            try await client.rateSong(videoId: "video", rating: .like)
+            try await client.editSongLibraryStatus(feedbackTokens: ["mock-token"])
         }
         #expect(requestCount == 0)
     }

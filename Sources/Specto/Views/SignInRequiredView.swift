@@ -30,7 +30,7 @@ struct SignInRequiredView: View {
                     self.authService.startLogin()
                 }
             } label: {
-                Text(shouldExitGuestMode ? String(localized: "Exit Guest Mode") : String(localized: "Sign In"))
+                Text(shouldExitGuestMode ? String(localized: "Use Google Account") : String(localized: "Sign In"))
                     .font(.headline)
                     .frame(minWidth: 140)
             }

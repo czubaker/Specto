@@ -1,0 +1,328 @@
+import Foundation
+
+// MARK: - YTMusicClient + GuestLibrary
+
+/// While the Guest is active, account methods answer from `GuestLibrary` on this
+/// Mac instead of the server (ADR-0069). Public methods are untouched, so the
+/// screens get the same models either way.
+extension YTMusicClient {
+    // MARK: - Reads
+
+    func guestLikedSongsResponse() -> LikedSongsResponse {
+        let songs = self.guestLibrary.likedSongs
+        self.guestRepairPlaceholders(songs)
+        return LikedSongsResponse(songs: songs, continuationToken: nil)
+    }
+
+    /// Liked Music or a local playlist; nil for any other ID, which the server answers.
+    func guestPlaylistResponse(id: String) throws -> PlaylistTracksResponse? {
+        if LikedMusicPlaylist.matches(id: id) {
+            let songs = self.guestLibrary.likedSongs
+            self.guestRepairPlaceholders(songs)
+            let base = LikedMusicPlaylist.playlist
+            let playlist = Playlist(
+                id: base.id,
+                title: base.title,
+                description: nil,
+                thumbnailURL: songs.first?.thumbnailURL,
+                trackCount: songs.count
+            )
+            return PlaylistTracksResponse(
+                detail: PlaylistDetail(playlist: playlist, tracks: songs),
+                continuationToken: nil
+            )
+        }
+        guard GuestPlaylistID.isLocal(id) else { return nil }
+        guard let playlist = self.guestLibrary.playlist(id: id) else {
+            throw YTMusicError.apiError(message: "Playlist not found", code: 404)
+        }
+        self.guestRepairPlaceholders(playlist.entries.map(\.song))
+        return PlaylistTracksResponse(
+            detail: PlaylistDetail(playlist: Self.guestPlaylistSummary(playlist), tracks: Self.guestTracks(playlist)),
+            continuationToken: nil
+        )
+    }
+
+    func guestPlaylistTracks(id: String) -> [Song]? {
+        if LikedMusicPlaylist.matches(id: id) {
+            return self.guestLibrary.likedSongs
+        }
+        guard GuestPlaylistID.isLocal(id) else { return nil }
+        return self.guestLibrary.playlist(id: id).map(Self.guestTracks) ?? []
+    }
+
+    func guestLibraryPlaylists() -> [Playlist] {
+        let liked = self.guestLibrary.likedSongs
+        let likedPlaylist = Playlist(
+            id: LikedMusicPlaylist.id,
+            title: LikedMusicPlaylist.playlist.title,
+            description: nil,
+            thumbnailURL: liked.first?.thumbnailURL,
+            trackCount: liked.count
+        )
+        let own = self.guestLibrary.playlists.map(Self.guestPlaylistSummary)
+        return [likedPlaylist] + own + self.guestLibrary.savedPlaylists
+    }
+
+    func guestLibraryContent() -> PlaylistParser.LibraryContent {
+        PlaylistParser.LibraryContent(
+            playlists: self.guestLibraryPlaylists(),
+            albums: self.guestLibrary.savedAlbums,
+            artists: self.guestLibrary.artists,
+            podcastShows: self.guestLibrary.podcastShows,
+            uploadedSongsPlaylist: nil,
+            albumsSource: .dedicated,
+            artistsSource: .dedicated,
+            accountScope: FavoritesManager.guestScopeID
+        )
+    }
+
+    func guestAddToPlaylistOptions(videoId: String) -> AddToPlaylistMenu {
+        let options = self.guestLibrary.playlists.map { playlist in
+            AddToPlaylistOption(
+                playlistId: playlist.id,
+                title: playlist.title,
+                subtitle: nil,
+                thumbnailURL: playlist.entries.first?.song.thumbnailURL,
+                isSelected: playlist.entries.contains { $0.song.videoId == videoId },
+                privacyStatus: .private
+            )
+        }
+        return AddToPlaylistMenu(title: nil, options: options, canCreatePlaylist: true)
+    }
+
+    /// History grouped by day for the past week, then by month, like the server's.
+    func guestHistory(calendar: Calendar = .current, now: Date = Date()) -> HomeResponse {
+        HomeResponse(sections: Self.guestHistorySections(
+            self.guestLibrary.historyEntries,
+            calendar: calendar,
+            now: now
+        ))
+    }
+
+    static func guestHistorySections(
+        _ entries: [GuestHistoryEntry],
+        calendar: Calendar,
+        now: Date
+    ) -> [HomeSection] {
+        let today = calendar.startOfDay(for: now)
+        let weekAgo = calendar.date(byAdding: .day, value: -6, to: today) ?? today
+        let dayFormatter = DateFormatter()
+        dayFormatter.calendar = calendar
+        dayFormatter.timeZone = calendar.timeZone
+        dayFormatter.dateStyle = .medium
+        dayFormatter.timeStyle = .none
+        dayFormatter.doesRelativeDateFormatting = true
+        let monthFormatter = DateFormatter()
+        monthFormatter.calendar = calendar
+        monthFormatter.timeZone = calendar.timeZone
+        monthFormatter.setLocalizedDateFormatFromTemplate("MMMMyyyy")
+
+        var sections: [HomeSection] = []
+        var currentKey: String?
+        var currentTitle = ""
+        var currentItems: [HomeSectionItem] = []
+        var seenInSection = Set<String>()
+
+        func closeSection() {
+            guard let key = currentKey, !currentItems.isEmpty else { return }
+            sections.append(HomeSection(id: "guest-history-\(key)", title: currentTitle, items: currentItems))
+        }
+
+        for entry in entries {
+            let day = calendar.startOfDay(for: entry.playedAt)
+            let key: String
+            let title: String
+            if day >= weekAgo {
+                let components = calendar.dateComponents([.year, .month, .day], from: day)
+                key = "\(components.year ?? 0)-\(components.month ?? 0)-\(components.day ?? 0)"
+                title = dayFormatter.string(from: day).capitalized(with: dayFormatter.locale)
+            } else {
+                let components = calendar.dateComponents([.year, .month], from: day)
+                key = "\(components.year ?? 0)-\(components.month ?? 0)"
+                title = monthFormatter.string(from: day).capitalized(with: monthFormatter.locale)
+            }
+            if key != currentKey {
+                closeSection()
+                currentKey = key
+                currentTitle = title
+                currentItems = []
+                seenInSection = []
+            }
+            // A song played twice the same day shows once, at its latest play.
+            guard seenInSection.insert(entry.song.videoId).inserted else { continue }
+            currentItems.append(.song(entry.song))
+        }
+        closeSection()
+        return sections
+    }
+
+    // MARK: - Mutations
+
+    func guestRateSong(videoId: String, rating: LikeStatus) async {
+        let song = await self.guestSongMetadata(videoId: videoId)
+        self.guestLibrary.setRating(rating, song: song)
+    }
+
+    func guestAddSongToPlaylist(videoId: String, playlistId: String) async throws {
+        guard self.guestLibrary.playlist(id: playlistId) != nil else {
+            throw YTMusicError.apiError(message: "Playlist not found", code: 404)
+        }
+        let song = await self.guestSongMetadata(videoId: videoId)
+        self.guestLibrary.addSong(song, toPlaylist: playlistId)
+    }
+
+    func guestRemoveSongFromPlaylist(videoId: String, setVideoId: String, playlistId: String) throws {
+        let entryId = setVideoId.isEmpty ? nil : setVideoId
+        guard self.guestLibrary.removeSong(videoId: videoId, entryId: entryId, fromPlaylist: playlistId) else {
+            throw YTMusicError.apiError(message: "Song not found in playlist", code: 404)
+        }
+    }
+
+    func guestCreatePlaylist(title: String, description: String?, videoIds: [String]) async -> String {
+        // A long list of unseen songs is filled in later, a batch at a time.
+        let fetchesMissing = videoIds.count <= Self.guestRepairBatchLimit
+        var songs: [Song] = []
+        for videoId in videoIds {
+            await songs.append(self.guestSongMetadata(videoId: videoId, fetchesMissing: fetchesMissing))
+        }
+        let playlistId = self.guestLibrary.createPlaylist(title: title, description: description, songs: songs)
+        if !fetchesMissing {
+            self.guestRepairPlaceholders(songs)
+        }
+        return playlistId
+    }
+
+    func guestDeletePlaylist(playlistId: String) throws {
+        guard self.guestLibrary.deletePlaylist(id: playlistId) else {
+            throw YTMusicError.apiError(message: "Playlist not found", code: 404)
+        }
+    }
+
+    func guestSubscribeToPlaylist(playlistId: String) async throws {
+        if let album = self.guestLibrary.albumHint(playlistId: playlistId) {
+            self.guestLibrary.saveAlbum(album)
+            return
+        }
+        if let playlist = self.guestLibrary.playlistHint(id: playlistId) {
+            self.guestLibrary.savePlaylist(playlist)
+            return
+        }
+        // Nothing seen yet: ask the server what this is, without signing in.
+        let detail = try await self.getPlaylist(id: playlistId).detail
+        if playlistId.hasPrefix("OLAK") || playlistId.hasPrefix("MPRE") {
+            self.guestLibrary.saveAlbum(Album(
+                id: detail.id,
+                title: detail.title,
+                artists: detail.author.map { [$0] },
+                thumbnailURL: detail.thumbnailURL,
+                year: nil,
+                trackCount: detail.trackCount,
+                libraryTargetId: playlistId
+            ))
+        } else {
+            self.guestLibrary.savePlaylist(Playlist(
+                id: detail.id,
+                title: detail.title,
+                description: detail.description,
+                thumbnailURL: detail.thumbnailURL,
+                trackCount: detail.trackCount,
+                author: detail.author
+            ))
+        }
+    }
+
+    func guestUnsubscribeFromPlaylist(playlistId: String) {
+        self.guestLibrary.removeSaved(playlistId: playlistId)
+    }
+
+    func guestSubscribeToPodcast(showId: String) async throws {
+        if let show = self.guestLibrary.podcastHint(showId: showId) {
+            self.guestLibrary.subscribe(podcast: show)
+            return
+        }
+        let detail = try await self.getPodcastShow(browseId: showId)
+        self.guestLibrary.subscribe(podcast: detail.show)
+    }
+
+    func guestUnsubscribeFromPodcast(showId: String) {
+        self.guestLibrary.unsubscribe(podcastId: showId)
+    }
+
+    func guestSubscribeToArtist(channelId: String) async throws {
+        if let artist = self.guestLibrary.artistHint(channelId: channelId) {
+            self.guestLibrary.subscribe(artist: artist, channelId: channelId)
+            return
+        }
+        let detail = try await self.getArtist(id: channelId)
+        self.guestLibrary.subscribe(artist: detail.artist, channelId: channelId)
+    }
+
+    func guestUnsubscribeFromArtist(channelId: String) {
+        self.guestLibrary.unsubscribe(artistChannelId: channelId)
+    }
+
+    // MARK: - Metadata
+
+    /// The song's title and artwork: from what the app already showed, else from
+    /// the public `next` endpoint, else a placeholder that is filled in later.
+    func guestSongMetadata(videoId: String, fetchesMissing: Bool = true) async -> Song {
+        if let hint = self.guestLibrary.songHint(videoId: videoId) {
+            return hint
+        }
+        guard fetchesMissing, let song = try? await self.getSong(videoId: videoId) else {
+            return .guestPlaceholder(videoId: videoId)
+        }
+        self.guestLibrary.rememberSong(song)
+        return song
+    }
+
+    /// Placeholders get another try whenever a list that shows them is read,
+    /// a few at a time, so a song liked offline gets its title once online.
+    private func guestRepairPlaceholders(_ songs: some Sequence<Song>) {
+        let library = self.guestLibrary
+        let videoIds = library.beginRepairs(songs, limit: Self.guestRepairBatchLimit)
+        guard !videoIds.isEmpty else { return }
+        Task { [weak self] in
+            for videoId in videoIds {
+                if let song = try? await self?.getSong(videoId: videoId) {
+                    library.fillInMetadata(song)
+                }
+                library.endRepair(videoId: videoId)
+            }
+        }
+    }
+
+    private static let guestRepairBatchLimit = 25
+
+    // MARK: - Helpers
+
+    static func guestPlaylistSummary(_ playlist: GuestPlaylist) -> Playlist {
+        Playlist(
+            id: playlist.id,
+            title: playlist.title,
+            description: playlist.description,
+            thumbnailURL: playlist.entries.first?.song.thumbnailURL,
+            trackCount: playlist.entries.count,
+            author: nil,
+            canDelete: true
+        )
+    }
+
+    static func guestTracks(_ playlist: GuestPlaylist) -> [Song] {
+        playlist.entries.map { entry in
+            var song = entry.song
+            song.playlistSetVideoId = entry.id
+            return song
+        }
+    }
+
+    /// Applies what the Guest library knows to a song the server described.
+    func guestAnnotated(_ song: Song) -> Song {
+        var song = song
+        song.likeStatus = self.guestLibrary.likeStatus(videoId: song.videoId)
+        song.isInLibrary = nil
+        song.feedbackTokens = nil
+        return song
+    }
+}

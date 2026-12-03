@@ -475,7 +475,7 @@ struct MiniPlayerWindow: View {
 
     @ViewBuilder
     private var trackActionButtons: some View {
-        if self.hasPersonalAccount {
+        if self.hasLibrary {
             HStack(spacing: 5) {
                 self.likeButton
                 self.moreMenu
@@ -483,8 +483,8 @@ struct MiniPlayerWindow: View {
         }
     }
 
-    private var hasPersonalAccount: Bool {
-        self.authService.hasPersonalAccount
+    private var hasLibrary: Bool {
+        self.authService.hasLibrary
     }
 
     private var likeButton: some View {
@@ -492,7 +492,7 @@ struct MiniPlayerWindow: View {
         let label = isLiked ? String(localized: "Remove Like") : String(localized: "Like")
 
         return Button {
-            guard self.hasPersonalAccount else { return }
+            guard self.hasLibrary else { return }
             self.playerService.likeCurrentTrack()
         } label: {
             MiniPlayerGlassIconLabel(systemName: isLiked ? "hand.thumbsup.fill" : "hand.thumbsup", isActive: isLiked, size: 23, fontSize: 12)

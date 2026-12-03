@@ -43,6 +43,7 @@ extension PlayerService {
         }
 
         let videoIds = songs.map(\.videoId)
+        GuestLibrary.shared.rememberSongs(songs)
         return try await LibraryMutationActions.withAccountBoundaryTracking {
             let playlistId = try await client.createPlaylist(
                 title: trimmedTitle,

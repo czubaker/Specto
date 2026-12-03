@@ -70,6 +70,26 @@ final class AuthService: AuthServiceProtocol {
         self.state.isLoggedIn && !self.isGuestModeEnabled
     }
 
+    /// Whether the Guest is active, so likes, playlists, the library and history
+    /// come from `GuestLibrary` on this Mac (ADR-0069). False while a Google
+    /// session needs attention (reauth, cleanup, an unreadable archive): that is
+    /// someone's account, not the Guest.
+    var usesGuestLibrary: Bool {
+        guard !self.hasPersonalAccount,
+              !self.loginCleanupRequired,
+              !self.isCookieRestoreUnavailable
+        else { return false }
+        return self.shouldPersistGuestPlaybackState
+    }
+
+    /// Whether library features (likes, playlists, the library, history) are
+    /// available: from the Google account or from the Guest's library.
+    /// Features only Google can provide, such as comments, still check
+    /// `hasPersonalAccount`.
+    var hasLibrary: Bool {
+        self.hasPersonalAccount || self.usesGuestLibrary
+    }
+
     /// Whether playback WebViews should use a cookie-free data store.
     /// Reauth prompts keep the existing account-cookie playback store so active
     /// playback is not torn down while the user re-authenticates.

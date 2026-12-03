@@ -148,7 +148,7 @@ struct HomeSectionItemCard: View, Equatable {
         .overlay(alignment: .topTrailing) {
             // Favorite heart in the corner for songs
             if case let .song(song) = self.item {
-                LikeButton(song: song, isRowHovered: self.isHovering, allowsActions: self.authService.hasPersonalAccount)
+                LikeButton(song: song, isRowHovered: self.isHovering, allowsActions: self.authService.hasLibrary)
                     .padding(6)
             }
         }

@@ -295,11 +295,27 @@ struct PlayerServiceLibraryTests { // swiftlint:disable:this type_body_length
         #expect(reverted)
     }
 
-    @Test("likeCurrentTrack is ignored while signed out")
-    func likeCurrentTrackIgnoredWhenSignedOut() async {
+    @Test("likeCurrentTrack rates for the Guest while signed out")
+    func likeCurrentTrackRatesForGuestWhenSignedOut() async {
         let authService = AuthService(webKitManager: MockWebKitManager())
         await authService.checkLoginStatus()
+        #expect(authService.usesGuestLibrary)
         self.playerService.setAuthService(authService)
+        self.playerService.currentTrack = TestFixtures.makeSong(id: "test-video")
+        self.playerService.currentTrackLikeStatus = .indifferent
+
+        self.playerService.likeCurrentTrack()
+
+        #expect(await self.waitUntilLikeStatus(.like))
+        #expect(await self.waitUntilRateSongCalled())
+        #expect(self.mockClient.rateSongVideoIds == ["test-video"])
+        #expect(self.mockClient.rateSongRatings == [.like])
+    }
+
+    @Test("likeCurrentTrack is ignored while a Google session needs sign-in again")
+    func likeCurrentTrackIgnoredDuringReauth() async {
+        self.authService.sessionExpired()
+        #expect(!self.authService.hasLibrary)
         self.playerService.currentTrack = TestFixtures.makeSong(id: "test-video")
         self.playerService.currentTrackLikeStatus = .indifferent
 
@@ -406,11 +422,27 @@ struct PlayerServiceLibraryTests { // swiftlint:disable:this type_body_length
         #expect(self.playerService.currentTrackLikeStatus == .indifferent)
     }
 
-    @Test("dislikeCurrentTrack is ignored while signed out")
-    func dislikeCurrentTrackIgnoredWhenSignedOut() async {
+    @Test("dislikeCurrentTrack rates for the Guest while signed out")
+    func dislikeCurrentTrackRatesForGuestWhenSignedOut() async {
         let authService = AuthService(webKitManager: MockWebKitManager())
         await authService.checkLoginStatus()
+        #expect(authService.usesGuestLibrary)
         self.playerService.setAuthService(authService)
+        self.playerService.currentTrack = TestFixtures.makeSong(id: "test-video")
+        self.playerService.currentTrackLikeStatus = .indifferent
+
+        self.playerService.dislikeCurrentTrack()
+
+        #expect(await self.waitUntilLikeStatus(.dislike))
+        #expect(await self.waitUntilRateSongCalled())
+        #expect(self.mockClient.rateSongVideoIds == ["test-video"])
+        #expect(self.mockClient.rateSongRatings == [.dislike])
+    }
+
+    @Test("dislikeCurrentTrack is ignored while a Google session needs sign-in again")
+    func dislikeCurrentTrackIgnoredDuringReauth() async {
+        self.authService.sessionExpired()
+        #expect(!self.authService.hasLibrary)
         self.playerService.currentTrack = TestFixtures.makeSong(id: "test-video")
         self.playerService.currentTrackLikeStatus = .indifferent
 

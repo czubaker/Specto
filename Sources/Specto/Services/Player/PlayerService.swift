@@ -915,9 +915,16 @@ final class PlayerService: NSObject, PlayerServiceProtocol {
         self.driveNowPlayingTracklistProvider()
     }
 
-    /// Account-backed library/rating mutations should be no-ops in guest mode.
+    /// Server-only library mutations (saving a song with its feedback tokens)
+    /// need a Google account.
     var canPerformAccountMutation: Bool {
         self.authService?.hasPersonalAccount ?? false
+    }
+
+    /// Likes and dislikes work for a Google account and for the Guest, whose
+    /// ratings live in `GuestLibrary` (ADR-0069).
+    var canRateTracks: Bool {
+        self.authService?.hasLibrary ?? false
     }
 
     /// Flag to track when a song is nearing its end.

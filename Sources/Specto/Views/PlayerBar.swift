@@ -151,7 +151,7 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
     private func shownItems(in area: PlayerBarArea) -> [MusicPlayerBarItem] {
         self.layout.items(in: area).filter { item in
             switch item {
-            case .like, .dislike: self.hasPersonalAccount
+            case .like, .dislike: self.hasLibrary
             case .mixTracks: !self.progressSegments.isEmpty
             default: true
             }
@@ -875,12 +875,12 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
         return !PlayerBarCurrentRoute.isAlbum(album.detailPlaylist(), in: self.currentRouteAlbumIDs)
     }
 
-    private var hasPersonalAccount: Bool {
-        self.authService.hasPersonalAccount
+    private var hasLibrary: Bool {
+        self.authService.hasLibrary
     }
 
     private func likeCurrentTrack() {
-        guard self.hasPersonalAccount else { return }
+        guard self.hasLibrary else { return }
         HapticService.toggle()
         self.playerService.likeCurrentTrack()
     }
@@ -1093,7 +1093,7 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
     }
 
     private func dislikeCurrentTrack() {
-        guard self.hasPersonalAccount else { return }
+        guard self.hasLibrary else { return }
         HapticService.toggle()
         self.playerService.dislikeCurrentTrack()
     }

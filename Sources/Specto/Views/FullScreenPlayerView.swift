@@ -241,7 +241,7 @@ struct FullScreenPlayerView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             if let track = self.playerService.currentTrack {
-                if self.authService.hasPersonalAccount {
+                if self.authService.hasLibrary {
                     self.circleButton(
                         systemName: self.playerService.currentTrackLikeStatus == .like ? "hand.thumbsup.fill" : "hand.thumbsup",
                         label: String(localized: "Like"),

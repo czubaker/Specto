@@ -62,7 +62,6 @@
 "Bass Booster" = "Zesílení basů";
 "Bass Reducer" = "Potlačení basů";
 "Behavior" = "Chování";
-"Browse without personalization" = "Procházet bez personalizace";
 "Built with SwiftUI for a true macOS experience" = "Vytvořeno ve SwiftUI pro opravdový zážitek z macOS";
 "Calculating..." = "Výpočet...";
 "Cancel" = "Zrušit";
@@ -133,7 +132,6 @@
 "Double-tap to retry" = "Klepněte dvakrát pro nový pokus";
 "Double-tap to retry loading accounts" = "Klepněte dvakrát pro nové načtení účtů";
 "Double-tap to switch accounts" = "Klepněte dvakrát pro přepnutí účtu";
-"Double-tap to switch accounts or guest mode" = "Klepněte dvakrát pro přepnutí účtu nebo režimu hosta";
 "Double-tap to switch to this account" = "Klepněte dvakrát pro přepnutí na tento účet";
 "Downloading" = "Stahování";
 "Drag to reorder" = "Přetažením změníte pořadí";
@@ -154,7 +152,6 @@
 "Equalizer" = "Ekvalizér";
 "Equalizer is processing Specto's audio output." = "Ekvalizér zpracovává zvukový výstup Specta.";
 "Error: %@" = "Chyba: %@";
-"Exit Guest Mode" = "Ukončit režim hosta";
 "Explain lyrics with AI" = "Vysvětlit text skladby pomocí AI";
 "Explicit" = "Explicitní";
 "Explore" = "Prozkoumat";
@@ -185,10 +182,6 @@
 "Glow" = "Záře";
 "Go to Album" = "Přejít na album";
 "Go to Artist" = "Přejít na interpreta";
-"Guest Mode" = "Režim hosta";
-"Guest Mode, browse without personalization" = "Režim hosta, procházení bez personalizace";
-"Guest mode. Sign in for your library." = "Režim hosta. Přihlaste se ke své knihovně.";
-"Guest mode. Switch back to your account." = "Režim hosta. Přepněte zpět na svůj účet.";
 "Haptic Feedback" = "Hmatová odezva";
 "Hidden" = "Skryto";
 "Hide Lyrics" = "Skrýt text";
@@ -1055,3 +1048,6 @@
 "Original" = "Originál";
 "Audio and Captions" = "Zvuk a titulky";
 "Use for This Channel" = "Použít pro tento kanál";
+"Guest" = "Host";
+"Library on this Mac" = "Knihovna v tomto Macu";
+"Use Google Account" = "Použít účet Google";

@@ -135,7 +135,7 @@ struct PlaylistEntityQuery: EntityStringQuery {
     static var knownPlaylists: [Playlist] {
         let bridge = AppIntentsBridge.shared
         let library = bridge.library.playablePlaylists.filter { !LikedMusicPlaylist.matches(id: $0.id) }
-        guard bridge.isSignedIn else { return library }
+        guard bridge.canUseLibrary else { return library }
         return [LikedMusicPlaylist.playlist] + library
     }
 

@@ -62,7 +62,6 @@
 "Bass Booster" = "Uzmacnieńnie basaŭ";
 "Bass Reducer" = "Pamianšeńnie basaŭ";
 "Behavior" = "Pavodziny";
-"Browse without personalization" = "Prahladać biez piersanalizacyi";
 "Built with SwiftUI for a true macOS experience" = "Stvorana na SwiftUI dla sapraŭdnaha vopytu macOS";
 "Calculating..." = "Padlik...";
 "Cancel" = "Skasavać";
@@ -133,7 +132,6 @@
 "Double-tap to retry" = "Naciśnicie dvojčy, kab paŭtaryć";
 "Double-tap to retry loading accounts" = "Naciśnicie dvojčy, kab paŭtorna zahruzić ulikovyja zapisy";
 "Double-tap to switch accounts" = "Naciśnicie dvojčy, kab źmianić ulikovy zapis";
-"Double-tap to switch accounts or guest mode" = "Naciśnicie dvojčy, kab pieraklučyć ulikovy zapis abo haściavy režym";
 "Double-tap to switch to this account" = "Naciśnicie dvojčy, kab pierajści na hety ŭlikovy zapis";
 "Downloading" = "Spampoŭvańnie";
 "Drag to reorder" = "Pieraciahnicie, kab źmianić paradak";
@@ -154,7 +152,6 @@
 "Equalizer" = "Ekvałajzier";
 "Equalizer is processing Specto's audio output." = "Ekvałajzier apracoŭvaje huk Specto.";
 "Error: %@" = "Pamyłka: %@";
-"Exit Guest Mode" = "Vyjści z haściavoha režymu";
 "Explain lyrics with AI" = "Rastłumačyć tekst pieśni z dapamohaj ŠI";
 "Explicit" = "Niecenzurnaje";
 "Explore" = "Ahlad";
@@ -185,10 +182,6 @@
 "Glow" = "Źziańnie";
 "Go to Album" = "Pierajści da alboma";
 "Go to Artist" = "Pierajści da vykanaŭcy";
-"Guest Mode" = "Haściavy režym";
-"Guest Mode, browse without personalization" = "Haściavy režym, prahlad biez piersanalizacyi";
-"Guest mode. Sign in for your library." = "Haściavy režym. Uvajdzicie, kab adkryć svaju biblijateku.";
-"Guest mode. Switch back to your account." = "Haściavy režym. Viarniciesia ŭ svoj ulikovy zapis.";
 "Haptic Feedback" = "Taktylny vodhuk";
 "Hidden" = "Schavana";
 "Hide Lyrics" = "Schavać tekst pieśni";
@@ -1055,3 +1048,6 @@
 "Original" = "Aryhinał";
 "Audio and Captions" = "Aŭdyja i subcitry";
 "Use for This Channel" = "Užyvać dla hetaha kanała";
+"Guest" = "Hość";
+"Library on this Mac" = "Biblijateka na hetym Mac";
+"Use Google Account" = "Vykarystać ulikovy zapis Google";

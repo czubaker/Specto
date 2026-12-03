@@ -108,7 +108,7 @@ extension PlaylistDetailView {
 
     @ViewBuilder
     private func libraryButton(_ detail: PlaylistDetail, showsTitles: Bool) -> some View {
-        if detail.supportsLibraryToggle, self.hasPersonalAccount {
+        if detail.supportsLibraryToggle, self.hasLibrary {
             let currentlyInLibrary = self.isInLibrary
             let libraryTitle = currentlyInLibrary
                 ? String(localized: "Added to Library")

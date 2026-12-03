@@ -353,7 +353,7 @@ final class HomeItemShelfView: NSObject {
 
     private func configureCells() {
         let environment = self.configuration.environment
-        let allowsLikeActions = environment[AuthService.self]?.hasPersonalAccount == true
+        let allowsLikeActions = environment[AuthService.self]?.hasLibrary == true
         for (index, item) in self.configuration.items.enumerated() where index < self.cells.count {
             let cell = self.cells[index]
             cell.activateAction = { [weak self] in self?.activate(index) }
