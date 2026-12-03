@@ -696,17 +696,14 @@ struct YouTubeWatchScriptTests {
         #expect(context.evaluateScript("lastUserPlay() === null").toBool())
 
         // A script's click isn't the user's.
-        try self.evaluate(
-            "firePlaybackEvent('pause', true); fireWindowEvent('click', false); now += 10; firePlaybackEvent('play', false);",
-            in: context
-        )
+        try self.evaluate("firePlaybackEvent('pause', true); fireWindowEvent('click', false); now += 10; firePlaybackEvent('play', false);", in: context)
         #expect(context.evaluateScript("lastUserPlay() === null").toBool())
 
-        // Input from before the clock was set back doesn't count.
-        try self.evaluate(
-            "firePlaybackEvent('pause', true); fireWindowEvent('pointerdown', true); now -= 500; firePlaybackEvent('play', false);",
-            in: context
-        )
+        // Input from before the clock was set back doesn't count, and still
+        // doesn't once the clock catches up with it.
+        try self.evaluate("firePlaybackEvent('pause', true); fireWindowEvent('pointerdown', true); now -= 500; firePlaybackEvent('play', false);", in: context)
+        #expect(context.evaluateScript("lastUserPlay() === null").toBool())
+        try self.evaluate("firePlaybackEvent('pause', true); now += 700; firePlaybackEvent('play', false);", in: context)
         #expect(context.evaluateScript("lastUserPlay() === null").toBool())
     }
 

@@ -554,8 +554,10 @@ extension YouTubeWatchWebView {
                 if (!video) return;
                 if (event && event.type === 'play') {
                     const inputAt = window.__spectoLastUserInputAt;
-                    // A clock set back makes older input look new; it doesn't count.
                     const inputAge = Date.now() - inputAt;
+                    // Input from before the clock was set back doesn't count,
+                    // now or once the clock catches up with it.
+                    if (inputAge < 0) { window.__spectoLastUserInputAt = -Infinity; }
                     window.__spectoUserPlayInputAt =
                         inputAge >= 0 && inputAge <= USER_PLAY_INPUT_WINDOW_MS ? inputAt : null;
                 }
@@ -1003,6 +1005,8 @@ extension YouTubeWatchWebView {
                     return 'playing';
                 } else {
                     window.__spectoNativePausePending = true;
+                    // Input from before Specto's pause can't start the next play.
+                    window.__spectoLastUserInputAt = -Infinity;
                     video.pause();
                     return 'paused';
                 }
@@ -1032,6 +1036,8 @@ extension YouTubeWatchWebView {
             """
             (function() {
                 window.__spectoNativePausePending = true;
+                // Input from before Specto's pause can't start the next play.
+                window.__spectoLastUserInputAt = -Infinity;
                 const video = document.querySelector('#movie_player video') || document.querySelector('video');
                 if (video && !video.paused) { video.pause(); }
             })();
