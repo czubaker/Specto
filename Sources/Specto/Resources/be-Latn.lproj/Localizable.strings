@@ -1061,12 +1061,14 @@
 "Search Everything" = "Šukajcie što zaŭhodna";
 "Songs, artists, albums, videos, and channels, from any page." = "Pieśni, vykanaŭcy, albomy, videa i kanały — z luboj staronki.";
 "Account and Settings" = "Ulikovy zapis i nałady";
-"Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Uvachodźcie, źmianiajcie ŭlikovyja zapisy, vyhlad i naładžvajcie panel prajhravalnika ŭ hetym mieniu.";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Biez ulikovaha zapisu vy — Hość, i vaša biblijateka na hetym Mac. Uvachodźcie, źmianiajcie ŭlikovyja zapisy, vyhlad i naładžvajcie panel prajhravalnika ŭ hetym mieniu.";
 "Settings" = "Nałady";
 "Your Player" = "Vaš prajhravalnik";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Prajhravajcie, staŭcie na paŭzu i pieramykajcie treki tut abo multymiedyjnymi kłavišami. Naciśnicie na panel pravaj knopkaj, kab vybrać jaje knopki.";
 "Play or pause" = "Prajhrać abo paŭza";
 "Space Bar" = "Prabieł";
+"History on This Mac" = "Historyja na hetym Mac";
+"What you play as the Guest stays on this Mac. Clear it here, or right-click a song or video and choose Remove from History." = "Toje, što vy prajhrajecie jak Hość, zastajecca na hetym Mac. Ačyścicie historyju tut abo naciśnicie pravaj knopkaj na pieśniu ci videa i vybierycie «Vydalić z historyi».";
 "New in %@" = "Novaje ŭ %@";
 "Skip Tour" = "Prapuścić tur";
 "%lld of %lld" = "%1$lld z %2$lld";

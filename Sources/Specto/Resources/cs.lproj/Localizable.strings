@@ -1061,12 +1061,14 @@
 "Search Everything" = "Hledejte cokoli";
 "Songs, artists, albums, videos, and channels, from any page." = "Skladby, interpreti, alba, videa a kanály – z kterékoli stránky.";
 "Account and Settings" = "Účet a nastavení";
-"Sign in, switch accounts, change the look, and customize the player bar from this menu." = "V této nabídce se přihlásíte, přepnete účty, změníte vzhled a přizpůsobíte panel přehrávače.";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Bez účtu jste Host a vaše knihovna je v tomto Macu. V této nabídce se přihlásíte, přepnete účty, změníte vzhled a přizpůsobíte panel přehrávače.";
 "Settings" = "Nastavení";
 "Your Player" = "Váš přehrávač";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Přehrávejte, pozastavujte a přeskakujte zde nebo multimediálními klávesami. Klikněte na panel pravým tlačítkem a vyberte jeho tlačítka.";
 "Play or pause" = "Přehrát nebo pozastavit";
 "Space Bar" = "Mezerník";
+"History on This Mac" = "Historie v tomto Macu";
+"What you play as the Guest stays on this Mac. Clear it here, or right-click a song or video and choose Remove from History." = "Co přehrajete jako Host, zůstává v tomto Macu. Historii vymažete zde, nebo klikněte pravým tlačítkem na skladbu či video a vyberte Odebrat z historie.";
 "New in %@" = "Novinka ve verzi %@";
 "Skip Tour" = "Přeskočit prohlídku";
 "%lld of %lld" = "%1$lld z %2$lld";

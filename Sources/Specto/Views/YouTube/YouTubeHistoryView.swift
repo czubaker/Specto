@@ -123,6 +123,7 @@ struct GuestClearHistoryButton: View {
         .compatGlassButton()
         .buttonBorderShape(.circle)
         .help(String(localized: "Clear History"))
+        .tourAnchor(.guestHistory)
         .confirmationDialog(
             String(localized: "Clear the history kept on this Mac?"),
             isPresented: self.$isConfirming

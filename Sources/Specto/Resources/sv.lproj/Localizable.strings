@@ -1061,12 +1061,14 @@
 "Search Everything" = "Sök efter allt";
 "Songs, artists, albums, videos, and channels, from any page." = "Låtar, artister, album, videor och kanaler, från vilken sida som helst.";
 "Account and Settings" = "Konto och inställningar";
-"Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Logga in, byt konto, ändra utseendet och anpassa spelarfältet i den här menyn.";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Utan konto är du Gäst, med ditt bibliotek på den här Macen. Logga in, byt konto, ändra utseendet och anpassa spelarfältet i den här menyn.";
 "Settings" = "Inställningar";
 "Your Player" = "Din spelare";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Spela, pausa och hoppa över här eller med tangentbordets mediatangenter. Högerklicka på fältet för att välja dess knappar.";
 "Play or pause" = "Spela eller pausa";
 "Space Bar" = "Mellanslag";
+"History on This Mac" = "Historik på den här Macen";
+"What you play as the Guest stays on this Mac. Clear it here, or right-click a song or video and choose Remove from History." = "Det du spelar som Gäst stannar på den här Macen. Rensa det här, eller högerklicka på en låt eller video och välj Ta bort från historiken.";
 "New in %@" = "Nytt i %@";
 "Skip Tour" = "Hoppa över rundturen";
 "%lld of %lld" = "%1$lld av %2$lld";

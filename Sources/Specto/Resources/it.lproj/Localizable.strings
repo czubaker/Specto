@@ -1061,12 +1061,14 @@
 "Search Everything" = "Cerca di tutto";
 "Songs, artists, albums, videos, and channels, from any page." = "Brani, artisti, album, video e canali, da qualsiasi pagina.";
 "Account and Settings" = "Account e impostazioni";
-"Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Accedi, cambia account, modifica l’aspetto e personalizza la barra del player da questo menu.";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Senza account sei Ospite, con la tua libreria su questo Mac. Accedi, cambia account, modifica l’aspetto e personalizza la barra del player da questo menu.";
 "Settings" = "Impostazioni";
 "Your Player" = "Il tuo player";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Riproduci, metti in pausa e salta da qui o con i tasti multimediali della tastiera. Fai clic destro sulla barra per sceglierne i pulsanti.";
 "Play or pause" = "Riproduci o metti in pausa";
 "Space Bar" = "Barra spaziatrice";
+"History on This Mac" = "Cronologia su questo Mac";
+"What you play as the Guest stays on this Mac. Clear it here, or right-click a song or video and choose Remove from History." = "Ciò che riproduci come Ospite resta su questo Mac. Cancellalo da qui, oppure fai clic destro su un brano o un video e scegli Rimuovi dalla cronologia.";
 "New in %@" = "Novità in %@";
 "Skip Tour" = "Salta il tour";
 "%lld of %lld" = "%1$lld di %2$lld";
