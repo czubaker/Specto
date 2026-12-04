@@ -9,6 +9,10 @@ enum AuthSessionSwitchResult: Equatable, Sendable {
     case switched
     /// Nothing changed: the outgoing session is still signed in.
     case unchanged
+    /// Nothing changed, because the incoming session can't be signed in
+    /// with: its saved copy can't be read, or its sign-in cookies have
+    /// expired. Switching to it would fail the same way every time.
+    case unusable
     /// The incoming session didn't take, and the outgoing one was put back.
     case rolledBack
     /// Neither session could be put in place, and the jar may hold either
@@ -32,6 +36,10 @@ extension WebKitManager {
         to incoming: Data,
         park: @escaping @MainActor @Sendable (Data) -> Bool
     ) async -> AuthSessionSwitchResult {
+        guard Self.isInstallableAuthSessionArchive(incoming) else {
+            self.logger.error("The saved Google session can't be signed in with")
+            return .unusable
+        }
         guard self.canBeginAuthSessionSwitch else { return .unchanged }
         guard await self.waitForInitialCookieRestore() == .ready,
               self.canBeginAuthSessionSwitch
@@ -87,6 +95,18 @@ extension WebKitManager {
         case refused
         /// Stopped after the backup file or the jar changed.
         case failed
+    }
+
+    /// Whether `installArchivedAuthCookies` can install `archiveData`: it
+    /// decodes to unexpired auth cookies that include a primary sign-in
+    /// cookie. The same checks, made before anything changes.
+    private static func isInstallableAuthSessionArchive(_ archiveData: Data) -> Bool {
+        let cookies = AuthCookieStorage.decodeCookies(from: archiveData)
+        guard case .snapshot = CookieArchiveVerificationState.make(from: cookies) else { return false }
+        return cookies.contains { cookie in
+            AuthCookieStorage.isValidAuthCookie(cookie)
+                && (cookie.name == "SAPISID" || cookie.name == "__Secure-3PAPISID")
+        }
     }
 
     private var canBeginAuthSessionSwitch: Bool {

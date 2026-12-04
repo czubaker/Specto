@@ -255,11 +255,17 @@ final class GoogleProfileManager {
             redundantArchiveID = id
             finished.activeProfileID = id
             finished.updateProfile(id: id) { $0.lastUsedAt = self.now() }
-        case .unchanged, .rolledBack:
+        case .unchanged, .rolledBack, .unusable:
             // The outgoing session is still the backup file's.
             redundantArchiveID = fromID
             if didRunSwap {
                 self.setSelectedBrandID(fromID.flatMap { finished.profile(id: $0)?.selectedBrandID })
+            }
+            if result == .unusable {
+                // Its saved session can't be signed in with, so it goes, as
+                // one that is missing does, and can be added again.
+                self.logger.error("A saved Google account's session can't be used; removing it")
+                finished.removeProfile(id: id)
             }
         case .failed:
             // Neither session could be put in place, and the jar may hold
@@ -281,6 +287,9 @@ final class GoogleProfileManager {
         }
         if let redundantArchiveID {
             self.store.deleteArchive(profileID: redundantArchiveID)
+        }
+        if result == .unusable {
+            self.store.deleteArchive(profileID: id)
         }
         return true
     }

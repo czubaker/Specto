@@ -66,7 +66,11 @@ Two alternatives were rejected:
      rest), and the incoming ones are set and read back, as the launch
      restore does.
   4. An incoming session refused before anything was written changes
-     nothing. If it fails after that, the outgoing one is put back. If
+     nothing. One that can't be signed in with, because its saved copy
+     can't be read or its sign-in cookies have expired, is checked before
+     anything is parked; its account is removed, since switching to it
+     would fail the same way every time, and can be added again. If it
+     fails after that, the outgoing one is put back. If
      neither can be, the outgoing session stays saved in its folder, so it
      can be switched to again, and no account is active: the jar may hold
      either session, so the next switch can't park it over a saved one.
@@ -133,8 +137,9 @@ Two alternatives were rejected:
   them is the session YouTube and the API clients use.
 - Saved sessions sit on disk with the same protection as the backup file:
   owner-only, inside the app's container (ADR-0058). Google can still expire
-  them. A saved session that expired switches in and then asks to sign in
-  again, as an expired session does at launch.
+  them. A saved session Google expired switches in and then asks to sign in
+  again, as an expired session does at launch. One whose sign-in cookies
+  are past their dates is removed when it's chosen.
 - The sign-in, sign-out, and restore code paths keep their single-session
   shape. A new piece of process-wide session state has to be checked against
   switching, as `isSwitchingAuthSessions` is for backups.

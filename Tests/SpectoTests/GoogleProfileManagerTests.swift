@@ -221,6 +221,34 @@ struct GoogleProfileManagerTests {
         #expect(fixture.defaults.string(forKey: Self.brandKey) == "brand-a")
     }
 
+    @Test("A saved session that can't be signed in with is removed, and the signed-in account stays")
+    func unusableSessionIsRemoved() async throws {
+        let fixture = try Fixture()
+        defer { fixture.tearDown() }
+        fixture.seed(
+            [Self.profile(Self.idA), Self.profile(Self.idB, brand: "brand-b"), Self.profile(Self.idC)],
+            active: Self.idA,
+            sessions: [Self.idB: "session-b", Self.idC: "session-c"]
+        )
+        fixture.defaults.set("brand-a", forKey: Self.brandKey)
+        fixture.webKit.switchAuthSessionResult = .unusable
+        let manager = fixture.makeManager()
+
+        #expect(await manager.switchToProfile(id: Self.idB) == false)
+
+        #expect(fixture.auth.state == .loggedIn(sapisid: "session-a"))
+        #expect(manager.activeProfileID == Self.idA)
+        #expect(manager.profiles.map(\.id) == [Self.idA, Self.idC])
+        #expect(manager.snapshot.pendingSwitch == nil)
+        #expect(fixture.savedSnapshot() == manager.snapshot)
+        #expect(manager.switchFailureSequence == 1)
+        // Nothing was parked, B's session is gone, and C's waits as before.
+        #expect(fixture.archive(Self.idA) == .notFound)
+        #expect(fixture.archive(Self.idB) == .notFound)
+        #expect(fixture.archive(Self.idC) == Self.session("session-c"))
+        #expect(fixture.defaults.string(forKey: Self.brandKey) == "brand-a")
+    }
+
     @Test("When neither session can be put back, both stay saved and nobody is signed in")
     func failedSwitchKeepsBothSessions() async throws {
         let fixture = try Fixture()

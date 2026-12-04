@@ -275,6 +275,10 @@ final class MockWebKitManager: WebKitManagerProtocol {
         self.callSequence.append("switchAuthSession")
         self.switchAuthSessionArchives.append(incoming)
         await self.switchAuthSessionGate?()
+        // An unusable session is refused before anything is parked.
+        if self.switchAuthSessionResult == .unusable {
+            return .unusable
+        }
         if let liveSessionArchive, !park(liveSessionArchive) {
             return .unchanged
         }

@@ -49,8 +49,8 @@ struct WebKitSessionSwitchTests {
         _ = await webKit.clearAllData()
     }
 
-    @Test("A session that doesn't take puts the outgoing one back")
-    func unusableSessionRollsBack() async throws {
+    @Test("A session whose sign-in cookies expired changes nothing")
+    func expiredSessionChangesNothing() async throws {
         let webKit = WebKitManager.makeTestInstance()
         try await Self.signIn(webKit, as: "a")
         let parked = InMemoryCookieArchiveBox()
@@ -60,9 +60,11 @@ struct WebKitSessionSwitchTests {
             return true
         }
 
-        #expect(result == .rolledBack)
+        #expect(result == .unusable)
+        #expect(parked.load() == nil)
         #expect(await webKit.getSAPISID() == "mock-session-a")
-        #expect(await webKit.cookieArchiveQueue.persistedArchiveData() == parked.load())
+        #expect(await webKit.dataStore.httpCookieStore.allCookies().contains { $0.name == "LSID" })
+        #expect(await webKit.cookieArchiveQueue.persistedArchiveData() == nil)
         #expect(webKit.isSwitchingAuthSessions == false)
         _ = await webKit.clearAllData()
     }
@@ -74,7 +76,7 @@ struct WebKitSessionSwitchTests {
 
         let result = await webKit.switchAuthSession(to: Data("not a cookie archive".utf8)) { _ in true }
 
-        #expect(result == .unchanged)
+        #expect(result == .unusable)
         #expect(await webKit.getSAPISID() == "mock-session-a")
         #expect(await webKit.dataStore.httpCookieStore.allCookies().contains { $0.name == "LSID" })
         #expect(await webKit.cookieArchiveQueue.persistedArchiveData() == nil)
