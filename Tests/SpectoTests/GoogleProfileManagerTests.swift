@@ -187,6 +187,27 @@ struct GoogleProfileManagerTests {
         #expect(fixture.auth.state == .loggedIn(sapisid: "session-a"))
     }
 
+    @Test("A failed switch that left the jar alone keeps the signed-in account")
+    func failedSwitchWithTheSessionStillSignedIn() async throws {
+        let fixture = try Fixture()
+        defer { fixture.tearDown() }
+        fixture.seed([Self.profile(Self.idA), Self.profile(Self.idB, brand: "brand-b")], active: Self.idA, sessions: [Self.idB: "session-b"])
+        fixture.defaults.set("brand-a", forKey: Self.brandKey)
+        fixture.webKit.switchAuthSessionResult = .failed
+        fixture.webKit.switchAuthSessionFailureKeepsSession = true
+        let manager = fixture.makeManager()
+
+        #expect(await manager.switchToProfile(id: Self.idB) == false)
+
+        #expect(fixture.auth.state == .loggedIn(sapisid: "session-a"))
+        #expect(manager.activeProfileID == Self.idA)
+        #expect(manager.snapshot.pendingSwitch == nil)
+        #expect(manager.profiles.count == 2)
+        #expect(fixture.defaults.string(forKey: Self.brandKey) == "brand-a")
+        #expect(fixture.archive(Self.idB) == Self.session("session-b"))
+        #expect(manager.switchFailureSequence == 1)
+    }
+
     @Test("A saved account whose session is gone is removed")
     func missingSessionDropsTheProfile() async throws {
         let fixture = try Fixture()

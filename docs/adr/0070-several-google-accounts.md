@@ -60,8 +60,10 @@ Two alternatives were rejected:
      rest), and the incoming ones are set and read back, as the launch
      restore does.
   4. If the incoming session doesn't take, the outgoing one is put back. If
-     neither can be, nobody is signed in and the outgoing session stays saved
-     in its folder, so it can be switched to again.
+     neither can be, the outgoing session stays saved in its folder, so it
+     can be switched to again. Nobody is signed in then, unless the switch
+     was refused before the jar changed: the outgoing account is still
+     signed in and stays the active one.
   5. `AuthService` reads the session again and its state names whoever is
      signed in. The window reloads its pages as after a sign-in.
 - **A switch survives a crash.** It copies before it deletes, and

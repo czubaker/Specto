@@ -201,8 +201,14 @@ final class GoogleProfileManager {
                 self.setSelectedBrandID(fromID.flatMap { finished.profile(id: $0)?.selectedBrandID })
             }
         case .failed:
-            // Nobody is signed in; the outgoing session stays parked.
-            finished.activeProfileID = nil
+            // Neither session could be installed, and the outgoing one stays
+            // parked. A switch refused before the jar changed leaves it
+            // signed in, so it stays the active account.
+            if let fromID, await self.webKitManager.getSAPISID() != nil {
+                self.setSelectedBrandID(finished.profile(id: fromID)?.selectedBrandID)
+            } else {
+                finished.activeProfileID = nil
+            }
         }
         self.commit(finished)
         guard result == .switched else {

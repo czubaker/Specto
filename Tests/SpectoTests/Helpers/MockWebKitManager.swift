@@ -263,6 +263,9 @@ final class MockWebKitManager: WebKitManagerProtocol {
     var liveSessionArchive: Data?
     var switchAuthSessionResult: AuthSessionSwitchResult = .switched
     var switchAuthSessionGate: (@Sendable () async -> Void)?
+    /// A `.failed` switch refused before the jar changed: the outgoing
+    /// session is still signed in.
+    var switchAuthSessionFailureKeepsSession = false
     private(set) var switchAuthSessionArchives: [Data] = []
 
     func switchAuthSession(
@@ -279,7 +282,7 @@ final class MockWebKitManager: WebKitManagerProtocol {
         if result == .switched {
             self.liveSessionArchive = incoming
             self.sapisidValue = String(data: incoming, encoding: .utf8)
-        } else if result == .failed {
+        } else if result == .failed, !self.switchAuthSessionFailureKeepsSession {
             self.liveSessionArchive = nil
             self.sapisidValue = nil
         }
