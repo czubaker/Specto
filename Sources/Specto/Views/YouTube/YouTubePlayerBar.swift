@@ -90,6 +90,7 @@ struct YouTubePlayerBar: View {
             }
             .compatGlass(interactive: true, in: .capsule)
             .compatGlassID("youtubePlayerBar", in: self.playerNamespace)
+            .tourAnchor(.playerBar, arrowEdge: .top, isEnabled: !self.isDetachedWindow)
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 8)

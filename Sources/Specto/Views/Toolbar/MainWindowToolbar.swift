@@ -57,6 +57,7 @@ struct MainWindowToolbar: ToolbarContent {
                 selectMusicTab: self.selectMusicTab,
                 selectYouTubeTab: self.selectYouTubeTab
             )
+            .tourAnchor(.tabs)
         }
 
         // A page's own items would land after the account menu, so the
@@ -114,6 +115,7 @@ struct MainWindowToolbar: ToolbarContent {
 
     private var accountMenuButton: some View {
         AccountMenuToolbarButton(makeState: self.accountMenu, perform: self.performAccountMenuAction)
+            .tourAnchor(.accountMenu)
     }
 
     /// Whether the Search page itself is on screen: a page opened from its
@@ -134,6 +136,7 @@ struct MainWindowToolbar: ToolbarContent {
                 .foregroundStyle(self.isSearchSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
         }
         .help(String(localized: "Search"))
+        .tourAnchor(.search)
         .accessibilityAddTraits(self.isSearchSelected ? .isSelected : [])
         .accessibilityIdentifier(
             self.source == .music

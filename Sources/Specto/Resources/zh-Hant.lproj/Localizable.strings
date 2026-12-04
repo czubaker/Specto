@@ -1049,3 +1049,27 @@
 "Guest" = "訪客";
 "Library on this Mac" = "此 Mac 上的音樂庫";
 "Use Google Account" = "使用 Google 帳號";
+
+// Specto tour (ADR-0067)
+"Two Apps in One" = "兩個 App 合而為一";
+"This button switches between YouTube Music and YouTube. Each keeps its own pages and player." = "此按鈕可在 YouTube Music 與 YouTube 之間切換。兩者各自保留頁面和播放器。";
+"Shortcut" = "快速鍵";
+"Your Sections" = "你的區塊";
+"Home, Explore, Library, and more. Tabs in Bar, in the account menu, picks which ones show here." = "首頁、探索、音樂庫等。在帳號選單的「列中的標籤頁」中選擇這裡顯示哪些。";
+"Search Everything" = "搜尋一切";
+"Songs, artists, albums, videos, and channels, from any page." = "在任何頁面搜尋歌曲、藝人、專輯、影片和頻道。";
+"Account and Settings" = "帳號與設定";
+"Sign in, switch accounts, change the look, and customize the player bar from this menu." = "在此選單中登入、切換帳號、更改外觀，以及自訂播放列。";
+"Settings" = "設定";
+"Your Player" = "你的播放器";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "在這裡或用鍵盤上的媒體鍵播放、暫停和略過。右鍵點按播放列可選擇其按鈕。";
+"Play or pause" = "播放或暫停";
+"Space Bar" = "空白鍵";
+"New in %@" = "%@ 新增";
+"Skip Tour" = "略過導覽";
+"%lld of %lld" = "%1$lld/%2$lld";
+"Got It" = "知道了";
+"Show Me Around" = "開始導覽";
+"YouTube Music and YouTube in one Mac app." = "YouTube Music 與 YouTube，盡在一個 Mac App。";
+"The tour takes under a minute. Find it again in the Help menu." = "導覽不到一分鐘。隨時可在「輔助說明」選單中再次開啟。";
+"Specto Tour" = "Specto 導覽";

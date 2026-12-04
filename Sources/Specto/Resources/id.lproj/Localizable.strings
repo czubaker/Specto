@@ -1051,3 +1051,27 @@
 "Guest" = "Tamu";
 "Library on this Mac" = "Pustaka di Mac ini";
 "Use Google Account" = "Gunakan Akun Google";
+
+// Specto tour (ADR-0067)
+"Two Apps in One" = "Dua Aplikasi dalam Satu";
+"This button switches between YouTube Music and YouTube. Each keeps its own pages and player." = "Tombol ini beralih antara YouTube Music dan YouTube. Masing-masing menyimpan halaman dan pemutarnya sendiri.";
+"Shortcut" = "Pintasan";
+"Your Sections" = "Bagian Anda";
+"Home, Explore, Library, and more. Tabs in Bar, in the account menu, picks which ones show here." = "Beranda, Jelajah, Pustaka, dan lainnya. Pilih yang tampil di sini lewat Tab di Bilah, di menu akun.";
+"Search Everything" = "Cari Apa Saja";
+"Songs, artists, albums, videos, and channels, from any page." = "Lagu, artis, album, video, dan saluran, dari halaman mana pun.";
+"Account and Settings" = "Akun dan Pengaturan";
+"Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Masuk, ganti akun, ubah tampilan, dan sesuaikan bilah pemutar dari menu ini.";
+"Settings" = "Pengaturan";
+"Your Player" = "Pemutar Anda";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Putar, jeda, dan lewati di sini atau dengan tombol media keyboard Anda. Klik kanan bilah untuk memilih tombolnya.";
+"Play or pause" = "Putar atau jeda";
+"Space Bar" = "Spasi";
+"New in %@" = "Baru di %@";
+"Skip Tour" = "Lewati Tur";
+"%lld of %lld" = "%1$lld dari %2$lld";
+"Got It" = "Mengerti";
+"Show Me Around" = "Ajak Saya Berkeliling";
+"YouTube Music and YouTube in one Mac app." = "YouTube Music dan YouTube dalam satu aplikasi Mac.";
+"The tour takes under a minute. Find it again in the Help menu." = "Tur ini kurang dari satu menit. Temukan lagi di menu Bantuan.";
+"Specto Tour" = "Tur Specto";
