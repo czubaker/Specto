@@ -38,6 +38,8 @@ final class AddGoogleAccountSession {
             guard !Task.isCancelled else { return nil }
             guard self.didReachYouTubeMusic else { continue }
             let cookies = await self.dataStore.httpCookieStore.allCookies()
+            // The read finishes even when the sheet closed meanwhile.
+            guard !Task.isCancelled else { return nil }
             guard case let .archive(data, _) = AuthCookieStorage.makeArchiveResult(
                 from: cookies.filter(AuthCookieStorage.isAuthCookie)
             ) else {

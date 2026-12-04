@@ -201,10 +201,18 @@ final class GoogleProfileStore: @unchecked Sendable {
     private let lock = NSLock()
     /// The files of a store that keeps everything in memory.
     private var memoryFiles: [String: Data] = [:]
+    private var snapshotSaveFailure: (@Sendable (GoogleProfilesSnapshot) -> Bool)?
 
     /// Keeps everything in memory. `directory == nil` never touches the disk.
     init(directory: URL?) {
         self.directory = directory
+    }
+
+    /// For tests of a store in memory: saving a snapshot this returns true
+    /// for fails, as on a full disk.
+    var failsSnapshotSave: (@Sendable (GoogleProfilesSnapshot) -> Bool)? {
+        get { self.lock.withLock { self.snapshotSaveFailure } }
+        set { self.lock.withLock { self.snapshotSaveFailure = newValue } }
     }
 
     /// The app's store, or an in-memory one under tests.
@@ -235,6 +243,9 @@ final class GoogleProfileStore: @unchecked Sendable {
 
     @discardableResult
     func saveSnapshot(_ snapshot: GoogleProfilesSnapshot) -> Bool {
+        if self.directory == nil, self.failsSnapshotSave?(snapshot) == true {
+            return false
+        }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         guard let data = try? encoder.encode(snapshot) else { return false }

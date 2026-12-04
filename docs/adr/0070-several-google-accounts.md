@@ -35,9 +35,11 @@ Two alternatives were rejected:
   `Application Support/Specto/Profiles/<id>/cookies.dat`, next to the Guest's
   `Profiles/guest/Library`.
 - **`Profiles/profiles.json`** (`GoogleProfilesSnapshot`) lists the accounts:
-  an ID, the name, a masked email ("j•••@gmail.com"), a salted SHA-256 of the
-  email to recognize an account signed in again, the avatar URL, the channel
-  it last used, and when it was added and last used. It never holds a full
+  an ID, the name, a masked email ("j•••@gmail.com"), a hash of the email to
+  recognize an account signed in again, the avatar URL, the channel it last
+  used, and when it was added and last used. The hash is SHA-256 of the email
+  behind a fixed prefix, cut to 128 bits. It isn't salted: someone who reads
+  the file can check an address they already know against it. It never holds a full
   email address, a cookie, or a SAPISID. It and the archives are owner-only
   files (`OwnerOnlyFile`, mode 0600). Profile IDs are lowercase UUIDs, the
   only names accepted for folders.
@@ -45,7 +47,11 @@ Two alternatives were rejected:
   1. `AuthService.switchGoogleSession` fences account work as a sign-out
      does: the identity generation advances, library mutations drain, and
      cached responses are dropped. Login-status checks are ignored until the
-     switch ends, since the jar holds neither session for a moment.
+     switch ends, since the jar holds neither session for a moment. A
+     sign-out that begins meanwhile wins: once it has begun the switch
+     replaces nothing, and it waits for the switch to end before it clears
+     the cookies, so no session is left behind. The account signed in when
+     the switch ends is removed, as after any sign-out.
   2. `WebKitManager.switchAuthSession` stops backups
      (`isSwitchingAuthSessions`) and waits for a backup that already read the
      outgoing cookies. It then hands the outgoing session's archive, from the
@@ -59,20 +65,27 @@ Two alternatives were rejected:
      cleared, including Google's own (`LSID`, `ACCOUNT_CHOOSER` and the
      rest), and the incoming ones are set and read back, as the launch
      restore does.
-  4. If the incoming session doesn't take, the outgoing one is put back. If
+  4. An incoming session refused before anything was written changes
+     nothing. If it fails after that, the outgoing one is put back. If
      neither can be, the outgoing session stays saved in its folder, so it
-     can be switched to again. Nobody is signed in then, unless the switch
-     was refused before the jar changed: the outgoing account is still
-     signed in and stays the active one.
+     can be switched to again, and no account is active: the jar may hold
+     either session, so the next switch can't park it over a saved one.
+     When the jar's accounts load, the account they belong to becomes the
+     active one.
   5. `AuthService` reads the session again and its state names whoever is
-     signed in. The window reloads its pages as after a sign-in.
+     signed in. The window reloads its pages as after a sign-in, and the
+     accounts load again. An incoming session with the same SAPISID leaves
+     the state as it was, so the switch loads them itself.
 - **A switch survives a crash.** It copies before it deletes, and
   `profiles.json` records the switch (`pendingSwitch`) before anything else
   changes. At launch, before anything reads the backup file,
   `GoogleProfileStore.recoveredAtLaunch()` compares the backup file with the
   incoming account's folder: the same session finishes the switch, another
   one undoes it, no backup means nobody is signed in, and a file that can't
-  be read leaves it for the next launch.
+  be read leaves it for the next launch. The saved copy a switch leaves
+  redundant is deleted only once `profiles.json` no longer records the
+  switch. If that save fails, the list stays as it is, read-only, until the
+  next launch settles the switch.
 - **Adding an account.** "Add Google Account…" opens Google's sign-in in a
   sheet with its own in-memory data store, without extensions and with
   passkeys hidden as in the sign-in sheet (ADR-0033). The signed-in account

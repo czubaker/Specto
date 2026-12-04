@@ -1,3 +1,4 @@
+// swiftlint:disable file_length
 import Foundation
 import Observation
 import os
@@ -147,6 +148,8 @@ final class AuthService: AuthServiceProtocol {
     private var accountBoundaryWillBegin: (@MainActor @Sendable () -> Void)?
     private var accountBoundaryDidEnd: (@MainActor @Sendable () -> Void)?
     private var accountBoundaryDrain: (@MainActor @Sendable () async -> Void)?
+    /// Sign-outs waiting for an account switch to end (ADR-0070).
+    private var googleSessionSwitchWaiters: [CheckedContinuation<Void, Never>] = []
     private var guestModeTransitionGeneration: UInt64 = 0
     private var loginCleanupOperationGeneration: UInt64 = 0
 
@@ -436,6 +439,9 @@ final class AuthService: AuthServiceProtocol {
             defer { self.accountBoundaryDidEnd?() }
             await self.accountBoundaryDrain?()
             await preparation?()
+            // A switch under way ends first, so the cookies are cleared after
+            // whichever session it left (ADR-0070).
+            await self.waitForGoogleSessionSwitch()
             let didInvalidatePersistedCookies = await self.webKitManager.clearAllData()
             self.clearAPIResponseCaches()
             self.updateLoginCleanupRequirement(
@@ -844,7 +850,9 @@ extension AuthService {
     /// Replaces the signed-in Google account with another one saved on this
     /// Mac (ADR-0070). Account work drains first, as at sign-out; `swap` then
     /// replaces the session's cookies, and the session is read again, so the
-    /// state names whoever is signed in afterwards. Returns what `swap` did.
+    /// state names whoever is signed in afterwards. Returns what `swap` did,
+    /// and false when a sign-out began meanwhile: `swap` doesn't run once one
+    /// has, and the sign-out clears the cookies after the switch ends.
     func switchGoogleSession(_ swap: @MainActor () async -> Bool) async -> Bool {
         guard self.signOutTask == nil,
               self.activeLoginAttemptID == nil,
@@ -859,7 +867,7 @@ extension AuthService {
         }
         self.logger.notice("Switching Google accounts")
         self.isSwitchingGoogleSession = true
-        defer { self.isSwitchingGoogleSession = false }
+        defer { self.endGoogleSessionSwitch() }
         let signOutSequence = self.signOutSequence
         self.invalidateLoginCheck()
         self.cancelPendingGuestModeTransition()
@@ -869,6 +877,11 @@ extension AuthService {
         self.advanceAccountIdentityGeneration()
         await self.accountBoundaryDrain?()
         await self.signOutPreparation?()
+        // A sign-out that began meanwhile wins: no session goes in after it.
+        guard self.signOutSequence == signOutSequence else {
+            self.logger.info("Abandoning an account switch for a sign-out")
+            return false
+        }
         self.clearAPIResponseCaches()
 
         let didSwap = await swap()
@@ -891,5 +904,23 @@ extension AuthService {
         // Otherwise the outgoing session is still here, as it was: an
         // expired one still asks to sign in again.
         return didSwap
+    }
+
+    /// Returns once no account switch is under way.
+    private func waitForGoogleSessionSwitch() async {
+        while self.isSwitchingGoogleSession {
+            await withCheckedContinuation { continuation in
+                self.googleSessionSwitchWaiters.append(continuation)
+            }
+        }
+    }
+
+    private func endGoogleSessionSwitch() {
+        self.isSwitchingGoogleSession = false
+        let waiters = self.googleSessionSwitchWaiters
+        self.googleSessionSwitchWaiters.removeAll()
+        for waiter in waiters {
+            waiter.resume()
+        }
     }
 }

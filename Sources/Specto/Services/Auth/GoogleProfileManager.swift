@@ -20,7 +20,8 @@ final class GoogleProfileManager {
     /// Changes when a switch fails, for the window's alert.
     private(set) var switchFailureSequence = 0
     /// `profiles.json` couldn't be read: accounts aren't changed, so a damaged
-    /// or newer file is never replaced.
+    /// or newer file is never replaced. Also set when the end of a switch
+    /// couldn't be saved, until the next launch settles that switch.
     private(set) var isReadOnly = false
 
     var profiles: [GoogleProfile] {
@@ -97,7 +98,10 @@ final class GoogleProfileManager {
         }
         self.isBusy = true
         defer { self.isBusy = false }
-        self.registerUnsavedSession()
+        guard self.registerUnsavedSession() else {
+            self.reportSwitchFailure()
+            return false
+        }
         let id = GoogleProfile.makeID()
         var next = self.snapshot
         next.profiles.append(GoogleProfile(id: id, now: self.now()))
@@ -109,10 +113,11 @@ final class GoogleProfileManager {
         if await self.performSwitch(to: id) {
             return true
         }
-        // The new session didn't take: forget it.
+        // The new session didn't take: forget it. A switch the list couldn't
+        // record keeps its session for the next launch to settle.
         var cleanup = self.snapshot
         cleanup.removeProfile(id: id)
-        self.commit(cleanup)
+        guard self.commit(cleanup) else { return false }
         self.store.deleteArchive(profileID: id)
         return false
     }
@@ -139,23 +144,13 @@ final class GoogleProfileManager {
 
     private func performSwitch(to id: String) async -> Bool {
         guard !self.isReadOnly, id != self.snapshot.activeProfileID,
-              let target = self.snapshot.profile(id: id)
+              let target = self.snapshot.profile(id: id),
+              let incoming = self.loadSavedSession(profileID: id)
         else { return false }
-        let incoming: Data
-        switch self.store.loadArchive(profileID: id) {
-        case let .data(data):
-            incoming = data
-        case .notFound:
-            self.logger.error("A saved Google account had no session; removing it")
-            self.dropProfile(id: id)
-            self.reportSwitchFailure()
-            return false
-        case .failure:
+        guard self.registerUnsavedSession() else {
             self.reportSwitchFailure()
             return false
         }
-
-        self.registerUnsavedSession()
         let fromID = self.snapshot.activeProfileID
         var next = self.snapshot
         if let fromID {
@@ -171,9 +166,11 @@ final class GoogleProfileManager {
         }
 
         let store = self.store
+        let signOutSequence = self.authService.signOutSequence
+        let stateBeforeSwitch = self.authService.state
         var result = AuthSessionSwitchResult.unchanged
         var didRunSwap = false
-        _ = await self.authService.switchGoogleSession {
+        let didSwitch = await self.authService.switchGoogleSession {
             didRunSwap = true
             self.accountService.clearAccounts()
             self.setSelectedBrandID(target.selectedBrandID)
@@ -185,33 +182,17 @@ final class GoogleProfileManager {
             return result == .switched
         }
 
-        var finished = self.snapshot
-        finished.pendingSwitch = nil
-        switch result {
-        case .switched:
-            store.deleteArchive(profileID: id)
-            finished.activeProfileID = id
-            finished.updateProfile(id: id) { $0.lastUsedAt = self.now() }
-        case .unchanged, .rolledBack:
-            // The outgoing session is still the backup file's.
-            if let fromID {
-                store.deleteArchive(profileID: fromID)
+        guard self.recordSwitchEnd(result, from: fromID, to: id, didRunSwap: didRunSwap) else { return false }
+        if self.authService.signOutSequence != signOutSequence {
+            // A sign-out began during the switch and clears whichever session
+            // it left, so that account goes, as after any other sign-out.
+            self.handledSignOutSequence = self.authService.signOutSequence
+            if let activeID = self.snapshot.activeProfileID {
+                self.dropProfile(id: activeID)
             }
-            if didRunSwap {
-                self.setSelectedBrandID(fromID.flatMap { finished.profile(id: $0)?.selectedBrandID })
-            }
-        case .failed:
-            // Neither session could be installed, and the outgoing one stays
-            // parked. A switch refused before the jar changed leaves it
-            // signed in, so it stays the active account.
-            if let fromID, await self.webKitManager.getSAPISID() != nil {
-                self.setSelectedBrandID(finished.profile(id: fromID)?.selectedBrandID)
-            } else {
-                finished.activeProfileID = nil
-            }
+            return false
         }
-        self.commit(finished)
-        guard result == .switched else {
+        guard didSwitch else {
             self.logger.error("Switching Google accounts failed")
             self.reportSwitchFailure()
             if didRunSwap, self.authService.hasPersonalAccount {
@@ -221,6 +202,74 @@ final class GoogleProfileManager {
             return false
         }
         self.logger.notice("Switched Google accounts")
+        if self.authService.state == stateBeforeSwitch, self.authService.hasPersonalAccount {
+            // The incoming session has the same SAPISID, so the state didn't
+            // change and nothing else reloads the accounts.
+            self.accountService.authenticationIdentityDidChange()
+            await self.accountService.fetchAccounts()
+        }
+        return true
+    }
+
+    /// A saved account's session, or nil when it can't be switched to.
+    private func loadSavedSession(profileID id: String) -> Data? {
+        switch self.store.loadArchive(profileID: id) {
+        case let .data(data):
+            return data
+        case .notFound:
+            self.logger.error("A saved Google account had no session; removing it")
+            self.dropProfile(id: id)
+            self.reportSwitchFailure()
+            return nil
+        case .failure:
+            self.reportSwitchFailure()
+            return nil
+        }
+    }
+
+    /// Saves how a switch ended, then deletes the saved copy it left
+    /// redundant. False when that couldn't be saved.
+    private func recordSwitchEnd(
+        _ result: AuthSessionSwitchResult,
+        from fromID: String?,
+        to id: String,
+        didRunSwap: Bool
+    ) -> Bool {
+        var finished = self.snapshot
+        finished.pendingSwitch = nil
+        // A saved copy of the session the backup file now holds.
+        var redundantArchiveID: String?
+        switch result {
+        case .switched:
+            redundantArchiveID = id
+            finished.activeProfileID = id
+            finished.updateProfile(id: id) { $0.lastUsedAt = self.now() }
+        case .unchanged, .rolledBack:
+            // The outgoing session is still the backup file's.
+            redundantArchiveID = fromID
+            if didRunSwap {
+                self.setSelectedBrandID(fromID.flatMap { finished.profile(id: $0)?.selectedBrandID })
+            }
+        case .failed:
+            // Neither session could be put in place, and the jar may hold
+            // either one. Nobody is active until its accounts load, so the
+            // next switch can't park it over a saved session. Both stay saved.
+            finished.activeProfileID = nil
+            self.setSelectedBrandID(nil)
+        }
+        guard self.commit(finished) else {
+            // `profiles.json` still records the switch and every session is
+            // still on disk, so the next launch finishes or undoes it. Until
+            // then the list shows who is signed in and doesn't change.
+            self.logger.error("Could not record the end of a Google account switch; leaving it for the next launch")
+            self.snapshot = finished
+            self.isReadOnly = true
+            self.reportSwitchFailure()
+            return false
+        }
+        if let redundantArchiveID {
+            self.store.deleteArchive(profileID: redundantArchiveID)
+        }
         return true
     }
 
@@ -266,9 +315,10 @@ final class GoogleProfileManager {
     // MARK: - Helpers
 
     /// A signed-in session the accounts don't list yet gets a profile, so
-    /// switching away parks it instead of dropping it.
-    private func registerUnsavedSession() {
-        guard self.snapshot.activeProfileID == nil, self.authService.state.isLoggedIn else { return }
+    /// switching away parks it instead of dropping it. False when it needed
+    /// one and the list couldn't be saved.
+    private func registerUnsavedSession() -> Bool {
+        guard self.snapshot.activeProfileID == nil, self.authService.state.isLoggedIn else { return true }
         var next = self.snapshot
         var profile = GoogleProfile(id: GoogleProfile.makeID(), now: self.now())
         if let owner = self.accountService.accounts.first(where: \.isPrimary) {
@@ -277,7 +327,7 @@ final class GoogleProfileManager {
         }
         next.profiles.append(profile)
         next.activeProfileID = profile.id
-        self.commit(next)
+        return self.commit(next)
     }
 
     private func dropProfile(id: String) {

@@ -55,7 +55,7 @@ struct WebKitSessionSwitchTests {
         try await Self.signIn(webKit, as: "a")
         let parked = InMemoryCookieArchiveBox()
 
-        let result = await webKit.switchAuthSession(to: Data("not a cookie archive".utf8)) { outgoing in
+        let result = try await webKit.switchAuthSession(to: Self.expiredArchive(for: "b")) { outgoing in
             parked.store(outgoing)
             return true
         }
@@ -64,6 +64,38 @@ struct WebKitSessionSwitchTests {
         #expect(await webKit.getSAPISID() == "mock-session-a")
         #expect(await webKit.cookieArchiveQueue.persistedArchiveData() == parked.load())
         #expect(webKit.isSwitchingAuthSessions == false)
+        _ = await webKit.clearAllData()
+    }
+
+    @Test("A session that can't be read changes nothing")
+    func unreadableSessionChangesNothing() async throws {
+        let webKit = WebKitManager.makeTestInstance()
+        try await Self.signIn(webKit, as: "a")
+
+        let result = await webKit.switchAuthSession(to: Data("not a cookie archive".utf8)) { _ in true }
+
+        #expect(result == .unchanged)
+        #expect(await webKit.getSAPISID() == "mock-session-a")
+        #expect(await webKit.dataStore.httpCookieStore.allCookies().contains { $0.name == "LSID" })
+        #expect(await webKit.cookieArchiveQueue.persistedArchiveData() == nil)
+        _ = await webKit.clearAllData()
+    }
+
+    @Test("A sign-out that begins mid-switch leaves the signed-in session as it was")
+    func signOutDuringSwitchChangesNothing() async throws {
+        let webKit = WebKitManager.makeTestInstance()
+        try await Self.signIn(webKit, as: "a")
+
+        let result = try await webKit.switchAuthSession(to: Self.archive(for: "b")) { _ in
+            // A sign-out invalidates the restore policy while the session is parked.
+            _ = CookieArchiveRestorePolicy.invalidateAndAdvanceGeneration()
+            return true
+        }
+
+        #expect(result == .unchanged)
+        #expect(await webKit.getSAPISID() == "mock-session-a")
+        #expect(await webKit.dataStore.httpCookieStore.allCookies().contains { $0.name == "LSID" })
+        #expect(await webKit.cookieArchiveQueue.persistedArchiveData() == nil)
         _ = await webKit.clearAllData()
     }
 
@@ -101,6 +133,24 @@ struct WebKitSessionSwitchTests {
         return data
     }
 
+    /// `account`'s cookies after they expired: the archive reads, but nobody
+    /// can sign in with it.
+    static func expiredArchive(for account: String) throws -> Data {
+        let expired = Date().addingTimeInterval(-3600)
+        let cookies = try [
+            self.cookie("SAPISID", "mock-session-\(account)", domain: ".youtube.com", expires: expired),
+            self.cookie("SID", "mock-sid-\(account)", domain: ".youtube.com", expires: expired),
+        ]
+        let cookieData = try cookies.map { cookie in
+            var properties: [String: Any] = [:]
+            for (key, value) in try #require(cookie.properties) {
+                properties[key.rawValue] = value
+            }
+            return try NSKeyedArchiver.archivedData(withRootObject: properties, requiringSecureCoding: false)
+        }
+        return try NSKeyedArchiver.archivedData(withRootObject: cookieData as NSArray, requiringSecureCoding: true)
+    }
+
     static func value(of name: String, in archive: Data?) -> String? {
         archive.flatMap { AuthCookieStorage.decodeCookies(from: $0).first { $0.name == name }?.value }
     }
@@ -115,13 +165,18 @@ struct WebKitSessionSwitchTests {
         }
     }
 
-    private static func cookie(_ name: String, _ value: String, domain: String) throws -> HTTPCookie {
+    private static func cookie(
+        _ name: String,
+        _ value: String,
+        domain: String,
+        expires: Date = Date().addingTimeInterval(3600)
+    ) throws -> HTTPCookie {
         try #require(HTTPCookie(properties: [
             .name: name,
             .value: value,
             .domain: domain,
             .path: "/",
-            .expires: Date().addingTimeInterval(3600),
+            .expires: expires,
         ]))
     }
 }

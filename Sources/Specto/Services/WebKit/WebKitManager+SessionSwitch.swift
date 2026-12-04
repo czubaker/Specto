@@ -11,8 +11,9 @@ enum AuthSessionSwitchResult: Equatable, Sendable {
     case unchanged
     /// The incoming session didn't take, and the outgoing one was put back.
     case rolledBack
-    /// Neither session could be put in place. The outgoing session's archive
-    /// was parked before anything changed, so it can still be switched to.
+    /// Neither session could be put in place, and the jar may hold either
+    /// one, part of one, or none. The outgoing session's archive was parked
+    /// before anything changed, so it can still be switched to.
     case failed
 }
 
@@ -59,17 +60,33 @@ extension WebKitManager {
             return .unchanged
         }
 
-        if await self.installAuthSession(incoming, fence: fence, restorePolicyGeneration: restorePolicyGeneration) {
+        switch await self.installAuthSession(incoming, fence: fence, restorePolicyGeneration: restorePolicyGeneration) {
+        case .installed:
             self.logger.notice("Switched to another saved Google session")
             return .switched
+        case .refused:
+            // Nothing was written: the outgoing session is still signed in.
+            self.logger.error("The saved Google session was refused before anything changed")
+            return .unchanged
+        case .failed:
+            break
         }
         self.logger.error("Could not switch to the saved Google session; putting the previous one back")
         if let outgoing,
            await self.installAuthSession(outgoing, fence: fence, restorePolicyGeneration: restorePolicyGeneration)
+           == .installed
         {
             return .rolledBack
         }
         return .failed
+    }
+
+    private enum AuthSessionInstallResult {
+        case installed
+        /// Refused before the backup file or the jar changed.
+        case refused
+        /// Stopped after the backup file or the jar changed.
+        case failed
     }
 
     private var canBeginAuthSessionSwitch: Bool {
@@ -97,19 +114,26 @@ extension WebKitManager {
         _ archiveData: Data,
         fence: UInt64,
         restorePolicyGeneration: UInt64
-    ) async -> Bool {
+    ) async -> AuthSessionInstallResult {
         let cookieCount = AuthCookieStorage.decodeCookies(from: archiveData).count
-        guard cookieCount > 0,
-              self.canContinueAuthCookieOperation(expectedGeneration: fence),
-              await self.cookieArchiveQueue.replaceArchive(
-                  with: archiveData,
-                  cookieCount: cookieCount,
-                  restorePolicyGeneration: restorePolicyGeneration
-              ),
-              await self.clearLiveLoginSessionCookies(expectedGeneration: fence)
-        else { return false }
+        guard cookieCount > 0, self.canContinueAuthCookieOperation(expectedGeneration: fence) else {
+            return .refused
+        }
+        switch await self.cookieArchiveQueue.replaceArchive(
+            with: archiveData,
+            cookieCount: cookieCount,
+            restorePolicyGeneration: restorePolicyGeneration
+        ) {
+        case .replaced:
+            break
+        case .refused:
+            return .refused
+        case .failed:
+            return .failed
+        }
+        guard await self.clearLiveLoginSessionCookies(expectedGeneration: fence) else { return .failed }
         let result = await self.installArchivedAuthCookies(archiveData, expectedGeneration: fence)
         self.recordCookieChange()
-        return result == .installed
+        return result == .installed ? .installed : .failed
     }
 }
