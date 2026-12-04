@@ -1061,12 +1061,14 @@
 "Search Everything" = "Cari Apa Saja";
 "Songs, artists, albums, videos, and channels, from any page." = "Lagu, artis, album, video, dan saluran, dari halaman mana pun.";
 "Account and Settings" = "Akun dan Pengaturan";
-"Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Masuk, ganti akun, ubah tampilan, dan sesuaikan bilah pemutar dari menu ini.";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Tanpa akun, Anda adalah Tamu, dengan pustaka di Mac ini. Masuk, ganti akun, ubah tampilan, dan sesuaikan bilah pemutar dari menu ini.";
 "Settings" = "Pengaturan";
 "Your Player" = "Pemutar Anda";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Putar, jeda, dan lewati di sini atau dengan tombol media keyboard Anda. Klik kanan bilah untuk memilih tombolnya.";
 "Play or pause" = "Putar atau jeda";
 "Space Bar" = "Spasi";
+"History on This Mac" = "Riwayat di Mac Ini";
+"What you play as the Guest stays on this Mac. Clear it here, or right-click a song or video and choose Remove from History." = "Yang Anda putar sebagai Tamu tetap di Mac ini. Hapus di sini, atau klik kanan lagu atau video dan pilih Hapus dari Riwayat.";
 "New in %@" = "Baru di %@";
 "Skip Tour" = "Lewati Tur";
 "%lld of %lld" = "%1$lld dari %2$lld";

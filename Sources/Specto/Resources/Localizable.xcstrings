@@ -113996,120 +113996,120 @@
         }
       }
     },
-    "Sign in, switch accounts, change the look, and customize the player bar from this menu.": {
+    "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, change the look, and customize the player bar from this menu.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "سجّل الدخول وبدّل الحسابات وغيّر المظهر وخصّص شريط المشغّل من هذه القائمة."
+            "value": "بدون حساب، أنت ضيف ومكتبتك على هذا الـ Mac. سجّل الدخول وبدّل الحسابات وغيّر المظهر وخصّص شريط المشغّل من هذه القائمة."
           }
         },
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Уваходзьце, змяняйце ўліковыя запісы, выгляд і наладжвайце панэль прайгравальніка ў гэтым меню."
+            "value": "Без уліковага запісу вы — Госць, і ваша бібліятэка на гэтым Mac. Уваходзьце, змяняйце ўліковыя запісы, выгляд і наладжвайце панэль прайгравальніка ў гэтым меню."
           }
         },
         "be-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uvachodźcie, źmianiajcie ŭlikovyja zapisy, vyhlad i naładžvajcie panel prajhravalnika ŭ hetym mieniu."
+            "value": "Biez ulikovaha zapisu vy — Hość, i vaša biblijateka na hetym Mac. Uvachodźcie, źmianiajcie ŭlikovyja zapisy, vyhlad i naładžvajcie panel prajhravalnika ŭ hetym mieniu."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "V této nabídce se přihlásíte, přepnete účty, změníte vzhled a přizpůsobíte panel přehrávače."
+            "value": "Bez účtu jste Host a vaše knihovna je v tomto Macu. V této nabídce se přihlásíte, přepnete účty, změníte vzhled a přizpůsobíte panel přehrávače."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In diesem Menü meldest du dich an, wechselst Accounts, änderst das Erscheinungsbild und passt die Player-Leiste an."
+            "value": "Ohne Account bist du Gast, und deine Mediathek liegt auf diesem Mac. In diesem Menü meldest du dich an, wechselst Accounts, änderst das Erscheinungsbild und passt die Player-Leiste an."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inicia sesión, cambia de cuenta, cambia el aspecto y personaliza la barra del reproductor desde este menú."
+            "value": "Sin cuenta, eres Invitado y tu biblioteca está en este Mac. Inicia sesión, cambia de cuenta, cambia el aspecto y personaliza la barra del reproductor desde este menú."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connectez-vous, changez de compte, modifiez l’apparence et personnalisez la barre du lecteur depuis ce menu."
+            "value": "Sans compte, vous êtes Invité, avec votre bibliothèque sur ce Mac. Connectez-vous, changez de compte, modifiez l’apparence et personnalisez la barre du lecteur depuis ce menu."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Masuk, ganti akun, ubah tampilan, dan sesuaikan bilah pemutar dari menu ini."
+            "value": "Tanpa akun, Anda adalah Tamu, dengan pustaka di Mac ini. Masuk, ganti akun, ubah tampilan, dan sesuaikan bilah pemutar dari menu ini."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Accedi, cambia account, modifica l’aspetto e personalizza la barra del player da questo menu."
+            "value": "Senza account sei Ospite, con la tua libreria su questo Mac. Accedi, cambia account, modifica l’aspetto e personalizza la barra del player da questo menu."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このメニューから、サインイン、アカウントの切り替え、外観の変更、プレーヤーバーのカスタマイズができます。"
+            "value": "アカウントがなくてもゲストとして使え、ライブラリはこのMacに保存されます。このメニューから、サインイン、アカウントの切り替え、外観の変更、プレーヤーバーのカスタマイズができます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 메뉴에서 로그인, 계정 전환, 모양 변경, 플레이어 막대 사용자화를 할 수 있습니다."
+            "value": "계정이 없으면 게스트로 사용하며, 보관함은 이 Mac에 저장됩니다. 이 메뉴에서 로그인, 계정 전환, 모양 변경, 플레이어 막대 사용자화를 할 수 있습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Log in, wissel van account, verander de weergave en pas de spelerbalk aan vanuit dit menu."
+            "value": "Zonder account ben je Gast, met je bibliotheek op deze Mac. Log in, wissel van account, verander de weergave en pas de spelerbalk aan vanuit dit menu."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "W tym menu zalogujesz się, przełączysz konta, zmienisz wygląd i dostosujesz pasek odtwarzacza."
+            "value": "Bez konta jesteś Gościem, a Twoja biblioteka jest na tym Macu. W tym menu zalogujesz się, przełączysz konta, zmienisz wygląd i dostosujesz pasek odtwarzacza."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inicie sessão, mude de conta, altere o aspeto e personalize a barra do reprodutor neste menu."
+            "value": "Sem conta, é o Convidado, com a sua biblioteca neste Mac. Inicie sessão, mude de conta, altere o aspeto e personalize a barra do reprodutor neste menu."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Logga in, byt konto, ändra utseendet och anpassa spelarfältet i den här menyn."
+            "value": "Utan konto är du Gäst, med ditt bibliotek på den här Macen. Logga in, byt konto, ändra utseendet och anpassa spelarfältet i den här menyn."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu menüden oturum açın, hesap değiştirin, görünümü değiştirin ve oynatıcı çubuğunu özelleştirin."
+            "value": "Hesap olmadan Misafir olursunuz ve kitaplığınız bu Mac’te kalır. Bu menüden oturum açın, hesap değiştirin, görünümü değiştirin ve oynatıcı çubuğunu özelleştirin."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "У цьому меню можна увійти, змінити обліковий запис, вигляд і налаштувати панель плеєра."
+            "value": "Без облікового запису ви — Гість, а ваша бібліотека на цьому Mac. У цьому меню можна увійти, змінити обліковий запис, вигляд і налаштувати панель плеєра."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在此菜单中登录、切换账号、更改外观，以及自定义播放栏。"
+            "value": "不登录时，你是访客，音乐库保存在此 Mac 上。在此菜单中登录、切换账号、更改外观，以及自定义播放栏。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在此選單中登入、切換帳號、更改外觀，以及自訂播放列。"
+            "value": "不登入時，你是訪客，音樂庫儲存在此 Mac 上。在此選單中登入、切換帳號、更改外觀，以及自訂播放列。"
           }
         }
       }
@@ -114700,6 +114700,242 @@
           "stringUnit": {
             "state": "translated",
             "value": "空白鍵"
+          }
+        }
+      }
+    },
+    "History on This Mac": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السجل على هذا الـ Mac"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гісторыя на гэтым Mac"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historyja na hetym Mac"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historie v tomto Macu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlauf auf diesem Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historial en este Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historique sur ce Mac"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riwayat di Mac Ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cronologia su questo Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacの履歴"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac의 기록"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschiedenis op deze Mac"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historia na tym Macu"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histórico neste Mac"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historik på den här Macen"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac’teki Geçmiş"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Історія на цьому Mac"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Mac 上的历史记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Mac 上的紀錄"
+          }
+        }
+      }
+    },
+    "What you play as the Guest stays on this Mac. Clear it here, or right-click a song or video and choose Remove from History.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما تشغّله كضيف يبقى على هذا الـ Mac. امسحه من هنا، أو انقر بزر الماوس الأيمن على أغنية أو فيديو واختر «إزالة من السجل»."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тое, што вы прайграеце як Госць, застаецца на гэтым Mac. Ачысціце гісторыю тут або націсніце правай кнопкай на песню ці відэа і выберыце «Выдаліць з гісторыі»."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toje, što vy prajhrajecie jak Hość, zastajecca na hetym Mac. Ačyścicie historyju tut abo naciśnicie pravaj knopkaj na pieśniu ci videa i vybierycie «Vydalić z historyi»."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co přehrajete jako Host, zůstává v tomto Macu. Historii vymažete zde, nebo klikněte pravým tlačítkem na skladbu či video a vyberte Odebrat z historie."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was du als Gast abspielst, bleibt auf diesem Mac. Lösche den Verlauf hier oder klicke mit der rechten Maustaste auf einen Song oder ein Video und wähle „Aus dem Verlauf entfernen“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que reproduces como Invitado se queda en este Mac. Bórralo aquí o haz clic derecho en una canción o un vídeo y elige Quitar del historial."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que vous écoutez en tant qu’Invité reste sur ce Mac. Effacez-le ici, ou faites un clic droit sur un morceau ou une vidéo et choisissez Retirer de l’historique."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yang Anda putar sebagai Tamu tetap di Mac ini. Hapus di sini, atau klik kanan lagu atau video dan pilih Hapus dari Riwayat."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciò che riproduci come Ospite resta su questo Mac. Cancellalo da qui, oppure fai clic destro su un brano o un video e scegli Rimuovi dalla cronologia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲストとして再生したものはこのMacに残ります。ここでクリアするか、曲やビデオを右クリックして「履歴から削除」を選びます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "게스트로 재생한 항목은 이 Mac에 남습니다. 여기에서 지우거나, 노래나 동영상을 오른쪽 클릭하고 기록에서 삭제를 선택하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat je als Gast afspeelt, blijft op deze Mac. Wis het hier, of klik met de rechtermuisknop op een nummer of video en kies Verwijder uit geschiedenis."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To, co odtwarzasz jako Gość, zostaje na tym Macu. Wyczyść historię tutaj albo kliknij utwór lub wideo prawym przyciskiem i wybierz Usuń z historii."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que reproduz como Convidado fica neste Mac. Limpe-o aqui, ou clique com o botão direito numa música ou vídeo e escolha Remover do histórico."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det du spelar som Gäst stannar på den här Macen. Rensa det här, eller högerklicka på en låt eller video och välj Ta bort från historiken."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misafir olarak oynattıklarınız bu Mac’te kalır. Buradan temizleyin ya da bir şarkıya veya videoya sağ tıklayıp Geçmişten Kaldır’ı seçin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Те, що ви відтворюєте як Гість, лишається на цьому Mac. Очистьте історію тут або клацніть пісню чи відео правою кнопкою й виберіть «Вилучити з історії»."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以访客身份播放的内容会保留在此 Mac 上。在这里清除，或右键点按歌曲或视频并选择“从历史记录中移除”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以訪客身分播放的內容會保留在此 Mac 上。在這裡清除，或右鍵點按歌曲或影片並選擇「從紀錄中移除」。"
           }
         }
       }

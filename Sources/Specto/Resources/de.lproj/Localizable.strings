@@ -1061,12 +1061,14 @@
 "Search Everything" = "Alles durchsuchen";
 "Songs, artists, albums, videos, and channels, from any page." = "Songs, Künstler, Alben, Videos und Kanäle – von jeder Seite aus.";
 "Account and Settings" = "Account und Einstellungen";
-"Sign in, switch accounts, change the look, and customize the player bar from this menu." = "In diesem Menü meldest du dich an, wechselst Accounts, änderst das Erscheinungsbild und passt die Player-Leiste an.";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Ohne Account bist du Gast, und deine Mediathek liegt auf diesem Mac. In diesem Menü meldest du dich an, wechselst Accounts, änderst das Erscheinungsbild und passt die Player-Leiste an.";
 "Settings" = "Einstellungen";
 "Your Player" = "Dein Player";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Wiedergeben, pausieren und überspringen – hier oder mit den Medientasten deiner Tastatur. Klicke mit der rechten Maustaste auf die Leiste, um ihre Tasten auszuwählen.";
 "Play or pause" = "Wiedergabe/Pause";
 "Space Bar" = "Leertaste";
+"History on This Mac" = "Verlauf auf diesem Mac";
+"What you play as the Guest stays on this Mac. Clear it here, or right-click a song or video and choose Remove from History." = "Was du als Gast abspielst, bleibt auf diesem Mac. Lösche den Verlauf hier oder klicke mit der rechten Maustaste auf einen Song oder ein Video und wähle „Aus dem Verlauf entfernen“.";
 "New in %@" = "Neu in %@";
 "Skip Tour" = "Rundgang überspringen";
 "%lld of %lld" = "%1$lld von %2$lld";

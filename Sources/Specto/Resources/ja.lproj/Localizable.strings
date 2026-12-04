@@ -1056,12 +1056,14 @@
 "Search Everything" = "なんでも検索";
 "Songs, artists, albums, videos, and channels, from any page." = "曲、アーティスト、アルバム、ビデオ、チャンネルを、どのページからでも検索できます。";
 "Account and Settings" = "アカウントと設定";
-"Sign in, switch accounts, change the look, and customize the player bar from this menu." = "このメニューから、サインイン、アカウントの切り替え、外観の変更、プレーヤーバーのカスタマイズができます。";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, change the look, and customize the player bar from this menu." = "アカウントがなくてもゲストとして使え、ライブラリはこのMacに保存されます。このメニューから、サインイン、アカウントの切り替え、外観の変更、プレーヤーバーのカスタマイズができます。";
 "Settings" = "設定";
 "Your Player" = "プレーヤー";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "ここやキーボードのメディアキーで、再生、一時停止、スキップができます。バーを右クリックすると、表示するボタンを選べます。";
 "Play or pause" = "再生/一時停止";
 "Space Bar" = "スペースバー";
+"History on This Mac" = "このMacの履歴";
+"What you play as the Guest stays on this Mac. Clear it here, or right-click a song or video and choose Remove from History." = "ゲストとして再生したものはこのMacに残ります。ここでクリアするか、曲やビデオを右クリックして「履歴から削除」を選びます。";
 "New in %@" = "%@ の新機能";
 "Skip Tour" = "ツアーをスキップ";
 "%lld of %lld" = "%1$lld / %2$lld";

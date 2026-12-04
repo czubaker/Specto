@@ -12,6 +12,9 @@ enum TourAnchor: String, CaseIterable, Sendable {
     case search
     case accountMenu
     case playerBar
+    /// Clear History on the History pages, shown only to the Guest, whose
+    /// history is kept on this Mac (ADR-0069).
+    case guestHistory
 }
 
 // MARK: - TourStep
@@ -67,9 +70,11 @@ enum TourCatalog {
                 anchor: .accountMenu,
                 symbol: "person.crop.circle",
                 title: String(localized: "Account and Settings"),
-                message: String(localized: "Sign in, switch accounts, change the look, and customize the player bar from this menu."),
+                message: String(localized: "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, change the look, and customize the player bar from this menu."),
                 shortcutTitle: String(localized: "Settings"),
-                shortcut: ["⌘", ","]
+                shortcut: ["⌘", ","],
+                // The Guest, with a library on this Mac, replaced Guest Mode.
+                revision: "1.4.0"
             ),
             TourStep(
                 anchor: .playerBar,
@@ -78,6 +83,15 @@ enum TourCatalog {
                 message: String(localized: "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons."),
                 shortcutTitle: String(localized: "Play or pause"),
                 shortcut: [String(localized: "Space Bar")]
+            ),
+            // Shows only to the Guest, the first time History has something
+            // in it; for a Google account it stays waiting for the control.
+            TourStep(
+                anchor: .guestHistory,
+                symbol: "clock.arrow.circlepath",
+                title: String(localized: "History on This Mac"),
+                message: String(localized: "What you play as the Guest stays on this Mac. Clear it here, or right-click a song or video and choose Remove from History."),
+                revision: "1.4.0"
             ),
         ]
     }

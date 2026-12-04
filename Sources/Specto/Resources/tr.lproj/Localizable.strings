@@ -1061,12 +1061,14 @@
 "Search Everything" = "Her Şeyi Arayın";
 "Songs, artists, albums, videos, and channels, from any page." = "Şarkılar, sanatçılar, albümler, videolar ve kanallar; her sayfadan.";
 "Account and Settings" = "Hesap ve Ayarlar";
-"Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Bu menüden oturum açın, hesap değiştirin, görünümü değiştirin ve oynatıcı çubuğunu özelleştirin.";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Hesap olmadan Misafir olursunuz ve kitaplığınız bu Mac’te kalır. Bu menüden oturum açın, hesap değiştirin, görünümü değiştirin ve oynatıcı çubuğunu özelleştirin.";
 "Settings" = "Ayarlar";
 "Your Player" = "Oynatıcınız";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Buradan veya klavyenizin medya tuşlarıyla oynatın, duraklatın ve atlayın. Düğmelerini seçmek için çubuğa sağ tıklayın.";
 "Play or pause" = "Oynat veya duraklat";
 "Space Bar" = "Boşluk Çubuğu";
+"History on This Mac" = "Bu Mac’teki Geçmiş";
+"What you play as the Guest stays on this Mac. Clear it here, or right-click a song or video and choose Remove from History." = "Misafir olarak oynattıklarınız bu Mac’te kalır. Buradan temizleyin ya da bir şarkıya veya videoya sağ tıklayıp Geçmişten Kaldır’ı seçin.";
 "New in %@" = "%@ sürümünde yeni";
 "Skip Tour" = "Turu Atla";
 "%lld of %lld" = "%1$lld / %2$lld";

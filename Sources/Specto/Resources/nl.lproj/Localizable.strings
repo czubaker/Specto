@@ -1061,12 +1061,14 @@
 "Search Everything" = "Zoek alles";
 "Songs, artists, albums, videos, and channels, from any page." = "Nummers, artiesten, albums, video’s en kanalen, vanaf elke pagina.";
 "Account and Settings" = "Account en instellingen";
-"Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Log in, wissel van account, verander de weergave en pas de spelerbalk aan vanuit dit menu.";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Zonder account ben je Gast, met je bibliotheek op deze Mac. Log in, wissel van account, verander de weergave en pas de spelerbalk aan vanuit dit menu.";
 "Settings" = "Instellingen";
 "Your Player" = "Je speler";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Afspelen, pauzeren en overslaan doe je hier of met de mediatoetsen van je toetsenbord. Klik met de rechtermuisknop op de balk om de knoppen te kiezen.";
 "Play or pause" = "Afspelen of pauzeren";
 "Space Bar" = "Spatiebalk";
+"History on This Mac" = "Geschiedenis op deze Mac";
+"What you play as the Guest stays on this Mac. Clear it here, or right-click a song or video and choose Remove from History." = "Wat je als Gast afspeelt, blijft op deze Mac. Wis het hier, of klik met de rechtermuisknop op een nummer of video en kies Verwijder uit geschiedenis.";
 "New in %@" = "Nieuw in %@";
 "Skip Tour" = "Rondleiding overslaan";
 "%lld of %lld" = "%1$lld van %2$lld";

@@ -91,6 +91,36 @@ struct AppTourTests {
         #expect(TourEntry(storageValue: "unknownAnchor") == nil)
     }
 
+    @Test("An update from 1.3.2 shows the new account menu and the Guest's History")
+    func updateFrom132ShowsAccountMenuAndGuestHistory() {
+        let changed = [
+            TourEntry(anchor: .accountMenu, changedIn: "1.4.0"),
+            TourEntry(anchor: .guestHistory, changedIn: "1.4.0"),
+        ]
+        // 1.3.2 had no tour: the What's New they saw stands in for the
+        // release they ran.
+        let plan = TourPlanner.plan(
+            current: "1.4.0",
+            history: .init(lastPresentedWhatsNew: "1.3.2"),
+            steps: TourCatalog.steps
+        )
+        #expect(!plan.showsWelcome)
+        #expect(plan.pending == changed)
+        #expect(plan.lastVersion == "1.4.0")
+
+        // A later 1.4 release still owes them to someone who skipped 1.4.0.
+        let later = TourPlanner.plan(
+            current: "1.4.1",
+            history: .init(lastPresentedWhatsNew: "1.3.2"),
+            steps: TourCatalog.steps
+        )
+        #expect(later.pending == changed)
+
+        // Someone already on 1.4.0 isn't shown them again.
+        let again = TourPlanner.plan(current: "1.4.1", history: .init(lastVersion: "1.4.0"), steps: TourCatalog.steps)
+        #expect(again.pending.isEmpty)
+    }
+
     @Test("Every control has exactly one step")
     func catalogCoversEveryAnchorOnce() {
         let anchors = TourCatalog.steps.map(\.anchor)
@@ -142,11 +172,48 @@ struct AppTourTests {
 
         // The player bar's step waits for the bar, across launches too.
         let stored = TourProgressStore(defaults: self.defaults).pending.map(\.anchor)
-        #expect(Set(stored) == [.sourceSwitch, .accountMenu, .playerBar])
+        #expect(Set(stored) == [.sourceSwitch, .accountMenu, .playerBar, .guestHistory])
 
         tour.mount(.playerBar)
         await self.settle()
         #expect(tour.presented?.anchor == .playerBar)
+    }
+
+    @Test("After the update to 1.4.0 the account menu says what changed, and History waits for the Guest")
+    func updateTo140RunsAccountMenuThenGuestHistory() async {
+        let whatsNewStore = WhatsNewVersionStore(defaults: self.defaults)
+        whatsNewStore.markPresented("1.3.2")
+        let tour = self.makeTour()
+        tour.prepareForLaunch(isFreshInstall: false, currentVersion: "1.4.0", whatsNewStore: whatsNewStore)
+        #expect(!tour.showsWelcome)
+
+        // The toolbar is on screen; the Clear History button isn't.
+        for anchor in [TourAnchor.sourceSwitch, .tabs, .search, .accountMenu] {
+            tour.mount(anchor)
+        }
+        await self.settle()
+        let accountMenu = TourEntry(anchor: .accountMenu, changedIn: "1.4.0")
+        #expect(tour.presented == accountMenu)
+        // Its popover reads "New in 1.4".
+        #expect(accountMenu.changedIn?.shortDescription == "1.4")
+
+        tour.advance()
+        await self.settle()
+        #expect(tour.presented == nil)
+        #expect(TourProgressStore(defaults: self.defaults).pending == [TourEntry(anchor: .guestHistory, changedIn: "1.4.0")])
+
+        // The Guest opens History with something in it.
+        tour.mount(.guestHistory)
+        await self.settle()
+        #expect(tour.presented == TourEntry(anchor: .guestHistory, changedIn: "1.4.0"))
+        tour.advance()
+        await self.settle()
+        #expect(TourProgressStore(defaults: self.defaults).pending.isEmpty)
+
+        // The next launch of 1.4.0 shows nothing more.
+        let next = self.makeTour()
+        next.prepareForLaunch(isFreshInstall: false, currentVersion: "1.4.0", whatsNewStore: whatsNewStore)
+        #expect(next.pending.isEmpty)
     }
 
     @Test("A tour of one step offers no Skip Tour")
