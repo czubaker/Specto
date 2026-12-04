@@ -86,6 +86,13 @@ struct LibraryView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Here rather than on the chips, which aren't on screen while the
+            // library loads: signing out mid-load must still leave Uploads.
+            .onChange(of: self.filterOptions) { _, options in
+                if !options.contains(self.selectedFilter) {
+                    self.selectedFilter = .all
+                }
+            }
             .localizedNavigationTitle("Library")
             .swipeBackNavigationDestination(for: Playlist.self) { playlist in
                 if !self.usesLegacyMacOS15UI, #available(macOS 26.0, *) {
@@ -173,11 +180,6 @@ struct LibraryView: View {
             selection: self.$selectedFilter.animation(.easeInOut(duration: 0.2)),
             options: self.filterOptions
         ) { $0.displayName }
-            .onChange(of: self.filterOptions) { _, options in
-                if !options.contains(self.selectedFilter) {
-                    self.selectedFilter = .all
-                }
-            }
     }
 
     /// The Guest has no uploads (ADR-0069).

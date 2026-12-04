@@ -180,7 +180,10 @@ extension YTMusicClient {
         }
         let song = await self.guestSongMetadata(videoId: videoId)
         try Task.checkCancellation()
-        self.guestLibrary.addSong(song, toPlaylist: playlistId)
+        // The playlist may have been deleted while the metadata loaded.
+        guard self.guestLibrary.addSong(song, toPlaylist: playlistId) else {
+            throw YTMusicError.apiError(message: "Playlist not found", code: 404)
+        }
     }
 
     func guestRemoveSongFromPlaylist(videoId: String, setVideoId: String, playlistId: String) throws {

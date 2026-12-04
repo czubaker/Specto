@@ -392,6 +392,36 @@ struct GuestLibraryClientTests {
         #expect(harness.library.likedSongs.isEmpty)
     }
 
+    @Test("Adding to a playlist deleted while the song loads reports a failure")
+    func addToDeletedPlaylistFails() async throws {
+        let harness = await self.makeGuestHarness()
+        defer { MockURLProtocol.reset(session: harness.session) }
+        let id = try await harness.client.createPlaylist(
+            title: "Road",
+            description: nil,
+            privacyStatus: .private,
+            videoIds: []
+        )
+        let client = harness.client
+        let videoId = "guest-unseen-\(UUID().uuidString)"
+        let requestsBefore = harness.requestCount()
+
+        // The unseen song's lookup suspends the add; the delete lands meanwhile.
+        let add = Task {
+            try await client.addSongToPlaylist(videoId: videoId, playlistId: id)
+        }
+        for _ in 0 ..< 200 where harness.requestCount() == requestsBefore {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(harness.requestCount() > requestsBefore)
+        try await harness.client.deletePlaylist(playlistId: id)
+
+        await #expect(throws: YTMusicError.self) {
+            try await add.value
+        }
+        #expect(harness.library.playlists.isEmpty)
+    }
+
     @Test("A local playlist ID never reaches YouTube after sign-in")
     func localPlaylistIdStaysLocalAfterSignIn() async {
         let harness = await self.makeGuestHarness()
