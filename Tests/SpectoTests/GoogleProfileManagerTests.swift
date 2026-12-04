@@ -259,6 +259,7 @@ struct GoogleProfileManagerTests {
         #expect(await manager.switchToProfile(id: Self.idB) == false)
 
         #expect(manager.switchFailureSequence == 1)
+        #expect(fixture.auth.state == .loggedIn(sapisid: "session-b"))
         #expect(manager.profiles.map(\.id).sorted() == [Self.idA, Self.idB].sorted())
         #expect(manager.activeProfileID == Self.idB)
         #expect(fixture.archive(Self.idA) == Self.session("session-a"))
@@ -285,19 +286,14 @@ struct GoogleProfileManagerTests {
 
         #expect(fixture.auth.state == .loggedIn(sapisid: "session-b"))
         #expect(manager.switchFailureSequence == 1)
-        #expect(manager.isReadOnly)
+        #expect(manager.isReadOnly == false)
         #expect(manager.activeProfileID == Self.idB)
         #expect(fixture.archive(Self.idA) == Self.session("session-a"))
         #expect(fixture.archive(Self.idB) == Self.session("session-b"))
         let saved = try #require(fixture.savedSnapshot())
         #expect(saved.pendingSwitch == GoogleProfilesSnapshot.PendingSwitch(fromProfileID: Self.idA, toProfileID: Self.idB))
-        // Nothing changes the accounts meanwhile, so Ann's session can't be
-        // overwritten, and a click on her says so.
-        #expect(await manager.switchToProfile(id: Self.idA) == false)
-        #expect(manager.switchFailureSequence == 2)
-        #expect(fixture.archive(Self.idA) == Self.session("session-a"))
 
-        // The next launch finishes the switch.
+        // A launch now would finish the switch.
         fixture.store.failsSnapshotSave = nil
         fixture.store.recoverInterruptedSwitch(liveArchive: Self.backupFile(holding: "session-b"))
         let recovered = try #require(fixture.savedSnapshot())
@@ -305,6 +301,54 @@ struct GoogleProfileManagerTests {
         #expect(recovered.pendingSwitch == nil)
         #expect(fixture.archive(Self.idB) == .notFound)
         #expect(fixture.archive(Self.idA) == Self.session("session-a"))
+    }
+
+    @Test("After a switch whose end wasn't saved, the next switch parks the session under its own account")
+    func switchAfterAnUnrecordedEndParksTheRightSession() async throws {
+        let fixture = try Fixture()
+        defer { fixture.tearDown() }
+        fixture.seed(
+            [Self.profile(Self.idA), Self.profile(Self.idB), Self.profile(Self.idC)],
+            active: Self.idA,
+            sessions: [Self.idB: "session-b", Self.idC: "session-c"]
+        )
+        let manager = fixture.makeManager()
+        fixture.store.failsSnapshotSave = { $0.pendingSwitch == nil }
+        #expect(await manager.switchToProfile(id: Self.idB) == false)
+        fixture.store.failsSnapshotSave = nil
+
+        #expect(await manager.switchToProfile(id: Self.idC))
+
+        #expect(fixture.auth.state == .loggedIn(sapisid: "session-c"))
+        #expect(fixture.archive(Self.idA) == Self.session("session-a"))
+        #expect(fixture.archive(Self.idB) == Self.session("session-b"))
+        #expect(fixture.savedSnapshot()?.activeProfileID == Self.idC)
+        #expect(fixture.savedSnapshot()?.pendingSwitch == nil)
+    }
+
+    @Test("A switch launch recovery couldn't settle leaves the accounts alone")
+    func unsettledSwitchAtLaunchIsReadOnly() async throws {
+        let fixture = try Fixture()
+        defer { fixture.tearDown() }
+        var snapshot = GoogleProfilesSnapshot()
+        snapshot.profiles = [Self.profile(Self.idA), Self.profile(Self.idB)]
+        snapshot.activeProfileID = Self.idA
+        snapshot.pendingSwitch = .init(fromProfileID: Self.idA, toProfileID: Self.idB)
+        fixture.store.saveSnapshot(snapshot)
+        fixture.store.saveArchive(Data("session-a".utf8), profileID: Self.idA)
+        fixture.store.saveArchive(Data("session-b".utf8), profileID: Self.idB)
+        let manager = fixture.makeManager()
+
+        #expect(manager.isReadOnly)
+        #expect(await manager.switchToProfile(id: Self.idB) == false)
+        #expect(manager.switchFailureSequence == 1)
+        #expect(await manager.signOutActiveProfile())
+
+        // Whose session the jar held is unknown, so neither saved one goes.
+        #expect(fixture.archive(Self.idA) == Self.session("session-a"))
+        #expect(fixture.archive(Self.idB) == Self.session("session-b"))
+        #expect(fixture.webKit.switchAuthSessionArchives.isEmpty)
+        #expect(fixture.savedSnapshot() == snapshot)
     }
 
     @Test("A rollback whose end can't be saved keeps the parked session")
@@ -318,7 +362,6 @@ struct GoogleProfileManagerTests {
 
         #expect(await manager.switchToProfile(id: Self.idB) == false)
 
-        #expect(manager.isReadOnly)
         #expect(manager.activeProfileID == Self.idA)
         #expect(fixture.archive(Self.idA) == Self.session("session-a"))
         #expect(fixture.archive(Self.idB) == Self.session("session-b"))
@@ -617,6 +660,8 @@ struct GoogleProfileManagerTests {
         #expect(manager.canAddProfile == false)
         #expect(await manager.switchToProfile(id: Self.idB) == false)
         #expect(await manager.addProfile(archive: Data("session-c".utf8)) == false)
+        // Both say they couldn't happen.
+        #expect(manager.switchFailureSequence == 2)
         await fixture.account.fetchAccounts()
 
         #expect(fixture.store.loadSnapshot() == .failure)

@@ -373,7 +373,11 @@ extension GoogleProfileStore {
             snapshot.updateProfile(id: active) { $0.lastUsedAt = now }
         }
         snapshot.pendingSwitch = nil
-        self.saveSnapshot(snapshot)
+        guard self.saveSnapshot(snapshot) else {
+            // The saved accounts stay read-only until a launch settles it.
+            DiagnosticsLogger.auth.error("Could not save the end of an account switch interrupted at the last quit")
+            return
+        }
         DiagnosticsLogger.auth.notice("Finished an account switch interrupted at the last quit")
     }
 

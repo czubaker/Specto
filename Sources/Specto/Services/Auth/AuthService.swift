@@ -900,6 +900,9 @@ extension AuthService {
         } else if sapisid == nil {
             // Neither session could be put back.
             self.state = .loggedOut
+        } else if case let .loggedIn(current) = self.state, let sapisid, sapisid != current {
+            // A switch that failed part way left another session in the jar.
+            self.state = .loggedIn(sapisid: sapisid)
         }
         // Otherwise the outgoing session is still here, as it was: an
         // expired one still asks to sign in again.

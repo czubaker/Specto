@@ -20,8 +20,8 @@ final class GoogleProfileManager {
     /// Changes when a switch fails, for the window's alert.
     private(set) var switchFailureSequence = 0
     /// `profiles.json` couldn't be read: accounts aren't changed, so a damaged
-    /// or newer file is never replaced. Also set when the end of a switch
-    /// couldn't be saved, until the next launch settles that switch.
+    /// or newer file is never replaced. Also set when it records a switch
+    /// launch recovery couldn't settle, until a launch does.
     private(set) var isReadOnly = false
 
     var profiles: [GoogleProfile] {
@@ -66,6 +66,12 @@ final class GoogleProfileManager {
         switch store.loadSnapshot() {
         case let .snapshot(snapshot):
             self.snapshot = snapshot
+            if snapshot.pendingSwitch != nil {
+                // Launch recovery couldn't settle a switch, so who is signed
+                // in is unknown until a launch does.
+                self.isReadOnly = true
+                DiagnosticsLogger.auth.error("An account switch is still unsettled; leaving the saved Google accounts as they are")
+            }
         case .notFound:
             self.snapshot = GoogleProfilesSnapshot()
         case .failure:
@@ -264,11 +270,12 @@ final class GoogleProfileManager {
         }
         guard self.commit(finished) else {
             // `profiles.json` still records the switch and every session is
-            // still on disk, so the next launch finishes or undoes it. Until
-            // then the list shows who is signed in and doesn't change.
+            // still on disk, so the next launch finishes or undoes it, unless
+            // a later save records the accounts first. Until then the list
+            // here follows who is signed in, so nothing is parked under the
+            // wrong account.
             self.logger.error("Could not record the end of a Google account switch; leaving it for the next launch")
             self.snapshot = finished
-            self.isReadOnly = true
             self.reportSwitchFailure()
             return false
         }

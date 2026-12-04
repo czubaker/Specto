@@ -88,8 +88,11 @@ Two alternatives were rejected:
   it can't, both copies stay and no account is active until the session's
   accounts load. The saved copy a switch leaves
   redundant is deleted only once `profiles.json` no longer records the
-  switch. If that save fails, the list stays as it is, read-only, until the
-  next launch settles the switch.
+  switch. If that save fails, every copy stays and the file keeps the
+  record for the next launch, while the running app follows who is signed
+  in, so a later switch parks each session under its own account. A record
+  that launch recovery couldn't settle makes the list read-only until a
+  launch does.
 - **Adding an account.** "Add Google Account…" opens Google's sign-in in a
   sheet with its own in-memory data store, without extensions and with
   passkeys hidden as in the sign-in sheet (ADR-0033). The signed-in account
