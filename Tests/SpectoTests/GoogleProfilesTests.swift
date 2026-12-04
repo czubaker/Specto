@@ -246,6 +246,53 @@ struct GoogleProfilesTests {
         #expect(fixture.snapshot?.pendingSwitch == nil)
     }
 
+    @Test("A backup file refreshed since the swap still finishes the switch")
+    func recoveryFollowsARefreshedSession() throws {
+        let fixture = RecoveryFixture(liveArchive: nil)
+        let sessionA = try Self.archive(sapisid: "mock-session-a", sid: "mock-sid-a")
+        fixture.store.saveArchive(sessionA, profileID: Self.idA)
+        try fixture.store.saveArchive(Self.archive(sapisid: "mock-session-b", sid: "mock-sid-b"), profileID: Self.idB)
+        // Backups since the swap refreshed B's cookies around the same session.
+        try fixture.live.store(Self.archive(sapisid: "mock-session-b", sid: "mock-sid-b-refreshed"))
+
+        fixture.store.recoverInterruptedSwitch(liveArchive: fixture.liveStorage, now: Self.now)
+
+        #expect(fixture.snapshot?.activeProfileID == Self.idB)
+        #expect(fixture.store.loadArchive(profileID: Self.idB) == .notFound)
+        #expect(fixture.store.loadArchive(profileID: Self.idA) == .data(sessionA))
+    }
+
+    @Test("A backup file that matches neither session keeps both")
+    func recoveryKeepsBothWhenItCantTell() {
+        let fixture = RecoveryFixture(liveArchive: "session-c")
+        fixture.store.saveArchive(Data("session-a".utf8), profileID: Self.idA)
+        fixture.store.saveArchive(Data("session-b".utf8), profileID: Self.idB)
+
+        fixture.store.recoverInterruptedSwitch(liveArchive: fixture.liveStorage, now: Self.now)
+
+        #expect(fixture.snapshot?.activeProfileID == nil)
+        #expect(fixture.snapshot?.pendingSwitch == nil)
+        #expect(fixture.store.loadArchive(profileID: Self.idA) == .data(Data("session-a".utf8)))
+        #expect(fixture.store.loadArchive(profileID: Self.idB) == .data(Data("session-b".utf8)))
+    }
+
+    private static func archive(sapisid: String, sid: String) throws -> Data {
+        let cookies = try [("SAPISID", sapisid), ("SID", sid)].map { name, value in
+            try #require(HTTPCookie(properties: [
+                .name: name,
+                .value: value,
+                .domain: ".youtube.com",
+                .path: "/",
+                .expires: Date().addingTimeInterval(3600),
+            ]))
+        }
+        guard case let .archive(data, _) = AuthCookieStorage.makeArchiveResult(from: cookies) else {
+            Issue.record("Could not archive the test cookies")
+            throw CancellationError()
+        }
+        return data
+    }
+
     @Test("An unreadable backup file leaves the switch for the next launch")
     func recoveryWaitsForReadableFiles() {
         let fixture = RecoveryFixture(liveArchive: "session-a")

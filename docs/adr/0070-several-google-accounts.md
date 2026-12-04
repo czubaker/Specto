@@ -80,9 +80,13 @@ Two alternatives were rejected:
   `profiles.json` records the switch (`pendingSwitch`) before anything else
   changes. At launch, before anything reads the backup file,
   `GoogleProfileStore.recoveredAtLaunch()` compares the backup file with the
-  incoming account's folder: the same session finishes the switch, another
-  one undoes it, no backup means nobody is signed in, and a file that can't
-  be read leaves it for the next launch. The saved copy a switch leaves
+  incoming account's folder and the outgoing one's parked copy: the incoming
+  session finishes the switch, the outgoing one undoes it, no backup means
+  nobody is signed in, and a file that can't be read leaves it for the next
+  launch. Backups made since the switch refresh the session's cookies, so
+  when the bytes match neither copy, the primary sign-in cookie decides; if
+  it can't, both copies stay and no account is active until the session's
+  accounts load. The saved copy a switch leaves
   redundant is deleted only once `profiles.json` no longer records the
   switch. If that save fails, the list stays as it is, read-only, until the
   next launch settles the switch.

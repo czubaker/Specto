@@ -291,8 +291,10 @@ struct GoogleProfileManagerTests {
         #expect(fixture.archive(Self.idB) == Self.session("session-b"))
         let saved = try #require(fixture.savedSnapshot())
         #expect(saved.pendingSwitch == GoogleProfilesSnapshot.PendingSwitch(fromProfileID: Self.idA, toProfileID: Self.idB))
-        // Nothing changes the accounts meanwhile, so Ann's session can't be overwritten.
+        // Nothing changes the accounts meanwhile, so Ann's session can't be
+        // overwritten, and a click on her says so.
         #expect(await manager.switchToProfile(id: Self.idA) == false)
+        #expect(manager.switchFailureSequence == 2)
         #expect(fixture.archive(Self.idA) == Self.session("session-a"))
 
         // The next launch finishes the switch.

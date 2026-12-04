@@ -338,24 +338,36 @@ extension GoogleProfileStore {
         else { return }
         let live = liveArchive.loadResult()
         let incoming = self.loadArchive(profileID: pending.toProfileID)
-        switch (live, incoming) {
-        case (.failure, _), (_, .failure):
+        let parked = pending.fromProfileID.map { self.loadArchive(profileID: $0) } ?? .notFound
+        switch (live, incoming, parked) {
+        case (.failure, _, _), (_, .failure, _), (_, _, .failure):
             // Try again at the next launch.
             return
-        case (_, .notFound):
+        case (_, .notFound, _):
             snapshot.activeProfileID = pending.toProfileID
-        case let (.data(liveData), .data(incomingData)) where liveData == incomingData:
-            guard self.deleteArchive(profileID: pending.toProfileID) else { return }
-            snapshot.activeProfileID = pending.toProfileID
-        case (.data, _):
-            // The backup file still holds the outgoing session.
-            if let from = pending.fromProfileID {
-                _ = self.deleteArchive(profileID: from)
-            }
-            snapshot.activeProfileID = pending.fromProfileID
-        case (.notFound, _):
+        case (.notFound, _, _):
             // Nobody is signed in: the parked session stays switchable.
             snapshot.activeProfileID = nil
+        case let (.data(liveData), .data(incomingData), parked):
+            let parkedData: Data? = if case let .data(data) = parked {
+                data
+            } else {
+                nil
+            }
+            switch Self.sessionInBackup(live: liveData, incoming: incomingData, parked: parkedData) {
+            case .incoming:
+                guard self.deleteArchive(profileID: pending.toProfileID) else { return }
+                snapshot.activeProfileID = pending.toProfileID
+            case .outgoing:
+                if let from = pending.fromProfileID {
+                    _ = self.deleteArchive(profileID: from)
+                }
+                snapshot.activeProfileID = pending.fromProfileID
+            case .unknown:
+                // Both stay saved, and the accounts the session loads say
+                // whose it is.
+                snapshot.activeProfileID = nil
+            }
         }
         if let active = snapshot.activeProfileID {
             snapshot.updateProfile(id: active) { $0.lastUsedAt = now }
@@ -363,5 +375,45 @@ extension GoogleProfileStore {
         snapshot.pendingSwitch = nil
         self.saveSnapshot(snapshot)
         DiagnosticsLogger.auth.notice("Finished an account switch interrupted at the last quit")
+    }
+
+    private enum BackupSession {
+        case incoming
+        case outgoing
+        case unknown
+    }
+
+    /// Whose session the backup file holds. Backups made after the switch
+    /// refresh its cookies, so when the bytes match neither saved copy, the
+    /// primary sign-in cookie, which stays the same for a session, decides.
+    private static func sessionInBackup(live: Data, incoming: Data, parked: Data?) -> BackupSession {
+        if live == incoming {
+            return .incoming
+        }
+        if let parked, live == parked {
+            return .outgoing
+        }
+        let liveKey = Self.sessionKey(of: live)
+        let isIncoming = liveKey != nil && liveKey == Self.sessionKey(of: incoming)
+        // Nothing was parked, so the switch stopped before the backup file
+        // changed, unless it switched away from no session at all.
+        guard let parked else { return isIncoming ? .incoming : .outgoing }
+        let isOutgoing = liveKey != nil && liveKey == Self.sessionKey(of: parked)
+        switch (isIncoming, isOutgoing) {
+        case (true, false): return .incoming
+        case (false, true): return .outgoing
+        default: return .unknown
+        }
+    }
+
+    /// The primary sign-in cookie's value in an archive.
+    private static func sessionKey(of archive: Data) -> String? {
+        let cookies = AuthCookieStorage.decodeCookies(from: archive)
+        for name in [WebKitManager.authCookieName, WebKitManager.fallbackAuthCookieName] {
+            if let cookie = cookies.first(where: { $0.name == name && $0.domain.hasSuffix("youtube.com") }) {
+                return cookie.value
+            }
+        }
+        return nil
     }
 }

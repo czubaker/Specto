@@ -81,6 +81,11 @@ final class GoogleProfileManager {
     @discardableResult
     func switchToProfile(id: String) async -> Bool {
         guard !self.isBusy else { return false }
+        guard !self.isReadOnly else {
+            // The menu still lists the accounts: say the switch can't happen.
+            self.reportSwitchFailure()
+            return false
+        }
         self.isBusy = true
         defer { self.isBusy = false }
         return await self.performSwitch(to: id)
