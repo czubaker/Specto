@@ -62,7 +62,6 @@
 "Bass Booster" = "Bass Booster";
 "Bass Reducer" = "Riduttore bassi";
 "Behavior" = "Comportamento";
-"Browse without personalization" = "Sfoglia senza personalizzazione";
 "Built with SwiftUI for a true macOS experience" = "Realizzato con SwiftUI per un'esperienza davvero macOS";
 "Calculating..." = "Calcolo…";
 "Cancel" = "Annulla";
@@ -133,7 +132,6 @@
 "Double-tap to retry" = "Fai doppio clic per riprovare";
 "Double-tap to retry loading accounts" = "Fai doppio clic per riprovare a caricare gli account";
 "Double-tap to switch accounts" = "Fai doppio clic per cambiare account";
-"Double-tap to switch accounts or guest mode" = "Fai doppio clic per cambiare account o passare alla modalità ospite";
 "Double-tap to switch to this account" = "Fai doppio clic per passare a questo account";
 "Downloading" = "Download in corso";
 "Drag to reorder" = "Trascina per riordinare";
@@ -154,7 +152,6 @@
 "Equalizer" = "Equalizzatore";
 "Equalizer is processing Specto's audio output." = "L'equalizzatore sta elaborando l'uscita audio di Specto.";
 "Error: %@" = "Errore: %@";
-"Exit Guest Mode" = "Esci dalla modalità ospite";
 "Explain lyrics with AI" = "Spiega i testi con l'AI";
 "Explicit" = "Esplicito";
 "Explore" = "Esplora";
@@ -185,10 +182,6 @@
 "Glow" = "Bagliore";
 "Go to Album" = "Vai all'album";
 "Go to Artist" = "Vai all'artista";
-"Guest Mode" = "Modalità ospite";
-"Guest Mode, browse without personalization" = "Modalità ospite, sfoglia senza personalizzazione";
-"Guest mode. Sign in for your library." = "Modalità ospite. Accedi per la tua libreria.";
-"Guest mode. Switch back to your account." = "Modalità ospite. Torna al tuo account.";
 "Haptic Feedback" = "Feedback aptico";
 "Hidden" = "Nascosto";
 "Hide Lyrics" = "Nascondi testo";
@@ -1055,6 +1048,9 @@
 "Original" = "Originale";
 "Audio and Captions" = "Audio e sottotitoli";
 "Use for This Channel" = "Usa per questo canale";
+"Guest" = "Ospite";
+"Library on this Mac" = "Libreria su questo Mac";
+"Use Google Account" = "Usa account Google";
 
 // Specto tour (ADR-0067)
 "Two Apps in One" = "Due app in una";

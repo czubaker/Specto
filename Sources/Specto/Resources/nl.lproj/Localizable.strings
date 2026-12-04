@@ -62,7 +62,6 @@
 "Bass Booster" = "Basversterking";
 "Bass Reducer" = "Basreductie";
 "Behavior" = "Gedrag";
-"Browse without personalization" = "Bladeren zonder personalisatie";
 "Built with SwiftUI for a true macOS experience" = "Gebouwd met SwiftUI voor een echte macOS-ervaring";
 "Calculating..." = "Wordt berekend…";
 "Cancel" = "Annuleer";
@@ -133,7 +132,6 @@
 "Double-tap to retry" = "Dubbelklik om het opnieuw te proberen";
 "Double-tap to retry loading accounts" = "Dubbelklik om het laden van accounts opnieuw te proberen";
 "Double-tap to switch accounts" = "Dubbelklik om van account te wisselen";
-"Double-tap to switch accounts or guest mode" = "Dubbelklik om van account of gastmodus te wisselen";
 "Double-tap to switch to this account" = "Dubbelklik om naar dit account te wisselen";
 "Downloading" = "Downloaden";
 "Drag to reorder" = "Sleep om opnieuw te ordenen";
@@ -154,7 +152,6 @@
 "Equalizer" = "Equalizer";
 "Equalizer is processing Specto's audio output." = "De equalizer verwerkt de audio-uitvoer van Specto.";
 "Error: %@" = "Fout: %@";
-"Exit Guest Mode" = "Gastmodus verlaten";
 "Explain lyrics with AI" = "Leg songteksten uit met AI";
 "Explicit" = "Expliciet";
 "Explore" = "Verkennen";
@@ -185,10 +182,6 @@
 "Glow" = "Gloed";
 "Go to Album" = "Ga naar album";
 "Go to Artist" = "Ga naar artiest";
-"Guest Mode" = "Gastmodus";
-"Guest Mode, browse without personalization" = "Gastmodus, bladeren zonder personalisatie";
-"Guest mode. Sign in for your library." = "Gastmodus. Log in voor je bibliotheek.";
-"Guest mode. Switch back to your account." = "Gastmodus. Schakel terug naar je account.";
 "Haptic Feedback" = "Haptische feedback";
 "Hidden" = "Verborgen";
 "Hide Lyrics" = "Verberg songteksten";
@@ -1055,6 +1048,9 @@
 "Original" = "Origineel";
 "Audio and Captions" = "Audio en ondertiteling";
 "Use for This Channel" = "Gebruiken voor dit kanaal";
+"Guest" = "Gast";
+"Library on this Mac" = "Bibliotheek op deze Mac";
+"Use Google Account" = "Google-account gebruiken";
 
 // Specto tour (ADR-0067)
 "Two Apps in One" = "Twee apps in één";

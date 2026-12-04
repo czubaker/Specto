@@ -287,6 +287,7 @@ enum LibraryMutationActions {
         playlist: AddToPlaylistOption,
         client: any YTMusicClientProtocol
     ) async {
+        GuestLibrary.shared.rememberSong(song)
         let boundaryGeneration = self.accountBoundaryGeneration
         do {
             try await self.runTrackedAccountBoundaryMutation {
@@ -377,6 +378,7 @@ enum LibraryMutationActions {
         reconciliationDelay: Duration = .milliseconds(500),
         onMutationApplied: @MainActor @escaping () -> Void = {}
     ) async throws {
+        GuestLibrary.shared.rememberPlaylist(playlist)
         try await self.enqueuePlaylistMutation(
             playlistId: playlist.id,
             libraryViewModel: libraryViewModel
@@ -522,6 +524,7 @@ enum LibraryMutationActions {
         reconciliationDelay: Duration = .milliseconds(500),
         onMutationApplied: @MainActor @escaping () -> Void = {}
     ) async throws {
+        GuestLibrary.shared.rememberAlbum(album, targetPlaylistId: targetPlaylistId)
         let request = AlbumMutationRequest(
             album: album,
             targetPlaylistId: targetPlaylistId,
@@ -800,6 +803,7 @@ enum LibraryMutationActions {
         client: any YTMusicClientProtocol,
         libraryViewModel: LibraryViewModel?
     ) async throws {
+        GuestLibrary.shared.rememberPodcast(show)
         let boundaryGeneration = self.accountBoundaryGeneration
         try await self.runTrackedAccountBoundaryMutation {
             do {
@@ -880,6 +884,7 @@ enum LibraryMutationActions {
         client: any YTMusicClientProtocol,
         libraryViewModel: LibraryViewModel?
     ) async throws {
+        GuestLibrary.shared.rememberArtist(artist, channelId: channelId)
         let boundaryGeneration = self.accountBoundaryGeneration
         let accountScopeGeneration = libraryViewModel?.currentAccountScopeGeneration
         try await self.runTrackedAccountBoundaryMutation {

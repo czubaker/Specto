@@ -31,7 +31,7 @@ struct AppIntentsBridgeTests {
             playerService: playerService,
             client: client,
             isAuthInitializing: { environment.isAuthInitializing },
-            hasPersonalAccount: { environment.isSignedIn },
+            hasLibrary: { environment.isSignedIn },
             transportHandler: { payload in
                 environment.transportPayloads.append(payload)
                 return environment.acceptsTransport

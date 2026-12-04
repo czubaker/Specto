@@ -87,7 +87,7 @@ struct SongContextMenu: View {
             Divider()
         }
 
-        if self.authService.hasPersonalAccount {
+        if self.authService.hasLibrary {
             FavoritesContextMenu.menuItem(for: self.song, manager: self.favoritesManager)
 
             LikeDislikeContextMenu(song: self.song, likeStatusManager: self.likeStatusManager)
@@ -239,7 +239,7 @@ struct PlaylistContextMenu: View {
             Divider()
         }
 
-        if self.authService.hasPersonalAccount, self.playlist.supportsLibraryToggle {
+        if self.authService.hasLibrary, self.playlist.supportsLibraryToggle {
             let isInLibrary = self.libraryViewModel?.isInLibrary(playlistId: self.playlist.id) ?? false
             Button {
                 self.toggleLibrary(isInLibrary: isInLibrary)

@@ -378,7 +378,7 @@ struct SearchView: View {
 
                     // Favorite toggle for songs
                     if let song = self.songResultPayload(for: item) {
-                        LikeButton(song: song, isRowHovered: isHovered, allowsActions: self.authService.hasPersonalAccount)
+                        LikeButton(song: song, isRowHovered: isHovered, allowsActions: self.authService.hasLibrary)
                     }
 
                     // Play indicator for songs

@@ -62,7 +62,6 @@
 "Bass Booster" = "Basförstärkare";
 "Bass Reducer" = "Basdämpare";
 "Behavior" = "Beteende";
-"Browse without personalization" = "Bläddra utan anpassning";
 "Built with SwiftUI for a true macOS experience" = "Byggd med SwiftUI för en äkta macOS-upplevelse";
 "Calculating..." = "Beräknar…";
 "Cancel" = "Avbryt";
@@ -133,7 +132,6 @@
 "Double-tap to retry" = "Dubbelklicka för att försöka igen";
 "Double-tap to retry loading accounts" = "Dubbelklicka för att försöka läsa in konton igen";
 "Double-tap to switch accounts" = "Dubbelklicka för att byta konto";
-"Double-tap to switch accounts or guest mode" = "Dubbelklicka för att växla konto eller gästläge";
 "Double-tap to switch to this account" = "Dubbelklicka för att byta till det här kontot";
 "Downloading" = "Laddar ned";
 "Drag to reorder" = "Dra för att ändra ordning";
@@ -154,7 +152,6 @@
 "Equalizer" = "Equalizer";
 "Equalizer is processing Specto's audio output." = "Equalizern bearbetar Spectos ljudutgång.";
 "Error: %@" = "Fel: %@";
-"Exit Guest Mode" = "Avsluta gästläge";
 "Explain lyrics with AI" = "Förklara sångtext med AI";
 "Explicit" = "Explicit";
 "Explore" = "Utforska";
@@ -185,10 +182,6 @@
 "Glow" = "Skimmer";
 "Go to Album" = "Gå till album";
 "Go to Artist" = "Gå till artist";
-"Guest Mode" = "Gästläge";
-"Guest Mode, browse without personalization" = "Gästläge, bläddra utan anpassning";
-"Guest mode. Sign in for your library." = "Gästläge. Logga in för ditt bibliotek.";
-"Guest mode. Switch back to your account." = "Gästläge. Växla tillbaka till ditt konto.";
 "Haptic Feedback" = "Haptisk feedback";
 "Hidden" = "Dold";
 "Hide Lyrics" = "Dölj sångtext";
@@ -1055,6 +1048,9 @@
 "Original" = "Original";
 "Audio and Captions" = "Ljud och undertexter";
 "Use for This Channel" = "Använd för den här kanalen";
+"Guest" = "Gäst";
+"Library on this Mac" = "Bibliotek på den här Macen";
+"Use Google Account" = "Använd Google-konto";
 
 // Specto tour (ADR-0067)
 "Two Apps in One" = "Två appar i en";

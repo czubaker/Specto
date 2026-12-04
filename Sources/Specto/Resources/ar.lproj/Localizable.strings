@@ -62,7 +62,6 @@
 "Bass Booster" = "معزز الجهير";
 "Bass Reducer" = "مخفض الجهير";
 "Behavior" = "السلوك";
-"Browse without personalization" = "تصفّح من دون تخصيص";
 "Built with SwiftUI for a true macOS experience" = "مبنية بـ SwiftUI لتجربة macOS حقيقية";
 "Calculating..." = "جارٍ الحساب...";
 "Cancel" = "إلغاء";
@@ -133,7 +132,6 @@
 "Double-tap to retry" = "انقر مرتين لإعادة المحاولة";
 "Double-tap to retry loading accounts" = "انقر مرتين لإعادة محاولة تحميل الحسابات";
 "Double-tap to switch accounts" = "انقر مرتين لتبديل الحسابات";
-"Double-tap to switch accounts or guest mode" = "انقر مرتين لتبديل الحسابات أو وضع الضيف";
 "Double-tap to switch to this account" = "انقر نقرًا مزدوجًا للتبديل إلى هذا الحساب";
 "Downloading" = "جارٍ التنزيل";
 "Drag to reorder" = "اسحب لإعادة الترتيب";
@@ -154,7 +152,6 @@
 "Equalizer" = "المعادل";
 "Equalizer is processing Specto's audio output." = "يعالج المعادل إخراج الصوت من Specto.";
 "Error: %@" = "خطأ: %@";
-"Exit Guest Mode" = "الخروج من وضع الضيف";
 "Explain lyrics with AI" = "شرح الكلمات بالذكاء الاصطناعي";
 "Explicit" = "صريح";
 "Explore" = "استكشاف";
@@ -185,10 +182,6 @@
 "Glow" = "توهج";
 "Go to Album" = "الانتقال إلى الألبوم";
 "Go to Artist" = "الانتقال إلى الفنان";
-"Guest Mode" = "وضع الضيف";
-"Guest Mode, browse without personalization" = "وضع الضيف، تصفّح من دون تخصيص";
-"Guest mode. Sign in for your library." = "وضع الضيف. سجّل الدخول للوصول إلى مكتبتك.";
-"Guest mode. Switch back to your account." = "وضع الضيف. بدّل مرة أخرى إلى حسابك.";
 "Haptic Feedback" = "الاستجابة اللمسية";
 "Hidden" = "مخفي";
 "Hide Lyrics" = "إخفاء الكلمات";
@@ -1055,6 +1048,9 @@
 "Original" = "الأصلي";
 "Audio and Captions" = "الصوت والترجمة";
 "Use for This Channel" = "استخدام لهذه القناة";
+"Guest" = "ضيف";
+"Library on this Mac" = "المكتبة على هذا الـ Mac";
+"Use Google Account" = "استخدام حساب Google";
 
 // Specto tour (ADR-0067)
 "Two Apps in One" = "تطبيقان في تطبيق واحد";

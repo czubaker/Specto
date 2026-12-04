@@ -58,7 +58,7 @@ What becomes easier or more difficult because of this change?
 | [0021](0021-liquid-glass-sidebar-slide-under.md) | Liquid Glass Sidebar Slide-Under | Accepted |
 | [0022](0022-youtube-home-sections.md) | YouTube Home Sections — Continue Watching + Personalized Topic Rails | Accepted |
 | [0023](0023-brand-account-history-session-switch.md) | Brand-Account History via WebView Session-Identity Switch | Accepted |
-| [0024](0024-logged-in-guest-mode.md) | Logged-In Guest Mode | Accepted |
+| [0024](0024-logged-in-guest-mode.md) | Logged-In Guest Mode | Superseded in part by [0069](0069-guest-library-on-this-mac.md) |
 | [0025](0025-smart-shuffle.md) | Smart Shuffle (tri-state shuffle with interleaved recommendations) | Accepted |
 | [0026](0026-generation-scoped-web-playback-bridge.md) | Generation-Scoped Web Playback Bridge Events | Accepted |
 | [0027](0027-native-music-playback-intents-and-queue-entry-identity.md) | Native Music Playback Intents and Queue-Entry Identity | Accepted |
@@ -103,3 +103,4 @@ What becomes easier or more difficult because of this change?
 | [0066](0066-youtube-full-view-in-the-main-window.md) | YouTube full view is the main window's full screen | Accepted |
 | [0067](0067-specto-tour.md) | The Specto tour: first launch, and what an update changed | Accepted |
 | [0068](0068-quarter-screen-window.md) | The main window fits a quarter of a MacBook screen | Accepted |
+| [0069](0069-guest-library-on-this-mac.md) | The Guest keeps a library on this Mac | Accepted |

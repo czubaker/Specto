@@ -95,7 +95,7 @@ private struct FavoriteContextMenuItem: View {
     @Environment(AuthService.self) private var authService
 
     var body: some View {
-        if self.authService.hasPersonalAccount, self.canMutate {
+        if self.authService.hasLibrary, self.canMutate {
             Button {
                 self.toggle()
             } label: {

@@ -62,7 +62,6 @@
 "Bass Booster" = "Penguat Bass";
 "Bass Reducer" = "Pengurang Bass";
 "Behavior" = "Perilaku";
-"Browse without personalization" = "Telusuri tanpa personalisasi";
 "Built with SwiftUI for a true macOS experience" = "Dibangun dengan SwiftUI untuk pengalaman macOS yang sesungguhnya";
 "Calculating..." = "Menghitung...";
 "Cancel" = "Batal";
@@ -133,7 +132,6 @@
 "Double-tap to retry" = "Ketuk dua kali untuk mencoba lagi";
 "Double-tap to retry loading accounts" = "Ketuk dua kali untuk mencoba lagi memuat akun";
 "Double-tap to switch accounts" = "Ketuk dua kali untuk mengganti akun";
-"Double-tap to switch accounts or guest mode" = "Ketuk dua kali untuk beralih akun atau mode tamu";
 "Double-tap to switch to this account" = "Ketuk dua kali untuk beralih ke akun ini";
 "Downloading" = "Mengunduh";
 "Drag to reorder" = "Seret untuk mengurutkan ulang";
@@ -154,7 +152,6 @@
 "Equalizer" = "Equalizer";
 "Equalizer is processing Specto's audio output." = "Equalizer sedang memproses output audio Specto.";
 "Error: %@" = "Error: %@";
-"Exit Guest Mode" = "Keluar dari Mode Tamu";
 "Explain lyrics with AI" = "Jelaskan lirik dengan AI";
 "Explicit" = "Eksplisit";
 "Explore" = "Jelajah";
@@ -185,10 +182,6 @@
 "Glow" = "Cahaya";
 "Go to Album" = "Buka Album";
 "Go to Artist" = "Buka Artis";
-"Guest Mode" = "Mode Tamu";
-"Guest Mode, browse without personalization" = "Mode Tamu, telusuri tanpa personalisasi";
-"Guest mode. Sign in for your library." = "Mode tamu. Masuk untuk pustaka Anda.";
-"Guest mode. Switch back to your account." = "Mode tamu. Kembali ke akun Anda.";
 "Haptic Feedback" = "Umpan Balik Haptik";
 "Hidden" = "Tersembunyi";
 "Hide Lyrics" = "Sembunyikan Lirik";
@@ -1055,6 +1048,9 @@
 "Original" = "Asli";
 "Audio and Captions" = "Audio dan takarir";
 "Use for This Channel" = "Gunakan untuk channel ini";
+"Guest" = "Tamu";
+"Library on this Mac" = "Pustaka di Mac ini";
+"Use Google Account" = "Gunakan Akun Google";
 
 // Specto tour (ADR-0067)
 "Two Apps in One" = "Dua Aplikasi dalam Satu";

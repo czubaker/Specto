@@ -62,7 +62,6 @@
 "Bass Booster" = "Amplificateur de basses";
 "Bass Reducer" = "Réducteur de basses";
 "Behavior" = "Comportement";
-"Browse without personalization" = "Parcourir sans personnalisation";
 "Built with SwiftUI for a true macOS experience" = "Conçu avec SwiftUI pour une véritable expérience macOS";
 "Calculating..." = "Calcul en cours...";
 "Cancel" = "Annuler";
@@ -133,7 +132,6 @@
 "Double-tap to retry" = "Appuyez deux fois pour réessayer";
 "Double-tap to retry loading accounts" = "Double-cliquez pour réessayer de charger les comptes";
 "Double-tap to switch accounts" = "Appuyez deux fois pour changer de compte";
-"Double-tap to switch accounts or guest mode" = "Double-cliquez pour changer de compte ou passer en mode Invité";
 "Double-tap to switch to this account" = "Touchez deux fois pour passer à ce compte";
 "Downloading" = "Téléchargement";
 "Drag to reorder" = "Glissez pour réorganiser";
@@ -154,7 +152,6 @@
 "Equalizer" = "Égaliseur";
 "Equalizer is processing Specto's audio output." = "L'égaliseur traite la sortie audio de Specto.";
 "Error: %@" = "Erreur : %@";
-"Exit Guest Mode" = "Quitter le mode Invité";
 "Explain lyrics with AI" = "Expliquer les paroles avec l'IA";
 "Explicit" = "Explicite";
 "Explore" = "Explorer";
@@ -185,10 +182,6 @@
 "Glow" = "Lueur";
 "Go to Album" = "Aller à l'album";
 "Go to Artist" = "Aller à l'artiste";
-"Guest Mode" = "Mode Invité";
-"Guest Mode, browse without personalization" = "Mode Invité, parcourir sans personnalisation";
-"Guest mode. Sign in for your library." = "Mode Invité. Connectez-vous pour accéder à votre bibliothèque.";
-"Guest mode. Switch back to your account." = "Mode Invité. Revenir à votre compte.";
 "Haptic Feedback" = "Retour haptique";
 "Hidden" = "Masqué";
 "Hide Lyrics" = "Masquer les paroles";
@@ -1055,6 +1048,9 @@
 "Original" = "Original";
 "Audio and Captions" = "Audio et sous-titres";
 "Use for This Channel" = "Utiliser pour cette chaîne";
+"Guest" = "Invité";
+"Library on this Mac" = "Bibliothèque sur ce Mac";
+"Use Google Account" = "Utiliser le compte Google";
 
 // Specto tour (ADR-0067)
 "Two Apps in One" = "Deux apps en une";

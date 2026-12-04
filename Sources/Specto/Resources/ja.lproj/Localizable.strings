@@ -65,7 +65,6 @@
 "Bass Booster" = "バスブースター";
 "Bass Reducer" = "バスレデューサー";
 "Behavior" = "動作";
-"Browse without personalization" = "パーソナライズなしで閲覧";
 "Built with SwiftUI for a true macOS experience" = "SwiftUI で macOS らしい操作体験を実現";
 "Calculating..." = "計算中…";
 "Cancel" = "キャンセル";
@@ -137,7 +136,6 @@
 "Double-tap to retry" = "ダブルクリックで再試行";
 "Double-tap to retry loading accounts" = "ダブルクリックでアカウントの読み込みを再試行";
 "Double-tap to switch accounts" = "ダブルクリックでアカウントを切り替え";
-"Double-tap to switch accounts or guest mode" = "ダブルクリックでアカウントまたはゲストモードを切り替え";
 "Double-tap to switch to this account" = "ダブルクリックでこのアカウントに切り替え";
 "Downloading" = "ダウンロード中";
 "Drag to reorder" = "ドラッグして並べ替え";
@@ -156,7 +154,6 @@
 "Equalizer" = "イコライザ";
 "Equalizer is processing Specto's audio output." = "イコライザが Specto のオーディオ出力を処理しています。";
 "Error: %@" = "エラー：%@";
-"Exit Guest Mode" = "ゲストモードを終了";
 "Expand Ask Gemini" = "「Gemini に質問」を展開";
 "Explain lyrics with AI" = "AI で歌詞を説明";
 "Explicit" = "不適切な表現を含む";
@@ -188,10 +185,6 @@
 "Glow" = "グロー";
 "Go to Album" = "アルバムへ移動";
 "Go to Artist" = "アーティストへ移動";
-"Guest Mode" = "ゲストモード";
-"Guest Mode, browse without personalization" = "ゲストモード、パーソナライズなしで閲覧";
-"Guest mode. Sign in for your library." = "ゲストモードです。ライブラリを見るにはサインインしてください。";
-"Guest mode. Switch back to your account." = "ゲストモードです。アカウントに戻るには切り替えてください。";
 "Haptic Feedback" = "触覚フィードバック";
 "Hidden" = "非表示";
 "Hide Lyrics" = "歌詞を非表示";
@@ -1050,6 +1043,9 @@
 "Original" = "オリジナル";
 "Audio and Captions" = "音声と字幕";
 "Use for This Channel" = "このチャンネルで使用";
+"Guest" = "ゲスト";
+"Library on this Mac" = "このMacのライブラリ";
+"Use Google Account" = "Googleアカウントを使用";
 
 // Specto tour (ADR-0067)
 "Two Apps in One" = "2つのアプリがひとつに";

@@ -199,7 +199,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                     }
 
                     // Subscribe button
-                    if detail.channelId != nil, self.hasPersonalAccount {
+                    if detail.channelId != nil, self.hasLibrary {
                         self.subscribeButton(detail)
                     }
                 }
@@ -354,7 +354,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                     }
 
                     // Favorite toggle
-                    LikeButton(song: song, isRowHovered: isHovered, allowsActions: self.hasPersonalAccount)
+                    LikeButton(song: song, isRowHovered: isHovered, allowsActions: self.hasLibrary)
 
                     // Duration
                     Text(song.durationDisplay)
@@ -904,8 +904,8 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             : .albums
     }
 
-    private var hasPersonalAccount: Bool {
-        self.authService.hasPersonalAccount
+    private var hasLibrary: Bool {
+        self.authService.hasLibrary
     }
 
     // MARK: - Section Header with Optional See-all

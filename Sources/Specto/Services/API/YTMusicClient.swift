@@ -42,6 +42,13 @@ final class YTMusicClient: YTMusicClientProtocol {
     private let apiKeyResolver: YTMusicAPIKeyResolver
     private let cache: APICache
     private let logger = DiagnosticsLogger.api
+    /// Where the Guest's likes, playlists, library and history live (ADR-0069).
+    let guestLibrary: GuestLibrary
+
+    /// Whether account methods answer from the Guest's library on this Mac.
+    var usesGuestLibrary: Bool {
+        self.authService.usesGuestLibrary
+    }
 
     /// Provider for the current brand account ID.
     /// Set this after initialization to enable brand account API requests.
@@ -76,10 +83,12 @@ final class YTMusicClient: YTMusicClientProtocol {
         webKitManager: WebKitManager = .shared,
         session: URLSession? = nil,
         apiKeyResolver: YTMusicAPIKeyResolver? = nil,
-        cache: APICache = .shared
+        cache: APICache = .shared,
+        guestLibrary: GuestLibrary = .shared
     ) {
         self.authService = authService
         self.webKitManager = webKitManager
+        self.guestLibrary = guestLibrary
 
         let resolvedSession: URLSession = if let session {
             session
@@ -314,6 +323,9 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// Fetches the history page content (initial sections only for fast display).
     /// No cache — history changes with every song played.
     func getHistory() async throws -> HomeResponse {
+        if self.usesGuestLibrary {
+            return self.guestHistory()
+        }
         self.logger.info("Fetching history page")
 
         self.historyFirstPageRequestGeneration &+= 1
@@ -341,6 +353,9 @@ final class YTMusicClient: YTMusicClientProtocol {
     }
 
     func getHistoryFirstPageSnapshot() async throws -> HomeResponse {
+        if self.usesGuestLibrary {
+            return self.guestHistory()
+        }
         self.logger.info("Fetching history first-page snapshot")
         let body: [String: Any] = [
             "browseId": PaginatedContentType.history.rawValue,
@@ -351,6 +366,9 @@ final class YTMusicClient: YTMusicClientProtocol {
 
     /// Fetches the next batch of history sections via continuation.
     func getHistoryContinuation() async throws -> [HomeSection]? {
+        if self.usesGuestLibrary {
+            return nil
+        }
         guard let continuation = continuationTokens[.history] else {
             self.logger.debug("No history continuation token available")
             return nil
@@ -387,7 +405,8 @@ final class YTMusicClient: YTMusicClientProtocol {
 
     /// Whether more history sections are available to load.
     var hasMoreHistorySections: Bool {
-        self.hasMoreSections(for: .history)
+        guard !self.usesGuestLibrary else { return false }
+        return self.hasMoreSections(for: .history)
     }
 
     /// Fetches the podcasts page content (initial sections only for fast display).
@@ -460,7 +479,13 @@ final class YTMusicClient: YTMusicClientProtocol {
         let showDetail = PodcastParser.parseShowDetail(data, showId: browseId)
 
         self.logger.info("Parsed podcast show '\(showDetail.show.title)' with \(showDetail.episodes.count) episodes")
-        return showDetail
+        guard self.usesGuestLibrary else { return showDetail }
+        return PodcastShowDetail(
+            show: showDetail.show,
+            episodes: showDetail.episodes,
+            continuationToken: showDetail.continuationToken,
+            isSubscribed: self.guestLibrary.isSubscribed(podcastId: browseId)
+        )
     }
 
     /// Fetches more episodes for a podcast show via continuation.
@@ -746,6 +771,9 @@ final class YTMusicClient: YTMusicClientProtocol {
 
     /// Fetches the user's library playlists.
     func getLibraryPlaylists() async throws -> [Playlist] {
+        if self.usesGuestLibrary {
+            return self.guestLibraryPlaylists()
+        }
         self.logger.info("Fetching library playlists")
 
         let body: [String: Any] = [
@@ -760,6 +788,9 @@ final class YTMusicClient: YTMusicClientProtocol {
 
     /// Fetches the user's library content including playlists, artists, and podcast shows.
     func getLibraryContent() async throws -> PlaylistParser.LibraryContent {
+        if self.usesGuestLibrary {
+            return self.guestLibraryContent()
+        }
         self.logger.info("Fetching library content")
         let accountScope = self.cacheScope(authenticated: true)
 
@@ -952,13 +983,17 @@ final class YTMusicClient: YTMusicClientProtocol {
 
     /// Whether more liked songs are available to load.
     var hasMoreLikedSongs: Bool {
-        self.likedSongsContinuationToken != nil
+        guard !self.usesGuestLibrary else { return false }
+        return self.likedSongsContinuationToken != nil
     }
 
     /// Fetches the user's liked songs with pagination support.
     /// Uses VLLM (Liked Music playlist) which returns all songs with proper pagination,
     /// unlike FEmusic_liked_videos which is limited to ~13 songs.
     func getLikedSongs() async throws -> LikedSongsResponse {
+        if self.usesGuestLibrary {
+            return self.guestLikedSongsResponse()
+        }
         self.logger.info("Fetching liked songs via VLLM playlist")
 
         let body: [String: Any] = [
@@ -990,6 +1025,9 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// Fetches the next batch of liked songs via continuation.
     /// Returns nil if no more songs are available.
     func getLikedSongsContinuation() async throws -> LikedSongsResponse? {
+        if self.usesGuestLibrary {
+            return nil
+        }
         guard let token = likedSongsContinuationToken else {
             self.logger.debug("No liked songs continuation token available")
             return nil
@@ -1042,6 +1080,12 @@ final class YTMusicClient: YTMusicClientProtocol {
 
     /// Fetches playlist details including tracks with pagination support.
     func getPlaylist(id: String) async throws -> PlaylistTracksResponse {
+        if self.usesGuestLibrary {
+            if let response = try self.guestPlaylistResponse(id: id) {
+                return response
+            }
+        }
+        try Self.rejectGuestOnlyPlaylist(id)
         self.logger.info("Fetching playlist: \(id)")
 
         let body: [String: Any] = [
@@ -1062,6 +1106,12 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// This returns all tracks in a single request without pagination.
     /// More reliable for radio playlists (RDCLAK prefix) where continuation doesn't work correctly.
     func getPlaylistAllTracks(playlistId: String) async throws -> [Song] {
+        if self.usesGuestLibrary {
+            if let tracks = self.guestPlaylistTracks(id: playlistId) {
+                return tracks
+            }
+        }
+        try Self.rejectGuestOnlyPlaylist(playlistId)
         // Strip VL prefix if present since get_queue uses raw playlist ID
         let rawPlaylistId: String = if playlistId.hasPrefix("VL") {
             String(playlistId.dropFirst(2))
@@ -1200,6 +1250,9 @@ final class YTMusicClient: YTMusicClientProtocol {
         let playlistCount = playlistSections.reduce(0) { $0 + $1.count }
         let albumCount = albumSections.reduce(0) { $0 + $1.count }
         self.logger.info("Parsed artist '\(detail.artist.name)' with \(detail.songs.count) songs, \(albumCount) albums across \(albumSections.count) album sections, \(playlistCount) playlists across \(playlistSections.count) playlist sections and \(artistCount) related artists across \(artistSections.count) artist sections")
+        if self.usesGuestLibrary {
+            detail.isSubscribed = self.guestLibrary.isSubscribed(artistChannelId: detail.channelId ?? id)
+        }
         return detail
     }
 
@@ -1459,7 +1512,7 @@ final class YTMusicClient: YTMusicClientProtocol {
         let data = try await request("next", body: body, ttl: APICache.TTL.songMetadata)
         let song = try SongMetadataParser.parse(data, videoId: videoId)
         self.logger.info("Parsed song '\(song.title)' - inLibrary: \(song.isInLibrary ?? false), hasTokens: \(song.feedbackTokens != nil)")
-        return song
+        return self.usesGuestLibrary ? self.guestAnnotated(song) : song
     }
 
     // MARK: - Mood/Genre Category
@@ -1515,6 +1568,10 @@ final class YTMusicClient: YTMusicClientProtocol {
     ///   - videoId: The video ID of the song to rate
     ///   - rating: The rating to apply (like, dislike, or indifferent to remove rating)
     func rateSong(videoId: String, rating: LikeStatus) async throws {
+        if self.usesGuestLibrary {
+            try await self.guestRateSong(videoId: videoId, rating: rating)
+            return
+        }
         self.logger.info("Rating song \(videoId) with \(rating.rawValue)")
 
         let body: [String: Any] = [
@@ -1541,6 +1598,9 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// Adds or removes a song from the user's library.
     /// - Parameter feedbackTokens: Tokens obtained from song metadata (use add token to add, remove token to remove)
     func editSongLibraryStatus(feedbackTokens: [String]) async throws {
+        if self.usesGuestLibrary {
+            throw YTMusicError.notAuthenticated
+        }
         guard !feedbackTokens.isEmpty else {
             self.logger.warning("No feedback tokens provided for library edit")
             return
@@ -1563,6 +1623,11 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// This is equivalent to the "Add to Library" action in YouTube Music.
     /// - Parameter playlistId: The playlist ID to add to library
     func subscribeToPlaylist(playlistId: String) async throws {
+        if self.usesGuestLibrary {
+            try await self.guestSubscribeToPlaylist(playlistId: playlistId)
+            return
+        }
+        try Self.rejectGuestOnlyPlaylist(playlistId)
         self.logger.info("Adding playlist to library: \(playlistId)")
 
         // Remove VL prefix if present for the API call
@@ -1582,6 +1647,11 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// Permanently deletes one of the user's own playlists.
     /// - Parameter playlistId: The playlist ID to delete
     func deletePlaylist(playlistId: String) async throws {
+        if self.usesGuestLibrary {
+            try self.guestDeletePlaylist(playlistId: playlistId)
+            return
+        }
+        try Self.rejectGuestOnlyPlaylist(playlistId)
         self.logger.info("Deleting playlist: \(playlistId)")
 
         // Remove VL prefix if present for the API call
@@ -1600,6 +1670,9 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// Fetches the add-to-playlist menu for a song.
     /// - Parameter videoId: The video ID of the song to add
     func getAddToPlaylistOptions(videoId: String) async throws -> AddToPlaylistMenu {
+        if self.usesGuestLibrary {
+            return self.guestAddToPlaylistOptions(videoId: videoId)
+        }
         self.logger.info("Fetching add-to-playlist options for song \(videoId)")
 
         let body: [String: Any] = [
@@ -1625,6 +1698,9 @@ final class YTMusicClient: YTMusicClientProtocol {
         privacyStatus: PlaylistPrivacyStatus,
         videoIds: [String]
     ) async throws -> String {
+        if self.usesGuestLibrary {
+            return try await self.guestCreatePlaylist(title: title, description: description, videoIds: videoIds)
+        }
         self.logger.info("Creating playlist: \(title, privacy: .public)")
 
         var body: [String: Any] = [
@@ -1655,6 +1731,11 @@ final class YTMusicClient: YTMusicClientProtocol {
     ///   - videoId: The video ID to add
     ///   - playlistId: The destination playlist ID
     func addSongToPlaylist(videoId: String, playlistId: String) async throws {
+        if self.usesGuestLibrary {
+            try await self.guestAddSongToPlaylist(videoId: videoId, playlistId: playlistId)
+            return
+        }
+        try Self.rejectGuestOnlyPlaylist(playlistId)
         self.logger.info("Adding song \(videoId) to playlist \(playlistId)")
 
         let cleanPlaylistId = playlistId.hasPrefix("VL") ? String(playlistId.dropFirst(2)) : playlistId
@@ -1680,6 +1761,11 @@ final class YTMusicClient: YTMusicClientProtocol {
     ///     appear more than once in a playlist).
     ///   - playlistId: The playlist ID to remove from
     func removeSongFromPlaylist(videoId: String, setVideoId: String, playlistId: String) async throws {
+        if self.usesGuestLibrary {
+            try self.guestRemoveSongFromPlaylist(videoId: videoId, setVideoId: setVideoId, playlistId: playlistId)
+            return
+        }
+        try Self.rejectGuestOnlyPlaylist(playlistId)
         self.logger.info("Removing song \(videoId) from playlist \(playlistId)")
 
         let cleanPlaylistId = playlistId.hasPrefix("VL") ? String(playlistId.dropFirst(2)) : playlistId
@@ -1702,6 +1788,11 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// This is equivalent to the "Remove from Library" action in YouTube Music.
     /// - Parameter playlistId: The playlist ID to remove from library
     func unsubscribeFromPlaylist(playlistId: String) async throws {
+        if self.usesGuestLibrary {
+            try self.guestUnsubscribeFromPlaylist(playlistId: playlistId)
+            return
+        }
+        try Self.rejectGuestOnlyPlaylist(playlistId)
         self.logger.info("Removing playlist from library: \(playlistId)")
 
         // Remove VL prefix if present for the API call
@@ -1753,6 +1844,10 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// Podcast shows have an MPSPP prefix that maps to PL for the like API.
     /// - Parameter showId: The podcast show ID (MPSPP prefix)
     func subscribeToPodcast(showId: String) async throws {
+        if self.usesGuestLibrary {
+            try await self.guestSubscribeToPodcast(showId: showId)
+            return
+        }
         self.logger.info("Subscribing to podcast: \(showId)")
 
         let playlistId = try self.convertPodcastShowIdToPlaylistId(showId)
@@ -1773,6 +1868,10 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// Podcast shows have an MPSPP prefix that maps to PL for the like API.
     /// - Parameter showId: The podcast show ID (MPSPP prefix)
     func unsubscribeFromPodcast(showId: String) async throws {
+        if self.usesGuestLibrary {
+            try self.guestUnsubscribeFromPodcast(showId: showId)
+            return
+        }
         self.logger.info("Unsubscribing from podcast: \(showId)")
 
         let playlistId = try self.convertPodcastShowIdToPlaylistId(showId)
@@ -1793,6 +1892,10 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// This is equivalent to the "Subscribe" action in YouTube Music.
     /// - Parameter channelId: The channel ID of the artist (e.g., UCxxxxx)
     func subscribeToArtist(channelId: String) async throws {
+        if self.usesGuestLibrary {
+            try await self.guestSubscribeToArtist(channelId: channelId)
+            return
+        }
         self.logger.info("Subscribing to artist: \(channelId)")
 
         let body: [String: Any] = [
@@ -1810,6 +1913,10 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// This is equivalent to the "Unsubscribe" action in YouTube Music.
     /// - Parameter channelId: The channel ID of the artist (e.g., UCxxxxx)
     func unsubscribeFromArtist(channelId: String) async throws {
+        if self.usesGuestLibrary {
+            try self.guestUnsubscribeFromArtist(channelId: channelId)
+            return
+        }
         self.logger.info("Unsubscribing from artist: \(channelId)")
 
         let body: [String: Any] = [

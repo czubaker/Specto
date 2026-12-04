@@ -62,7 +62,6 @@
 "Bass Booster" = "Bas Yükseltici";
 "Bass Reducer" = "Bas Azaltıcı";
 "Behavior" = "Davranış";
-"Browse without personalization" = "Kişiselleştirme olmadan göz at";
 "Built with SwiftUI for a true macOS experience" = "Gerçek bir macOS deneyimi için SwiftUI ile geliştirildi";
 "Calculating..." = "Hesaplanıyor...";
 "Cancel" = "İptal";
@@ -133,7 +132,6 @@
 "Double-tap to retry" = "Tekrar denemek için çift tıklayın";
 "Double-tap to retry loading accounts" = "Hesapları yeniden yüklemeyi denemek için çift dokunun";
 "Double-tap to switch accounts" = "Hesap değiştirmek için çift tıklayın";
-"Double-tap to switch accounts or guest mode" = "Hesaplar veya misafir modu arasında geçiş yapmak için çift dokunun";
 "Double-tap to switch to this account" = "Bu hesaba geçmek için çift dokunun";
 "Downloading" = "İndiriliyor";
 "Drag to reorder" = "Yeniden sıralamak için sürükleyin";
@@ -154,7 +152,6 @@
 "Equalizer" = "Ekolayzır";
 "Equalizer is processing Specto's audio output." = "Ekolayzır Specto'nun ses çıkışını işliyor.";
 "Error: %@" = "Hata: %@";
-"Exit Guest Mode" = "Misafir modundan çık";
 "Explain lyrics with AI" = "Şarkı sözlerini yapay zekayla açıkla";
 "Explicit" = "Açık içerik";
 "Explore" = "Keşfet";
@@ -185,10 +182,6 @@
 "Glow" = "Parıltı";
 "Go to Album" = "Albüme Git";
 "Go to Artist" = "Sanatçıya Git";
-"Guest Mode" = "Misafir Modu";
-"Guest Mode, browse without personalization" = "Misafir Modu, kişiselleştirme olmadan göz at";
-"Guest mode. Sign in for your library." = "Misafir modu. Kitaplığınız için giriş yapın.";
-"Guest mode. Switch back to your account." = "Misafir modu. Hesabınıza geri dönün.";
 "Haptic Feedback" = "Haptik Geri Bildirim";
 "Hidden" = "Gizli";
 "Hide Lyrics" = "Şarkı Sözlerini Gizle";
@@ -1055,6 +1048,9 @@
 "Original" = "Orijinal";
 "Audio and Captions" = "Ses ve altyazılar";
 "Use for This Channel" = "Bu kanal için kullan";
+"Guest" = "Misafir";
+"Library on this Mac" = "Bu Mac’teki kitaplık";
+"Use Google Account" = "Google Hesabını Kullan";
 
 // Specto tour (ADR-0067)
 "Two Apps in One" = "İki Uygulama Bir Arada";

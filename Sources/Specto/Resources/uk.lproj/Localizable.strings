@@ -62,7 +62,6 @@
 "Bass Booster" = "Посилення басів";
 "Bass Reducer" = "Зменшення басів";
 "Behavior" = "Поведінка";
-"Browse without personalization" = "Переглядати без персоналізації";
 "Built with SwiftUI for a true macOS experience" = "Створено зі SwiftUI для справжнього досвіду macOS";
 "Calculating..." = "Обчислення...";
 "Cancel" = "Скасувати";
@@ -133,7 +132,6 @@
 "Double-tap to retry" = "Двічі торкніться, щоб повторити";
 "Double-tap to retry loading accounts" = "Двічі натисніть, щоб знову спробувати завантажити облікові записи";
 "Double-tap to switch accounts" = "Двічі торкніться, щоб змінити обліковий запис";
-"Double-tap to switch accounts or guest mode" = "Двічі натисніть, щоб перемкнути облікові записи або гостьовий режим";
 "Double-tap to switch to this account" = "Двічі торкніться, щоб перейти до цього облікового запису";
 "Downloading" = "Завантаження";
 "Drag to reorder" = "Перетягніть, щоб змінити порядок";
@@ -154,7 +152,6 @@
 "Equalizer" = "Еквалайзер";
 "Equalizer is processing Specto's audio output." = "Еквалайзер обробляє звуковий вихід Specto.";
 "Error: %@" = "Помилка: %@";
-"Exit Guest Mode" = "Вийти з гостьового режиму";
 "Explain lyrics with AI" = "Пояснити текст пісні за допомогою ШІ";
 "Explicit" = "Нецензурно";
 "Explore" = "Дослідити";
@@ -185,10 +182,6 @@
 "Glow" = "Сяйво";
 "Go to Album" = "Перейти до альбому";
 "Go to Artist" = "Перейти до виконавця";
-"Guest Mode" = "Гостьовий режим";
-"Guest Mode, browse without personalization" = "Гостьовий режим, перегляд без персоналізації";
-"Guest mode. Sign in for your library." = "Гостьовий режим. Увійдіть, щоб отримати доступ до своєї медіатеки.";
-"Guest mode. Switch back to your account." = "Гостьовий режим. Перемкніться назад на свій обліковий запис.";
 "Haptic Feedback" = "Тактильний відгук";
 "Hidden" = "Приховано";
 "Hide Lyrics" = "Сховати текст пісні";
@@ -1055,6 +1048,9 @@
 "Original" = "Оригінал";
 "Audio and Captions" = "Аудіо і субтитри";
 "Use for This Channel" = "Використовувати для цього каналу";
+"Guest" = "Гість";
+"Library on this Mac" = "Бібліотека на цьому Mac";
+"Use Google Account" = "Використати обліковий запис Google";
 
 // Specto tour (ADR-0067)
 "Two Apps in One" = "Дві програми в одній";
