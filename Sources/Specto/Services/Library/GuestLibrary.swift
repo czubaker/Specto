@@ -44,6 +44,8 @@ final class GuestLibrary {
     @ObservationIgnored var videoPlaylistHints = GuestHintCache<YouTubePlaylist>(limit: 500)
     /// Placeholder videos whose metadata is being fetched right now.
     @ObservationIgnored var videoRepairsInFlight: Set<String> = []
+    /// Placeholder videos whose metadata couldn't be found this session.
+    @ObservationIgnored var videoRepairsFailed: Set<String> = []
     /// History changed in memory without a save scheduled (watch positions).
     @ObservationIgnored private var historyNeedsSave = false
 

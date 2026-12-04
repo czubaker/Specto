@@ -43,6 +43,8 @@ final class GuestWatchRecorder {
         let video: YouTubeVideo?
         let isPlaying: Bool
         let isShowingAd: Bool
+        /// The next video is still loading: the player's progress isn't its yet.
+        let isPlaybackLoading: Bool
         let usesGuestLibrary: Bool
     }
 
@@ -52,6 +54,7 @@ final class GuestWatchRecorder {
                 video: self.player.currentVideo,
                 isPlaying: self.player.isPlaying,
                 isShowingAd: self.player.isShowingAd,
+                isPlaybackLoading: self.player.isPlaybackLoading,
                 usesGuestLibrary: self.authService.usesGuestLibrary
             )
         } onChange: { [weak self] in
@@ -87,7 +90,7 @@ final class GuestWatchRecorder {
             // The title can arrive after the watch began.
             self.library.updateWatchMetadata(shown)
         }
-        if observed.isPlaying, !observed.isShowingAd {
+        if observed.isPlaying, !observed.isShowingAd, !observed.isPlaybackLoading {
             if self.recordedVideoId != video.videoId {
                 self.recordedVideoId = video.videoId
                 self.library.recordWatch(shown)
@@ -109,6 +112,7 @@ final class GuestWatchRecorder {
         guard let videoId = self.recordedVideoId,
               self.player.currentVideo?.videoId == videoId,
               !self.player.isShowingAd,
+              !self.player.isPlaybackLoading,
               self.player.currentVideo?.isLive != true
         else { return }
         self.library.updateWatchPosition(videoId: videoId, position: self.player.progress, duration: self.player.duration)

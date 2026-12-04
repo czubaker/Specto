@@ -946,15 +946,19 @@ final class YouTubePlayerService {
         }
     }
 
+    /// The like and Watch Later of the current video: the Guest's library
+    /// knows them; a Google account starts from none, as before.
+    private func applyGuestVideoState() {
+        let guestState = self.currentVideo.flatMap { self.youtubeClient?.guestVideoState(videoId: $0.videoId) }
+        self.currentRating = guestState?.rating ?? .none
+        self.isInWatchLater = guestState?.isInWatchLater ?? false
+    }
+
     /// Clears state that is scoped to a single video.
     private func resetPerVideoState() {
         self.progress = 0
         self.duration = 0
-        // The Guest's library knows its likes and Watch Later; a Google
-        // account starts from none, as before.
-        let guestState = self.currentVideo.flatMap { self.youtubeClient?.guestVideoState(videoId: $0.videoId) }
-        self.currentRating = guestState?.rating ?? .none
-        self.isInWatchLater = guestState?.isInWatchLater ?? false
+        self.applyGuestVideoState()
         self.chapters = []
         self.heatmap = []
         self.captionTracks = []
@@ -1591,6 +1595,8 @@ extension YouTubePlayerService {
             channelId: current.channelId,
             isLive: driftedIsLive
         )
+        // The reset above still saw the outgoing video.
+        self.applyGuestVideoState()
         let readyMediaBelongsToDriftedVideo = update.hasReadyMedia
             && !update.hasMediaError
             && update.boundVideoId == videoId

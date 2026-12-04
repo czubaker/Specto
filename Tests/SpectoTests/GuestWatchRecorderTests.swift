@@ -45,6 +45,25 @@ struct GuestWatchRecorderTests {
         return condition()
     }
 
+    /// What the watch page reports once the video's media is ready.
+    private func ready(
+        _ videoId: String,
+        isPlaying: Bool = true,
+        progress: Double,
+        duration: Double = 600,
+        isAd: Bool = false
+    ) -> YouTubePlayerService.PlaybackUpdate {
+        .init(
+            isPlaying: isPlaying,
+            progress: progress,
+            duration: duration,
+            hasReadyMedia: true,
+            videoId: videoId,
+            boundVideoId: videoId,
+            isAd: isAd
+        )
+    }
+
     /// Lets pending observation callbacks run.
     private func settle() async {
         try? await Task.sleep(for: .milliseconds(100))
@@ -61,13 +80,13 @@ struct GuestWatchRecorderTests {
         #expect(library.watchEntries.isEmpty)
         #expect(library.videoHint(videoId: "abc")?.title == "Test Video")
 
-        player.updatePlaybackState(.init(isPlaying: true, progress: 0, duration: 600, videoId: "abc"))
+        player.updatePlaybackState(self.ready("abc", progress: 0))
         #expect(await self.waitUntil { library.watchEntries.count == 1 })
 
-        player.updatePlaybackState(.init(isPlaying: true, progress: 120, duration: 600, videoId: "abc"))
+        player.updatePlaybackState(self.ready("abc", progress: 120))
         #expect(await self.waitUntil { library.watchEntries.first?.position == 120 })
 
-        player.updatePlaybackState(.init(isPlaying: false, progress: 130, duration: 600, videoId: "abc"))
+        player.updatePlaybackState(self.ready("abc", isPlaying: false, progress: 130))
         #expect(await self.waitUntil { library.watchEntries.first?.position == 130 })
         #expect(library.watchEntries.map(\.video.videoId) == ["abc"])
         #expect(library.watchedPercent(videoId: "abc") == 22)
@@ -79,7 +98,7 @@ struct GuestWatchRecorderTests {
         let player = fixture.player
         let library = fixture.library
         player.play(video: YouTubeVideo(videoId: "abc", title: YouTubePlayerService.linkPlaceholderTitle))
-        player.updatePlaybackState(.init(isPlaying: true, progress: 0, duration: 600, videoId: "abc"))
+        player.updatePlaybackState(self.ready("abc", progress: 0))
         #expect(await self.waitUntil { library.watchEntries.count == 1 })
         #expect(library.watchEntries.first?.video.isPlaceholder == true)
 
@@ -97,7 +116,7 @@ struct GuestWatchRecorderTests {
         let library = fixture.library
         library.rememberVideo(MockYouTubeClient.makeVideo(videoId: "abc", title: "From Card", channelName: "Card Channel"))
         fixture.player.play(video: YouTubeVideo(videoId: "abc", title: "Player Copy", channelName: "Previous Channel"))
-        fixture.player.updatePlaybackState(.init(isPlaying: true, progress: 0, duration: 600, videoId: "abc"))
+        fixture.player.updatePlaybackState(self.ready("abc", progress: 0))
 
         #expect(await self.waitUntil { library.watchEntries.count == 1 })
         #expect(library.watchEntries.first?.video.title == "From Card")
@@ -109,7 +128,7 @@ struct GuestWatchRecorderTests {
     func adIsNotAWatch() async {
         let fixture = await self.makeFixture()
         fixture.player.play(video: MockYouTubeClient.makeVideo(videoId: "abc"))
-        fixture.player.updatePlaybackState(.init(isPlaying: true, progress: 3, duration: 15, videoId: "abc", isAd: true))
+        fixture.player.updatePlaybackState(self.ready("abc", progress: 3, duration: 15, isAd: true))
         await self.settle()
 
         #expect(fixture.library.watchEntries.isEmpty)
@@ -119,11 +138,51 @@ struct GuestWatchRecorderTests {
     func skipsGoogleAccounts() async {
         let fixture = await self.makeFixture(signedIn: true)
         fixture.player.play(video: MockYouTubeClient.makeVideo(videoId: "abc"))
-        fixture.player.updatePlaybackState(.init(isPlaying: true, progress: 0, duration: 600, videoId: "abc"))
+        fixture.player.updatePlaybackState(self.ready("abc", progress: 0))
         await self.settle()
 
         #expect(fixture.library.watchEntries.isEmpty)
         #expect(fixture.library.videoHint(videoId: "abc") == nil)
+    }
+
+    @Test("Nothing is sampled while the next video loads, so its resume point stays")
+    func waitsForTheVideoToLoad() async {
+        let fixture = await self.makeFixture()
+        let player = fixture.player
+        let library = fixture.library
+        player.play(video: MockYouTubeClient.makeVideo(videoId: "abc"))
+        player.updatePlaybackState(self.ready("abc", progress: 200))
+        #expect(await self.waitUntil { library.watchEntries.first?.position == 200 })
+
+        // Played again: until the page reports its media, the player's
+        // progress is 0 and not where the video is.
+        player.play(video: MockYouTubeClient.makeVideo(videoId: "abc"), forceReload: true)
+        player.updatePlaybackState(.init(isPlaying: true, progress: 0, duration: 0, videoId: "abc"))
+        await self.settle()
+        #expect(library.watchEntries.first?.position == 200)
+
+        player.updatePlaybackState(self.ready("abc", progress: 201))
+        #expect(await self.waitUntil { library.watchEntries.first?.position == 201 })
+    }
+
+    @Test("A page that moved on to another video shows that video's like")
+    func driftShowsTheNewVideosState() {
+        let player = YouTubePlayerService(
+            playbackController: MockYouTubeWatchPlaybackController(),
+            shouldPopOutOnNavigateAway: { false }
+        )
+        let client = MockYouTubeClient()
+        client.guestVideoStates["a"] = GuestVideoState(rating: .like, isInWatchLater: true, resumePosition: nil)
+        client.guestVideoStates["b"] = GuestVideoState(rating: .dislike, isInWatchLater: false, resumePosition: nil)
+        player.youtubeClient = client
+        player.play(video: MockYouTubeClient.makeVideo(videoId: "a"))
+        #expect(player.currentRating == .like)
+
+        player.updatePlaybackState(self.ready("b", progress: 1))
+
+        #expect(player.currentVideo?.videoId == "b")
+        #expect(player.currentRating == .dislike)
+        #expect(!player.isInWatchLater)
     }
 
     @Test("A video the Guest left partway resumes there, with its like and Watch Later shown")

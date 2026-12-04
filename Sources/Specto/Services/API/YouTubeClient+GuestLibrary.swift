@@ -220,9 +220,12 @@ extension YouTubeClient {
         if let hint = self.guestLibrary.videoHint(videoId: videoId) {
             return hint
         }
-        guard let watchNext = try? await self.getWatchNext(videoId: videoId),
-              let title = watchNext.videoTitle, !title.isEmpty
-        else {
+        let watchNext = try? await self.getWatchNext(videoId: videoId)
+        // A page fetched meanwhile may have shown the video in more detail.
+        if let hint = self.guestLibrary.videoHint(videoId: videoId) {
+            return hint
+        }
+        guard let watchNext, let title = watchNext.videoTitle, !title.isEmpty else {
             return .placeholder(videoId: videoId)
         }
         let video = YouTubeVideo(
@@ -237,12 +240,15 @@ extension YouTubeClient {
     }
 
     /// Placeholders get another try whenever a list that shows them is read,
-    /// a few at a time.
+    /// a few at a time. One whose lookup failed waits for the next launch, so
+    /// the ones after it get their turn.
     private func guestRepairVideoPlaceholders(_ videos: [YouTubeVideo]) {
         let library = self.guestLibrary
         var claimed: [String] = []
         for video in videos where GuestVideo(video).isPlaceholder && claimed.count < Self.guestVideoRepairBatchLimit {
-            guard library.videoRepairsInFlight.insert(video.videoId).inserted else { continue }
+            guard !library.videoRepairsFailed.contains(video.videoId),
+                  library.videoRepairsInFlight.insert(video.videoId).inserted
+            else { continue }
             claimed.append(video.videoId)
         }
         guard !claimed.isEmpty else { return }
@@ -252,7 +258,11 @@ extension YouTubeClient {
                 // under the account that signed in.
                 if let self, self.usesGuestLibrary {
                     let video = await self.guestVideoMetadata(videoId: videoId)
-                    library.fillInVideoMetadata(video)
+                    if video.isPlaceholder {
+                        library.videoRepairsFailed.insert(videoId)
+                    } else {
+                        library.fillInVideoMetadata(video)
+                    }
                 }
                 library.videoRepairsInFlight.remove(videoId)
             }
