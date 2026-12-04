@@ -1,0 +1,157 @@
+import Foundation
+import Testing
+@testable import Specto
+
+// MARK: - WebKitSessionSwitchTests
+
+/// Replacing the signed-in session's cookies with another saved account's
+/// (ADR-0070), on a real cookie jar kept in memory.
+@Suite("Switching saved Google sessions", .serialized, .tags(.service))
+@MainActor
+struct WebKitSessionSwitchTests {
+    @Test("The outgoing session is parked and the incoming one signed in")
+    func switchReplacesTheSession() async throws {
+        let webKit = WebKitManager.makeTestInstance()
+        try await Self.signIn(webKit, as: "a")
+        let incoming = try Self.archive(for: "b")
+        let parked = InMemoryCookieArchiveBox()
+
+        let result = await webKit.switchAuthSession(to: incoming) { outgoing in
+            parked.store(outgoing)
+            return true
+        }
+
+        #expect(result == .switched)
+        #expect(Self.value(of: "SAPISID", in: parked.load()) == "mock-session-a")
+        let cookies = await webKit.dataStore.httpCookieStore.allCookies()
+        #expect(cookies.first { $0.name == "SAPISID" }?.value == "mock-session-b")
+        #expect(cookies.first { $0.name == "SID" }?.value == "mock-sid-b")
+        // The outgoing account's Google sign-in doesn't linger next to the new session.
+        #expect(cookies.contains { $0.name == "LSID" } == false)
+        #expect(cookies.first { $0.name == "PREF" }?.value == "mock-preference")
+        #expect(await webKit.cookieArchiveQueue.persistedArchiveData() == incoming)
+        #expect(await webKit.getSAPISID() == "mock-session-b")
+        #expect(webKit.isSwitchingAuthSessions == false)
+        _ = await webKit.clearAllData()
+    }
+
+    @Test("Nothing changes when the outgoing session can't be parked")
+    func failedParkChangesNothing() async throws {
+        let webKit = WebKitManager.makeTestInstance()
+        try await Self.signIn(webKit, as: "a")
+
+        let result = try await webKit.switchAuthSession(to: Self.archive(for: "b")) { _ in false }
+
+        #expect(result == .unchanged)
+        #expect(await webKit.getSAPISID() == "mock-session-a")
+        #expect(await webKit.dataStore.httpCookieStore.allCookies().contains { $0.name == "LSID" })
+        #expect(await webKit.cookieArchiveQueue.persistedArchiveData() == nil)
+        _ = await webKit.clearAllData()
+    }
+
+    @Test("A session that doesn't take puts the outgoing one back")
+    func unusableSessionRollsBack() async throws {
+        let webKit = WebKitManager.makeTestInstance()
+        try await Self.signIn(webKit, as: "a")
+        let parked = InMemoryCookieArchiveBox()
+
+        let result = await webKit.switchAuthSession(to: Data("not a cookie archive".utf8)) { outgoing in
+            parked.store(outgoing)
+            return true
+        }
+
+        #expect(result == .rolledBack)
+        #expect(await webKit.getSAPISID() == "mock-session-a")
+        #expect(await webKit.cookieArchiveQueue.persistedArchiveData() == parked.load())
+        #expect(webKit.isSwitchingAuthSessions == false)
+        _ = await webKit.clearAllData()
+    }
+
+    @Test("A signed-out jar switches without parking anything")
+    func signedOutJarSwitches() async throws {
+        let webKit = WebKitManager.makeTestInstance()
+        let parked = InMemoryCookieArchiveBox()
+
+        let result = try await webKit.switchAuthSession(to: Self.archive(for: "b")) { outgoing in
+            parked.store(outgoing)
+            return true
+        }
+
+        #expect(result == .switched)
+        #expect(parked.load() == nil)
+        #expect(await webKit.getSAPISID() == "mock-session-b")
+        _ = await webKit.clearAllData()
+    }
+
+    // MARK: Helpers
+
+    static func cookies(for account: String) throws -> [HTTPCookie] {
+        try [
+            self.cookie("SAPISID", "mock-session-\(account)", domain: ".youtube.com"),
+            self.cookie("SID", "mock-sid-\(account)", domain: ".youtube.com"),
+        ]
+    }
+
+    static func archive(for account: String) throws -> Data {
+        let result = try AuthCookieStorage.makeArchiveResult(from: Self.cookies(for: account))
+        guard case let .archive(data, _) = result else {
+            Issue.record("Could not archive the test cookies")
+            throw CancellationError()
+        }
+        return data
+    }
+
+    static func value(of name: String, in archive: Data?) -> String? {
+        archive.flatMap { AuthCookieStorage.decodeCookies(from: $0).first { $0.name == name }?.value }
+    }
+
+    private static func signIn(_ webKit: WebKitManager, as account: String) async throws {
+        let cookies = try Self.cookies(for: account) + [
+            Self.cookie("LSID", "mock-login-\(account)", domain: ".google.com"),
+            Self.cookie("PREF", "mock-preference", domain: ".youtube.com"),
+        ]
+        for cookie in cookies {
+            await webKit.dataStore.httpCookieStore.setCookie(cookie)
+        }
+    }
+
+    private static func cookie(_ name: String, _ value: String, domain: String) throws -> HTTPCookie {
+        try #require(HTTPCookie(properties: [
+            .name: name,
+            .value: value,
+            .domain: domain,
+            .path: "/",
+            .expires: Date().addingTimeInterval(3600),
+        ]))
+    }
+}
+
+// MARK: - AddGoogleAccountSessionTests
+
+/// The add-account sheet's own cookie jar (ADR-0070).
+@Suite("Adding a Google account", .serialized, .tags(.service))
+@MainActor
+struct AddGoogleAccountSessionTests {
+    @Test("A settled sign-in comes back as the backup file's archive")
+    func signInReturnsTheArchive() async throws {
+        let session = AddGoogleAccountSession()
+        for cookie in try WebKitSessionSwitchTests.cookies(for: "c") {
+            await session.dataStore.httpCookieStore.setCookie(cookie)
+        }
+
+        let archive = await session.waitForSignIn(pollInterval: .milliseconds(10))
+
+        #expect(WebKitSessionSwitchTests.value(of: "SAPISID", in: archive) == "mock-session-c")
+        #expect(session.isFinishing)
+    }
+
+    @Test("Closing the sheet stops waiting")
+    func cancellationReturnsNothing() async {
+        let session = AddGoogleAccountSession()
+        let wait = Task { await session.waitForSignIn(pollInterval: .milliseconds(10)) }
+        wait.cancel()
+
+        #expect(await wait.value == nil)
+        #expect(session.isFinishing == false)
+    }
+}

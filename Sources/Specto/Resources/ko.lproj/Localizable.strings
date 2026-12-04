@@ -1080,3 +1080,8 @@
 "Clear History" = "기록 지우기";
 "Remove from History" = "기록에서 삭제";
 "Clear the history kept on this Mac?" = "이 Mac의 기록을 지우시겠습니까?";
+"Add Google Account…" = "Google 계정 추가…";
+"Add a Google Account" = "Google 계정 추가";
+"Couldn't Switch Accounts" = "계정을 전환할 수 없음";
+"Try again, or sign in to that account again." = "다시 시도하거나 해당 계정에 다시 로그인하세요.";
+"Google Account" = "Google 계정";

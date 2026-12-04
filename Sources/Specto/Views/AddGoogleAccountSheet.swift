@@ -1,0 +1,119 @@
+import SwiftUI
+import WebKit
+
+// MARK: - AddGoogleAccountSession
+
+/// A sign-in kept apart from the signed-in account (ADR-0070): its own
+/// cookie jar, in memory only, so Google's page starts signed out and the
+/// signed-in account's session isn't touched. Closing the sheet throws the
+/// jar away.
+@MainActor
+@Observable
+final class AddGoogleAccountSession {
+    let dataStore: WKWebsiteDataStore
+    /// A session appeared and is settling.
+    private(set) var isFinishing = false
+
+    init(dataStore: WKWebsiteDataStore = .nonPersistent()) {
+        self.dataStore = dataStore
+    }
+
+    /// Waits until the jar holds a signed-in YouTube session that stays the
+    /// same between two reads, and returns its auth cookies as an archive,
+    /// the same archive the backup file keeps. Nil when cancelled.
+    func waitForSignIn(pollInterval: Duration = .milliseconds(500)) async -> Data? {
+        var previous: Data?
+        while !Task.isCancelled {
+            try? await Task.sleep(for: pollInterval)
+            guard !Task.isCancelled else { return nil }
+            let cookies = await self.dataStore.httpCookieStore.allCookies()
+            guard case let .archive(data, _) = AuthCookieStorage.makeArchiveResult(
+                from: cookies.filter(AuthCookieStorage.isAuthCookie)
+            ) else {
+                previous = nil
+                continue
+            }
+            self.isFinishing = true
+            if data == previous {
+                return data
+            }
+            previous = data
+        }
+        return nil
+    }
+}
+
+// MARK: - AddGoogleAccountSheet
+
+/// Signs in to another Google account. The account menu's "Add Google
+/// Account…" opens it; once the new account has a session, `onSignedIn`
+/// gets it and the sheet closes.
+struct AddGoogleAccountSheet: View {
+    let onSignedIn: (Data) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var session = AddGoogleAccountSession()
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text(String(localized: "Add a Google Account"))
+                    .font(.headline)
+
+                Spacer()
+
+                if self.session.isFinishing {
+                    ProgressView()
+                        .controlSize(.small)
+                        .scaleEffect(0.8)
+                        .frame(width: 13, height: 13)
+                }
+
+                Button {
+                    self.dismiss()
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "Close"))
+            }
+            .padding()
+
+            Divider()
+
+            AddGoogleAccountWebView(dataStore: self.session.dataStore)
+        }
+        .frame(width: 500, height: 650)
+        .task {
+            guard let archive = await self.session.waitForSignIn() else { return }
+            self.onSignedIn(archive)
+            self.dismiss()
+        }
+    }
+}
+
+// MARK: - AddGoogleAccountWebView
+
+/// Google's sign-in in the session's own jar. Like the sign-in sheet's web
+/// view, it carries no extensions and hides passkeys (ADR-0033).
+private struct AddGoogleAccountWebView: NSViewRepresentable {
+    let dataStore: WKWebsiteDataStore
+
+    func makeNSView(context _: Context) -> WKWebView {
+        let configuration = WKWebViewConfiguration()
+        configuration.websiteDataStore = self.dataStore
+        configuration.userContentController.addUserScript(LoginPasskeySuppression.makeUserScript())
+        let webView = WKWebView(frame: .zero, configuration: configuration)
+        webView.customUserAgent = WebKitManager.userAgent
+        #if DEBUG
+            webView.isInspectable = true
+        #endif
+        if let url = LoginWebView.signInURL {
+            webView.load(URLRequest(url: url))
+        }
+        return webView
+    }
+
+    func updateNSView(_: WKWebView, context _: Context) {}
+}

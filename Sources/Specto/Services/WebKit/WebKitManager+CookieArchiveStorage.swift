@@ -662,6 +662,29 @@ actor CookieArchiveWriteQueue {
         return self.storage.setRestoreAllowed(false)
     }
 
+    /// Puts another saved Google session's archive in place of the signed-in
+    /// one's (ADR-0070). Saves queued before it land first; saves reserved
+    /// before it are dropped. Refused during a login transaction, and when a
+    /// sign-out began after `restorePolicyGeneration`.
+    func replaceArchive(
+        with archiveData: Data,
+        cookieCount: Int,
+        restorePolicyGeneration: UInt64
+    ) -> Bool {
+        guard self.activeTransactionID == nil, self.rollingBackTransactionID == nil else { return false }
+        _ = self.generationTracker.reserveGeneration()
+        let didSave = self.storage.save(archiveData, cookieCount)
+            || self.storage.load() == archiveData
+        guard didSave else { return false }
+        return CookieArchiveRestorePolicy.setRestoreAllowed(
+            true,
+            ifGenerationMatches: restorePolicyGeneration,
+            operation: {
+                self.storage.setRestoreAllowed(true)
+            }
+        )
+    }
+
     @discardableResult
     func invalidateAndDelete() -> Bool {
         self.activeTransactionID = nil

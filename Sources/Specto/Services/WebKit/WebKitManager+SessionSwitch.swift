@@ -1,0 +1,115 @@
+import Foundation
+import WebKit
+
+// MARK: - AuthSessionSwitchResult
+
+/// How replacing the signed-in Google session with another saved one ended.
+enum AuthSessionSwitchResult: Equatable, Sendable {
+    /// The incoming session is in the live cookie jar and the backup file.
+    case switched
+    /// Nothing changed: the outgoing session is still signed in.
+    case unchanged
+    /// The incoming session didn't take, and the outgoing one was put back.
+    case rolledBack
+    /// Neither session could be put in place. The outgoing session's archive
+    /// was parked before anything changed, so it can still be switched to.
+    case failed
+}
+
+// MARK: - Google Session Switching
+
+extension WebKitManager {
+    /// Replaces the signed-in Google session with another one saved on this
+    /// Mac (ADR-0070).
+    ///
+    /// Backups stop first, so the outgoing account's cookies can't land in the
+    /// backup file once it holds the incoming account's. `park` gets the
+    /// outgoing session's archive before anything changes; when it fails,
+    /// nothing does. Then the backup file and the live login cookies are
+    /// replaced, the way the launch restore replaces them.
+    func switchAuthSession(
+        to incoming: Data,
+        park: @escaping @MainActor @Sendable (Data) -> Bool
+    ) async -> AuthSessionSwitchResult {
+        guard self.canBeginAuthSessionSwitch else { return .unchanged }
+        guard await self.waitForInitialCookieRestore() == .ready,
+              self.canBeginAuthSessionSwitch
+        else { return .unchanged }
+
+        self.isSwitchingAuthSessions = true
+        defer { self.isSwitchingAuthSessions = false }
+        let fence = self.authCookieOperationFence.generation
+        let restorePolicyGeneration = CookieArchiveRestorePolicy.generation
+
+        // A backup that already read the outgoing cookies finishes before the
+        // backup file changes hands.
+        let pendingBackup = self.cookieDebounceTask
+        let forcedBackup = self.forcedCookieBackupTask
+        pendingBackup?.cancel()
+        forcedBackup?.cancel()
+        self.cookieDebounceTask = nil
+        await pendingBackup?.value
+        _ = await forcedBackup?.value
+        guard self.canContinueAuthCookieOperation(expectedGeneration: fence) else { return .unchanged }
+
+        let outgoing = await self.currentAuthSessionArchive()
+        guard self.canContinueAuthCookieOperation(expectedGeneration: fence) else { return .unchanged }
+        if let outgoing, !park(outgoing) {
+            self.logger.error("Could not save the signed-in session before switching accounts")
+            return .unchanged
+        }
+
+        if await self.installAuthSession(incoming, fence: fence, restorePolicyGeneration: restorePolicyGeneration) {
+            self.logger.notice("Switched to another saved Google session")
+            return .switched
+        }
+        self.logger.error("Could not switch to the saved Google session; putting the previous one back")
+        if let outgoing,
+           await self.installAuthSession(outgoing, fence: fence, restorePolicyGeneration: restorePolicyGeneration)
+        {
+            return .rolledBack
+        }
+        return .failed
+    }
+
+    private var canBeginAuthSessionSwitch: Bool {
+        !self.isSwitchingAuthSessions
+            && !self.isClearingAuthCookies
+            && !self.authCookieClearCoordinator.isBusy
+            && !self.isPreparingLoginCookieBackup
+            && self.activeLoginCookieBackupTransaction == nil
+    }
+
+    /// The signed-in session's auth cookies as an archive: from the live jar,
+    /// or from the backup file when the jar has no primary session.
+    private func currentAuthSessionArchive() async -> Data? {
+        let cookies = await self.dataStore.httpCookieStore.allCookies()
+        if case let .archive(data, _) = AuthCookieStorage.makeArchiveResult(
+            from: cookies.filter(AuthCookieStorage.isAuthCookie)
+        ) {
+            return data
+        }
+        return await self.cookieArchiveQueue.persistedArchiveData()
+    }
+
+    /// Makes `archiveData` the backup file's session, then the live jar's.
+    private func installAuthSession(
+        _ archiveData: Data,
+        fence: UInt64,
+        restorePolicyGeneration: UInt64
+    ) async -> Bool {
+        let cookieCount = AuthCookieStorage.decodeCookies(from: archiveData).count
+        guard cookieCount > 0,
+              self.canContinueAuthCookieOperation(expectedGeneration: fence),
+              await self.cookieArchiveQueue.replaceArchive(
+                  with: archiveData,
+                  cookieCount: cookieCount,
+                  restorePolicyGeneration: restorePolicyGeneration
+              ),
+              await self.clearLiveLoginSessionCookies(expectedGeneration: fence)
+        else { return false }
+        let result = await self.installArchivedAuthCookies(archiveData, expectedGeneration: fence)
+        self.recordCookieChange()
+        return result == .installed
+    }
+}

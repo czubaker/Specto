@@ -39,6 +39,61 @@ struct AccountMenuContentTests {
         self.toggles(in: AccountMenuContent.entries(for: state)).first { $0.action == action }?.isOn
     }
 
+    private static func isEnabled(_ action: AccountMenuAction, in entries: [AccountMenuEntry]) -> Bool? {
+        for entry in entries {
+            switch entry {
+            case let .submenu(_, _, _, children):
+                if let isEnabled = self.isEnabled(action, in: children) {
+                    return isEnabled
+                }
+            case let .button(buttonAction, _, _, isEnabled, _) where buttonAction == action:
+                return isEnabled
+            case let .toggle(toggleAction, _, _, _, isEnabled, _) where toggleAction == action:
+                return isEnabled
+            default:
+                continue
+            }
+        }
+        return nil
+    }
+
+    private static let savedProfile = AccountMenuState.Profile(id: "profile-2", title: "Second", subtitle: "s•••@example.com")
+
+    @Test("Other Google accounts saved here switch from the menu; Add Google Account… stops at the limit")
+    func savedProfiles() {
+        var state = AccountMenuState(
+            account: .personal(current: Self.primary, isLoading: false, failedToLoad: false),
+            accounts: [Self.primary],
+            otherProfiles: [Self.savedProfile],
+            canAddProfile: true
+        )
+        #expect(Self.isOn(.switchProfile(id: "profile-2"), in: state) == false)
+        #expect(Self.isEnabled(.switchProfile(id: "profile-2"), in: AccountMenuContent.entries(for: state)) == true)
+        #expect(Self.isEnabled(.addProfile, in: AccountMenuContent.entries(for: state)) == true)
+
+        state.canAddProfile = false
+        #expect(Self.isEnabled(.addProfile, in: AccountMenuContent.entries(for: state)) == false)
+
+        state.canAddProfile = true
+        state.isSwitchingProfiles = true
+        let switching = AccountMenuContent.entries(for: state)
+        #expect(Self.isEnabled(.addProfile, in: switching) == false)
+        #expect(Self.isEnabled(.switchProfile(id: "profile-2"), in: switching) == false)
+        #expect(Self.isEnabled(.guestMode, in: switching) == false)
+        #expect(Self.isEnabled(.signOut, in: switching) == false)
+    }
+
+    @Test("Signed out, accounts saved here are still a click away")
+    func signedOutWithSavedProfiles() {
+        let state = AccountMenuState(account: .signedOut, otherProfiles: [Self.savedProfile])
+        let actions = Self.actions(state)
+        #expect(actions.contains(.switchProfile(id: "profile-2")))
+        #expect(actions.contains(.signIn))
+        #expect(!actions.contains(.addProfile))
+        #expect(!actions.contains(.signOut))
+        #expect(Self.isOn(.guestMode, in: state) == true)
+    }
+
     @Test("Signed in, it switches between every account and guest mode, and signs out")
     func signedIn() {
         let state = AccountMenuState(
