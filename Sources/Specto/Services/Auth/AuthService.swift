@@ -874,9 +874,16 @@ extension AuthService {
         }
         self.advanceAccountIdentityGeneration()
         self.clearAPIResponseCaches()
-        self.state = sapisid.map { .loggedIn(sapisid: $0) } ?? .loggedOut
-        self.needsReauth = false
-        self.stateBeforeLogin = nil
+        if didSwap {
+            self.state = sapisid.map { .loggedIn(sapisid: $0) } ?? .loggedOut
+            self.needsReauth = false
+            self.stateBeforeLogin = nil
+        } else if sapisid == nil {
+            // Neither session could be put back.
+            self.state = .loggedOut
+        }
+        // Otherwise the outgoing session is still here, as it was: an
+        // expired one still asks to sign in again.
         return didSwap
     }
 }

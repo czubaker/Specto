@@ -90,6 +90,8 @@ final class GoogleProfileManager {
         self.isBusy = true
         defer { self.isBusy = false }
         self.registerUnsavedSession()
+        // The session just listed counts toward the limit too.
+        guard self.canAddProfile else { return false }
         let id = GoogleProfile.makeID()
         var next = self.snapshot
         next.profiles.append(GoogleProfile(id: id, now: self.now()))

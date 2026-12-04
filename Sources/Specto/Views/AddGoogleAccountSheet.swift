@@ -13,19 +13,30 @@ final class AddGoogleAccountSession {
     let dataStore: WKWebsiteDataStore
     /// A session appeared and is settling.
     private(set) var isFinishing = false
+    /// Google's sign-in ended on YouTube Music, as the sign-in sheet's does.
+    private(set) var didReachYouTubeMusic = false
 
     init(dataStore: WKWebsiteDataStore = .nonPersistent()) {
         self.dataStore = dataStore
     }
 
-    /// Waits until the jar holds a signed-in YouTube session that stays the
-    /// same between two reads, and returns its auth cookies as an archive,
-    /// the same archive the backup file keeps. Nil when cancelled.
+    /// The sign-in page finished loading `url`.
+    func pageDidFinishLoading(_ url: URL?) {
+        if url?.host?.contains("music.youtube.com") == true {
+            self.didReachYouTubeMusic = true
+        }
+    }
+
+    /// Waits until sign-in has reached YouTube Music and the jar holds a
+    /// YouTube session that stays the same between two reads, and returns
+    /// its auth cookies as an archive, the same archive the backup file
+    /// keeps. Nil when cancelled.
     func waitForSignIn(pollInterval: Duration = .milliseconds(500)) async -> Data? {
         var previous: Data?
         while !Task.isCancelled {
             try? await Task.sleep(for: pollInterval)
             guard !Task.isCancelled else { return nil }
+            guard self.didReachYouTubeMusic else { continue }
             let cookies = await self.dataStore.httpCookieStore.allCookies()
             guard case let .archive(data, _) = AuthCookieStorage.makeArchiveResult(
                 from: cookies.filter(AuthCookieStorage.isAuthCookie)
@@ -82,7 +93,7 @@ struct AddGoogleAccountSheet: View {
 
             Divider()
 
-            AddGoogleAccountWebView(dataStore: self.session.dataStore)
+            AddGoogleAccountWebView(session: self.session)
         }
         .frame(width: 500, height: 650)
         .task {
@@ -98,13 +109,18 @@ struct AddGoogleAccountSheet: View {
 /// Google's sign-in in the session's own jar. Like the sign-in sheet's web
 /// view, it carries no extensions and hides passkeys (ADR-0033).
 private struct AddGoogleAccountWebView: NSViewRepresentable {
-    let dataStore: WKWebsiteDataStore
+    let session: AddGoogleAccountSession
 
-    func makeNSView(context _: Context) -> WKWebView {
+    func makeCoordinator() -> Coordinator {
+        Coordinator(session: self.session)
+    }
+
+    func makeNSView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
-        configuration.websiteDataStore = self.dataStore
+        configuration.websiteDataStore = self.session.dataStore
         configuration.userContentController.addUserScript(LoginPasskeySuppression.makeUserScript())
         let webView = WKWebView(frame: .zero, configuration: configuration)
+        webView.navigationDelegate = context.coordinator
         webView.customUserAgent = WebKitManager.userAgent
         #if DEBUG
             webView.isInspectable = true
@@ -116,4 +132,16 @@ private struct AddGoogleAccountWebView: NSViewRepresentable {
     }
 
     func updateNSView(_: WKWebView, context _: Context) {}
+
+    final class Coordinator: NSObject, WKNavigationDelegate {
+        private let session: AddGoogleAccountSession
+
+        init(session: AddGoogleAccountSession) {
+            self.session = session
+        }
+
+        func webView(_ webView: WKWebView, didFinish _: WKNavigation!) {
+            self.session.pageDidFinishLoading(webView.url)
+        }
+    }
 }

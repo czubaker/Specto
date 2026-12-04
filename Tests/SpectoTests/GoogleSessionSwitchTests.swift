@@ -138,8 +138,15 @@ struct AddGoogleAccountSessionTests {
         for cookie in try WebKitSessionSwitchTests.cookies(for: "c") {
             await session.dataStore.httpCookieStore.setCookie(cookie)
         }
+        let wait = Task { await session.waitForSignIn(pollInterval: .milliseconds(10)) }
 
-        let archive = await session.waitForSignIn(pollInterval: .milliseconds(10))
+        // Google's pages, such as a "stay signed in" prompt, still have the sheet waiting.
+        session.pageDidFinishLoading(URL(string: "https://accounts.google.com/signin/continue"))
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(session.isFinishing == false)
+
+        session.pageDidFinishLoading(URL(string: "https://music.youtube.com/"))
+        let archive = await wait.value
 
         #expect(WebKitSessionSwitchTests.value(of: "SAPISID", in: archive) == "mock-session-c")
         #expect(session.isFinishing)

@@ -242,6 +242,21 @@ struct GoogleProfileManagerTests {
         #expect(fixture.webKit.switchAuthSessionArchives.isEmpty)
     }
 
+    @Test("A signed-in session the list doesn't have yet counts toward the five")
+    func unsavedSessionCountsTowardTheLimit() async throws {
+        let fixture = try Fixture()
+        defer { fixture.tearDown() }
+        let ids = (1 ..< GoogleProfileManager.maximumProfiles).map { _ in GoogleProfile.makeID() }
+        fixture.seed(ids.map { Self.profile($0) }, active: nil)
+        let manager = fixture.makeManager()
+
+        #expect(await manager.addProfile(archive: Data("session-c".utf8)) == false)
+
+        #expect(manager.profiles.count == GoogleProfileManager.maximumProfiles)
+        #expect(fixture.webKit.switchAuthSessionArchives.isEmpty)
+        #expect(fixture.auth.state == .loggedIn(sapisid: "session-a"))
+    }
+
     // MARK: - Signing Out
 
     @Test("Signing out removes the account and signs in to the one used last")
@@ -303,6 +318,22 @@ struct GoogleProfileManagerTests {
         manager.authStateDidChange()
 
         #expect(manager.profiles.map(\.id) == [Self.idA])
+        #expect(manager.activeProfileID == Self.idA)
+    }
+
+    @Test("A switch that didn't happen leaves an expired session asking to sign in again")
+    func failedSwitchKeepsReauthentication() async throws {
+        let fixture = try Fixture()
+        defer { fixture.tearDown() }
+        fixture.seed([Self.profile(Self.idA), Self.profile(Self.idB)], active: Self.idA, sessions: [Self.idB: "session-b"])
+        fixture.webKit.switchAuthSessionResult = .rolledBack
+        let manager = fixture.makeManager()
+        fixture.auth.sessionExpired()
+
+        #expect(await manager.switchToProfile(id: Self.idB) == false)
+
+        #expect(fixture.auth.needsReauth)
+        #expect(fixture.auth.state == .loggedOut)
         #expect(manager.activeProfileID == Self.idA)
     }
 
