@@ -225,4 +225,23 @@ struct GuestWatchRecorderTests {
         player.play(video: MockYouTubeClient.makeVideo(videoId: "linked"), startAt: 42)
         #expect(controller.reloadResumeSeconds.last == 42)
     }
+
+    @Test("A queued video the Guest left partway resumes there too")
+    func queuedVideoResumesFromGuestLibrary() {
+        let controller = MockYouTubeWatchPlaybackController()
+        let player = YouTubePlayerService(playbackController: controller, shouldPopOutOnNavigateAway: { false })
+        let client = MockYouTubeClient()
+        client.guestVideoStates["queued"] = GuestVideoState(rating: .none, isInWatchLater: false, resumePosition: 120)
+        player.youtubeClient = client
+        player.play(video: MockYouTubeClient.makeVideo(videoId: "first"))
+        player.addToQueue(MockYouTubeClient.makeVideo(videoId: "fresh"))
+        player.addToQueue(MockYouTubeClient.makeVideo(videoId: "queued"))
+
+        #expect(player.advanceToQueuedVideo())
+        #expect(controller.loadedVideoIds.last == "fresh")
+
+        player.playFromQueue(at: 0)
+        #expect(controller.reloadedVideoIds.last == "queued")
+        #expect(controller.reloadResumeSeconds.last == 120)
+    }
 }
