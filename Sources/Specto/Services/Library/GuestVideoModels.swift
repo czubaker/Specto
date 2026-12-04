@@ -23,7 +23,10 @@ struct GuestVideo: Codable, Equatable, Identifiable {
 
     init(_ video: YouTubeVideo) {
         self.videoId = video.videoId
-        self.title = video.title
+        // A link opens with a stand-in title until its watch page loads; that
+        // is stored as a placeholder, so it gets the real title later.
+        let isStandIn = video.title.isEmpty || video.title == YouTubePlayerService.linkPlaceholderTitle
+        self.title = isStandIn ? video.videoId : video.title
         self.channelName = video.channelName
         self.channelId = video.channelId
         self.lengthText = video.lengthText

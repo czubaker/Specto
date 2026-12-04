@@ -61,6 +61,7 @@ extension YouTubeClient {
 
     func guestHistoryFeed() -> YouTubeFeed {
         let videos = self.guestLibrary.watchEntries.map { $0.video.video(watchedPercent: $0.watchedPercent) }
+        self.guestRepairVideoPlaceholders(videos)
         return YouTubeFeed(videos: videos.filter { !$0.isShort }, shorts: videos.filter(\.isShort), continuation: nil)
     }
 
@@ -94,7 +95,11 @@ extension YouTubeClient {
         if let channel = data.channel {
             self.guestLibrary.rememberChannel(channel)
             data.isSubscribed = self.guestLibrary.isSubscribed(channelId: channel.channelId)
-            if let title = data.videoTitle, !title.isEmpty, self.guestLibrary.videoHint(videoId: videoId) == nil {
+            // A card's copy stays; one without a channel, such as a link's,
+            // gets the page's.
+            if let title = data.videoTitle, !title.isEmpty,
+               self.guestLibrary.videoHint(videoId: videoId)?.channelName == nil
+            {
                 self.guestLibrary.rememberVideo(YouTubeVideo(
                     videoId: videoId,
                     title: title,

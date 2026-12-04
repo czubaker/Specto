@@ -136,6 +136,20 @@ struct GuestYouTubeClientTests {
         #expect(harness.requestCount() == 0)
     }
 
+    @Test("Reading History retries a placeholder's metadata")
+    func historyRepairsPlaceholders() async throws {
+        let harness = await self.makeGuestHarness()
+        defer { MockURLProtocol.reset(session: harness.session) }
+        harness.library.recordWatch(.placeholder(videoId: "guest-history-\(UUID().uuidString)"))
+
+        _ = try await harness.client.getHistory(forceRefresh: true)
+
+        for _ in 0 ..< 200 where harness.requestCount() == 0 {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(harness.requestCount() > 0)
+    }
+
     @Test("Subscribing to a channel the app has shown needs no request")
     func subscribingUsesHint() async throws {
         let harness = await self.makeGuestHarness()

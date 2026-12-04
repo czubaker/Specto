@@ -303,6 +303,20 @@ extension GuestLibrary {
         }
     }
 
+    /// Gives the latest watch of a video what the app learned about it after
+    /// the watch began, such as a link's real title. Kept in memory with the
+    /// positions.
+    func updateWatchMetadata(_ video: GuestVideo) {
+        guard !video.isPlaceholder else { return }
+        self.changeHistoryQuietly { history in
+            guard let index = history.videoEntries.firstIndex(where: { $0.video.videoId == video.videoId }),
+                  history.videoEntries[index].video != video
+            else { return false }
+            history.videoEntries[index].video = video
+            return true
+        }
+    }
+
     /// Writes the positions `updateWatchPosition` kept in memory.
     func saveWatchPositions() {
         self.saveHistory()
@@ -353,6 +367,17 @@ extension GuestLibrary {
                     snapshot.videoPlaylists[playlistIndex].entries[entryIndex].video = video
                     changed = true
                 }
+            }
+            return changed
+        }
+        self.changeHistory { history, _ in
+            var changed = false
+            for index in history.videoEntries.indices
+                where history.videoEntries[index].video.videoId == video.videoId
+                && history.videoEntries[index].video.isPlaceholder
+            {
+                history.videoEntries[index].video = video
+                changed = true
             }
             return changed
         }

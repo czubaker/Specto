@@ -73,6 +73,38 @@ struct GuestWatchRecorderTests {
         #expect(library.watchedPercent(videoId: "abc") == 22)
     }
 
+    @Test("A video opened from a link gets its real title and channel in History")
+    func linkVideoGetsRealMetadata() async {
+        let fixture = await self.makeFixture()
+        let player = fixture.player
+        let library = fixture.library
+        player.play(video: YouTubeVideo(videoId: "abc", title: YouTubePlayerService.linkPlaceholderTitle))
+        player.updatePlaybackState(.init(isPlaying: true, progress: 0, duration: 600, videoId: "abc"))
+        #expect(await self.waitUntil { library.watchEntries.count == 1 })
+        #expect(library.watchEntries.first?.video.isPlaceholder == true)
+
+        // The watch page loads, then gives the player its title.
+        library.rememberVideo(YouTubeVideo(videoId: "abc", title: "Real", channelName: "Page Channel"))
+        player.adoptLoadedTitle("Real", videoId: "abc")
+
+        #expect(await self.waitUntil { library.watchEntries.first?.video.channelName == "Page Channel" })
+        #expect(library.watchEntries.first?.video.title == "Real")
+    }
+
+    @Test("What a card showed wins over the player's copy of the video")
+    func cardMetadataWins() async {
+        let fixture = await self.makeFixture()
+        let library = fixture.library
+        library.rememberVideo(MockYouTubeClient.makeVideo(videoId: "abc", title: "From Card", channelName: "Card Channel"))
+        fixture.player.play(video: YouTubeVideo(videoId: "abc", title: "Player Copy", channelName: "Previous Channel"))
+        fixture.player.updatePlaybackState(.init(isPlaying: true, progress: 0, duration: 600, videoId: "abc"))
+
+        #expect(await self.waitUntil { library.watchEntries.count == 1 })
+        #expect(library.watchEntries.first?.video.title == "From Card")
+        #expect(library.watchEntries.first?.video.channelName == "Card Channel")
+        #expect(library.videoHint(videoId: "abc")?.channelName == "Card Channel")
+    }
+
     @Test("An ad doesn't count as a watch")
     func adIsNotAWatch() async {
         let fixture = await self.makeFixture()

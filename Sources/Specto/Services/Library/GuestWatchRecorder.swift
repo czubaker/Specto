@@ -76,12 +76,21 @@ final class GuestWatchRecorder {
             return
         }
         // A like or Watch Later on the open video then stores how it looks
-        // without asking YouTube.
-        self.library.rememberVideo(video)
+        // without asking YouTube. What a card or the watch page showed wins
+        // over the player's copy, which may still be a link's stand-in or
+        // carry the previous video's channel after the page moved on.
+        if self.library.videoHint(videoId: video.videoId) == nil {
+            self.library.rememberVideo(video)
+        }
+        let shown = self.library.videoHint(videoId: video.videoId) ?? GuestVideo(video)
+        if self.recordedVideoId == video.videoId {
+            // The title can arrive after the watch began.
+            self.library.updateWatchMetadata(shown)
+        }
         if observed.isPlaying, !observed.isShowingAd {
             if self.recordedVideoId != video.videoId {
                 self.recordedVideoId = video.videoId
-                self.library.recordWatch(GuestVideo(video))
+                self.library.recordWatch(shown)
             }
             if !video.isLive {
                 self.startSampling()

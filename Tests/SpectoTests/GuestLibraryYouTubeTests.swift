@@ -114,6 +114,35 @@ struct GuestLibraryYouTubeTests {
         #expect(try #require(library.videoPlaylist(id: id)).entries.first?.video.title == "Found")
     }
 
+    @Test("A link's stand-in title is a placeholder, filled in later in History too")
+    func standInTitleIsPlaceholder() {
+        let library = self.makeLibrary()
+        let standIn = GuestVideo(YouTubeVideo(videoId: "a", title: YouTubePlayerService.linkPlaceholderTitle))
+        #expect(standIn.isPlaceholder)
+        library.recordWatch(standIn)
+        library.updateWatchPosition(videoId: "a", position: 40, duration: 100)
+
+        library.fillInVideoMetadata(self.video("a", title: "Found"))
+
+        #expect(library.watchEntries.first?.video.title == "Found")
+        #expect(library.watchEntries.first?.position == 40)
+    }
+
+    @Test("A watch takes metadata that arrives after it began, keeping its position")
+    func watchMetadataUpdates() {
+        let library = self.makeLibrary()
+        library.recordWatch(GuestVideo(YouTubeVideo(videoId: "a", title: "Title only")))
+        library.updateWatchPosition(videoId: "a", position: 50, duration: 100)
+
+        library.updateWatchMetadata(.placeholder(videoId: "a"))
+        #expect(library.watchEntries.first?.video.title == "Title only")
+
+        library.updateWatchMetadata(self.video("a", title: "Full"))
+        #expect(library.watchEntries.first?.video.title == "Full")
+        #expect(library.watchEntries.first?.video.channelName == "Test Channel")
+        #expect(library.watchEntries.first?.position == 50)
+    }
+
     @Test("Hints drop the oldest past their limit")
     func hintCacheDropsOldest() {
         var cache = GuestHintCache<Int>(limit: 2)
