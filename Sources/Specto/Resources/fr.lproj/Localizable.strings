@@ -1080,3 +1080,8 @@
 "Clear History" = "Effacer l’historique";
 "Remove from History" = "Retirer de l’historique";
 "Clear the history kept on this Mac?" = "Effacer l’historique conservé sur ce Mac ?";
+"Add Google Account…" = "Ajouter un compte Google…";
+"Add a Google Account" = "Ajouter un compte Google";
+"Couldn't Switch Accounts" = "Impossible de changer de compte";
+"Try again, or sign in to that account again." = "Réessayez ou reconnectez-vous à ce compte.";
+"Google Account" = "Compte Google";

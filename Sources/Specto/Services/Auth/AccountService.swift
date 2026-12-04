@@ -137,6 +137,14 @@ final class AccountService { // swiftlint:disable:this type_body_length
         self.favoritesScopeID(for: self.currentAccount)
     }
 
+    /// The YouTube channel (brand account) to restore at launch. Each saved
+    /// Google account keeps its own (ADR-0070).
+    static let selectedBrandIdDefaultsKey = "selectedBrandId"
+
+    /// Called with each accounts list of the signed-in session, so the saved
+    /// Google accounts follow who is signed in (ADR-0070).
+    @ObservationIgnored var signedInAccountDidLoad: (@MainActor (AccountsListResponse) -> Void)?
+
     func setAccountBoundaryHandlers(
         willBegin: @escaping @MainActor @Sendable () -> Void,
         didEnd: @escaping @MainActor @Sendable () -> Void,
@@ -150,7 +158,7 @@ final class AccountService { // swiftlint:disable:this type_body_length
     // MARK: - Private
 
     private let logger = DiagnosticsLogger.auth
-    private let selectedBrandIdKey = "selectedBrandId"
+    private let selectedBrandIdKey = AccountService.selectedBrandIdDefaultsKey
     private static let favoritesOwnerStateKey = "favorites.ownerState"
     private var favoritesScopeByAccountID: [String: String] = [:]
     private var contentScopeByAccountID: [String: AccountContentScope] = [:]
@@ -739,6 +747,7 @@ final class AccountService { // swiftlint:disable:this type_body_length
             self.accountsAuthIdentityGeneration = fetchAuthIdentityGeneration
             self.currentAccount = nextAccount
             self.didCompleteAccountResolution = true
+            self.signedInAccountDidLoad?(response)
 
             SongLikeStatusManager.shared.setActiveAccountID(self.currentAccount?.id)
             FavoritesManager.shared.setActiveAccountScopeID(

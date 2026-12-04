@@ -1080,3 +1080,8 @@
 "Clear History" = "Rensa historik";
 "Remove from History" = "Ta bort från historiken";
 "Clear the history kept on this Mac?" = "Rensa historiken på den här Macen?";
+"Add Google Account…" = "Lägg till Google-konto…";
+"Add a Google Account" = "Lägg till ett Google-konto";
+"Couldn't Switch Accounts" = "Det gick inte att byta konto";
+"Try again, or sign in to that account again." = "Försök igen eller logga in på det kontot igen.";
+"Google Account" = "Google-konto";

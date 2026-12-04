@@ -44,6 +44,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     @Environment(YouTubePlayerService.self) private var youtubePlayerService
     @Environment(WebKitManager.self) private var webKitManager
     @Environment(AccountService.self) private var accountService
+    @Environment(GoogleProfileManager.self) private var profileManager
     @Environment(SongLikeStatusManager.self) private var likeStatusManager
     @Environment(PodcastsAvailabilityService.self) private var podcastsAvailability
     @Environment(\.searchFocusTrigger) private var searchFocusTrigger
@@ -81,6 +82,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     @State private var incomingLinks = IncomingLinkNavigator.shared
 
     @State private var showLoginSheet = false
+    @State private var showAddAccountSheet = false
+    @State private var profileSwitchFailurePresented = false
     @State private var playerBarCustomization = PlayerBarCustomization.shared
     @State private var isCommandBarPresented = false
     @State private var whatsNewToPresent: PresentedWhatsNew?
@@ -295,6 +298,11 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         .sheet(isPresented: self.$showLoginSheet) {
             LoginSheet()
         }
+        .sheet(isPresented: self.$showAddAccountSheet) {
+            AddGoogleAccountSheet { archive in
+                Task { await self.profileManager.addProfile(archive: archive) }
+            }
+        }
         .sheet(isPresented: self.$playerBarCustomization.isPresented) {
             PlayerBarCustomizationSheet(source: self.playerBarCustomization.source)
         }
@@ -416,6 +424,9 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             }
             .onChange(of: self.authService.state) { oldState, newState in
                 self.handleAuthStateChange(oldState: oldState, newState: newState)
+            }
+            .onChange(of: self.profileManager.switchFailureSequence) {
+                self.profileSwitchFailurePresented = true
             }
             // Playlists and albums pinned to the old sidebar join the
             // account's Favorites once its favorites are on screen (ADR-0052).
@@ -682,6 +693,14 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                 comment: "Sign-out durable storage failure message"
             )
         }
+        .alert(
+            String(localized: "Couldn't Switch Accounts"),
+            isPresented: self.$profileSwitchFailurePresented
+        ) {
+            Button(String(localized: "OK"), role: .cancel) {}
+        } message: {
+            Text(String(localized: "Try again, or sign in to that account again."))
+        }
     }
 
     // MARK: - Toolbar
@@ -889,6 +908,9 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             account: account,
             accounts: self.accountService.accounts,
             isSwitchingAccounts: self.accountService.isLoading,
+            otherProfiles: self.otherProfileMenuItems,
+            canAddProfile: self.profileManager.canAddProfile && self.authService.state.isLoggedIn,
+            isSwitchingProfiles: self.profileManager.isBusy || self.authService.isSwitchingGoogleSession,
             isSigningOut: self.toolbarState.isSigningOut,
             source: self.settings.appSource,
             tabs: self.tabMenuItems,
@@ -900,6 +922,19 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             canCreatePlaylist: self.settings.appSource == .music && self.authService.hasLibrary && !self.toolbarState.isCreatingPlaylist,
             lyrics: self.settings.appSource == .video ? self.watchPageLyricsMenuState : nil
         )
+    }
+
+    /// The Google accounts saved here other than the signed-in one (ADR-0070).
+    private var otherProfileMenuItems: [AccountMenuState.Profile] {
+        self.profileManager.profiles
+            .filter { $0.id != self.profileManager.activeProfileID }
+            .map { profile in
+                AccountMenuState.Profile(
+                    id: profile.id,
+                    title: profile.name.isEmpty ? String(localized: "Google Account") : profile.name,
+                    subtitle: profile.maskedEmail
+                )
+            }
     }
 
     /// The source's tabs for Tabs in Bar, in the user's order.
@@ -949,6 +984,11 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             guard let account = self.accountService.accounts.first(where: { $0.id == id }) else { return }
             // A failure shows the account error toast.
             Task { try? await self.accountService.switchAccount(to: account) }
+        case let .switchProfile(id):
+            // A failure shows the switch alert.
+            Task { await self.profileManager.switchToProfile(id: id) }
+        case .addProfile:
+            self.showAddAccountSheet = true
         case .guestMode:
             Task { await self.authService.enterGuestMode() }
         case .signOut:
@@ -1025,8 +1065,9 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             self.toolbarState.isSigningOut = true
             defer { self.toolbarState.isSigningOut = false }
 
+            // Another account saved here signs in afterwards (ADR-0070).
             let disposition = await AccountSwitcherSignOutFlow.perform {
-                await self.authService.signOut()
+                await self.profileManager.signOutActiveProfile()
             }
             if disposition == .presentFailure {
                 self.signOutFailurePresented = true
@@ -1269,6 +1310,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
 
     private func handleAuthStateChange(oldState: AuthService.State, newState: AuthService.State) {
         self.accountService.authenticationIdentityDidChange()
+        self.profileManager.authStateDidChange()
         switch newState {
         case .initializing:
             // Still checking login status, do nothing
@@ -1304,7 +1346,14 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         case .loggedIn:
             self.guestRefreshTask?.cancel()
             self.guestRefreshTask = nil
+            // Switching to another saved Google account changes the session
+            // without leaving loggedIn (ADR-0070).
+            let didSwitchGoogleAccounts = oldState.isLoggedIn && oldState != newState
             let shouldRefreshAuthenticatedContent = oldState == .loggingIn || oldState == .loggedOut
+                || didSwitchGoogleAccounts
+            if didSwitchGoogleAccounts {
+                self.podcastsAvailability.reset()
+            }
             if shouldRefreshAuthenticatedContent {
                 if !self.authService.isGuestModeEnabled {
                     GuestLibraryScopes.leave()
@@ -1619,4 +1668,10 @@ enum NavigationItem: String, Hashable, CaseIterable, Identifiable, Sendable {
     .environment(PlayerService())
     .environment(WebKitManager.shared)
     .environment(accountService)
+    .environment(GoogleProfileManager(
+        store: GoogleProfileStore(directory: nil),
+        authService: authService,
+        accountService: accountService,
+        webKitManager: WebKitManager.shared
+    ))
 }

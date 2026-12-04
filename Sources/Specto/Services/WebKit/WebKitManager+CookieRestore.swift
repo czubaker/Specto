@@ -16,6 +16,7 @@ extension WebKitManager {
         self.initialCookieRestoreResult == .ready
             && !self.isRestoringCookies
             && !self.isClearingAuthCookies
+            && !self.isSwitchingAuthSessions
     }
 
     func startInitialCookieRestore() {
@@ -129,21 +130,42 @@ extension WebKitManager {
         _ archiveData: Data,
         expectedGeneration: UInt64
     ) async -> Bool {
-        let archivedCookies = AuthCookieStorage.decodeCookies(from: archiveData)
-        guard !archivedCookies.isEmpty else {
-            self.logger.error("Cookie archive contained no restorable authentication cookies")
+        switch await self.installArchivedAuthCookies(archiveData, expectedGeneration: expectedGeneration) {
+        case .installed:
+            return true
+        case .interrupted:
+            return false
+        case .invalid:
             _ = await self.quarantineFailedAuthCookieRestore(
                 expectedGeneration: expectedGeneration
             )
             return false
         }
+    }
+
+    enum ArchivedAuthCookieInstallResult {
+        case installed
+        /// A sign-out or cancellation stopped it part way.
+        case interrupted
+        /// The archive holds no usable session, or WebKit didn't keep it.
+        case invalid
+    }
+
+    /// Sets an archive's auth cookies in the live jar and checks that they
+    /// took. The caller clears the live login cookies first.
+    func installArchivedAuthCookies(
+        _ archiveData: Data,
+        expectedGeneration: UInt64
+    ) async -> ArchivedAuthCookieInstallResult {
+        let archivedCookies = AuthCookieStorage.decodeCookies(from: archiveData)
+        guard !archivedCookies.isEmpty else {
+            self.logger.error("Cookie archive contained no restorable authentication cookies")
+            return .invalid
+        }
         let expectedState = CookieArchiveVerificationState.make(from: archivedCookies)
         guard case .snapshot = expectedState else {
             self.logger.error("Cookie archive could not produce a verifiable authentication snapshot")
-            _ = await self.quarantineFailedAuthCookieRestore(
-                expectedGeneration: expectedGeneration
-            )
-            return false
+            return .invalid
         }
         let expectedPrimarySession = archivedCookies.contains { cookie in
             AuthCookieStorage.isValidAuthCookie(cookie)
@@ -151,33 +173,25 @@ extension WebKitManager {
         }
         guard expectedPrimarySession else {
             self.logger.error("Cookie archive does not contain a primary authentication cookie")
-            _ = await self.quarantineFailedAuthCookieRestore(
-                expectedGeneration: expectedGeneration
-            )
-            return false
+            return .invalid
         }
 
         self.logger.notice("Replacing live login cookies with \(archivedCookies.count) archived auth cookies")
         for cookie in archivedCookies {
-            guard self.canContinueAuthCookieOperation(expectedGeneration: expectedGeneration) else { return false }
+            guard self.canContinueAuthCookieOperation(expectedGeneration: expectedGeneration) else { return .interrupted }
             await self.dataStore.httpCookieStore.setCookie(cookie)
         }
-        guard self.canContinueAuthCookieOperation(expectedGeneration: expectedGeneration) else { return false }
+        guard self.canContinueAuthCookieOperation(expectedGeneration: expectedGeneration) else { return .interrupted }
 
         let cookies = await self.dataStore.httpCookieStore.allCookies()
-        guard self.canContinueAuthCookieOperation(expectedGeneration: expectedGeneration) else { return false }
+        guard self.canContinueAuthCookieOperation(expectedGeneration: expectedGeneration) else { return .interrupted }
         let restoredState = CookieArchiveVerificationState.make(from: cookies)
-        let didRestore = restoredState.matches(expectedState)
-        guard didRestore else {
+        guard restoredState.matches(expectedState) else {
             self.logger.error("✗ Failed to restore auth cookies - the cookie backup may be corrupted")
-            _ = await self.quarantineFailedAuthCookieRestore(
-                expectedGeneration: expectedGeneration
-            )
-            return false
+            return .invalid
         }
         self.logger.info("✓ Auth cookies restored from the cookie backup (\(cookies.count) total cookies)")
-
-        return true
+        return .installed
     }
 
     func quarantineFailedAuthCookieRestore(expectedGeneration: UInt64) async -> Bool {
@@ -197,7 +211,7 @@ extension WebKitManager {
         return didInvalidateRestore && didClearLiveCookies
     }
 
-    private func clearLiveLoginSessionCookies(expectedGeneration: UInt64) async -> Bool {
+    func clearLiveLoginSessionCookies(expectedGeneration: UInt64) async -> Bool {
         for _ in 0 ..< 3 {
             guard self.canContinueAuthCookieOperation(expectedGeneration: expectedGeneration) else { return false }
             let liveCookies = await self.dataStore.httpCookieStore.allCookies()
@@ -217,7 +231,7 @@ extension WebKitManager {
         return false
     }
 
-    private func canContinueAuthCookieOperation(expectedGeneration: UInt64) -> Bool {
+    func canContinueAuthCookieOperation(expectedGeneration: UInt64) -> Bool {
         !Task.isCancelled && self.authCookieOperationFence.isCurrent(expectedGeneration)
     }
 }

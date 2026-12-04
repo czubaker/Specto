@@ -92,6 +92,14 @@ protocol WebKitManagerProtocol: AnyObject, Sendable {
     /// Logs all authentication-related cookies for debugging.
     func logAuthCookies() async
 
+    /// Replaces the signed-in Google session with another one saved on this
+    /// Mac. `park` gets the outgoing session's archive before anything changes
+    /// (ADR-0070).
+    func switchAuthSession(
+        to incoming: Data,
+        park: @escaping @MainActor @Sendable (Data) -> Bool
+    ) async -> AuthSessionSwitchResult
+
     /// Switches the shared session's active delegated identity to the account
     /// reached by `signinURL`, verifying via `ytcfg.DATASYNC_ID`. Throws if the
     /// switch cannot be verified.

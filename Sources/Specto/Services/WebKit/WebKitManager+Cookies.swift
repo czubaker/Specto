@@ -63,7 +63,7 @@ enum CookieArchiveSaveResult {
 
 // MARK: - CookieArchiveLoadResult
 
-enum CookieArchiveLoadResult: Sendable {
+enum CookieArchiveLoadResult: Equatable, Sendable {
     case data(Data)
     case notFound
     case failure

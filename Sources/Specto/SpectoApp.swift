@@ -63,6 +63,7 @@ struct SpectoApp: App {
     @State private var favoritesManager = FavoritesManager.shared
     @State private var likeStatusManager = SongLikeStatusManager.shared
     @State private var accountService: AccountService?
+    @State private var profileManager: GoogleProfileManager?
     @State private var scrobblingCoordinator: ScrobblingCoordinator
     @State private var nowPlayingTracklistProvider: NowPlayingTracklistProvider
     @State private var syncedLyricsService: SyncedLyricsService
@@ -105,6 +106,7 @@ struct SpectoApp: App {
         Bundle.enableAppLocalizationOverride()
         AppTour.prepareAtLaunch()
 
+        let profileStore = GoogleProfileStore.recoveredAtLaunch()
         let auth = AuthService()
         let webkit = WebKitManager.shared
         let player = PlayerService()
@@ -183,6 +185,7 @@ struct SpectoApp: App {
         ]))
         _notificationService = State(initialValue: NotificationService(playerService: player))
         _accountService = State(initialValue: account)
+        _profileManager = State(initialValue: Self.makeProfileManager(store: profileStore, auth: auth, account: account, webKit: webkit))
 
         // Playback-UI tracklist provider: owns seek-bar segmentation for the current item and is
         // driven by the player, so segments show even without Last.fm connected. Scrobbling keeps
@@ -240,6 +243,21 @@ struct SpectoApp: App {
         )
     }
 
+    /// The Google accounts saved on this Mac follow the signed-in session's
+    /// accounts list (ADR-0070).
+    private static func makeProfileManager(
+        store: GoogleProfileStore,
+        auth: AuthService,
+        account: AccountService,
+        webKit: WebKitManager
+    ) -> GoogleProfileManager {
+        let manager = GoogleProfileManager(store: store, authService: auth, accountService: account, webKitManager: webKit)
+        account.signedInAccountDidLoad = { [weak manager] response in
+            manager?.signedInAccountDidLoad(response)
+        }
+        return manager
+    }
+
     var body: some Scene {
         Window("Specto", id: MainWindowLayout.sceneIdentifier) {
             // Skip UI during unit tests to prevent window spam
@@ -267,6 +285,7 @@ struct SpectoApp: App {
                 .environment(self.favoritesManager)
                 .environment(self.likeStatusManager)
                 .environment(self.accountService)
+                .environment(self.profileManager)
                 .environment(self.scrobblingCoordinator)
                 .environment(self.nowPlayingTracklistProvider)
                 .environment(self.syncedLyricsService)

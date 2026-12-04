@@ -127,6 +127,7 @@ final class MockWebKitManager: WebKitManagerProtocol {
         self.callSequence.append("clearAuthCookies")
         await self.clearAuthCookiesGate?()
         self.sapisidValue = nil
+        self.liveSessionArchive = nil
         self.activeCookieBackupTransaction = nil
         self.allCookies.removeAll(where: AuthCookieStorage.isAuthCookie)
         self.loginCookieBackupSetupRequiresCleanup = !self.clearAuthCookiesResult
@@ -141,6 +142,7 @@ final class MockWebKitManager: WebKitManagerProtocol {
         // Does NOT clear real data - this is a mock
         self.allCookies = []
         self.sapisidValue = nil
+        self.liveSessionArchive = nil
         self.activeCookieBackupTransaction = nil
         self.loginCookieBackupSetupRequiresCleanup = !self.clearAllDataResult
         return self.clearAllDataResult
@@ -251,6 +253,44 @@ final class MockWebKitManager: WebKitManagerProtocol {
     func logAuthCookies() async {
         self.logAuthCookiesCalled = true
         // No-op in mock
+    }
+
+    // MARK: - Google Session Switching
+
+    /// The signed-in session's archive, handed to `park` by `switchAuthSession`.
+    /// Tests use UTF-8 archives such as `Data("session-a".utf8)`: a switch
+    /// makes the incoming archive's text the SAPISID.
+    var liveSessionArchive: Data?
+    var switchAuthSessionResult: AuthSessionSwitchResult = .switched
+    var switchAuthSessionGate: (@Sendable () async -> Void)?
+    /// A `.failed` switch that stopped with the incoming session in the jar,
+    /// as when putting the outgoing one back couldn't start.
+    var switchAuthSessionFailureLeavesIncoming = false
+    private(set) var switchAuthSessionArchives: [Data] = []
+
+    func switchAuthSession(
+        to incoming: Data,
+        park: @escaping @MainActor @Sendable (Data) -> Bool
+    ) async -> AuthSessionSwitchResult {
+        self.callSequence.append("switchAuthSession")
+        self.switchAuthSessionArchives.append(incoming)
+        await self.switchAuthSessionGate?()
+        // An unusable session is refused before anything is parked.
+        if self.switchAuthSessionResult == .unusable {
+            return .unusable
+        }
+        if let liveSessionArchive, !park(liveSessionArchive) {
+            return .unchanged
+        }
+        let result = self.switchAuthSessionResult
+        if result == .switched || (result == .failed && self.switchAuthSessionFailureLeavesIncoming) {
+            self.liveSessionArchive = incoming
+            self.sapisidValue = String(data: incoming, encoding: .utf8)
+        } else if result == .failed {
+            self.liveSessionArchive = nil
+            self.sapisidValue = nil
+        }
+        return result
     }
 
     func switchSessionIdentity(to signinURL: URL, expectedBrandId: String?) async throws {

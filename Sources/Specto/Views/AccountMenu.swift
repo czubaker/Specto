@@ -33,6 +33,9 @@ enum AccountMenuAction: Hashable {
     case signIn
     case retryAccounts
     case switchAccount(id: String)
+    /// Another Google account saved on this Mac (ADR-0070).
+    case switchProfile(id: String)
+    case addProfile
     case guestMode
     case signOut
     case settings
@@ -106,9 +109,19 @@ struct AccountMenuState {
         var isSelected = false
     }
 
+    /// A Google account saved on this Mac other than the signed-in one.
+    struct Profile: Equatable {
+        let id: String
+        let title: String
+        let subtitle: String?
+    }
+
     var account: Account
     var accounts: [UserAccount] = []
     var isSwitchingAccounts = false
+    var otherProfiles: [Profile] = []
+    var canAddProfile = false
+    var isSwitchingProfiles = false
     var isSigningOut = false
     var source: AppSource = .music
     var tabs: [Tab] = []
@@ -170,10 +183,16 @@ enum AccountMenuContent {
     private static func accountEntries(for state: AccountMenuState) -> [AccountMenuEntry] {
         switch state.account {
         case .signedOut:
-            return [
+            var entries: [AccountMenuEntry] = [
                 .header(title: String(localized: "Guest"), subtitle: String(localized: "Library on this Mac")),
-                .button(.signIn, title: String(localized: "Sign In"), systemImage: "person.crop.circle.badge.plus"),
             ]
+            // Accounts saved here stay a click away after the signed-in one
+            // is gone.
+            if !state.otherProfiles.isEmpty {
+                entries.append(self.switchAccountMenu(for: state))
+            }
+            entries.append(.button(.signIn, title: String(localized: "Sign In"), systemImage: "person.crop.circle.badge.plus"))
+            return entries
         case .guest:
             return [
                 .header(title: String(localized: "Guest"), subtitle: String(localized: "Library on this Mac")),
@@ -198,9 +217,11 @@ enum AccountMenuContent {
         }
     }
 
-    /// Every account, the current one checked, then the Guest.
+    /// The signed-in Google account's channels, the current one checked;
+    /// the other Google accounts saved here; the Guest; then Add Google
+    /// Account….
     private static func switchAccountMenu(for state: AccountMenuState) -> AccountMenuEntry {
-        let isGuest = state.account == .guest
+        let isGuest = state.account == .guest || state.account == .signedOut
         var currentID: String?
         if case let .personal(current, _, _) = state.account {
             currentID = current?.id
@@ -218,13 +239,36 @@ enum AccountMenuContent {
         if !entries.isEmpty {
             entries.append(.divider(id: "accounts"))
         }
+        if !state.otherProfiles.isEmpty {
+            entries += state.otherProfiles.map { profile in
+                .toggle(
+                    .switchProfile(id: profile.id),
+                    title: profile.title,
+                    subtitle: profile.subtitle,
+                    isOn: false,
+                    isEnabled: !state.isSwitchingProfiles
+                )
+            }
+            entries.append(.divider(id: "profiles"))
+        }
         entries.append(.toggle(
             .guestMode,
             title: String(localized: "Guest"),
             subtitle: String(localized: "Library on this Mac"),
             isOn: isGuest,
+            isEnabled: !state.isSwitchingProfiles,
             accessibilityID: AccessibilityID.AccountSwitcher.guestModeRow
         ))
+        if state.account != .signedOut {
+            entries.append(.divider(id: "guest"))
+            entries.append(.button(
+                .addProfile,
+                title: String(localized: "Add Google Account…"),
+                systemImage: "person.crop.circle.badge.plus",
+                isEnabled: state.canAddProfile && !state.isSwitchingProfiles,
+                accessibilityID: AccessibilityID.AccountSwitcher.addAccountButton
+            ))
+        }
         return .submenu(
             id: "switchAccount",
             title: String(localized: "Switch Account"),
@@ -238,7 +282,7 @@ enum AccountMenuContent {
             .signOut,
             title: String(localized: "Sign Out"),
             systemImage: "rectangle.portrait.and.arrow.right",
-            isEnabled: !state.isSigningOut,
+            isEnabled: !state.isSigningOut && !state.isSwitchingProfiles,
             accessibilityID: AccessibilityID.AccountSwitcher.signOutButton
         )
     }
@@ -548,6 +592,7 @@ extension AccessibilityID {
     enum AccountSwitcher {
         static let guestModeRow = "accountSwitcher.guestMode"
         static let signOutButton = "accountSwitcher.signOut"
+        static let addAccountButton = "accountSwitcher.addAccount"
 
         static func accountRow(index: Int) -> String {
             "accountSwitcher.account.\(index)"

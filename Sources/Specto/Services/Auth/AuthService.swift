@@ -1,6 +1,9 @@
+// swiftlint:disable file_length
 import Foundation
 import Observation
 import os
+
+// MARK: - AuthService
 
 /// Manages authentication state for YouTube Music.
 @MainActor
@@ -60,6 +63,9 @@ final class AuthService: AuthServiceProtocol {
 
     /// Changes whenever the authenticated Google-user identity must be treated as unverified.
     private(set) var accountIdentityGeneration: UInt64 = 0
+
+    /// Whether one saved Google account is replacing another (ADR-0070).
+    private(set) var isSwitchingGoogleSession = false
 
     /// Whether a signed-in user is temporarily browsing as a guest.
     /// Cookies/accounts stay available so the user can switch back without signing in again.
@@ -142,6 +148,8 @@ final class AuthService: AuthServiceProtocol {
     private var accountBoundaryWillBegin: (@MainActor @Sendable () -> Void)?
     private var accountBoundaryDidEnd: (@MainActor @Sendable () -> Void)?
     private var accountBoundaryDrain: (@MainActor @Sendable () async -> Void)?
+    /// Sign-outs waiting for an account switch to end (ADR-0070).
+    private var googleSessionSwitchWaiters: [CheckedContinuation<Void, Never>] = []
     private var guestModeTransitionGeneration: UInt64 = 0
     private var loginCleanupOperationGeneration: UInt64 = 0
 
@@ -228,8 +236,8 @@ final class AuthService: AuthServiceProtocol {
             self.logger.info("Ignoring login request while sign-out is in progress")
             return
         }
-        guard !self.isLoginCleanupInProgress else {
-            self.logger.info("Ignoring login request while failed-login cleanup is in progress")
+        guard !self.isLoginCleanupInProgress, !self.isSwitchingGoogleSession else {
+            self.logger.info("Ignoring login request while failed-login cleanup or an account switch is in progress")
             return
         }
         guard self.state != .loggingIn, self.activeLoginAttemptID == nil else {
@@ -333,6 +341,12 @@ final class AuthService: AuthServiceProtocol {
             self.logger.error("Refusing to evaluate authentication until cookie cleanup succeeds")
             return
         }
+        // Mid-switch the jar holds neither session; the switch reads the
+        // session itself when it ends (ADR-0070).
+        guard !self.isSwitchingGoogleSession else {
+            self.logger.info("Ignoring login-status check while switching Google accounts")
+            return
+        }
 
         self.loginCheckGeneration &+= 1
         let checkGeneration = self.loginCheckGeneration
@@ -425,6 +439,9 @@ final class AuthService: AuthServiceProtocol {
             defer { self.accountBoundaryDidEnd?() }
             await self.accountBoundaryDrain?()
             await preparation?()
+            // A switch under way ends first, so the cookies are cleared after
+            // whichever session it left (ADR-0070).
+            await self.waitForGoogleSessionSwitch()
             let didInvalidatePersistedCookies = await self.webKitManager.clearAllData()
             self.clearAPIResponseCaches()
             self.updateLoginCleanupRequirement(
@@ -824,5 +841,97 @@ final class AuthService: AuthServiceProtocol {
 
         self.logger.info("No SAPISID cookie found after initial restore, user is logged out")
         return (.loggedOut, .ready)
+    }
+}
+
+// MARK: - Switching Google Accounts
+
+extension AuthService {
+    /// Replaces the signed-in Google account with another one saved on this
+    /// Mac (ADR-0070). Account work drains first, as at sign-out; `swap` then
+    /// replaces the session's cookies, and the session is read again, so the
+    /// state names whoever is signed in afterwards. Returns whether `swap`
+    /// switched, and false when a sign-out began meanwhile: `swap` doesn't
+    /// run once one has, and the sign-out clears the cookies after the switch
+    /// ends.
+    func switchGoogleSession(_ swap: @MainActor () async -> AuthSessionSwitchResult) async -> Bool {
+        guard self.signOutTask == nil,
+              self.activeLoginAttemptID == nil,
+              self.state != .loggingIn,
+              !self.isLoginCleanupInProgress,
+              !self.loginCleanupRequired,
+              !self.isCookieRestoreUnavailable,
+              !self.isSwitchingGoogleSession
+        else {
+            self.logger.info("Ignoring an account switch while sign-in or sign-out is in progress")
+            return false
+        }
+        self.logger.notice("Switching Google accounts")
+        self.isSwitchingGoogleSession = true
+        defer { self.endGoogleSessionSwitch() }
+        let signOutSequence = self.signOutSequence
+        self.invalidateLoginCheck()
+        self.cancelPendingGuestModeTransition()
+        self.accountBoundaryWillBegin?()
+        defer { self.accountBoundaryDidEnd?() }
+        // Requests that started for the outgoing account are dropped.
+        self.advanceAccountIdentityGeneration()
+        await self.accountBoundaryDrain?()
+        await self.signOutPreparation?()
+        // A sign-out that began meanwhile wins: no session goes in after it.
+        guard self.signOutSequence == signOutSequence else {
+            self.logger.info("Abandoning an account switch for a sign-out")
+            return false
+        }
+        self.clearAPIResponseCaches()
+
+        let result = await swap()
+        let sapisid = await self.webKitManager.getSAPISID()
+        // A sign-out that began meanwhile owns the state.
+        guard self.signOutSequence == signOutSequence else { return false }
+        let didSwap = result == .switched
+        if didSwap || (result == .failed && sapisid != nil), self.isGuestModeEnabled {
+            self.applyPersonalMode(activeAccountID: nil)
+        }
+        self.advanceAccountIdentityGeneration()
+        self.clearAPIResponseCaches()
+        switch result {
+        case .switched:
+            self.state = sapisid.map { .loggedIn(sapisid: $0) } ?? .loggedOut
+            self.needsReauth = false
+            self.stateBeforeLogin = nil
+        case .failed:
+            // Neither session could be put back, and the jar may hold either
+            // one, part of one, or none: the state names whichever is there,
+            // so its accounts load and say whose it is.
+            let jarState: State = sapisid.map { .loggedIn(sapisid: $0) } ?? .loggedOut
+            if self.state != jarState {
+                self.state = jarState
+            }
+        case .unchanged, .rolledBack, .unusable:
+            // The outgoing session is still here, as it was: a signed-out
+            // jar stays signed out, and an expired session still asks to
+            // sign in again.
+            break
+        }
+        return didSwap
+    }
+
+    /// Returns once no account switch is under way.
+    private func waitForGoogleSessionSwitch() async {
+        while self.isSwitchingGoogleSession {
+            await withCheckedContinuation { continuation in
+                self.googleSessionSwitchWaiters.append(continuation)
+            }
+        }
+    }
+
+    private func endGoogleSessionSwitch() {
+        self.isSwitchingGoogleSession = false
+        let waiters = self.googleSessionSwitchWaiters
+        self.googleSessionSwitchWaiters.removeAll()
+        for waiter in waiters {
+            waiter.resume()
+        }
     }
 }

@@ -1080,3 +1080,8 @@
 "Clear History" = "Geçmişi Temizle";
 "Remove from History" = "Geçmişten Kaldır";
 "Clear the history kept on this Mac?" = "Bu Mac’teki geçmiş temizlensin mi?";
+"Add Google Account…" = "Google Hesabı Ekle…";
+"Add a Google Account" = "Google Hesabı Ekle";
+"Couldn't Switch Accounts" = "Hesap Değiştirilemedi";
+"Try again, or sign in to that account again." = "Tekrar deneyin veya o hesapta yeniden oturum açın.";
+"Google Account" = "Google Hesabı";

@@ -1075,3 +1075,8 @@
 "Clear History" = "履歴をクリア";
 "Remove from History" = "履歴から削除";
 "Clear the history kept on this Mac?" = "このMacの履歴をクリアしますか？";
+"Add Google Account…" = "Googleアカウントを追加…";
+"Add a Google Account" = "Googleアカウントを追加";
+"Couldn't Switch Accounts" = "アカウントを切り替えられませんでした";
+"Try again, or sign in to that account again." = "もう一度試すか、そのアカウントにもう一度サインインしてください。";
+"Google Account" = "Googleアカウント";

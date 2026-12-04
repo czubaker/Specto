@@ -46,6 +46,9 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
     /// Flag to prevent observer-driven backups while auth cookies are being cleared.
     var isClearingAuthCookies = false
 
+    /// Flag to prevent backups while one saved Google session replaces another (ADR-0070).
+    var isSwitchingAuthSessions = false
+
     /// Serializes and coalesces every auth-cookie/data clearing operation.
     let authCookieClearCoordinator = AuthCookieClearCoordinator()
 

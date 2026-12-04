@@ -1078,3 +1078,8 @@
 "Clear History" = "清除紀錄";
 "Remove from History" = "從紀錄中移除";
 "Clear the history kept on this Mac?" = "要清除此 Mac 上的紀錄嗎？";
+"Add Google Account…" = "加入 Google 帳號…";
+"Add a Google Account" = "加入 Google 帳號";
+"Couldn't Switch Accounts" = "無法切換帳號";
+"Try again, or sign in to that account again." = "請再試一次，或重新登入該帳號。";
+"Google Account" = "Google 帳號";

@@ -1080,3 +1080,8 @@
 "Clear History" = "Очистити історію";
 "Remove from History" = "Вилучити з історії";
 "Clear the history kept on this Mac?" = "Очистити історію на цьому Mac?";
+"Add Google Account…" = "Додати обліковий запис Google…";
+"Add a Google Account" = "Додати обліковий запис Google";
+"Couldn't Switch Accounts" = "Не вдалося змінити обліковий запис";
+"Try again, or sign in to that account again." = "Спробуйте ще раз або знову увійдіть у цей обліковий запис.";
+"Google Account" = "Обліковий запис Google";

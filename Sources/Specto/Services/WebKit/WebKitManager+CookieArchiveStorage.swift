@@ -9,6 +9,17 @@ enum CookieBackupRollbackResult: Equatable, Sendable {
     case failed
 }
 
+// MARK: - CookieArchiveReplaceResult
+
+/// How putting another saved session in the backup file ended (ADR-0070).
+enum CookieArchiveReplaceResult: Equatable, Sendable {
+    case replaced
+    /// Nothing was written: a login transaction is open, or a sign-out began.
+    case refused
+    /// The write failed part way, so the backup file may have changed.
+    case failed
+}
+
 // MARK: - CookieArchiveRollbackState
 
 private struct CookieArchiveRollbackState: Sendable {
@@ -660,6 +671,36 @@ actor CookieArchiveWriteQueue {
         self.rollingBackTransactionID = nil
         _ = self.generationTracker.reserveGeneration()
         return self.storage.setRestoreAllowed(false)
+    }
+
+    /// Puts another saved Google session's archive in place of the signed-in
+    /// one's (ADR-0070). Saves queued before it land first; saves reserved
+    /// before it are dropped. Refused during a login transaction, and when a
+    /// sign-out began after `restorePolicyGeneration`.
+    func replaceArchive(
+        with archiveData: Data,
+        cookieCount: Int,
+        restorePolicyGeneration: UInt64
+    ) -> CookieArchiveReplaceResult {
+        guard self.activeTransactionID == nil, self.rollingBackTransactionID == nil else { return .refused }
+        _ = self.generationTracker.reserveGeneration()
+        // Saved under the restore generation's lock, as a sign-out invalidates
+        // under it: a sign-out that began meanwhile leaves no session file.
+        var didWrite = false
+        let didReplace = CookieArchiveRestorePolicy.setRestoreAllowed(
+            true,
+            ifGenerationMatches: restorePolicyGeneration,
+            operation: {
+                didWrite = true
+                let didSave = self.storage.save(archiveData, cookieCount)
+                    || self.storage.load() == archiveData
+                return didSave && self.storage.setRestoreAllowed(true)
+            }
+        )
+        if didReplace {
+            return .replaced
+        }
+        return didWrite ? .failed : .refused
     }
 
     @discardableResult

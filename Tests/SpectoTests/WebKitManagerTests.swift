@@ -428,6 +428,40 @@ struct WebKitManagerTests {
         #expect(await queue.isRestoreAllowed() == false)
     }
 
+    @Test("A sign-out during an account switch keeps the incoming session off disk")
+    func signOutDuringSwitchWritesNoSession() async {
+        let storage = InMemoryCookieArchiveStorage(restoreAllowed: false)
+        let queue = CookieArchiveWriteQueue(storage: storage.interface)
+        let switchGeneration = CookieArchiveRestorePolicy.generation
+
+        _ = CookieArchiveRestorePolicy.invalidateAndAdvanceGeneration()
+        let result = await queue.replaceArchive(
+            with: Data([0x44]),
+            cookieCount: 1,
+            restorePolicyGeneration: switchGeneration
+        )
+
+        #expect(result == .refused)
+        #expect(storage.persistedData == nil)
+        #expect(storage.saveCount == 0)
+        #expect(await queue.isRestoreAllowed() == false)
+    }
+
+    @Test("A session switch that wrote part way says the backup file may have changed")
+    func partialSwitchWriteReportsFailure() async {
+        let storage = InMemoryCookieArchiveStorage(restoreAllowed: false, setRestoreAllowedResults: [false])
+        let queue = CookieArchiveWriteQueue(storage: storage.interface)
+
+        let result = await queue.replaceArchive(
+            with: Data([0x45]),
+            cookieCount: 1,
+            restorePolicyGeneration: CookieArchiveRestorePolicy.generation
+        )
+
+        #expect(result == .failed)
+        #expect(storage.persistedData == Data([0x45]))
+    }
+
     @Test("Login transaction setup reports failed restore-policy rollback")
     func loginTransactionSetupReportsPolicyRollbackFailure() async {
         let storage = InMemoryCookieArchiveStorage(
