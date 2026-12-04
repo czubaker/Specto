@@ -1,7 +1,7 @@
 import XCTest
 
 /// UI tests for the account menu: the avatar at the toolbar's trailing end,
-/// whose menu holds the account, its Switch Account submenu, guest mode, and
+/// whose menu holds the account, its Switch Account submenu, the Guest, and
 /// Sign Out. It replaced the sidebar's profile and its account switcher
 /// popover (ADR-0052).
 ///
@@ -83,15 +83,15 @@ final class AccountSwitcherUITests: SpectoUITestCase {
         XCTAssertFalse(header.isEnabled, "The account's name is a header, not an action")
     }
 
-    /// Verifies Switch Account offers Guest Mode even with one account.
+    /// Verifies Switch Account offers the Guest even with one account.
     func testSwitchAccountOffersGuestModeWithSingleAccount() {
         self.launchWithMockAccounts(accountCount: 1)
 
         guard self.openAccountMenu() else { return }
         let switchAccount = self.openSubmenu("Switch Account")
 
-        let guestMode = self.menuItem("Guest Mode", identifier: TestAccessibilityID.AccountSwitcher.guestModeRow, in: switchAccount)
-        XCTAssertTrue(self.waitForElement(guestMode), "Switch Account should offer Guest Mode with a single account")
+        let guestMode = self.menuItem("Guest", identifier: TestAccessibilityID.AccountSwitcher.guestModeRow, in: switchAccount)
+        XCTAssertTrue(self.waitForElement(guestMode), "Switch Account should offer the Guest with a single account")
         XCTAssertTrue(
             self.menuItem("Test User", identifier: TestAccessibilityID.AccountSwitcher.accountRow(index: 0), in: switchAccount).exists,
             "Switch Account should list the single account"
@@ -222,34 +222,34 @@ final class AccountSwitcherUITests: SpectoUITestCase {
         )
     }
 
-    // MARK: - Guest Mode
+    // MARK: - Guest
 
-    /// Verifies Guest Mode from Switch Account, then picking the account again to leave it.
+    /// Verifies the Guest from Switch Account, then picking the account again to leave it.
     func testGuestModeFromSwitchAccountAndBack() {
         self.launchWithMockAccounts(accountCount: 2)
 
         let avatar = self.accountMenuButton()
         XCTAssertTrue(
             self.waitFor(avatar, toMatch: self.labelContains("Test User"), timeout: 30, "the avatar names Test User"),
-            "The avatar should name the account before guest mode"
+            "The avatar should name the account before switching to the Guest"
         )
 
         guard self.openAccountMenu() else { return }
         let switchAccount = self.openSubmenu("Switch Account")
-        let guestMode = self.menuItem("Guest Mode", identifier: TestAccessibilityID.AccountSwitcher.guestModeRow, in: switchAccount)
+        let guestMode = self.menuItem("Guest", identifier: TestAccessibilityID.AccountSwitcher.guestModeRow, in: switchAccount)
         guard self.waitForHittable(guestMode) else { return }
         guestMode.click()
 
-        // The avatar keeps its identifier and says it's browsing as a guest.
+        // The avatar keeps its identifier and says it is the Guest (#20).
         XCTAssertTrue(
-            self.waitFor(avatar, toMatch: self.labelContains("Guest mode"), "the avatar shows guest mode"),
-            "Picking Guest Mode should switch the avatar to guest mode"
+            self.waitFor(avatar, toMatch: self.labelContains("Guest"), "the avatar shows the Guest"),
+            "Picking the Guest should switch the avatar to the Guest"
         )
 
-        // Guest mode keeps the session, so the menu still offers Sign Out.
+        // The Guest keeps the session, so the menu still offers Sign Out.
         guard self.openAccountMenu() else { return }
         let signOut = self.menuItem("Sign Out", identifier: TestAccessibilityID.AccountSwitcher.signOutButton)
-        XCTAssertTrue(signOut.exists, "The guest-mode menu should still offer Sign Out")
+        XCTAssertTrue(signOut.exists, "The Guest menu should still offer Sign Out")
 
         let guestSwitchAccount = self.openSubmenu("Switch Account")
         let accountRow = self.menuItem("Test User", identifier: TestAccessibilityID.AccountSwitcher.accountRow(index: 0), in: guestSwitchAccount)
@@ -258,7 +258,7 @@ final class AccountSwitcherUITests: SpectoUITestCase {
 
         XCTAssertTrue(
             self.waitFor(avatar, toMatch: self.labelContains("Test User"), "the avatar names Test User again"),
-            "Picking the account should leave guest mode"
+            "Picking the account should leave the Guest"
         )
     }
 
