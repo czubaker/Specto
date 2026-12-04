@@ -110,7 +110,7 @@ struct QueueView: View {
                         isCurrentTrack: index == self.playerService.activePlaybackQueueIndex,
                         index: index,
                         isSuggested: entry.source == .suggested,
-                        allowsLikeActions: self.authService.hasPersonalAccount,
+                        allowsLikeActions: self.authService.hasLibrary,
                         playerService: self.playerService,
                         onRemove: {
                             self.playerService.removeFromQueue(entryIDs: [entry.id])

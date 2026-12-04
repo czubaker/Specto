@@ -226,7 +226,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     /// account is signed in, and nil (keep the last snapshot) while it is still loading.
     private var appIntentsLibrary: AppIntentsLibrary? {
         guard !self.authService.state.isInitializing else { return nil }
-        guard self.authService.hasPersonalAccount else { return .empty }
+        guard self.authService.hasLibrary else { return .empty }
         guard let libraryViewModel = self.libraryViewModel, libraryViewModel.loadingState == .loaded else {
             return nil
         }
@@ -868,7 +868,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             canZoomOut: isGridOnScreen && YouTubeGridZoom.zoomedOut(from: zoom) != nil,
             canRefresh: self.settings.appSource == .video || MusicPageRefresh.shared.canRefresh,
             supportsCommandBar: self.supportsCommandBarUI,
-            canCreatePlaylist: self.settings.appSource == .music && self.hasPersonalAccount && !self.toolbarState.isCreatingPlaylist,
+            canCreatePlaylist: self.settings.appSource == .music && self.authService.hasLibrary && !self.toolbarState.isCreatingPlaylist,
             lyrics: self.settings.appSource == .video ? self.watchPageLyricsMenuState : nil
         )
     }
@@ -1214,7 +1214,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     }
 
     private func requiresSignIn(_ item: NavigationItem) -> Bool {
-        item.requiresSignIn && !self.hasPersonalAccount
+        item.requiresSignIn && !self.authService.hasLibrary
     }
 
     private func signInRequiredView(for item: NavigationItem) -> some View {
@@ -1265,6 +1265,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             if !isReauthTransition {
                 self.normalizeGuestSelections()
                 self.accountService.clearAccounts()
+                GuestLibraryScopes.enter()
             }
             if shouldRefreshGuestContent {
                 self.scheduleGuestContentRefresh()
@@ -1276,6 +1277,9 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             self.guestRefreshTask = nil
             let shouldRefreshAuthenticatedContent = oldState == .loggingIn || oldState == .loggedOut
             if shouldRefreshAuthenticatedContent {
+                if !self.authService.isGuestModeEnabled {
+                    GuestLibraryScopes.leave()
+                }
                 // Replace any mounted guest/expired models so in-flight responses
                 // cannot populate the authenticated shell after login or reauth.
                 self.client.resetSessionStateForAccountSwitch()
@@ -1396,7 +1400,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     }
 
     private func normalizeGuestSelections() {
-        if self.navigationSelection?.requiresSignIn == true {
+        if self.navigationSelection?.requiresSignIn == true, !self.authService.hasLibrary {
             self.navigationSelection = .home
         }
         if self.youtubeNavigationSelection?.requiresSignIn == true {
@@ -1448,6 +1452,14 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         await self.moodsAndGenresViewModel?.refresh()
         await self.newReleasesViewModel?.refresh()
         await self.youtubeStore.refreshGuestContent()
+        // Seed the Guest's likes and library so the player bar and menus show
+        // them before those tabs are opened, as the signed-in path does.
+        if self.authService.usesGuestLibrary {
+            await self.likedMusicViewModel?.ensureLoaded()
+            if let libraryViewModel = self.libraryViewModel, libraryViewModel.loadingState == .idle {
+                await libraryViewModel.load()
+            }
+        }
         self.podcastsAvailability.activateAccount(nil)
         if self.podcastsAvailability.availability != .unavailable {
             await self.podcastsViewModel?.refresh()

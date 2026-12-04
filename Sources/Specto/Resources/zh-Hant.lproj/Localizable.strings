@@ -68,7 +68,6 @@
 "Bass Booster" = "低音增強";
 "Bass Reducer" = "低音削減";
 "Behavior" = "行為";
-"Browse without personalization" = "以非個人化方式瀏覽";
 "Built with SwiftUI for a true macOS experience" = "使用 SwiftUI 打造，帶來純正的 macOS 體驗";
 "Calculating..." = "正在計算…";
 "Cancel" = "取消";
@@ -140,7 +139,6 @@
 "Double-tap to retry" = "點兩下以重試";
 "Double-tap to retry loading accounts" = "點兩下以重新載入帳號";
 "Double-tap to switch accounts" = "點兩下以切換帳號";
-"Double-tap to switch accounts or guest mode" = "點兩下以切換帳號或訪客模式";
 "Double-tap to switch to this account" = "點兩下以切換至此帳號";
 "Downloading" = "正在下載";
 "Drag to reorder" = "拖曳以重新排序";
@@ -159,7 +157,6 @@
 "Equalizer" = "等化器";
 "Equalizer is processing Specto's audio output." = "等化器正在處理 Specto 的音訊輸出。";
 "Error: %@" = "錯誤：%@";
-"Exit Guest Mode" = "結束訪客模式";
 "Expand Ask Gemini" = "展開詢問 Gemini";
 "Explain lyrics with AI" = "用 AI 解讀歌詞";
 "Explicit" = "限制級";
@@ -191,10 +188,6 @@
 "Glow" = "光暈";
 "Go to Album" = "前往專輯";
 "Go to Artist" = "前往藝人";
-"Guest Mode" = "訪客模式";
-"Guest Mode, browse without personalization" = "訪客模式，以非個人化方式瀏覽";
-"Guest mode. Sign in for your library." = "訪客模式。登入以使用你的音樂庫。";
-"Guest mode. Switch back to your account." = "訪客模式。切換回你的帳號。";
 "Haptic Feedback" = "觸覺回饋";
 "Hidden" = "已隱藏";
 "Hide Lyrics" = "隱藏歌詞";
@@ -1053,3 +1046,6 @@
 "Original" = "原聲";
 "Audio and Captions" = "音訊和字幕";
 "Use for This Channel" = "用於此頻道";
+"Guest" = "訪客";
+"Library on this Mac" = "此 Mac 上的音樂庫";
+"Use Google Account" = "使用 Google 帳號";

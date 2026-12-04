@@ -62,7 +62,6 @@
 "Bass Booster" = "Bassverstärker";
 "Bass Reducer" = "Bassreduzierung";
 "Behavior" = "Verhalten";
-"Browse without personalization" = "Ohne Personalisierung durchsuchen";
 "Built with SwiftUI for a true macOS experience" = "Mit SwiftUI für ein echtes macOS-Erlebnis entwickelt";
 "Calculating..." = "Wird berechnet…";
 "Cancel" = "Abbrechen";
@@ -133,7 +132,6 @@
 "Double-tap to retry" = "Doppelklicken, um es erneut zu versuchen";
 "Double-tap to retry loading accounts" = "Doppelklicken, um das Laden der Accounts erneut zu versuchen";
 "Double-tap to switch accounts" = "Doppelklicken, um Accounts zu wechseln";
-"Double-tap to switch accounts or guest mode" = "Doppelklicken, um Accounts oder den Gastmodus zu wechseln";
 "Double-tap to switch to this account" = "Doppelklicken, um zu diesem Account zu wechseln";
 "Downloading" = "Wird geladen";
 "Drag to reorder" = "Zum Neuanordnen ziehen";
@@ -154,7 +152,6 @@
 "Equalizer" = "Equalizer";
 "Equalizer is processing Specto's audio output." = "Der Equalizer verarbeitet die Audioausgabe von Specto.";
 "Error: %@" = "Fehler: %@";
-"Exit Guest Mode" = "Gastmodus beenden";
 "Explain lyrics with AI" = "Songtexte mit KI erklären";
 "Explicit" = "Explizit";
 "Explore" = "Entdecken";
@@ -185,10 +182,6 @@
 "Glow" = "Leuchten";
 "Go to Album" = "Zum Album";
 "Go to Artist" = "Zum Interpreten";
-"Guest Mode" = "Gastmodus";
-"Guest Mode, browse without personalization" = "Gastmodus, ohne Personalisierung durchsuchen";
-"Guest mode. Sign in for your library." = "Gastmodus. Melde dich an, um deine Mediathek zu sehen.";
-"Guest mode. Switch back to your account." = "Gastmodus. Wechsle zurück zu deinem Account.";
 "Haptic Feedback" = "Haptisches Feedback";
 "Hidden" = "Ausgeblendet";
 "Hide Lyrics" = "Songtext ausblenden";
@@ -1055,3 +1048,6 @@
 "Original" = "Original";
 "Audio and Captions" = "Audio und Untertitel";
 "Use for This Channel" = "Für diesen Kanal verwenden";
+"Guest" = "Gast";
+"Library on this Mac" = "Mediathek auf diesem Mac";
+"Use Google Account" = "Google-Account verwenden";

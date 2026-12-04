@@ -62,7 +62,6 @@
 "Bass Booster" = "Узмацненне басаў";
 "Bass Reducer" = "Памяншэнне басаў";
 "Behavior" = "Паводзіны";
-"Browse without personalization" = "Праглядаць без персаналізацыі";
 "Built with SwiftUI for a true macOS experience" = "Створана на SwiftUI для сапраўднага вопыту macOS";
 "Calculating..." = "Падлік...";
 "Cancel" = "Скасаваць";
@@ -133,7 +132,6 @@
 "Double-tap to retry" = "Націсніце двойчы, каб паўтарыць";
 "Double-tap to retry loading accounts" = "Націсніце двойчы, каб паўторна загрузіць уліковыя запісы";
 "Double-tap to switch accounts" = "Націсніце двойчы, каб змяніць уліковы запіс";
-"Double-tap to switch accounts or guest mode" = "Націсніце двойчы, каб пераключыць уліковы запіс або гасцявы рэжым";
 "Double-tap to switch to this account" = "Націсніце двойчы, каб перайсці на гэты ўліковы запіс";
 "Downloading" = "Спампоўванне";
 "Drag to reorder" = "Перацягніце, каб змяніць парадак";
@@ -154,7 +152,6 @@
 "Equalizer" = "Эквалайзер";
 "Equalizer is processing Specto's audio output." = "Эквалайзер апрацоўвае гук Specto.";
 "Error: %@" = "Памылка: %@";
-"Exit Guest Mode" = "Выйсці з гасцявога рэжыму";
 "Explain lyrics with AI" = "Растлумачыць тэкст песні з дапамогай ШІ";
 "Explicit" = "Нецэнзурнае";
 "Explore" = "Агляд";
@@ -185,10 +182,6 @@
 "Glow" = "Ззянне";
 "Go to Album" = "Перайсці да альбома";
 "Go to Artist" = "Перайсці да выканаўцы";
-"Guest Mode" = "Гасцявы рэжым";
-"Guest Mode, browse without personalization" = "Гасцявы рэжым, прагляд без персаналізацыі";
-"Guest mode. Sign in for your library." = "Гасцявы рэжым. Увайдзіце, каб адкрыць сваю бібліятэку.";
-"Guest mode. Switch back to your account." = "Гасцявы рэжым. Вярніцеся ў свой уліковы запіс.";
 "Haptic Feedback" = "Тактыльны водгук";
 "Hidden" = "Схавана";
 "Hide Lyrics" = "Схаваць тэкст песні";
@@ -1055,3 +1048,6 @@
 "Original" = "Арыгінал";
 "Audio and Captions" = "Аўдыя і субцітры";
 "Use for This Channel" = "Ужываць для гэтага канала";
+"Guest" = "Госць";
+"Library on this Mac" = "Бібліятэка на гэтым Mac";
+"Use Google Account" = "Выкарыстаць уліковы запіс Google";

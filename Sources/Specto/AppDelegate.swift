@@ -30,6 +30,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Set by SpectoApp after initialization.
     weak var playerService: PlayerService?
     weak var scrobblingCoordinator: ScrobblingCoordinator?
+    /// Records the Guest's listening history; owned here for the app's lifetime.
+    private(set) var guestHistoryRecorder: GuestHistoryRecorder?
+
+    /// Loads the Guest's library before any view asks for a like status, and
+    /// starts recording the Guest's plays (ADR-0069).
+    func startGuestLibrary(playerService: PlayerService, authService: AuthService) {
+        GuestLibrary.shared.loadIfNeeded()
+        guard self.guestHistoryRecorder == nil else { return }
+        let recorder = GuestHistoryRecorder(playerService: playerService, authService: authService)
+        recorder.start()
+        self.guestHistoryRecorder = recorder
+    }
 
     /// URLs received before the SwiftUI scene is ready to observe deep links.
     private var pendingOpenURLs: [URL] = []
@@ -71,6 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_: Notification) {
         // Save queue for persistence on next launch
         self.playerService?.saveQueueForPersistence()
+        GuestLibrary.shared.flush()
         DiagnosticsLogger.player.info("Application will terminate - saved queue for persistence")
     }
 
@@ -221,7 +234,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // toggle; disabled when nothing is playing. A disliked track also reads
         // "Like" — clicking replaces the dislike with a like, matching the player
         // bar (the dock has no dislike affordance).
-        let canMutateAccount = self.playerService?.canPerformAccountMutation == true
+        let canMutateAccount = self.playerService?.canRateTracks == true
         let isLiked = canMutateAccount && self.playerService?.currentTrackLikeStatus == .like
         let likeItem = NSMenuItem(
             title: isLiked ? String(localized: "Unlike") : String(localized: "Like"),

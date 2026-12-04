@@ -62,7 +62,6 @@
 "Bass Booster" = "Wzmocnienie basów";
 "Bass Reducer" = "Redukcja basów";
 "Behavior" = "Zachowanie";
-"Browse without personalization" = "Przeglądaj bez personalizacji";
 "Built with SwiftUI for a true macOS experience" = "Stworzone w SwiftUI dla prawdziwie macOS-owego doświadczenia";
 "Calculating..." = "Obliczanie…";
 "Cancel" = "Anuluj";
@@ -133,7 +132,6 @@
 "Double-tap to retry" = "Kliknij dwukrotnie, aby spróbować ponownie";
 "Double-tap to retry loading accounts" = "Kliknij dwukrotnie, aby ponownie spróbować wczytać konta";
 "Double-tap to switch accounts" = "Kliknij dwukrotnie, aby przełączyć konto";
-"Double-tap to switch accounts or guest mode" = "Kliknij dwukrotnie, aby przełączyć konto lub tryb gościa";
 "Double-tap to switch to this account" = "Kliknij dwukrotnie, aby przełączyć się na to konto";
 "Downloading" = "Pobieranie";
 "Drag to reorder" = "Przeciągnij, aby zmienić kolejność";
@@ -154,7 +152,6 @@
 "Equalizer" = "Korektor";
 "Equalizer is processing Specto's audio output." = "Korektor przetwarza wyjście audio Specto.";
 "Error: %@" = "Błąd: %@";
-"Exit Guest Mode" = "Wyjdź z trybu gościa";
 "Explain lyrics with AI" = "Wyjaśniaj teksty piosenek za pomocą AI";
 "Explicit" = "Treści nieodpowiednie";
 "Explore" = "Eksploruj";
@@ -185,10 +182,6 @@
 "Glow" = "Poświata";
 "Go to Album" = "Przejdź do albumu";
 "Go to Artist" = "Przejdź do artysty";
-"Guest Mode" = "Tryb gościa";
-"Guest Mode, browse without personalization" = "Tryb gościa, przeglądaj bez personalizacji";
-"Guest mode. Sign in for your library." = "Tryb gościa. Zaloguj się, aby uzyskać dostęp do swojej biblioteki.";
-"Guest mode. Switch back to your account." = "Tryb gościa. Wróć do swojego konta.";
 "Haptic Feedback" = "Informacja haptyczna";
 "Hidden" = "Ukryte";
 "Hide Lyrics" = "Ukryj tekst";
@@ -1055,3 +1048,6 @@
 "Original" = "Oryginał";
 "Audio and Captions" = "Dźwięk i napisy";
 "Use for This Channel" = "Używaj na tym kanale";
+"Guest" = "Gość";
+"Library on this Mac" = "Biblioteka na tym Macu";
+"Use Google Account" = "Użyj konta Google";

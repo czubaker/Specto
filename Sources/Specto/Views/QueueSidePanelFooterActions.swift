@@ -38,7 +38,7 @@ struct QueueFooterActions: View {
     @State private var isSavingPlaylist = false
 
     private var canSaveQueueAsPlaylist: Bool {
-        self.authService.hasPersonalAccount
+        self.authService.hasLibrary
             && !self.playerService.queue.isEmpty
             && !self.isSavingPlaylist
             && self.playerService.ytMusicClient != nil
@@ -117,7 +117,7 @@ struct QueueFooterActions: View {
     }
 
     private func presentSaveQueueAsPlaylistDialog() {
-        guard self.authService.hasPersonalAccount, !self.isSavingPlaylist else { return }
+        guard self.authService.hasLibrary, !self.isSavingPlaylist else { return }
         let songs = self.playerService.queue
         guard !songs.isEmpty else { return }
         let owner = self.playerService.currentAccountMutationOwner
@@ -161,7 +161,7 @@ struct QueueFooterActions: View {
         songs: [Song],
         owner: MusicAccountMutationOwner
     ) async {
-        guard self.authService.hasPersonalAccount,
+        guard self.authService.hasLibrary,
               self.playerService.acceptsAccountMutationOwner(owner),
               !self.isSavingPlaylist
         else { return }

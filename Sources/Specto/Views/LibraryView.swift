@@ -50,6 +50,7 @@ enum LibraryFilter: String, CaseIterable, Identifiable {
 struct LibraryView: View {
     @State var viewModel: LibraryViewModel
     @Environment(PlayerService.self) private var playerService
+    @Environment(AuthService.self) private var authService
     @Environment(\.usesLegacyMacOS15UI) private var usesLegacyMacOS15UI
     @State private var networkMonitor = NetworkMonitor.shared
 
@@ -63,7 +64,8 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack(path: self.$navigationPath) {
             Group {
-                if !self.networkMonitor.isConnected {
+                // The Guest's library is on this Mac, so it stays readable offline.
+                if !self.networkMonitor.isConnected, !self.authService.usesGuestLibrary {
                     ErrorView(
                         title: String(localized: "No Connection"),
                         message: String(localized: "Please check your internet connection and try again.")
@@ -84,6 +86,13 @@ struct LibraryView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Here rather than on the chips, which aren't on screen while the
+            // library loads: signing out mid-load must still leave Uploads.
+            .onChange(of: self.filterOptions) { _, options in
+                if !options.contains(self.selectedFilter) {
+                    self.selectedFilter = .all
+                }
+            }
             .localizedNavigationTitle("Library")
             .swipeBackNavigationDestination(for: Playlist.self) { playlist in
                 if !self.usesLegacyMacOS15UI, #available(macOS 26.0, *) {
@@ -169,8 +178,14 @@ struct LibraryView: View {
         ChipBar(
             String(localized: "Filter"),
             selection: self.$selectedFilter.animation(.easeInOut(duration: 0.2)),
-            options: LibraryFilter.allCases
+            options: self.filterOptions
         ) { $0.displayName }
+    }
+
+    /// The Guest has no uploads (ADR-0069).
+    private var filterOptions: [LibraryFilter] {
+        guard self.authService.usesGuestLibrary else { return LibraryFilter.allCases }
+        return LibraryFilter.allCases.filter { $0 != .uploads }
     }
 
     /// All library items combined and filtered.
@@ -584,6 +599,7 @@ enum LibraryItem: Identifiable {
     let authService = AuthService()
     let client = YTMusicClient(authService: authService, webKitManager: .shared)
     LibraryView(viewModel: LibraryViewModel(client: client))
+        .environment(authService)
         .environment(PlayerService())
         .environment(FavoritesManager.shared)
 }

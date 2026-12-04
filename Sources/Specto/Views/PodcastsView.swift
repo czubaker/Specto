@@ -387,7 +387,7 @@ struct PodcastShowView: View {
                         .controlSize(.large)
                     }
 
-                    if self.authService.hasPersonalAccount {
+                    if self.authService.hasLibrary {
                         // Add to Library button
                         Button {
                             Task {

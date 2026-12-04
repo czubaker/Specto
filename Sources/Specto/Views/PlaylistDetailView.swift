@@ -41,8 +41,8 @@ struct PlaylistDetailView: View {
         self.libraryMutationActivity.isActive
     }
 
-    var hasPersonalAccount: Bool {
-        self.authService.hasPersonalAccount
+    var hasLibrary: Bool {
+        self.authService.hasLibrary
     }
 
     private let logger = DiagnosticsLogger.ai
@@ -300,7 +300,7 @@ struct PlaylistDetailView: View {
             isAlbum: isAlbum,
             subtitle: self.trackArtistsDisplay(for: track, fallbackAuthor: author),
             artists: self.trackArtists(for: track, fallbackAuthor: author),
-            allowsLikeActions: self.hasPersonalAccount,
+            allowsLikeActions: self.hasLibrary,
             onPlay: play,
             menu: {
                 self.trackContextMenu(track, play: play)

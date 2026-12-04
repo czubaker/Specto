@@ -62,7 +62,6 @@
 "Bass Booster" = "Refuerzo de graves";
 "Bass Reducer" = "Reducción de graves";
 "Behavior" = "Comportamiento";
-"Browse without personalization" = "Explorar sin personalización";
 "Built with SwiftUI for a true macOS experience" = "Creado con SwiftUI para una experiencia macOS auténtica";
 "Calculating..." = "Calculando…";
 "Cancel" = "Cancelar";
@@ -133,7 +132,6 @@
 "Double-tap to retry" = "Haz doble clic para volver a intentarlo";
 "Double-tap to retry loading accounts" = "Haz doble clic para reintentar cargar las cuentas";
 "Double-tap to switch accounts" = "Haz doble clic para cambiar de cuenta";
-"Double-tap to switch accounts or guest mode" = "Haz doble clic para cambiar de cuenta o al modo Invitado";
 "Double-tap to switch to this account" = "Haz doble clic para cambiar a esta cuenta";
 "Downloading" = "Descargando";
 "Drag to reorder" = "Arrastra para reordenar";
@@ -154,7 +152,6 @@
 "Equalizer" = "Ecualizador";
 "Equalizer is processing Specto's audio output." = "El ecualizador está procesando la salida de audio de Specto.";
 "Error: %@" = "Error: %@";
-"Exit Guest Mode" = "Salir del modo Invitado";
 "Explain lyrics with AI" = "Explicar letras con IA";
 "Explicit" = "Explícito";
 "Explore" = "Explorar";
@@ -185,10 +182,6 @@
 "Glow" = "Brillo";
 "Go to Album" = "Ir al álbum";
 "Go to Artist" = "Ir al artista";
-"Guest Mode" = "Modo Invitado";
-"Guest Mode, browse without personalization" = "Modo Invitado, explora sin personalización";
-"Guest mode. Sign in for your library." = "Modo Invitado. Inicia sesión para acceder a tu biblioteca.";
-"Guest mode. Switch back to your account." = "Modo Invitado. Vuelve a tu cuenta.";
 "Haptic Feedback" = "Retroalimentación háptica";
 "Hidden" = "Oculto";
 "Hide Lyrics" = "Ocultar letras";
@@ -1055,3 +1048,6 @@
 "Original" = "Original";
 "Audio and Captions" = "Audio y subtítulos";
 "Use for This Channel" = "Usar en este canal";
+"Guest" = "Invitado";
+"Library on this Mac" = "Biblioteca en este Mac";
+"Use Google Account" = "Usar cuenta de Google";

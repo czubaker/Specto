@@ -29,7 +29,7 @@ struct QueueSidePanelView: View {
                     isPlaying: self.playerService.isPlaying,
                     favoritesManager: self.favoritesManager,
                     likeStatusManager: self.likeStatusManager,
-                    allowsLikeActions: self.authService.hasPersonalAccount,
+                    allowsLikeActions: self.authService.hasLibrary,
                     likeStatusEvent: self.likeStatusManager.lastLikeEvent,
                     onSelect: { entryID in
                         let reservation = self.playerService.reserveMusicPlaybackIntent()

@@ -80,7 +80,7 @@ final class AppIntentsBridge {
     }
 
     private var isAuthInitializing: () -> Bool = { true }
-    private var hasPersonalAccount: () -> Bool = { false }
+    private var hasLibrary: () -> Bool = { false }
     private var isStartupComplete = false
     private var showMainWindowHandler: (() -> Void)?
     private var transportHandler: (RemoteMusicCommandPayload) -> Bool = { _ in false }
@@ -91,14 +91,14 @@ final class AppIntentsBridge {
         playerService: PlayerService,
         client: any YTMusicClientProtocol,
         isAuthInitializing: @escaping () -> Bool,
-        hasPersonalAccount: @escaping () -> Bool,
+        hasLibrary: @escaping () -> Bool,
         transportHandler: @escaping (RemoteMusicCommandPayload) -> Bool,
         libraryDidChange: @escaping (AppIntentsLibrary) -> Void = { _ in }
     ) {
         self.playerService = playerService
         self.client = client
         self.isAuthInitializing = isAuthInitializing
-        self.hasPersonalAccount = hasPersonalAccount
+        self.hasLibrary = hasLibrary
         self.transportHandler = transportHandler
         self.libraryDidChange = libraryDidChange
     }
@@ -117,7 +117,7 @@ final class AppIntentsBridge {
             playerService: playerService,
             client: client,
             isAuthInitializing: { [authService] in authService.state.isInitializing },
-            hasPersonalAccount: { [authService] in authService.hasPersonalAccount },
+            hasLibrary: { [authService] in authService.hasLibrary },
             transportHandler: { NowPlayingManager.shared.handleAppIntentCommand($0) },
             libraryDidChange: { library in
                 spotlightIndexer?.update(library)
@@ -145,9 +145,9 @@ final class AppIntentsBridge {
         self.playerService != nil && self.isStartupComplete && !self.isAuthInitializing()
     }
 
-    /// Whether a personal YouTube Music account is signed in (not guest mode).
-    var isSignedIn: Bool {
-        self.hasPersonalAccount()
+    /// Whether likes and the library are available: a Google account or the Guest.
+    var canUseLibrary: Bool {
+        self.hasLibrary()
     }
 
     /// Waits for a cold launch to reach `isReady`. Returns false on timeout or cancellation.
@@ -194,7 +194,7 @@ final class AppIntentsBridge {
         guard self.isReady, let playerService, let track = playerService.currentTrack else {
             throw AppIntentsError.nothingPlaying
         }
-        guard playerService.canPerformAccountMutation else {
+        guard playerService.canRateTracks else {
             throw AppIntentsError.signInRequired
         }
         // A pending rating already shows optimistically, so wait on the serialized path instead of trusting it.
@@ -257,7 +257,7 @@ final class AppIntentsBridge {
         // Checked once startup has restored sign-in state, but before the window comes forward.
         if LikedMusicPlaylist.matches(id: playlist.id) {
             guard await self.waitUntilReady() else { throw AppIntentsError.notReady }
-            guard self.isSignedIn else { throw AppIntentsError.signInRequired }
+            guard self.canUseLibrary else { throw AppIntentsError.signInRequired }
         }
         let (playerService, client) = try await self.preparePlayback()
         self.logger.info("Playing playlist \(playlist.id)")

@@ -386,6 +386,8 @@ final class SongLikeStatusManager {
         client overrideClient: (any YTMusicClientProtocol)? = nil,
         visibleBaseline: LikeStatus? = nil
     ) -> Task<LikeStatus, Never> {
+        // The client only sends the ID; the Guest library stores the title and artwork.
+        GuestLibrary.shared.rememberSong(song)
         let resolvedAccountID = accountID.map(Self.resolvedAccountID) ?? self.activeAccountID
         let key = Self.ratingMutationKey(
             accountID: resolvedAccountID,
@@ -780,7 +782,14 @@ final class SongLikeStatusManager {
     }
 
     func status(for videoId: String, accountID: String?) -> LikeStatus? {
-        self.statusCacheByAccount[Self.resolvedAccountID(accountID)]?[videoId]
+        let resolvedAccountID = Self.resolvedAccountID(accountID)
+        if let cached = self.statusCacheByAccount[resolvedAccountID]?[videoId] {
+            return cached
+        }
+        // The Guest's ratings live on this Mac, so a cache miss is answered there.
+        guard resolvedAccountID == Self.guestAccountID else { return nil }
+        let guestStatus = GuestLibrary.shared.likeStatus(videoId: videoId)
+        return guestStatus == .indifferent ? nil : guestStatus
     }
 
     private func setStatus(_ status: LikeStatus, for videoId: String, accountID: String) {

@@ -11,7 +11,7 @@ struct LikeDislikeContextMenu: View {
     @Environment(AuthService.self) private var authService
 
     var body: some View {
-        if self.authService.hasPersonalAccount {
+        if self.authService.hasLibrary {
             self.menuItems
         }
     }
@@ -99,7 +99,7 @@ struct AddToPlaylistContextMenu: View {
     }
 
     var body: some View {
-        if self.authService.hasPersonalAccount {
+        if self.authService.hasLibrary {
             self.menu
         }
     }
@@ -233,6 +233,7 @@ struct AddToPlaylistContextMenu: View {
     private func presentCreatePlaylistDialog() {
         guard !self.isCreatingPlaylist else { return }
         let owner = self.playerService.currentAccountMutationOwner
+        GuestLibrary.shared.rememberSong(self.song)
 
         SongActionsHelper.presentCreatePlaylistDialog(
             informativeText: "Create a private playlist and add \"\(self.song.title)\" to it.",

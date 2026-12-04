@@ -47,7 +47,7 @@ extension PlayerService {
     ///   failed), or nil when there is no track or account to rate with.
     @discardableResult
     func rateCurrentTrack(_ newStatus: LikeStatus) -> Task<LikeStatus, Never>? {
-        guard self.canPerformAccountMutation else {
+        guard self.canRateTracks else {
             self.logger.info("Ignoring rating request while signed out")
             return nil
         }

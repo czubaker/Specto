@@ -109,7 +109,7 @@ struct TopSongsView: View {
                     }
 
                     // Favorite toggle
-                    LikeButton(song: song, isRowHovered: isHovered, allowsActions: self.authService.hasPersonalAccount)
+                    LikeButton(song: song, isRowHovered: isHovered, allowsActions: self.authService.hasLibrary)
 
                     // Duration
                     Text(song.durationDisplay)

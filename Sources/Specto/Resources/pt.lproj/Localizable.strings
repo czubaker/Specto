@@ -62,7 +62,6 @@
 "Bass Booster" = "Reforço de graves";
 "Bass Reducer" = "Redução de graves";
 "Behavior" = "Comportamento";
-"Browse without personalization" = "Explorar sem personalização";
 "Built with SwiftUI for a true macOS experience" = "Criado com SwiftUI para uma verdadeira experiência no macOS";
 "Calculating..." = "A calcular…";
 "Cancel" = "Cancelar";
@@ -133,7 +132,6 @@
 "Double-tap to retry" = "Faça duplo clique para tentar novamente";
 "Double-tap to retry loading accounts" = "Faça duplo clique para tentar carregar as contas novamente";
 "Double-tap to switch accounts" = "Faça duplo clique para mudar de conta";
-"Double-tap to switch accounts or guest mode" = "Faça duplo clique para alternar entre contas ou o modo convidado";
 "Double-tap to switch to this account" = "Faça duplo clique para mudar para esta conta";
 "Downloading" = "A transferir";
 "Drag to reorder" = "Arraste para reordenar";
@@ -154,7 +152,6 @@
 "Equalizer" = "Equalizador";
 "Equalizer is processing Specto's audio output." = "O equalizador está a processar a saída de áudio do Specto.";
 "Error: %@" = "Erro: %@";
-"Exit Guest Mode" = "Sair do modo convidado";
 "Explain lyrics with AI" = "Explicar letras com IA";
 "Explicit" = "Explícito";
 "Explore" = "Explorar";
@@ -185,10 +182,6 @@
 "Glow" = "Brilho";
 "Go to Album" = "Ir para o álbum";
 "Go to Artist" = "Ir para o artista";
-"Guest Mode" = "Modo convidado";
-"Guest Mode, browse without personalization" = "Modo convidado, explore sem personalização";
-"Guest mode. Sign in for your library." = "Modo convidado. Inicie sessão para aceder à sua biblioteca.";
-"Guest mode. Switch back to your account." = "Modo convidado. Volte à sua conta.";
 "Haptic Feedback" = "Resposta háptica";
 "Hidden" = "Oculto";
 "Hide Lyrics" = "Ocultar letras";
@@ -1055,3 +1048,6 @@
 "Original" = "Original";
 "Audio and Captions" = "Áudio e legendas";
 "Use for This Channel" = "Usar neste canal";
+"Guest" = "Convidado";
+"Library on this Mac" = "Biblioteca neste Mac";
+"Use Google Account" = "Usar conta Google";

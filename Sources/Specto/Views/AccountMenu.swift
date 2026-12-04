@@ -170,10 +170,13 @@ enum AccountMenuContent {
     private static func accountEntries(for state: AccountMenuState) -> [AccountMenuEntry] {
         switch state.account {
         case .signedOut:
-            return [.button(.signIn, title: String(localized: "Sign In"), systemImage: "person.crop.circle.badge.plus")]
+            return [
+                .header(title: String(localized: "Guest"), subtitle: String(localized: "Library on this Mac")),
+                .button(.signIn, title: String(localized: "Sign In"), systemImage: "person.crop.circle.badge.plus"),
+            ]
         case .guest:
             return [
-                .header(title: String(localized: "Guest Mode"), subtitle: String(localized: "Browse without personalization")),
+                .header(title: String(localized: "Guest"), subtitle: String(localized: "Library on this Mac")),
                 self.switchAccountMenu(for: state),
                 self.signOutButton(for: state),
             ]
@@ -195,7 +198,7 @@ enum AccountMenuContent {
         }
     }
 
-    /// Every account, the current one checked, then Guest Mode.
+    /// Every account, the current one checked, then the Guest.
     private static func switchAccountMenu(for state: AccountMenuState) -> AccountMenuEntry {
         let isGuest = state.account == .guest
         var currentID: String?
@@ -217,8 +220,8 @@ enum AccountMenuContent {
         }
         entries.append(.toggle(
             .guestMode,
-            title: String(localized: "Guest Mode"),
-            subtitle: String(localized: "Browse without personalization"),
+            title: String(localized: "Guest"),
+            subtitle: String(localized: "Library on this Mac"),
             isOn: isGuest,
             accessibilityID: AccessibilityID.AccountSwitcher.guestModeRow
         ))
@@ -341,18 +344,15 @@ struct AccountMenuButton: View {
 
     private var helpText: String {
         switch self.state.account {
-        case .signedOut: String(localized: "Sign In")
-        case .guest: String(localized: "Guest Mode")
+        case .signedOut, .guest: String(localized: "Guest")
         case let .personal(current, _, _): current?.name ?? String(localized: "Account")
         }
     }
 
     private var accessibilityLabel: String {
         switch self.state.account {
-        case .signedOut:
-            return String(localized: "Guest mode. Sign in for your library.")
-        case .guest:
-            return String(localized: "Guest mode. Switch back to your account.")
+        case .signedOut, .guest:
+            return [String(localized: "Guest"), String(localized: "Library on this Mac")].joined(separator: ", ")
         case let .personal(current, _, _):
             guard let current else { return String(localized: "Loading account") }
             return [current.name, current.handle].compactMap(\.self).joined(separator: ", ")

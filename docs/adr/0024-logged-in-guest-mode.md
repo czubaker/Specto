@@ -2,7 +2,12 @@
 
 ## Status
 
-Accepted
+Accepted. Its purpose, browsing without personalization, is superseded by
+[ADR-0069](0069-guest-library-on-this-mac.md): the Guest is now a profile that
+keeps a library on this Mac. The mechanics below still hold, except that
+likes, playlists, the Library, History, and favorites are now gated on
+`hasLibrary` (a Google account or the Guest) rather than `hasPersonalAccount`.
+`hasPersonalAccount` still gates what only a Google account provides.
 
 ## Context
 
