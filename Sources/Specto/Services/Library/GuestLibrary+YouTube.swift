@@ -77,7 +77,8 @@ extension GuestLibrary {
     // MARK: - Watch Later
 
     var watchLaterVideos: [YouTubeVideo] {
-        self.youTubeSnapshot.watchLater.map { $0.video.video(watchedPercent: self.watchedPercent(videoId: $0.video.videoId)) }
+        let percents = self.watchedPercents
+        return self.youTubeSnapshot.watchLater.map { $0.video.video(watchedPercent: percents[$0.video.videoId]) }
     }
 
     func isInWatchLater(videoId: String) -> Bool {
@@ -240,6 +241,17 @@ extension GuestLibrary {
 
     var watchEntries: [GuestWatchEntry] {
         self.historySnapshot.videoEntries
+    }
+
+    /// How far each watched video got, for lists that show many at once.
+    var watchedPercents: [String: Int] {
+        var percents: [String: Int] = [:]
+        for entry in self.historySnapshot.videoEntries where percents[entry.video.videoId] == nil {
+            if let percent = entry.watchedPercent {
+                percents[entry.video.videoId] = percent
+            }
+        }
+        return percents
     }
 
     func watchedPercent(videoId: String) -> Int? {

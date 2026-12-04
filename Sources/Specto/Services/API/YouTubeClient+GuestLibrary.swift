@@ -39,9 +39,8 @@ extension YouTubeClient {
             guard let playlist = self.guestLibrary.videoPlaylist(id: id) else {
                 throw YTMusicError.apiError(message: "Playlist not found", code: 404)
             }
-            let videos = playlist.entries.map {
-                $0.video.video(watchedPercent: self.guestLibrary.watchedPercent(videoId: $0.video.videoId))
-            }
+            let percents = self.guestLibrary.watchedPercents
+            let videos = playlist.entries.map { $0.video.video(watchedPercent: percents[$0.video.videoId]) }
             self.guestRepairVideoPlaceholders(videos)
             return Self.guestDetail(id: playlist.id, title: playlist.title, videos: videos)
         }

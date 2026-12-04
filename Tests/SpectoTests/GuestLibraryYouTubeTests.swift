@@ -170,6 +170,9 @@ struct GuestLibraryYouTubeTests {
         #expect(library.watchEntries.first?.position == 120)
         #expect(library.watchedPercent(videoId: "a") == 20)
         #expect(library.watchedPercent(videoId: "b") == nil)
+        library.addToWatchLater(self.video("b"))
+        library.addToWatchLater(self.video("a"))
+        #expect(library.watchLaterVideos.map(\.watchedPercent) == [20, nil])
     }
 
     @Test("Playback resumes only when the video was left partway")
