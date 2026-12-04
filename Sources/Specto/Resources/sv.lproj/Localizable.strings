@@ -1051,6 +1051,30 @@
 "Guest" = "Gäst";
 "Library on this Mac" = "Bibliotek på den här Macen";
 "Use Google Account" = "Använd Google-konto";
+
+// Specto tour (ADR-0067)
+"Two Apps in One" = "Två appar i en";
+"This button switches between YouTube Music and YouTube. Each keeps its own pages and player." = "Den här knappen växlar mellan YouTube Music och YouTube. Båda behåller sina egna sidor och sin spelare.";
+"Shortcut" = "Kortkommando";
+"Your Sections" = "Dina avsnitt";
+"Home, Explore, Library, and more. Tabs in Bar, in the account menu, picks which ones show here." = "Hem, Utforska, Bibliotek med mera. Välj vilka som visas här under Flikar i fältet i kontomenyn.";
+"Search Everything" = "Sök efter allt";
+"Songs, artists, albums, videos, and channels, from any page." = "Låtar, artister, album, videor och kanaler, från vilken sida som helst.";
+"Account and Settings" = "Konto och inställningar";
+"Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Logga in, byt konto, ändra utseendet och anpassa spelarfältet i den här menyn.";
+"Settings" = "Inställningar";
+"Your Player" = "Din spelare";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Spela, pausa och hoppa över här eller med tangentbordets mediatangenter. Högerklicka på fältet för att välja dess knappar.";
+"Play or pause" = "Spela eller pausa";
+"Space Bar" = "Mellanslag";
+"New in %@" = "Nytt i %@";
+"Skip Tour" = "Hoppa över rundturen";
+"%lld of %lld" = "%1$lld av %2$lld";
+"Got It" = "Uppfattat";
+"Show Me Around" = "Ta rundturen";
+"YouTube Music and YouTube in one Mac app." = "YouTube Music och YouTube i en Mac-app.";
+"The tour takes under a minute. Find it again in the Help menu." = "Rundturen tar mindre än en minut. Du hittar den igen i Hjälp-menyn.";
+"Specto Tour" = "Specto-rundtur";
 "Clear History" = "Rensa historik";
 "Remove from History" = "Ta bort från historiken";
 "Clear the history kept on this Mac?" = "Rensa historiken på den här Macen?";

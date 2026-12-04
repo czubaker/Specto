@@ -1051,6 +1051,30 @@
 "Guest" = "Hość";
 "Library on this Mac" = "Biblijateka na hetym Mac";
 "Use Google Account" = "Vykarystać ulikovy zapis Google";
+
+// Specto tour (ADR-0067)
+"Two Apps in One" = "Dźvie prahramy ŭ adnoj";
+"This button switches between YouTube Music and YouTube. Each keeps its own pages and player." = "Hetaja knopka pieraklučaje pamiž YouTube Music i YouTube. U kožnaj svaje staronki i prajhravalnik.";
+"Shortcut" = "Spałučeńnie kłaviš";
+"Your Sections" = "Vašy raździeły";
+"Home, Explore, Library, and more. Tabs in Bar, in the account menu, picks which ones show here." = "Hałoŭnaja, Ahlad, Biblijateka i inšaje. Što pakazvać tut, vybirajcie va «Układkach na paneli» ŭ mieniu ŭlikovaha zapisu.";
+"Search Everything" = "Šukajcie što zaŭhodna";
+"Songs, artists, albums, videos, and channels, from any page." = "Pieśni, vykanaŭcy, albomy, videa i kanały — z luboj staronki.";
+"Account and Settings" = "Ulikovy zapis i nałady";
+"Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Uvachodźcie, źmianiajcie ŭlikovyja zapisy, vyhlad i naładžvajcie panel prajhravalnika ŭ hetym mieniu.";
+"Settings" = "Nałady";
+"Your Player" = "Vaš prajhravalnik";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Prajhravajcie, staŭcie na paŭzu i pieramykajcie treki tut abo multymiedyjnymi kłavišami. Naciśnicie na panel pravaj knopkaj, kab vybrać jaje knopki.";
+"Play or pause" = "Prajhrać abo paŭza";
+"Space Bar" = "Prabieł";
+"New in %@" = "Novaje ŭ %@";
+"Skip Tour" = "Prapuścić tur";
+"%lld of %lld" = "%1$lld z %2$lld";
+"Got It" = "Zrazumieła";
+"Show Me Around" = "Pačać tur";
+"YouTube Music and YouTube in one Mac app." = "YouTube Music i YouTube u adnoj prahramie dla Mac.";
+"The tour takes under a minute. Find it again in the Help menu." = "Tur zajmaje mienš za chvilinu. Jaho možna znajści ŭ mieniu dapamohi.";
+"Specto Tour" = "Tur pa Specto";
 "Clear History" = "Ačyścić historyju";
 "Remove from History" = "Vydalić z historyi";
 "Clear the history kept on this Mac?" = "Ačyścić historyju na hetym Mac?";

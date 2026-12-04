@@ -42,6 +42,11 @@ extension EnvironmentValues {
 /// Main entry point for the Specto macOS application.
 @main
 struct SpectoApp: App {
+    /// Whether this is Specto's first launch here, for the tour (ADR-0067).
+    /// The first stored property, so it reads the preferences before anything
+    /// at launch writes them.
+    private let isFreshInstall = LaunchHistory.isFreshInstall
+
     /// App delegate for lifecycle management (background playback).
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @Environment(\.openWindow) private var openWindow
@@ -98,6 +103,7 @@ struct SpectoApp: App {
 
     init() {
         Bundle.enableAppLocalizationOverride()
+        AppTour.prepareAtLaunch()
 
         let auth = AuthService()
         let webkit = WebKitManager.shared
@@ -124,25 +130,7 @@ struct SpectoApp: App {
 
         // Create account service
         let account = AccountService(ytMusicClient: client, authService: auth, webKitManager: webkit)
-        let beginAccountBoundary: @MainActor @Sendable () -> Void = {
-            LibraryMutationActions.beginAccountBoundary()
-        }
-        let endAccountBoundary: @MainActor @Sendable () -> Void = {
-            LibraryMutationActions.endAccountBoundary()
-        }
-        let drainAccountBoundary: @MainActor @Sendable () async -> Void = {
-            await LibraryMutationActions.awaitAccountBoundaryDrain()
-        }
-        auth.setAccountBoundaryHandlers(
-            willBegin: beginAccountBoundary,
-            didEnd: endAccountBoundary,
-            drain: drainAccountBoundary
-        )
-        account.setAccountBoundaryHandlers(
-            willBegin: beginAccountBoundary,
-            didEnd: endAccountBoundary,
-            drain: drainAccountBoundary
-        )
+        Self.connectAccountBoundary(auth: auth, account: account)
 
         // Wire up brand account provider so API requests use the correct account
         realClient.brandIdProvider = { [weak account] in
@@ -227,6 +215,29 @@ struct SpectoApp: App {
         if UITestConfig.isUITestMode {
             DiagnosticsLogger.ui.info("App launched in UI Test mode")
         }
+    }
+
+    /// Has sign-in and account switches in both services wait on library mutations.
+    private static func connectAccountBoundary(auth: AuthService, account: AccountService) {
+        let beginAccountBoundary: @MainActor @Sendable () -> Void = {
+            LibraryMutationActions.beginAccountBoundary()
+        }
+        let endAccountBoundary: @MainActor @Sendable () -> Void = {
+            LibraryMutationActions.endAccountBoundary()
+        }
+        let drainAccountBoundary: @MainActor @Sendable () async -> Void = {
+            await LibraryMutationActions.awaitAccountBoundaryDrain()
+        }
+        auth.setAccountBoundaryHandlers(
+            willBegin: beginAccountBoundary,
+            didEnd: endAccountBoundary,
+            drain: drainAccountBoundary
+        )
+        account.setAccountBoundaryHandlers(
+            willBegin: beginAccountBoundary,
+            didEnd: endAccountBoundary,
+            drain: drainAccountBoundary
+        )
     }
 
     var body: some Scene {
@@ -654,6 +665,14 @@ struct SpectoApp: App {
                 Divider()
                 Button(String(localized: "What's New in Specto")) {
                     self.showWhatsNew = true
+                }
+            }
+
+            // The tour the first launch shows (ADR-0067).
+            CommandGroup(after: .help) {
+                Button(String(localized: "Specto Tour")) {
+                    self.showMainWindow()
+                    AppTour.shared.restart()
                 }
             }
         }

@@ -1051,6 +1051,30 @@
 "Guest" = "Misafir";
 "Library on this Mac" = "Bu Mac’teki kitaplık";
 "Use Google Account" = "Google Hesabını Kullan";
+
+// Specto tour (ADR-0067)
+"Two Apps in One" = "İki Uygulama Bir Arada";
+"This button switches between YouTube Music and YouTube. Each keeps its own pages and player." = "Bu düğme YouTube Music ile YouTube arasında geçiş yapar. Her biri kendi sayfalarını ve oynatıcısını korur.";
+"Shortcut" = "Kısayol";
+"Your Sections" = "Bölümleriniz";
+"Home, Explore, Library, and more. Tabs in Bar, in the account menu, picks which ones show here." = "Ana Sayfa, Keşfet, Kitaplık ve daha fazlası. Burada hangilerinin görüneceğini hesap menüsündeki Çubuktaki Sekmeler'den seçin.";
+"Search Everything" = "Her Şeyi Arayın";
+"Songs, artists, albums, videos, and channels, from any page." = "Şarkılar, sanatçılar, albümler, videolar ve kanallar; her sayfadan.";
+"Account and Settings" = "Hesap ve Ayarlar";
+"Sign in, switch accounts, change the look, and customize the player bar from this menu." = "Bu menüden oturum açın, hesap değiştirin, görünümü değiştirin ve oynatıcı çubuğunu özelleştirin.";
+"Settings" = "Ayarlar";
+"Your Player" = "Oynatıcınız";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Buradan veya klavyenizin medya tuşlarıyla oynatın, duraklatın ve atlayın. Düğmelerini seçmek için çubuğa sağ tıklayın.";
+"Play or pause" = "Oynat veya duraklat";
+"Space Bar" = "Boşluk Çubuğu";
+"New in %@" = "%@ sürümünde yeni";
+"Skip Tour" = "Turu Atla";
+"%lld of %lld" = "%1$lld / %2$lld";
+"Got It" = "Anladım";
+"Show Me Around" = "Beni Gezdir";
+"YouTube Music and YouTube in one Mac app." = "YouTube Music ve YouTube tek bir Mac uygulamasında.";
+"The tour takes under a minute. Find it again in the Help menu." = "Tur bir dakikadan kısa sürer. Yardım menüsünden yeniden açabilirsiniz.";
+"Specto Tour" = "Specto Turu";
 "Clear History" = "Geçmişi Temizle";
 "Remove from History" = "Geçmişten Kaldır";
 "Clear the history kept on this Mac?" = "Bu Mac’teki geçmiş temizlensin mi?";
