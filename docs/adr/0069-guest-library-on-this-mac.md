@@ -30,9 +30,10 @@ sync with a phone.
 - **Files** live in `Application Support/Specto/Profiles/guest/Library/`:
   `library.json`, and `history.json` (up to 10,000 plays). As in
   `FavoritesManager`, writes are atomic and debounced. A file that exists but
-  can't be read, or that a newer Specto wrote, leaves its collection
-  read-only instead of being replaced by an empty one. Writes run off the main
-  actor in the order they were scheduled.
+  can't be read, or that has a version this Specto doesn't know, leaves its
+  collection read-only instead of being replaced by an empty one; the client
+  then refuses changes to it, so none shows up and vanishes at the next
+  launch. Writes run off the main actor in the order they were scheduled.
 - **The client is the seam.** While `AuthService.usesGuestLibrary` is true,
   `YTMusicClient` answers its account methods from `GuestLibrary`:
   `getLikedSongs`, `getLibraryContent`, `getPlaylist` for Liked Music and
@@ -70,8 +71,12 @@ sync with a phone.
 - The Guest's library lives only on this Mac. Moving it to another Mac or into
   a Google account needs the export and transfer that come later.
 - The Guest's requests still carry no cookies and its playback still uses a
-  temporary WebKit store (ADR-0024), so YouTube can't tie the Guest to a
-  Google account or to an earlier launch.
+  temporary WebKit store (ADR-0024). That makes it harder for YouTube to tie
+  the Guest to a Google account or to an earlier launch, but doesn't rule it
+  out: the network address and other signals can still link them.
+- A playlist kept on this Mac has a `specto-local:` ID that `YTMusicClient`
+  refuses to send to YouTube, including after sign-in, when a shortcut may
+  still hold it.
 - YouTube's account sections (subscriptions, liked videos, Watch Later,
   playlists, history) still need sign-in until the same approach reaches
   `YouTubeClient`.

@@ -74,6 +74,20 @@ final class GuestLibrary {
         self.store.isLibraryReadOnly || self.store.isHistoryReadOnly
     }
 
+    /// False while a damaged or newer `library.json` is protecting itself. A
+    /// change then couldn't be saved, so the client refuses it instead of
+    /// showing something that is gone at the next launch.
+    var canChangeLibrary: Bool {
+        self.loadIfNeeded()
+        return !self.store.isLibraryReadOnly
+    }
+
+    /// The same for `history.json`.
+    var canChangeHistory: Bool {
+        self.loadHistoryIfNeeded()
+        return !self.store.isHistoryReadOnly
+    }
+
     // MARK: - Metadata hints
 
     /// Remembers what a song looks like, for mutations that only carry its ID.
@@ -398,8 +412,8 @@ final class GuestLibrary {
     /// Records a play. A replay of the song that just played moves it to the top
     /// instead of adding a second row, the way YouTube Music's history behaves.
     func recordPlay(_ song: Song) {
-        self.loadHistoryIfNeeded()
         self.rememberSong(song)
+        guard self.canChangeHistory else { return }
         let stored = song.strippedForGuestLibrary
         let entry = GuestHistoryEntry(id: UUID().uuidString.lowercased(), song: stored, playedAt: self.now())
         if self.history.entries.first?.song.videoId == song.videoId {
@@ -415,7 +429,7 @@ final class GuestLibrary {
     }
 
     func removeHistoryEntries(videoId: String) {
-        self.loadHistoryIfNeeded()
+        guard self.canChangeHistory else { return }
         let before = self.history.entries.count
         self.history.entries.removeAll { $0.song.videoId == videoId }
         guard self.history.entries.count != before else { return }
@@ -424,8 +438,7 @@ final class GuestLibrary {
     }
 
     func clearHistory() {
-        self.loadHistoryIfNeeded()
-        guard !self.history.entries.isEmpty else { return }
+        guard self.canChangeHistory, !self.history.entries.isEmpty else { return }
         self.history.entries.removeAll()
         self.revision &+= 1
         self.store.scheduleHistorySave(self.history)
@@ -449,8 +462,8 @@ final class GuestLibrary {
 
     /// Replaces placeholder rows once the real metadata for a song arrives.
     func fillInMetadata(_ song: Song) {
-        self.loadIfNeeded()
         self.rememberSong(song)
+        guard self.canChangeLibrary else { return }
         let stored = song.strippedForGuestLibrary
         var changed = false
         for index in self.snapshot.likedSongs.indices

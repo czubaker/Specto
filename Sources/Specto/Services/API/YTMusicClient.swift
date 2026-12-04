@@ -1085,6 +1085,7 @@ final class YTMusicClient: YTMusicClientProtocol {
                 return response
             }
         }
+        try Self.rejectGuestOnlyPlaylist(id)
         self.logger.info("Fetching playlist: \(id)")
 
         let body: [String: Any] = [
@@ -1110,6 +1111,7 @@ final class YTMusicClient: YTMusicClientProtocol {
                 return tracks
             }
         }
+        try Self.rejectGuestOnlyPlaylist(playlistId)
         // Strip VL prefix if present since get_queue uses raw playlist ID
         let rawPlaylistId: String = if playlistId.hasPrefix("VL") {
             String(playlistId.dropFirst(2))
@@ -1567,7 +1569,7 @@ final class YTMusicClient: YTMusicClientProtocol {
     ///   - rating: The rating to apply (like, dislike, or indifferent to remove rating)
     func rateSong(videoId: String, rating: LikeStatus) async throws {
         if self.usesGuestLibrary {
-            await self.guestRateSong(videoId: videoId, rating: rating)
+            try await self.guestRateSong(videoId: videoId, rating: rating)
             return
         }
         self.logger.info("Rating song \(videoId) with \(rating.rawValue)")
@@ -1625,6 +1627,7 @@ final class YTMusicClient: YTMusicClientProtocol {
             try await self.guestSubscribeToPlaylist(playlistId: playlistId)
             return
         }
+        try Self.rejectGuestOnlyPlaylist(playlistId)
         self.logger.info("Adding playlist to library: \(playlistId)")
 
         // Remove VL prefix if present for the API call
@@ -1648,6 +1651,7 @@ final class YTMusicClient: YTMusicClientProtocol {
             try self.guestDeletePlaylist(playlistId: playlistId)
             return
         }
+        try Self.rejectGuestOnlyPlaylist(playlistId)
         self.logger.info("Deleting playlist: \(playlistId)")
 
         // Remove VL prefix if present for the API call
@@ -1695,7 +1699,7 @@ final class YTMusicClient: YTMusicClientProtocol {
         videoIds: [String]
     ) async throws -> String {
         if self.usesGuestLibrary {
-            return await self.guestCreatePlaylist(title: title, description: description, videoIds: videoIds)
+            return try await self.guestCreatePlaylist(title: title, description: description, videoIds: videoIds)
         }
         self.logger.info("Creating playlist: \(title, privacy: .public)")
 
@@ -1731,6 +1735,7 @@ final class YTMusicClient: YTMusicClientProtocol {
             try await self.guestAddSongToPlaylist(videoId: videoId, playlistId: playlistId)
             return
         }
+        try Self.rejectGuestOnlyPlaylist(playlistId)
         self.logger.info("Adding song \(videoId) to playlist \(playlistId)")
 
         let cleanPlaylistId = playlistId.hasPrefix("VL") ? String(playlistId.dropFirst(2)) : playlistId
@@ -1760,6 +1765,7 @@ final class YTMusicClient: YTMusicClientProtocol {
             try self.guestRemoveSongFromPlaylist(videoId: videoId, setVideoId: setVideoId, playlistId: playlistId)
             return
         }
+        try Self.rejectGuestOnlyPlaylist(playlistId)
         self.logger.info("Removing song \(videoId) from playlist \(playlistId)")
 
         let cleanPlaylistId = playlistId.hasPrefix("VL") ? String(playlistId.dropFirst(2)) : playlistId
@@ -1783,9 +1789,10 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// - Parameter playlistId: The playlist ID to remove from library
     func unsubscribeFromPlaylist(playlistId: String) async throws {
         if self.usesGuestLibrary {
-            self.guestUnsubscribeFromPlaylist(playlistId: playlistId)
+            try self.guestUnsubscribeFromPlaylist(playlistId: playlistId)
             return
         }
+        try Self.rejectGuestOnlyPlaylist(playlistId)
         self.logger.info("Removing playlist from library: \(playlistId)")
 
         // Remove VL prefix if present for the API call
@@ -1862,7 +1869,7 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// - Parameter showId: The podcast show ID (MPSPP prefix)
     func unsubscribeFromPodcast(showId: String) async throws {
         if self.usesGuestLibrary {
-            self.guestUnsubscribeFromPodcast(showId: showId)
+            try self.guestUnsubscribeFromPodcast(showId: showId)
             return
         }
         self.logger.info("Unsubscribing from podcast: \(showId)")
@@ -1907,7 +1914,7 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// - Parameter channelId: The channel ID of the artist (e.g., UCxxxxx)
     func unsubscribeFromArtist(channelId: String) async throws {
         if self.usesGuestLibrary {
-            self.guestUnsubscribeFromArtist(channelId: channelId)
+            try self.guestUnsubscribeFromArtist(channelId: channelId)
             return
         }
         self.logger.info("Unsubscribing from artist: \(channelId)")

@@ -321,6 +321,43 @@ struct GuestLibraryTests {
         #expect(try Data(contentsOf: libraryURL) == damaged)
     }
 
+    @Test("A file with a version this Specto doesn't know is left alone")
+    func unknownOlderVersionIsNotOverwritten() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("GuestLibraryTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        var unknown = GuestLibrarySnapshot()
+        unknown.version = 0
+        let data = try JSONEncoder.guestLibrary.encode(unknown)
+        let libraryURL = directory.appendingPathComponent("library.json")
+        try data.write(to: libraryURL)
+
+        let library = GuestLibrary(store: GuestLibraryStore(directory: directory))
+        #expect(!library.canChangeLibrary)
+        library.flush()
+
+        #expect(try Data(contentsOf: libraryURL) == data)
+    }
+
+    @Test("Plays aren't recorded while history.json is protecting itself")
+    func damagedHistoryRecordsNothing() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("GuestLibraryTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let damaged = Data("not json".utf8)
+        let historyURL = directory.appendingPathComponent("history.json")
+        try damaged.write(to: historyURL)
+
+        let library = GuestLibrary(store: GuestLibraryStore(directory: directory))
+        library.recordPlay(self.song("a"))
+        library.flush()
+
+        #expect(library.historyEntries.isEmpty)
+        #expect(try Data(contentsOf: historyURL) == damaged)
+    }
+
     @Test("A file from a newer Specto is left alone")
     func newerFileIsNotOverwritten() throws {
         let directory = FileManager.default.temporaryDirectory

@@ -50,7 +50,7 @@ struct GuestLibraryClientTests {
         }
     }
 
-    private func makeGuestHarness() async -> Harness {
+    private func makeGuestHarness(store: GuestLibraryStore = GuestLibraryStore(directory: nil)) async -> Harness {
         let webKitManager = WebKitManager.makeTestInstance()
         let authService = AuthService(webKitManager: webKitManager)
         await authService.checkLoginStatus()
@@ -63,7 +63,7 @@ struct GuestLibraryClientTests {
         let resolver = YTMusicAPIKeyResolver(session: session, environment: { name in
             name == YTMusicAPIKeyResolver.environmentVariable ? "mock-token" : nil
         })
-        let library = GuestLibrary(store: GuestLibraryStore(directory: nil))
+        let library = GuestLibrary(store: store)
         let client = YTMusicClient(
             authService: authService,
             webKitManager: webKitManager,
@@ -315,6 +315,122 @@ struct GuestLibraryClientTests {
         )
 
         #expect(sections.map(\.title) == ["Octubre de 2026"])
+    }
+
+    @Test("A VL browse ID saves the album the app showed")
+    func browsePrefixedAlbumUsesHint() async throws {
+        let harness = await self.makeGuestHarness()
+        defer { MockURLProtocol.reset(session: harness.session) }
+        let album = Album(id: "MPREmock", title: "Album", artists: nil, thumbnailURL: nil, year: "2026", trackCount: 9)
+        harness.library.rememberAlbum(album, targetPlaylistId: "OLAKmock")
+
+        try await harness.client.subscribeToPlaylist(playlistId: "VLOLAKmock")
+        let content = try await harness.client.getLibraryContent()
+        #expect(content.albums.map(\.id) == ["MPREmock"])
+        #expect(!content.playlists.map(\.id).contains("VLOLAKmock"))
+
+        try await harness.client.unsubscribeFromPlaylist(playlistId: "VLOLAKmock")
+        #expect(try await harness.client.getLibraryContent().albums.isEmpty)
+        #expect(harness.requestCount() == 0)
+    }
+
+    @Test("A read-only library refuses changes instead of losing them at the next launch")
+    func readOnlyLibraryRefusesChanges() async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("GuestLibraryClientTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let damaged = Data("not json".utf8)
+        let libraryURL = directory.appendingPathComponent("library.json")
+        try damaged.write(to: libraryURL)
+        let harness = await self.makeGuestHarness(store: GuestLibraryStore(directory: directory))
+        defer { MockURLProtocol.reset(session: harness.session) }
+        harness.library.rememberSong(self.song("a"))
+
+        await #expect(throws: YTMusicError.self) {
+            _ = try await harness.client.createPlaylist(
+                title: "Road",
+                description: nil,
+                privacyStatus: .private,
+                videoIds: ["a"]
+            )
+        }
+        await #expect(throws: YTMusicError.self) {
+            try await harness.client.rateSong(videoId: "a", rating: .like)
+        }
+
+        #expect(harness.library.playlists.isEmpty)
+        #expect(harness.library.likedSongs.isEmpty)
+        harness.library.flush()
+        #expect(try Data(contentsOf: libraryURL) == damaged)
+    }
+
+    @Test("A cancelled save leaves no playlist and no like behind")
+    func cancelledChangesAreNotStored() async {
+        let harness = await self.makeGuestHarness()
+        defer { MockURLProtocol.reset(session: harness.session) }
+        harness.library.rememberSong(self.song("a"))
+        let client = harness.client
+
+        let create = Task {
+            try await client.createPlaylist(title: "Road", description: nil, privacyStatus: .private, videoIds: ["a"])
+        }
+        create.cancel()
+        await #expect(throws: CancellationError.self) {
+            _ = try await create.value
+        }
+
+        let rate = Task {
+            try await client.rateSong(videoId: "a", rating: .like)
+        }
+        rate.cancel()
+        await #expect(throws: CancellationError.self) {
+            try await rate.value
+        }
+
+        #expect(harness.library.playlists.isEmpty)
+        #expect(harness.library.likedSongs.isEmpty)
+    }
+
+    @Test("A local playlist ID never reaches YouTube after sign-in")
+    func localPlaylistIdStaysLocalAfterSignIn() async {
+        let harness = await self.makeGuestHarness()
+        defer { MockURLProtocol.reset(session: harness.session) }
+        harness.authService.completeLogin(sapisid: "REDACTED")
+        #expect(!harness.authService.usesGuestLibrary)
+        let localId = GuestPlaylistID.make()
+
+        await #expect(throws: YTMusicError.self) {
+            _ = try await harness.client.getPlaylist(id: localId)
+        }
+        await #expect(throws: YTMusicError.self) {
+            _ = try await harness.client.getPlaylistAllTracks(playlistId: "VL" + localId)
+        }
+        await #expect(throws: YTMusicError.self) {
+            try await harness.client.addSongToPlaylist(videoId: "a", playlistId: localId)
+        }
+        await #expect(throws: YTMusicError.self) {
+            try await harness.client.deletePlaylist(playlistId: localId)
+        }
+        #expect(harness.requestCount() == 0)
+    }
+
+    @Test("Placeholder repair stops once a Google account signs in")
+    func repairStopsAfterSignIn() async throws {
+        let harness = await self.makeGuestHarness()
+        defer { MockURLProtocol.reset(session: harness.session) }
+        let videoId = "guest-repair-\(UUID().uuidString)"
+        try await harness.client.rateSong(videoId: videoId, rating: .like)
+        let requestsBefore = harness.requestCount()
+        try harness.server.setNextResponse(Self.nextResponse(videoId: videoId, title: "Found Online"))
+
+        // The read schedules a repair; signing in comes before it runs.
+        _ = harness.client.guestLikedSongsResponse()
+        harness.authService.completeLogin(sapisid: "REDACTED")
+        try await Task.sleep(for: .milliseconds(200))
+
+        #expect(harness.requestCount() == requestsBefore)
+        #expect(harness.library.likedSongs.first?.isGuestPlaceholder == true)
     }
 
     @Test("Saving a song with server tokens still needs a Google account")

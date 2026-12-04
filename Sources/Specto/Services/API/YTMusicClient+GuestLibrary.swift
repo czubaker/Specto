@@ -165,33 +165,42 @@ extension YTMusicClient {
 
     // MARK: - Mutations
 
-    func guestRateSong(videoId: String, rating: LikeStatus) async {
+    func guestRateSong(videoId: String, rating: LikeStatus) async throws {
+        try self.guestRequireWritableLibrary()
         let song = await self.guestSongMetadata(videoId: videoId)
+        // A cancelled rating must not land after the one that replaced it.
+        try Task.checkCancellation()
         self.guestLibrary.setRating(rating, song: song)
     }
 
     func guestAddSongToPlaylist(videoId: String, playlistId: String) async throws {
+        try self.guestRequireWritableLibrary()
         guard self.guestLibrary.playlist(id: playlistId) != nil else {
             throw YTMusicError.apiError(message: "Playlist not found", code: 404)
         }
         let song = await self.guestSongMetadata(videoId: videoId)
+        try Task.checkCancellation()
         self.guestLibrary.addSong(song, toPlaylist: playlistId)
     }
 
     func guestRemoveSongFromPlaylist(videoId: String, setVideoId: String, playlistId: String) throws {
+        try self.guestRequireWritableLibrary()
         let entryId = setVideoId.isEmpty ? nil : setVideoId
         guard self.guestLibrary.removeSong(videoId: videoId, entryId: entryId, fromPlaylist: playlistId) else {
             throw YTMusicError.apiError(message: "Song not found in playlist", code: 404)
         }
     }
 
-    func guestCreatePlaylist(title: String, description: String?, videoIds: [String]) async -> String {
+    func guestCreatePlaylist(title: String, description: String?, videoIds: [String]) async throws -> String {
+        try self.guestRequireWritableLibrary()
         // A long list of unseen songs is filled in later, a batch at a time.
         let fetchesMissing = videoIds.count <= Self.guestRepairBatchLimit
         var songs: [Song] = []
         for videoId in videoIds {
             await songs.append(self.guestSongMetadata(videoId: videoId, fetchesMissing: fetchesMissing))
         }
+        // A save the user cancelled leaves no playlist behind.
+        try Task.checkCancellation()
         let playlistId = self.guestLibrary.createPlaylist(title: title, description: description, songs: songs)
         if !fetchesMissing {
             self.guestRepairPlaceholders(songs)
@@ -200,23 +209,31 @@ extension YTMusicClient {
     }
 
     func guestDeletePlaylist(playlistId: String) throws {
+        try self.guestRequireWritableLibrary()
         guard self.guestLibrary.deletePlaylist(id: playlistId) else {
             throw YTMusicError.apiError(message: "Playlist not found", code: 404)
         }
     }
 
     func guestSubscribeToPlaylist(playlistId: String) async throws {
-        if let album = self.guestLibrary.albumHint(playlistId: playlistId) {
+        try self.guestRequireWritableLibrary()
+        let bareId = Self.guestBarePlaylistId(playlistId)
+        if let album = self.guestLibrary.albumHint(playlistId: playlistId)
+            ?? self.guestLibrary.albumHint(playlistId: bareId)
+        {
             self.guestLibrary.saveAlbum(album)
             return
         }
-        if let playlist = self.guestLibrary.playlistHint(id: playlistId) {
+        if let playlist = self.guestLibrary.playlistHint(id: playlistId)
+            ?? self.guestLibrary.playlistHint(id: bareId)
+        {
             self.guestLibrary.savePlaylist(playlist)
             return
         }
         // Nothing seen yet: ask the server what this is, without signing in.
-        let detail = try await self.getPlaylist(id: playlistId).detail
-        if playlistId.hasPrefix("OLAK") || playlistId.hasPrefix("MPRE") {
+        let detail = try await self.getPlaylist(id: bareId).detail
+        try Task.checkCancellation()
+        if bareId.hasPrefix("OLAK") || bareId.hasPrefix("MPRE") {
             self.guestLibrary.saveAlbum(Album(
                 id: detail.id,
                 title: detail.title,
@@ -224,7 +241,7 @@ extension YTMusicClient {
                 thumbnailURL: detail.thumbnailURL,
                 year: nil,
                 trackCount: detail.trackCount,
-                libraryTargetId: playlistId
+                libraryTargetId: bareId
             ))
         } else {
             self.guestLibrary.savePlaylist(Playlist(
@@ -238,34 +255,64 @@ extension YTMusicClient {
         }
     }
 
-    func guestUnsubscribeFromPlaylist(playlistId: String) {
-        self.guestLibrary.removeSaved(playlistId: playlistId)
+    func guestUnsubscribeFromPlaylist(playlistId: String) throws {
+        try self.guestRequireWritableLibrary()
+        if !self.guestLibrary.removeSaved(playlistId: playlistId) {
+            self.guestLibrary.removeSaved(playlistId: Self.guestBarePlaylistId(playlistId))
+        }
     }
 
     func guestSubscribeToPodcast(showId: String) async throws {
+        try self.guestRequireWritableLibrary()
         if let show = self.guestLibrary.podcastHint(showId: showId) {
             self.guestLibrary.subscribe(podcast: show)
             return
         }
         let detail = try await self.getPodcastShow(browseId: showId)
+        try Task.checkCancellation()
         self.guestLibrary.subscribe(podcast: detail.show)
     }
 
-    func guestUnsubscribeFromPodcast(showId: String) {
+    func guestUnsubscribeFromPodcast(showId: String) throws {
+        try self.guestRequireWritableLibrary()
         self.guestLibrary.unsubscribe(podcastId: showId)
     }
 
     func guestSubscribeToArtist(channelId: String) async throws {
+        try self.guestRequireWritableLibrary()
         if let artist = self.guestLibrary.artistHint(channelId: channelId) {
             self.guestLibrary.subscribe(artist: artist, channelId: channelId)
             return
         }
         let detail = try await self.getArtist(id: channelId)
+        try Task.checkCancellation()
         self.guestLibrary.subscribe(artist: detail.artist, channelId: channelId)
     }
 
-    func guestUnsubscribeFromArtist(channelId: String) {
+    func guestUnsubscribeFromArtist(channelId: String) throws {
+        try self.guestRequireWritableLibrary()
         self.guestLibrary.unsubscribe(artistChannelId: channelId)
+    }
+
+    /// Refuses a change the library file can't take, so the caller reports a
+    /// failure instead of a change that is gone at the next launch.
+    private func guestRequireWritableLibrary() throws {
+        guard self.guestLibrary.canChangeLibrary else {
+            throw YTMusicError.apiError(message: "The Guest library on this Mac is read-only", code: nil)
+        }
+    }
+
+    /// A playlist ID without the `VL` browse prefix, as albums are stored.
+    private static func guestBarePlaylistId(_ playlistId: String) -> String {
+        playlistId.hasPrefix("VL") ? String(playlistId.dropFirst(2)) : playlistId
+    }
+
+    /// A playlist kept on this Mac belongs to the Guest. Its ID never goes to
+    /// YouTube, even when a shortcut kept it past signing in.
+    static func rejectGuestOnlyPlaylist(_ playlistId: String) throws {
+        guard !GuestPlaylistID.isLocal(playlistId) else {
+            throw YTMusicError.apiError(message: "Playlist not found", code: 404)
+        }
     }
 
     // MARK: - Metadata
@@ -291,7 +338,9 @@ extension YTMusicClient {
         guard !videoIds.isEmpty else { return }
         Task { [weak self] in
             for videoId in videoIds {
-                if let song = try? await self?.getSong(videoId: videoId) {
+                // Stops once the Guest leaves: a later lookup would go out
+                // under the account that signed in.
+                if let self, self.usesGuestLibrary, let song = try? await self.getSong(videoId: videoId) {
                     library.fillInMetadata(song)
                 }
                 library.endRepair(videoId: videoId)

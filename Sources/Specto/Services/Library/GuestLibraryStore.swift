@@ -107,8 +107,10 @@ final class GuestLibraryStore {
         do {
             let data = try Data(contentsOf: url)
             let value = try JSONDecoder.guestLibrary.decode(Value.self, from: data)
-            guard version(value) <= GuestLibrarySnapshot.currentVersion else {
-                DiagnosticsLogger.history.error("Guest library file is from a newer Specto; leaving it untouched")
+            // Only versions this Specto knows how to read are writable; a newer
+            // or unknown one is left as it is.
+            guard (1 ... GuestLibrarySnapshot.currentVersion).contains(version(value)) else {
+                DiagnosticsLogger.history.error("Guest library file has an unsupported version; leaving it untouched")
                 return .unreadable
             }
             return .loaded(value)

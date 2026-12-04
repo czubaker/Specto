@@ -509,15 +509,19 @@ struct MiniPlayerWindow: View {
 
     private var moreMenu: some View {
         Menu {
-            Button {
-                self.playerService.toggleLibraryStatus()
-            } label: {
-                Label(
-                    self.playerService.currentTrackInLibrary ? "Remove from Library" : "Add to Library",
-                    systemImage: self.playerService.currentTrackInLibrary ? "minus.circle" : "plus.circle"
-                )
+            // Saving a song uses YouTube's feedback tokens, so only a Google
+            // account has it; the Guest keeps likes and dislikes.
+            if self.authService.hasPersonalAccount {
+                Button {
+                    self.playerService.toggleLibraryStatus()
+                } label: {
+                    Label(
+                        self.playerService.currentTrackInLibrary ? "Remove from Library" : "Add to Library",
+                        systemImage: self.playerService.currentTrackInLibrary ? "minus.circle" : "plus.circle"
+                    )
+                }
+                .disabled(self.playerService.currentTrack == nil)
             }
-            .disabled(self.playerService.currentTrack == nil)
 
             Button {
                 self.playerService.dislikeCurrentTrack()
