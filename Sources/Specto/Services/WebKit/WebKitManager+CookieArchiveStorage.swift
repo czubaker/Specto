@@ -673,14 +673,15 @@ actor CookieArchiveWriteQueue {
     ) -> Bool {
         guard self.activeTransactionID == nil, self.rollingBackTransactionID == nil else { return false }
         _ = self.generationTracker.reserveGeneration()
-        let didSave = self.storage.save(archiveData, cookieCount)
-            || self.storage.load() == archiveData
-        guard didSave else { return false }
+        // Saved under the restore generation's lock, as a sign-out invalidates
+        // under it: a sign-out that began meanwhile leaves no session file.
         return CookieArchiveRestorePolicy.setRestoreAllowed(
             true,
             ifGenerationMatches: restorePolicyGeneration,
             operation: {
-                self.storage.setRestoreAllowed(true)
+                let didSave = self.storage.save(archiveData, cookieCount)
+                    || self.storage.load() == archiveData
+                return didSave && self.storage.setRestoreAllowed(true)
             }
         )
     }

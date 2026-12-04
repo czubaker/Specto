@@ -124,6 +124,28 @@ struct GoogleProfileManagerTests {
         #expect(fixture.defaults.string(forKey: Self.brandKey) == "brand-a")
     }
 
+    @Test("A status check during a switch doesn't read the half-replaced session")
+    func statusCheckDuringSwitchIsIgnored() async throws {
+        let fixture = try Fixture()
+        defer { fixture.tearDown() }
+        fixture.seed([Self.profile(Self.idA), Self.profile(Self.idB)], active: Self.idA, sessions: [Self.idB: "session-b"])
+        let manager = fixture.makeManager()
+        let webKit = fixture.webKit
+        let auth = fixture.auth
+        webKit.switchAuthSessionGate = { @MainActor in
+            // The jar's login cookies are gone for a moment mid-switch.
+            webKit.sapisidValue = nil
+            await auth.checkLoginStatus()
+            #expect(auth.state == .loggedIn(sapisid: "session-a"))
+        }
+
+        #expect(await manager.switchToProfile(id: Self.idB))
+
+        #expect(fixture.auth.state == .loggedIn(sapisid: "session-b"))
+        #expect(manager.profiles.map(\.id).sorted() == [Self.idA, Self.idB].sorted())
+        #expect(manager.activeProfileID == Self.idB)
+    }
+
     @Test("A session that didn't take leaves the signed-in account as it was")
     func rolledBackSwitchKeepsTheAccount() async throws {
         let fixture = try Fixture()
@@ -250,9 +272,11 @@ struct GoogleProfileManagerTests {
         fixture.seed(ids.map { Self.profile($0) }, active: nil)
         let manager = fixture.makeManager()
 
+        #expect(manager.canAddProfile == false)
         #expect(await manager.addProfile(archive: Data("session-c".utf8)) == false)
 
-        #expect(manager.profiles.count == GoogleProfileManager.maximumProfiles)
+        #expect(manager.profiles.count == GoogleProfileManager.maximumProfiles - 1)
+        #expect(manager.switchFailureSequence == 1)
         #expect(fixture.webKit.switchAuthSessionArchives.isEmpty)
         #expect(fixture.auth.state == .loggedIn(sapisid: "session-a"))
     }

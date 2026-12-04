@@ -31,8 +31,11 @@ final class GoogleProfileManager {
         self.snapshot.activeProfileID
     }
 
+    /// A signed-in session the list doesn't have yet is saved before a new
+    /// account is added, so it counts toward the limit too.
     var canAddProfile: Bool {
-        !self.isReadOnly && self.profiles.count < Self.maximumProfiles
+        let unsavedSessions = self.snapshot.activeProfileID == nil && self.authService.state.isLoggedIn ? 1 : 0
+        return !self.isReadOnly && self.profiles.count + unsavedSessions < Self.maximumProfiles
     }
 
     @ObservationIgnored private let store: GoogleProfileStore
@@ -86,12 +89,15 @@ final class GoogleProfileManager {
     /// account and switches to it.
     @discardableResult
     func addProfile(archive: Data) async -> Bool {
-        guard !self.isBusy, self.canAddProfile else { return false }
+        guard !self.isBusy else { return false }
+        guard self.canAddProfile else {
+            // The sheet has closed: say the new sign-in wasn't kept.
+            self.reportSwitchFailure()
+            return false
+        }
         self.isBusy = true
         defer { self.isBusy = false }
         self.registerUnsavedSession()
-        // The session just listed counts toward the limit too.
-        guard self.canAddProfile else { return false }
         let id = GoogleProfile.makeID()
         var next = self.snapshot
         next.profiles.append(GoogleProfile(id: id, now: self.now()))

@@ -42,9 +42,10 @@ Two alternatives were rejected:
   files (`OwnerOnlyFile`, mode 0600). Profile IDs are lowercase UUIDs, the
   only names accepted for folders.
 - **Switching** (`GoogleProfileManager.switchToProfile`):
-  1. `AuthService.switchGoogleSession` fences account work as a sign-out does:
-     the identity generation advances, library mutations drain, and cached
-     responses are dropped.
+  1. `AuthService.switchGoogleSession` fences account work as a sign-out
+     does: the identity generation advances, library mutations drain, and
+     cached responses are dropped. Login-status checks are ignored until the
+     switch ends, since the jar holds neither session for a moment.
   2. `WebKitManager.switchAuthSession` stops backups
      (`isSwitchingAuthSessions`) and waits for a backup that already read the
      outgoing cookies. It then hands the outgoing session's archive, from the
@@ -52,7 +53,9 @@ Two alternatives were rejected:
      outgoing account's folder. If that save fails, nothing changes.
   3. The backup file gets the incoming archive. The write queue reserves a
      generation, so a save that started earlier can't overwrite it, and the
-     restore policy is allowed again. The live jar's login cookies are
+     restore policy is allowed again. Both happen under the lock a sign-out
+     invalidates under, so a sign-out that began during the switch leaves
+     no session file behind. The live jar's login cookies are
      cleared, including Google's own (`LSID`, `ACCOUNT_CHOOSER` and the
      rest), and the incoming ones are set and read back, as the launch
      restore does.
@@ -100,9 +103,12 @@ Two alternatives were rejected:
 
 - Switching accounts takes a moment and reloads the pages, like signing in.
   Before, it meant signing out and typing a password again.
-- Cookies are fully separate between Google accounts. YouTube's local
-  storage and HTTP cache in the shared data store are not; they hold
-  preferences and cached pages, not the session.
+- The login cookies on youtube.com and google.com are separate between
+  Google accounts. The rest of the shared data store isn't: preference
+  cookies such as `PREF`, YouTube's local storage, and the HTTP cache carry
+  over, and so do the sign-in cookies Google sets on its country domains
+  (google.cz and the like), which sign-out doesn't clear either. None of
+  them is the session YouTube and the API clients use.
 - Saved sessions sit on disk with the same protection as the backup file:
   owner-only, inside the app's container (ADR-0058). Google can still expire
   them. A saved session that expired switches in and then asks to sign in

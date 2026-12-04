@@ -338,6 +338,12 @@ final class AuthService: AuthServiceProtocol {
             self.logger.error("Refusing to evaluate authentication until cookie cleanup succeeds")
             return
         }
+        // Mid-switch the jar holds neither session; the switch reads the
+        // session itself when it ends (ADR-0070).
+        guard !self.isSwitchingGoogleSession else {
+            self.logger.info("Ignoring login-status check while switching Google accounts")
+            return
+        }
 
         self.loginCheckGeneration &+= 1
         let checkGeneration = self.loginCheckGeneration
