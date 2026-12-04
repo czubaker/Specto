@@ -850,10 +850,11 @@ extension AuthService {
     /// Replaces the signed-in Google account with another one saved on this
     /// Mac (ADR-0070). Account work drains first, as at sign-out; `swap` then
     /// replaces the session's cookies, and the session is read again, so the
-    /// state names whoever is signed in afterwards. Returns what `swap` did,
-    /// and false when a sign-out began meanwhile: `swap` doesn't run once one
-    /// has, and the sign-out clears the cookies after the switch ends.
-    func switchGoogleSession(_ swap: @MainActor () async -> Bool) async -> Bool {
+    /// state names whoever is signed in afterwards. Returns whether `swap`
+    /// switched, and false when a sign-out began meanwhile: `swap` doesn't
+    /// run once one has, and the sign-out clears the cookies after the switch
+    /// ends.
+    func switchGoogleSession(_ swap: @MainActor () async -> AuthSessionSwitchResult) async -> Bool {
         guard self.signOutTask == nil,
               self.activeLoginAttemptID == nil,
               self.state != .loggingIn,
@@ -884,28 +885,35 @@ extension AuthService {
         }
         self.clearAPIResponseCaches()
 
-        let didSwap = await swap()
+        let result = await swap()
         let sapisid = await self.webKitManager.getSAPISID()
         // A sign-out that began meanwhile owns the state.
         guard self.signOutSequence == signOutSequence else { return false }
-        if didSwap, self.isGuestModeEnabled {
+        let didSwap = result == .switched
+        if didSwap || (result == .failed && sapisid != nil), self.isGuestModeEnabled {
             self.applyPersonalMode(activeAccountID: nil)
         }
         self.advanceAccountIdentityGeneration()
         self.clearAPIResponseCaches()
-        if didSwap {
+        switch result {
+        case .switched:
             self.state = sapisid.map { .loggedIn(sapisid: $0) } ?? .loggedOut
             self.needsReauth = false
             self.stateBeforeLogin = nil
-        } else if sapisid == nil {
-            // Neither session could be put back.
-            self.state = .loggedOut
-        } else if case let .loggedIn(current) = self.state, let sapisid, sapisid != current {
-            // A switch that failed part way left another session in the jar.
-            self.state = .loggedIn(sapisid: sapisid)
+        case .failed:
+            // Neither session could be put back, and the jar may hold either
+            // one, part of one, or none: the state names whichever is there,
+            // so its accounts load and say whose it is.
+            let jarState: State = sapisid.map { .loggedIn(sapisid: $0) } ?? .loggedOut
+            if self.state != jarState {
+                self.state = jarState
+            }
+        case .unchanged, .rolledBack, .unusable:
+            // The outgoing session is still here, as it was: a signed-out
+            // jar stays signed out, and an expired session still asks to
+            // sign in again.
+            break
         }
-        // Otherwise the outgoing session is still here, as it was: an
-        // expired one still asks to sign in again.
         return didSwap
     }
 

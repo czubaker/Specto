@@ -199,6 +199,9 @@ struct AddGoogleAccountSessionTests {
 
         // Google's pages, such as a "stay signed in" prompt, still have the sheet waiting.
         session.pageDidFinishLoading(URL(string: "https://accounts.google.com/signin/continue"))
+        // Nor does a host that only looks like YouTube Music's, or plain HTTP.
+        session.pageDidFinishLoading(URL(string: "https://music.youtube.com.example.invalid/"))
+        session.pageDidFinishLoading(URL(string: "http://music.youtube.com/"))
         try await Task.sleep(for: .milliseconds(100))
         #expect(session.isFinishing == false)
 

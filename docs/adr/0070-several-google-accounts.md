@@ -56,7 +56,8 @@ Two alternatives were rejected:
      (`isSwitchingAuthSessions`) and waits for a backup that already read the
      outgoing cookies. It then hands the outgoing session's archive, from the
      live jar or else the backup file, to the manager, which saves it in the
-     outgoing account's folder. If that save fails, nothing changes.
+     outgoing account's folder. If that save fails, or the signed-in
+     session can't be archived, nothing changes.
   3. The backup file gets the incoming archive. The write queue reserves a
      generation, so a save that started earlier can't overwrite it, and the
      restore policy is allowed again. Both happen under the lock a sign-out
@@ -74,8 +75,11 @@ Two alternatives were rejected:
      neither can be, the outgoing session stays saved in its folder, so it
      can be switched to again, and no account is active: the jar may hold
      either session, so the next switch can't park it over a saved one.
-     When the jar's accounts load, the account they belong to becomes the
-     active one.
+     The state names whichever session the jar holds, and when its
+     accounts load, the account they belong to becomes the active one. It
+     keeps its saved copy, since the backup file may not hold that session
+     yet; an active account with a saved copy stays listed if a later
+     launch restores another one.
   5. `AuthService` reads the session again and its state names whoever is
      signed in. The window reloads its pages as after a sign-in, and the
      accounts load again. An incoming session with the same SAPISID leaves
@@ -87,7 +91,8 @@ Two alternatives were rejected:
   incoming account's folder and the outgoing one's parked copy: the incoming
   session finishes the switch, the outgoing one undoes it, no backup means
   nobody is signed in, and a file that can't be read leaves it for the next
-  launch. Backups made since the switch refresh the session's cookies, so
+  launch. Recovery saves the registry before it deletes the redundant
+  copy. Backups made since the switch refresh the session's cookies, so
   when the bytes match neither copy, the primary sign-in cookie decides; if
   it can't, both copies stay and no account is active until the session's
   accounts load. The saved copy a switch leaves

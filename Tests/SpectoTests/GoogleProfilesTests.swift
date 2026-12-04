@@ -246,6 +246,34 @@ struct GoogleProfilesTests {
         #expect(fixture.snapshot?.pendingSwitch == nil)
     }
 
+    @Test("With no backup file, nobody is signed in, even when B's folder went")
+    func recoveryWithoutABackupSignsNobodyIn() {
+        let fixture = RecoveryFixture(liveArchive: nil)
+        fixture.store.saveArchive(Data("session-a".utf8), profileID: Self.idA)
+
+        fixture.store.recoverInterruptedSwitch(liveArchive: fixture.liveStorage, now: Self.now)
+
+        #expect(fixture.snapshot?.activeProfileID == nil)
+        #expect(fixture.snapshot?.pendingSwitch == nil)
+        #expect(fixture.store.loadArchive(profileID: Self.idA) == .data(Data("session-a".utf8)))
+    }
+
+    @Test("A recovery that can't be saved keeps every saved copy")
+    func unsavedRecoveryKeepsBothCopies() {
+        for live in ["session-a", "session-b"] {
+            let fixture = RecoveryFixture(liveArchive: live)
+            fixture.store.saveArchive(Data("session-a".utf8), profileID: Self.idA)
+            fixture.store.saveArchive(Data("session-b".utf8), profileID: Self.idB)
+            fixture.store.failsSnapshotSave = { _ in true }
+
+            fixture.store.recoverInterruptedSwitch(liveArchive: fixture.liveStorage, now: Self.now)
+
+            #expect(fixture.snapshot?.pendingSwitch != nil)
+            #expect(fixture.store.loadArchive(profileID: Self.idA) == .data(Data("session-a".utf8)))
+            #expect(fixture.store.loadArchive(profileID: Self.idB) == .data(Data("session-b".utf8)))
+        }
+    }
+
     @Test("A backup file refreshed since the swap still finishes the switch")
     func recoveryFollowsARefreshedSession() throws {
         let fixture = RecoveryFixture(liveArchive: nil)

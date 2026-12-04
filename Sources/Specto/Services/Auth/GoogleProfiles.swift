@@ -142,9 +142,13 @@ struct GoogleProfilesSnapshot: Codable, Equatable, Sendable {
     /// The signed-in session turned out to be `identity`, so the active
     /// profile follows it. A fresh session wins over a saved one of the same
     /// account. Returns the profiles whose saved sessions are now stale.
+    /// When another saved account turns out to be signed in, the active
+    /// profile's session is gone, unless `keepingActiveWithSavedSession`
+    /// says it has a saved copy: then it stays listed.
     mutating func signedInAccountDidLoad(
         _ identity: GoogleAccountIdentity,
         now: Date,
+        keepingActiveWithSavedSession: Bool = false,
         makeID: () -> String = GoogleProfile.makeID
     ) -> [String] {
         var staleArchives: [String] = []
@@ -155,7 +159,7 @@ struct GoogleProfilesSnapshot: Codable, Equatable, Sendable {
         } else if let hash = identity.emailHash, let saved = self.profiles.first(where: { $0.emailHash == hash }) {
             // Another account here signed in, such as during reauthentication.
             // The session the active profile had is gone.
-            if let active {
+            if let active, !keepingActiveWithSavedSession {
                 self.removeProfile(id: active.id)
                 staleArchives.append(active.id)
             }
@@ -339,15 +343,18 @@ extension GoogleProfileStore {
         let live = liveArchive.loadResult()
         let incoming = self.loadArchive(profileID: pending.toProfileID)
         let parked = pending.fromProfileID.map { self.loadArchive(profileID: $0) } ?? .notFound
+        // The saved copy of the session the backup file holds, deleted only
+        // once the registry no longer records the switch.
+        var redundantArchiveID: String?
         switch (live, incoming, parked) {
         case (.failure, _, _), (_, .failure, _), (_, _, .failure):
             // Try again at the next launch.
             return
-        case (_, .notFound, _):
-            snapshot.activeProfileID = pending.toProfileID
         case (.notFound, _, _):
             // Nobody is signed in: the parked session stays switchable.
             snapshot.activeProfileID = nil
+        case (_, .notFound, _):
+            snapshot.activeProfileID = pending.toProfileID
         case let (.data(liveData), .data(incomingData), parked):
             let parkedData: Data? = if case let .data(data) = parked {
                 data
@@ -356,12 +363,10 @@ extension GoogleProfileStore {
             }
             switch Self.sessionInBackup(live: liveData, incoming: incomingData, parked: parkedData) {
             case .incoming:
-                guard self.deleteArchive(profileID: pending.toProfileID) else { return }
+                redundantArchiveID = pending.toProfileID
                 snapshot.activeProfileID = pending.toProfileID
             case .outgoing:
-                if let from = pending.fromProfileID {
-                    _ = self.deleteArchive(profileID: from)
-                }
+                redundantArchiveID = pending.fromProfileID
                 snapshot.activeProfileID = pending.fromProfileID
             case .unknown:
                 // Both stay saved, and the accounts the session loads say
@@ -377,6 +382,10 @@ extension GoogleProfileStore {
             // The saved accounts stay read-only until a launch settles it.
             DiagnosticsLogger.auth.error("Could not save the end of an account switch interrupted at the last quit")
             return
+        }
+        if let redundantArchiveID {
+            // A copy left behind is harmless: the next park replaces it.
+            _ = self.deleteArchive(profileID: redundantArchiveID)
         }
         DiagnosticsLogger.auth.notice("Finished an account switch interrupted at the last quit")
     }

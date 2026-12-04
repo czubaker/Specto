@@ -22,7 +22,7 @@ final class AddGoogleAccountSession {
 
     /// The sign-in page finished loading `url`.
     func pageDidFinishLoading(_ url: URL?) {
-        if url?.host?.contains("music.youtube.com") == true {
+        if url?.scheme?.lowercased() == "https", url?.host?.lowercased() == "music.youtube.com" {
             self.didReachYouTubeMusic = true
         }
     }

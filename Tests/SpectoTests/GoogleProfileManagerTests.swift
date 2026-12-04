@@ -100,9 +100,19 @@ struct GoogleProfileManagerTests {
             guard self.task == nil else { return }
             let auth = self.auth
             let sequence = auth.signOutSequence
-            self.task = Task { await auth.signOut() }
-            while auth.signOutSequence == sequence {
+            var didReturn = false
+            self.task = Task {
+                let result = await auth.signOut()
+                didReturn = true
+                return result
+            }
+            // A sign-out refused before it began returns without advancing
+            // the sequence, and the test fails instead of waiting for good.
+            while auth.signOutSequence == sequence, !didReturn {
                 await Task.yield()
+            }
+            if auth.signOutSequence == sequence {
+                Issue.record("The sign-out returned before it began")
             }
         }
 
@@ -291,6 +301,8 @@ struct GoogleProfileManagerTests {
         #expect(manager.profiles.map(\.id).sorted() == [Self.idA, Self.idB].sorted())
         #expect(manager.activeProfileID == Self.idB)
         #expect(fixture.archive(Self.idA) == Self.session("session-a"))
+        // The backup file may still hold Ann's session, so Bob's copy stays.
+        #expect(fixture.archive(Self.idB) == Self.session("session-b"))
 
         // Switching back parks the jar's session under Bob, not over Ann's.
         fixture.webKit.switchAuthSessionResult = .switched
@@ -299,6 +311,80 @@ struct GoogleProfileManagerTests {
         #expect(await manager.switchToProfile(id: Self.idA))
         #expect(fixture.auth.state == .loggedIn(sapisid: "session-a"))
         #expect(fixture.archive(Self.idB) == Self.session("session-b"))
+    }
+
+    @Test("A failed switch from signed out names the session it left in the jar")
+    func failedSwitchFromSignedOutNamesTheJar() async throws {
+        let fixture = try Fixture(signedInAs: nil)
+        defer { fixture.tearDown() }
+        var bob = Self.profile(Self.idB)
+        bob.emailHash = GoogleAccountIdentity.hash("bob@example.com")
+        fixture.seed([bob], active: nil, sessions: [Self.idB: "session-b"])
+        fixture.webKit.switchAuthSessionResult = .failed
+        fixture.webKit.switchAuthSessionFailureLeavesIncoming = true
+        fixture.client.accountsListResponse = Self.accounts(name: "Bob", email: "bob@example.com")
+        let manager = fixture.makeManager()
+
+        #expect(await manager.switchToProfile(id: Self.idB) == false)
+
+        #expect(fixture.auth.state == .loggedIn(sapisid: "session-b"))
+        #expect(manager.activeProfileID == Self.idB)
+        #expect(fixture.archive(Self.idB) == Self.session("session-b"))
+    }
+
+    @Test("A switch refused from signed out stays signed out")
+    func refusedSwitchFromSignedOutStaysSignedOut() async throws {
+        let fixture = try Fixture(signedInAs: nil)
+        defer { fixture.tearDown() }
+        fixture.seed([Self.profile(Self.idB)], active: nil, sessions: [Self.idB: "session-b"])
+        fixture.webKit.switchAuthSessionResult = .unchanged
+        fixture.webKit.sapisidValue = "leftover-session"
+        let manager = fixture.makeManager()
+        let stateBefore = fixture.auth.state
+
+        #expect(await manager.switchToProfile(id: Self.idB) == false)
+
+        // A refusal doesn't turn a leftover cookie into a sign-in.
+        #expect(fixture.auth.state == stateBefore)
+        #expect(fixture.auth.state.isLoggedIn == false)
+        #expect(manager.activeProfileID == nil)
+    }
+
+    @Test("An account with a saved copy stays listed when the backup holds another one")
+    func activeWithASavedCopyStaysListed() throws {
+        // A failed switch kept Bob's copy, and the app quit before a backup
+        // held his session, so the next launch restored Ann's.
+        let fixture = try Fixture()
+        defer { fixture.tearDown() }
+        var ann = Self.profile(Self.idA)
+        ann.emailHash = GoogleAccountIdentity.hash("ann@example.com")
+        var bob = Self.profile(Self.idB)
+        bob.emailHash = GoogleAccountIdentity.hash("bob@example.com")
+        fixture.seed([ann, bob], active: Self.idB, sessions: [Self.idA: "session-a", Self.idB: "session-b"])
+        let manager = fixture.makeManager()
+
+        manager.signedInAccountDidLoad(Self.accounts(name: "Ann", email: "ann@example.com"))
+
+        #expect(manager.activeProfileID == Self.idA)
+        #expect(manager.profiles.map(\.id).sorted() == [Self.idA, Self.idB].sorted())
+        #expect(fixture.archive(Self.idA) == .notFound)
+        #expect(fixture.archive(Self.idB) == Self.session("session-b"))
+    }
+
+    @Test("With nobody active, accounts without an email don't add a profile")
+    func accountsWithoutAnEmailWaitForOne() throws {
+        let fixture = try Fixture()
+        defer { fixture.tearDown() }
+        let all = [Self.idA, Self.idB, Self.idC].map { Self.profile($0) }
+        fixture.seed(all, active: nil)
+        let manager = fixture.makeManager()
+
+        manager.signedInAccountDidLoad(AccountsListResponse(googleEmail: nil, accounts: [
+            UserAccount(id: "primary", name: "Ann", handle: nil, brandId: nil, thumbnailURL: nil, isSelected: true),
+        ]))
+
+        #expect(manager.profiles.map(\.id) == [Self.idA, Self.idB, Self.idC])
+        #expect(manager.activeProfileID == nil)
     }
 
     @Test("A switch whose end can't be saved keeps every session for the next launch")
@@ -511,7 +597,68 @@ struct GoogleProfileManagerTests {
         #expect(fixture.archive(Self.idB) == .notFound)
     }
 
+    @Test("A sign-out during a switch whose end can't be saved still removes the cleared account")
+    func signOutDuringAnUnsavedSwitchEnd() async throws {
+        let fixture = try Fixture()
+        defer { fixture.tearDown() }
+        fixture.seed([Self.profile(Self.idA), Self.profile(Self.idB)], active: Self.idA, sessions: [Self.idB: "session-b"])
+        let manager = fixture.makeManager()
+        let signOut = SignOutStarter(fixture.auth)
+        fixture.webKit.switchAuthSessionGate = { @MainActor in
+            await signOut.startOnce()
+        }
+        // Only the end of the switch, with Bob signed in, fails to save.
+        let idB = Self.idB
+        fixture.store.failsSnapshotSave = { $0.pendingSwitch == nil && $0.activeProfileID == idB }
+
+        #expect(await manager.switchToProfile(id: Self.idB) == false)
+        #expect(await signOut.result() == true)
+
+        #expect(fixture.auth.state == .loggedOut)
+        #expect(manager.profiles.map(\.id) == [Self.idA])
+        #expect(manager.activeProfileID == nil)
+        #expect(fixture.savedSnapshot() == manager.snapshot)
+        #expect(fixture.archive(Self.idA) == Self.session("session-a"))
+        #expect(fixture.archive(Self.idB) == .notFound)
+    }
+
+    @Test("A sign-out refused before it begins keeps the account")
+    func refusedSignOutKeepsTheAccount() async throws {
+        let fixture = try Fixture()
+        defer { fixture.tearDown() }
+        fixture.seed([Self.profile(Self.idA), Self.profile(Self.idB)], active: Self.idA, sessions: [Self.idB: "session-b"])
+        fixture.webKit.invalidateAuthCookieRestorationResult = false
+        let manager = fixture.makeManager()
+
+        #expect(await manager.signOutActiveProfile() == false)
+
+        #expect(fixture.auth.state == .loggedIn(sapisid: "session-a"))
+        #expect(manager.profiles.map(\.id) == [Self.idA, Self.idB])
+        #expect(manager.activeProfileID == Self.idA)
+    }
+
     // MARK: - Adding
+
+    @Test("An added account that is signed in stays listed when the end of its switch can't be saved")
+    func addedAccountWithAnUnsavedEndStays() async throws {
+        let fixture = try Fixture()
+        defer { fixture.tearDown() }
+        fixture.seed([Self.profile(Self.idA)], active: Self.idA)
+        let manager = fixture.makeManager()
+        // The end of the switch, with the new account active, fails to save.
+        let idA = Self.idA
+        fixture.store.failsSnapshotSave = { $0.pendingSwitch == nil && $0.activeProfileID != nil && $0.activeProfileID != idA }
+
+        #expect(await manager.addProfile(archive: Data("session-c".utf8)) == false)
+
+        #expect(fixture.auth.state == .loggedIn(sapisid: "session-c"))
+        let added = try #require(manager.activeProfileID)
+        #expect(added != Self.idA)
+        #expect(manager.profiles.map(\.id) == [Self.idA, added])
+        // The registry on disk still records the switch, for the next launch.
+        #expect(fixture.savedSnapshot()?.pendingSwitch?.toProfileID == added)
+        #expect(fixture.archive(added) == Self.session("session-c"))
+    }
 
     @Test("An added account is saved and signed in, and the previous one parked")
     func addProfileSwitchesToIt() async throws {

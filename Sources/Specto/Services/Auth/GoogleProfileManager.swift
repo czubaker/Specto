@@ -46,6 +46,10 @@ final class GoogleProfileManager {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private var handledSignOutSequence: UInt64
+    /// A switch failed with the jar and the backup file perhaps holding
+    /// different sessions, so the account the jar's accounts name keeps its
+    /// saved copy: the backup file may not hold that session yet.
+    @ObservationIgnored private var keepsNextActiveSession = false
     @ObservationIgnored private let logger = DiagnosticsLogger.auth
 
     init(
@@ -124,6 +128,9 @@ final class GoogleProfileManager {
         if await self.performSwitch(to: id) {
             return true
         }
+        // It's signed in, but the end of the switch wasn't saved: the next
+        // launch settles it.
+        guard self.snapshot.activeProfileID != id else { return false }
         // The new session didn't take: forget it. A switch the list couldn't
         // record keeps its session for the next launch to settle.
         var cleanup = self.snapshot
@@ -141,9 +148,11 @@ final class GoogleProfileManager {
         self.isBusy = true
         defer { self.isBusy = false }
         let signedOutID = self.snapshot.activeProfileID
+        let signOutSequence = self.authService.signOutSequence
         let didSignOut = await self.authService.signOut()
         self.handledSignOutSequence = self.authService.signOutSequence
-        if let signedOutID {
+        // A sign-out refused before it began leaves the account signed in.
+        if let signedOutID, didSignOut || self.authService.signOutSequence != signOutSequence {
             self.dropProfile(id: signedOutID)
         }
         guard didSignOut else { return false }
@@ -190,10 +199,12 @@ final class GoogleProfileManager {
                 guard let fromID else { return true }
                 return store.saveArchive(outgoing, profileID: fromID)
             }
-            return result == .switched
+            return result
         }
 
-        guard self.recordSwitchEnd(result, from: fromID, to: id, didRunSwap: didRunSwap) else { return false }
+        let didRecordEnd = self.recordSwitchEnd(result, from: fromID, to: id, didRunSwap: didRunSwap)
+        // Checked even when the end wasn't saved: the sign-out cleared the
+        // session either way.
         if self.authService.signOutSequence != signOutSequence {
             // A sign-out began during the switch and clears whichever session
             // it left, so that account goes, as after any other sign-out.
@@ -203,6 +214,7 @@ final class GoogleProfileManager {
             }
             return false
         }
+        guard didRecordEnd else { return false }
         guard didSwitch else {
             self.logger.error("Switching Google accounts failed")
             self.reportSwitchFailure()
@@ -248,6 +260,7 @@ final class GoogleProfileManager {
     ) -> Bool {
         var finished = self.snapshot
         finished.pendingSwitch = nil
+        self.keepsNextActiveSession = result == .failed
         // A saved copy of the session the backup file now holds.
         var redundantArchiveID: String?
         switch result {
@@ -305,9 +318,30 @@ final class GoogleProfileManager {
               self.snapshot.pendingSwitch == nil,
               let identity = GoogleAccountIdentity(response: response)
         else { return }
+        // With nobody active, only the email says which saved account this
+        // is; without it, a later response settles it rather than a
+        // duplicate, which could also go past the limit.
+        guard self.snapshot.activeProfileID != nil || identity.emailHash != nil else { return }
         var next = self.snapshot
-        let staleArchives = next.signedInAccountDidLoad(identity, now: self.now())
+        // An active account with a saved copy, such as one a failed switch
+        // kept, stays listed when the backup turns out to hold another one.
+        let activeHasSavedSession = self.snapshot.activeProfileID.map { id in
+            if case .data = self.store.loadArchive(profileID: id) {
+                true
+            } else {
+                false
+            }
+        } ?? false
+        var staleArchives = next.signedInAccountDidLoad(
+            identity,
+            now: self.now(),
+            keepingActiveWithSavedSession: activeHasSavedSession
+        )
+        if self.keepsNextActiveSession, let activeID = next.activeProfileID {
+            staleArchives.removeAll { $0 == activeID }
+        }
         guard next != self.snapshot, self.commit(next) else { return }
+        self.keepsNextActiveSession = false
         for id in staleArchives {
             self.store.deleteArchive(profileID: id)
         }

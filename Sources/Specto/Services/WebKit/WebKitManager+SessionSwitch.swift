@@ -40,15 +40,18 @@ extension WebKitManager {
             self.logger.error("The saved Google session can't be signed in with")
             return .unusable
         }
+        // Only a sign-out advances it, so one that begins while this waits
+        // stops the switch before anything is written.
+        let restorePolicyGeneration = CookieArchiveRestorePolicy.generation
         guard self.canBeginAuthSessionSwitch else { return .unchanged }
         guard await self.waitForInitialCookieRestore() == .ready,
-              self.canBeginAuthSessionSwitch
+              self.canBeginAuthSessionSwitch,
+              CookieArchiveRestorePolicy.generation == restorePolicyGeneration
         else { return .unchanged }
 
         self.isSwitchingAuthSessions = true
         defer { self.isSwitchingAuthSessions = false }
         let fence = self.authCookieOperationFence.generation
-        let restorePolicyGeneration = CookieArchiveRestorePolicy.generation
 
         // A backup that already read the outgoing cookies finishes before the
         // backup file changes hands.
@@ -61,7 +64,16 @@ extension WebKitManager {
         _ = await forcedBackup?.value
         guard self.canContinueAuthCookieOperation(expectedGeneration: fence) else { return .unchanged }
 
-        let outgoing = await self.currentAuthSessionArchive()
+        let outgoing: Data?
+        switch await self.currentAuthSessionArchive() {
+        case let .archive(data):
+            outgoing = data
+        case .none:
+            outgoing = nil
+        case .unarchivable:
+            self.logger.error("Could not archive the signed-in session before switching accounts")
+            return .unchanged
+        }
         guard self.canContinueAuthCookieOperation(expectedGeneration: fence) else { return .unchanged }
         if let outgoing, !park(outgoing) {
             self.logger.error("Could not save the signed-in session before switching accounts")
@@ -117,16 +129,28 @@ extension WebKitManager {
             && self.activeLoginCookieBackupTransaction == nil
     }
 
+    private enum OutgoingAuthSession {
+        case archive(Data)
+        /// Nobody is signed in.
+        case none
+        /// The jar has a session, but it couldn't be archived.
+        case unarchivable
+    }
+
     /// The signed-in session's auth cookies as an archive: from the live jar,
     /// or from the backup file when the jar has no primary session.
-    private func currentAuthSessionArchive() async -> Data? {
+    private func currentAuthSessionArchive() async -> OutgoingAuthSession {
         let cookies = await self.dataStore.httpCookieStore.allCookies()
-        if case let .archive(data, _) = AuthCookieStorage.makeArchiveResult(
-            from: cookies.filter(AuthCookieStorage.isAuthCookie)
-        ) {
-            return data
+        switch AuthCookieStorage.makeArchiveResult(from: cookies.filter(AuthCookieStorage.isAuthCookie)) {
+        case let .archive(data, _):
+            return .archive(data)
+        case .failure:
+            // The backup file could hold an older session, or none: parking
+            // that would lose this one.
+            return .unarchivable
+        case .noPrimarySession:
+            return await self.cookieArchiveQueue.persistedArchiveData().map(OutgoingAuthSession.archive) ?? .none
         }
-        return await self.cookieArchiveQueue.persistedArchiveData()
     }
 
     /// Makes `archiveData` the backup file's session, then the live jar's.
