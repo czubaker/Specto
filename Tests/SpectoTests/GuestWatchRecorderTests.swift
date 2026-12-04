@@ -185,6 +185,26 @@ struct GuestWatchRecorderTests {
         #expect(!player.isInWatchLater)
     }
 
+    @Test("Signing in with a video open stops showing the Guest's like and Watch Later")
+    func identitySwitchDropsGuestState() {
+        let player = YouTubePlayerService(
+            playbackController: MockYouTubeWatchPlaybackController(),
+            shouldPopOutOnNavigateAway: { false }
+        )
+        let client = MockYouTubeClient()
+        client.guestVideoStates["abc"] = GuestVideoState(rating: .like, isInWatchLater: true, resumePosition: nil)
+        player.youtubeClient = client
+        player.play(video: MockYouTubeClient.makeVideo(videoId: "abc"))
+        #expect(player.currentRating == .like)
+
+        // A Google account has no Guest state.
+        client.guestVideoStates = [:]
+        player.reloadCurrentVideoForAuthDataStoreChange(usesCookieFreeDataStore: false)
+
+        #expect(player.currentRating == .none)
+        #expect(!player.isInWatchLater)
+    }
+
     @Test("A video the Guest left partway resumes there, with its like and Watch Later shown")
     func playerResumesFromGuestLibrary() {
         let controller = MockYouTubeWatchPlaybackController()

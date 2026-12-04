@@ -124,8 +124,8 @@ final class GuestWatchRecorder {
         self.sampler = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: interval)
-                guard !Task.isCancelled else { return }
-                self?.sample()
+                guard !Task.isCancelled, let self else { return }
+                self.sample()
             }
         }
     }

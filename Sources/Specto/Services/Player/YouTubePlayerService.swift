@@ -504,6 +504,8 @@ final class YouTubePlayerService {
             self.logger.debug("Identity switch: no current video to re-point")
             return
         }
+        // The like and Watch Later shown are the previous identity's.
+        self.applyGuestVideoState()
         // Resume at the last real CONTENT position. During an ad, self.progress
         // tracks the ad element's time, so prefer the remembered content progress
         // to avoid resuming the content near 0 after a switch mid-ad.
