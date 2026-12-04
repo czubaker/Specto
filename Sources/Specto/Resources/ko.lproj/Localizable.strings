@@ -1051,3 +1051,6 @@
 "Guest" = "게스트";
 "Library on this Mac" = "이 Mac의 보관함";
 "Use Google Account" = "Google 계정 사용";
+"Clear History" = "기록 지우기";
+"Remove from History" = "기록에서 삭제";
+"Clear the history kept on this Mac?" = "이 Mac의 기록을 지우시겠습니까?";

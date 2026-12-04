@@ -1403,7 +1403,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         if self.navigationSelection?.requiresSignIn == true, !self.authService.hasLibrary {
             self.navigationSelection = .home
         }
-        if self.youtubeNavigationSelection?.requiresSignIn == true {
+        if self.youtubeNavigationSelection?.requiresSignIn == true, !self.authService.hasLibrary {
             self.youtubeNavigationSelection = .home
         }
     }

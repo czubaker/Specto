@@ -19,6 +19,15 @@ import YouTubeAskCore
 @MainActor
 final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this type_body_length
     private let authService: AuthService
+    /// Where the Guest's liked videos, Watch Later, subscriptions, playlists
+    /// and watch history live (ADR-0069).
+    let guestLibrary: GuestLibrary
+
+    /// Whether account methods answer from the Guest's library on this Mac.
+    var usesGuestLibrary: Bool {
+        self.authService.usesGuestLibrary
+    }
+
     private let webKitManager: WebKitManager
     private let session: URLSession
     /// `session` without a URL cache, for search-box responses that carry the
@@ -87,10 +96,12 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
         session: URLSession? = nil,
         askMessageIDGenerator: YouTubeAskMessageIDGenerator? = nil,
         askFeatureEnabled: Bool = false,
-        cache: APICache = .shared
+        cache: APICache = .shared,
+        guestLibrary: GuestLibrary = .shared
     ) {
         self.authService = authService
         self.webKitManager = webKitManager
+        self.guestLibrary = guestLibrary
 
         let resolvedSession: URLSession = if let session {
             session
@@ -325,6 +336,11 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     }
 
     func getWatchPage(videoId: String) async throws -> YouTubeWatchPage {
+        let page = try await self.fetchWatchPage(videoId: videoId)
+        return self.usesGuestLibrary ? self.guestAnnotated(page, videoId: videoId) : page
+    }
+
+    private func fetchWatchPage(videoId: String) async throws -> YouTubeWatchPage {
         self.logger.info("Fetching YouTube watch page")
 
         let accountBinding = self.currentAskAccountBinding()
@@ -466,6 +482,15 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     }
 
     func getPlaylist(playlistId: String) async throws -> YouTubePlaylistDetail {
+        if self.usesGuestLibrary, let detail = try self.guestPlaylistDetail(playlistId: playlistId) {
+            return detail
+        }
+        try Self.rejectGuestOnlyPlaylist(playlistId)
+        let detail = try await self.fetchPlaylist(playlistId: playlistId)
+        return self.usesGuestLibrary ? self.guestAnnotated(detail) : detail
+    }
+
+    private func fetchPlaylist(playlistId: String) async throws -> YouTubePlaylistDetail {
         self.logger.info("Fetching YouTube playlist page")
 
         let browseId = playlistId.hasPrefix("VL") ? playlistId : "VL\(playlistId)"
@@ -549,6 +574,11 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     // MARK: - Subscriptions & Library
 
     func getSubscriptionsFeed() async throws -> YouTubeFeed {
+        // The Guest's feed from its channels' latest videos comes with its
+        // own feeds; until then the page lists the channels.
+        if self.usesGuestLibrary {
+            return .empty
+        }
         self.logger.info("Fetching YouTube subscriptions feed")
 
         return try await self.requestParsed(
@@ -561,6 +591,9 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     }
 
     func getSubscribedChannels() async throws -> [YouTubeChannel] {
+        if self.usesGuestLibrary {
+            return self.guestLibrary.channels
+        }
         self.logger.info("Fetching subscribed channels via guide")
 
         let data = try await self.request("guide", body: [:], ttl: APICache.TTL.library)
@@ -568,6 +601,9 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     }
 
     func getHistory(forceRefresh: Bool) async throws -> YouTubeFeed {
+        if self.usesGuestLibrary {
+            return self.guestHistoryFeed()
+        }
         self.logger.info("Fetching YouTube watch history\(forceRefresh ? " (forced)" : "")")
 
         return try await self.requestParsed(
@@ -581,6 +617,9 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     }
 
     func getUserPlaylists() async throws -> [YouTubePlaylist] {
+        if self.usesGuestLibrary {
+            return self.guestUserPlaylists()
+        }
         self.logger.info("Fetching YouTube user playlists")
 
         return try await self.requestParsed(
@@ -595,6 +634,10 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     // MARK: - Actions
 
     func rateVideo(videoId: String, rating: YouTubeRating) async throws {
+        if self.usesGuestLibrary {
+            try await self.guestRateVideo(videoId: videoId, rating: rating)
+            return
+        }
         self.logger.info("Rating YouTube video")
 
         let body: [String: Any] = ["target": ["videoId": videoId]]
@@ -603,6 +646,10 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     }
 
     func setSubscribed(_ subscribed: Bool, channelId: String) async throws {
+        if self.usesGuestLibrary {
+            try await self.guestSetSubscribed(subscribed, channelId: channelId)
+            return
+        }
         self.logger.info("\(subscribed ? "Subscribing to" : "Unsubscribing from") channel")
 
         let endpoint = subscribed ? "subscription/subscribe" : "subscription/unsubscribe"
@@ -663,6 +710,11 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     }
 
     func setPlaylistSaved(_ saved: Bool, playlistId: String) async throws {
+        if self.usesGuestLibrary {
+            try await self.guestSetPlaylistSaved(saved, playlistId: playlistId)
+            return
+        }
+        try Self.rejectGuestOnlyPlaylist(playlistId)
         self.logger.info("\(saved ? "Saving" : "Removing") a playlist in the library")
         let id = playlistId.hasPrefix("VL") ? String(playlistId.dropFirst(2)) : playlistId
         let body: [String: Any] = ["target": ["playlistId": id]]
@@ -677,12 +729,20 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     }
 
     func addToWatchLater(videoId: String) async throws {
+        if self.usesGuestLibrary {
+            try await self.guestAddToWatchLater(videoId: videoId)
+            return
+        }
         try await self.editWatchLater(actions: [
             ["addedVideoId": videoId, "action": "ACTION_ADD_VIDEO"],
         ])
     }
 
     func removeFromWatchLater(videoId: String) async throws {
+        if self.usesGuestLibrary {
+            try self.guestRemoveFromWatchLater(videoId: videoId)
+            return
+        }
         try await self.editWatchLater(actions: [
             ["removedVideoId": videoId, "action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID"],
         ])
@@ -694,6 +754,9 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     }
 
     func getAddToPlaylistOptions(videoId: String) async throws -> AddToPlaylistMenu {
+        if self.usesGuestLibrary {
+            return self.guestAddToPlaylistOptions(videoId: videoId)
+        }
         self.logger.info("Fetching YouTube add-to-playlist options")
 
         // The web client's Save dialog: the same `playlistAddToOptionRenderer`
@@ -708,6 +771,11 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     }
 
     func addToPlaylist(videoId: String, playlistId: String) async throws {
+        if self.usesGuestLibrary {
+            try await self.guestAddToPlaylist(videoId: videoId, playlistId: playlistId)
+            return
+        }
+        try Self.rejectGuestOnlyPlaylist(playlistId)
         self.logger.info("Adding a video to a YouTube playlist")
         try await self.editPlaylist(
             playlistId: playlistId,
@@ -716,6 +784,11 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     }
 
     func removeFromPlaylist(videoId: String, playlistId: String) async throws {
+        if self.usesGuestLibrary {
+            try self.guestRemoveFromPlaylist(videoId: videoId, playlistId: playlistId)
+            return
+        }
+        try Self.rejectGuestOnlyPlaylist(playlistId)
         self.logger.info("Removing a video from a YouTube playlist")
         // The Save dialog's removeFromPlaylistServiceEndpoint.
         try await self.editPlaylist(

@@ -24,6 +24,8 @@ final class MockYouTubeClient: YouTubeClientProtocol {
     var watchNextDataByVideoId: [String: WatchNextData] = [:]
     var askBootstrap: YouTubeAskBootstrap?
     var watchPages: [YouTubeWatchPage] = []
+    /// What the Guest's library says about a video, by ID.
+    var guestVideoStates: [String: GuestVideoState] = [:]
     var watchPageErrors: [Error] = []
     var askConversation = YouTubeAskConversation.testing()
     var continuedAskConversation: YouTubeAskConversation?
@@ -569,6 +571,10 @@ final class MockYouTubeClient: YouTubeClientProtocol {
             throw error
         }
         self.ratedVideos.append((videoId, rating))
+    }
+
+    func guestVideoState(videoId: String) -> GuestVideoState? {
+        self.guestVideoStates[videoId]
     }
 
     func getTranscriptTracks(videoId: String) async throws -> [YouTubeTranscriptTrack] {

@@ -1051,3 +1051,6 @@
 "Guest" = "Ospite";
 "Library on this Mac" = "Libreria su questo Mac";
 "Use Google Account" = "Usa account Google";
+"Clear History" = "Cancella cronologia";
+"Remove from History" = "Rimuovi dalla cronologia";
+"Clear the history kept on this Mac?" = "Cancellare la cronologia su questo Mac?";

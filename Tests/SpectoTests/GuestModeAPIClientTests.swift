@@ -41,7 +41,7 @@ struct GuestModeAPIClientTests {
         #expect(apiRequestCount == 1)
     }
 
-    @Test("YouTube private requests fail before network when logged out")
+    @Test("YouTube private requests fail before network when logged out, and the library stays on this Mac")
     @MainActor
     func youTubePrivateRequestsFailBeforeNetworkWhenLoggedOut() async throws {
         let webKitManager = MockWebKitManager()
@@ -57,10 +57,16 @@ struct GuestModeAPIClientTests {
         }
         defer { MockURLProtocol.reset(session: session) }
 
-        let client = YouTubeClient(authService: authService, session: session)
+        let client = YouTubeClient(
+            authService: authService,
+            session: session,
+            guestLibrary: GuestLibrary(store: GuestLibraryStore(directory: nil))
+        )
 
+        // The Guest's playlists come from this Mac (ADR-0069).
+        #expect(try await client.getUserPlaylists().isEmpty)
         await #expect(throws: YTMusicError.self) {
-            _ = try await client.getUserPlaylists()
+            _ = try await client.getNotifications()
         }
         #expect(requestCount == 0)
     }
@@ -184,7 +190,7 @@ struct GuestModeAPIClientTests {
         #expect(apiRequestCount == 1)
     }
 
-    @Test("YouTube private requests fail before network in logged-in guest mode")
+    @Test("YouTube private requests fail before network in logged-in guest mode, and the library stays on this Mac")
     @MainActor
     func youTubePrivateRequestsFailBeforeNetworkInLoggedInGuestMode() async throws {
         let webKitManager = MockWebKitManager()
@@ -201,10 +207,16 @@ struct GuestModeAPIClientTests {
         }
         defer { MockURLProtocol.reset(session: session) }
 
-        let client = YouTubeClient(authService: authService, session: session)
+        let client = YouTubeClient(
+            authService: authService,
+            session: session,
+            guestLibrary: GuestLibrary(store: GuestLibraryStore(directory: nil))
+        )
 
+        // The Guest's playlists come from this Mac (ADR-0069).
+        #expect(try await client.getUserPlaylists().isEmpty)
         await #expect(throws: YTMusicError.self) {
-            _ = try await client.getUserPlaylists()
+            _ = try await client.getNotifications()
         }
         #expect(requestCount == 0)
     }

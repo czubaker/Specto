@@ -432,7 +432,13 @@ final class YouTubePlayerService {
         self.beginYouTubePlaybackIntent()
         self.autoplayRecoveryRequestGeneration &+= 1
         self.shouldRecoverAutoplayTransitionOnResume = false
-        let normalizedStartAt = Self.normalizedExplicitStartAt(startAt)
+        // A new video the Guest left partway resumes there, as YouTube does
+        // for an account. Reloads of the same video keep their own start.
+        let isNewVideo = self.currentVideo?.videoId != video.videoId && !forceReload && !keepsSurfaceLocation
+        let guestResume = isNewVideo && startAt == nil
+            ? self.youtubeClient?.guestVideoState(videoId: video.videoId)?.resumePosition
+            : nil
+        let normalizedStartAt = Self.normalizedExplicitStartAt(startAt ?? guestResume)
         self.logger.info("YouTubePlayer: play video")
         self.usesCookieFreePlaybackDataStore = usesCookieFreeDataStore
         self.playbackWillStart?()
@@ -944,8 +950,11 @@ final class YouTubePlayerService {
     private func resetPerVideoState() {
         self.progress = 0
         self.duration = 0
-        self.currentRating = .none
-        self.isInWatchLater = false
+        // The Guest's library knows its likes and Watch Later; a Google
+        // account starts from none, as before.
+        let guestState = self.currentVideo.flatMap { self.youtubeClient?.guestVideoState(videoId: $0.videoId) }
+        self.currentRating = guestState?.rating ?? .none
+        self.isInWatchLater = guestState?.isInWatchLater ?? false
         self.chapters = []
         self.heatmap = []
         self.captionTracks = []

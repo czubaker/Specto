@@ -19,9 +19,11 @@ struct YouTubeVideoContextMenu: ViewModifier {
     @Environment(YouTubePlayerService.self) private var youtubePlayer
 
     func body(content: Content) -> some View {
-        let canSave = self.authService.hasPersonalAccount
-        // Feedback needs a signed-in account; a guest's would go nowhere.
-        let feedbackActions = self.sendFeedback == nil || !canSave ? [] : self.video.feedbackActions
+        // Watch Later and playlists need a library: a Google account's or the Guest's.
+        let canSave = self.authService.hasLibrary
+        // Feedback needs a signed-in account; a Guest's would go nowhere.
+        let feedbackActions = self.sendFeedback == nil || !self.authService.hasPersonalAccount
+            ? [] : self.video.feedbackActions
         content.contextMenu {
             if !self.video.isShort {
                 Button {

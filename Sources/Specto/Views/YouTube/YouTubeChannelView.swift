@@ -59,19 +59,19 @@ struct YouTubeChannelView: View {
 
     private var subscriptionKey: SubscriptionKey {
         SubscriptionKey(
-            hasPersonalAccount: self.authService.hasPersonalAccount,
+            hasLibrary: self.authService.hasLibrary,
             loadCount: self.viewModel.loadCount,
             changeCount: YouTubeChannelSubscriptions.shared.changeCounts[self.viewModel.channelId, default: 0]
         )
     }
 
     private struct SubscriptionKey: Hashable {
-        let hasPersonalAccount: Bool
+        let hasLibrary: Bool
         let loadCount: Int
         let changeCount: Int
 
         var isReady: Bool {
-            self.hasPersonalAccount && self.loadCount > 0
+            self.hasLibrary && self.loadCount > 0
         }
     }
 
@@ -81,7 +81,7 @@ struct YouTubeChannelView: View {
                 YouTubeChannelHeaderView(
                     detail: detail,
                     viewModel: self.viewModel,
-                    allowsSubscribing: self.authService.hasPersonalAccount
+                    allowsSubscribing: self.authService.hasLibrary
                 )
 
                 if detail.tabs.count > 1 {

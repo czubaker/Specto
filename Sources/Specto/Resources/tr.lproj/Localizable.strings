@@ -1051,3 +1051,6 @@
 "Guest" = "Misafir";
 "Library on this Mac" = "Bu Mac’teki kitaplık";
 "Use Google Account" = "Google Hesabını Kullan";
+"Clear History" = "Geçmişi Temizle";
+"Remove from History" = "Geçmişten Kaldır";
+"Clear the history kept on this Mac?" = "Bu Mac’teki geçmiş temizlensin mi?";

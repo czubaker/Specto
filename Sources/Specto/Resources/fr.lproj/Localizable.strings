@@ -1051,3 +1051,6 @@
 "Guest" = "Invité";
 "Library on this Mac" = "Bibliothèque sur ce Mac";
 "Use Google Account" = "Utiliser le compte Google";
+"Clear History" = "Effacer l’historique";
+"Remove from History" = "Retirer de l’historique";
+"Clear the history kept on this Mac?" = "Effacer l’historique conservé sur ce Mac ?";

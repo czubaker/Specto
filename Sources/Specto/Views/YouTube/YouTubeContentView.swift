@@ -163,7 +163,8 @@ struct YouTubeContentView: View {
 
     @ViewBuilder
     private func rootView(for item: YouTubeNavigationItem) -> some View {
-        if item.requiresSignIn, !self.hasPersonalAccount {
+        // The Guest keeps these sections on this Mac (ADR-0069).
+        if item.requiresSignIn, !self.authService.hasLibrary {
             SignInRequiredView(
                 title: String(localized: "Sign in to use \(item.displayName)"),
                 message: String(localized: "Specto works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections.")
@@ -171,10 +172,6 @@ struct YouTubeContentView: View {
         } else {
             self.publicOrAuthenticatedRootView(for: item)
         }
-    }
-
-    private var hasPersonalAccount: Bool {
-        self.authService.hasPersonalAccount
     }
 
     @ViewBuilder

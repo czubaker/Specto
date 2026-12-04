@@ -1049,3 +1049,6 @@
 "Guest" = "訪客";
 "Library on this Mac" = "此 Mac 上的音樂庫";
 "Use Google Account" = "使用 Google 帳號";
+"Clear History" = "清除紀錄";
+"Remove from History" = "從紀錄中移除";
+"Clear the history kept on this Mac?" = "要清除此 Mac 上的紀錄嗎？";

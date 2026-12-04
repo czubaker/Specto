@@ -8,7 +8,9 @@ import Foundation
 /// account-only fields (feedback tokens, like status, playlist set IDs), so the
 /// existing screens show local items without knowing where they came from.
 struct GuestLibrarySnapshot: Codable, Equatable {
-    static let currentVersion = 1
+    /// 2 adds YouTube's collections. A Specto that only knows 1 then leaves the
+    /// file alone instead of rewriting it without them.
+    static let currentVersion = 2
 
     var version = Self.currentVersion
     /// Liked songs, newest first.
@@ -25,6 +27,54 @@ struct GuestLibrarySnapshot: Codable, Equatable {
     var artists: [Artist] = []
     /// Podcast shows the Guest subscribed to, newest first.
     var podcastShows: [PodcastShow] = []
+
+    // YouTube (version 2)
+
+    /// Liked videos, newest first.
+    var likedVideos: [GuestVideoEntry] = []
+    /// Disliked YouTube video IDs, newest first.
+    var dislikedYouTubeVideoIds: [String] = []
+    /// Watch Later, newest first.
+    var watchLater: [GuestVideoEntry] = []
+    /// YouTube playlists the Guest made, newest first.
+    var videoPlaylists: [GuestVideoPlaylist] = []
+    /// Other people's YouTube playlists saved to the library, newest first.
+    var savedVideoPlaylists: [GuestSavedVideoPlaylist] = []
+    /// Channels the Guest subscribed to, newest first.
+    var channels: [GuestChannel] = []
+}
+
+extension GuestLibrarySnapshot {
+    private enum CodingKeys: String, CodingKey {
+        case version, likedSongs, dislikedVideoIds, playlists, savedPlaylists, savedAlbums, artists, podcastShows
+        case likedVideos, dislikedYouTubeVideoIds, watchLater, videoPlaylists, savedVideoPlaylists, channels
+    }
+
+    /// Collections a file doesn't have yet start empty, so a version 1 file
+    /// loads as it is.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.version = try container.decode(Int.self, forKey: .version)
+        self.likedSongs = try container.decodeIfPresent([GuestLikedSong].self, forKey: .likedSongs) ?? []
+        self.dislikedVideoIds = try container.decodeIfPresent([String].self, forKey: .dislikedVideoIds) ?? []
+        self.playlists = try container.decodeIfPresent([GuestPlaylist].self, forKey: .playlists) ?? []
+        self.savedPlaylists = try container.decodeIfPresent([Playlist].self, forKey: .savedPlaylists) ?? []
+        self.savedAlbums = try container.decodeIfPresent([Album].self, forKey: .savedAlbums) ?? []
+        self.artists = try container.decodeIfPresent([Artist].self, forKey: .artists) ?? []
+        self.podcastShows = try container.decodeIfPresent([PodcastShow].self, forKey: .podcastShows) ?? []
+        self.likedVideos = try container.decodeIfPresent([GuestVideoEntry].self, forKey: .likedVideos) ?? []
+        self.dislikedYouTubeVideoIds = try container.decodeIfPresent(
+            [String].self,
+            forKey: .dislikedYouTubeVideoIds
+        ) ?? []
+        self.watchLater = try container.decodeIfPresent([GuestVideoEntry].self, forKey: .watchLater) ?? []
+        self.videoPlaylists = try container.decodeIfPresent([GuestVideoPlaylist].self, forKey: .videoPlaylists) ?? []
+        self.savedVideoPlaylists = try container.decodeIfPresent(
+            [GuestSavedVideoPlaylist].self,
+            forKey: .savedVideoPlaylists
+        ) ?? []
+        self.channels = try container.decodeIfPresent([GuestChannel].self, forKey: .channels) ?? []
+    }
 }
 
 // MARK: - GuestLikedSong
@@ -68,6 +118,21 @@ struct GuestHistorySnapshot: Codable, Equatable {
     var version = GuestLibrarySnapshot.currentVersion
     /// Plays, newest first.
     var entries: [GuestHistoryEntry] = []
+    /// YouTube videos watched, newest first (version 2).
+    var videoEntries: [GuestWatchEntry] = []
+}
+
+extension GuestHistorySnapshot {
+    private enum CodingKeys: String, CodingKey {
+        case version, entries, videoEntries
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.version = try container.decode(Int.self, forKey: .version)
+        self.entries = try container.decodeIfPresent([GuestHistoryEntry].self, forKey: .entries) ?? []
+        self.videoEntries = try container.decodeIfPresent([GuestWatchEntry].self, forKey: .videoEntries) ?? []
+    }
 }
 
 // MARK: - GuestPlaylistID

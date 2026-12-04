@@ -1051,3 +1051,6 @@
 "Guest" = "Гість";
 "Library on this Mac" = "Бібліотека на цьому Mac";
 "Use Google Account" = "Використати обліковий запис Google";
+"Clear History" = "Очистити історію";
+"Remove from History" = "Вилучити з історії";
+"Clear the history kept on this Mac?" = "Очистити історію на цьому Mac?";

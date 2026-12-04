@@ -1051,3 +1051,6 @@
 "Guest" = "Host";
 "Library on this Mac" = "Knihovna v tomto Macu";
 "Use Google Account" = "Použít účet Google";
+"Clear History" = "Vymazat historii";
+"Remove from History" = "Odebrat z historie";
+"Clear the history kept on this Mac?" = "Vymazat historii v tomto Macu?";

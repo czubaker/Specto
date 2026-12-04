@@ -37,6 +37,15 @@ final class GuestLibrary {
     @ObservationIgnored private let historyLimit: Int
     /// Placeholder songs whose metadata is being fetched right now.
     @ObservationIgnored private var repairsInFlight: Set<String> = []
+    /// YouTube videos, channels and playlists seen recently, for the same reason
+    /// as `songHints` (see `GuestLibrary+YouTube.swift`).
+    @ObservationIgnored var videoHints = GuestHintCache<GuestVideo>(limit: 2000)
+    @ObservationIgnored var channelHints = GuestHintCache<YouTubeChannel>(limit: 500)
+    @ObservationIgnored var videoPlaylistHints = GuestHintCache<YouTubePlaylist>(limit: 500)
+    /// Placeholder videos whose metadata is being fetched right now.
+    @ObservationIgnored var videoRepairsInFlight: Set<String> = []
+    /// History changed in memory without a save scheduled (watch positions).
+    @ObservationIgnored private var historyNeedsSave = false
 
     private static let songHintLimit = 2000
 
@@ -56,6 +65,9 @@ final class GuestLibrary {
         guard !self.hasLoaded else { return }
         self.hasLoaded = true
         self.snapshot = self.store.loadLibrary() ?? GuestLibrarySnapshot()
+        // An older file is upgraded when next saved, so a Specto that knows
+        // only the old version leaves it alone from then on.
+        self.snapshot.version = GuestLibrarySnapshot.currentVersion
         for liked in self.snapshot.likedSongs {
             self.rememberSong(liked.song)
         }
@@ -67,6 +79,7 @@ final class GuestLibrary {
         guard !self.hasLoadedHistory else { return }
         self.hasLoadedHistory = true
         self.history = self.store.loadHistory() ?? GuestHistorySnapshot()
+        self.history.version = GuestLibrarySnapshot.currentVersion
     }
 
     /// Whether a damaged file is protecting itself from being overwritten.
@@ -501,11 +514,68 @@ final class GuestLibrary {
 
     /// Writes pending changes now. Called when the app quits.
     func flush() {
+        self.saveHistory()
         self.store.flush()
     }
 
     private func didChangeLibrary() {
         self.revision &+= 1
         self.store.scheduleLibrarySave(self.snapshot)
+    }
+
+    // MARK: - Extensions
+
+    /// Applies a change from an extension in another file, such as YouTube's
+    /// collections. Saves only when `change` reports that something changed.
+    /// Refused while `library.json` is protecting itself, so nothing lives
+    /// only in memory.
+    @discardableResult
+    func changeLibrary(_ change: (inout GuestLibrarySnapshot, Date) -> Bool) -> Bool {
+        guard self.canChangeLibrary, change(&self.snapshot, self.now()) else { return false }
+        self.didChangeLibrary()
+        return true
+    }
+
+    /// The same for history. Refused while `history.json` is protecting itself.
+    @discardableResult
+    func changeHistory(_ change: (inout GuestHistorySnapshot, Date) -> Bool) -> Bool {
+        guard self.canChangeHistory, change(&self.history, self.now()) else { return false }
+        self.trimHistory()
+        self.historyNeedsSave = false
+        self.revision &+= 1
+        self.store.scheduleHistorySave(self.history)
+        return true
+    }
+
+    /// Changes history in memory only, for updates too frequent to write each
+    /// time (where a video is). `saveHistory()`, the next change, or quitting
+    /// writes it.
+    func changeHistoryQuietly(_ change: (inout GuestHistorySnapshot) -> Bool) {
+        guard self.canChangeHistory, change(&self.history) else { return }
+        self.historyNeedsSave = true
+    }
+
+    /// Writes quiet history changes.
+    func saveHistory() {
+        guard self.historyNeedsSave else { return }
+        self.historyNeedsSave = false
+        self.revision &+= 1
+        self.store.scheduleHistorySave(self.history)
+    }
+
+    /// Drops the oldest plays and watches past the limit.
+    private func trimHistory() {
+        if self.history.entries.count > self.historyLimit {
+            self.history.entries.removeLast(self.history.entries.count - self.historyLimit)
+        }
+        if self.history.videoEntries.count > self.historyLimit {
+            self.history.videoEntries.removeLast(self.history.videoEntries.count - self.historyLimit)
+        }
+    }
+
+    /// Loaded history, for extensions in other files.
+    var historySnapshot: GuestHistorySnapshot {
+        self.loadHistoryIfNeeded()
+        return self.history
     }
 }

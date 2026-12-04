@@ -32,15 +32,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     weak var scrobblingCoordinator: ScrobblingCoordinator?
     /// Records the Guest's listening history; owned here for the app's lifetime.
     private(set) var guestHistoryRecorder: GuestHistoryRecorder?
+    private(set) var guestWatchRecorder: GuestWatchRecorder?
 
     /// Loads the Guest's library before any view asks for a like status, and
-    /// starts recording the Guest's plays (ADR-0069).
-    func startGuestLibrary(playerService: PlayerService, authService: AuthService) {
+    /// starts recording the Guest's plays and watches (ADR-0069).
+    func startGuestLibrary(
+        playerService: PlayerService,
+        youtubePlayerService: YouTubePlayerService,
+        authService: AuthService
+    ) {
         GuestLibrary.shared.loadIfNeeded()
         guard self.guestHistoryRecorder == nil else { return }
         let recorder = GuestHistoryRecorder(playerService: playerService, authService: authService)
         recorder.start()
         self.guestHistoryRecorder = recorder
+        let watchRecorder = GuestWatchRecorder(player: youtubePlayerService, authService: authService)
+        watchRecorder.start()
+        self.guestWatchRecorder = watchRecorder
     }
 
     /// URLs received before the SwiftUI scene is ready to observe deep links.
