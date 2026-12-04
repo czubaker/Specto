@@ -432,7 +432,11 @@ final class YouTubePlayerService {
         self.beginYouTubePlaybackIntent()
         self.autoplayRecoveryRequestGeneration &+= 1
         self.shouldRecoverAutoplayTransitionOnResume = false
-        let normalizedStartAt = Self.normalizedExplicitStartAt(startAt)
+        // A new video the Guest left partway resumes there, as YouTube does
+        // for an account. Reloads of the same video keep their own start.
+        let isNewVideo = self.currentVideo?.videoId != video.videoId && !forceReload && !keepsSurfaceLocation
+        let guestResume = isNewVideo && startAt == nil ? self.guestResumePosition(videoId: video.videoId) : nil
+        let normalizedStartAt = Self.normalizedExplicitStartAt(startAt ?? guestResume)
         self.logger.info("YouTubePlayer: play video")
         self.usesCookieFreePlaybackDataStore = usesCookieFreeDataStore
         self.playbackWillStart?()
@@ -474,11 +478,6 @@ final class YouTubePlayerService {
         }
     }
 
-    nonisolated static func normalizedExplicitStartAt(_ seconds: Double?) -> Double? {
-        guard let seconds, seconds.isFinite, seconds >= 0 else { return nil }
-        return seconds
-    }
-
     /// Re-points the current video under the WebView session's current
     /// (just-switched) delegated identity, preserving playback position.
     ///
@@ -498,6 +497,8 @@ final class YouTubePlayerService {
             self.logger.debug("Identity switch: no current video to re-point")
             return
         }
+        // The like and Watch Later shown are the previous identity's.
+        self.applyGuestVideoState()
         // Resume at the last real CONTENT position. During an ad, self.progress
         // tracks the ad element's time, so prefer the remembered content progress
         // to avoid resuming the content near 0 after a switch mid-ad.
@@ -893,7 +894,8 @@ final class YouTubePlayerService {
             playerService: self,
             usesCookieFreeDataStore: self.usesCookieFreePlaybackDataStore
         )
-        self.playbackController.loadVideo(videoId: video.videoId)
+        // A video the Guest left partway resumes there, as in `play`.
+        self.loadVideo(videoId: video.videoId, resumeAt: self.guestResumePosition(videoId: video.videoId))
 
         // Keep the surface where it is; when docked inline the content view
         // opens the new video's watch view.
@@ -940,12 +942,19 @@ final class YouTubePlayerService {
         }
     }
 
+    /// The like and Watch Later of the current video: the Guest's library
+    /// knows them; a Google account starts from none, as before.
+    private func applyGuestVideoState() {
+        let guestState = self.currentVideo.flatMap { self.youtubeClient?.guestVideoState(videoId: $0.videoId) }
+        self.currentRating = guestState?.rating ?? .none
+        self.isInWatchLater = guestState?.isInWatchLater ?? false
+    }
+
     /// Clears state that is scoped to a single video.
     private func resetPerVideoState() {
         self.progress = 0
         self.duration = 0
-        self.currentRating = .none
-        self.isInWatchLater = false
+        self.applyGuestVideoState()
         self.chapters = []
         self.heatmap = []
         self.captionTracks = []
@@ -1582,6 +1591,8 @@ extension YouTubePlayerService {
             channelId: current.channelId,
             isLive: driftedIsLive
         )
+        // The reset above still saw the outgoing video.
+        self.applyGuestVideoState()
         let readyMediaBelongsToDriftedVideo = update.hasReadyMedia
             && !update.hasMediaError
             && update.boundVideoId == videoId
@@ -2177,5 +2188,31 @@ extension YouTubePlayerService {
             return
         }
         self.chapters = chapters.filter { $0.videoId == nil || $0.videoId == currentId }
+    }
+}
+
+// MARK: - Start Positions
+
+extension YouTubePlayerService {
+    nonisolated static func normalizedExplicitStartAt(_ seconds: Double?) -> Double? {
+        guard let seconds, seconds.isFinite, seconds >= 0 else { return nil }
+        return seconds
+    }
+
+    /// Where a video the Guest left partway resumes, as YouTube does for an
+    /// account (ADR-0069). Nil for a Google account.
+    func guestResumePosition(videoId: String) -> Double? {
+        Self.normalizedExplicitStartAt(self.youtubeClient?.guestVideoState(videoId: videoId)?.resumePosition)
+    }
+
+    /// Loads `videoId` in the prepared controller, starting at `seconds` when
+    /// there is a start.
+    private func loadVideo(videoId: String, resumeAt seconds: Double?) {
+        guard let seconds else {
+            self.playbackController.loadVideo(videoId: videoId)
+            return
+        }
+        self.pendingExplicitStartTarget = ExplicitStartTarget(videoId: videoId, seconds: seconds)
+        self.playbackController.reloadVideo(videoId: videoId, resumeAt: seconds)
     }
 }

@@ -5,14 +5,17 @@ import SwiftUI
 struct HistoryView: View {
     @State var viewModel: HistoryViewModel
     @Environment(PlayerService.self) private var playerService
+    @Environment(AuthService.self) private var authService
     @State private var navigationPath = NavigationPath()
     @State private var networkMonitor = NetworkMonitor.shared
     @State private var isRefreshing = false
+    @State private var isConfirmingClear = false
 
     var body: some View {
         NavigationStack(path: self.$navigationPath) {
             Group {
-                if !self.networkMonitor.isConnected {
+                // The Guest's history is on this Mac, so it stays readable offline.
+                if !self.networkMonitor.isConnected, !self.authService.usesGuestLibrary {
                     ErrorView(
                         title: String(localized: "No Connection"),
                         message: String(localized: "Please check your internet connection and try again.")
@@ -97,6 +100,15 @@ struct HistoryView: View {
             }
 
             Spacer()
+
+            // The Guest's history is on this Mac, so the Guest clears it here;
+            // a Google account's is managed on YouTube Music.
+            if self.authService.usesGuestLibrary, !self.viewModel.sections.isEmpty {
+                GuestClearHistoryButton(isConfirming: self.$isConfirmingClear) {
+                    GuestLibrary.shared.clearHistory()
+                    Task { await self.performRefresh() }
+                }
+            }
 
             // In the header rather than the toolbar, whose trailing end
             // belongs to the window (Search and the account menu).
@@ -219,6 +231,15 @@ struct HistoryView: View {
                 client: self.viewModel.client,
                 play: { Task { await self.playerService.playQueue(allSongs, startingAt: index) } }
             )
+            if self.authService.usesGuestLibrary {
+                Divider()
+                Button(role: .destructive) {
+                    GuestLibrary.shared.removeHistoryEntries(videoId: song.videoId)
+                    Task { await self.performRefresh() }
+                } label: {
+                    Label(String(localized: "Remove from History"), systemImage: "minus.circle")
+                }
+            }
         }
     }
 }

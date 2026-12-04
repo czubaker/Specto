@@ -558,7 +558,8 @@ struct YouTubeWatchView: View {
     private func channelRow(_ channel: YouTubeChannel) -> some View {
         let showsChannel = self.shows(.channel)
         let showsSubscribers = self.shows(.subscriberCount)
-        let showsSubscribe = self.shows(.subscribeButton) && self.hasPersonalAccount
+        // The Guest subscribes on this Mac (ADR-0069).
+        let showsSubscribe = self.shows(.subscribeButton) && self.authService.hasLibrary
         if !self.viewModel.data.collaborators.isEmpty, showsChannel || showsSubscribe {
             YouTubeWatchCollaborators(
                 title: channel.name,

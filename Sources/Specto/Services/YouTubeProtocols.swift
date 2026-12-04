@@ -207,6 +207,9 @@ protocol YouTubeClientProtocol: Sendable {
 
     /// Removes one query from the signed-in account's YouTube search history.
     func removeSearchHistoryEntry(query: String) async throws
+
+    /// What the Guest's library knows about a video (ADR-0069).
+    func guestVideoState(videoId: String) -> GuestVideoState?
 }
 
 // MARK: - YouTubeClientProtocol Convenience
@@ -220,4 +223,20 @@ extension YouTubeClientProtocol {
     func getHistory() async throws -> YouTubeFeed {
         try await self.getHistory(forceRefresh: false)
     }
+
+    /// What the Guest's library knows about a video; nil for a Google account,
+    /// whose state the watch page reports.
+    func guestVideoState(videoId _: String) -> GuestVideoState? {
+        nil
+    }
+}
+
+// MARK: - GuestVideoState
+
+/// A video's state as the Guest's library has it.
+struct GuestVideoState: Equatable {
+    let rating: YouTubeRating
+    let isInWatchLater: Bool
+    /// Where the Guest left the video partway, or nil to start over.
+    let resumePosition: Double?
 }

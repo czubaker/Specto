@@ -307,16 +307,16 @@ struct YouTubeVideoSettingsMenu: View {
         }
     }
 
-    /// Save to Playlist is in the menu and shows (it needs an account).
+    /// Save to Playlist is in the menu and shows (it needs a library).
     private var showsSaveToPlaylist: Bool {
-        self.authService.hasPersonalAccount && self.items.contains(.saveToPlaylist)
+        self.authService.hasLibrary && self.items.contains(.saveToPlaylist)
     }
 
     private var shownItems: [YouTubePlayerBarItem] {
-        let hasAccount = self.authService.hasPersonalAccount
+        let hasLibrary = self.authService.hasLibrary
         return self.items.filter { item in
             switch item {
-            case .like, .dislike, .watchLater, .saveToPlaylist: hasAccount
+            case .like, .dislike, .watchLater, .saveToPlaylist: hasLibrary
             default: YouTubePlayerBarMenu.isShown(item, player: self.player)
             }
         }

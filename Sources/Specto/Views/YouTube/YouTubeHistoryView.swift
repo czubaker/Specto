@@ -1,8 +1,13 @@
 import SwiftUI
 
+// MARK: - YouTubeHistoryView
+
 /// Watch history: a paged list of video rows.
 struct YouTubeHistoryView: View {
     let viewModel: YouTubeHistoryViewModel
+
+    @Environment(AuthService.self) private var authService
+    @State private var isConfirmingClear = false
 
     var body: some View {
         Group {
@@ -52,13 +57,26 @@ struct YouTubeHistoryView: View {
 
     private var historyList: some View {
         ScrollView {
+            // The Guest's history is on this Mac, so the Guest clears it here;
+            // a Google account's is managed on YouTube.
+            if self.authService.usesGuestLibrary {
+                HStack {
+                    Spacer()
+                    GuestClearHistoryButton(isConfirming: self.$isConfirmingClear) {
+                        GuestLibrary.shared.clearWatchHistory()
+                        Task { await self.viewModel.refresh() }
+                    }
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 12)
+            }
             LazyVGrid(columns: self.columns, spacing: 20) {
                 ForEach(self.viewModel.videos) { video in
                     NavigationLink(value: YouTubeRoute.watch(video)) {
                         VideoCard(video: video, thumbnailSize: YouTubeGridZoom.thumbnailSize(zoom: self.gridSettings.youtubeGridZoom))
                     }
                     .buttonStyle(.interactiveCard)
-                    .youtubeVideoContextMenu(for: video)
+                    .youtubeVideoContextMenu(for: video, removal: self.guestRemoval(for: video))
                 }
 
                 if self.viewModel.hasMoreVideos {
@@ -74,6 +92,43 @@ struct YouTubeHistoryView: View {
             // Edge-to-edge with a resting inset so the grid extends under the
             // floating glass sidebar.
             .detailScrollContentInset()
+        }
+    }
+
+    /// "Remove from History" for the Guest, whose history is on this Mac.
+    private func guestRemoval(for video: YouTubeVideo) -> YouTubeVideoRemoval? {
+        guard self.authService.usesGuestLibrary else { return nil }
+        return YouTubeVideoRemoval(title: String(localized: "Remove from History")) {
+            GuestLibrary.shared.removeWatchEntries(videoId: video.videoId)
+            Task { await self.viewModel.refresh() }
+        }
+    }
+}
+
+// MARK: - GuestClearHistoryButton
+
+/// Clears the Guest's history after a confirmation. Music's and YouTube's
+/// history pages both show it, only for the Guest (ADR-0069).
+struct GuestClearHistoryButton: View {
+    @Binding var isConfirming: Bool
+    let clear: () -> Void
+
+    var body: some View {
+        Button {
+            self.isConfirming = true
+        } label: {
+            Label(String(localized: "Clear History"), systemImage: "trash")
+                .labelStyle(.iconOnly)
+        }
+        .compatGlassButton()
+        .buttonBorderShape(.circle)
+        .help(String(localized: "Clear History"))
+        .confirmationDialog(
+            String(localized: "Clear the history kept on this Mac?"),
+            isPresented: self.$isConfirming
+        ) {
+            Button(String(localized: "Clear History"), role: .destructive, action: self.clear)
+            Button(String(localized: "Cancel"), role: .cancel) {}
         }
     }
 }

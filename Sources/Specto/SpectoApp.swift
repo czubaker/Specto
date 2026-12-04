@@ -210,7 +210,7 @@ struct SpectoApp: App {
         self.appDelegate.playerService = player
         self.appDelegate.scrobblingCoordinator = scrobblingCoordinator
 
-        self.appDelegate.startGuestLibrary(playerService: player, authService: auth)
+        self.appDelegate.startGuestLibrary(playerService: player, youtubePlayerService: youtubePlayer, authService: auth)
 
         if UITestConfig.isUITestMode {
             DiagnosticsLogger.ui.info("App launched in UI Test mode")

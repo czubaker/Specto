@@ -158,10 +158,11 @@ struct YouTubePlayerBar: View {
         switch item {
         case .videoInfo:
             !compact
+        // The Guest keeps these on this Mac (ADR-0069).
         case .like, .dislike, .watchLater, .saveToPlaylist:
-            self.hasPersonalAccount
+            self.authService.hasLibrary
         case .subscribe, .subscribeIcon:
-            self.hasPersonalAccount && self.currentChannelId != nil
+            self.authService.hasLibrary && self.currentChannelId != nil
         case .skipBack, .skipForward, .skipBack5, .skipForward5, .skipBack10, .skipForward10,
              .skipBack15, .skipForward15, .skipBack60, .skipForward60:
             !self.isUnseekableLive
@@ -819,10 +820,6 @@ private extension YouTubePlayerBar {
             return String(format: "%d:%02d:%02d", hours, mins, secs)
         }
         return String(format: "%d:%02d", mins, secs)
-    }
-
-    var hasPersonalAccount: Bool {
-        self.authService.hasPersonalAccount
     }
 
     var youtubeFloatOnTopButton: some View {

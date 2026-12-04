@@ -54,8 +54,8 @@ struct YouTubePlaylistDetailView: View {
             await self.viewModel.load()
         }
         .task(id: self.viewModel.detail?.videos.first?.videoId) {
-            // The Save dialog needs an account; signed out, nothing is editable.
-            guard self.authService.hasPersonalAccount, let sample = self.viewModel.detail?.videos.first else {
+            // The Save dialog needs a library: a Google account's or the Guest's.
+            guard self.authService.hasLibrary, let sample = self.viewModel.detail?.videos.first else {
                 self.canRemoveVideos = false
                 return
             }
@@ -111,7 +111,7 @@ struct YouTubePlaylistDetailView: View {
                     .foregroundStyle(.secondary)
             }
 
-            if self.authService.hasPersonalAccount, let isSaved = detail.isSavedToLibrary {
+            if self.authService.hasLibrary, let isSaved = detail.isSavedToLibrary {
                 Button {
                     Task { await self.viewModel.toggleSaved() }
                 } label: {
