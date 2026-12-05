@@ -159,37 +159,28 @@ struct GuestLibraryUploader {
                 result.outcome = .stopped
                 break
             }
-            let attempt = Attempt()
+            let attempt = TransferAttempt()
             do {
                 try await LibraryMutationActions.withAccountBoundaryTracking {
-                    do {
-                        try await self.perform(item)
-                    } catch YTMusicError.authExpired {
-                        attempt.sessionExpired = true
-                        throw YTMusicError.authExpired
-                    }
+                    try await attempt.run { try await self.perform(item) }
                 }
                 result.sent += 1
             } catch {
-                // An expired session begins an account boundary itself, which
-                // turns the client's error into a cancellation; it still asks
-                // for a new sign-in rather than saying the transfer stopped.
+                // The boundary may have turned the client's error into a
+                // cancellation; what the client said still decides.
+                let clientError = attempt.clientError ?? error
                 if attempt.sessionExpired, !Task.isCancelled {
                     result.outcome = .signInRequired
                     break
                 }
-                if error is CancellationError || Task.isCancelled || !self.isCurrent() {
-                    result.outcome = .stopped
-                    break
-                }
-                if case .authExpired = error as? YTMusicError {
-                    result.outcome = .signInRequired
-                    break
-                }
-                if case let .createPlaylist(guestPlaylistId, title, _, _) = item, Self.mayHaveTakenEffect(error) {
+                if case let .createPlaylist(guestPlaylistId, title, _, _) = item, Self.mayHaveTakenEffect(clientError) {
                     // Resending could make a second copy; the person checks instead.
                     self.playlistCreated(guestPlaylistId)
                     result.outcome = .playlistMayExist(title: title)
+                    break
+                }
+                if error is CancellationError || Task.isCancelled || !self.isCurrent() {
+                    result.outcome = .stopped
                     break
                 }
                 result.failed += 1
@@ -211,12 +202,6 @@ struct GuestLibraryUploader {
             URLCache.shared.removeAllCachedResponses()
         }
         return result
-    }
-
-    /// What one request ran into, kept past the account check that follows it.
-    @MainActor
-    private final class Attempt {
-        var sessionExpired = false
     }
 
     /// Whether a request that failed may still have reached YouTube and taken
@@ -241,12 +226,19 @@ struct GuestLibraryUploader {
         case let .likeSong(videoId):
             try await self.musicClient.rateSong(videoId: videoId, rating: .like)
         case let .createPlaylist(guestPlaylistId, title, description, videoIds):
-            _ = try await self.musicClient.createPlaylist(
-                title: title,
-                description: description,
-                privacyStatus: .private,
-                videoIds: videoIds
-            )
+            // Stop and account changes don't cut a create short: once it's
+            // sent, only its response says whether the playlist exists. It
+            // runs in a task of its own, which cancelling this one doesn't
+            // reach, and ends within the client's request timeout.
+            let client = self.musicClient
+            _ = try await Task { @MainActor in
+                try await client.createPlaylist(
+                    title: title,
+                    description: description,
+                    privacyStatus: .private,
+                    videoIds: videoIds
+                )
+            }.value
             // Recorded before the account check that follows the call, so a
             // Stop or account change landing now can't lose a playlist the
             // account already has.
@@ -265,6 +257,33 @@ struct GuestLibraryUploader {
             try await self.videoClient.setSubscribed(true, channelId: channelId)
         case let .saveVideoPlaylist(playlistId):
             try await self.videoClient.setPlaylistSaved(true, playlistId: playlistId)
+        }
+    }
+}
+
+// MARK: - TransferAttempt
+
+/// What the client said about one transfer request. The library's account
+/// boundary turns any error into a cancellation once a boundary begins, and
+/// an expired session begins one itself, so the client's own error is kept
+/// for the sender and the copier to act on.
+@MainActor
+final class TransferAttempt {
+    private(set) var clientError: (any Error)?
+
+    var sessionExpired: Bool {
+        if case .authExpired = self.clientError as? YTMusicError {
+            return true
+        }
+        return false
+    }
+
+    func run<Value>(_ operation: @MainActor () async throws -> Value) async throws -> Value {
+        do {
+            return try await operation()
+        } catch {
+            self.clientError = error
+            throw error
         }
     }
 }

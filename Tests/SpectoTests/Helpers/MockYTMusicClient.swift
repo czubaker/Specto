@@ -81,6 +81,7 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
     var beforeGetHomeReturn: (@MainActor () async -> Void)?
     var beforeGetHomeContinuationReturn: (@MainActor () async -> Void)?
     var beforeCreatePlaylistReturn: (@MainActor () async -> Void)?
+    var beforeGetLikedSongsReturn: (@MainActor () async -> Void)?
     var beforeSubscribeToPlaylistReturn: (@MainActor (String) async -> Void)?
     var beforeUnsubscribeFromPlaylistReturn: (@MainActor (String) async -> Void)?
     var beforeDeletePlaylistReturn: (@MainActor (String) async -> Void)?
@@ -826,6 +827,7 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
     func getLikedSongs() async throws -> LikedSongsResponse {
         self.getLikedSongsCalled = true
         self._likedSongsContinuationIndex = 0
+        await self.beforeGetLikedSongsReturn?()
         if let error = shouldThrowError {
             throw error
         }
@@ -1470,6 +1472,7 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
         self.getAddToPlaylistOptionsVideoIds = []
         self.createPlaylistCalls = []
         self.beforeCreatePlaylistReturn = nil
+        self.beforeGetLikedSongsReturn = nil
         self.addSongToPlaylistCalls = []
         self.addToPlaylistMenus = [:]
         self.defaultAddToPlaylistMenu = AddToPlaylistMenu(title: nil, options: [], canCreatePlaylist: false)

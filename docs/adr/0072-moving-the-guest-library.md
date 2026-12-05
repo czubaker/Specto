@@ -137,12 +137,16 @@ goes through a WebView.
     YouTube, and the playlist is entered in the ledger, so it isn't sent
     again automatically. An error that shows the request never arrived,
     such as being offline, counts as failed and the playlist can be sent
-    again. A playlist YouTube did create is entered in the ledger as soon
-    as the request returns, even when Stop or an account change lands
-    during it. The client logs playlist titles as private.
+    again. Stop and account changes don't cut a create short: one already
+    sent runs to its response, at most the client's 15-second request
+    timeout, so its outcome is known. A playlist YouTube did create is
+    entered in the ledger as soon as the request returns, even when Stop
+    or an account change lands during it. The client logs playlist titles
+    as private.
   - An expired session ends the account boundary like a sign-out does, so
-    the request's error comes back as a cancellation; the sender keeps
-    the expiry and asks for a new sign-in rather than saying it stopped.
+    the request's error comes back as a cancellation. The sender and the
+    copier keep the client's own error, so an expiry asks for a new
+    sign-in rather than saying the transfer stopped.
   - Each own playlist is created on an account once. `GuestPlaylistLedger`
     keeps, per account, the Guest playlists the account already has: those
     created there, and those copied from it by Copy to the Guest. The plan

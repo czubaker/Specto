@@ -210,7 +210,21 @@ struct GoogleLibraryCopier {
     /// is the one the copy started with.
     private func read<Value>(_ operation: @MainActor @escaping () async throws -> Value) async throws -> Value {
         guard self.isCurrent() else { throw CancellationError() }
-        let value = try await LibraryMutationActions.withAccountBoundaryTracking(operation)
+        let attempt = TransferAttempt()
+        let value: Value
+        do {
+            value = try await LibraryMutationActions.withAccountBoundaryTracking {
+                try await attempt.run(operation)
+            }
+        } catch {
+            // An expired session begins an account boundary itself, which
+            // turns the client's error into a cancellation; it still ends
+            // the copy as an expired session, which asks for a sign-in.
+            if attempt.sessionExpired, !Task.isCancelled {
+                throw YTMusicError.authExpired
+            }
+            throw error
+        }
         guard self.isCurrent() else { throw CancellationError() }
         return value
     }
@@ -222,11 +236,11 @@ struct GoogleLibraryCopier {
             try await body()
             return true
         } catch {
+            if case .authExpired = error as? YTMusicError, !Task.isCancelled {
+                throw error
+            }
             if error is CancellationError || Task.isCancelled || !self.isCurrent() {
                 throw CancellationError()
-            }
-            if case .authExpired = error as? YTMusicError {
-                throw error
             }
             return false
         }
