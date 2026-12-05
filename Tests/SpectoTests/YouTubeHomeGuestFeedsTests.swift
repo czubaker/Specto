@@ -2,6 +2,8 @@ import Foundation
 import Testing
 @testable import Specto
 
+// MARK: - YouTubeHomeGuestFeedsTests
+
 /// The Guest's YouTube Home (ADR-0071): Continue Watching, then New From
 /// Subscriptions, then YouTube's public rails.
 @Suite("YouTubeHomeViewModel Guest feeds", .serialized, .tags(.viewModel), .timeLimit(.minutes(1)))
@@ -112,6 +114,42 @@ struct YouTubeHomeGuestFeedsTests {
         #expect(self.sut.sections.map(\.id) == ["continue-watching", YouTubeClient.guestSubscriptionsRailID] + Self.publicRailIDs)
     }
 
+    @Test("The footer takes no topics while Home walks them, so a topic rail isn't dropped for the public ones")
+    func footerWaitsForTopicWalk() async {
+        self.mockClient.usesGuestLibrary = true
+        self.mockClient.guestSubscriptionsRail = self.subscriptionsRail
+        self.mockClient.homeChips = ["a", "b", "c", "d", "e", "f"].map {
+            YouTubeHomeChip(title: $0, continuation: "tok-\($0)")
+        }
+        self.mockClient.homeTopicFeeds["tok-e"] = YouTubeFeed(
+            videos: [MockYouTubeClient.makeVideo(videoId: "topic-video")],
+            continuation: nil
+        )
+        // Hold the walk on chip c, past the first batch.
+        let gate = TopicGate()
+        self.mockClient.beforeTopicReturn = { continuation in
+            if continuation == "tok-c" {
+                await gate.wait()
+            }
+        }
+
+        let loading = Task { await self.sut.load() }
+        for _ in 0 ..< 1000 where !self.mockClient.requestedTopicContinuations.contains("tok-c") {
+            await Task.yield()
+        }
+        await self.sut.loadMoreTopicRails()
+        #expect(!self.mockClient.requestedTopicContinuations.contains("tok-e"))
+
+        await gate.open()
+        await loading.value
+        await self.waitForRail()
+
+        #expect(self.mockClient.requestedTopicContinuations.sorted() == ["tok-a", "tok-b", "tok-c", "tok-d", "tok-e", "tok-f"])
+        #expect(self.sut.sections.contains { $0.id == "topic-e" })
+        #expect(!self.sut.sections.contains { Self.publicRailIDs.contains($0.id) })
+        #expect(!self.sut.isLoadingTopicRails)
+    }
+
     @Test("A watch made while the Guest's Home loaded still refreshes Continue Watching after the public rails")
     func pendingWatchAfterPublicRails() async {
         let delay = YouTubeHomeViewModel.continueWatchingRefreshDelay
@@ -153,5 +191,25 @@ struct YouTubeHomeGuestFeedsTests {
         #expect(self.mockClient.guestSubscriptionsRailRequests.isEmpty)
         #expect(self.sut.sections.map(\.id) == ["continue-watching"])
         #expect(self.mockClient.destinationFeedCallCount == 0)
+    }
+}
+
+// MARK: - TopicGate
+
+/// Holds a topic request until opened.
+private actor TopicGate {
+    private var isOpen = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+
+    func wait() async {
+        guard !self.isOpen else { return }
+        await withCheckedContinuation { self.waiters.append($0) }
+    }
+
+    func open() {
+        self.isOpen = true
+        let waiters = self.waiters
+        self.waiters = []
+        waiters.forEach { $0.resume() }
     }
 }

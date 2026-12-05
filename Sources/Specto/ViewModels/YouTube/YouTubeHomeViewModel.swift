@@ -336,21 +336,32 @@ final class YouTubeHomeViewModel {
         guard generation == self.loadGeneration else { return true }
 
         self.hasMoreTopicRails = !self.pendingTopicChips.isEmpty
-        while mayNeedGuestFallback, self.needsPublicRails, !self.pendingTopicChips.isEmpty {
-            // With an empty grid/shelf surface (for the Guest, one with only its
-            // own rails), topic rails are the only possible content from
-            // YouTube's Home. Walk queued chips in small batches until one
-            // produces content or the capped chip set is exhausted, so the user
-            // never sees a premature empty state just because the first
-            // cold-start topic batch was empty.
-            await self.loadNextTopicRailBatch(
-                generation: generation,
-                gridReady: gridReady,
-                batchSize: Self.initialTopicRailBatchSize,
-                preserveOnFailure: false
-            )
-            try Task.checkCancellation()
-            guard generation == self.loadGeneration else { return true }
+        if mayNeedGuestFallback, self.needsPublicRails, !self.pendingTopicChips.isEmpty {
+            // The Guest's own rails can show the footer, whose loader waits
+            // while this walks the queue, so the two don't take chips at once
+            // and a topic rail can't land after the fallback below starts.
+            self.isLoadingTopicRails = true
+            defer {
+                if generation == self.loadGeneration {
+                    self.isLoadingTopicRails = false
+                }
+            }
+            while self.needsPublicRails, !self.pendingTopicChips.isEmpty {
+                // With an empty grid/shelf surface (for the Guest, one with only
+                // its own rails), topic rails are the only possible content from
+                // YouTube's Home. Walk queued chips in small batches until one
+                // produces content or the capped chip set is exhausted, so the
+                // user never sees a premature empty state just because the first
+                // cold-start topic batch was empty.
+                await self.loadNextTopicRailBatch(
+                    generation: generation,
+                    gridReady: gridReady,
+                    batchSize: Self.initialTopicRailBatchSize,
+                    preserveOnFailure: false
+                )
+                try Task.checkCancellation()
+                guard generation == self.loadGeneration else { return true }
+            }
         }
 
         self.hasMoreTopicRails = !self.pendingTopicChips.isEmpty
