@@ -134,9 +134,7 @@ struct YouTubeHomeGuestFeedsTests {
         }
 
         let loading = Task { await self.sut.load() }
-        for _ in 0 ..< 1000 where !self.mockClient.requestedTopicContinuations.contains("tok-c") {
-            await Task.yield()
-        }
+        await gate.waitUntilHeld()
         // The walk is on chip c, with chips left for the footer to take.
         #expect(self.mockClient.requestedTopicContinuations.contains("tok-c"))
         #expect(self.sut.hasMoreTopicRails)
@@ -203,11 +201,23 @@ struct YouTubeHomeGuestFeedsTests {
 /// Holds a topic request until opened.
 private actor TopicGate {
     private var isOpen = false
+    private var isHolding = false
     private var waiters: [CheckedContinuation<Void, Never>] = []
+    private var holdWaiters: [CheckedContinuation<Void, Never>] = []
 
     func wait() async {
         guard !self.isOpen else { return }
+        self.isHolding = true
+        let holdWaiters = self.holdWaiters
+        self.holdWaiters = []
+        holdWaiters.forEach { $0.resume() }
         await withCheckedContinuation { self.waiters.append($0) }
+    }
+
+    /// Returns once a request is held.
+    func waitUntilHeld() async {
+        guard !self.isHolding else { return }
+        await withCheckedContinuation { self.holdWaiters.append($0) }
     }
 
     func open() {
