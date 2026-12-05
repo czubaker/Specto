@@ -137,6 +137,10 @@ struct YouTubeHomeGuestFeedsTests {
         for _ in 0 ..< 1000 where !self.mockClient.requestedTopicContinuations.contains("tok-c") {
             await Task.yield()
         }
+        // The walk is on chip c, with chips left for the footer to take.
+        #expect(self.mockClient.requestedTopicContinuations.contains("tok-c"))
+        #expect(self.sut.hasMoreTopicRails)
+        #expect(self.sut.isLoadingTopicRails)
         await self.sut.loadMoreTopicRails()
         #expect(!self.mockClient.requestedTopicContinuations.contains("tok-e"))
 
