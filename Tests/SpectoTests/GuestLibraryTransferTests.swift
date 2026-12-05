@@ -154,7 +154,7 @@ struct GuestLibraryTransferTests {
         #expect(again.isEmpty)
     }
 
-    @Test("A playlist under one ID in both apps' lists is created once")
+    @Test("A playlist under one ID in both apps' lists is created once, with the videos of both")
     func planCreatesEachPlaylistOnce() {
         let id = GuestPlaylistID.prefix + "google-PLboth"
         var library = GuestLibrarySnapshot()
@@ -171,18 +171,16 @@ struct GuestLibraryTransferTests {
             title: "Both",
             createdAt: self.day,
             updatedAt: self.day,
-            entries: [GuestVideoPlaylist.Entry(id: "e1", video: self.video("v1"), addedAt: self.day)]
+            entries: ["a", "v1"].map { GuestVideoPlaylist.Entry(id: "e-\($0)", video: self.video($0), addedAt: self.day) }
         )]
 
         let plan = GuestLibraryUploadPlan(library: library)
 
-        let creates = plan.items.filter { item in
-            if case .createPlaylist = item {
-                return true
-            }
-            return false
+        let creates = plan.items.compactMap { item -> [String]? in
+            guard case let .createPlaylist(_, _, _, videoIds) = item else { return nil }
+            return videoIds
         }
-        #expect(creates.count == 1)
+        #expect(creates == [["a", "v1"]])
         #expect(plan.counts.playlists == 1)
     }
 

@@ -49,14 +49,15 @@ struct GuestLibraryUploadPlan: Equatable {
             counts.likedSongs += 1
         }
         // A playlist copied from both apps can sit in both lists under one
-        // ID; it is created once.
+        // ID; it is created once, with the videos of both copies.
         var ownPlaylistIDs = skippingPlaylists
+        let videoPlaylistsByID = Dictionary(library.videoPlaylists.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for playlist in library.playlists.reversed() where ownPlaylistIDs.insert(playlist.id).inserted {
             items.append(.createPlaylist(
                 guestPlaylistId: playlist.id,
                 title: playlist.title,
                 description: playlist.description,
-                videoIds: playlist.entries.map(\.song.videoId)
+                videoIds: Self.videoIDs(of: playlist, sharingIDWith: videoPlaylistsByID[playlist.id])
             ))
             counts.playlists += 1
         }
@@ -113,6 +114,28 @@ struct GuestLibraryUploadPlan: Equatable {
         }
         self.items = items
         self.counts = counts
+    }
+
+    /// A playlist's songs, then the videos only its YouTube copy under the
+    /// same ID holds.
+    private static func videoIDs(of playlist: GuestPlaylist, sharingIDWith twin: GuestVideoPlaylist?) -> [String] {
+        let songs = playlist.entries.map(\.song.videoId)
+        guard let twin else { return songs }
+        return songs + self.extraOccurrences(of: twin.entries.map(\.video.videoId), beyond: songs)
+    }
+
+    /// The IDs in `incoming` beyond as many times as `ids` holds each, in
+    /// order, as the merge counts repeated songs.
+    private static func extraOccurrences(of incoming: [String], beyond ids: [String]) -> [String] {
+        var counts: [String: Int] = [:]
+        for id in ids {
+            counts[id, default: 0] += 1
+        }
+        return incoming.filter { id in
+            guard let count = counts[id], count > 0 else { return true }
+            counts[id] = count - 1
+            return false
+        }
     }
 }
 

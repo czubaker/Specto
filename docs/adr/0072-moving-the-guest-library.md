@@ -163,7 +163,8 @@ goes through a WebView.
     sign-in rather than saying the transfer stopped.
   - Each own playlist is created on an account once, and one plan creates
     it once even when it sits under one ID in both the YouTube Music and
-    the YouTube playlists, as a playlist copied from both apps can.
+    the YouTube playlists, as a playlist copied from both apps can. That
+    create carries the videos of both copies.
     `GuestPlaylistLedger`
     keeps, per account, the Guest playlists the account already has: those
     created there, and those copied from it by Copy to the Guest. The plan
