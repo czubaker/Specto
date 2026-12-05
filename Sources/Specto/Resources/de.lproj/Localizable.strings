@@ -1085,3 +1085,8 @@
 "Couldn't Switch Accounts" = "Account konnte nicht gewechselt werden";
 "Try again, or sign in to that account again." = "Versuche es erneut oder melde dich erneut bei diesem Account an.";
 "Google Account" = "Google-Account";
+"New From Subscriptions" = "Neu aus deinen Abos";
+"Mixes From Your Likes" = "Mixe aus Musik, die dir gefällt";
+"%@ uploaded: %@" = "%1$@ hat hochgeladen: %2$@";
+"New From Your Channels" = "Neues von deinen Kanälen";
+"New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home lists them too." = "Neue Videos von Kanälen, die du als Gast abonniert hast, erscheinen hier. Dieser Mac sieht jede halbe Stunde nach. Deine YouTube-Startseite zeigt sie auch.";

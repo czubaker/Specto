@@ -3,7 +3,9 @@
 ## Status
 
 Accepted. Supersedes the "browse without personalization" purpose of
-[ADR-0024](0024-logged-in-guest-mode.md); its mechanics stay.
+[ADR-0024](0024-logged-in-guest-mode.md); its mechanics stay. Amended
+2026-12-05: the Guest's own feeds arrived with
+[ADR-0071](0071-guest-feeds.md).
 
 ## Context
 
@@ -55,7 +57,8 @@ sync with a phone.
   `rateVideo`, `setSubscribed`, `setPlaylistSaved`, Watch Later, and the Save
   menu. Watch pages and playlist pages it fetched get the Guest's
   subscription and saved state. `getSubscriptionsFeed` is empty until the
-  Guest gets feeds of its own.
+  Guest gets feeds of its own. *Amended 2026-12-05:* it now answers with
+  the Guest's channels' uploads ([ADR-0071](0071-guest-feeds.md)).
 - **Metadata.** Mutations carry only IDs. The places that start a mutation
   already have the model and pass it to `GuestLibrary` as a hint. Without a
   hint, the client asks the public endpoint (`next`, an artist, playlist, or
@@ -79,7 +82,8 @@ sync with a phone.
   playlists, the Library, History, and favorites. `hasPersonalAccount` keeps
   gating what only Google provides: saving a song with server feedback
   tokens, comments, live chat, the notifications bell, brand accounts, and
-  the AI command bar.
+  the AI command bar. *Amended 2026-12-05:* the bell shows for the Guest
+  too, with new uploads from its channels ([ADR-0071](0071-guest-feeds.md)).
 - **Scopes.** On sign-out the Guest takes the `guest` like-status and
   favorites scopes, so its likes never mix into the primary account's cache.
   Signing in leaves them.
@@ -106,6 +110,7 @@ sync with a phone.
   Playlist entry. The library keeps own YouTube playlists for import and a
   later create action.
 - The Guest's subscriptions feed is empty until feeds built from its
-  subscriptions arrive.
+  subscriptions arrive. *Amended 2026-12-05:* they did, in
+  [ADR-0071](0071-guest-feeds.md).
 - New account methods on either client need a Guest answer, or an explicit
   decision that they stay Google-only.

@@ -1085,3 +1085,8 @@
 "Couldn't Switch Accounts" = "Не вдалося змінити обліковий запис";
 "Try again, or sign in to that account again." = "Спробуйте ще раз або знову увійдіть у цей обліковий запис.";
 "Google Account" = "Обліковий запис Google";
+"New From Subscriptions" = "Нове з підписок";
+"Mixes From Your Likes" = "Мікси з уподобаного";
+"%@ uploaded: %@" = "%1$@ — нове відео: %2$@";
+"New From Your Channels" = "Нове з ваших каналів";
+"New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home lists them too." = "Тут з’являються нові відео з каналів, на які ви підписані як Гість. Цей Mac перевіряє їх щопівгодини. Вони є й на вашій головній сторінці YouTube.";

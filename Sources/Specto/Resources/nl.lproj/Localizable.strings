@@ -1085,3 +1085,8 @@
 "Couldn't Switch Accounts" = "Kan niet van account wisselen";
 "Try again, or sign in to that account again." = "Probeer het opnieuw of log opnieuw in bij die account.";
 "Google Account" = "Google-account";
+"New From Subscriptions" = "Nieuw van je abonnementen";
+"Mixes From Your Likes" = "Mixen van muziek die je leuk vindt";
+"%@ uploaded: %@" = "%1$@ heeft geüpload: %2$@";
+"New From Your Channels" = "Nieuw van je kanalen";
+"New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home lists them too." = "Nieuwe video's van kanalen waarop je als Gast bent geabonneerd verschijnen hier; deze Mac kijkt elk halfuur. Je YouTube-startpagina toont ze ook.";

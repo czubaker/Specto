@@ -28,8 +28,11 @@ struct MainWindowToolbar: ToolbarContent {
     let search: () -> Void
     /// The Ask Gemini conversation of the YouTube watch page on screen.
     let watchPageAsk: YouTubeAskViewModel?
-    /// YouTube's notifications inbox, for a personal account.
+    /// YouTube's notifications inbox, for a personal account, or the Guest's
+    /// inbox of new uploads from its channels (ADR-0071).
     let notifications: YouTubeNotificationsViewModel?
+    /// Whether the inbox is the Guest's, which has a tour step of its own.
+    let isGuestInbox: Bool
     let openNotification: (YouTubeVideo) -> Void
     /// Whether the account menu shows the account's photo, which sits off
     /// the toolbar's glass.
@@ -76,6 +79,7 @@ struct MainWindowToolbar: ToolbarContent {
         if let notifications = self.notifications {
             ToolbarItem(placement: .automatic) {
                 YouTubeNotificationsButton(viewModel: notifications, onOpen: self.openNotification)
+                    .tourAnchor(.guestNotifications, isEnabled: self.isGuestInbox)
             }
             self.gap
         }

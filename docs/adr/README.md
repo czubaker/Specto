@@ -105,3 +105,4 @@ What becomes easier or more difficult because of this change?
 | [0068](0068-quarter-screen-window.md) | The main window fits a quarter of a MacBook screen | Accepted |
 | [0069](0069-guest-library-on-this-mac.md) | The Guest keeps a library on this Mac | Accepted |
 | [0070](0070-several-google-accounts.md) | Several Google accounts on one Mac | Accepted |
+| [0071](0071-guest-feeds.md) | The Guest's own feeds | Accepted |

@@ -15,6 +15,9 @@ enum TourAnchor: String, CaseIterable, Sendable {
     /// Clear History on the History pages, shown only to the Guest, whose
     /// history is kept on this Mac (ADR-0069).
     case guestHistory
+    /// The toolbar's inbox while the Guest is active, which lists new
+    /// uploads from its channels (ADR-0071).
+    case guestNotifications
 }
 
 // MARK: - TourStep
@@ -92,6 +95,15 @@ enum TourCatalog {
                 title: String(localized: "History on This Mac"),
                 message: String(localized: "What you play as the Guest stays on this Mac. Clear it here, or right-click a song or video and choose Remove from History."),
                 revision: "1.4.0"
+            ),
+            // Shows only to the Guest, in YouTube, where the inbox lists new
+            // uploads from its channels; an account's inbox is YouTube's own.
+            TourStep(
+                anchor: .guestNotifications,
+                symbol: "bell",
+                title: String(localized: "New From Your Channels"),
+                message: String(localized: "New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home lists them too."),
+                revision: "1.5.0"
             ),
         ]
     }

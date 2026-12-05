@@ -1085,3 +1085,8 @@
 "Couldn't Switch Accounts" = "Det gick inte att byta konto";
 "Try again, or sign in to that account again." = "Försök igen eller logga in på det kontot igen.";
 "Google Account" = "Google-konto";
+"New From Subscriptions" = "Nytt från prenumerationer";
+"Mixes From Your Likes" = "Mixar från det du gillar";
+"%@ uploaded: %@" = "%1$@ laddade upp: %2$@";
+"New From Your Channels" = "Nytt från dina kanaler";
+"New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home lists them too." = "Nya videor från kanaler du prenumererar på som Gäst visas här. Den här Macen kollar varje halvtimme. Din startsida på YouTube visar dem också.";

@@ -1085,3 +1085,8 @@
 "Couldn't Switch Accounts" = "Účet nelze přepnout";
 "Try again, or sign in to that account again." = "Zkuste to znovu, nebo se k tomuto účtu znovu přihlaste.";
 "Google Account" = "Účet Google";
+"New From Subscriptions" = "Nové z odběrů";
+"Mixes From Your Likes" = "Mixy z vašich oblíbených";
+"%@ uploaded: %@" = "%1$@ – nové video: %2$@";
+"New From Your Channels" = "Novinky z vašich kanálů";
+"New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home lists them too." = "Tady se zobrazují nová videa z kanálů, které jako Host odebíráte. Tento Mac je kontroluje každou půlhodinu. Najdete je i na své domovské stránce YouTube.";

@@ -1085,3 +1085,8 @@
 "Couldn't Switch Accounts" = "Tidak Dapat Mengganti Akun";
 "Try again, or sign in to that account again." = "Coba lagi, atau masuk ke akun tersebut lagi.";
 "Google Account" = "Akun Google";
+"New From Subscriptions" = "Baru dari Langganan";
+"Mixes From Your Likes" = "Mix dari yang Anda Sukai";
+"%@ uploaded: %@" = "%1$@ mengunggah: %2$@";
+"New From Your Channels" = "Baru dari Channel Anda";
+"New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home lists them too." = "Video baru dari channel yang Anda ikuti sebagai Tamu muncul di sini, diperiksa dari Mac ini setiap setengah jam. Beranda YouTube Anda juga menampilkannya.";
