@@ -32,6 +32,9 @@ final class MockYouTubeClient: YouTubeClientProtocol {
     var askError: Error?
     var channelDetail: YouTubeChannelDetail?
     var playlistDetail: YouTubePlaylistDetail?
+    /// Per-playlist details, ahead of `playlistDetail`.
+    var playlistDetailsByID: [String: YouTubePlaylistDetail] = [:]
+    private(set) var requestedPlaylistIDs: [String] = []
 
     /// When set, every call throws this error.
     var error: Error?
@@ -425,8 +428,12 @@ final class MockYouTubeClient: YouTubeClientProtocol {
     }
 
     func getPlaylist(playlistId: String) async throws -> YouTubePlaylistDetail {
+        self.requestedPlaylistIDs.append(playlistId)
         if let error {
             throw error
+        }
+        if let detail = self.playlistDetailsByID[playlistId] {
+            return detail
         }
         if let playlistDetail {
             return playlistDetail

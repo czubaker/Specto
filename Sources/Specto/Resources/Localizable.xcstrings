@@ -113996,120 +113996,120 @@
         }
       }
     },
-    "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, change the look, and customize the player bar from this menu.": {
+    "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بدون حساب، أنت ضيف ومكتبتك على هذا الـ Mac. سجّل الدخول وبدّل الحسابات وغيّر المظهر وخصّص شريط المشغّل من هذه القائمة."
+            "value": "بدون حساب، أنت ضيف ومكتبتك على هذا الـ Mac. سجّل الدخول وبدّل الحسابات وانقل مكتبتك وغيّر المظهر وخصّص شريط المشغّل من هذه القائمة."
           }
         },
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Без уліковага запісу вы — Госць, і ваша бібліятэка на гэтым Mac. Уваходзьце, змяняйце ўліковыя запісы, выгляд і наладжвайце панэль прайгравальніка ў гэтым меню."
+            "value": "Без уліковага запісу вы — Госць, і ваша бібліятэка на гэтым Mac. Уваходзьце, змяняйце ўліковыя запісы, пераносьце бібліятэку, змяняйце выгляд і наладжвайце панэль прайгравальніка ў гэтым меню."
           }
         },
         "be-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Biez ulikovaha zapisu vy — Hość, i vaša biblijateka na hetym Mac. Uvachodźcie, źmianiajcie ŭlikovyja zapisy, vyhlad i naładžvajcie panel prajhravalnika ŭ hetym mieniu."
+            "value": "Biez ulikovaha zapisu vy — Hość, i vaša biblijateka na hetym Mac. Uvachodźcie, źmianiajcie ŭlikovyja zapisy, pieranoście biblijateku, źmianiajcie vyhlad i naładžvajcie panel prajhravalnika ŭ hetym mieniu."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bez účtu jste Host a vaše knihovna je v tomto Macu. V této nabídce se přihlásíte, přepnete účty, změníte vzhled a přizpůsobíte panel přehrávače."
+            "value": "Bez účtu jste Host a vaše knihovna je v tomto Macu. V této nabídce se přihlásíte, přepnete účty, přesunete knihovnu, změníte vzhled a přizpůsobíte panel přehrávače."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ohne Account bist du Gast, und deine Mediathek liegt auf diesem Mac. In diesem Menü meldest du dich an, wechselst Accounts, änderst das Erscheinungsbild und passt die Player-Leiste an."
+            "value": "Ohne Account bist du Gast, und deine Mediathek liegt auf diesem Mac. In diesem Menü meldest du dich an, wechselst Accounts, überträgst deine Mediathek, änderst das Erscheinungsbild und passt die Player-Leiste an."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin cuenta, eres Invitado y tu biblioteca está en este Mac. Inicia sesión, cambia de cuenta, cambia el aspecto y personaliza la barra del reproductor desde este menú."
+            "value": "Sin cuenta, eres Invitado y tu biblioteca está en este Mac. Inicia sesión, cambia de cuenta, traslada tu biblioteca, cambia el aspecto y personaliza la barra del reproductor desde este menú."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sans compte, vous êtes Invité, avec votre bibliothèque sur ce Mac. Connectez-vous, changez de compte, modifiez l’apparence et personnalisez la barre du lecteur depuis ce menu."
+            "value": "Sans compte, vous êtes Invité, avec votre bibliothèque sur ce Mac. Connectez-vous, changez de compte, transférez votre bibliothèque, modifiez l’apparence et personnalisez la barre du lecteur depuis ce menu."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tanpa akun, Anda adalah Tamu, dengan pustaka di Mac ini. Masuk, ganti akun, ubah tampilan, dan sesuaikan bilah pemutar dari menu ini."
+            "value": "Tanpa akun, Anda adalah Tamu, dengan pustaka di Mac ini. Masuk, ganti akun, pindahkan pustaka, ubah tampilan, dan sesuaikan bilah pemutar dari menu ini."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Senza account sei Ospite, con la tua libreria su questo Mac. Accedi, cambia account, modifica l’aspetto e personalizza la barra del player da questo menu."
+            "value": "Senza account sei Ospite, con la tua libreria su questo Mac. Accedi, cambia account, trasferisci la libreria, modifica l’aspetto e personalizza la barra del player da questo menu."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アカウントがなくてもゲストとして使え、ライブラリはこのMacに保存されます。このメニューから、サインイン、アカウントの切り替え、外観の変更、プレーヤーバーのカスタマイズができます。"
+            "value": "アカウントがなくてもゲストとして使え、ライブラリはこのMacに保存されます。このメニューから、サインイン、アカウントの切り替え、ライブラリの移動、外観の変更、プレーヤーバーのカスタマイズができます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "계정이 없으면 게스트로 사용하며, 보관함은 이 Mac에 저장됩니다. 이 메뉴에서 로그인, 계정 전환, 모양 변경, 플레이어 막대 사용자화를 할 수 있습니다."
+            "value": "계정이 없으면 게스트로 사용하며, 보관함은 이 Mac에 저장됩니다. 이 메뉴에서 로그인, 계정 전환, 보관함 옮기기, 모양 변경, 플레이어 막대 사용자화를 할 수 있습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zonder account ben je Gast, met je bibliotheek op deze Mac. Log in, wissel van account, verander de weergave en pas de spelerbalk aan vanuit dit menu."
+            "value": "Zonder account ben je Gast, met je bibliotheek op deze Mac. Log in, wissel van account, verplaats je bibliotheek, verander de weergave en pas de spelerbalk aan vanuit dit menu."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bez konta jesteś Gościem, a Twoja biblioteka jest na tym Macu. W tym menu zalogujesz się, przełączysz konta, zmienisz wygląd i dostosujesz pasek odtwarzacza."
+            "value": "Bez konta jesteś Gościem, a Twoja biblioteka jest na tym Macu. W tym menu zalogujesz się, przełączysz konta, przeniesiesz bibliotekę, zmienisz wygląd i dostosujesz pasek odtwarzacza."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sem conta, é o Convidado, com a sua biblioteca neste Mac. Inicie sessão, mude de conta, altere o aspeto e personalize a barra do reprodutor neste menu."
+            "value": "Sem conta, é o Convidado, com a sua biblioteca neste Mac. Inicie sessão, mude de conta, transfira a sua biblioteca, altere o aspeto e personalize a barra do reprodutor neste menu."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utan konto är du Gäst, med ditt bibliotek på den här Macen. Logga in, byt konto, ändra utseendet och anpassa spelarfältet i den här menyn."
+            "value": "Utan konto är du Gäst, med ditt bibliotek på den här Macen. Logga in, byt konto, flytta ditt bibliotek, ändra utseendet och anpassa spelarfältet i den här menyn."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hesap olmadan Misafir olursunuz ve kitaplığınız bu Mac’te kalır. Bu menüden oturum açın, hesap değiştirin, görünümü değiştirin ve oynatıcı çubuğunu özelleştirin."
+            "value": "Hesap olmadan Misafir olursunuz ve kitaplığınız bu Mac’te kalır. Bu menüden oturum açın, hesap değiştirin, kitaplığınızı taşıyın, görünümü değiştirin ve oynatıcı çubuğunu özelleştirin."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Без облікового запису ви — Гість, а ваша бібліотека на цьому Mac. У цьому меню можна увійти, змінити обліковий запис, вигляд і налаштувати панель плеєра."
+            "value": "Без облікового запису ви — Гість, а ваша бібліотека на цьому Mac. У цьому меню можна увійти, змінити обліковий запис, перенести бібліотеку, змінити вигляд і налаштувати панель плеєра."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "不登录时，你是访客，音乐库保存在此 Mac 上。在此菜单中登录、切换账号、更改外观，以及自定义播放栏。"
+            "value": "不登录时，你是访客，音乐库保存在此 Mac 上。在此菜单中登录、切换账号、迁移音乐库、更改外观，以及自定义播放栏。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "不登入時，你是訪客，音樂庫儲存在此 Mac 上。在此選單中登入、切換帳號、更改外觀，以及自訂播放列。"
+            "value": "不登入時，你是訪客，音樂庫儲存在此 Mac 上。在此選單中登入、切換帳號、遷移音樂庫、更改外觀，以及自訂播放列。"
           }
         }
       }
@@ -117421,6 +117421,3550 @@
           "stringUnit": {
             "state": "translated",
             "value": "你以訪客身分訂閱的頻道發布的新影片會顯示在這裡，此 Mac 每半小時檢查一次。你的 YouTube 首頁也會列出其中最新的影片（Shorts 除外）。"
+          }
+        }
+      }
+    },
+    "Move Library…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نقل المكتبة…"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перанесці бібліятэку…"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pieranieści biblijateku…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přesunout knihovnu…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediathek übertragen …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trasladar biblioteca…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transférer la bibliothèque…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pindahkan Pustaka…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trasferisci libreria…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブラリを移動…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관함 옮기기…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verplaats bibliotheek…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przenieś bibliotekę…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transferir biblioteca…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flytta bibliotek…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kitaplığı Taşı…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перенести бібліотеку…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "迁移音乐库…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遷移音樂庫…"
+          }
+        }
+      }
+    },
+    "Move Library": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نقل المكتبة"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перанесці бібліятэку"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pieranieści biblijateku"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přesunout knihovnu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediathek übertragen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trasladar biblioteca"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transférer la bibliothèque"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pindahkan Pustaka"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trasferisci libreria"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブラリを移動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관함 옮기기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verplaats bibliotheek"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przenieś bibliotekę"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transferir biblioteca"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flytta bibliotek"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kitaplığı Taşı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перенести бібліотеку"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "迁移音乐库"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遷移音樂庫"
+          }
+        }
+      }
+    },
+    "The Guest keeps its library on this Mac. Save it to a file, bring in a file or a Google Takeout export, or trade with your Google account.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتفظ الضيف بمكتبته على هذا الـ Mac. احفظها في ملف، أو استورد ملفًا أو تصدير Google Takeout، أو تبادلها مع حسابك في Google."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Госць захоўвае сваю бібліятэку на гэтым Mac. Захавайце яе ў файл, імпартуйце файл або экспарт Google Takeout ці абменьвайцеся з уліковым запісам Google."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hość zachoŭvaje svaju biblijateku na hetym Mac. Zachavajcie jaje ŭ fajł, impartujcie fajł abo ekspart Google Takeout ci abmieńvajciesia z ulikovym zapisam Google."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Host má knihovnu uloženou v tomto Macu. Uložte ji do souboru, načtěte soubor nebo export z Google Takeout, nebo ji vyměňte se svým účtem Google."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Gast bewahrt seine Mediathek auf diesem Mac auf. Sichere sie in einer Datei, hol eine Datei oder einen Google-Takeout-Export herein oder tausche sie mit deinem Google-Account aus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Invitado guarda su biblioteca en este Mac. Guárdala en un archivo, trae un archivo o una exportación de Google Takeout, o intercámbiala con tu cuenta de Google."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’Invité conserve sa bibliothèque sur ce Mac. Enregistrez-la dans un fichier, importez un fichier ou un export Google Takeout, ou échangez-la avec votre compte Google."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamu menyimpan pustakanya di Mac ini. Simpan ke file, impor file atau ekspor Google Takeout, atau bertukar dengan akun Google Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’Ospite conserva la sua libreria su questo Mac. Salvala in un file, importa un file o un’esportazione di Google Takeout, oppure scambiala con il tuo account Google."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲストのライブラリはこのMacに保存されています。ファイルに書き出す、ファイルやGoogle Takeoutのエクスポートを読み込む、Googleアカウントとやり取りする、のいずれかができます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "게스트의 보관함은 이 Mac에 저장됩니다. 파일로 저장하거나, 파일 또는 Google Takeout 내보내기를 가져오거나, Google 계정과 주고받을 수 있습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De Gast bewaart zijn bibliotheek op deze Mac. Sla hem op in een bestand, haal een bestand of een Google Takeout-export binnen, of wissel uit met je Google-account."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gość przechowuje swoją bibliotekę na tym Macu. Zapisz ją w pliku, wczytaj plik lub eksport z Google Takeout albo wymień ją ze swoim kontem Google."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Convidado guarda a sua biblioteca neste Mac. Guarde-a num ficheiro, importe um ficheiro ou uma exportação do Google Takeout, ou troque-a com a sua conta Google."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gäst sparar sitt bibliotek på den här Macen. Spara det i en fil, hämta in en fil eller en export från Google Takeout eller byt med ditt Google-konto."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misafir, kitaplığını bu Mac’te tutar. Bir dosyaya kaydedin, bir dosyayı ya da Google Takeout dışa aktarımını içe aktarın veya Google hesabınızla değiş tokuş edin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гість зберігає свою бібліотеку на цьому Mac. Збережіть її у файл, імпортуйте файл або експорт Google Takeout чи обмінюйтеся з обліковим записом Google."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "访客的音乐库保存在此 Mac 上。你可以将其存为文件、导入文件或 Google Takeout 导出内容，或与你的 Google 账号互相传输。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訪客的音樂庫儲存在此 Mac 上。你可以將其存為檔案、匯入檔案或 Google Takeout 匯出內容，或與你的 Google 帳號互相傳輸。"
+          }
+        }
+      }
+    },
+    "Library File": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملف المكتبة"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл бібліятэкі"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fajł biblijateki"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soubor knihovny"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediathek-Datei"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivo de biblioteca"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichier de bibliothèque"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File Pustaka"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File della libreria"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブラリファイル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관함 파일"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bibliotheekbestand"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plik biblioteki"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ficheiro da biblioteca"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteksfil"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kitaplık Dosyası"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл бібліотеки"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐库文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音樂庫檔案"
+          }
+        }
+      }
+    },
+    "Export Library…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصدير المكتبة…"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экспартаваць бібліятэку…"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekspartavać biblijateku…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportovat knihovnu…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediathek exportieren …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar biblioteca…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter la bibliothèque…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekspor Pustaka…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esporta libreria…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブラリを書き出す…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관함 내보내기…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporteer bibliotheek…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eksportuj bibliotekę…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar biblioteca…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportera bibliotek…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kitaplığı Dışa Aktar…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Експортувати бібліотеку…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出音乐库…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯出音樂庫…"
+          }
+        }
+      }
+    },
+    "Import Library…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استيراد مكتبة…"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Імпартаваць бібліятэку…"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impartavać biblijateku…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importovat knihovnu…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediathek importieren …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar biblioteca…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer une bibliothèque…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impor Pustaka…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa libreria…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブラリを読み込む…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관함 가져오기…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importeer bibliotheek…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importuj bibliotekę…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar biblioteca…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importera bibliotek…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kitaplığı İçe Aktar…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Імпортувати бібліотеку…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入音乐库…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入音樂庫…"
+          }
+        }
+      }
+    },
+    "A library file holds the Guest’s likes, playlists, subscriptions, Watch Later, and history. Importing adds what the Guest doesn’t have yet.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتوي ملف المكتبة على إعجابات الضيف وقوائم تشغيله واشتراكاته وقائمة «المشاهدة لاحقًا» وسجلّه. يضيف الاستيراد ما ليس لدى الضيف بعد."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл бібліятэкі змяшчае ўпадабанае, плэйлісты, падпіскі, «Паглядзець пазней» і гісторыю Госця. Імпарт дадае тое, чаго ў Госця яшчэ няма."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fajł biblijateki źmiaščaje ŭpadabanaje, płejlisty, padpiski, «Pahladzieć paźniej» i historyju Hościa. Impart dadaje toje, čaho ŭ Hościa jašče niama."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soubor knihovny obsahuje Hostovy oblíbené položky, playlisty, odběry, Přehrát později a historii. Import přidá to, co Host ještě nemá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Mediathek-Datei enthält die Likes, Playlists, Abos, „Später ansehen“ und den Verlauf des Gasts. Beim Import kommt hinzu, was der Gast noch nicht hat."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un archivo de biblioteca contiene los Me gusta, las listas, las suscripciones, Ver más tarde y el historial del Invitado. Al importar se añade lo que el Invitado aún no tiene."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un fichier de bibliothèque contient les J’aime, playlists, abonnements, la liste Regarder plus tard et l’historique de l’Invité. L’import ajoute ce que l’Invité n’a pas encore."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File pustaka berisi suka, playlist, langganan, Tonton Nanti, dan histori Tamu. Mengimpor menambahkan apa yang belum dimiliki Tamu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un file della libreria contiene i Mi piace, le playlist, le iscrizioni, Guarda più tardi e la cronologia dell’Ospite. L’importazione aggiunge ciò che l’Ospite non ha ancora."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブラリファイルには、ゲストの高評価、プレイリスト、登録チャンネル、後で見る、履歴が含まれます。読み込むと、ゲストにまだないものが追加されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관함 파일에는 게스트의 좋아요, 재생목록, 구독, 나중에 볼 동영상, 기록이 들어 있습니다. 가져오면 게스트에게 아직 없는 항목이 추가됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een bibliotheekbestand bevat de likes, afspeellijsten, abonnementen, Later bekijken en geschiedenis van de Gast. Importeren voegt toe wat de Gast nog niet heeft."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plik biblioteki zawiera polubienia, playlisty, subskrypcje, Obejrzyj później i historię Gościa. Import dodaje to, czego Gość jeszcze nie ma."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um ficheiro da biblioteca contém os gostos, listas de reprodução, subscrições, Ver mais tarde e histórico do Convidado. A importação acrescenta o que o Convidado ainda não tem."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En biblioteksfil innehåller Gästs gillamarkeringar, spellistor, prenumerationer, Titta senare och historik. En import lägger till det Gäst inte redan har."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kitaplık dosyası, Misafir’in beğenilerini, oynatma listelerini, aboneliklerini, Daha Sonra İzle listesini ve geçmişini içerir. İçe aktarma, Misafir’de henüz olmayanları ekler."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл бібліотеки містить уподобання, плейлисти, підписки, «Переглянути пізніше» та історію Гостя. Імпорт додає те, чого в Гостя ще немає."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐库文件包含访客的点赞、播放列表、订阅、稍后观看和历史记录。导入时会添加访客尚未拥有的内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音樂庫檔案包含訪客的喜歡、播放清單、訂閱、稍後觀看和觀看紀錄。匯入時會加入訪客尚未擁有的內容。"
+          }
+        }
+      }
+    },
+    "Import Takeout…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استيراد Takeout…"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Імпартаваць Takeout…"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impartavać Takeout…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importovat Takeout…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takeout importieren …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar Takeout…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer Takeout…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impor Takeout…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa Takeout…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takeoutを読み込む…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takeout 가져오기…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importeer Takeout…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importuj Takeout…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar Takeout…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importera Takeout…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takeout’u İçe Aktar…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Імпортувати Takeout…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入 Takeout…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入 Takeout…"
+          }
+        }
+      }
+    },
+    "Unzip the export first, then choose its folder. Specto reads subscriptions, playlists, music library songs, and watch history saved as JSON.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فكّ ضغط ملف التصدير أولًا، ثم اختر مجلده. يقرأ Specto الاشتراكات وقوائم التشغيل وأغاني مكتبة الموسيقى وسجلّ المشاهدة المحفوظ بتنسيق JSON."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спачатку распакуйце экспарт, потым выберыце яго папку. Specto чытае падпіскі, плэйлісты, песні з музычнай бібліятэкі і гісторыю праглядаў, захаваную ў JSON."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spačatku raspakujcie ekspart, potym vybierycie jaho papku. Specto čytaje padpiski, płejlisty, pieśni z muzyčnaj biblijateki i historyju prahladaŭ, zachavanuju ŭ JSON."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export nejdřív rozbalte a pak vyberte jeho složku. Specto načte odběry, playlisty, skladby z hudební knihovny a historii sledování uloženou jako JSON."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entpacke den Export zuerst und wähle dann seinen Ordner. Specto liest Abos, Playlists, Songs der Musikmediathek und den als JSON gesicherten Wiedergabeverlauf."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descomprime primero la exportación y elige su carpeta. Specto lee las suscripciones, las listas, las canciones de la biblioteca de música y el historial de reproducciones guardado como JSON."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Décompressez d’abord l’export, puis choisissez son dossier. Specto lit les abonnements, les playlists, les titres de la bibliothèque musicale et l’historique des vidéos regardées enregistré en JSON."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekstrak ekspor terlebih dahulu, lalu pilih foldernya. Specto membaca langganan, playlist, lagu pustaka musik, dan histori tontonan yang disimpan sebagai JSON."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima decomprimi l’esportazione, poi scegli la sua cartella. Specto legge iscrizioni, playlist, brani della libreria musicale e cronologia delle visualizzazioni salvata come JSON."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まずエクスポートを解凍してから、そのフォルダを選んでください。Spectoは、登録チャンネル、プレイリスト、音楽ライブラリの曲、JSON形式で保存した再生履歴を読み込みます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "먼저 내보내기 파일의 압축을 푼 다음 해당 폴더를 선택하세요. Specto는 구독, 재생목록, 음악 보관함의 노래, JSON으로 저장한 시청 기록을 읽습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pak de export eerst uit en kies dan de map. Specto leest abonnementen, afspeellijsten, nummers uit de muziekbibliotheek en kijkgeschiedenis die als JSON is bewaard."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najpierw rozpakuj eksport, a potem wybierz jego folder. Specto odczytuje subskrypcje, playlisty, utwory z biblioteki muzycznej i historię oglądania zapisaną jako JSON."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descomprima primeiro a exportação e escolha a respetiva pasta. O Specto lê as subscrições, as listas de reprodução, as músicas da biblioteca de música e o histórico de visualizações guardado como JSON."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Packa först upp exporten och välj sedan dess mapp. Specto läser prenumerationer, spellistor, låtar i musikbiblioteket och visningshistorik som sparats som JSON."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce dışa aktarımı sıkıştırılmış dosyadan çıkarın, ardından klasörünü seçin. Specto abonelikleri, oynatma listelerini, müzik kitaplığındaki şarkıları ve JSON olarak kaydedilmiş izleme geçmişini okur."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спершу розпакуйте експорт, потім виберіть його папку. Specto читає підписки, плейлисти, пісні з музичної бібліотеки та історію переглядів, збережену як JSON."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先解压导出文件，然后选择其文件夹。Specto 会读取订阅、播放列表、音乐库中的歌曲，以及以 JSON 格式保存的观看记录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先解壓縮匯出檔案，然後選擇其檔案夾。Specto 會讀取訂閱、播放清單、音樂庫中的歌曲，以及以 JSON 格式儲存的觀看紀錄。"
+          }
+        }
+      }
+    },
+    "Copy to the Guest": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخ إلى الضيف"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скапіяваць Госцю"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skapijavać Hościu"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zkopírovat Hostovi"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Gast kopieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar al Invitado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier vers l’Invité"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salin ke Tamu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia nell’Ospite"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲストにコピー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "게스트로 복사"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopieer naar Gast"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiuj do Gościa"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar para o Convidado"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiera till Gäst"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misafir’e Kopyala"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопіювати Гостю"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制到访客"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製到訪客"
+          }
+        }
+      }
+    },
+    "Add Guest Library…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة مكتبة الضيف…"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дадаць бібліятэку Госця…"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dadać biblijateku Hościa…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přidat knihovnu Hosta…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediathek des Gasts hinzufügen …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir biblioteca del Invitado…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter la bibliothèque de l’Invité…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan Pustaka Tamu…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi libreria dell’Ospite…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲストのライブラリを追加…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "게스트 보관함 추가…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg bibliotheek van Gast toe…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj bibliotekę Gościa…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar biblioteca do Convidado…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till Gästs bibliotek…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misafir Kitaplığını Ekle…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати бібліотеку Гостя…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加访客的音乐库…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入訪客的音樂庫…"
+          }
+        }
+      }
+    },
+    "Copying reads this account’s likes, playlists, and subscriptions into the Guest’s library. Adding sends the Guest’s to this account.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يقرأ النسخ إعجابات هذا الحساب وقوائم تشغيله واشتراكاته إلى مكتبة الضيف. وترسل الإضافة ما لدى الضيف إلى هذا الحساب."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Капіяванне пераносіць упадабанае, плэйлісты і падпіскі гэтага ўліковага запісу ў бібліятэку Госця. Даданне адпраўляе бібліятэку Госця ў гэты ўліковы запіс."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapijavańnie pieranosić upadabanaje, płejlisty i padpiski hetaha ŭlikovaha zapisu ŭ biblijateku Hościa. Dadańnie adpraŭlaje biblijateku Hościa ŭ hety ŭlikovy zapis."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopírování načte oblíbené položky, playlisty a odběry tohoto účtu do knihovny Hosta. Přidání pošle Hostovu knihovnu do tohoto účtu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Kopieren kommen die Likes, Playlists und Abos dieses Accounts in die Mediathek des Gasts. Beim Hinzufügen geht die des Gasts an diesen Account."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar lleva los Me gusta, las listas y las suscripciones de esta cuenta a la biblioteca del Invitado. Añadir envía la del Invitado a esta cuenta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier importe les J’aime, playlists et abonnements de ce compte dans la bibliothèque de l’Invité. Ajouter envoie celle de l’Invité vers ce compte."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menyalin membawa suka, playlist, dan langganan akun ini ke pustaka Tamu. Menambahkan mengirim milik Tamu ke akun ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiare porta Mi piace, playlist e iscrizioni di questo account nella libreria dell’Ospite. Aggiungere invia quella dell’Ospite a questo account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コピーすると、このアカウントの高評価、プレイリスト、登録チャンネルをゲストのライブラリに読み込みます。追加すると、ゲストのものをこのアカウントに送ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복사하면 이 계정의 좋아요, 재생목록, 구독을 게스트 보관함으로 가져옵니다. 추가하면 게스트의 항목을 이 계정으로 보냅니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiëren haalt de likes, afspeellijsten en abonnementen van dit account naar de bibliotheek van de Gast. Toevoegen stuurt die van de Gast naar dit account."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiowanie przenosi polubienia, playlisty i subskrypcje tego konta do biblioteki Gościa. Dodawanie wysyła bibliotekę Gościa na to konto."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copiar traz os gostos, listas de reprodução e subscrições desta conta para a biblioteca do Convidado. Adicionar envia a do Convidado para esta conta."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiera läser in kontots gillamarkeringar, spellistor och prenumerationer i Gästs bibliotek. Lägg till skickar Gästs till det här kontot."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopyalama, bu hesabın beğenilerini, oynatma listelerini ve aboneliklerini Misafir’in kitaplığına alır. Ekleme ise Misafir’inkileri bu hesaba gönderir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копіювання переносить уподобання, плейлисти й підписки цього облікового запису до бібліотеки Гостя. Додавання надсилає бібліотеку Гостя до цього облікового запису."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制会将此账号的点赞、播放列表和订阅读入访客的音乐库。添加会将访客的内容发送到此账号。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製會將此帳號的喜歡、播放清單和訂閱讀入訪客的音樂庫。加入會將訪客的內容傳送到此帳號。"
+          }
+        }
+      }
+    },
+    "Add the Guest’s Library to %@?": {
+      "comment": "Move Library confirmation title; the argument is the signed-in Google account's name",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هل تريد إضافة مكتبة الضيف إلى %@؟"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дадаць бібліятэку Госця ў %@?"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dadać biblijateku Hościa ŭ %@?"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přidat knihovnu Hosta do účtu %@?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediathek des Gasts zu „%@“ hinzufügen?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Añadir la biblioteca del Invitado a %@?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter la bibliothèque de l’Invité à %@ ?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan Pustaka Tamu ke %@?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungere la libreria dell’Ospite a %@?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲストのライブラリを%@に追加しますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "게스트 보관함을 %@에 추가하시겠습니까?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bibliotheek van Gast toevoegen aan %@?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodać bibliotekę Gościa do konta %@?"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar a biblioteca do Convidado a %@?"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägga till Gästs bibliotek i %@?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misafir kitaplığı %@ hesabına eklensin mi?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати бібліотеку Гостя до %@?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要将访客的音乐库添加到 %@ 吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要將訪客的音樂庫加入 %@ 嗎？"
+          }
+        }
+      }
+    },
+    "Specto likes, saves, and subscribes on YouTube to match the Guest, and creates the Guest’s playlists there as private playlists. Dislikes and history stay on this Mac, and the Guest keeps its library. YouTube can only undo this item by item.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيضع Specto الإعجابات ويحفظ ويشترك على YouTube ليطابق الضيف، وينشئ قوائم تشغيل الضيف هناك كقوائم خاصة. تبقى عدم الإعجابات والسجلّ على هذا الـ Mac، ويحتفظ الضيف بمكتبته. لا يمكن التراجع عن ذلك على YouTube إلا عنصرًا عنصرًا."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto ставіць упадабанне, захоўвае і падпісваецца на YouTube так, як у Госця, і стварае там плэйлісты Госця як прыватныя. Непадабанне і гісторыя застаюцца на гэтым Mac, а Госць захоўвае сваю бібліятэку. На YouTube гэта можна адмяніць толькі па адным элеменце."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto stavić upadabańnie, zachoŭvaje i padpisvajecca na YouTube tak, jak u Hościa, i stvaraje tam płejlisty Hościa jak pryvatnyja. Niepadabańnie i historyja zastajucca na hetym Mac, a Hość zachoŭvaje svaju biblijateku. Na YouTube heta možna admianić tolki pa adnym elemieńcie."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto na YouTube označí, uloží a odebírá totéž co Host a vytvoří tam Hostovy playlisty jako soukromé. Neoblíbené položky a historie zůstanou v tomto Macu a Host si knihovnu ponechá. Na YouTube to jde vrátit jen položku po položce."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto liked, speichert und abonniert auf YouTube, was der Gast hat, und legt dort die Playlists des Gasts als private Playlists an. Dislikes und Verlauf bleiben auf diesem Mac, und der Gast behält seine Mediathek. Auf YouTube lässt sich das nur Eintrag für Eintrag rückgängig machen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto marca Me gusta, guarda y se suscribe en YouTube como el Invitado, y crea allí las listas del Invitado como listas privadas. Los No me gusta y el historial se quedan en este Mac, y el Invitado conserva su biblioteca. En YouTube solo se puede deshacer elemento por elemento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto aime, enregistre et s’abonne sur YouTube comme l’Invité, et y crée les playlists de l’Invité en tant que playlists privées. Les Je n’aime pas et l’historique restent sur ce Mac, et l’Invité garde sa bibliothèque. Sur YouTube, cela ne s’annule qu’élément par élément."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto menyukai, menyimpan, dan berlangganan di YouTube sesuai Tamu, lalu membuat playlist Tamu di sana sebagai playlist pribadi. Tidak suka dan histori tetap di Mac ini, dan Tamu tetap menyimpan pustakanya. Di YouTube, ini hanya bisa dibatalkan satu per satu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto mette Mi piace, salva e si iscrive su YouTube come l’Ospite e vi crea le playlist dell’Ospite come playlist private. I Non mi piace e la cronologia restano su questo Mac e l’Ospite conserva la sua libreria. Su YouTube si può annullare solo un elemento alla volta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SpectoはYouTubeでゲストと同じように高評価、保存、チャンネル登録を行い、ゲストのプレイリストを非公開プレイリストとして作成します。低評価と履歴はこのMacに残り、ゲストのライブラリもそのまま残ります。YouTubeでは1件ずつしか元に戻せません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto는 YouTube에서 게스트와 같게 좋아요, 저장, 구독을 하고 게스트의 재생목록을 비공개 재생목록으로 만듭니다. 싫어요와 기록은 이 Mac에 남고, 게스트의 보관함도 그대로 유지됩니다. YouTube에서는 항목별로만 되돌릴 수 있습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto liket, bewaart en abonneert op YouTube zoals de Gast, en maakt daar de afspeellijsten van de Gast aan als privéafspeellijsten. Dislikes en geschiedenis blijven op deze Mac, en de Gast houdt zijn bibliotheek. Op YouTube kun je dit alleen item voor item ongedaan maken."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto polubi, zapisze i zasubskrybuje na YouTube to samo co Gość oraz utworzy tam playlisty Gościa jako prywatne. Łapki w dół i historia zostaną na tym Macu, a Gość zachowa swoją bibliotekę. Na YouTube można to cofnąć tylko element po elemencie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Specto marca gostos, guarda e subscreve no YouTube como o Convidado, e cria lá as listas do Convidado como listas privadas. Os não gostos e o histórico ficam neste Mac, e o Convidado mantém a sua biblioteca. No YouTube só é possível anular item a item."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto gillar, sparar och prenumererar på YouTube som Gäst och skapar Gästs spellistor där som privata spellistor. Ogillamarkeringar och historik stannar på den här Macen, och Gäst behåller sitt bibliotek. På YouTube kan det bara ångras objekt för objekt."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto, YouTube’da Misafir’e uygun şekilde beğenir, kaydeder ve abone olur; Misafir’in oynatma listelerini orada gizli listeler olarak oluşturur. Beğenmemeler ve geçmiş bu Mac’te kalır, Misafir de kitaplığını korur. YouTube’da bu yalnızca öğe öğe geri alınabilir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto вподобає, збереже й підпишеться на YouTube так, як у Гостя, і створить там плейлисти Гостя як приватні. Невподобання та історія залишаться на цьому Mac, а Гість збереже свою бібліотеку. На YouTube це можна скасувати лише поелементно."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto 会在 YouTube 上按访客的内容点赞、保存和订阅，并将访客的播放列表创建为私享播放列表。点踩和历史记录会留在此 Mac 上，访客也会保留其音乐库。在 YouTube 上只能逐项撤销。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto 會在 YouTube 上依訪客的內容按喜歡、儲存和訂閱，並將訪客的播放清單建立為私人播放清單。不喜歡和觀看紀錄會留在此 Mac 上，訪客也會保留其音樂庫。在 YouTube 上只能逐項復原。"
+          }
+        }
+      }
+    },
+    "Add to Account": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة إلى الحساب"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дадаць ва ўліковы запіс"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dadać va ŭlikovy zapis"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přidat do účtu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Account hinzufügen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir a la cuenta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter au compte"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan ke Akun"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi all’account"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アカウントに追加"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정에 추가"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg toe aan account"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj do konta"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar à conta"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till i kontot"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesaba Ekle"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати до облікового запису"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加到账号"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入帳號"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спыніць"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spynić"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zastavit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopp"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hentikan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrompi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중지"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatrzymaj"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppa"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durdur"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зупинити"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止"
+          }
+        }
+      }
+    },
+    "Nothing new to add.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا شيء جديد لإضافته."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Няма чаго новага дадаць."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niama čaho novaha dadać."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Není co nového přidat."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts Neues hinzuzufügen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay nada nuevo que añadir."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien de nouveau à ajouter."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada yang baru untuk ditambahkan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niente di nuovo da aggiungere."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追加する新しい項目はありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새로 추가할 항목이 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niets nieuws om toe te voegen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie ma nic nowego do dodania."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há nada novo para adicionar."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inget nytt att lägga till."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eklenecek yeni bir şey yok."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає нічого нового для додавання."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有可添加的新内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有可加入的新內容。"
+          }
+        }
+      }
+    },
+    "Added to the Guest’s library:": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُضيف إلى مكتبة الضيف:"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дададзена ў бібліятэку Госця:"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dadadziena ŭ biblijateku Hościa:"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přidáno do knihovny Hosta:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zur Mediathek des Gasts hinzugefügt:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadido a la biblioteca del Invitado:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouté à la bibliothèque de l’Invité :"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ditambahkan ke pustaka Tamu:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiunto alla libreria dell’Ospite:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲストのライブラリに追加しました："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "게스트 보관함에 추가됨:"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toegevoegd aan de bibliotheek van de Gast:"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodano do biblioteki Gościa:"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionado à biblioteca do Convidado:"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tillagt i Gästs bibliotek:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misafir’in kitaplığına eklendi:"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додано до бібліотеки Гостя:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已添加到访客的音乐库："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已加入訪客的音樂庫："
+          }
+        }
+      }
+    },
+    "Failed: %lld": {
+      "comment": "Move Library result: how many items failed",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فشل: %lld"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не атрымалася: %lld"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie atrymałasia: %lld"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nezdařilo se: %lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fehlgeschlagen: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con errores: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échecs : %lld"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gagal: %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non riusciti: %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗：%lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실패: %lld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mislukt: %lld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieudane: %lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falhados: %lld"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misslyckades: %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başarısız: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося: %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失败：%lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗：%lld"
+          }
+        }
+      }
+    },
+    "History saved as HTML isn’t read. Export it from Takeout as JSON to bring it in.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تتم قراءة السجلّ المحفوظ بتنسيق HTML. صدّره من Takeout بتنسيق JSON لاستيراده."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гісторыя, захаваная ў HTML, не чытаецца. Каб імпартаваць яе, экспартуйце яе з Takeout у JSON."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historyja, zachavanaja ŭ HTML, nie čytajecca. Kab impartavać jaje, ekspartujcie jaje z Takeout u JSON."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historie uložená jako HTML se nenačítá. Abyste ji přenesli, exportujte ji z Takeoutu jako JSON."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als HTML gesicherter Verlauf wird nicht gelesen. Exportiere ihn in Takeout als JSON, um ihn zu übernehmen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El historial guardado como HTML no se lee. Expórtalo desde Takeout como JSON para traerlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’historique enregistré en HTML n’est pas lu. Exportez-le depuis Takeout en JSON pour l’importer."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histori yang disimpan sebagai HTML tidak dibaca. Ekspor dari Takeout sebagai JSON untuk mengimpornya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cronologia salvata come HTML non viene letta. Esportala da Takeout come JSON per importarla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTML形式で保存した履歴は読み込めません。読み込むには、TakeoutからJSON形式で書き出してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTML로 저장한 기록은 읽지 않습니다. 가져오려면 Takeout에서 JSON으로 내보내세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschiedenis die als HTML is bewaard, wordt niet gelezen. Exporteer hem in Takeout als JSON om hem binnen te halen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historia zapisana jako HTML nie jest odczytywana. Aby ją przenieść, wyeksportuj ją z Takeout jako JSON."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O histórico guardado como HTML não é lido. Exporte-o do Takeout como JSON para o importar."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historik som sparats som HTML läses inte. Exportera den från Takeout som JSON för att ta in den."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTML olarak kaydedilen geçmiş okunmaz. İçe aktarmak için Takeout’tan JSON olarak dışa aktarın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Історія, збережена як HTML, не читається. Щоб імпортувати її, експортуйте її з Takeout як JSON."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取以 HTML 格式保存的历史记录。请从 Takeout 以 JSON 格式导出后再导入。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取以 HTML 格式儲存的觀看紀錄。請從 Takeout 以 JSON 格式匯出後再匯入。"
+          }
+        }
+      }
+    },
+    "Library exported.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تصدير المكتبة."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бібліятэка экспартавана."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblijateka ekspartavana."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Knihovna byla exportována."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediathek exportiert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteca exportada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bibliothèque exportée."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pustaka diekspor."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libreria esportata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブラリを書き出しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관함을 내보냈습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bibliotheek geëxporteerd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyeksportowano bibliotekę."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteca exportada."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteket har exporterats."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kitaplık dışa aktarıldı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бібліотеку експортовано."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐库已导出。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音樂庫已匯出。"
+          }
+        }
+      }
+    },
+    "Sent: %lld": {
+      "comment": "Move Library result: how many items were sent to the Google account",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُرسل: %lld"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адпраўлена: %lld"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adpraŭlena: %lld"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odesláno: %lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesendet: %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviados: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyés : %lld"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terkirim: %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inviati: %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信済み：%lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보냄: %lld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verzonden: %lld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wysłano: %lld"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviados: %lld"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skickade: %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönderilen: %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надіслано: %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已发送：%lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已傳送：%lld"
+          }
+        }
+      }
+    },
+    "Stopped before finishing.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توقّف قبل الانتهاء."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спынена да завяршэння."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spyniena da zaviaršeńnia."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zastaveno před dokončením."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor dem Ende angehalten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detenido antes de terminar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêté avant la fin."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dihentikan sebelum selesai."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrotto prima della fine."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了前に停止しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "완료 전에 중지되었습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestopt voordat het klaar was."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatrzymano przed zakończeniem."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parado antes de terminar."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppades innan det var klart."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitmeden durduruldu."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зупинено до завершення."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在完成前停止。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在完成前停止。"
+          }
+        }
+      }
+    },
+    "Sign in again to send the rest.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل الدخول مرة أخرى لإرسال الباقي."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увайдзіце зноў, каб адправіць астатняе."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uvajdzicie znoŭ, kab adpravić astatniaje."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přihlaste se znovu a odešlete zbytek."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich erneut an, um den Rest zu senden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve a iniciar sesión para enviar el resto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnectez-vous pour envoyer le reste."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk lagi untuk mengirim sisanya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accedi di nuovo per inviare il resto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "残りを送信するには、もう一度サインインしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나머지를 보내려면 다시 로그인하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log opnieuw in om de rest te versturen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się ponownie, aby wysłać resztę."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicie sessão novamente para enviar o resto."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logga in igen för att skicka resten."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalanını göndermek için yeniden oturum açın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увійдіть знову, щоб надіслати решту."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请重新登录以发送其余内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請重新登入以傳送其餘內容。"
+          }
+        }
+      }
+    },
+    "Sign in again to copy this account’s library.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل الدخول مرة أخرى لنسخ مكتبة هذا الحساب."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увайдзіце зноў, каб скапіяваць бібліятэку гэтага ўліковага запісу."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uvajdzicie znoŭ, kab skapijavać biblijateku hetaha ŭlikovaha zapisu."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přihlaste se znovu a zkopírujte knihovnu tohoto účtu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich erneut an, um die Mediathek dieses Accounts zu kopieren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelve a iniciar sesión para copiar la biblioteca de esta cuenta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnectez-vous pour copier la bibliothèque de ce compte."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk lagi untuk menyalin pustaka akun ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accedi di nuovo per copiare la libreria di questo account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアカウントのライブラリをコピーするには、もう一度サインインしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 계정의 보관함을 복사하려면 다시 로그인하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log opnieuw in om de bibliotheek van dit account te kopiëren."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaloguj się ponownie, aby skopiować bibliotekę tego konta."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicie sessão novamente para copiar a biblioteca desta conta."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logga in igen för att kopiera kontots bibliotek."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hesabın kitaplığını kopyalamak için yeniden oturum açın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увійдіть знову, щоб скопіювати бібліотеку цього облікового запису."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请重新登录以复制此账号的音乐库。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請重新登入以複製此帳號的音樂庫。"
+          }
+        }
+      }
+    },
+    "This isn’t a Specto library file.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا ليس ملف مكتبة Specto."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гэта не файл бібліятэкі Specto."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heta nie fajł biblijateki Specto."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto není soubor knihovny Specto."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist keine Specto-Mediathek-Datei."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este no es un archivo de biblioteca de Specto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce n’est pas un fichier de bibliothèque Specto."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini bukan file pustaka Specto."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo non è un file della libreria di Specto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これはSpectoのライブラリファイルではありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto 보관함 파일이 아닙니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit is geen Specto-bibliotheekbestand."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To nie jest plik biblioteki Specto."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isto não é um ficheiro da biblioteca do Specto."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det här är ingen biblioteksfil från Specto."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bir Specto kitaplık dosyası değil."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це не файл бібліотеки Specto."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这不是 Specto 音乐库文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這不是 Specto 音樂庫檔案。"
+          }
+        }
+      }
+    },
+    "This library file is from a newer version of Specto.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملف المكتبة هذا من إصدار أحدث من Specto."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гэты файл бібліятэкі з навейшай версіі Specto."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hety fajł biblijateki z naviejšaj viersii Specto."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento soubor knihovny pochází z novější verze Specto."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Mediathek-Datei stammt aus einer neueren Version von Specto."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo de biblioteca es de una versión más reciente de Specto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier de bibliothèque provient d’une version plus récente de Specto."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File pustaka ini berasal dari versi Specto yang lebih baru."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo file della libreria proviene da una versione più recente di Specto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このライブラリファイルは新しいバージョンのSpectoで作成されています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 보관함 파일은 최신 버전의 Specto에서 만들어졌습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit bibliotheekbestand komt uit een nieuwere versie van Specto."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten plik biblioteki pochodzi z nowszej wersji Specto."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este ficheiro da biblioteca é de uma versão mais recente do Specto."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den här biblioteksfilen kommer från en nyare version av Specto."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kitaplık dosyası Specto’nun daha yeni bir sürümünden."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей файл бібліотеки з новішої версії Specto."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此音乐库文件来自较新版本的 Specto。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此音樂庫檔案來自較新版本的 Specto。"
+          }
+        }
+      }
+    },
+    "The Guest’s library can’t be changed now, because its file on this Mac couldn’t be read.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن تغيير مكتبة الضيف الآن، لأن ملفها على هذا الـ Mac تعذّرت قراءته."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бібліятэку Госця зараз нельга змяніць: не ўдалося прачытаць яе файл на гэтым Mac."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblijateku Hościa zaraz nielha źmianić: nie ŭdałosia pračytać jaje fajł na hetym Mac."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Knihovnu Hosta teď nelze změnit, protože se nepodařilo načíst její soubor v tomto Macu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Mediathek des Gasts lässt sich gerade nicht ändern, weil ihre Datei auf diesem Mac nicht gelesen werden konnte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La biblioteca del Invitado no se puede cambiar ahora porque no se pudo leer su archivo en este Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La bibliothèque de l’Invité ne peut pas être modifiée pour l’instant, car son fichier sur ce Mac n’a pas pu être lu."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pustaka Tamu tidak dapat diubah sekarang karena filenya di Mac ini tidak dapat dibaca."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al momento la libreria dell’Ospite non può essere modificata perché non è stato possibile leggere il suo file su questo Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMac上のファイルを読み込めなかったため、ゲストのライブラリは現在変更できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac에 있는 파일을 읽을 수 없어 지금은 게스트 보관함을 변경할 수 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De bibliotheek van de Gast kan nu niet worden gewijzigd, omdat het bestand op deze Mac niet kon worden gelezen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteki Gościa nie można teraz zmienić, bo nie udało się odczytać jej pliku na tym Macu."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A biblioteca do Convidado não pode ser alterada agora, porque não foi possível ler o respetivo ficheiro neste Mac."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gästs bibliotek kan inte ändras just nu eftersom filen på den här Macen inte kunde läsas."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misafir’in kitaplığı şu anda değiştirilemiyor, çünkü bu Mac’teki dosyası okunamadı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бібліотеку Гостя зараз не можна змінити, бо не вдалося прочитати її файл на цьому Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前无法更改访客的音乐库，因为无法读取其在此 Mac 上的文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前無法更改訪客的音樂庫，因為無法讀取其在此 Mac 上的檔案。"
+          }
+        }
+      }
+    },
+    "No YouTube data was found in what you chose.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُعثر على بيانات YouTube فيما اخترته."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У выбраным не знойдзена даных YouTube."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U vybranym nie znojdziena danych YouTube."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ve vybraných položkách se nenašla žádná data YouTube."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In deiner Auswahl wurden keine YouTube-Daten gefunden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontraron datos de YouTube en lo que elegiste."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune donnée YouTube n’a été trouvée dans votre sélection."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada data YouTube yang ditemukan dalam pilihan Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun dato di YouTube trovato in ciò che hai scelto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択した項目にYouTubeのデータは見つかりませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택한 항목에서 YouTube 데이터를 찾지 못했습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er zijn geen YouTube-gegevens gevonden in wat je hebt gekozen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W wybranych elementach nie znaleziono danych YouTube."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foram encontrados dados do YouTube no que escolheu."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inga YouTube-data hittades i det du valde."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçtiklerinizde YouTube verisi bulunamadı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У вибраному не знайдено даних YouTube."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你选择的内容中未找到 YouTube 数据。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你選擇的內容中找不到 YouTube 資料。"
+          }
+        }
+      }
+    },
+    "Library Songs": {
+      "comment": "Title of the playlist that holds the songs of a Google Takeout music library",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أغاني المكتبة"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Песні з бібліятэкі"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pieśni z biblijateki"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skladby z knihovny"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Songs aus der Mediathek"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canciones de la biblioteca"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titres de la bibliothèque"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lagu Pustaka"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brani della libreria"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブラリの曲"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관함 노래"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bibliotheeknummers"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utwory z biblioteki"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Músicas da biblioteca"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Låtar i biblioteket"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kitaplık Şarkıları"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пісні з бібліотеки"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐库歌曲"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音樂庫歌曲"
           }
         }
       }

@@ -205,7 +205,15 @@ enum LibraryMutationActions {
         else { throw CancellationError() }
     }
 
-    private static func isAccountBoundaryCurrent(_ generation: UInt64) -> Bool {
+    /// The account boundary's generation now. A long transfer (ADR-0072)
+    /// keeps it and stops once a sign-in, sign-out, or account switch begins.
+    static var currentAccountBoundaryGeneration: UInt64 {
+        self.accountBoundaryGeneration
+    }
+
+    /// Whether no account boundary began since `generation` was read, none
+    /// is under way, and the task isn't cancelled.
+    static func isAccountBoundaryCurrent(_ generation: UInt64) -> Bool {
         !Task.isCancelled
             && self.accountBoundaryDepth == 0
             && self.accountBoundaryDrainTask == nil

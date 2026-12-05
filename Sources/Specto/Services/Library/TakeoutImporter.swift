@@ -1,0 +1,481 @@
+import CryptoKit
+import Foundation
+
+// MARK: - TakeoutImport
+
+/// What a Google Takeout export holds, as a Guest library to merge (ADR-0072).
+struct TakeoutImport: Equatable {
+    var library = GuestLibrarySnapshot()
+    var history = GuestHistorySnapshot()
+    /// The export has history saved as HTML, which isn't read: Takeout offers
+    /// JSON for it instead.
+    var hasHTMLHistory = false
+
+    var counts: GuestLibraryCounts {
+        GuestLibraryCounts(library: self.library, history: self.history)
+    }
+}
+
+// MARK: - TakeoutImporter
+
+/// Reads the YouTube and YouTube Music part of a Google Takeout export.
+///
+/// Takeout names its folders, files, and CSV columns in the account's
+/// language, so files are recognized by what they hold, not by their names:
+/// - subscriptions: rows of a channel ID (`UC…`), its URL, and its title;
+/// - a playlist's videos (`<title>-videos.csv`): rows of a video ID and the
+///   time it was added; the title comes from the file name;
+/// - the playlists list: rows starting with a playlist ID, whose titles map
+///   the videos files to their playlists;
+/// - music library songs: rows of a video ID, the song's title, its album,
+///   and its artists;
+/// - watch history, in JSON: an array of entries with a `watch?v=` link and
+///   a time. YouTube Music's entries go to the songs' history.
+///
+/// Formats: Google's Data Portability schema reference for YouTube, and
+/// synthetic samples in the tests. No real export was used.
+enum TakeoutImporter {
+    /// Where Takeout's playlists go: the Guest's YouTube Music playlists or
+    /// its YouTube ones. YouTube keeps one set of playlists for both.
+    enum PlaylistDestination: String, CaseIterable, Sendable {
+        case music
+        case video
+    }
+
+    struct SourceFile: Sendable {
+        let name: String
+        let data: Data
+    }
+
+    static let maximumFileCount = 5000
+    static let maximumFileSize = 512 * 1024 * 1024
+
+    /// The titles Takeout gives the account's special playlists in English.
+    /// In other languages they come in as ordinary playlists.
+    static let likedVideosTitles: Set = ["liked videos"]
+    static let likedMusicTitles: Set = ["liked music"]
+    static let watchLaterTitles: Set = ["watch later"]
+
+    // MARK: Reading files
+
+    /// Reads the export's files at `urls`; a folder is read with everything
+    /// in it. Files other than CSV, JSON, and HTML are skipped.
+    static func read(
+        urls: [URL],
+        destination: PlaylistDestination,
+        librarySongsTitle: String,
+        now: Date
+    ) -> TakeoutImport {
+        var files: [SourceFile] = []
+        for url in urls {
+            self.collect(url, into: &files)
+        }
+        return self.read(files: files, destination: destination, librarySongsTitle: librarySongsTitle, now: now)
+    }
+
+    private static func collect(_ url: URL, into files: inout [SourceFile]) {
+        let manager = FileManager.default
+        var isDirectory: ObjCBool = false
+        guard manager.fileExists(atPath: url.path, isDirectory: &isDirectory) else { return }
+        guard isDirectory.boolValue else {
+            self.append(url, into: &files)
+            return
+        }
+        let enumerator = manager.enumerator(
+            at: url,
+            includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey],
+            options: [.skipsHiddenFiles, .skipsPackageDescendants]
+        )
+        while let item = enumerator?.nextObject() as? URL, files.count < self.maximumFileCount {
+            self.append(item, into: &files)
+        }
+    }
+
+    private static func append(_ url: URL, into files: inout [SourceFile]) {
+        guard files.count < self.maximumFileCount,
+              ["csv", "json", "html"].contains(url.pathExtension.lowercased()),
+              let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]),
+              values.isRegularFile == true,
+              (values.fileSize ?? 0) <= self.maximumFileSize,
+              let data = try? Data(contentsOf: url, options: .mappedIfSafe)
+        else { return }
+        files.append(SourceFile(name: url.lastPathComponent, data: data))
+    }
+
+    // MARK: Recognizing files
+
+    /// Reads files already in memory. `librarySongsTitle` names the playlist
+    /// that holds the music library's songs.
+    static func read(
+        files: [SourceFile],
+        destination: PlaylistDestination,
+        librarySongsTitle: String,
+        now: Date
+    ) -> TakeoutImport {
+        var result = TakeoutImport()
+        var listedPlaylists: [String: ListedPlaylist] = [:]
+        var videoFiles: [(title: String, rows: [[String]])] = []
+        var librarySongs: [Song] = []
+        var channels: [GuestChannel] = []
+
+        for file in files {
+            switch (file.name as NSString).pathExtension.lowercased() {
+            case "csv":
+                let rows = TakeoutCSV.rows(in: file.data)
+                switch self.kind(of: rows) {
+                case .subscriptions:
+                    channels += self.channels(from: rows, now: now)
+                case .playlists:
+                    listedPlaylists.merge(self.playlists(from: rows)) { _, new in new }
+                case .playlistVideos:
+                    videoFiles.append((self.playlistTitle(fileName: file.name), rows))
+                case .librarySongs:
+                    librarySongs += self.songs(from: rows)
+                case nil:
+                    continue
+                }
+            case "json":
+                self.readHistory(file.data, into: &result.history)
+            case "html":
+                if !result.hasHTMLHistory, self.isHTMLHistory(file.data) {
+                    result.hasHTMLHistory = true
+                }
+            default:
+                continue
+            }
+        }
+
+        result.library.channels = self.unique(channels, key: \.channelId)
+        for file in videoFiles {
+            self.addPlaylist(
+                title: file.title,
+                rows: file.rows,
+                listed: listedPlaylists[file.title.lowercased()],
+                destination: destination,
+                into: &result.library
+            )
+        }
+        if !librarySongs.isEmpty {
+            let songs = self.unique(librarySongs, key: \.videoId)
+            result.library.playlists.append(GuestPlaylist(
+                id: GuestPlaylistID.prefix + "takeout-library-songs",
+                title: librarySongsTitle,
+                description: nil,
+                createdAt: now,
+                updatedAt: now,
+                entries: songs.enumerated().map { index, song in
+                    GuestPlaylist.Entry(id: "takeout-\(index)-\(song.videoId)", song: song, addedAt: now)
+                }
+            ))
+        }
+        result.history.entries.sort { $0.playedAt > $1.playedAt }
+        result.history.videoEntries.sort { $0.watchedAt > $1.watchedAt }
+        return result
+    }
+
+    enum CSVKind {
+        case subscriptions
+        case playlists
+        case playlistVideos
+        case librarySongs
+    }
+
+    /// What a CSV file holds, from its rows after the header. Every data row
+    /// must fit, so another CSV isn't read as one of these.
+    static func kind(of rows: [[String]]) -> CSVKind? {
+        let data = rows.dropFirst().filter { !$0.allSatisfy(\.isEmpty) }
+        guard let first = data.first else { return nil }
+        if data.allSatisfy({ $0.count >= 3 && self.isChannelID($0[0]) }) {
+            return .subscriptions
+        }
+        if data.allSatisfy({ $0.count >= 5 && self.isPlaylistID($0[0]) }) {
+            return .playlists
+        }
+        // Older exports put the playlist's details above its videos, so any
+        // video rows count; the newer ones hold only video rows.
+        let videoRows = data.filter(self.isVideoRow)
+        if !videoRows.isEmpty, videoRows.count == data.count || self.isOlderPlaylistFile(rows) {
+            return .playlistVideos
+        }
+        if first.count >= 3,
+           data.allSatisfy({ $0.count >= 3 && self.isVideoID($0[0]) && self.date(from: $0[1]) == nil && !$0[1].isEmpty })
+        {
+            return .librarySongs
+        }
+        return nil
+    }
+
+    /// A video ID and the time it was added, as a playlist's videos file lists them.
+    private static func isVideoRow(_ row: [String]) -> Bool {
+        row.count >= 2 && self.isVideoID(row[0]) && self.date(from: row[1]) != nil && row.dropFirst(2).allSatisfy(\.isEmpty)
+    }
+
+    /// An older export's playlist file: details, then a header and video rows.
+    private static func isOlderPlaylistFile(_ rows: [[String]]) -> Bool {
+        rows.dropFirst().first.map { $0.count >= 5 && self.isPlaylistID($0[0]) } ?? false
+    }
+
+    // MARK: Subscriptions and playlists
+
+    private static func channels(from rows: [[String]], now: Date) -> [GuestChannel] {
+        rows.dropFirst().enumerated().compactMap { index, row in
+            guard row.count >= 3, self.isChannelID(row[0]) else { return nil }
+            let name = row[2].isEmpty ? row[0] : row[2]
+            // Takeout has no subscription dates; the file's order is kept.
+            return GuestChannel(
+                YouTubeChannel(channelId: row[0], name: name),
+                subscribedAt: now.addingTimeInterval(-Double(index) / 1000)
+            )
+        }
+    }
+
+    /// A playlist as the playlists list names it.
+    private struct ListedPlaylist {
+        let id: String
+        let createdAt: Date?
+    }
+
+    /// The playlists list, by lowercased title. The title is the column named
+    /// "Playlist Title (Original)", or the third one in other languages.
+    private static func playlists(from rows: [[String]]) -> [String: ListedPlaylist] {
+        let header = rows.first?.map { $0.lowercased() } ?? []
+        let titleIndex = header.firstIndex(of: "playlist title (original)") ?? 2
+        let createdIndex = header.firstIndex(of: "playlist create timestamp") ?? 4
+        var playlists: [String: ListedPlaylist] = [:]
+        for row in rows.dropFirst() {
+            guard row.count > titleIndex, self.isPlaylistID(row[0]), !row[titleIndex].isEmpty else { continue }
+            let createdAt = row.count > createdIndex ? self.date(from: row[createdIndex]) : nil
+            playlists[row[titleIndex].lowercased()] = ListedPlaylist(id: row[0], createdAt: createdAt)
+        }
+        return playlists
+    }
+
+    /// "Road trip-videos.csv" holds the videos of "Road trip".
+    static func playlistTitle(fileName: String) -> String {
+        var title = (fileName as NSString).deletingPathExtension
+        if title.lowercased().hasSuffix("-videos") {
+            title.removeLast("-videos".count)
+        }
+        return title.trimmingCharacters(in: .whitespaces)
+    }
+
+    private static func addPlaylist(
+        title: String,
+        rows: [[String]],
+        listed: ListedPlaylist?,
+        destination: PlaylistDestination,
+        into library: inout GuestLibrarySnapshot
+    ) {
+        let items: [(videoId: String, addedAt: Date)] = rows.compactMap { row in
+            guard self.isVideoRow(row), let addedAt = self.date(from: row[1]) else { return nil }
+            return (row[0], addedAt)
+        }
+        let unique = self.unique(items, key: \.videoId)
+        guard let firstAdded = unique.first?.addedAt else { return }
+        let key = title.lowercased()
+        if self.likedVideosTitles.contains(key) {
+            library.likedVideos += unique.map { GuestVideoEntry(video: .placeholder(videoId: $0.videoId), addedAt: $0.addedAt) }
+            return
+        }
+        if self.watchLaterTitles.contains(key) {
+            library.watchLater += unique.map { GuestVideoEntry(video: .placeholder(videoId: $0.videoId), addedAt: $0.addedAt) }
+            return
+        }
+        if self.likedMusicTitles.contains(key) {
+            library.likedSongs += unique.map {
+                GuestLikedSong(song: .guestPlaceholder(videoId: $0.videoId), likedAt: $0.addedAt)
+            }
+            return
+        }
+        let id = GuestPlaylistID.prefix + "takeout-" + (listed?.id ?? self.digest(of: key))
+        let created = listed?.createdAt ?? unique.map(\.addedAt).reduce(firstAdded, min)
+        let updated = unique.map(\.addedAt).reduce(firstAdded, max)
+        switch destination {
+        case .music:
+            library.playlists.append(GuestPlaylist(
+                id: id,
+                title: title,
+                description: nil,
+                createdAt: created,
+                updatedAt: updated,
+                entries: unique.enumerated().map { index, item in
+                    GuestPlaylist.Entry(
+                        id: "takeout-\(index)-\(item.videoId)",
+                        song: .guestPlaceholder(videoId: item.videoId),
+                        addedAt: item.addedAt
+                    )
+                }
+            ))
+        case .video:
+            library.videoPlaylists.append(GuestVideoPlaylist(
+                id: id,
+                title: title,
+                createdAt: created,
+                updatedAt: updated,
+                entries: unique.enumerated().map { index, item in
+                    GuestVideoPlaylist.Entry(
+                        id: "takeout-\(index)-\(item.videoId)",
+                        video: .placeholder(videoId: item.videoId),
+                        addedAt: item.addedAt
+                    )
+                }
+            ))
+        }
+    }
+
+    // MARK: Music library songs
+
+    /// The columns are named "Song Title", "Album Title", and "Artist Name 1"
+    /// and on in English; in other languages they're taken in that order.
+    private static func songs(from rows: [[String]]) -> [Song] {
+        let header = rows.first?.map { $0.lowercased() } ?? []
+        let titleIndex = header.firstIndex(of: "song title") ?? 1
+        let artistIndexes: [Int] = {
+            let named = header.indices.filter { header[$0].hasPrefix("artist name") }
+            return named.isEmpty ? Array(3 ..< max(header.count, 4)) : named
+        }()
+        return rows.dropFirst().compactMap { row in
+            guard row.count > titleIndex, self.isVideoID(row[0]) else { return nil }
+            let title = row[titleIndex].isEmpty ? row[0] : row[titleIndex]
+            let artists = artistIndexes.compactMap { index -> Artist? in
+                guard index < row.count, !row[index].isEmpty else { return nil }
+                return Artist(id: "", name: row[index])
+            }
+            return Song(id: row[0], title: title, artists: artists, videoId: row[0])
+        }
+    }
+
+    // MARK: Watch history
+
+    /// Reads `watch-history.json`: an array of entries such as
+    /// `{"header": "YouTube", "title": "Watched …", "titleUrl":
+    /// "https://www.youtube.com/watch?v=…", "subtitles": [{"name": …, "url":
+    /// …}], "time": "2024-05-01T12:00:00.000Z"}`. Other JSON is skipped.
+    private static func readHistory(_ data: Data, into history: inout GuestHistorySnapshot) {
+        guard let entries = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return }
+        for entry in entries {
+            guard let link = entry["titleUrl"] as? String,
+                  let url = URL(string: link),
+                  let videoId = self.videoID(fromWatchURL: url),
+                  let time = (entry["time"] as? String).flatMap(self.date(from:))
+            else { continue }
+            let subtitle = (entry["subtitles"] as? [[String: Any]])?.first
+            let channelName = subtitle?["name"] as? String
+            let channelId = (subtitle?["url"] as? String).flatMap { URL(string: $0) }.flatMap(self.channelID(fromURL:))
+            let title = self.historyTitle(entry["title"] as? String, link: link) ?? videoId
+            let isMusic = (entry["header"] as? String) == "YouTube Music" || url.host == "music.youtube.com"
+            let id = "takeout-\(videoId)-\(Int(time.timeIntervalSince1970))"
+            if isMusic {
+                let artistName = channelName.map(self.withoutTopicSuffix)
+                let song = title == videoId
+                    ? Song.guestPlaceholder(videoId: videoId)
+                    : Song(
+                        id: videoId,
+                        title: title,
+                        artists: artistName.map { [Artist(id: channelId ?? "", name: $0)] } ?? [],
+                        videoId: videoId
+                    )
+                history.entries.append(GuestHistoryEntry(id: id, song: song, playedAt: time))
+            } else {
+                let video = title == videoId
+                    ? GuestVideo.placeholder(videoId: videoId)
+                    : GuestVideo(YouTubeVideo(
+                        videoId: videoId,
+                        title: title,
+                        channelName: channelName,
+                        channelId: channelId,
+                        thumbnailURL: URL(string: "https://i.ytimg.com/vi/\(videoId)/mqdefault.jpg")
+                    ))
+                history.videoEntries.append(GuestWatchEntry(id: id, video: video, watchedAt: time, position: 0, duration: nil))
+            }
+        }
+    }
+
+    /// The entry's title without the English "Watched " in front. A removed
+    /// video's title is its link, which gives nothing to show.
+    private static func historyTitle(_ title: String?, link: String) -> String? {
+        guard var title, !title.isEmpty, !title.contains(link) else { return nil }
+        if title.hasPrefix("Watched ") {
+            title.removeFirst("Watched ".count)
+        }
+        return title.isEmpty ? nil : title
+    }
+
+    private static func withoutTopicSuffix(_ name: String) -> String {
+        name.hasSuffix(" - Topic") ? String(name.dropLast(" - Topic".count)) : name
+    }
+
+    private static func isHTMLHistory(_ data: Data) -> Bool {
+        let prefix = data.prefix(4 * 1024 * 1024)
+        guard let text = String(data: prefix, encoding: .utf8) else { return false }
+        return text.contains("youtube.com/watch?v=")
+    }
+
+    // MARK: IDs and dates
+
+    static func isVideoID(_ value: String) -> Bool {
+        value.utf8.count == 11 && value.utf8.allSatisfy(self.isIDCharacter)
+    }
+
+    static func isChannelID(_ value: String) -> Bool {
+        value.utf8.count == 24 && value.hasPrefix("UC") && value.utf8.allSatisfy(self.isIDCharacter)
+    }
+
+    static func isPlaylistID(_ value: String) -> Bool {
+        if value == "LL" || value == "WL" {
+            return true
+        }
+        return value.utf8.count >= 12 && !self.isChannelID(value) && value.utf8.allSatisfy(self.isIDCharacter)
+    }
+
+    private static func isIDCharacter(_ byte: UInt8) -> Bool {
+        switch byte {
+        case UInt8(ascii: "a") ... UInt8(ascii: "z"),
+             UInt8(ascii: "A") ... UInt8(ascii: "Z"),
+             UInt8(ascii: "0") ... UInt8(ascii: "9"),
+             UInt8(ascii: "-"), UInt8(ascii: "_"):
+            true
+        default:
+            false
+        }
+    }
+
+    static func videoID(fromWatchURL url: URL) -> String? {
+        guard url.path == "/watch",
+              let value = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+              .queryItems?.first(where: { $0.name == "v" })?.value,
+              self.isVideoID(value)
+        else { return nil }
+        return value
+    }
+
+    static func channelID(fromURL url: URL) -> String? {
+        let parts = url.pathComponents
+        guard let index = parts.firstIndex(of: "channel"), index + 1 < parts.count,
+              self.isChannelID(parts[index + 1])
+        else { return nil }
+        return parts[index + 1]
+    }
+
+    /// ISO 8601 with or without fractions of a second, as Takeout writes it.
+    static func date(from value: String) -> Date? {
+        let trimmed = value.trimmingCharacters(in: .whitespaces)
+        guard trimmed.count >= 20, trimmed.first?.isNumber == true else { return nil }
+        let formatter = ISO8601DateFormatter()
+        if let date = formatter.date(from: trimmed) {
+            return date
+        }
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.date(from: trimmed)
+    }
+
+    /// A stable ID for a playlist the playlists list doesn't name.
+    private static func digest(of title: String) -> String {
+        SHA256.hash(data: Data(title.utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private static func unique<Item>(_ items: [Item], key: KeyPath<Item, String>) -> [Item] {
+        var seen = Set<String>()
+        return items.filter { seen.insert($0[keyPath: key]).inserted }
+    }
+}

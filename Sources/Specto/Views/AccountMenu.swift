@@ -36,6 +36,9 @@ enum AccountMenuAction: Hashable {
     /// Another Google account saved on this Mac (ADR-0070).
     case switchProfile(id: String)
     case addProfile
+    /// Move Library: the Guest's library to and from a file, Takeout, and
+    /// the signed-in Google account (ADR-0072).
+    case moveLibrary
     case guestMode
     case signOut
     case settings
@@ -192,11 +195,13 @@ enum AccountMenuContent {
                 entries.append(self.switchAccountMenu(for: state))
             }
             entries.append(.button(.signIn, title: String(localized: "Sign In"), systemImage: "person.crop.circle.badge.plus"))
+            entries.append(self.moveLibraryButton(for: state))
             return entries
         case .guest:
             return [
                 .header(title: String(localized: "Guest"), subtitle: String(localized: "Library on this Mac")),
                 self.switchAccountMenu(for: state),
+                self.moveLibraryButton(for: state),
                 self.signOutButton(for: state),
             ]
         case let .personal(current, isLoading, failedToLoad):
@@ -212,9 +217,22 @@ enum AccountMenuContent {
                 }
             }
             entries.append(self.switchAccountMenu(for: state))
+            entries.append(self.moveLibraryButton(for: state))
             entries.append(self.signOutButton(for: state))
             return entries
         }
+    }
+
+    /// Move Library…, with every account: the Guest's library is on this Mac
+    /// whichever account is signed in (ADR-0072).
+    private static func moveLibraryButton(for state: AccountMenuState) -> AccountMenuEntry {
+        .button(
+            .moveLibrary,
+            title: String(localized: "Move Library…"),
+            systemImage: "arrow.up.arrow.down.circle",
+            isEnabled: !state.isSwitchingProfiles && !state.isSigningOut,
+            accessibilityID: AccessibilityID.AccountSwitcher.moveLibraryButton
+        )
     }
 
     /// The signed-in Google account's channels, the current one checked;
@@ -593,6 +611,7 @@ extension AccessibilityID {
         static let guestModeRow = "accountSwitcher.guestMode"
         static let signOutButton = "accountSwitcher.signOut"
         static let addAccountButton = "accountSwitcher.addAccount"
+        static let moveLibraryButton = "accountSwitcher.moveLibrary"
 
         static func accountRow(index: Int) -> String {
             "accountSwitcher.account.\(index)"

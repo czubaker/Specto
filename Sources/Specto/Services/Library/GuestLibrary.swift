@@ -507,9 +507,37 @@ final class GuestLibrary {
         }
     }
 
+    // MARK: - Import
+
+    /// Adds an imported library and history to the Guest's and returns what
+    /// was added (ADR-0072). Nothing the Guest has is replaced or removed.
+    /// Nil, with nothing changed, while a file is protecting itself and the
+    /// import would touch it.
+    func merge(library incoming: GuestLibrarySnapshot, history incomingHistory: GuestHistorySnapshot) -> GuestLibraryCounts? {
+        let touchesHistory = !incomingHistory.entries.isEmpty || !incomingHistory.videoEntries.isEmpty
+        guard self.canChangeLibrary, !touchesHistory || self.canChangeHistory else { return nil }
+        let before = self.snapshot
+        var added = GuestLibraryMerge.merge(incoming, into: &self.snapshot)
+        if self.snapshot != before {
+            for liked in incoming.likedSongs where !liked.song.isGuestPlaceholder {
+                self.rememberSong(liked.song)
+            }
+            self.didChangeLibrary()
+        }
+        if touchesHistory {
+            added.history = GuestLibraryMerge.merge(incomingHistory, into: &self.history, limit: self.historyLimit)
+            if added.history > 0 {
+                self.historyNeedsSave = false
+                self.revision &+= 1
+                self.store.scheduleHistorySave(self.history)
+            }
+        }
+        return added
+    }
+
     // MARK: - Testing
 
-    /// Replaces everything, for tests and a future import.
+    /// Replaces everything, for tests.
     func replace(library: GuestLibrarySnapshot, history: GuestHistorySnapshot) {
         self.hasLoaded = true
         self.hasLoadedHistory = true

@@ -73,11 +73,12 @@ enum TourCatalog {
                 anchor: .accountMenu,
                 symbol: "person.crop.circle",
                 title: String(localized: "Account and Settings"),
-                message: String(localized: "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, change the look, and customize the player bar from this menu."),
+                message: String(localized: "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu."),
                 shortcutTitle: String(localized: "Settings"),
                 shortcut: ["⌘", ","],
-                // The Guest, with a library on this Mac, replaced Guest Mode.
-                revision: "1.4.0"
+                // 1.4.0: the Guest, with a library on this Mac, replaced Guest
+                // Mode. 1.6.0: Move Library (ADR-0072).
+                revision: "1.6.0"
             ),
             TourStep(
                 anchor: .playerBar,
