@@ -62,7 +62,9 @@ goes through a WebView.
   The sheet's Playlists picker chooses whether playlists go to the
   Guest's YouTube Music or YouTube playlists. It starts on the app the
   window shows. Reading runs off the main actor, with limits of 5,000 files
-  and 512 MB per file. The formats come from Google's Data Portability
+  and 512 MB per file, and Stop ends it between files. The music library
+  songs file is told from other per-video files by its fourth column,
+  "Artist Name 1", which is numbered in every language. The formats come from Google's Data Portability
   schema reference and public reports; the tests use only synthetic files.
 - **Copy to the Guest** (Google account signed in). `GoogleLibraryCopier`
   reads the account's library with the read-only calls the Library pages
@@ -93,6 +95,14 @@ goes through a WebView.
   - Requests go one at a time, oldest first, 250 ms apart. Sending stops if
     the account changes or the person presses Stop, and asks for a new
     sign-in if the session expires. Failed items are counted.
+  - Each own playlist is created on an account once. `GuestPlaylistLedger`
+    keeps, per account, the Guest playlists the account already has: those
+    created there, and those copied from it by Copy to the Guest. The plan
+    skips them, so sending again after Stop or a new sign-in, or sending a
+    copied library back, doesn't make duplicates. Likes, saves, and
+    subscriptions need no record: YouTube ignores one it already has. The
+    ledger is kept in UserDefaults, keyed by the account's opaque content
+    scope ID, never by an account ID or email.
   - The Guest keeps its library. After anything is sent, the API cache and
     URL cache are cleared, so the account's pages show the change.
   - The Guest itself can't send: the button needs a signed-in Google
@@ -115,6 +125,9 @@ goes through a WebView.
   not in Google's schema reference. If Google changes it, those songs are
   skipped and the rest of the export still reads.
 - Every playlist in a Takeout export becomes an own playlist of the
-  Guest's.
+  Guest's. Sent to the account it came from, it is created there again:
+  the ledger can't know which account a Takeout export belongs to.
+- A playlist the ledger lists isn't sent to that account again, even after
+  it is deleted there or the Guest adds songs to it.
 - Video playlists longer than the first page the app loads are copied in
   part.

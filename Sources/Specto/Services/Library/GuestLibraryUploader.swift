@@ -5,7 +5,8 @@ import Foundation
 /// One change the Guest's library asks of a Google account (ADR-0072).
 enum GuestLibraryUploadItem: Equatable {
     case likeSong(videoId: String)
-    case createPlaylist(title: String, description: String?, videoIds: [String])
+    /// One of the Guest's own playlists, created as a new private playlist.
+    case createPlaylist(guestPlaylistId: String, title: String, description: String?, videoIds: [String])
     /// A saved playlist, or an album by its library target.
     case savePlaylist(playlistId: String)
     case subscribeToArtist(channelId: String)
@@ -26,7 +27,8 @@ enum GuestLibraryUploadItem: Equatable {
 /// private playlists. Dislikes and history stay on this Mac: YouTube keeps
 /// history only as videos play. What YouTube keeps once for both apps is
 /// sent once: a song the Guest liked in both, an artist that is also a
-/// subscribed channel, a playlist saved in both.
+/// subscribed channel, a playlist saved in both. Own playlists the account
+/// already has (`GuestPlaylistLedger`) aren't created again.
 struct GuestLibraryUploadPlan: Equatable {
     let items: [GuestLibraryUploadItem]
     let counts: GuestLibraryCounts
@@ -35,7 +37,8 @@ struct GuestLibraryUploadPlan: Equatable {
         self.items.isEmpty
     }
 
-    init(library: GuestLibrarySnapshot) {
+    /// `skippingPlaylists` holds own playlist IDs the account already has.
+    init(library: GuestLibrarySnapshot, skippingPlaylists: Set<String> = []) {
         var items: [GuestLibraryUploadItem] = []
         var counts = GuestLibraryCounts()
 
@@ -45,8 +48,9 @@ struct GuestLibraryUploadPlan: Equatable {
             items.append(.likeSong(videoId: liked.song.videoId))
             counts.likedSongs += 1
         }
-        for playlist in library.playlists.reversed() {
+        for playlist in library.playlists.reversed() where !skippingPlaylists.contains(playlist.id) {
             items.append(.createPlaylist(
+                guestPlaylistId: playlist.id,
                 title: playlist.title,
                 description: playlist.description,
                 videoIds: playlist.entries.map(\.song.videoId)
@@ -89,8 +93,13 @@ struct GuestLibraryUploadPlan: Equatable {
             items.append(.subscribeToChannel(channelId: channel.channelId))
             counts.channels += 1
         }
-        for playlist in library.videoPlaylists.reversed() {
-            items.append(.createPlaylist(title: playlist.title, description: nil, videoIds: playlist.entries.map(\.video.videoId)))
+        for playlist in library.videoPlaylists.reversed() where !skippingPlaylists.contains(playlist.id) {
+            items.append(.createPlaylist(
+                guestPlaylistId: playlist.id,
+                title: playlist.title,
+                description: nil,
+                videoIds: playlist.entries.map(\.video.videoId)
+            ))
             counts.playlists += 1
         }
         for playlist in library.savedVideoPlaylists.reversed() {
@@ -122,6 +131,8 @@ struct GuestLibraryUploader {
     var pause: Duration = .milliseconds(250)
     /// Called with the number of items handled so far.
     var progress: @MainActor (Int) -> Void = { _ in }
+    /// Called with a Guest playlist's ID once the account has it.
+    var playlistCreated: @MainActor (String) -> Void = { _ in }
 
     struct Result: Equatable {
         enum Outcome: Equatable {
@@ -149,6 +160,9 @@ struct GuestLibraryUploader {
                     try await self.perform(item)
                 }
                 result.sent += 1
+                if case let .createPlaylist(guestPlaylistId, _, _, _) = item {
+                    self.playlistCreated(guestPlaylistId)
+                }
             } catch {
                 if error is CancellationError || Task.isCancelled || !self.isCurrent() {
                     result.outcome = .stopped
@@ -183,7 +197,7 @@ struct GuestLibraryUploader {
         switch item {
         case let .likeSong(videoId):
             try await self.musicClient.rateSong(videoId: videoId, rating: .like)
-        case let .createPlaylist(title, description, videoIds):
+        case let .createPlaylist(_, title, description, videoIds):
             _ = try await self.musicClient.createPlaylist(
                 title: title,
                 description: description,

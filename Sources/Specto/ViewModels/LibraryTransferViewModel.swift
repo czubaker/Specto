@@ -50,6 +50,11 @@ final class LibraryTransferViewModel {
     private let videoClient: any YouTubeClientProtocol
     private let now: () -> Date
     private let uploadPause: Duration
+    /// The signed-in account's opaque content scope, which keys the ledger.
+    private let accountScopeID: @MainActor () -> String?
+    private let ledger: GuestPlaylistLedger
+    /// The account scope the pending plan was worked out for.
+    private var pendingUploadScopeID: String?
     private var task: Task<Void, Never>?
 
     init(
@@ -58,6 +63,8 @@ final class LibraryTransferViewModel {
         musicClient: any YTMusicClientProtocol,
         videoClient: any YouTubeClientProtocol,
         takeoutDestination: TakeoutImporter.PlaylistDestination,
+        accountScopeID: @escaping @MainActor () -> String? = { nil },
+        ledger: GuestPlaylistLedger = GuestPlaylistLedger(),
         uploadPause: Duration = .milliseconds(250),
         now: @escaping () -> Date = Date.init
     ) {
@@ -67,6 +74,8 @@ final class LibraryTransferViewModel {
         self.videoClient = videoClient
         self.takeoutDestination = takeoutDestination
         self.uploadPause = uploadPause
+        self.accountScopeID = accountScopeID
+        self.ledger = ledger
         self.now = now
         guestLibrary.loadIfNeeded()
         self.guestCounts = GuestLibraryCounts(library: guestLibrary.snapshot, history: guestLibrary.historySnapshot)
@@ -133,9 +142,15 @@ final class LibraryTransferViewModel {
         let now = self.now()
         self.begin(.importing, total: nil)
         self.task = Task {
-            let result = await Task.detached(priority: .userInitiated) {
+            // Off the main actor; Stop reaches the read, which checks for it.
+            let reader = Task.detached(priority: .userInitiated) {
                 TakeoutImporter.read(urls: urls, destination: destination, librarySongsTitle: librarySongsTitle, now: now)
-            }.value
+            }
+            let result = await withTaskCancellationHandler {
+                await reader.value
+            } onCancel: {
+                reader.cancel()
+            }
             defer { self.end() }
             guard !Task.isCancelled else {
                 self.outcome = .stopped
@@ -155,6 +170,7 @@ final class LibraryTransferViewModel {
     func copyFromGoogle() {
         guard !self.isWorking, self.hasGoogleAccount else { return }
         let isCurrent = self.accountCheck()
+        let scopeID = self.accountScopeID()
         let copier = GoogleLibraryCopier(
             musicClient: self.musicClient,
             videoClient: self.videoClient,
@@ -172,6 +188,11 @@ final class LibraryTransferViewModel {
                     return
                 }
                 self.merge(library: result.library, history: GuestHistorySnapshot(), failures: result.failures, hasHTMLHistory: false)
+                // The copied own playlists are the account's already.
+                if let scopeID, case .added = self.outcome {
+                    let copied = result.library.playlists.map(\.id) + result.library.videoPlaylists.map(\.id)
+                    self.ledger.record(copied, onAccount: scopeID)
+                }
             } catch let error as YTMusicError {
                 if case .authExpired = error {
                     self.outcome = .failed(.signInRequired)
@@ -188,25 +209,38 @@ final class LibraryTransferViewModel {
     func prepareUpload() {
         guard self.canSendToGoogle else { return }
         self.guestLibrary.loadIfNeeded()
-        let plan = GuestLibraryUploadPlan(library: self.guestLibrary.snapshot)
+        let scopeID = self.accountScopeID()
+        let plan = GuestLibraryUploadPlan(
+            library: self.guestLibrary.snapshot,
+            skippingPlaylists: scopeID.map { self.ledger.playlistIDs(onAccount: $0) } ?? []
+        )
         guard !plan.isEmpty else {
             self.outcome = .failed(.nothingFound)
             return
         }
+        self.pendingUploadScopeID = scopeID
         self.pendingUpload = plan
     }
 
     /// Sends the confirmed plan. Nothing goes to Google before this.
     func confirmUpload() {
         guard let plan = self.pendingUpload else { return }
-        self.pendingUpload = nil
-        guard !self.isWorking, self.hasGoogleAccount else { return }
+        let scopeID = self.pendingUploadScopeID
+        self.cancelUpload()
+        // The plan skipped what this account has; another account gets a new plan.
+        guard !self.isWorking, self.hasGoogleAccount, self.accountScopeID() == scopeID else { return }
+        let ledger = self.ledger
         let uploader = GuestLibraryUploader(
             musicClient: self.musicClient,
             videoClient: self.videoClient,
             isCurrent: self.accountCheck(),
             pause: self.uploadPause,
-            progress: { [weak self] count in self?.progress = count }
+            progress: { [weak self] count in self?.progress = count },
+            playlistCreated: { playlistID in
+                if let scopeID {
+                    ledger.record([playlistID], onAccount: scopeID)
+                }
+            }
         )
         self.begin(.sending, total: plan.items.count)
         self.task = Task {
@@ -218,6 +252,7 @@ final class LibraryTransferViewModel {
 
     func cancelUpload() {
         self.pendingUpload = nil
+        self.pendingUploadScopeID = nil
     }
 
     /// Stops the import, copy, or transfer under way.

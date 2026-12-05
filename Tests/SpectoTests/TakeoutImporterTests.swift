@@ -82,7 +82,8 @@ struct TakeoutImporterTests {
         #expect(playlist.id == GuestPlaylistID.prefix + "takeout-PLtest0000000000000001")
         #expect(playlist.title == "Road Trip")
         #expect(playlist.entries.map(\.song.videoId) == ["vid00000001", "vid00000002"])
-        #expect(playlist.entries.allSatisfy(\.song.isGuestPlaceholder))
+        let allPlaceholders = playlist.entries.allSatisfy(\.song.isGuestPlaceholder)
+        #expect(allPlaceholders)
         #expect(playlist.createdAt == ISO8601DateFormatter().date(from: "2023-02-10T00:00:00Z"))
         #expect(result.library.videoPlaylists.isEmpty)
     }
@@ -156,6 +157,26 @@ struct TakeoutImporterTests {
         #expect(playlist.entries.map(\.song.title) == ["First Song", "Second, Song"])
         #expect(playlist.entries.map { $0.song.artists.map(\.name) } == [["Test Artist"], ["Test Artist", "Guest Artist"]])
         #expect(!playlist.entries[0].song.isGuestPlaceholder)
+    }
+
+    @Test("A translated music library songs file is read by its numbered artist column")
+    func translatedLibrarySongs() {
+        let result = self.read([self.file("skladby.csv", """
+        ID videa,Název skladby,Název alba,Jméno interpreta 1
+        vid0000000b,Píseň,Album,Interpret
+        """)])
+
+        #expect(result.library.playlists.first?.entries.map(\.song.title) == ["Píseň"])
+    }
+
+    @Test("Another per-video file, such as the account's uploads, isn't read as library songs")
+    func uploadsAreNotLibrarySongs() {
+        let result = self.read([self.file("videos.csv", """
+        Video ID,Approx Duration (ms),Video Audio Language,Video Category,Video Description (Original),Channel ID
+        vid0000000c,215000,en,Music,A test upload,UCaaaaaaaaaaaaaaaaaaaaa1
+        """)])
+
+        #expect(result.counts.isEmpty)
     }
 
     // MARK: - Watch history
@@ -233,6 +254,34 @@ struct TakeoutImporterTests {
         ])
 
         #expect(result.hasHTMLHistory)
+        #expect(result.counts.isEmpty)
+    }
+
+    @Test("HTML history is noticed when the part read ends inside a character")
+    func htmlHistoryCutInsideACharacter() {
+        // The check reads the first 4 MB; "訪" (three bytes) straddles that.
+        var data = Data(#"<a href="https://www.youtube.com/watch?v=vid0000000a">"#.utf8)
+        data.append(Data(repeating: UInt8(ascii: "a"), count: 4 * 1024 * 1024 - data.count - 1))
+        data.append(Data("訪</a>".utf8))
+
+        let result = self.read([TakeoutImporter.SourceFile(name: "watch-history.html", data: data)])
+
+        #expect(result.hasHTMLHistory)
+    }
+
+    @Test("A cancelled read stops and returns nothing")
+    func cancelledReadReturnsNothing() async {
+        let files = [self.file("subscriptions.csv", """
+        Channel ID,Channel URL,Channel Title
+        UCaaaaaaaaaaaaaaaaaaaaa1,http://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaa1,Cooking With Test
+        """)]
+        let now = self.now
+
+        let result = await Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return TakeoutImporter.read(files: files, destination: .music, librarySongsTitle: "Library Songs", now: now)
+        }.value
+
         #expect(result.counts.isEmpty)
     }
 

@@ -311,7 +311,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                     authService: self.authService,
                     musicClient: self.client,
                     videoClient: self.youtubeClient,
-                    takeoutDestination: self.settings.appSource == .video ? .video : .music
+                    takeoutDestination: self.settings.appSource == .video ? .video : .music,
+                    accountScopeID: { [accountService] in accountService.currentAccountScopeID }
                 ),
                 accountName: self.authService.hasPersonalAccount ? self.accountService.currentAccount?.name : nil
             )

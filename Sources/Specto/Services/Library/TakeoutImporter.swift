@@ -67,9 +67,10 @@ enum TakeoutImporter {
         now: Date
     ) -> TakeoutImport {
         var files: [SourceFile] = []
-        for url in urls {
+        for url in urls where !Task.isCancelled {
             self.collect(url, into: &files)
         }
+        guard !Task.isCancelled else { return TakeoutImport() }
         return self.read(files: files, destination: destination, librarySongsTitle: librarySongsTitle, now: now)
     }
 
@@ -86,7 +87,7 @@ enum TakeoutImporter {
             includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey],
             options: [.skipsHiddenFiles, .skipsPackageDescendants]
         )
-        while let item = enumerator?.nextObject() as? URL, files.count < self.maximumFileCount {
+        while !Task.isCancelled, let item = enumerator?.nextObject() as? URL, files.count < self.maximumFileCount {
             self.append(item, into: &files)
         }
     }
@@ -119,6 +120,8 @@ enum TakeoutImporter {
         var channels: [GuestChannel] = []
 
         for file in files {
+            // Stop throws the read away, so nothing more needs reading.
+            guard !Task.isCancelled else { return TakeoutImport() }
             switch (file.name as NSString).pathExtension.lowercased() {
             case "csv":
                 let rows = TakeoutCSV.rows(in: file.data)
@@ -198,11 +201,23 @@ enum TakeoutImporter {
             return .playlistVideos
         }
         if first.count >= 3,
+           self.hasNumberedArtistColumns(rows.first),
            data.allSatisfy({ $0.count >= 3 && self.isVideoID($0[0]) && self.date(from: $0[1]) == nil && !$0[1].isEmpty })
         {
             return .librarySongs
         }
         return nil
+    }
+
+    /// The music library songs file names its artist columns "Artist Name 1",
+    /// "Artist Name 2", and on, numbered in every language, from the fourth
+    /// column. Other per-video files, such as the account's uploads, have no
+    /// numbered column there.
+    private static func hasNumberedArtistColumns(_ header: [String]?) -> Bool {
+        guard let header, header.count >= 4,
+              let last = header[3].trimmingCharacters(in: .whitespaces).last
+        else { return false }
+        return last.isASCII && last.isNumber
     }
 
     /// A video ID and the time it was added, as a playlist's videos file lists them.
@@ -405,10 +420,10 @@ enum TakeoutImporter {
         name.hasSuffix(" - Topic") ? String(name.dropLast(" - Topic".count)) : name
     }
 
+    /// Searches the bytes, so a cut through a character doesn't hide the
+    /// links behind it.
     private static func isHTMLHistory(_ data: Data) -> Bool {
-        let prefix = data.prefix(4 * 1024 * 1024)
-        guard let text = String(data: prefix, encoding: .utf8) else { return false }
-        return text.contains("youtube.com/watch?v=")
+        data.prefix(4 * 1024 * 1024).range(of: Data("youtube.com/watch?v=".utf8)) != nil
     }
 
     // MARK: IDs and dates

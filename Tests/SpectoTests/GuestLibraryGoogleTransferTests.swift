@@ -16,6 +16,23 @@ struct GuestLibraryGoogleTransferTests {
         var value = true
     }
 
+    /// The account scope a test's view model sees.
+    @MainActor
+    private final class Scope {
+        var id: String?
+
+        init(_ id: String?) {
+            self.id = id
+        }
+    }
+
+    /// A ledger in its own defaults suite, removed when the test ends.
+    private func makeLedger() throws -> (GuestPlaylistLedger, cleanup: () -> Void) {
+        let suiteName = "GuestPlaylistLedgerTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        return (GuestPlaylistLedger(defaults: defaults), { defaults.removePersistentDomain(forName: suiteName) })
+    }
+
     private func song(_ id: String, likeStatus: LikeStatus? = nil) -> Song {
         Song(id: id, title: "Song \(id)", artists: [Artist(id: "UCartist-\(id)", name: "Artist \(id)")], videoId: id, likeStatus: likeStatus)
     }
@@ -186,13 +203,16 @@ struct GuestLibraryGoogleTransferTests {
     }
 
     @Test("The plan sends likes oldest first, each thing once, and leaves dislikes and history")
-    func planContents() {
-        let plan = GuestLibraryUploadPlan(library: self.guestLibrary())
+    func planContents() throws {
+        let library = self.guestLibrary()
+        let plan = GuestLibraryUploadPlan(library: library)
+        let roadTrip = try #require(library.playlists.first?.id)
+        let watchAgain = try #require(library.videoPlaylists.first?.id)
 
         #expect(plan.items == [
             .likeSong(videoId: "old"),
             .likeSong(videoId: "new"),
-            .createPlaylist(title: "Road Trip", description: "Songs", videoIds: ["old"]),
+            .createPlaylist(guestPlaylistId: roadTrip, title: "Road Trip", description: "Songs", videoIds: ["old"]),
             .savePlaylist(playlistId: "VLPLsaved"),
             .savePlaylist(playlistId: "OLAK5uy_one"),
             .subscribeToArtist(channelId: "UCartist000000000000000a"),
@@ -200,7 +220,7 @@ struct GuestLibraryGoogleTransferTests {
             .likeVideo(videoId: "v1"),
             .addToWatchLater(videoId: "v2"),
             .subscribeToChannel(channelId: "UCchannel"),
-            .createPlaylist(title: "Watch Again", description: nil, videoIds: ["v3"]),
+            .createPlaylist(guestPlaylistId: watchAgain, title: "Watch Again", description: nil, videoIds: ["v3"]),
             .saveVideoPlaylist(playlistId: "PLtheirs"),
         ])
         #expect(plan.counts == GuestLibraryCounts(
@@ -216,6 +236,35 @@ struct GuestLibraryGoogleTransferTests {
         #expect(!plan.items.contains(.likeSong(videoId: "disliked")))
     }
 
+    @Test("Own playlists the account already has aren't created again")
+    func planSkipsKnownPlaylists() throws {
+        let library = self.guestLibrary()
+        let roadTrip = try #require(library.playlists.first?.id)
+
+        let plan = GuestLibraryUploadPlan(library: library, skippingPlaylists: [roadTrip])
+
+        let created = plan.items.compactMap { item -> String? in
+            guard case let .createPlaylist(_, title, _, _) = item else { return nil }
+            return title
+        }
+        #expect(created == ["Watch Again"])
+        #expect(plan.counts.playlists == 3)
+    }
+
+    @Test("The ledger keeps each account's playlists apart")
+    func ledgerKeepsAccountsApart() throws {
+        let (ledger, cleanup) = try self.makeLedger()
+        defer { cleanup() }
+
+        ledger.record(["specto-local:one", "specto-local:two"], onAccount: "scope-a")
+        ledger.record(["specto-local:two", "specto-local:three"], onAccount: "scope-a")
+        ledger.record(["specto-local:four"], onAccount: "scope-b")
+
+        #expect(ledger.playlistIDs(onAccount: "scope-a") == ["specto-local:one", "specto-local:two", "specto-local:three"])
+        #expect(ledger.playlistIDs(onAccount: "scope-b") == ["specto-local:four"])
+        #expect(ledger.playlistIDs(onAccount: "scope-c").isEmpty)
+    }
+
     // MARK: - Sending
 
     @Test("Sending calls each client once per item")
@@ -223,14 +272,17 @@ struct GuestLibraryGoogleTransferTests {
         let music = MockYTMusicClient()
         let youtube = MockYouTubeClient()
         var progress: [Int] = []
+        var created: [String] = []
         let uploader = GuestLibraryUploader(
             musicClient: music,
             videoClient: youtube,
             isCurrent: { true },
             pause: .zero,
-            progress: { progress.append($0) }
+            progress: { progress.append($0) },
+            playlistCreated: { created.append($0) }
         )
-        let plan = GuestLibraryUploadPlan(library: self.guestLibrary())
+        let library = self.guestLibrary()
+        let plan = GuestLibraryUploadPlan(library: library)
 
         let result = await uploader.send(plan)
 
@@ -241,6 +293,7 @@ struct GuestLibraryGoogleTransferTests {
         #expect(music.createPlaylistCalls.map(\.title) == ["Road Trip", "Watch Again"])
         #expect(music.createPlaylistCalls.allSatisfy { $0.privacyStatus == .private })
         #expect(music.createPlaylistCalls.map(\.videoIds) == [["old"], ["v3"]])
+        #expect(created == library.playlists.map(\.id) + library.videoPlaylists.map(\.id))
         #expect(music.subscribeToPlaylistIds == ["VLPLsaved", "OLAK5uy_one"])
         #expect(music.subscribeToArtistIds == ["UCartist000000000000000a"])
         #expect(music.libraryPodcastShows.map(\.id) == ["MPSPPLshow"])
@@ -354,6 +407,85 @@ struct GuestLibraryGoogleTransferTests {
         #expect(model.outcome == .sent(GuestLibraryUploader.Result(sent: 12, failed: 0, outcome: .finished)))
         // The Guest keeps its library.
         #expect(guestLibrary.snapshot.likedSongs.count == 2)
+    }
+
+    @Test("Sending again doesn't create a playlist twice on the same account")
+    func sendingAgainSkipsCreatedPlaylists() async throws {
+        let authService = try await self.signedInAuthService()
+        let guestLibrary = GuestLibrary(store: GuestLibraryStore(directory: nil))
+        guestLibrary.replace(library: self.guestLibrary(), history: GuestHistorySnapshot())
+        let music = MockYTMusicClient()
+        let (ledger, cleanup) = try self.makeLedger()
+        defer { cleanup() }
+        let scope = Scope("scope-a")
+        let model = LibraryTransferViewModel(
+            guestLibrary: guestLibrary,
+            authService: authService,
+            musicClient: music,
+            videoClient: MockYouTubeClient(),
+            takeoutDestination: .music,
+            accountScopeID: { scope.id },
+            ledger: ledger,
+            uploadPause: .zero
+        )
+
+        model.prepareUpload()
+        model.confirmUpload()
+        await model.waitUntilIdle()
+        #expect(music.createPlaylistCalls.count == 2)
+
+        model.prepareUpload()
+        #expect(model.pendingUpload?.items.contains {
+            if case .createPlaylist = $0 {
+                true
+            } else {
+                false
+            }
+        } == false)
+        model.confirmUpload()
+        await model.waitUntilIdle()
+        #expect(music.createPlaylistCalls.count == 2)
+
+        // Another account doesn't have them yet.
+        scope.id = "scope-b"
+        model.prepareUpload()
+        #expect(model.pendingUpload?.counts.playlists == 4)
+        model.cancelUpload()
+    }
+
+    @Test("Playlists copied from an account aren't sent back to it")
+    func copiedPlaylistsArentSentBack() async throws {
+        let authService = try await self.signedInAuthService()
+        let guestLibrary = GuestLibrary(store: GuestLibraryStore(directory: nil))
+        let music = MockYTMusicClient()
+        music.libraryPlaylists = [self.playlist("PLown", canDelete: true)]
+        music.playlistAllTracks["PLown"] = [self.song("d")]
+        let (ledger, cleanup) = try self.makeLedger()
+        defer { cleanup() }
+        let scope = Scope("scope-a")
+        let model = LibraryTransferViewModel(
+            guestLibrary: guestLibrary,
+            authService: authService,
+            musicClient: music,
+            videoClient: MockYouTubeClient(),
+            takeoutDestination: .music,
+            accountScopeID: { scope.id },
+            ledger: ledger,
+            uploadPause: .zero
+        )
+
+        model.copyFromGoogle()
+        await model.waitUntilIdle()
+        #expect(guestLibrary.snapshot.playlists.map(\.id) == [GuestPlaylistID.prefix + "google-PLown"])
+
+        model.prepareUpload()
+        #expect(model.pendingUpload == nil)
+        #expect(model.outcome == .failed(.nothingFound))
+
+        scope.id = "scope-b"
+        model.prepareUpload()
+        #expect(model.pendingUpload?.counts.playlists == 1)
+        model.cancelUpload()
     }
 
     @Test("Without a Google account, nothing can be copied or sent")
