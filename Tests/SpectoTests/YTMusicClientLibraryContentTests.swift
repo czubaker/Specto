@@ -730,7 +730,11 @@ extension YTMusicClientLibraryRequestTests {
             throw URLError(.timedOut)
         }
         defer { MockURLProtocol.reset(session: offline) }
-        let offlineClient = try await Self.makeAuthenticatedClient(session: offline)
+        // The key comes from the page, even when SPECTO_YTMUSIC_API_KEY is set.
+        let offlineClient = try await Self.makeAuthenticatedClient(
+            session: offline,
+            apiKeyResolver: YTMusicAPIKeyResolver(session: offline, environment: { _ in nil })
+        )
         let offlineSends = LockedCounter()
         await #expect(throws: (any Error).self) {
             _ = try await offlineClient.createPlaylist(
@@ -758,7 +762,10 @@ extension YTMusicClientLibraryRequestTests {
             return (response, Data((isPage ? #"ytcfg.set({"INNERTUBE_API_KEY":"REDACTED"});"# : "not json").utf8))
         }
         defer { MockURLProtocol.reset(session: online) }
-        let onlineClient = try await Self.makeAuthenticatedClient(session: online)
+        let onlineClient = try await Self.makeAuthenticatedClient(
+            session: online,
+            apiKeyResolver: YTMusicAPIKeyResolver(session: online, environment: { _ in nil })
+        )
         let onlineSends = LockedCounter()
         await #expect(throws: (any Error).self) {
             _ = try await onlineClient.createPlaylist(
@@ -803,7 +810,10 @@ extension YTMusicClientLibraryRequestTests {
 }
 
 private extension YTMusicClientLibraryRequestTests {
-    static func makeAuthenticatedClient(session: URLSession) async throws -> YTMusicClient {
+    static func makeAuthenticatedClient(
+        session: URLSession,
+        apiKeyResolver: YTMusicAPIKeyResolver? = nil
+    ) async throws -> YTMusicClient {
         let webKitManager = WebKitManager.makeTestInstance()
         let cookie = try #require(HTTPCookie(properties: [
             .name: WebKitManager.fallbackAuthCookieName,
@@ -818,7 +828,8 @@ private extension YTMusicClientLibraryRequestTests {
         return YTMusicClient(
             authService: authService,
             webKitManager: webKitManager,
-            session: session
+            session: session,
+            apiKeyResolver: apiKeyResolver
         )
     }
 

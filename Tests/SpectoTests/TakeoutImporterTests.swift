@@ -225,6 +225,22 @@ struct TakeoutImporterTests {
         #expect(self.read([gymLater]).library.playlists.first?.id == alone)
     }
 
+    @Test("Rows added in the same second give the same ID in either order")
+    func fallbackIDIgnoresRowOrder() {
+        let videos = "Video ID,Playlist Video Creation Timestamp\n"
+        let forward = self.file("Gym-videos.csv", videos + "vid00000021,2024-03-01T10:00:00Z\nvid00000022,2024-03-01T10:00:00Z\n")
+        let reversed = self.file("Gym-videos.csv", videos + "vid00000022,2024-03-01T10:00:00Z\nvid00000021,2024-03-01T10:00:00Z\n")
+        // Within one second, the earlier time still comes first.
+        let early = self.file("Gym-videos.csv", videos + "vid00000022,2024-03-01T10:00:00.5Z\nvid00000021,2024-03-01T10:00:00.2Z\n")
+        let late = self.file("Gym-videos.csv", videos + "vid00000021,2024-03-01T10:00:00.5Z\nvid00000022,2024-03-01T10:00:00.2Z\n")
+
+        let forwardID = self.read([forward]).library.playlists.first?.id
+        #expect(forwardID != nil)
+        #expect(self.read([reversed]).library.playlists.first?.id == forwardID)
+        #expect(self.read([early]).library.playlists.first?.id == forwardID)
+        #expect(self.read([late]).library.playlists.first?.id != forwardID)
+    }
+
     @Test("An older export's playlist file, details above its videos, is read")
     func olderPlaylistFile() {
         let result = self.read([self.file("Mix.csv", """
