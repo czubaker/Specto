@@ -20,6 +20,8 @@ final class LibraryTransferViewModel {
         /// A Guest library file couldn't be read, so it is protecting itself.
         case libraryReadOnly
         case nothingFound
+        /// The account already has everything the Guest would send.
+        case nothingToSend
         case signInRequired
         /// A message from the system, such as why a file couldn't be saved.
         case other(String)
@@ -215,7 +217,7 @@ final class LibraryTransferViewModel {
             skippingPlaylists: scopeID.map { self.ledger.playlistIDs(onAccount: $0) } ?? []
         )
         guard !plan.isEmpty else {
-            self.outcome = .failed(.nothingFound)
+            self.outcome = .failed(.nothingToSend)
             return
         }
         self.pendingUploadScopeID = scopeID

@@ -188,7 +188,8 @@ enum TakeoutImporter {
     static func kind(of rows: [[String]]) -> CSVKind? {
         let data = rows.dropFirst().filter { !$0.allSatisfy(\.isEmpty) }
         guard let first = data.first else { return nil }
-        if data.allSatisfy({ $0.count >= 3 && self.isChannelID($0[0]) }) {
+        // The channel's URL follows its ID, which other channel files lack.
+        if data.allSatisfy({ $0.count >= 3 && self.isChannelID($0[0]) && $0[1].hasSuffix("/channel/" + $0[0]) }) {
             return .subscriptions
         }
         if data.allSatisfy({ $0.count >= 5 && self.isPlaylistID($0[0]) }) {
@@ -479,6 +480,10 @@ enum TakeoutImporter {
         let formatter = ISO8601DateFormatter()
         if let date = formatter.date(from: trimmed) {
             return date
+        }
+        if trimmed.hasSuffix(" UTC") {
+            // Older exports write "2019-01-01 12:00:00 UTC".
+            return formatter.date(from: trimmed.dropLast(4).replacingOccurrences(of: " ", with: "T") + "Z")
         }
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         return formatter.date(from: trimmed)

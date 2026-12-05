@@ -131,14 +131,15 @@ struct TakeoutImporterTests {
     func olderPlaylistFile() {
         let result = self.read([self.file("Mix.csv", """
         Playlist Id,Channel Id,Time Created,Time Updated,Title,Description,Visibility
-        PLtest0000000000000002,UCaaaaaaaaaaaaaaaaaaaaa1,2019-01-01T00:00:00+00:00,2019-01-02T00:00:00+00:00,Mix,,Public
+        PLtest0000000000000002,UCaaaaaaaaaaaaaaaaaaaaa1,2019-01-01 00:00:00 UTC,2019-01-02 00:00:00 UTC,Mix,,Public
 
         Video Id,Time Added
-        vid00000007,2019-01-01T12:00:00+00:00
+        vid00000007,2019-01-01 12:00:00 UTC
         """)])
 
         #expect(result.library.playlists.map(\.title) == ["Mix"])
         #expect(result.library.playlists.first?.entries.map(\.song.videoId) == ["vid00000007"])
+        #expect(result.library.playlists.first?.entries.first?.addedAt == Date(timeIntervalSince1970: 1_546_344_000))
     }
 
     // MARK: - Music library songs
@@ -289,6 +290,8 @@ struct TakeoutImporterTests {
     func unrelatedCSV() {
         let result = self.read([
             self.file("comments.csv", "Comment ID,Channel ID,Text\nabc,UCaaaaaaaaaaaaaaaaaaaaa1,Nice\n"),
+            // The account's own channel file starts with its ID but has no URL after it.
+            self.file("channel.csv", "Channel ID,Channel Visibility,Channel Title\nUCaaaaaaaaaaaaaaaaaaaaa9,Public,My Channel\n"),
             self.file("empty.csv", "Channel ID,Channel URL,Channel Title\n"),
         ])
 
@@ -325,6 +328,7 @@ struct TakeoutImporterTests {
         #expect(TakeoutImporter.isPlaylistID("PLtest0000000000000001"))
         #expect(TakeoutImporter.date(from: "2024-03-01T10:00:00+00:00") != nil)
         #expect(TakeoutImporter.date(from: "2024-03-01T10:00:00.5Z") != nil)
+        #expect(TakeoutImporter.date(from: "2024-03-01 10:00:00 UTC") == TakeoutImporter.date(from: "2024-03-01T10:00:00Z"))
         #expect(TakeoutImporter.date(from: "First Album") == nil)
         let url = try #require(URL(string: "https://www.youtube.com/watch?v=vid0000000a&t=10"))
         #expect(TakeoutImporter.videoID(fromWatchURL: url) == "vid0000000a")

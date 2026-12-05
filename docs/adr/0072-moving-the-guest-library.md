@@ -49,7 +49,8 @@ goes through a WebView.
     become an own playlist, titled from its file and identified by the
     playlist ID from the playlists list, or by a hash of the title, so a
     second import merges into it. The older layout, with the playlist's
-    details above its videos, is read too;
+    details above its videos and times such as `2019-01-01 12:00:00 UTC`,
+    is read too;
   - the liked videos, Watch Later, and liked music playlists go to those
     lists, matched by their English file titles;
   - music library songs (`Video ID, Song Title, Album Title, Artist Name …`)

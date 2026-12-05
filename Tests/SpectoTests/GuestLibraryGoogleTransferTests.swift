@@ -480,7 +480,7 @@ struct GuestLibraryGoogleTransferTests {
 
         model.prepareUpload()
         #expect(model.pendingUpload == nil)
-        #expect(model.outcome == .failed(.nothingFound))
+        #expect(model.outcome == .failed(.nothingToSend))
 
         scope.id = "scope-b"
         model.prepareUpload()

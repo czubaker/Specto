@@ -292,6 +292,8 @@ private struct LibraryTransferOutcomeView: View {
             String(localized: "The Guest’s library can’t be changed now, because its file on this Mac couldn’t be read.")
         case .nothingFound:
             String(localized: "No YouTube data was found in what you chose.")
+        case .nothingToSend:
+            String(localized: "Nothing new to add.")
         case .signInRequired:
             String(localized: "Sign in again to copy this account’s library.")
         case let .other(message):
