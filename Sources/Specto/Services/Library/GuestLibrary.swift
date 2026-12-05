@@ -186,6 +186,12 @@ final class GuestLibrary {
         return .indifferent
     }
 
+    /// The songs the Guest disliked, which its radio leaves out (ADR-0071).
+    var dislikedVideoIds: Set<String> {
+        self.loadIfNeeded()
+        return Set(self.snapshot.dislikedVideoIds)
+    }
+
     var likedSongs: [Song] {
         self.loadIfNeeded()
         return self.snapshot.likedSongs.map { liked in

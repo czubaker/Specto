@@ -1085,3 +1085,8 @@
 "Couldn't Switch Accounts" = "Nie można przełączyć konta";
 "Try again, or sign in to that account again." = "Spróbuj ponownie lub zaloguj się ponownie na to konto.";
 "Google Account" = "Konto Google";
+"New From Subscriptions" = "Nowe z subskrypcji";
+"Mixes From Your Likes" = "Miksy z polubionych";
+"%@ uploaded: %@" = "%1$@ – nowy film: %2$@";
+"New From Your Channels" = "Nowości z twoich kanałów";
+"New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home shows the newest ones too, apart from Shorts." = "Tutaj pojawiają się nowe filmy z kanałów, które subskrybujesz jako Gość. Ten Mac sprawdza je co pół godziny. Najnowsze z nich, poza Shorts, znajdziesz też na swojej stronie głównej YouTube.";

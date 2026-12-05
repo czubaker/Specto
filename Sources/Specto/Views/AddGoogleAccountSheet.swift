@@ -32,7 +32,7 @@ final class AddGoogleAccountSession {
     /// its auth cookies as an archive, the same archive the backup file
     /// keeps. Nil when cancelled.
     func waitForSignIn(pollInterval: Duration = .milliseconds(500)) async -> Data? {
-        var previous: Data?
+        var previousDigest: String?
         while !Task.isCancelled {
             try? await Task.sleep(for: pollInterval)
             guard !Task.isCancelled else { return nil }
@@ -40,19 +40,32 @@ final class AddGoogleAccountSession {
             let cookies = await self.dataStore.httpCookieStore.allCookies()
             // The read finishes even when the sheet closed meanwhile.
             guard !Task.isCancelled else { return nil }
-            guard case let .archive(data, _) = AuthCookieStorage.makeArchiveResult(
-                from: cookies.filter(AuthCookieStorage.isAuthCookie)
-            ) else {
-                previous = nil
+            let authCookies = cookies.filter(AuthCookieStorage.isAuthCookie)
+            guard case let .archive(data, _) = AuthCookieStorage.makeArchiveResult(from: authCookies) else {
+                previousDigest = nil
                 continue
             }
             self.isFinishing = true
-            if data == previous {
+            // Compare the cookies, as the sign-in sheet's readiness check does,
+            // not the archive: two archives of the same cookies can differ,
+            // since a dictionary's order isn't fixed.
+            let digest = Self.sessionDigest(authCookies)
+            if digest == previousDigest {
                 return data
             }
-            previous = data
+            previousDigest = digest
         }
         return nil
+    }
+
+    /// The valid auth cookies' domains, paths, names and values, in a fixed
+    /// order.
+    private static func sessionDigest(_ cookies: [HTTPCookie]) -> String {
+        cookies
+            .filter { AuthCookieStorage.isValidAuthCookie($0) }
+            .map { "\($0.domain)|\($0.path)|\($0.name)|\($0.value)" }
+            .sorted()
+            .joined(separator: "\n")
     }
 }
 

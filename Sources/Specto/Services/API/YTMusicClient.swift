@@ -191,7 +191,10 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// Fetches the home page content (initial sections only for fast display).
     /// Call `getHomeContinuation` to load additional sections progressively.
     func getHome(forceRefresh: Bool) async throws -> HomeResponse {
-        try await self.fetchPaginatedContent(type: .home, bypassCache: forceRefresh)
+        let response = try await self.fetchPaginatedContent(type: .home, bypassCache: forceRefresh)
+        // The Guest's mixes from its likes come first (ADR-0071).
+        guard self.usesGuestLibrary, let mixes = self.guestMixesSection() else { return response }
+        return HomeResponse(sections: [mixes] + response.sections.filter { $0.id != mixes.id })
     }
 
     /// Fetches the next batch of home sections via continuation.
@@ -1445,7 +1448,7 @@ final class YTMusicClient: YTMusicClientProtocol {
         let data = try await request("next", body: body)
         let result = RadioQueueParser.parse(from: data)
         self.logger.info("Fetched radio queue with \(result.songs.count) songs")
-        return result.songs
+        return self.guestRemovingDisliked(result.songs, keeping: videoId)
     }
 
     /// Fetches a mix queue from a playlist ID (e.g., artist mix "RDEM...").
@@ -1472,7 +1475,7 @@ final class YTMusicClient: YTMusicClientProtocol {
         let data = try await request("next", body: body)
         let result = RadioQueueParser.parse(from: data)
         self.logger.info("Fetched mix queue with \(result.songs.count) songs, hasContinuation: \(result.continuationToken != nil)")
-        return result
+        return try await self.guestSkippingDislikedPages(result, keeping: startVideoId)
     }
 
     /// Fetches more songs for a mix queue using a continuation token.
@@ -1480,16 +1483,40 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// - Returns: RadioQueueResult with additional songs and next continuation token
     func getMixQueueContinuation(continuationToken: String) async throws -> RadioQueueResult {
         self.logger.info("Fetching mix queue continuation")
+        let result = try await self.fetchMixContinuation(continuationToken)
+        self.logger.info("Fetched \(result.songs.count) more songs, hasContinuation: \(result.continuationToken != nil)")
+        return try await self.guestSkippingDislikedPages(result, keeping: nil)
+    }
 
+    private func fetchMixContinuation(_ continuationToken: String) async throws -> RadioQueueResult {
         let body: [String: Any] = [
             "enablePersistentPlaylistPanel": true,
             "isAudioOnly": true,
         ]
 
         let data = try await requestContinuation(continuationToken, body: body)
-        let result = RadioQueueParser.parseContinuation(from: data)
-        self.logger.info("Fetched \(result.songs.count) more songs, hasContinuation: \(result.continuationToken != nil)")
-        return result
+        return RadioQueueParser.parseContinuation(from: data)
+    }
+
+    /// A mix page without the songs the Guest disliked. When that empties the
+    /// page, the next one is fetched, up to `guestMixSkippedPagesCap` pages, so
+    /// the mix doesn't stop while it has more.
+    private func guestSkippingDislikedPages(
+        _ result: RadioQueueResult,
+        keeping seed: String?
+    ) async throws -> RadioQueueResult {
+        var fetched = result
+        var page = self.guestRemovingDisliked(fetched, keeping: seed)
+        var skipped = 0
+        while page.songs.isEmpty, !fetched.songs.isEmpty, let token = fetched.continuationToken,
+              skipped < Self.guestMixSkippedPagesCap
+        {
+            try Task.checkCancellation()
+            skipped += 1
+            fetched = try await self.fetchMixContinuation(token)
+            page = self.guestRemovingDisliked(fetched, keeping: nil)
+        }
+        return page
     }
 
     // MARK: - Song Metadata

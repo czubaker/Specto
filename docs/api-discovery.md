@@ -514,6 +514,21 @@ Verified signed out with `swift run api-explorer --youtube --guest channel-heade
 
 **Subscription and bell**: Specto reads them from `next` for one of the channel's own videos (the `subscribeButtonRenderer` the watch page already parses: `subscribed` and `notificationPreferenceButton`), checking that the owner is the channel. The signed-in channel header's own subscribe button was not captured (the debug cookie export wasn't readable from the agent's sandbox), so it isn't parsed; `channel-header` prints the action kinds and the watch-next subscription so a signed-in run can confirm both.
 
+#### YouTube channel uploads feed (`/feeds/videos.xml`, not InnerTube)
+
+Verified signed out with `swift run api-explorer channel-feed <channelId>` (December 2026, the YouTube channel `UCBR8-60-B28hp2BmDPdntcQ`). A plain `GET https://www.youtube.com/feeds/videos.xml?channel_id=<id>`, sent without cookies, returns HTTP 200 and an Atom feed of about 18 KB holding the channel's 15 latest uploads, newest first. The Guest's subscriptions feed, its YouTube Home rail and its inbox are built from it (ADR-0071); `ChannelUploadsFeedParser` reads it.
+
+Each `<entry>` has:
+
+- `<yt:videoId>` and `<yt:channelId>`.
+- `<title>` (also `<media:group><media:title>`).
+- `<link rel="alternate" href="…">`: `https://www.youtube.com/watch?v=<id>` for a video, `https://www.youtube.com/shorts/<id>` for a Short. This is the only Short marker.
+- `<published>`: an exact ISO 8601 time with offset (`2026-12-04T19:05:13+00:00`); `<updated>` changes when the video's metadata does.
+- `<author><name>` and `<author><uri>`.
+- `<media:group>`: `<media:thumbnail url="https://i*.ytimg.com/vi/<id>/hqdefault.jpg">`, `<media:description>`, and `<media:community><media:statistics views="15669"/>`.
+
+There is no duration, no live or premiere marker, and no continuation. The channel's Videos tab (`browse` with `params` `EgZ2aWRlb3PyBgQKAjoA`) has durations and 30 items with a continuation, but only relative dates in the request's `hl` ("13 hours ago"), which can't order uploads across channels.
+
 ---
 
 ## Action Endpoints
@@ -2240,6 +2255,7 @@ The `--brand` flag sets `context.user.onBehalfOfUser` in the request body. See [
 | `ask-video-live-test <videoId>` | With `--confirm-live-ai`, replay the server-issued summary chip; optionally add `--follow-up` or `--fresh-chats N` |
 | `ask-video-free-text-test <videoId>` | With `--confirm-live-ai` and `--prompt-file`, resolve the command from `next` or a prompt-free initial `get_panel`, then validate one exact server-commanded free-text request with no retry |
 | `search-audit <query>` | Audit live Music search shapes, filter chips, continuations, and parser coverage |
+| `channel-feed <channelId>` | Read a channel's public uploads feed (RSS) without cookies and list its entries |
 | `continuation <token> [ep]` | Explore a continuation (`browse`, `search`, or `next`); use the same auth mode as the originating request (`--guest` for guest search) |
 | `list` | List all known endpoints |
 | `auth` | Check authentication status |
@@ -2286,6 +2302,7 @@ The `--brand` flag sets `context.user.onBehalfOfUser` in the request body. See [
 
 | Date | Changes |
 |------|---------|
+| 2026-12-05 | Verified the channel uploads feed (`/feeds/videos.xml`) signed out and added `channel-feed` to Explorer; the Guest's subscriptions feed is built from it (ADR-0071) |
 | 2026-11-14 | Verified the WebView player's audio-track and playback-speed APIs |
 | 2026-11-14 | Verified the YouTube search box's search history request, its personalization token, and the web client's removal request |
 | 2026-11-14 | Verified regular YouTube recommendation feedback menus (Home, topic chips, watch-next, subscriptions, history) and live Not interested, Don't recommend channel, and Undo requests |

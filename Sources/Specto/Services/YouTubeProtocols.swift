@@ -134,8 +134,16 @@ protocol YouTubeClientProtocol: Sendable {
 
     // MARK: Subscriptions & Library
 
-    /// Fetches the subscriptions feed (`FEsubscriptions`).
+    /// Fetches the subscriptions feed (`FEsubscriptions`), or for the Guest
+    /// its channels' latest uploads (ADR-0071).
     func getSubscriptionsFeed() async throws -> YouTubeFeed
+
+    /// The Guest's "New From Subscriptions" Home rail (ADR-0071); nil for a
+    /// Google account, and when the Guest's channels have nothing new.
+    func getGuestSubscriptionsRail(forceRefresh: Bool) async -> YouTubeHomeSection?
+
+    /// Whether account methods answer from the Guest's library on this Mac.
+    var usesGuestLibrary: Bool { get }
 
     /// Fetches the signed-in user's subscribed channels (from `guide`).
     func getSubscribedChannels() async throws -> [YouTubeChannel]
@@ -167,7 +175,8 @@ protocol YouTubeClientProtocol: Sendable {
     /// A caption track's text as one paragraph.
     func getTranscript(_ track: YouTubeTranscriptTrack) async throws -> String
 
-    /// The account's notification inbox: the entries that open a video.
+    /// The account's notification inbox: the entries that open a video. For
+    /// the Guest, its channels' uploads from the last seven days (ADR-0071).
     func getNotifications() async throws -> [YouTubeNotification]
 
     /// One poll of a live stream's chat.
@@ -228,6 +237,14 @@ extension YouTubeClientProtocol {
     /// whose state the watch page reports.
     func guestVideoState(videoId _: String) -> GuestVideoState? {
         nil
+    }
+
+    func getGuestSubscriptionsRail(forceRefresh _: Bool) async -> YouTubeHomeSection? {
+        nil
+    }
+
+    var usesGuestLibrary: Bool {
+        false
     }
 }
 

@@ -13,6 +13,7 @@
 //    browse <browseId> [params]    - Explore a browse endpoint
 //    captions <videoId>            - List caption tracks and read one as json3
 //    channel-header <channelId>    - Summarize a channel page's header, About panel and subscription (--youtube)
+//    channel-feed <channelId>      - Read a channel's public uploads feed, without cookies (ADR-0071)
 //    action <endpoint> <body>      - Explore a JSON action endpoint (body as JSON)
 //    wire-action <endpoint> <body> - Safely inspect JSON, streaming, or opaque responses
 //    discover <endpoint> <body>    - Inspect and follow read-only navigation, with values redacted
@@ -3934,6 +3935,7 @@ func showHelp() {
           browse <browseId> [params]     Explore a browse endpoint
           captions <videoId>             List caption tracks and read one as json3
           channel-header <channelId>     Channel header, About panel and subscription (use --youtube)
+          channel-feed <channelId>       A channel's public uploads feed (RSS), without cookies
           action <endpoint> [body]       Explore a JSON action endpoint
           wire-action <endpoint> [body]  Safely inspect JSON, streaming, or opaque responses
           discover <endpoint> [body]     Inspect read-only navigation, filters, and response shapes
@@ -4329,6 +4331,13 @@ func runMain() async {
             return
         }
         await exploreChannelHeader(channelId: filteredArgs[1])
+
+    case "channel-feed":
+        guard filteredArgs.count == 2 else {
+            print("❌ Usage: channel-feed <channelId>")
+            return
+        }
+        await exploreChannelFeed(channelId: filteredArgs[1])
 
     case "action":
         guard filteredArgs.count >= 2 else {

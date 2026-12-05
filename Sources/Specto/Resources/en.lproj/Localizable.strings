@@ -116,3 +116,4 @@
 "Original" = "Original";
 "Audio and Captions" = "Audio and Captions";
 "Use for This Channel" = "Use for This Channel";
+"%@ uploaded: %@" = "%1$@ uploaded: %2$@";

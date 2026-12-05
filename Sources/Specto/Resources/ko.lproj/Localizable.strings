@@ -1085,3 +1085,8 @@
 "Couldn't Switch Accounts" = "계정을 전환할 수 없음";
 "Try again, or sign in to that account again." = "다시 시도하거나 해당 계정에 다시 로그인하세요.";
 "Google Account" = "Google 계정";
+"New From Subscriptions" = "구독 채널의 새 동영상";
+"Mixes From Your Likes" = "좋아요 표시한 음악 믹스";
+"%@ uploaded: %@" = "%1$@ 님이 업로드함: %2$@";
+"New From Your Channels" = "구독 채널의 새 소식";
+"New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home shows the newest ones too, apart from Shorts." = "게스트로 구독한 채널의 새 동영상이 여기에 표시되며, 이 Mac이 30분마다 확인합니다. Shorts를 제외한 최신 동영상은 YouTube 홈에도 표시됩니다.";

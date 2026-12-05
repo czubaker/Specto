@@ -63,11 +63,10 @@ struct GuestModeAPIClientTests {
             guestLibrary: GuestLibrary(store: GuestLibraryStore(directory: nil))
         )
 
-        // The Guest's playlists come from this Mac (ADR-0069).
+        // The Guest's playlists come from this Mac (ADR-0069), and its inbox
+        // from its channels' feeds, of which it has none here (ADR-0071).
         #expect(try await client.getUserPlaylists().isEmpty)
-        await #expect(throws: YTMusicError.self) {
-            _ = try await client.getNotifications()
-        }
+        #expect(try await client.getNotifications().isEmpty)
         #expect(requestCount == 0)
     }
 
@@ -213,11 +212,10 @@ struct GuestModeAPIClientTests {
             guestLibrary: GuestLibrary(store: GuestLibraryStore(directory: nil))
         )
 
-        // The Guest's playlists come from this Mac (ADR-0069).
+        // The Guest's playlists come from this Mac (ADR-0069), and its inbox
+        // from its channels' feeds, of which it has none here (ADR-0071).
         #expect(try await client.getUserPlaylists().isEmpty)
-        await #expect(throws: YTMusicError.self) {
-            _ = try await client.getNotifications()
-        }
+        #expect(try await client.getNotifications().isEmpty)
         #expect(requestCount == 0)
     }
 

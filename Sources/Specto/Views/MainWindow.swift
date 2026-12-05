@@ -720,9 +720,10 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             selectYouTubeTab: { self.selectYouTubeTab($0) },
             search: { self.toggleSearch() },
             watchPageAsk: self.settings.appSource == .video ? self.youtubeStore.watchPageOnTop?.ask : nil,
-            notifications: self.settings.appSource == .video && self.hasPersonalAccount
+            notifications: self.settings.appSource == .video && self.authService.hasLibrary
                 ? self.youtubeStore.notifications
                 : nil,
+            isGuestInbox: self.authService.usesGuestLibrary,
             openNotification: { video in
                 self.youtubeStore.navigationPath.append(.watch(video))
             },

@@ -1083,3 +1083,8 @@
 "Couldn't Switch Accounts" = "無法切換帳號";
 "Try again, or sign in to that account again." = "請再試一次，或重新登入該帳號。";
 "Google Account" = "Google 帳號";
+"New From Subscriptions" = "訂閱內容的新影片";
+"Mixes From Your Likes" = "來自你喜歡的音樂的合輯";
+"%@ uploaded: %@" = "%1$@ 上傳了：%2$@";
+"New From Your Channels" = "你的頻道的新內容";
+"New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home shows the newest ones too, apart from Shorts." = "你以訪客身分訂閱的頻道發布的新影片會顯示在這裡，此 Mac 每半小時檢查一次。你的 YouTube 首頁也會列出其中最新的影片（Shorts 除外）。";

@@ -1085,3 +1085,8 @@
 "Couldn't Switch Accounts" = "تعذّر تبديل الحساب";
 "Try again, or sign in to that account again." = "حاول مرة أخرى، أو سجّل الدخول إلى ذلك الحساب من جديد.";
 "Google Account" = "حساب Google";
+"New From Subscriptions" = "جديد من الاشتراكات";
+"Mixes From Your Likes" = "مزيج مما أعجبك";
+"%@ uploaded: %@" = "%1$@ — فيديو جديد: %2$@";
+"New From Your Channels" = "الجديد من قنواتك";
+"New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home shows the newest ones too, apart from Shorts." = "تظهر هنا الفيديوهات الجديدة من القنوات التي تشترك فيها كضيف، ويتحقق منها هذا الـ Mac كل نصف ساعة. وتعرض صفحتك الرئيسية في YouTube أحدثها أيضًا، باستثناء Shorts.";

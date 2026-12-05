@@ -33,6 +33,15 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     /// `session` without a URL cache, for search-box responses that carry the
     /// account's search history.
     private let searchBoxSession: URLSession
+    /// `session` without cookies or a URL cache, for channels' public upload
+    /// feeds (ADR-0071): a request carries nothing about who is signed in.
+    let channelFeedSession: URLSession
+    /// The Guest's subscriptions feed, built from those feeds.
+    private(set) lazy var guestSubscriptionFeed = GuestSubscriptionFeed { [weak self] channelId in
+        guard let self else { throw CancellationError() }
+        return try await self.getChannelUploads(channelId: channelId)
+    }
+
     private let cache: APICache
     let askTransport: YouTubeAskTransport
     let askMessageIDGenerator: YouTubeAskMessageIDGenerator
@@ -110,6 +119,7 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
         }
         self.session = resolvedSession
         self.searchBoxSession = URLSession(configuration: Self.uncachedConfiguration(from: resolvedSession))
+        self.channelFeedSession = URLSession(configuration: Self.cookielessConfiguration(from: resolvedSession))
         self.cache = cache
         self.askTransport = YouTubeAskTransport(configuration: resolvedSession.configuration)
         self.askMessageIDGenerator = askMessageIDGenerator ?? YouTubeAskMessageIDGenerator()
@@ -574,10 +584,8 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     // MARK: - Subscriptions & Library
 
     func getSubscriptionsFeed() async throws -> YouTubeFeed {
-        // The Guest's feed from its channels' latest videos comes with its
-        // own feeds; until then the page lists the channels.
         if self.usesGuestLibrary {
-            return .empty
+            return try await self.guestSubscriptionsFeed()
         }
         self.logger.info("Fetching YouTube subscriptions feed")
 
@@ -686,6 +694,9 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
     }
 
     func getNotifications() async throws -> [YouTubeNotification] {
+        if self.usesGuestLibrary {
+            return try await self.guestNotifications()
+        }
         let data = try await self.request(
             "notification/get_notification_menu",
             body: ["notificationsMenuRequestType": "NOTIFICATIONS_MENU_REQUEST_TYPE_INBOX"],
@@ -900,6 +911,16 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
         let configuration = session.configuration
         configuration.urlCache = nil
         configuration.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+        return configuration
+    }
+
+    /// `uncachedConfiguration(from:)` without cookies: requests send none and
+    /// responses can't set any.
+    private static func cookielessConfiguration(from session: URLSession) -> URLSessionConfiguration {
+        let configuration = Self.uncachedConfiguration(from: session)
+        configuration.httpCookieStorage = nil
+        configuration.httpShouldSetCookies = false
+        configuration.httpCookieAcceptPolicy = .never
         return configuration
     }
 

@@ -91,6 +91,18 @@ struct AppTourTests {
         #expect(TourEntry(storageValue: "unknownAnchor") == nil)
     }
 
+    @Test("An update from 1.4.0 adds the Guest's inbox, which waits for the Guest")
+    func updateFrom140ShowsGuestInbox() {
+        let plan = TourPlanner.plan(
+            current: "1.5.0",
+            history: .init(lastVersion: "1.4.0"),
+            steps: TourCatalog.steps
+        )
+        #expect(!plan.showsWelcome)
+        #expect(plan.pending == [TourEntry(anchor: .guestNotifications, changedIn: "1.5.0")])
+        #expect(TourCatalog.step(for: .guestNotifications)?.revision == "1.5.0")
+    }
+
     @Test("An update from 1.3.2 shows the new account menu and the Guest's History")
     func updateFrom132ShowsAccountMenuAndGuestHistory() {
         let changed = [
@@ -172,7 +184,7 @@ struct AppTourTests {
 
         // The player bar's step waits for the bar, across launches too.
         let stored = TourProgressStore(defaults: self.defaults).pending.map(\.anchor)
-        #expect(Set(stored) == [.sourceSwitch, .accountMenu, .playerBar, .guestHistory])
+        #expect(Set(stored) == [.sourceSwitch, .accountMenu, .playerBar, .guestHistory, .guestNotifications])
 
         tour.mount(.playerBar)
         await self.settle()

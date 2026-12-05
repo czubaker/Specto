@@ -384,3 +384,62 @@ extension YTMusicClient {
         return song
     }
 }
+
+// MARK: - Guest mixes
+
+/// Mixes from the Guest's likes (ADR-0071): a Home shelf of liked songs,
+/// each starting that song's radio, and radio that leaves out what the Guest
+/// disliked.
+extension YTMusicClient {
+    static let guestMixesSectionID = "guest-mixes-from-likes"
+    static let guestMixesCap = 10
+    /// How many pages in a row a mix skips when the Guest's dislikes empty them.
+    static let guestMixSkippedPagesCap = 3
+
+    /// The "Mixes From Your Likes" shelf for the Guest's Home, or nil when it
+    /// has liked nothing.
+    func guestMixesSection(calendar: Calendar = .current, now: Date = Date()) -> HomeSection? {
+        let day = calendar.ordinality(of: .day, in: .era, for: now) ?? 0
+        let seeds = Self.guestMixSeeds(from: self.guestLibrary.likedSongs, day: day)
+        guard !seeds.isEmpty else { return nil }
+        self.guestRepairPlaceholders(seeds)
+        return HomeSection(
+            id: Self.guestMixesSectionID,
+            title: String(localized: "Mixes From Your Likes"),
+            items: seeds.map { .song($0) }
+        )
+    }
+
+    /// Up to `limit` liked songs, one per artist, newest liked first. With
+    /// more artists than that, the window moves on by `limit` each day, so
+    /// the shelf changes from day to day and stays put within one.
+    static func guestMixSeeds(from liked: [Song], day: Int, limit: Int = guestMixesCap) -> [Song] {
+        var artists = Set<String>()
+        let onePerArtist = liked.filter { song in
+            let artist = song.artists.first
+            let key = artist.map { $0.id.isEmpty ? $0.name.lowercased() : $0.id } ?? song.videoId
+            return artists.insert(key).inserted
+        }
+        guard onePerArtist.count > limit, limit > 0 else { return Array(onePerArtist.prefix(max(limit, 0))) }
+        let start = (day % onePerArtist.count) * limit % onePerArtist.count
+        let rotated = onePerArtist[start...] + onePerArtist[..<start]
+        return Array(rotated.prefix(limit))
+    }
+
+    /// `songs` without the ones the Guest disliked, keeping `seed`, the song
+    /// a radio or mix starts from. Unchanged for a Google account, whose
+    /// radio YouTube Music already shapes.
+    func guestRemovingDisliked(_ songs: [Song], keeping seed: String?) -> [Song] {
+        guard self.usesGuestLibrary else { return songs }
+        let disliked = self.guestLibrary.dislikedVideoIds
+        guard !disliked.isEmpty else { return songs }
+        return songs.filter { $0.videoId == seed || !disliked.contains($0.videoId) }
+    }
+
+    func guestRemovingDisliked(_ result: RadioQueueResult, keeping seed: String?) -> RadioQueueResult {
+        RadioQueueResult(
+            songs: self.guestRemovingDisliked(result.songs, keeping: seed),
+            continuationToken: result.continuationToken
+        )
+    }
+}

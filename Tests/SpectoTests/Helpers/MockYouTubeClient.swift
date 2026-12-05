@@ -727,6 +727,30 @@ final class MockYouTubeClient: YouTubeClientProtocol {
         self.accountSearchHistory.removeAll { $0 == query }
     }
 
+    // MARK: - Guest feeds (ADR-0071)
+
+    var usesGuestLibrary = false
+    var guestSubscriptionsRail: YouTubeHomeSection?
+    /// Holds `getGuestSubscriptionsRail` until `releaseGuestSubscriptionsRail()`.
+    var holdsGuestSubscriptionsRail = false
+    private(set) var guestSubscriptionsRailRequests: [Bool] = []
+    private var guestSubscriptionsRailWaiters: [CheckedContinuation<Void, Never>] = []
+
+    func getGuestSubscriptionsRail(forceRefresh: Bool) async -> YouTubeHomeSection? {
+        self.guestSubscriptionsRailRequests.append(forceRefresh)
+        if self.holdsGuestSubscriptionsRail {
+            await withCheckedContinuation { self.guestSubscriptionsRailWaiters.append($0) }
+        }
+        return self.guestSubscriptionsRail
+    }
+
+    func releaseGuestSubscriptionsRail() {
+        self.holdsGuestSubscriptionsRail = false
+        let waiters = self.guestSubscriptionsRailWaiters
+        self.guestSubscriptionsRailWaiters = []
+        waiters.forEach { $0.resume() }
+    }
+
     // MARK: - Factories
 
     nonisolated static func makeVideo(

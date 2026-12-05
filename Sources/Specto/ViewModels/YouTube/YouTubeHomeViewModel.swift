@@ -130,6 +130,13 @@ final class YouTubeHomeViewModel {
     /// by a late streamer publish.
     private var isStreamingInitialRails = false
 
+    /// The Guest's "New From Subscriptions" rail (ADR-0071). It loads on its
+    /// own, since a Guest with many channels waits on many feeds, and takes
+    /// its place after Continue Watching when it lands; every writer of
+    /// `sections` keeps it there.
+    private var guestSubscriptionsRail: YouTubeHomeSection?
+    private var guestSubscriptionsRailTask: Task<Void, Never>?
+
     /// The in-flight post-watch Continue Watching rebuild, cancelled/replaced
     /// when a newer watch supersedes it. Stored (unstructured) so it survives
     /// the triggering view's teardown.
@@ -267,6 +274,7 @@ final class YouTubeHomeViewModel {
             // the streamer (which would otherwise overwrite a refreshed rail).
             // Only the current generation may own the guard.
             guard generation == self.loadGeneration else { return }
+            self.startGuestSubscriptionsRail(generation: generation, forceRefresh: forceRefresh)
             self.isStreamingInitialRails = true
             await self.streamTopicRails(
                 chips: initialChips,
@@ -328,36 +336,86 @@ final class YouTubeHomeViewModel {
         guard generation == self.loadGeneration else { return true }
 
         self.hasMoreTopicRails = !self.pendingTopicChips.isEmpty
-        while mayNeedGuestFallback, self.sections.isEmpty, !self.pendingTopicChips.isEmpty {
-            // With an empty grid/shelf surface, topic rails are the only possible
-            // personalized content. Walk queued chips in small batches until one
-            // produces content or the capped chip set is exhausted, so the user
-            // never sees a premature empty state just because the first
-            // cold-start topic batch was empty.
-            await self.loadNextTopicRailBatch(
-                generation: generation,
-                gridReady: gridReady,
-                batchSize: Self.initialTopicRailBatchSize,
-                preserveOnFailure: false
-            )
-            try Task.checkCancellation()
-            guard generation == self.loadGeneration else { return true }
+        if mayNeedGuestFallback, self.needsPublicRails, !self.pendingTopicChips.isEmpty {
+            // The Guest's own rails can show the footer, whose loader waits
+            // while this walks the queue, so the two don't take chips at once
+            // and a topic rail can't land after the fallback below starts.
+            self.isLoadingTopicRails = true
+            defer {
+                if generation == self.loadGeneration {
+                    self.isLoadingTopicRails = false
+                }
+            }
+            while self.needsPublicRails, !self.pendingTopicChips.isEmpty {
+                // With an empty grid/shelf surface (for the Guest, one with only
+                // its own rails), topic rails are the only possible content from
+                // YouTube's Home. Walk queued chips in small batches until one
+                // produces content or the capped chip set is exhausted, so the
+                // user never sees a premature empty state just because the first
+                // cold-start topic batch was empty.
+                await self.loadNextTopicRailBatch(
+                    generation: generation,
+                    gridReady: gridReady,
+                    batchSize: Self.initialTopicRailBatchSize,
+                    preserveOnFailure: false
+                )
+                try Task.checkCancellation()
+                guard generation == self.loadGeneration else { return true }
+            }
         }
 
         self.hasMoreTopicRails = !self.pendingTopicChips.isEmpty
-        if mayNeedGuestFallback, self.sections.isEmpty, self.pendingTopicChips.isEmpty {
+        if mayNeedGuestFallback, self.pendingTopicChips.isEmpty, self.needsPublicRails {
             // Signed-out YouTube Home can legally return an empty recommendation
             // shell. Only fall back after the Continue Watching and capped
             // topic-chip attempts: an authenticated user can have an empty Home
             // response while history/topics are still the sole useful rails.
             await self.loadGuestFallbackRails(generation: generation)
-            return true
+            // Go on unless a newer load took over, so a watch made while Home
+            // loaded still refreshes Continue Watching, which the Guest's
+            // Home can have alongside the public rails.
+            try Task.checkCancellation()
+            return generation != self.loadGeneration
         }
 
         if !gridReady, self.loadingState == .loading {
             self.loadingState = .loaded
         }
         return false
+    }
+
+    /// Whether Home should show YouTube's public rails: when it has nothing,
+    /// or for the Guest when all it has are its own rails, which the public
+    /// ones follow (ADR-0071).
+    private var needsPublicRails: Bool {
+        if self.sections.isEmpty {
+            return true
+        }
+        return self.client.usesGuestLibrary && self.sections.allSatisfy(Self.isGuestOwnRail)
+    }
+
+    /// Rails built on this Mac rather than from YouTube's Home response.
+    private static func isGuestOwnRail(_ section: YouTubeHomeSection) -> Bool {
+        section.kind == .continueWatching || section.id == YouTubeClient.guestSubscriptionsRailID
+    }
+
+    private func startGuestSubscriptionsRail(generation: Int, forceRefresh: Bool) {
+        self.guestSubscriptionsRailTask?.cancel()
+        self.guestSubscriptionsRailTask = nil
+        self.guestSubscriptionsRail = nil
+        guard self.client.usesGuestLibrary else { return }
+        self.guestSubscriptionsRailTask = Task {
+            let rail = await self.client.getGuestSubscriptionsRail(forceRefresh: forceRefresh)
+            guard !Task.isCancelled, generation == self.loadGeneration, let rail else { return }
+            self.guestSubscriptionsRail = rail
+            var next = self.sections.filter { $0.id != rail.id }
+            let index = next.first?.kind == .continueWatching ? 1 : 0
+            next.insert(rail, at: index)
+            self.sections = self.dismissals.filteredReplacing(next)
+            if self.loadingState == .loading {
+                self.loadingState = .loaded
+            }
+        }
     }
 
     private func loadGuestFallbackRails(generation: Int) async {
@@ -392,7 +450,9 @@ final class YouTubeHomeViewModel {
                 slots[index] = section
                 let resolved = slots.compactMap(\.self)
                 if !resolved.isEmpty {
-                    self.sections = self.dismissals.filteredReplacing(resolved)
+                    // The Guest's own rails stay first, as they are now.
+                    let own = self.sections.filter(Self.isGuestOwnRail)
+                    self.sections = self.dismissals.filteredReplacing(own + resolved)
                     self.loadingState = .loaded
                 }
             }
@@ -422,7 +482,9 @@ final class YouTubeHomeViewModel {
         forceRefresh: Bool
     ) async {
         // One result channel for both rail kinds: the history rail (index -1,
-        // pinned to the front) and the topic rails (chip index >= 0).
+        // pinned to the front) and the topic rails (chip index >= 0). The
+        // Guest's subscriptions rail loads on its own and follows Continue
+        // Watching (ADR-0071).
         var topicSlot = [YouTubeHomeSection?](repeating: nil, count: chips.count)
         var continueWatchingRail: YouTubeHomeSection?
 
@@ -431,6 +493,9 @@ final class YouTubeHomeViewModel {
             var next: [YouTubeHomeSection] = []
             if let continueWatchingRail {
                 next.append(continueWatchingRail)
+            }
+            if let guestSubscriptionsRail = self.guestSubscriptionsRail {
+                next.append(guestSubscriptionsRail)
             }
             next.append(contentsOf: shelves)
             next.append(contentsOf: topicSlot.compactMap(\.self))
@@ -557,6 +622,9 @@ final class YouTubeHomeViewModel {
         }
         self.continueWatchingRefreshTask?.cancel()
         self.continueWatchingRefreshTask = nil
+        self.guestSubscriptionsRailTask?.cancel()
+        self.guestSubscriptionsRailTask = nil
+        self.guestSubscriptionsRail = nil
         // Deliberately preserve `pendingGeneration`: this is also the
         // error-retry path, and a post-watch trigger queued during a failed cold
         // load must survive the retry so the ensuing `performLoad` rebuilds
@@ -584,6 +652,8 @@ final class YouTubeHomeViewModel {
         self.loadTask = nil
         self.continueWatchingRefreshTask?.cancel()
         self.continueWatchingRefreshTask = nil
+        self.guestSubscriptionsRailTask?.cancel()
+        self.guestSubscriptionsRailTask = nil
         self.pendingGeneration = nil
         self.inFlightRefreshGeneration = nil
         self.pendingTopicChips = []
