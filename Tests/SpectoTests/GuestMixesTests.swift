@@ -6,14 +6,29 @@ import Testing
 @Suite(.serialized, .tags(.api))
 @MainActor
 struct GuestMixesTests {
-    /// Answers `next` with a radio of the given songs and everything else
-    /// with an empty object.
+    /// Answers `next` with a radio of the given songs, or with the page a
+    /// continuation names, and everything else with an empty object.
     private final class RadioServer: @unchecked Sendable {
-        private let lock = NSLock()
-        private var radio: [String] = []
+        private struct Page {
+            let ids: [String]
+            let next: String?
+        }
 
-        func setRadio(_ videoIds: [String]) {
-            self.lock.withLock { self.radio = videoIds }
+        private let lock = NSLock()
+        private var radio = Page(ids: [], next: nil)
+        private var continuations: [String: Page] = [:]
+        private var requestedTokens: [String] = []
+
+        func setRadio(_ videoIds: [String], next: String? = nil) {
+            self.lock.withLock { self.radio = Page(ids: videoIds, next: next) }
+        }
+
+        func setContinuation(_ token: String, ids: [String], next: String?) {
+            self.lock.withLock { self.continuations[token] = Page(ids: ids, next: next) }
+        }
+
+        var tokens: [String] {
+            self.lock.withLock { self.requestedTokens }
         }
 
         func respond(to request: URLRequest) throws -> (HTTPURLResponse, Data) {
@@ -21,10 +36,22 @@ struct GuestMixesTests {
                   let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)
             else { throw URLError(.badURL) }
             guard url.path.hasSuffix("/next") else { return (response, Data("{}".utf8)) }
-            let ids = self.lock.withLock { self.radio }
-            let panel: [String: Any] = [
-                "contents": ids.map { ["playlistPanelVideoRenderer": ["videoId": $0]] },
+            let token = try HomeRefreshCacheTests.requestBody(from: request)["continuation"] as? String
+            let page = self.lock.withLock { () -> Page in
+                guard let token else { return self.radio }
+                self.requestedTokens.append(token)
+                return self.continuations[token] ?? Page(ids: [], next: nil)
+            }
+            var panel: [String: Any] = [
+                "contents": page.ids.map { ["playlistPanelVideoRenderer": ["videoId": $0]] },
             ]
+            if let next = page.next {
+                panel["continuations"] = [["nextRadioContinuationData": ["continuation": next]]]
+            }
+            if token != nil {
+                let body: [String: Any] = ["continuationContents": ["playlistPanelContinuation": panel]]
+                return try (response, JSONSerialization.data(withJSONObject: body))
+            }
             let body: [String: Any] = [
                 "contents": [
                     "singleColumnMusicWatchNextResultsRenderer": [
@@ -134,5 +161,38 @@ struct GuestMixesTests {
 
         let mix = try await harness.client.getMixQueue(playlistId: "RDEMplaceholder", startVideoId: nil)
         #expect(mix.songs.map(\.videoId) == ["kept1", "kept2"])
+    }
+
+    @Test("A mix page of disliked songs is skipped for the next one, a few pages at most")
+    func mixSkipsDislikedPages() async throws {
+        let harness = await self.makeGuestHarness()
+        defer { MockURLProtocol.reset(session: harness.session) }
+        harness.library.setRating(.dislike, song: Self.song("disliked1", artist: "a"))
+        harness.library.setRating(.dislike, song: Self.song("disliked2", artist: "b"))
+
+        // The first page and the next hold only dislikes.
+        harness.server.setRadio(["disliked1"], next: "tok-2")
+        harness.server.setContinuation("tok-2", ids: ["disliked2"], next: "tok-3")
+        harness.server.setContinuation("tok-3", ids: ["kept1"], next: "tok-4")
+        let mix = try await harness.client.getMixQueue(playlistId: "RDEMplaceholder", startVideoId: nil)
+        #expect(mix.songs.map(\.videoId) == ["kept1"])
+        #expect(mix.continuationToken == "tok-4")
+
+        // So does a continuation.
+        harness.server.setContinuation("tok-4", ids: ["disliked1", "disliked2"], next: "tok-5")
+        harness.server.setContinuation("tok-5", ids: ["kept2"], next: nil)
+        let more = try await harness.client.getMixQueueContinuation(continuationToken: "tok-4")
+        #expect(more.songs.map(\.videoId) == ["kept2"])
+        #expect(more.continuationToken == nil)
+
+        // A run of such pages is followed only so far.
+        let cap = YTMusicClient.guestMixSkippedPagesCap
+        for index in 0 ... cap + 1 {
+            harness.server.setContinuation("run-\(index)", ids: ["disliked1"], next: "run-\(index + 1)")
+        }
+        let run = try await harness.client.getMixQueueContinuation(continuationToken: "run-0")
+        #expect(run.songs.isEmpty)
+        #expect(run.continuationToken == "run-\(cap + 1)")
+        #expect(harness.server.tokens.filter { $0.hasPrefix("run-") } == (0 ... cap).map { "run-\($0)" })
     }
 }

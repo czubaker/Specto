@@ -1089,4 +1089,4 @@
 "Mixes From Your Likes" = "Beğendiklerinizden Mix’ler";
 "%@ uploaded: %@" = "%1$@ yükledi: %2$@";
 "New From Your Channels" = "Kanallarınızdan Yenilikler";
-"New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home lists them too." = "Misafir olarak abone olduğunuz kanallardaki yeni videolar burada görünür; bu Mac yarım saatte bir kontrol eder. YouTube ana sayfanız da bunları gösterir.";
+"New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home shows the newest ones too, apart from Shorts." = "Misafir olarak abone olduğunuz kanallardaki yeni videolar burada görünür; bu Mac yarım saatte bir kontrol eder. YouTube ana sayfanız da Shorts dışındaki en yenilerini gösterir.";

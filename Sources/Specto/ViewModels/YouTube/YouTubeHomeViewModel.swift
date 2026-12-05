@@ -336,9 +336,10 @@ final class YouTubeHomeViewModel {
         guard generation == self.loadGeneration else { return true }
 
         self.hasMoreTopicRails = !self.pendingTopicChips.isEmpty
-        while mayNeedGuestFallback, self.sections.isEmpty, !self.pendingTopicChips.isEmpty {
-            // With an empty grid/shelf surface, topic rails are the only possible
-            // personalized content. Walk queued chips in small batches until one
+        while mayNeedGuestFallback, self.needsPublicRails, !self.pendingTopicChips.isEmpty {
+            // With an empty grid/shelf surface (for the Guest, one with only its
+            // own rails), topic rails are the only possible content from
+            // YouTube's Home. Walk queued chips in small batches until one
             // produces content or the capped chip set is exhausted, so the user
             // never sees a premature empty state just because the first
             // cold-start topic batch was empty.
@@ -359,7 +360,11 @@ final class YouTubeHomeViewModel {
             // topic-chip attempts: an authenticated user can have an empty Home
             // response while history/topics are still the sole useful rails.
             await self.loadGuestFallbackRails(generation: generation)
-            return true
+            // Go on unless a newer load took over, so a watch made while Home
+            // loaded still refreshes Continue Watching, which the Guest's
+            // Home can have alongside the public rails.
+            try Task.checkCancellation()
+            return generation != self.loadGeneration
         }
 
         if !gridReady, self.loadingState == .loading {

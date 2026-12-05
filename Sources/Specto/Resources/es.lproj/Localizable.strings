@@ -1089,4 +1089,4 @@
 "Mixes From Your Likes" = "Mixes de lo que te gusta";
 "%@ uploaded: %@" = "%1$@ subió: %2$@";
 "New From Your Channels" = "Novedades de tus canales";
-"New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home lists them too." = "Aquí aparecen los videos nuevos de los canales a los que te suscribes como Invitado; este Mac los comprueba cada media hora. También aparecen en tu página de inicio de YouTube.";
+"New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home shows the newest ones too, apart from Shorts." = "Aquí aparecen los videos nuevos de los canales a los que te suscribes como Invitado; este Mac los comprueba cada media hora. Los más recientes, salvo los Shorts, también aparecen en tu página de inicio de YouTube.";

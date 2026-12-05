@@ -39,8 +39,8 @@ pages. They have to be built on this Mac from what the Guest keeps.
   - `YouTubeClient.getSubscriptionsFeed()` answers with it for the Guest, so
     the Subscriptions page shows the videos above its channels. Shorts are
     kept apart, as an account's feed has them. Dates are written on this Mac
-    in the app's language; view counts and durations aren't in the feed and
-    aren't shown.
+    in the app's language. The feed has no durations, so none are shown; it
+    has view counts, which aren't used.
 - **YouTube Home for the Guest** starts with its own rails: Continue Watching
   from its history (ADR-0069), then New from Subscriptions, the 20 newest
   videos without Shorts. YouTube's public rails (the Explore destinations),
@@ -55,7 +55,8 @@ pages. They have to be built on this Mac from what the Guest keeps.
   at it. A song card on Home already starts that song's radio, which is the
   mix. YouTube Music's radio and mixes for the Guest leave out the songs it
   disliked, keeping the song a radio starts from, so a thumbs down keeps a
-  song out of its mixes.
+  song out of its mixes. A mix page that this leaves empty is skipped for
+  the next one, three pages at most, so the mix doesn't stop there.
 - **Notifications.** The toolbar's inbox shows for the Guest too, with the
   uploads from its channels in the last seven days, newest first (up to 30),
   from the same feed. The badge counts the ones not yet seen, as for an account, and
@@ -77,4 +78,6 @@ pages. They have to be built on this Mac from what the Guest keeps.
   posts many Shorts a day can push its longer videos out of the feed.
 - YouTube sees which channels' feeds this Mac asks for, as it sees the
   channel pages the Guest opens. Without cookies nothing ties those requests
-  to an account, and nothing else about the Guest leaves the Mac.
+  to an account. The Guest's likes and dislikes stay on this Mac: a card on
+  the mixes shelf sends YouTube Music only the song it starts, as any song's
+  radio does, and disliked songs are taken out of a radio after it arrives.

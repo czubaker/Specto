@@ -102,7 +102,7 @@ enum TourCatalog {
                 anchor: .guestNotifications,
                 symbol: "bell",
                 title: String(localized: "New From Your Channels"),
-                message: String(localized: "New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home lists them too."),
+                message: String(localized: "New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home shows the newest ones too, apart from Shorts."),
                 revision: "1.5.0"
             ),
         ]

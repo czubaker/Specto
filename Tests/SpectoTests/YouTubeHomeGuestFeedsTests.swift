@@ -97,6 +97,53 @@ struct YouTubeHomeGuestFeedsTests {
         #expect(self.sut.sections.filter { $0.id == YouTubeClient.guestSubscriptionsRailID }.count == 1)
     }
 
+    @Test("Empty topics still lead to the public rails after the Guest's own")
+    func emptyTopicsThenPublicRails() async {
+        self.mockClient.usesGuestLibrary = true
+        self.mockClient.guestSubscriptionsRail = self.subscriptionsRail
+        // More chips than the first batch, all empty: the rest are walked too.
+        self.mockClient.homeChips = ["a", "b", "c"].map { YouTubeHomeChip(title: $0, continuation: "tok-\($0)") }
+
+        await self.sut.load()
+        await self.waitForRail()
+
+        #expect(self.mockClient.requestedTopicContinuations.sorted() == ["tok-a", "tok-b", "tok-c"])
+        #expect(!self.sut.hasMoreTopicRails)
+        #expect(self.sut.sections.map(\.id) == ["continue-watching", YouTubeClient.guestSubscriptionsRailID] + Self.publicRailIDs)
+    }
+
+    @Test("A watch made while the Guest's Home loaded still refreshes Continue Watching after the public rails")
+    func pendingWatchAfterPublicRails() async {
+        let delay = YouTubeHomeViewModel.continueWatchingRefreshDelay
+        let retryDelay = YouTubeHomeViewModel.continueWatchingRefreshRetryDelay
+        YouTubeHomeViewModel.continueWatchingRefreshDelay = .zero
+        YouTubeHomeViewModel.continueWatchingRefreshRetryDelay = .zero
+        defer {
+            YouTubeHomeViewModel.continueWatchingRefreshDelay = delay
+            YouTubeHomeViewModel.continueWatchingRefreshRetryDelay = retryDelay
+        }
+        self.mockClient.usesGuestLibrary = true
+        self.mockClient.historyForceRefreshFeed = YouTubeFeed(
+            videos: [MockYouTubeClient.makeVideo(videoId: "resume", watchedPercent: 90)],
+            continuation: nil
+        )
+
+        // The Guest watched, then opened Home: the refresh waits for the load.
+        self.sut.refreshContinueWatching(forGeneration: 1)
+        await self.sut.load()
+        for _ in 0 ..< 200 where self.resumePercent != 90 {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+
+        #expect(self.resumePercent == 90)
+        #expect(self.mockClient.getHistoryForceRefreshCount == 1)
+        #expect(self.sut.sections.map(\.id) == ["continue-watching"] + Self.publicRailIDs)
+    }
+
+    private var resumePercent: Int? {
+        self.sut.sections.first { $0.kind == .continueWatching }?.videos.first?.watchedPercent
+    }
+
     @Test("A Google account's Home neither asks for the rail nor adds public rails to its own")
     func accountHomeUnchanged() async {
         self.mockClient.guestSubscriptionsRail = self.subscriptionsRail

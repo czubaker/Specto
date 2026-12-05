@@ -105,12 +105,21 @@ extension YouTubeClient {
     }
 
     private func guestSubscriptionUploads(forceRefresh: Bool) async throws -> [YouTubeChannelUpload] {
-        // An ID that isn't a channel's has no feed to ask for.
-        let channelIDs = self.guestLibrary.channels.map(\.channelId).filter(ChannelUploadsFeedParser.isChannelID)
+        let channelIDs = self.guestSubscribedChannelIDs
         let uploads = try await self.guestSubscriptionFeed.uploads(channelIDs: channelIDs, forceRefresh: forceRefresh)
         // Someone may have signed in while the feeds loaded.
         guard self.usesGuestLibrary else { throw CancellationError() }
-        return uploads
+        // The Guest may have left a channel while the feeds loaded: keep only
+        // the channels it subscribes to now.
+        let current = self.guestSubscribedChannelIDs
+        guard current != channelIDs else { return uploads }
+        return self.guestSubscriptionFeed.cachedUploads(channelIDs: current)
+    }
+
+    /// The Guest's channels that have a feed: an ID that isn't a channel's has
+    /// none to ask for.
+    private var guestSubscribedChannelIDs: [String] {
+        self.guestLibrary.channels.map(\.channelId).filter(ChannelUploadsFeedParser.isChannelID)
     }
 
     /// The uploads as videos, dated in the app's language and with how much

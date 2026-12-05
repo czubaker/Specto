@@ -1084,4 +1084,4 @@
 "Mixes From Your Likes" = "高く評価した曲のミックス";
 "%@ uploaded: %@" = "%1$@ がアップロード：%2$@";
 "New From Your Channels" = "チャンネルの新着";
-"New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home lists them too." = "ゲストとして登録したチャンネルの新しい動画がここに表示されます。このMacが30分ごとに確認します。YouTubeのホームにも表示されます。";
+"New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home shows the newest ones too, apart from Shorts." = "ゲストとして登録したチャンネルの新しい動画がここに表示されます。このMacが30分ごとに確認します。ショート以外の最新の動画は、YouTubeのホームにも表示されます。";

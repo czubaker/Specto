@@ -1087,4 +1087,4 @@
 "Mixes From Your Likes" = "来自你喜欢的音乐的合辑";
 "%@ uploaded: %@" = "%1$@ 上传了：%2$@";
 "New From Your Channels" = "你的频道的新内容";
-"New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home lists them too." = "你以访客身份订阅的频道发布的新视频会显示在这里，此 Mac 每半小时检查一次。你的 YouTube 首页也会列出它们。";
+"New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home shows the newest ones too, apart from Shorts." = "你以访客身份订阅的频道发布的新视频会显示在这里，此 Mac 每半小时检查一次。你的 YouTube 首页也会列出其中最新的视频（Shorts 除外）。";

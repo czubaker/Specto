@@ -393,6 +393,8 @@ extension YTMusicClient {
 extension YTMusicClient {
     static let guestMixesSectionID = "guest-mixes-from-likes"
     static let guestMixesCap = 10
+    /// How many pages in a row a mix skips when the Guest's dislikes empty them.
+    static let guestMixSkippedPagesCap = 3
 
     /// The "Mixes From Your Likes" shelf for the Guest's Home, or nil when it
     /// has liked nothing.

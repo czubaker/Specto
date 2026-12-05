@@ -16,9 +16,23 @@ struct GuestFeedsYouTubeClientTests {
         private let lock = NSLock()
         private var feeds: [String: Data] = [:]
         private var requests: [URLRequest] = []
+        private var holds = false
+        private let gate = DispatchSemaphore(value: 0)
 
         func setFeed(_ data: Data?, for channelId: String) {
             self.lock.withLock { self.feeds[channelId] = data }
+        }
+
+        /// Holds feed requests until `release()`, five seconds at most.
+        func hold() {
+            self.lock.withLock { self.holds = true }
+        }
+
+        func release() {
+            self.lock.withLock { self.holds = false }
+            // One for each request that may be waiting.
+            self.gate.signal()
+            self.gate.signal()
         }
 
         var seen: [URLRequest] {
@@ -29,8 +43,14 @@ struct GuestFeedsYouTubeClientTests {
             guard let url = request.url else { throw URLError(.badURL) }
             let channelId = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?.first { $0.name == "channel_id" }?.value
-            let body = self.lock.withLock { () -> Data? in
+            let shouldHold = self.lock.withLock { () -> Bool in
                 self.requests.append(request)
+                return self.holds
+            }
+            if shouldHold {
+                _ = self.gate.wait(timeout: .now() + 5)
+            }
+            let body = self.lock.withLock { () -> Data? in
                 guard url.path == "/feeds/videos.xml", let channelId else { return nil }
                 return self.feeds[channelId]
             }
@@ -148,6 +168,33 @@ struct GuestFeedsYouTubeClientTests {
         // Within half an hour the feeds aren't asked again.
         _ = try await harness.client.getSubscriptionsFeed()
         #expect(harness.server.seen.count == 2)
+    }
+
+    @Test("A channel the Guest leaves while the feeds load drops out of them")
+    func unsubscribeWhileLoading() async throws {
+        let harness = await self.makeGuestHarness()
+        defer { MockURLProtocol.reset(session: harness.session) }
+        self.subscribe(harness, Self.channelA, name: "Channel A")
+        self.subscribe(harness, Self.channelB, name: "Channel B")
+        harness.server.setFeed(
+            Self.feed(channelId: Self.channelA, name: "Channel A", entries: [Entry(id: "vidAAAlong1", age: 3600)]),
+            for: Self.channelA
+        )
+        harness.server.setFeed(
+            Self.feed(channelId: Self.channelB, name: "Channel B", entries: [Entry(id: "vidBBBlong1", age: 60)]),
+            for: Self.channelB
+        )
+        harness.server.hold()
+
+        let load = Task { try await harness.client.getSubscriptionsFeed() }
+        for _ in 0 ..< 500 where harness.server.seen.isEmpty {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(harness.library.unsubscribe(channelId: Self.channelB))
+        harness.server.release()
+
+        let feed = try await load.value
+        #expect(feed.videos.map(\.videoId) == ["vidAAAlong1"])
     }
 
     @Test("Subscriptions shows the error when no channel's feed loads")
