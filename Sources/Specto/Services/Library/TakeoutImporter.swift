@@ -331,14 +331,14 @@ enum TakeoutImporter {
         /// The video added first, with the second it was added, which a
         /// playlist keeps as it grows.
         var firstVideo: String? {
-            let added = self.rows.compactMap { row -> (videoId: String, second: Int64)? in
+            let added = self.rows.compactMap { row -> (videoId: String, date: Date)? in
                 guard TakeoutImporter.isVideoRow(row), let date = TakeoutImporter.date(from: row[1]) else { return nil }
-                return (row[0], Int64(date.timeIntervalSince1970.rounded(.down)))
+                return (row[0], date)
             }
-            // The earliest; the file's order settles a tie.
-            guard let first = added.enumerated().min(by: { ($0.element.second, $0.offset) < ($1.element.second, $1.offset) })
-            else { return nil }
-            return "\(first.element.videoId)@\(first.element.second)"
+            // The earliest by its full time; a tie goes to the lower video
+            // ID, so the rows' order doesn't change the ID.
+            guard let first = added.min(by: { ($0.date, $0.videoId) < ($1.date, $1.videoId) }) else { return nil }
+            return "\(first.videoId)@\(Int64(first.date.timeIntervalSince1970.rounded(.down)))"
         }
     }
 

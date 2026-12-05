@@ -68,11 +68,14 @@ goes through a WebView.
     chosen together don't lend each other IDs, and a title listed twice in
     one folder names no ID. A file with no ID is known by a hash of its
     title and the video added to it first, with the second it was added.
-    That comes from the file alone, so the ID doesn't change with the other
-    files chosen, a later export of the same playlist keeps it as songs are
-    added, and two playlists with one title stay apart. (1.6.0 used the
-    title alone when no other file shared it, so such a playlist imported
-    with 1.6.0 comes in once more beside the old one.) The older layout, with the
+    The first video is the one with the earliest full time; videos added
+    at the same time are ordered by their IDs, so the rows' order doesn't
+    matter. That comes from the file alone, so the ID doesn't change with
+    the other files chosen, and a later export of the same playlist keeps
+    it as songs are added. It changes if that first video is removed from
+    the playlist. Two playlists with one title stay apart unless their
+    first videos and the seconds those were added also match: then they
+    merge into one. The older layout, with the
     playlist's details above its videos and times such as
     `2019-01-01 12:00:00 UTC`, is read too;
   - the liked videos, Watch Later, and liked music playlists go to those
@@ -152,8 +155,10 @@ goes through a WebView.
     otherwise. A mark left because Specto quit before the answer came
     counts as on the account, so the next plan skips that playlist without
     a notice. Stop and account changes don't cut a create short: one already
-    sent runs to its response, at most the client's 15-second request
-    timeout, so its outcome is known. A playlist YouTube did create is
+    sent runs until its answer comes or the client's 15-second request
+    timeout passes, so Stop can wait up to 15 seconds. An answer settles
+    the outcome; a timeout leaves it unknown, and the playlist is treated
+    as one that may exist. A playlist YouTube did create is
     entered in the ledger as soon as the request returns, even when Stop
     or an account change lands during it. The client logs playlist titles
     as private.
@@ -197,6 +202,18 @@ goes through a WebView.
 - A playlist whose creation was cut off after it went out is never resent
   by itself, including when Specto quit while it was under way. If YouTube
   didn't get it after all, the person has to recreate it there.
+- If the account changes while a create is under way, the client drops the
+  answer for the old account before reading it, so even a clear refusal
+  comes back as a cancellation. The playlist is then treated as one that
+  may exist: it is entered in the ledger for the account it was sent to,
+  and the sheet names it so the person can check. Keeping the refusal
+  would need the shared request path to read answers past its identity
+  check, which it doesn't do for any request.
+- Two Takeout playlists without IDs, with the same title, the same first
+  video, and that video added in the same second, merge into one. Nothing
+  is lost: the merged playlist holds the videos of both. No further
+  detail tells them apart without making the ID depend on more of the
+  playlist, which would split one playlist across later exports.
 - An item YouTube refuses, such as a saved playlist that is gone, counts
   as failed without stopping the rest.
 - Takeout's music library songs file is described only in public reports,
