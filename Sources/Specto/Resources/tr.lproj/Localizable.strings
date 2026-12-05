@@ -1120,3 +1120,6 @@
 "The Guest’s library can’t be changed now, because its file on this Mac couldn’t be read." = "Misafir’in kitaplığı şu anda değiştirilemiyor, çünkü bu Mac’teki dosyası okunamadı.";
 "No YouTube data was found in what you chose." = "Seçtiklerinizde YouTube verisi bulunamadı.";
 "Library Songs" = "Kitaplık Şarkıları";
+"The Guest’s library was updated." = "Misafir’in kitaplığı güncellendi.";
+"The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "Misafir’in kitaplığı şu anda dışa aktarılamıyor, çünkü bu Mac’teki dosyası okunamadı.";
+"The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "“%@” oluşturulurken bağlantı kesildi, bu yüzden YouTube’da zaten olabilir. Specto onu yeniden göndermeyecek. YouTube’daki oynatma listelerinizi kontrol edin, ardından kalanı için Misafir kitaplığını yeniden ekleyin.";

@@ -1120,3 +1120,6 @@
 "The Guest’s library can’t be changed now, because its file on this Mac couldn’t be read." = "Die Mediathek des Gasts lässt sich gerade nicht ändern, weil ihre Datei auf diesem Mac nicht gelesen werden konnte.";
 "No YouTube data was found in what you chose." = "In deiner Auswahl wurden keine YouTube-Daten gefunden.";
 "Library Songs" = "Songs aus der Mediathek";
+"The Guest’s library was updated." = "Die Mediathek des Gasts wurde aktualisiert.";
+"The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "Die Mediathek des Gasts lässt sich gerade nicht exportieren, weil ihre Datei auf diesem Mac nicht gelesen werden konnte.";
+"The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "Die Verbindung brach ab, während „%@“ angelegt wurde, daher gibt es die Playlist auf YouTube vielleicht schon. Specto sendet sie nicht noch einmal. Sieh in deinen Playlists auf YouTube nach und füge dann die Mediathek des Gasts erneut hinzu, um den Rest zu senden.";

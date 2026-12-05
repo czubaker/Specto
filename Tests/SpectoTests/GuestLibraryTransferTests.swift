@@ -94,7 +94,7 @@ struct GuestLibraryTransferTests {
         #expect(library.likedVideos.isEmpty)
     }
 
-    @Test("An own playlist with the same ID gets the songs it lacks, once each")
+    @Test("An own playlist with the same ID gets the songs it lacks, each as often as the import has it")
     func playlistsMergeByID() {
         var library = GuestLibrarySnapshot()
         library.playlists = [self.playlist("road", songs: ["a", "b"])]
@@ -105,7 +105,25 @@ struct GuestLibraryTransferTests {
 
         #expect(added.playlists == 1)
         #expect(library.playlists.map(\.id) == [GuestPlaylistID.prefix + "road", GuestPlaylistID.prefix + "gym"])
-        #expect(library.playlists[0].entries.map(\.song.videoId) == ["a", "b", "c"])
+        #expect(library.playlists[0].entries.map(\.song.videoId) == ["a", "b", "c", "c"])
+    }
+
+    @Test("A playlist ends the same whether or not it existed before the import")
+    func repeatedSongsMergeTheSameWay() {
+        let archived = self.playlist("road", songs: ["a", "a", "b"])
+        var empty = GuestLibrarySnapshot()
+        var existing = GuestLibrarySnapshot()
+        existing.playlists = [self.playlist("road", songs: ["a"])]
+        var incoming = GuestLibrarySnapshot()
+        incoming.playlists = [archived]
+
+        GuestLibraryMerge.merge(incoming, into: &empty)
+        GuestLibraryMerge.merge(incoming, into: &existing)
+        let again = GuestLibraryMerge.merge(incoming, into: &existing)
+
+        #expect(empty.playlists[0].entries.map(\.song.videoId) == ["a", "a", "b"])
+        #expect(existing.playlists[0].entries.map(\.song.videoId) == ["a", "a", "b"])
+        #expect(again.isEmpty)
     }
 
     @Test("A playlist without a local ID isn't merged as an own playlist")
@@ -155,9 +173,46 @@ struct GuestLibraryTransferTests {
         #expect(added == 1)
     }
 
+    @Test("A play read back from a library file matches the play it was written from")
+    func historyMatchesToTheSecond() throws {
+        var history = GuestHistorySnapshot()
+        let played = self.day.addingTimeInterval(0.123)
+        history.entries = [GuestHistoryEntry(id: "p1", song: self.song("a"), playedAt: played)]
+        history.videoEntries = [GuestWatchEntry(id: "w1", video: self.video("v1"), watchedAt: played, position: 30, duration: 60)]
+        let data = try GuestLibraryArchive(library: GuestLibrarySnapshot(), history: history, exportedAt: self.day).encoded()
+        let archived = try GuestLibraryArchive.decode(data).history
+
+        let added = GuestLibraryMerge.merge(archived, into: &history, limit: 100)
+
+        #expect(added == 0)
+        #expect(history.entries.count == 1)
+        #expect(history.videoEntries.count == 1)
+    }
+
+    @Test("A newer imported watch without a position keeps the Guest's")
+    func importedWatchKeepsThePosition() {
+        var history = GuestHistorySnapshot()
+        history.videoEntries = [GuestWatchEntry(id: "w1", video: self.video("v1"), watchedAt: self.day, position: 180, duration: 600)]
+        var incoming = GuestHistorySnapshot()
+        incoming.videoEntries = [
+            GuestWatchEntry(id: "t1", video: self.video("v1"), watchedAt: self.day.addingTimeInterval(3600), position: 0, duration: nil),
+            GuestWatchEntry(id: "t2", video: self.video("v2"), watchedAt: self.day.addingTimeInterval(3600), position: 0, duration: nil),
+        ]
+
+        GuestLibraryMerge.merge(incoming, into: &history, limit: 100)
+
+        #expect(history.videoEntries.map(\.id) == ["t1", "t2", "w1"])
+        #expect(history.videoEntries[0].position == 180)
+        #expect(history.videoEntries[0].duration == 600)
+        #expect(history.videoEntries[1].position == 0)
+    }
+
     @Test("GuestLibrary.merge saves what it adds and counts history")
-    func guestLibraryMergeSaves() {
-        let library = GuestLibrary(store: GuestLibraryStore(directory: nil))
+    func guestLibraryMergeSaves() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let library = GuestLibrary(store: GuestLibraryStore(directory: directory))
         let revision = library.revision
         var incoming = GuestLibrarySnapshot()
         incoming.likedSongs = [self.liked("a", minutesAgo: 1)]
@@ -170,6 +225,13 @@ struct GuestLibraryTransferTests {
         #expect(library.likeStatus(videoId: "a") == .like)
         #expect(library.historySnapshot.videoEntries.map(\.video.videoId) == ["v1"])
         #expect(library.revision != revision)
+
+        // Written to disk, not only held in memory.
+        library.flush()
+        let reloaded = GuestLibrary(store: GuestLibraryStore(directory: directory))
+        reloaded.loadIfNeeded()
+        #expect(reloaded.snapshot.likedSongs.map(\.song.videoId) == ["a"])
+        #expect(reloaded.historySnapshot.videoEntries.map(\.video.videoId) == ["v1"])
     }
 
     @Test("GuestLibrary.merge refuses while library.json is protecting itself")

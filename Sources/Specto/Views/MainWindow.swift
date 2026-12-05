@@ -312,7 +312,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                     musicClient: self.client,
                     videoClient: self.youtubeClient,
                     takeoutDestination: self.settings.appSource == .video ? .video : .music,
-                    accountScopeID: { [accountService] in accountService.currentAccountScopeID }
+                    // Durable across launches, and nil until the account is resolved.
+                    accountScopeID: { [accountService] in accountService.currentFavoritesScopeID }
                 ),
                 accountName: self.authService.hasPersonalAccount ? self.accountService.currentAccount?.name : nil
             )
@@ -385,6 +386,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             || self.showLoginSheet
             || self.playerBarCustomization.isPresented
             || self.isCommandBarPresented
+            || self.showMoveLibrarySheet
     }
 
     private var podcastsProbeTaskID: PodcastsProbeTaskID? {

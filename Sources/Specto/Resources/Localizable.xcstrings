@@ -120968,6 +120968,361 @@
           }
         }
       }
+    },
+    "The Guest’s library was updated.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تحديث مكتبة الضيف."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бібліятэка Госця абноўлена."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblijateka Hościa abnoŭlena."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Knihovna Hosta byla aktualizována."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Mediathek des Gasts wurde aktualisiert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se actualizó la biblioteca del Invitado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La bibliothèque de l’Invité a été mise à jour."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pustaka Tamu diperbarui."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La libreria dell’Ospite è stata aggiornata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゲストのライブラリを更新しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "게스트 보관함이 업데이트되었습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De bibliotheek van de Gast is bijgewerkt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaktualizowano bibliotekę Gościa."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A biblioteca do Convidado foi atualizada."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gästs bibliotek har uppdaterats."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misafir’in kitaplığı güncellendi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бібліотеку Гостя оновлено."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "访客的音乐库已更新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訪客的音樂庫已更新。"
+          }
+        }
+      }
+    },
+    "The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن تصدير مكتبة الضيف الآن، لأن ملفها على هذا الـ Mac تعذّرت قراءته."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бібліятэку Госця зараз нельга экспартаваць: не ўдалося прачытаць яе файл на гэтым Mac."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblijateku Hościa zaraz nielha ekspartavać: nie ŭdałosia pračytać jaje fajł na hetym Mac."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Knihovnu Hosta teď nelze exportovat, protože se nepodařilo načíst její soubor v tomto Macu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Mediathek des Gasts lässt sich gerade nicht exportieren, weil ihre Datei auf diesem Mac nicht gelesen werden konnte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La biblioteca del Invitado no se puede exportar ahora porque no se pudo leer su archivo en este Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La bibliothèque de l’Invité ne peut pas être exportée pour l’instant, car son fichier sur ce Mac n’a pas pu être lu."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pustaka Tamu tidak dapat diekspor sekarang karena filenya di Mac ini tidak dapat dibaca."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al momento la libreria dell’Ospite non può essere esportata perché non è stato possibile leggere il suo file su questo Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMac上のファイルを読み込めなかったため、ゲストのライブラリは現在書き出せません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac에 있는 파일을 읽을 수 없어 지금은 게스트 보관함을 내보낼 수 없습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De bibliotheek van de Gast kan nu niet worden geëxporteerd, omdat het bestand op deze Mac niet kon worden gelezen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biblioteki Gościa nie można teraz wyeksportować, bo nie udało się odczytać jej pliku na tym Macu."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A biblioteca do Convidado não pode ser exportada agora, porque não foi possível ler o respetivo ficheiro neste Mac."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gästs bibliotek kan inte exporteras just nu eftersom filen på den här Macen inte kunde läsas."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misafir’in kitaplığı şu anda dışa aktarılamıyor, çünkü bu Mac’teki dosyası okunamadı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бібліотеку Гостя зараз не можна експортувати, бо не вдалося прочитати її файл на цьому Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前无法导出访客的音乐库，因为无法读取其在此 Mac 上的文件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前無法匯出訪客的音樂庫，因為無法讀取其在此 Mac 上的檔案。"
+          }
+        }
+      }
+    },
+    "The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest.": {
+      "comment": "Move Library result; the argument is the title of the playlist whose creation may have gone through",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقطع الاتصال أثناء إنشاء «%@»، لذا قد تكون موجودة على YouTube بالفعل. لن يرسلها Specto مرة أخرى. تحقّق من قوائم التشغيل على YouTube، ثم أضف مكتبة الضيف مرة أخرى لإرسال الباقي."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Злучэнне перарвалася, калі стваралася «%@», таму ён ужо можа быць на YouTube. Specto не будзе адпраўляць яго зноў. Праверце свае плэйлісты на YouTube, потым зноў дадайце бібліятэку Госця, каб адправіць астатняе."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Złučeńnie pierarvałasia, kali stvarałasia «%@», tamu jon užo moža być na YouTube. Specto nie budzie adpraŭlać jaho znoŭ. Praviercie svaje płejlisty na YouTube, potym znoŭ dadajcie biblijateku Hościa, kab adpravić astatniaje."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Při vytváření playlistu „%@“ se přerušilo připojení, takže už na YouTube může být. Specto ho znovu neodešle. Zkontrolujte své playlisty na YouTube a pak znovu přidejte knihovnu Hosta, aby se odeslal zbytek."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Verbindung brach ab, während „%@“ angelegt wurde, daher gibt es die Playlist auf YouTube vielleicht schon. Specto sendet sie nicht noch einmal. Sieh in deinen Playlists auf YouTube nach und füge dann die Mediathek des Gasts erneut hinzu, um den Rest zu senden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La conexión se cortó mientras se creaba «%@», así que puede que ya esté en YouTube. Specto no volverá a enviarla. Revisa tus listas en YouTube y vuelve a añadir la biblioteca del Invitado para enviar el resto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connexion a été interrompue pendant la création de « %@ », qui est peut-être déjà sur YouTube. Specto ne l’enverra pas à nouveau. Vérifiez vos playlists sur YouTube, puis ajoutez à nouveau la bibliothèque de l’Invité pour envoyer le reste."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koneksi terputus saat “%@” sedang dibuat, jadi mungkin sudah ada di YouTube. Specto tidak akan mengirimnya lagi. Periksa playlist Anda di YouTube, lalu tambahkan pustaka Tamu lagi untuk sisanya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La connessione si è interrotta mentre veniva creata “%@”, quindi potrebbe essere già su YouTube. Specto non la invierà di nuovo. Controlla le tue playlist su YouTube, poi aggiungi di nuovo la libreria dell’Ospite per il resto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」の作成中に接続が切れたため、YouTubeにすでに作成されている可能性があります。Spectoはこれを再送信しません。YouTubeでプレイリストを確認してから、残りを送るためにもう一度ゲストのライブラリを追加してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@”을(를) 만드는 중에 연결이 끊어져 이미 YouTube에 있을 수 있습니다. Specto는 이를 다시 보내지 않습니다. YouTube에서 재생목록을 확인한 다음, 나머지를 보내려면 게스트 보관함을 다시 추가하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De verbinding viel weg terwijl ‘%@’ werd aangemaakt, dus misschien staat hij al op YouTube. Specto stuurt hem niet opnieuw. Controleer je afspeellijsten op YouTube en voeg daarna de bibliotheek van de Gast opnieuw toe voor de rest."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Połączenie zostało przerwane podczas tworzenia „%@”, więc ta playlista może już być na YouTube. Specto nie wyśle jej ponownie. Sprawdź swoje playlisty na YouTube, a potem ponownie dodaj bibliotekę Gościa, aby wysłać resztę."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A ligação caiu enquanto “%@” estava a ser criada, por isso pode já estar no YouTube. O Specto não a vai enviar novamente. Verifique as suas listas no YouTube e, depois, adicione novamente a biblioteca do Convidado para enviar o resto."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anslutningen bröts medan ”%@” skapades, så den kan redan finnas på YouTube. Specto skickar den inte igen. Kontrollera dina spellistor på YouTube och lägg sedan till Gästs bibliotek igen för resten."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” oluşturulurken bağlantı kesildi, bu yüzden YouTube’da zaten olabilir. Specto onu yeniden göndermeyecek. YouTube’daki oynatma listelerinizi kontrol edin, ardından kalanı için Misafir kitaplığını yeniden ekleyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З’єднання обірвалося, коли створювався «%@», тож він уже може бути на YouTube. Specto не надсилатиме його знову. Перевірте свої плейлисти на YouTube, а потім знову додайте бібліотеку Гостя, щоб надіслати решту."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "创建“%@”时连接中断，因此它可能已在 YouTube 上。Specto 不会再次发送它。请在 YouTube 上检查你的播放列表，然后再次添加访客的音乐库以发送其余内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立「%@」時連線中斷，因此它可能已在 YouTube 上。Specto 不會再次傳送它。請在 YouTube 上檢查你的播放清單，然後再次加入訪客的音樂庫以傳送其餘內容。"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

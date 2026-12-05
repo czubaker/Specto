@@ -66,7 +66,7 @@ struct LibraryTransferSheet: View {
         .frame(width: 520, height: 660)
         .interactiveDismissDisabled(self.model.isWorking)
         .alert(
-            String(localized: "Add the Guest’s Library to \(self.accountName ?? "Google")?"),
+            String(localized: "Add the Guest’s Library to \(self.accountName ?? "")?"),
             isPresented: Binding(
                 get: { self.model.pendingUpload != nil },
                 set: {
@@ -74,15 +74,18 @@ struct LibraryTransferSheet: View {
                         self.model.cancelUpload()
                     }
                 }
-            )
-        ) {
+            ),
+            presenting: self.model.pendingUpload
+        ) { pending in
+            // The plan comes with the alert, so clearing the binding first
+            // can't drop it.
             Button(String(localized: "Add to Account")) {
-                self.model.confirmUpload()
+                self.model.confirmUpload(pending)
             }
             Button(String(localized: "Cancel"), role: .cancel) {
                 self.model.cancelUpload()
             }
-        } message: {
+        } message: { _ in
             Text(String(localized: "Specto likes, saves, and subscribes on YouTube to match the Guest, and creates the Guest’s playlists there as private playlists. Dislikes and history stay on this Mac, and the Guest keeps its library. YouTube can only undo this item by item."))
         }
     }
@@ -132,11 +135,12 @@ struct LibraryTransferSheet: View {
                 Button(String(localized: "Copy to the Guest")) {
                     self.model.copyFromGoogle()
                 }
-                .disabled(self.model.isWorking)
+                .disabled(!self.model.canCopyFromGoogle)
+                // The confirmation names the account, so it waits for the name.
                 Button(String(localized: "Add Guest Library…")) {
                     self.model.prepareUpload()
                 }
-                .disabled(!self.model.canSendToGoogle)
+                .disabled(!self.model.canSendToGoogle || self.accountName == nil)
             }
         } header: {
             Text(verbatim: self.accountName ?? "Google")
@@ -240,9 +244,9 @@ private struct LibraryTransferOutcomeView: View {
 
     var body: some View {
         switch self.outcome {
-        case let .added(counts, failures, hasHTMLHistory):
+        case let .added(counts, changed, failures, hasHTMLHistory):
             if counts.isEmpty {
-                Text(String(localized: "Nothing new to add."))
+                Text(changed ? String(localized: "The Guest’s library was updated.") : String(localized: "Nothing new to add."))
             } else {
                 Text(String(localized: "Added to the Guest’s library:"))
                 ForEach(LibraryTransferCountRow.rows(for: counts).filter { $0.value > 0 }) { row in
@@ -274,6 +278,9 @@ private struct LibraryTransferOutcomeView: View {
             case .signInRequired:
                 Text(String(localized: "Sign in again to send the rest."))
                     .foregroundStyle(.secondary)
+            case let .playlistMayExist(title):
+                Text(String(localized: "The connection dropped while “\(title)” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest."))
+                    .foregroundStyle(.secondary)
             }
         case .stopped:
             Text(String(localized: "Stopped before finishing."))
@@ -290,6 +297,8 @@ private struct LibraryTransferOutcomeView: View {
             String(localized: "This library file is from a newer version of Specto.")
         case .libraryReadOnly:
             String(localized: "The Guest’s library can’t be changed now, because its file on this Mac couldn’t be read.")
+        case .libraryUnreadable:
+            String(localized: "The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read.")
         case .nothingFound:
             String(localized: "No YouTube data was found in what you chose.")
         case .nothingToSend:

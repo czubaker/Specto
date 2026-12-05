@@ -1120,3 +1120,6 @@
 "The Guest’s library can’t be changed now, because its file on this Mac couldn’t be read." = "Knihovnu Hosta teď nelze změnit, protože se nepodařilo načíst její soubor v tomto Macu.";
 "No YouTube data was found in what you chose." = "Ve vybraných položkách se nenašla žádná data YouTube.";
 "Library Songs" = "Skladby z knihovny";
+"The Guest’s library was updated." = "Knihovna Hosta byla aktualizována.";
+"The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "Knihovnu Hosta teď nelze exportovat, protože se nepodařilo načíst její soubor v tomto Macu.";
+"The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "Při vytváření playlistu „%@“ se přerušilo připojení, takže už na YouTube může být. Specto ho znovu neodešle. Zkontrolujte své playlisty na YouTube a pak znovu přidejte knihovnu Hosta, aby se odeslal zbytek.";

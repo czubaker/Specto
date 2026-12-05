@@ -8,6 +8,10 @@ struct RetryPolicy {
 
     static let `default` = RetryPolicy(maxAttempts: 3, baseDelay: 1.0, maxDelay: 8.0)
 
+    /// One attempt, for a request that isn't safe to repeat: a create whose
+    /// response is lost may already have taken effect (ADR-0072).
+    static let once = RetryPolicy(maxAttempts: 1, baseDelay: 0, maxDelay: 0)
+
     /// Calculates the delay for a given attempt using exponential backoff.
     func delay(for attempt: Int) -> TimeInterval {
         min(self.baseDelay * pow(2.0, Double(attempt)), self.maxDelay)

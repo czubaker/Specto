@@ -1120,3 +1120,6 @@
 "The Guest’s library can’t be changed now, because its file on this Mac couldn’t be read." = "Pustaka Tamu tidak dapat diubah sekarang karena filenya di Mac ini tidak dapat dibaca.";
 "No YouTube data was found in what you chose." = "Tidak ada data YouTube yang ditemukan dalam pilihan Anda.";
 "Library Songs" = "Lagu Pustaka";
+"The Guest’s library was updated." = "Pustaka Tamu diperbarui.";
+"The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "Pustaka Tamu tidak dapat diekspor sekarang karena filenya di Mac ini tidak dapat dibaca.";
+"The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "Koneksi terputus saat “%@” sedang dibuat, jadi mungkin sudah ada di YouTube. Specto tidak akan mengirimnya lagi. Periksa playlist Anda di YouTube, lalu tambahkan pustaka Tamu lagi untuk sisanya.";

@@ -27,32 +27,56 @@ goes through a WebView.
   by `GuestLibraryMerge`:
   - A like or dislike the Guest made wins over an incoming one.
   - Own playlists merge by their local ID and gain the songs or videos they
-    lack, once each.
+    lack. A song the incoming playlist holds more often than the Guest's is
+    added as many more times, so repeats survive and a second import adds
+    nothing.
   - Saved playlists merge by playlist key, albums by ID or library target,
     artists by channel.
   - Dated lists are sorted newest first again.
-  - History merges by video and time, and is trimmed to the usual limit.
+  - History merges by video and time to the whole second, since a file
+    keeps less precision than memory, and is trimmed to the usual limit. An
+    incoming watch with no position keeps the Guest's latest one for that
+    video.
   - Importing the same thing twice adds nothing the second time. Nothing
     is changed while the library's file is protecting itself after a read
-    error (ADR-0069); the sheet says so.
+    error (ADR-0069); the sheet says so. When an import changes only what
+    is already there, such as dislikes, the sheet says the library was
+    updated rather than that there was nothing new.
 - **Library file.** Export writes the Guest's library and history as one
   JSON file, "Specto Guest Library YYYY-MM-DD.json", with
   `"format": "specto.guest-library"` and a version. Import refuses other
   JSON and files from a newer version, rather than reading them in part.
   The file holds no cookies or account data, only what the Guest keeps.
+  Export is refused while the Guest's library or history couldn't be read
+  from this Mac, so a damaged file isn't saved as an empty backup; a
+  library that loaded and is empty is exported.
 - **Google Takeout.** The person unzips the export and chooses its folder
   (or files). Takeout names files and CSV headers in the account's
   language, so each file is recognized by what it holds, not by its name:
   - subscriptions (`Channel ID, Channel URL, Channel Title`) become
     channels;
   - each playlist's videos (`Video ID, Playlist Video Creation Timestamp`)
-    become an own playlist, titled from its file and identified by the
-    playlist ID from the playlists list, or by a hash of the title, so a
-    second import merges into it. The older layout, with the playlist's
-    details above its videos and times such as `2019-01-01 12:00:00 UTC`,
-    is read too;
+    become an own playlist, titled from its file and identified by its
+    playlist ID, so a second import merges into it. The ID comes from an
+    older file's details row, or from the playlists list in the same
+    folder, matched by title; Takeout may translate the "-videos" ending of
+    the file name too, so "Výlet-videa" matches a listed "Výlet". Each
+    folder's list is used only for the files beside it, so two exports
+    chosen together don't lend each other IDs, and a title listed twice in
+    one folder names no ID. A file with no ID is known by a hash of its
+    title, or of its title and videos when another file has the same title,
+    so two different playlists aren't merged. The older layout, with the
+    playlist's details above its videos and times such as
+    `2019-01-01 12:00:00 UTC`, is read too;
   - the liked videos, Watch Later, and liked music playlists go to those
-    lists, matched by their English file titles;
+    lists. They are recognized by their playlist IDs whenever a file has
+    one: `LL…` for liked videos, `WL…` for Watch Later, `LM` for liked
+    music, which work in every language. Without an ID, only the English
+    titles "Liked videos", "Watch later" and "Liked music" are recognized;
+    no translated titles are guessed, so in another language such a file
+    comes in as an ordinary playlist. Whether newer exports' playlists list
+    names these three hasn't been confirmed, so the English titles stay as
+    the fallback;
   - music library songs (`Video ID, Song Title, Album Title, Artist Name …`)
     become one own playlist, "Library Songs";
   - `watch-history.json` goes to History, YouTube Music's entries to the
@@ -63,10 +87,16 @@ goes through a WebView.
   The sheet's Playlists picker chooses whether playlists go to the
   Guest's YouTube Music or YouTube playlists. It starts on the app the
   window shows. Reading runs off the main actor, with limits of 5,000 files
-  and 512 MB per file, and Stop ends it between files. The music library
-  songs file is told from other per-video files by its fourth column,
-  "Artist Name 1", which is numbered in every language. The formats come from Google's Data Portability
-  schema reference and public reports; the tests use only synthetic files.
+  and 512 MB per file, and Stop ends it between files and inside a large
+  CSV. A file that is too large or can't be read is counted as failed, and
+  the sheet says how many. Playlists the list names without a videos file
+  aren't created: Takeout changes some characters in file names, so such a
+  playlist may be one already read under another title, and creating it
+  would add an empty duplicate. The music library songs file is told from
+  other per-video files by its fourth column, "Artist Name 1", which is
+  numbered in every language. The formats come from Google's Data
+  Portability schema reference and public reports; the tests use only
+  synthetic files.
 - **Copy to the Guest** (Google account signed in). `GoogleLibraryCopier`
   reads the account's library with the read-only calls the Library pages
   already use:
@@ -80,7 +110,10 @@ goes through a WebView.
 
   Every read runs under the library's account boundary. The copy stops if
   the account changes, and a read that fails for another reason is counted
-  and skipped. The result merges into the Guest.
+  and skipped: liked songs keep the pages already read, and a playlist
+  YouTube Music can't read is tried on YouTube. The result merges into the
+  Guest, and the account's own playlists it copied are entered in the
+  ledger below, so they aren't sent back.
 - **Add Guest Library** (Google account signed in). This is the only
   transfer that changes a Google account, so it asks first:
   - `GuestLibraryUploadPlan` works out every change before anything is sent.
@@ -96,14 +129,33 @@ goes through a WebView.
   - Requests go one at a time, oldest first, 250 ms apart. Sending stops if
     the account changes or the person presses Stop, and asks for a new
     sign-in if the session expires. Failed items are counted.
+  - Creating a playlist is the one request that isn't idempotent, so it
+    skips the client's automatic retry. If its outcome is unknown (the
+    request timed out or the connection dropped after it was sent, or the
+    response couldn't be read), the playlist may already exist. Sending
+    stops, the sheet names the playlist and asks the person to check
+    YouTube, and the playlist is entered in the ledger, so it isn't sent
+    again automatically. An error that shows the request never arrived,
+    such as being offline, counts as failed and the playlist can be sent
+    again. A playlist YouTube did create is entered in the ledger as soon
+    as the request returns, even when Stop or an account change lands
+    during it. The client logs playlist titles as private.
+  - An expired session ends the account boundary like a sign-out does, so
+    the request's error comes back as a cancellation; the sender keeps
+    the expiry and asks for a new sign-in rather than saying it stopped.
   - Each own playlist is created on an account once. `GuestPlaylistLedger`
     keeps, per account, the Guest playlists the account already has: those
     created there, and those copied from it by Copy to the Guest. The plan
     skips them, so sending again after Stop or a new sign-in, or sending a
     copied library back, doesn't make duplicates. Likes, saves, and
     subscriptions need no record: YouTube ignores one it already has. The
-    ledger is kept in UserDefaults, keyed by the account's opaque content
-    scope ID, never by an account ID or email.
+    ledger is kept in UserDefaults, keyed by the account's durable scope
+    ID, the opaque one its favorites use, never by an account ID or email.
+    That ID can still be unknown just after a sign-in, so Copy to the Guest
+    and Add Guest Library stay off until it is; the file and Takeout
+    transfers don't need it. The plan, its confirmation, and the record all
+    use the ID the plan was made for, and confirming after the account
+    changed sends nothing.
   - The Guest keeps its library. After anything is sent, the API cache and
     URL cache are cleared, so the account's pages show the change.
   - The Guest itself can't send: the button needs a signed-in Google
@@ -120,6 +172,8 @@ goes through a WebView.
   the account signs out.
 - Adding to an account is a live write to YouTube. Tests cover it with mock
   clients only; it was not run against a real account during development.
+- A playlist whose creation was cut off is never resent by itself. If
+  YouTube didn't get it after all, the person has to recreate it there.
 - An item YouTube refuses, such as a saved playlist that is gone, counts
   as failed without stopping the rest.
 - Takeout's music library songs file is described only in public reports,

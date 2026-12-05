@@ -105,17 +105,36 @@ enum GuestLibraryMerge {
             incoming.entries,
             into: &history.entries,
             limit: limit,
-            identity: { "\($0.song.videoId)|\($0.playedAt.timeIntervalSince1970)" },
+            identity: { "\($0.song.videoId)|\(self.wholeSeconds($0.playedAt))" },
             date: \.playedAt
         )
+        // Takeout's watches carry no position, so a newer one keeps the
+        // Guest's: playback resumes from the latest entry for a video.
+        var positions: [String: (position: Double, duration: Double?)] = [:]
+        for entry in history.videoEntries where entry.position > 0 && positions[entry.video.videoId] == nil {
+            positions[entry.video.videoId] = (entry.position, entry.duration)
+        }
+        let incomingWatches = incoming.videoEntries.map { entry in
+            guard entry.position <= 0, let known = positions[entry.video.videoId] else { return entry }
+            var entry = entry
+            entry.position = known.position
+            entry.duration = entry.duration ?? known.duration
+            return entry
+        }
         let watches = self.mergeHistory(
-            incoming.videoEntries,
+            incomingWatches,
             into: &history.videoEntries,
             limit: limit,
-            identity: { "\($0.video.videoId)|\($0.watchedAt.timeIntervalSince1970)" },
+            identity: { "\($0.video.videoId)|\(self.wholeSeconds($0.watchedAt))" },
             date: \.watchedAt
         )
         return plays + watches
+    }
+
+    /// Library files keep times to the second, so a play read back from one
+    /// matches the play it was written from.
+    private static func wholeSeconds(_ date: Date) -> Int64 {
+        Int64(date.timeIntervalSince1970.rounded(.down))
     }
 
     // MARK: - Ratings
@@ -151,8 +170,7 @@ enum GuestLibraryMerge {
         for playlist in incoming {
             guard GuestPlaylistID.isLocal(playlist.id) else { continue }
             if let index = playlists.firstIndex(where: { $0.id == playlist.id }) {
-                var present = Set(playlists[index].entries.map(\.song.videoId))
-                let missing = playlist.entries.filter { present.insert($0.song.videoId).inserted }
+                let missing = self.missingOccurrences(of: playlist.entries, in: playlists[index].entries, key: \.song.videoId)
                 guard !missing.isEmpty else { continue }
                 playlists[index].entries += missing
                 playlists[index].updatedAt = max(playlists[index].updatedAt, playlist.updatedAt)
@@ -169,8 +187,7 @@ enum GuestLibraryMerge {
         for playlist in incoming {
             guard GuestPlaylistID.isLocal(playlist.id) else { continue }
             if let index = playlists.firstIndex(where: { $0.id == playlist.id }) {
-                var present = Set(playlists[index].entries.map(\.video.videoId))
-                let missing = playlist.entries.filter { present.insert($0.video.videoId).inserted }
+                let missing = self.missingOccurrences(of: playlist.entries, in: playlists[index].entries, key: \.video.videoId)
                 guard !missing.isEmpty else { continue }
                 playlists[index].entries += missing
                 playlists[index].updatedAt = max(playlists[index].updatedAt, playlist.updatedAt)
@@ -202,6 +219,22 @@ enum GuestLibraryMerge {
     }
 
     // MARK: - Helpers
+
+    /// The incoming entries a playlist lacks, counting each video as often as
+    /// it appears: a playlist ends with each video as many times as it has
+    /// in whichever holds more, whether or not it existed before.
+    private static func missingOccurrences<Entry>(of incoming: [Entry], in entries: [Entry], key: KeyPath<Entry, String>) -> [Entry] {
+        var present: [String: Int] = [:]
+        for entry in entries {
+            present[entry[keyPath: key], default: 0] += 1
+        }
+        var seen: [String: Int] = [:]
+        return incoming.filter { entry in
+            let videoId = entry[keyPath: key]
+            seen[videoId, default: 0] += 1
+            return (seen[videoId] ?? 0) > (present[videoId] ?? 0)
+        }
+    }
 
     /// Appends the items whose key `items` doesn't have yet, in order.
     private static func appendNew<Item>(_ incoming: [Item], to items: inout [Item], key: (Item) -> String) -> Int {

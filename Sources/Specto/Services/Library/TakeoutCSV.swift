@@ -19,6 +19,8 @@ enum TakeoutCSV {
         var field = ""
         var isQuoted = false
         var fieldWasQuoted = false
+        // Stop is checked now and then; the caller throws a cut-short file away.
+        var isStopped = false
         var characters = text.unicodeScalars.makeIterator()
         var pending = characters.next()
         if pending == "\u{FEFF}" {
@@ -36,11 +38,14 @@ enum TakeoutCSV {
             // A blank line separates sections in older exports; it isn't a row.
             if !(row.count == 1 && row[0].isEmpty) {
                 rows.append(row)
+                if rows.count.isMultiple(of: 1024), Task.isCancelled {
+                    isStopped = true
+                }
             }
             row = []
         }
 
-        while let scalar = pending {
+        while !isStopped, let scalar = pending {
             pending = characters.next()
             if isQuoted {
                 if scalar == "\"" {

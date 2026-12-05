@@ -42,7 +42,13 @@ struct GoogleLibraryCopier {
         let start = self.now()
         var copiedPlaylistKeys = Set<String>()
 
-        if try await self.attempt({ library.likedSongs = try await self.likedSongs(at: start) }) == false {
+        if try await self.attempt({
+            let liked = try await self.likedSongs(at: start)
+            library.likedSongs = liked.songs
+            if liked.isPartial {
+                failures += 1
+            }
+        }) == false {
             failures += 1
         }
         self.progress(GuestLibraryCounts(library: library).total)
@@ -107,21 +113,30 @@ struct GoogleLibraryCopier {
 
     // MARK: YouTube Music
 
-    private func likedSongs(at start: Date) async throws -> [GuestLikedSong] {
+    /// The liked songs, page by page. A later page that fails keeps the
+    /// pages already read, and the result says it's partial.
+    private func likedSongs(at start: Date) async throws -> (songs: [GuestLikedSong], isPartial: Bool) {
         var response = try await self.read { try await self.musicClient.getLikedSongs() }
         var songs = response.songs
         var pages = 1
+        var isPartial = false
         while response.hasMore, pages < Self.maximumLikedSongPages {
-            guard let next = try await self.read({ try await self.musicClient.getLikedSongsContinuation() }) else { break }
+            var next: LikedSongsResponse?
+            if try await self.attempt({ next = try await self.read { try await self.musicClient.getLikedSongsContinuation() } }) == false {
+                isPartial = true
+                break
+            }
+            guard let next else { break }
             songs += next.songs
             response = next
             pages += 1
         }
         var seen = Set<String>()
         // Newest first, as YouTube Music lists them.
-        return songs.filter { seen.insert($0.videoId).inserted }.enumerated().map { index, song in
+        let liked = songs.filter { seen.insert($0.videoId).inserted }.enumerated().map { index, song in
             GuestLikedSong(song: song.strippedForGuestLibrary, likedAt: Self.date(start, index))
         }
+        return (liked, isPartial)
     }
 
     /// Adds the library's playlists, albums, artists, and podcasts; returns
@@ -136,10 +151,11 @@ struct GoogleLibraryCopier {
         for playlist in content.playlists.prefix(Self.maximumPlaylists) {
             let key = LibraryContentIdentity.playlistKey(for: playlist.id)
             guard !Self.skippedPlaylistKeys.contains(key), !playlist.isUploadedSongs, !playlist.isAlbum,
-                  !GuestPlaylistID.isLocal(key), copied.insert(key).inserted
+                  !GuestPlaylistID.isLocal(key), !copied.contains(key)
             else { continue }
             guard playlist.canDelete else {
                 library.savedPlaylists.append(playlist)
+                copied.insert(key)
                 continue
             }
             // The account's own playlist may be private, which the Guest
@@ -157,7 +173,10 @@ struct GoogleLibraryCopier {
                     }
                 ))
             }
-            if !added {
+            // A playlist that couldn't be read here is tried from YouTube.
+            if added {
+                copied.insert(key)
+            } else {
                 failures += 1
             }
             self.progress(GuestLibraryCounts(library: library).total)

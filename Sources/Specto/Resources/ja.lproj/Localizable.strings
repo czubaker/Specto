@@ -1115,3 +1115,6 @@
 "The Guest’s library can’t be changed now, because its file on this Mac couldn’t be read." = "このMac上のファイルを読み込めなかったため、ゲストのライブラリは現在変更できません。";
 "No YouTube data was found in what you chose." = "選択した項目にYouTubeのデータは見つかりませんでした。";
 "Library Songs" = "ライブラリの曲";
+"The Guest’s library was updated." = "ゲストのライブラリを更新しました。";
+"The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "このMac上のファイルを読み込めなかったため、ゲストのライブラリは現在書き出せません。";
+"The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "「%@」の作成中に接続が切れたため、YouTubeにすでに作成されている可能性があります。Spectoはこれを再送信しません。YouTubeでプレイリストを確認してから、残りを送るためにもう一度ゲストのライブラリを追加してください。";

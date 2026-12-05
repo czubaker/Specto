@@ -717,6 +717,37 @@ struct YTMusicClientLibraryRequestTests {
     }
 }
 
+extension YTMusicClientLibraryRequestTests {
+    @Test("Creating a playlist is sent once, even when its response is lost")
+    func createPlaylistIsNotRetried() async throws {
+        let session = MockURLProtocol.makeMockSession()
+        let creates = LockedCounter()
+        MockURLProtocol.setRequestHandler(for: session) { request in
+            let url = try #require(request.url)
+            if request.httpMethod == "GET" {
+                let response = try #require(HTTPURLResponse(
+                    url: url,
+                    statusCode: 200,
+                    httpVersion: nil,
+                    headerFields: ["Content-Type": "text/html"]
+                ))
+                return (response, Data(#"ytcfg.set({"INNERTUBE_API_KEY":"REDACTED"});"#.utf8))
+            }
+            if url.path.hasSuffix("playlist/create") {
+                creates.increment()
+            }
+            throw URLError(.timedOut)
+        }
+        defer { MockURLProtocol.reset(session: session) }
+
+        let client = try await Self.makeAuthenticatedClient(session: session)
+        await #expect(throws: (any Error).self) {
+            _ = try await client.createPlaylist(title: "Road Trip", description: nil, privacyStatus: .private, videoIds: ["old"])
+        }
+        #expect(creates.count == 1)
+    }
+}
+
 private extension YTMusicClientLibraryRequestTests {
     static func makeAuthenticatedClient(session: URLSession) async throws -> YTMusicClient {
         let webKitManager = WebKitManager.makeTestInstance()

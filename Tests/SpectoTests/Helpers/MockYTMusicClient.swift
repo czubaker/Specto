@@ -329,6 +329,8 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
     // MARK: - Error Simulation
 
     var shouldThrowError: Error?
+    /// Thrown by later pages of liked songs only.
+    var likedSongsContinuationError: Error?
 
     /// Per-call getSong errors, keyed by the one-based call ordinal.
     var getSongErrorsByCallCount: [Int: Error] = [:]
@@ -834,7 +836,7 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
     func getLikedSongsContinuation() async throws -> LikedSongsResponse? {
         self.getLikedSongsContinuationCalled = true
         self.getLikedSongsContinuationCallCount += 1
-        if let error = shouldThrowError {
+        if let error = shouldThrowError ?? likedSongsContinuationError {
             throw error
         }
         guard self._likedSongsContinuationIndex < self.likedSongsContinuationSongs.count else {

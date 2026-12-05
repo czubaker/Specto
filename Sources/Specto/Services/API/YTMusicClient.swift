@@ -1728,7 +1728,7 @@ final class YTMusicClient: YTMusicClientProtocol {
         if self.usesGuestLibrary {
             return try await self.guestCreatePlaylist(title: title, description: description, videoIds: videoIds)
         }
-        self.logger.info("Creating playlist: \(title, privacy: .public)")
+        self.logger.info("Creating playlist: \(title, privacy: .private)")
 
         var body: [String: Any] = [
             "title": title,
@@ -1743,7 +1743,8 @@ final class YTMusicClient: YTMusicClientProtocol {
             body["videoIds"] = videoIds
         }
 
-        let data = try await self.request("playlist/create", body: body)
+        // Sent once: a retry after a lost response could create the playlist twice.
+        let data = try await self.request("playlist/create", body: body, retryPolicy: .once)
         guard let playlistId = PlaylistParser.parseCreatedPlaylistId(data) else {
             throw YTMusicError.parseError(message: "Missing playlist ID in create playlist response")
         }
@@ -2170,7 +2171,8 @@ final class YTMusicClient: YTMusicClientProtocol {
         ttl: TimeInterval? = nil,
         bypassCache: Bool = false,
         authPolicy explicitAuthPolicy: RequestAuthPolicy? = nil,
-        allowGuestAuthentication: Bool = false
+        allowGuestAuthentication: Bool = false,
+        retryPolicy: RetryPolicy = .default
     ) async throws -> [String: Any] {
         // Account and guest-mode transitions invalidate the shared API cache.
         // Capture cache generation and logical request order before any auth or
@@ -2215,7 +2217,7 @@ final class YTMusicClient: YTMusicClientProtocol {
         }
 
         // Execute with retry policy.
-        let json = try await RetryPolicy.default.execute { [self] in
+        let json = try await retryPolicy.execute { [self] in
             try await self.performRequest(
                 endpoint,
                 fullBody: fullBody,

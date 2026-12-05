@@ -1118,3 +1118,6 @@
 "The Guest’s library can’t be changed now, because its file on this Mac couldn’t be read." = "目前無法更改訪客的音樂庫，因為無法讀取其在此 Mac 上的檔案。";
 "No YouTube data was found in what you chose." = "在你選擇的內容中找不到 YouTube 資料。";
 "Library Songs" = "音樂庫歌曲";
+"The Guest’s library was updated." = "訪客的音樂庫已更新。";
+"The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "目前無法匯出訪客的音樂庫，因為無法讀取其在此 Mac 上的檔案。";
+"The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "建立「%@」時連線中斷，因此它可能已在 YouTube 上。Specto 不會再次傳送它。請在 YouTube 上檢查你的播放清單，然後再次加入訪客的音樂庫以傳送其餘內容。";

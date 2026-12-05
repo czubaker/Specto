@@ -127,6 +127,75 @@ struct TakeoutImporterTests {
         #expect(result.library.playlists.isEmpty)
     }
 
+    @Test("Special lists with translated titles are recognized by their playlist IDs")
+    func translatedSpecialPlaylists() {
+        let header = "ID videa,Časová značka vytvoření videa v playlistu\n"
+        let result = self.read([
+            self.file("playlisty.csv", """
+            ID playlistu,Přidávat nová videa nahoru,Název playlistu (původní),Jazyk názvu,Vytvořeno,Aktualizováno,Pořadí,Viditelnost
+            LLaaaaaaaaaaaaaaaaaaaaaa,False,Líbí se mi,cs,2023-02-10T00:00:00+00:00,2024-03-02T00:00:00+00:00,Manual,Private
+            WL,False,Zhlédnout později,cs,2023-02-10T00:00:00+00:00,2024-03-02T00:00:00+00:00,Manual,Private
+            LM,False,Oblíbená hudba,cs,2023-02-10T00:00:00+00:00,2024-03-02T00:00:00+00:00,Manual,Private
+            PLtest0000000000000021,False,Výlet,cs,2023-02-10T00:00:00+00:00,2024-03-02T00:00:00+00:00,Manual,Private
+            """),
+            self.file("Výlet-videa.csv", header + "vid00000009,2024-03-01T10:00:00Z\n"),
+            self.file("Líbí se mi-videa.csv", header + "vid00000004,2024-03-01T10:00:00Z\n"),
+            self.file("Zhlédnout později-videa.csv", header + "vid00000005,2024-03-01T10:00:00Z\n"),
+            self.file("Oblíbená hudba-videa.csv", header + "vid00000006,2024-03-01T10:00:00Z\n"),
+            // An older export's file names Watch Later in its details row.
+            self.file("Später ansehen.csv", """
+            Playlist-ID,Kanal-ID,Erstellt,Aktualisiert,Titel,Beschreibung,Sichtbarkeit
+            WLaaaaaaaaaaaaaaaaaaaaaa,UCaaaaaaaaaaaaaaaaaaaaa1,2019-01-01 00:00:00 UTC,2019-01-02 00:00:00 UTC,Später ansehen,,Private
+
+            Video-ID,Hinzugefügt
+            vid00000008,2019-01-01 12:00:00 UTC
+            """),
+        ])
+
+        #expect(result.library.likedVideos.map(\.video.videoId) == ["vid00000004"])
+        #expect(Set(result.library.watchLater.map(\.video.videoId)) == ["vid00000005", "vid00000008"])
+        #expect(result.library.likedSongs.map(\.song.videoId) == ["vid00000006"])
+        // The list names the playlist, so the file's translated ending goes.
+        #expect(result.library.playlists.map(\.title) == ["Výlet"])
+        #expect(result.library.playlists.map(\.id) == [GuestPlaylistID.prefix + "takeout-PLtest0000000000000021"])
+    }
+
+    @Test("Same-titled playlists in two exports keep their own IDs")
+    func sameTitleInTwoExports() {
+        let listing = { (id: String) in
+            """
+            Playlist ID,Add new videos to top,Playlist Title (Original),Playlist Title (Original Language),Playlist Create Timestamp,Playlist Update Timestamp,Playlist Video Order,Playlist Visibility
+            \(id),False,Gym,en,2023-02-10T00:00:00+00:00,2024-03-02T00:00:00+00:00,Manual,Private
+            """
+        }
+        let videos = "Video ID,Playlist Video Creation Timestamp\n"
+        let result = self.read([
+            TakeoutImporter.SourceFile(name: "playlists.csv", data: Data(listing("PLtest0000000000000011").utf8), folder: "a"),
+            TakeoutImporter.SourceFile(name: "Gym-videos.csv", data: Data((videos + "vid00000011,2024-03-01T10:00:00Z\n").utf8), folder: "a"),
+            TakeoutImporter.SourceFile(name: "playlists.csv", data: Data(listing("PLtest0000000000000012").utf8), folder: "b"),
+            TakeoutImporter.SourceFile(name: "Gym-videos.csv", data: Data((videos + "vid00000012,2024-03-01T10:00:00Z\n").utf8), folder: "b"),
+        ])
+
+        let byID = Dictionary(uniqueKeysWithValues: result.library.playlists.map { ($0.id, $0.entries.map(\.song.videoId)) })
+        #expect(byID == [
+            GuestPlaylistID.prefix + "takeout-PLtest0000000000000011": ["vid00000011"],
+            GuestPlaylistID.prefix + "takeout-PLtest0000000000000012": ["vid00000012"],
+        ])
+    }
+
+    @Test("Same-titled playlists without IDs are imported separately")
+    func sameTitleWithoutIDs() {
+        let videos = "Video ID,Playlist Video Creation Timestamp\n"
+        let result = self.read([
+            TakeoutImporter.SourceFile(name: "Gym-videos.csv", data: Data((videos + "vid00000011,2024-03-01T10:00:00Z\n").utf8), folder: "a"),
+            TakeoutImporter.SourceFile(name: "Gym-videos.csv", data: Data((videos + "vid00000012,2024-03-01T10:00:00Z\n").utf8), folder: "b"),
+        ])
+
+        #expect(result.library.playlists.count == 2)
+        #expect(Set(result.library.playlists.map(\.id)).count == 2)
+        #expect(result.library.playlists.map(\.title) == ["Gym", "Gym"])
+    }
+
     @Test("An older export's playlist file, details above its videos, is read")
     func olderPlaylistFile() {
         let result = self.read([self.file("Mix.csv", """
@@ -317,6 +386,23 @@ struct TakeoutImporterTests {
         #expect(result.library.channels.map(\.channelId) == ["UCaaaaaaaaaaaaaaaaaaaaa1"])
     }
 
+    @Test("A file that can't be read is counted")
+    func unreadableFilesAreCounted() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: root.appendingPathComponent("locked.csv").path)
+            try? FileManager.default.removeItem(at: root)
+        }
+        let locked = root.appendingPathComponent("locked.csv")
+        try Data("Video ID,Playlist Video Creation Timestamp\n".utf8).write(to: locked)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: locked.path)
+
+        let result = TakeoutImporter.read(urls: [root], destination: .music, librarySongsTitle: "Library Songs", now: self.now)
+
+        #expect(result.skippedFiles == 1)
+    }
+
     // MARK: - IDs
 
     @Test("IDs and dates are recognized as Takeout writes them")
@@ -326,6 +412,10 @@ struct TakeoutImporterTests {
         #expect(TakeoutImporter.isChannelID("UCaaaaaaaaaaaaaaaaaaaaa1"))
         #expect(!TakeoutImporter.isChannelID("PLaaaaaaaaaaaaaaaaaaaaa1"))
         #expect(TakeoutImporter.isPlaylistID("PLtest0000000000000001"))
+        #expect(TakeoutImporter.isPlaylistID("LM"))
+        #expect(TakeoutImporter.specialList(forPlaylistID: "LLaaaaaaaaaaaaaaaaaaaaaa") == .likedVideos)
+        #expect(TakeoutImporter.specialList(forPlaylistID: "WL") == .watchLater)
+        #expect(TakeoutImporter.specialList(forPlaylistID: "PLtest0000000000000001") == nil)
         #expect(TakeoutImporter.date(from: "2024-03-01T10:00:00+00:00") != nil)
         #expect(TakeoutImporter.date(from: "2024-03-01T10:00:00.5Z") != nil)
         #expect(TakeoutImporter.date(from: "2024-03-01 10:00:00 UTC") == TakeoutImporter.date(from: "2024-03-01T10:00:00Z"))

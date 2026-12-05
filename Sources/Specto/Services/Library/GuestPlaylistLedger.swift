@@ -8,8 +8,10 @@ import Foundation
 /// Stop, after signing in again, or after a copy from the same account
 /// doesn't make duplicates there.
 ///
-/// Accounts are keyed by their opaque content scope ID, never by an account
-/// ID or email. The values are the Guest's local playlist IDs.
+/// Accounts are keyed by their durable scope ID, the opaque one their
+/// favorites use, which lasts across launches and sign-ins; never by an
+/// account ID or email. Transfers wait until the account has one. The values
+/// are the Guest's local playlist IDs.
 struct GuestPlaylistLedger {
     static let defaultsKey = "guestLibrary.playlistsOnAccounts"
 

@@ -1120,3 +1120,6 @@
 "The Guest’s library can’t be changed now, because its file on this Mac couldn’t be read." = "이 Mac에 있는 파일을 읽을 수 없어 지금은 게스트 보관함을 변경할 수 없습니다.";
 "No YouTube data was found in what you chose." = "선택한 항목에서 YouTube 데이터를 찾지 못했습니다.";
 "Library Songs" = "보관함 노래";
+"The Guest’s library was updated." = "게스트 보관함이 업데이트되었습니다.";
+"The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "이 Mac에 있는 파일을 읽을 수 없어 지금은 게스트 보관함을 내보낼 수 없습니다.";
+"The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "“%@”을(를) 만드는 중에 연결이 끊어져 이미 YouTube에 있을 수 있습니다. Specto는 이를 다시 보내지 않습니다. YouTube에서 재생목록을 확인한 다음, 나머지를 보내려면 게스트 보관함을 다시 추가하세요.";

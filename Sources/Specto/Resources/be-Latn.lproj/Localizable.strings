@@ -1120,3 +1120,6 @@
 "The Guest’s library can’t be changed now, because its file on this Mac couldn’t be read." = "Biblijateku Hościa zaraz nielha źmianić: nie ŭdałosia pračytać jaje fajł na hetym Mac.";
 "No YouTube data was found in what you chose." = "U vybranym nie znojdziena danych YouTube.";
 "Library Songs" = "Pieśni z biblijateki";
+"The Guest’s library was updated." = "Biblijateka Hościa abnoŭlena.";
+"The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "Biblijateku Hościa zaraz nielha ekspartavać: nie ŭdałosia pračytać jaje fajł na hetym Mac.";
+"The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "Złučeńnie pierarvałasia, kali stvarałasia «%@», tamu jon užo moža być na YouTube. Specto nie budzie adpraŭlać jaho znoŭ. Praviercie svaje płejlisty na YouTube, potym znoŭ dadajcie biblijateku Hościa, kab adpravić astatniaje.";

@@ -131,7 +131,8 @@ struct GuestLibraryUploader {
     var pause: Duration = .milliseconds(250)
     /// Called with the number of items handled so far.
     var progress: @MainActor (Int) -> Void = { _ in }
-    /// Called with a Guest playlist's ID once the account has it.
+    /// Called with a Guest playlist's ID once the account has it, or may
+    /// have it, so it isn't sent to the account again.
     var playlistCreated: @MainActor (String) -> Void = { _ in }
 
     struct Result: Equatable {
@@ -141,6 +142,9 @@ struct GuestLibraryUploader {
             case stopped
             /// The session expired; signing in again lets the rest be sent.
             case signInRequired
+            /// The connection dropped after the playlist with this title was
+            /// sent, so YouTube may have created it. It isn't sent again.
+            case playlistMayExist(title: String)
         }
 
         var sent = 0
@@ -155,21 +159,37 @@ struct GuestLibraryUploader {
                 result.outcome = .stopped
                 break
             }
+            let attempt = Attempt()
             do {
                 try await LibraryMutationActions.withAccountBoundaryTracking {
-                    try await self.perform(item)
+                    do {
+                        try await self.perform(item)
+                    } catch YTMusicError.authExpired {
+                        attempt.sessionExpired = true
+                        throw YTMusicError.authExpired
+                    }
                 }
                 result.sent += 1
-                if case let .createPlaylist(guestPlaylistId, _, _, _) = item {
-                    self.playlistCreated(guestPlaylistId)
-                }
             } catch {
+                // An expired session begins an account boundary itself, which
+                // turns the client's error into a cancellation; it still asks
+                // for a new sign-in rather than saying the transfer stopped.
+                if attempt.sessionExpired, !Task.isCancelled {
+                    result.outcome = .signInRequired
+                    break
+                }
                 if error is CancellationError || Task.isCancelled || !self.isCurrent() {
                     result.outcome = .stopped
                     break
                 }
                 if case .authExpired = error as? YTMusicError {
                     result.outcome = .signInRequired
+                    break
+                }
+                if case let .createPlaylist(guestPlaylistId, title, _, _) = item, Self.mayHaveTakenEffect(error) {
+                    // Resending could make a second copy; the person checks instead.
+                    self.playlistCreated(guestPlaylistId)
+                    result.outcome = .playlistMayExist(title: title)
                     break
                 }
                 result.failed += 1
@@ -193,17 +213,44 @@ struct GuestLibraryUploader {
         return result
     }
 
+    /// What one request ran into, kept past the account check that follows it.
+    @MainActor
+    private final class Attempt {
+        var sessionExpired = false
+    }
+
+    /// Whether a request that failed may still have reached YouTube and taken
+    /// effect: the connection timed out or dropped after it was sent, or the
+    /// response couldn't be read.
+    static func mayHaveTakenEffect(_ error: any Error) -> Bool {
+        let underlying: any Error
+        switch error as? YTMusicError {
+        case .parseError:
+            return true
+        case let .networkError(networkError):
+            underlying = networkError
+        default:
+            underlying = error
+        }
+        guard let urlError = underlying as? URLError else { return false }
+        return [.timedOut, .networkConnectionLost, .badServerResponse, .cannotParseResponse].contains(urlError.code)
+    }
+
     private func perform(_ item: GuestLibraryUploadItem) async throws {
         switch item {
         case let .likeSong(videoId):
             try await self.musicClient.rateSong(videoId: videoId, rating: .like)
-        case let .createPlaylist(_, title, description, videoIds):
+        case let .createPlaylist(guestPlaylistId, title, description, videoIds):
             _ = try await self.musicClient.createPlaylist(
                 title: title,
                 description: description,
                 privacyStatus: .private,
                 videoIds: videoIds
             )
+            // Recorded before the account check that follows the call, so a
+            // Stop or account change landing now can't lose a playlist the
+            // account already has.
+            self.playlistCreated(guestPlaylistId)
         case let .savePlaylist(playlistId):
             try await self.musicClient.subscribeToPlaylist(playlistId: playlistId)
         case let .subscribeToArtist(channelId):

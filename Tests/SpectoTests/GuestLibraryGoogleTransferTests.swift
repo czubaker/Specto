@@ -2,6 +2,8 @@ import Foundation
 import Testing
 @testable import Specto
 
+// MARK: - GuestLibraryGoogleTransferTests
+
 /// Copying a Google account's library into the Guest and sending the Guest's
 /// to the account (ADR-0072). Nothing here reaches Google: the clients are
 /// mocks.
@@ -120,6 +122,39 @@ struct GuestLibraryGoogleTransferTests {
         #expect(result.failures == 1)
         #expect(result.library.likedSongs.map(\.song.videoId) == ["a"])
         #expect(result.library.playlists.isEmpty)
+    }
+
+    @Test("Likes from pages already read are kept when a later page fails")
+    func copyKeepsLoadedLikes() async throws {
+        let music = MockYTMusicClient()
+        music.likedSongs = [self.song("a"), self.song("b")]
+        music.likedSongsContinuationSongs = [[self.song("c")]]
+        music.likedSongsContinuationError = YTMusicError.networkError(underlying: URLError(.timedOut))
+        let copier = GoogleLibraryCopier(musicClient: music, videoClient: MockYouTubeClient(), isCurrent: { true }, now: { self.day })
+
+        let result = try await copier.copy()
+
+        #expect(result.library.likedSongs.map(\.song.videoId) == ["a", "b"])
+        #expect(result.failures == 1)
+    }
+
+    @Test("A playlist YouTube Music can't read is copied from YouTube")
+    func copyFallsBackToYouTube() async throws {
+        let music = MockYTMusicClient()
+        // No tracks for it, so reading it from YouTube Music fails.
+        music.libraryPlaylists = [self.playlist("PLboth", canDelete: true)]
+        let youtube = MockYouTubeClient()
+        youtube.userPlaylists = [YouTubePlaylist(playlistId: "PLboth", title: "Both")]
+        youtube.playlistDetailsByID = [
+            "PLboth": YouTubePlaylistDetail(playlist: YouTubePlaylist(playlistId: "PLboth", title: "Both"), videos: [self.video("v9")]),
+        ]
+        let copier = GoogleLibraryCopier(musicClient: music, videoClient: youtube, isCurrent: { true }, now: { self.day })
+
+        let result = try await copier.copy()
+
+        #expect(result.failures == 1)
+        #expect(result.library.videoPlaylists.map(\.id) == [GuestPlaylistID.prefix + "google-PLboth"])
+        #expect(result.library.videoPlaylists.first?.entries.map(\.video.videoId) == ["v9"])
     }
 
     @Test("Copying stops once the account changes")
@@ -380,28 +415,35 @@ struct GuestLibraryGoogleTransferTests {
         guestLibrary.replace(library: self.guestLibrary(), history: GuestHistorySnapshot())
         let music = MockYTMusicClient()
         let youtube = MockYouTubeClient()
+        let (ledger, cleanup) = try self.makeLedger()
+        defer { cleanup() }
         let model = LibraryTransferViewModel(
             guestLibrary: guestLibrary,
             authService: authService,
             musicClient: music,
             videoClient: youtube,
             takeoutDestination: .music,
+            accountScopeID: { "scope-a" },
+            ledger: ledger,
             uploadPause: .zero
         )
 
         model.prepareUpload()
-        #expect(model.pendingUpload?.items.count == 12)
+        let pending = try #require(model.pendingUpload)
+        #expect(pending.plan.items.count == 12)
+        #expect(pending.accountScopeID == "scope-a")
         #expect(music.rateSongVideoIds.isEmpty)
         #expect(youtube.ratedVideos.isEmpty)
 
         model.cancelUpload()
-        model.confirmUpload()
         await model.waitUntilIdle()
+        #expect(model.pendingUpload == nil)
         #expect(music.rateSongVideoIds.isEmpty)
         #expect(model.outcome == nil)
 
-        model.prepareUpload()
-        model.confirmUpload()
+        // The alert hands over the plan it showed, even after its binding
+        // cleared the pending one.
+        model.confirmUpload(pending)
         await model.waitUntilIdle()
         #expect(music.rateSongVideoIds == ["old", "new"])
         #expect(model.outcome == .sent(GuestLibraryUploader.Result(sent: 12, failed: 0, outcome: .finished)))
@@ -430,26 +472,26 @@ struct GuestLibraryGoogleTransferTests {
         )
 
         model.prepareUpload()
-        model.confirmUpload()
+        try model.confirmUpload(#require(model.pendingUpload))
         await model.waitUntilIdle()
         #expect(music.createPlaylistCalls.count == 2)
 
         model.prepareUpload()
-        #expect(model.pendingUpload?.items.contains {
+        #expect(model.pendingUpload?.plan.items.contains {
             if case .createPlaylist = $0 {
                 true
             } else {
                 false
             }
         } == false)
-        model.confirmUpload()
+        try model.confirmUpload(#require(model.pendingUpload))
         await model.waitUntilIdle()
         #expect(music.createPlaylistCalls.count == 2)
 
         // Another account doesn't have them yet.
         scope.id = "scope-b"
         model.prepareUpload()
-        #expect(model.pendingUpload?.counts.playlists == 4)
+        #expect(model.pendingUpload?.plan.counts.playlists == 4)
         model.cancelUpload()
     }
 
@@ -484,8 +526,107 @@ struct GuestLibraryGoogleTransferTests {
 
         scope.id = "scope-b"
         model.prepareUpload()
-        #expect(model.pendingUpload?.counts.playlists == 1)
+        #expect(model.pendingUpload?.plan.counts.playlists == 1)
         model.cancelUpload()
+    }
+
+    @Test("Copying and sending wait until the account has a durable key")
+    func googleTransfersNeedADurableKey() async throws {
+        let authService = try await self.signedInAuthService()
+        let guestLibrary = GuestLibrary(store: GuestLibraryStore(directory: nil))
+        guestLibrary.replace(library: self.guestLibrary(), history: GuestHistorySnapshot())
+        let music = MockYTMusicClient()
+        let (ledger, cleanup) = try self.makeLedger()
+        defer { cleanup() }
+        let scope = Scope(nil)
+        let model = LibraryTransferViewModel(
+            guestLibrary: guestLibrary,
+            authService: authService,
+            musicClient: music,
+            videoClient: MockYouTubeClient(),
+            takeoutDestination: .music,
+            accountScopeID: { scope.id },
+            ledger: ledger,
+            uploadPause: .zero
+        )
+
+        #expect(model.hasGoogleAccount)
+        #expect(!model.canCopyFromGoogle)
+        #expect(!model.canSendToGoogle)
+        model.prepareUpload()
+        model.copyFromGoogle()
+        await model.waitUntilIdle()
+        #expect(model.pendingUpload == nil)
+        #expect(!music.getLikedSongsCalled)
+
+        scope.id = "scope-a"
+        #expect(model.canCopyFromGoogle)
+        #expect(model.canSendToGoogle)
+        model.prepareUpload()
+        #expect(model.pendingUpload?.accountScopeID == "scope-a")
+
+        // Confirming after the account's key changed sends nothing.
+        let pending = try #require(model.pendingUpload)
+        scope.id = "scope-b"
+        model.confirmUpload(pending)
+        await model.waitUntilIdle()
+        #expect(music.rateSongVideoIds.isEmpty)
+        #expect(model.outcome == .stopped)
+    }
+
+    @Test("Export refuses a library whose file couldn't be read, and writes an empty one that loaded")
+    func exportNeedsAReadableLibrary() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let damaged = directory.appendingPathComponent("damaged", isDirectory: true)
+        try FileManager.default.createDirectory(at: damaged, withIntermediateDirectories: true)
+        try Data("not json".utf8).write(to: damaged.appendingPathComponent("library.json"))
+        let backup = directory.appendingPathComponent("backup.json")
+        try Data("earlier backup".utf8).write(to: backup)
+        let authService = AuthService(webKitManager: WebKitManager.makeTestInstance())
+        func model(_ library: GuestLibrary) -> LibraryTransferViewModel {
+            LibraryTransferViewModel(
+                guestLibrary: library,
+                authService: authService,
+                musicClient: MockYTMusicClient(),
+                videoClient: MockYouTubeClient(),
+                takeoutDestination: .music
+            )
+        }
+
+        let refused = model(GuestLibrary(store: GuestLibraryStore(directory: damaged)))
+        refused.exportLibrary(to: backup)
+        #expect(refused.outcome == .failed(.libraryUnreadable))
+        #expect(try Data(contentsOf: backup) == Data("earlier backup".utf8))
+
+        let empty = model(GuestLibrary(store: GuestLibraryStore(directory: nil)))
+        empty.exportLibrary(to: backup)
+        #expect(empty.outcome == .exported)
+        #expect(try GuestLibraryArchive.decode(Data(contentsOf: backup)).library == GuestLibrarySnapshot())
+    }
+
+    @Test("An import that only changes what's there says the library was updated")
+    func importThatOnlyChanges() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("library.json")
+        var dislikes = GuestLibrarySnapshot()
+        dislikes.dislikedVideoIds = ["a"]
+        try GuestLibraryArchive(library: dislikes, history: GuestHistorySnapshot(), exportedAt: self.day).encoded().write(to: url)
+        let model = LibraryTransferViewModel(
+            guestLibrary: GuestLibrary(store: GuestLibraryStore(directory: nil)),
+            authService: AuthService(webKitManager: WebKitManager.makeTestInstance()),
+            musicClient: MockYTMusicClient(),
+            videoClient: MockYouTubeClient(),
+            takeoutDestination: .music
+        )
+
+        model.importLibrary(from: url)
+        #expect(model.outcome == .added(GuestLibraryCounts(), changed: true, failures: 0, hasHTMLHistory: false))
+        model.importLibrary(from: url)
+        #expect(model.outcome == .added(GuestLibraryCounts(), changed: false, failures: 0, hasHTMLHistory: false))
     }
 
     @Test("Without a Google account, nothing can be copied or sent")
@@ -522,18 +663,22 @@ struct GuestLibraryGoogleTransferTests {
         guestLibrary.setRating(.like, song: self.song("mine"))
         let music = MockYTMusicClient()
         music.likedSongs = [self.song("a"), self.song("mine")]
+        let (ledger, cleanup) = try self.makeLedger()
+        defer { cleanup() }
         let model = LibraryTransferViewModel(
             guestLibrary: guestLibrary,
             authService: authService,
             musicClient: music,
             videoClient: MockYouTubeClient(),
-            takeoutDestination: .music
+            takeoutDestination: .music,
+            accountScopeID: { "scope-a" },
+            ledger: ledger
         )
 
         model.copyFromGoogle()
         await model.waitUntilIdle()
 
-        #expect(model.outcome == .added(GuestLibraryCounts(likedSongs: 1), failures: 0, hasHTMLHistory: false))
+        #expect(model.outcome == .added(GuestLibraryCounts(likedSongs: 1), changed: true, failures: 0, hasHTMLHistory: false))
         #expect(Set(guestLibrary.snapshot.likedSongs.map(\.song.videoId)) == ["a", "mine"])
         #expect(model.guestCounts.likedSongs == 2)
     }
@@ -566,7 +711,7 @@ struct GuestLibraryGoogleTransferTests {
 
         #expect(exporter.outcome == .exported)
         #expect(target.snapshot == source.snapshot)
-        if case let .added(counts, _, _) = importer.outcome {
+        if case let .added(counts, _, _, _) = importer.outcome {
             #expect(counts == GuestLibraryCounts(library: source.snapshot))
         } else {
             Issue.record("Expected an import, got \(String(describing: importer.outcome))")
@@ -575,5 +720,114 @@ struct GuestLibraryGoogleTransferTests {
         try Data(#"{"format":"something-else"}"#.utf8).write(to: url)
         importer.importLibrary(from: url)
         #expect(importer.outcome == .failed(.notALibraryFile))
+    }
+}
+
+// MARK: - Interrupted sends
+
+extension GuestLibraryGoogleTransferTests {
+    @Test("A playlist whose create timed out isn't sent again, and sending stops")
+    func timedOutCreateStops() async {
+        let music = MockYTMusicClient()
+        music.shouldThrowError = YTMusicError.networkError(underlying: URLError(.timedOut))
+        let youtube = MockYouTubeClient()
+        var library = GuestLibrarySnapshot()
+        library.playlists = [GuestPlaylist(
+            id: GuestPlaylistID.prefix + "road",
+            title: "Road Trip",
+            description: nil,
+            createdAt: self.day,
+            updatedAt: self.day,
+            entries: [GuestPlaylist.Entry(id: "e1", song: self.song("old"), addedAt: self.day)]
+        )]
+        library.likedVideos = [GuestVideoEntry(video: GuestVideo(self.video("v1")), addedAt: self.day)]
+        var recorded: [String] = []
+        let uploader = GuestLibraryUploader(
+            musicClient: music,
+            videoClient: youtube,
+            isCurrent: { true },
+            pause: .zero,
+            playlistCreated: { recorded.append($0) }
+        )
+
+        let result = await uploader.send(GuestLibraryUploadPlan(library: library))
+
+        #expect(result == GuestLibraryUploader.Result(sent: 0, failed: 0, outcome: .playlistMayExist(title: "Road Trip")))
+        #expect(music.createPlaylistCalls.count == 1)
+        #expect(recorded == [GuestPlaylistID.prefix + "road"])
+        #expect(youtube.ratedVideos.isEmpty)
+    }
+
+    @Test("Only a lost or unreadable response leaves a request's outcome unknown")
+    func unknownOutcomes() {
+        #expect(GuestLibraryUploader.mayHaveTakenEffect(YTMusicError.networkError(underlying: URLError(.timedOut))))
+        #expect(GuestLibraryUploader.mayHaveTakenEffect(YTMusicError.networkError(underlying: URLError(.networkConnectionLost))))
+        #expect(GuestLibraryUploader.mayHaveTakenEffect(YTMusicError.parseError(message: "Missing playlist ID")))
+        #expect(!GuestLibraryUploader.mayHaveTakenEffect(YTMusicError.networkError(underlying: URLError(.notConnectedToInternet))))
+        #expect(!GuestLibraryUploader.mayHaveTakenEffect(YTMusicError.apiError(message: "HTTP 400", code: 400)))
+        #expect(RetryPolicy.once.maxAttempts == 1)
+    }
+
+    @Test("A session that expires mid-send asks for a new sign-in, not Stopped")
+    func sessionExpiryAsksForSignIn() async {
+        let music = MockYTMusicClient()
+        music.beforeRateSongReturn = { @MainActor _, _ in
+            // Expiring the session begins an account boundary before the
+            // client throws, as AuthService.sessionExpired() does.
+            LibraryMutationActions.beginAccountBoundary()
+            LibraryMutationActions.endAccountBoundary()
+        }
+        music.rateSongErrors = [YTMusicError.authExpired]
+        var library = GuestLibrarySnapshot()
+        library.likedSongs = ["a", "b"].map { GuestLikedSong(song: self.song($0), likedAt: self.day) }
+        let generation = LibraryMutationActions.currentAccountBoundaryGeneration
+        let uploader = GuestLibraryUploader(
+            musicClient: music,
+            videoClient: MockYouTubeClient(),
+            isCurrent: { LibraryMutationActions.isAccountBoundaryCurrent(generation) },
+            pause: .zero
+        )
+
+        let result = await uploader.send(GuestLibraryUploadPlan(library: library))
+        await LibraryMutationActions.awaitAccountBoundaryDrain()
+
+        #expect(result == GuestLibraryUploader.Result(sent: 0, failed: 0, outcome: .signInRequired))
+        #expect(music.rateSongVideoIds.count == 1)
+    }
+
+    @Test("A playlist YouTube creates as the account changes is still recorded")
+    func createdAsTheAccountChangesIsRecorded() async {
+        let music = MockYTMusicClient()
+        music.beforeCreatePlaylistReturn = {
+            // An account switch begins while YouTube creates the playlist.
+            LibraryMutationActions.beginAccountBoundary()
+            LibraryMutationActions.endAccountBoundary()
+        }
+        let youtube = MockYouTubeClient()
+        var library = GuestLibrarySnapshot()
+        library.playlists = [GuestPlaylist(
+            id: GuestPlaylistID.prefix + "road",
+            title: "Road Trip",
+            description: nil,
+            createdAt: self.day,
+            updatedAt: self.day,
+            entries: [GuestPlaylist.Entry(id: "e1", song: self.song("old"), addedAt: self.day)]
+        )]
+        library.likedVideos = [GuestVideoEntry(video: GuestVideo(self.video("v1")), addedAt: self.day)]
+        var recorded: [String] = []
+        let uploader = GuestLibraryUploader(
+            musicClient: music,
+            videoClient: youtube,
+            isCurrent: { true },
+            pause: .zero,
+            playlistCreated: { recorded.append($0) }
+        )
+
+        let result = await uploader.send(GuestLibraryUploadPlan(library: library))
+        await LibraryMutationActions.awaitAccountBoundaryDrain()
+
+        #expect(result.outcome == .stopped)
+        #expect(recorded == [GuestPlaylistID.prefix + "road"])
+        #expect(youtube.ratedVideos.isEmpty)
     }
 }
