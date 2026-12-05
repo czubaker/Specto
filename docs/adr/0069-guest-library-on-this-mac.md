@@ -97,7 +97,10 @@ sync with a phone.
   YouTube, likes, Watch Later, subscriptions, saved playlists, and History
   with resume work.
 - The Guest's library lives only on this Mac. Moving it to another Mac or into
-  a Google account needs the export and transfer that come later.
+  a Google account needs the export and transfer that come later. *Amended
+  2026-12-05:* Move Library exports and imports it, reads Google Takeout,
+  and copies between the Guest and a Google account
+  ([ADR-0072](0072-moving-the-guest-library.md)).
 - The Guest's requests still carry no cookies and its playback still uses a
   temporary WebKit store (ADR-0024). That makes it harder for YouTube to tie
   the Guest to a Google account or to an earlier launch, but doesn't rule it
@@ -108,7 +111,9 @@ sync with a phone.
 - The app doesn't create YouTube playlists for any account yet, so the
   Guest's Save menu lists Watch Later and any own playlists without a New
   Playlist entry. The library keeps own YouTube playlists for import and a
-  later create action.
+  later create action. *Amended 2026-12-05:* adding the Guest's library to
+  a Google account creates its own playlists there as private playlists
+  ([ADR-0072](0072-moving-the-guest-library.md)).
 - The Guest's subscriptions feed is empty until feeds built from its
   subscriptions arrive. *Amended 2026-12-05:* they did, in
   [ADR-0071](0071-guest-feeds.md).

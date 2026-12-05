@@ -83,6 +83,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
 
     @State private var showLoginSheet = false
     @State private var showAddAccountSheet = false
+    @State private var showMoveLibrarySheet = false
     @State private var profileSwitchFailurePresented = false
     @State private var playerBarCustomization = PlayerBarCustomization.shared
     @State private var isCommandBarPresented = false
@@ -303,6 +304,20 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                 Task { await self.profileManager.addProfile(archive: archive) }
             }
         }
+        .sheet(isPresented: self.$showMoveLibrarySheet) {
+            LibraryTransferSheet(
+                model: LibraryTransferViewModel(
+                    guestLibrary: .shared,
+                    authService: self.authService,
+                    musicClient: self.client,
+                    videoClient: self.youtubeClient,
+                    takeoutDestination: self.settings.appSource == .video ? .video : .music,
+                    // Durable across launches, and nil until the account is resolved.
+                    accountScopeID: { [accountService] in accountService.currentFavoritesScopeID }
+                ),
+                accountName: self.authService.hasPersonalAccount ? self.accountService.currentAccount?.name : nil
+            )
+        }
         .sheet(isPresented: self.$playerBarCustomization.isPresented) {
             PlayerBarCustomizationSheet(source: self.playerBarCustomization.source)
         }
@@ -371,6 +386,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             || self.showLoginSheet
             || self.playerBarCustomization.isPresented
             || self.isCommandBarPresented
+            || self.showMoveLibrarySheet
     }
 
     private var podcastsProbeTaskID: PodcastsProbeTaskID? {
@@ -990,6 +1006,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             Task { await self.profileManager.switchToProfile(id: id) }
         case .addProfile:
             self.showAddAccountSheet = true
+        case .moveLibrary:
+            self.showMoveLibrarySheet = true
         case .guestMode:
             Task { await self.authService.enterGuestMode() }
         case .signOut:

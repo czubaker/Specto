@@ -123,12 +123,23 @@ struct AccountMenuContentTests {
         #expect(Self.isOn(.guestMode, in: state) == true)
         #expect(Self.isOn(.switchAccount(id: "primary"), in: state) == false)
         #expect(Self.actions(state).contains(.signOut))
+        #expect(Self.actions(state).contains(.moveLibrary))
     }
 
-    @Test("Signed out, the account part is Sign In alone")
+    @Test("Move Library is offered with a Google account too, and waits while an account switches")
+    func moveLibraryWithAnAccount() {
+        let state = AccountMenuState(account: .personal(current: Self.primary, isLoading: false, failedToLoad: false), accounts: [Self.primary])
+        let actions = Self.actions(state)
+        #expect(actions.firstIndex(of: .moveLibrary).map { $0 < (actions.firstIndex(of: .signOut) ?? 0) } == true)
+
+        let switching = AccountMenuState(account: .guest, isSwitchingProfiles: true)
+        #expect(Self.isEnabled(.moveLibrary, in: AccountMenuContent.entries(for: switching)) == false)
+    }
+
+    @Test("Signed out, the account part is Sign In, then Move Library")
     func signedOut() {
         let actions = Self.actions(AccountMenuState(account: .signedOut))
-        #expect(actions.first == .signIn)
+        #expect(Array(actions.prefix(2)) == [.signIn, .moveLibrary])
         #expect(!actions.contains(.signOut))
         #expect(!actions.contains(.guestMode))
         #expect(actions.contains(.settings))

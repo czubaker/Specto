@@ -81,6 +81,7 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
     var beforeGetHomeReturn: (@MainActor () async -> Void)?
     var beforeGetHomeContinuationReturn: (@MainActor () async -> Void)?
     var beforeCreatePlaylistReturn: (@MainActor () async -> Void)?
+    var beforeGetLikedSongsReturn: (@MainActor () async -> Void)?
     var beforeSubscribeToPlaylistReturn: (@MainActor (String) async -> Void)?
     var beforeUnsubscribeFromPlaylistReturn: (@MainActor (String) async -> Void)?
     var beforeDeletePlaylistReturn: (@MainActor (String) async -> Void)?
@@ -329,6 +330,8 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
     // MARK: - Error Simulation
 
     var shouldThrowError: Error?
+    /// Thrown by later pages of liked songs only.
+    var likedSongsContinuationError: Error?
 
     /// Per-call getSong errors, keyed by the one-based call ordinal.
     var getSongErrorsByCallCount: [Int: Error] = [:]
@@ -824,6 +827,7 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
     func getLikedSongs() async throws -> LikedSongsResponse {
         self.getLikedSongsCalled = true
         self._likedSongsContinuationIndex = 0
+        await self.beforeGetLikedSongsReturn?()
         if let error = shouldThrowError {
             throw error
         }
@@ -834,7 +838,7 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
     func getLikedSongsContinuation() async throws -> LikedSongsResponse? {
         self.getLikedSongsContinuationCalled = true
         self.getLikedSongsContinuationCallCount += 1
-        if let error = shouldThrowError {
+        if let error = shouldThrowError ?? likedSongsContinuationError {
             throw error
         }
         guard self._likedSongsContinuationIndex < self.likedSongsContinuationSongs.count else {
@@ -1468,6 +1472,7 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
         self.getAddToPlaylistOptionsVideoIds = []
         self.createPlaylistCalls = []
         self.beforeCreatePlaylistReturn = nil
+        self.beforeGetLikedSongsReturn = nil
         self.addSongToPlaylistCalls = []
         self.addToPlaylistMenus = [:]
         self.defaultAddToPlaylistMenu = AddToPlaylistMenu(title: nil, options: [], canCreatePlaylist: false)

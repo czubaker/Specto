@@ -24,6 +24,18 @@ struct AppTourTests {
         TourStep(anchor: anchor, symbol: "circle", title: "Title", message: "Message", revision: revision)
     }
 
+    /// The catalog as 1.4.0 and 1.5.0 shipped it: the account menu's step at
+    /// 1.4.0, before Move Library moved it to 1.6.0.
+    private static var catalogBefore160: [TourStep] {
+        TourCatalog.steps.map { step in
+            var step = step
+            if step.anchor == .accountMenu {
+                step.revision = "1.4.0"
+            }
+            return step
+        }
+    }
+
     /// Waits for the tour's deferred presentation to settle.
     private func settle() async {
         for _ in 0 ..< 20 {
@@ -103,6 +115,26 @@ struct AppTourTests {
         #expect(TourCatalog.step(for: .guestNotifications)?.revision == "1.5.0")
     }
 
+    @Test("An update from 1.5.0 shows the account menu again, for Move Library")
+    func updateFrom150ShowsMoveLibrary() {
+        let plan = TourPlanner.plan(
+            current: "1.6.0",
+            history: .init(lastVersion: "1.5.0"),
+            steps: TourCatalog.steps
+        )
+        #expect(!plan.showsWelcome)
+        #expect(plan.pending == [TourEntry(anchor: .accountMenu, changedIn: "1.6.0")])
+        #expect(TourCatalog.step(for: .accountMenu)?.revision == "1.6.0")
+        #expect(TourCatalog.step(for: .accountMenu)?.message.contains("move your library") == true)
+
+        // Someone coming from 1.4.0 sees it once, with the Guest's inbox.
+        let fromOlder = TourPlanner.plan(current: "1.6.0", history: .init(lastVersion: "1.4.0"), steps: TourCatalog.steps)
+        #expect(fromOlder.pending == [
+            TourEntry(anchor: .accountMenu, changedIn: "1.6.0"),
+            TourEntry(anchor: .guestNotifications, changedIn: "1.5.0"),
+        ])
+    }
+
     @Test("An update from 1.3.2 shows the new account menu and the Guest's History")
     func updateFrom132ShowsAccountMenuAndGuestHistory() {
         let changed = [
@@ -114,7 +146,7 @@ struct AppTourTests {
         let plan = TourPlanner.plan(
             current: "1.4.0",
             history: .init(lastPresentedWhatsNew: "1.3.2"),
-            steps: TourCatalog.steps
+            steps: Self.catalogBefore160
         )
         #expect(!plan.showsWelcome)
         #expect(plan.pending == changed)
@@ -124,12 +156,12 @@ struct AppTourTests {
         let later = TourPlanner.plan(
             current: "1.4.1",
             history: .init(lastPresentedWhatsNew: "1.3.2"),
-            steps: TourCatalog.steps
+            steps: Self.catalogBefore160
         )
         #expect(later.pending == changed)
 
         // Someone already on 1.4.0 isn't shown them again.
-        let again = TourPlanner.plan(current: "1.4.1", history: .init(lastVersion: "1.4.0"), steps: TourCatalog.steps)
+        let again = TourPlanner.plan(current: "1.4.1", history: .init(lastVersion: "1.4.0"), steps: Self.catalogBefore160)
         #expect(again.pending.isEmpty)
     }
 
@@ -195,7 +227,7 @@ struct AppTourTests {
     func updateTo140RunsAccountMenuThenGuestHistory() async {
         let whatsNewStore = WhatsNewVersionStore(defaults: self.defaults)
         whatsNewStore.markPresented("1.3.2")
-        let tour = self.makeTour()
+        let tour = self.makeTour(steps: Self.catalogBefore160)
         tour.prepareForLaunch(isFreshInstall: false, currentVersion: "1.4.0", whatsNewStore: whatsNewStore)
         #expect(!tour.showsWelcome)
 
@@ -223,7 +255,7 @@ struct AppTourTests {
         #expect(TourProgressStore(defaults: self.defaults).pending.isEmpty)
 
         // The next launch of 1.4.0 shows nothing more.
-        let next = self.makeTour()
+        let next = self.makeTour(steps: Self.catalogBefore160)
         next.prepareForLaunch(isFreshInstall: false, currentVersion: "1.4.0", whatsNewStore: whatsNewStore)
         #expect(next.pending.isEmpty)
     }
