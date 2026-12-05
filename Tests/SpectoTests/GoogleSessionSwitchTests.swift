@@ -186,7 +186,7 @@ struct WebKitSessionSwitchTests {
 // MARK: - AddGoogleAccountSessionTests
 
 /// The add-account sheet's own cookie jar (ADR-0070).
-@Suite("Adding a Google account", .serialized, .tags(.service))
+@Suite("Adding a Google account", .serialized, .tags(.service), .timeLimit(.minutes(1)))
 @MainActor
 struct AddGoogleAccountSessionTests {
     @Test("A settled sign-in comes back as the backup file's archive")
