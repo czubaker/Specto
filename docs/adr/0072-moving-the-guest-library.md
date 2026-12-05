@@ -155,8 +155,9 @@ goes through a WebView.
     otherwise. A mark left because Specto quit before the answer came
     counts as on the account, so the next plan skips that playlist without
     a notice. Stop and account changes don't cut a create short: one already
-    sent runs until its answer comes or the client's 15-second request
-    timeout passes, so Stop can wait up to 15 seconds. An answer settles
+    sent runs until its answer comes or the client's timeouts end it: 15
+    seconds without data, or 30 seconds for the whole request. Stop can
+    therefore wait up to 30 seconds. An answer settles
     the outcome; a timeout leaves it unknown, and the playlist is treated
     as one that may exist. A playlist YouTube did create is
     entered in the ledger as soon as the request returns, even when Stop
