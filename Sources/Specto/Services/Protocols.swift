@@ -313,6 +313,17 @@ protocol YTMusicClientProtocol: Sendable {
         videoIds: [String]
     ) async throws -> String
 
+    /// Creates a playlist as above, calling `willSend` right before the
+    /// request goes out to YouTube. An error thrown before that call means
+    /// YouTube never got the request, so nothing was created.
+    func createPlaylist(
+        title: String,
+        description: String?,
+        privacyStatus: PlaylistPrivacyStatus,
+        videoIds: [String],
+        willSend: @escaping @MainActor () -> Void
+    ) async throws -> String
+
     /// Removes a playlist from the user's library.
     func unsubscribeFromPlaylist(playlistId: String) async throws
 
@@ -364,6 +375,24 @@ protocol YTMusicClientProtocol: Sendable {
 }
 
 extension YTMusicClientProtocol {
+    /// Clients that can't tell when their request goes out call `willSend`
+    /// first, so every error counts as one that may have come after it.
+    func createPlaylist(
+        title: String,
+        description: String?,
+        privacyStatus: PlaylistPrivacyStatus,
+        videoIds: [String],
+        willSend: @escaping @MainActor () -> Void
+    ) async throws -> String {
+        willSend()
+        return try await self.createPlaylist(
+            title: title,
+            description: description,
+            privacyStatus: privacyStatus,
+            videoIds: videoIds
+        )
+    }
+
     /// Fetches accounts using normal personal-mode authentication.
     func fetchAccountsList() async throws -> AccountsListResponse {
         try await self.fetchAccountsList(allowGuestMode: false)

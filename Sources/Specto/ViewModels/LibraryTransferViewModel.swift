@@ -271,6 +271,12 @@ final class LibraryTransferViewModel {
             progress: { [weak self] count in self?.progress = count },
             playlistCreated: { playlistID in
                 ledger.record([playlistID], onAccount: scopeID)
+            },
+            playlistSending: { playlistID in
+                ledger.markPending(playlistID, onAccount: scopeID)
+            },
+            playlistRefused: { playlistID in
+                ledger.clearPending(playlistID, onAccount: scopeID)
             }
         )
         self.begin(.sending, total: plan.items.count)

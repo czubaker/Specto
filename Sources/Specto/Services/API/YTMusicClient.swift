@@ -1725,6 +1725,25 @@ final class YTMusicClient: YTMusicClientProtocol {
         privacyStatus: PlaylistPrivacyStatus,
         videoIds: [String]
     ) async throws -> String {
+        try await self.createPlaylist(
+            title: title,
+            description: description,
+            privacyStatus: privacyStatus,
+            videoIds: videoIds,
+            willSend: {}
+        )
+    }
+
+    /// Creates a playlist, calling `willSend` once the API key and headers
+    /// are ready, right before the request goes out. An error before that
+    /// means YouTube never got it.
+    func createPlaylist(
+        title: String,
+        description: String?,
+        privacyStatus: PlaylistPrivacyStatus,
+        videoIds: [String],
+        willSend: @escaping @MainActor () -> Void
+    ) async throws -> String {
         if self.usesGuestLibrary {
             return try await self.guestCreatePlaylist(title: title, description: description, videoIds: videoIds)
         }
@@ -1744,7 +1763,7 @@ final class YTMusicClient: YTMusicClientProtocol {
         }
 
         // Sent once: a retry after a lost response could create the playlist twice.
-        let data = try await self.request("playlist/create", body: body, retryPolicy: .once)
+        let data = try await self.request("playlist/create", body: body, retryPolicy: .once, willSend: willSend)
         guard let playlistId = PlaylistParser.parseCreatedPlaylistId(data) else {
             throw YTMusicError.parseError(message: "Missing playlist ID in create playlist response")
         }
@@ -2172,7 +2191,8 @@ final class YTMusicClient: YTMusicClientProtocol {
         bypassCache: Bool = false,
         authPolicy explicitAuthPolicy: RequestAuthPolicy? = nil,
         allowGuestAuthentication: Bool = false,
-        retryPolicy: RetryPolicy = .default
+        retryPolicy: RetryPolicy = .default,
+        willSend: (@MainActor () -> Void)? = nil
     ) async throws -> [String: Any] {
         // Account and guest-mode transitions invalidate the shared API cache.
         // Capture cache generation and logical request order before any auth or
@@ -2221,7 +2241,8 @@ final class YTMusicClient: YTMusicClientProtocol {
             try await self.performRequest(
                 endpoint,
                 fullBody: fullBody,
-                requestAuth: requestAuth
+                requestAuth: requestAuth,
+                willSend: willSend
             )
         }
 
@@ -2245,7 +2266,8 @@ final class YTMusicClient: YTMusicClientProtocol {
     private func performRequest(
         _ endpoint: String,
         fullBody: [String: Any],
-        requestAuth: RequestAuthHeaders
+        requestAuth: RequestAuthHeaders,
+        willSend: (@MainActor () -> Void)? = nil
     ) async throws -> [String: Any] {
         let authenticated = requestAuth.authenticated
         let authIdentityGeneration = requestAuth.authIdentityGeneration
@@ -2291,6 +2313,8 @@ final class YTMusicClient: YTMusicClientProtocol {
             self.logger.debug("Making request to \(endpoint) (missing context)")
         }
 
+        // Nothing after this point can stop the request going out.
+        willSend?()
         // Perform network I/O off the main thread
         let result = try await Self.performNetworkRequest(request: request, session: self.session)
         try self.validateAuthIdentity(

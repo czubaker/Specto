@@ -29,14 +29,17 @@ goes through a WebView.
   - Own playlists merge by their local ID and gain the songs or videos they
     lack. A song the incoming playlist holds more often than the Guest's is
     added as many more times, so repeats survive and a second import adds
-    nothing.
+    nothing. An added entry whose ID the playlist already uses, as when the
+    Guest removed an earlier occurrence of that song, gets a new ID, so
+    each entry can still be removed on its own.
   - Saved playlists merge by playlist key, albums by ID or library target,
     artists by channel.
   - Dated lists are sorted newest first again.
   - History merges by video and time to the whole second, since a file
     keeps less precision than memory, and is trimmed to the usual limit. An
-    incoming watch with no position keeps the Guest's latest one for that
-    video.
+    incoming watch with no position takes the position of the Guest's
+    newest entry for that video, even when that is 0 because the video was
+    started over.
   - Importing the same thing twice adds nothing the second time. Nothing
     is changed while the library's file is protecting itself after a read
     error (ADR-0069); the sheet says so. When an import changes only what
@@ -64,8 +67,12 @@ goes through a WebView.
     folder's list is used only for the files beside it, so two exports
     chosen together don't lend each other IDs, and a title listed twice in
     one folder names no ID. A file with no ID is known by a hash of its
-    title, or of its title and videos when another file has the same title,
-    so two different playlists aren't merged. The older layout, with the
+    title and the video added to it first, with the second it was added.
+    That comes from the file alone, so the ID doesn't change with the other
+    files chosen, a later export of the same playlist keeps it as songs are
+    added, and two playlists with one title stay apart. (1.6.0 used the
+    title alone when no other file shared it, so such a playlist imported
+    with 1.6.0 comes in once more beside the old one.) The older layout, with the
     playlist's details above its videos and times such as
     `2019-01-01 12:00:00 UTC`, is read too;
   - the liked videos, Watch Later, and liked music playlists go to those
@@ -130,14 +137,21 @@ goes through a WebView.
     the account changes or the person presses Stop, and asks for a new
     sign-in if the session expires. Failed items are counted.
   - Creating a playlist is the one request that isn't idempotent, so it
-    skips the client's automatic retry. If its outcome is unknown (the
-    request timed out or the connection dropped after it was sent, or the
-    response couldn't be read), the playlist may already exist. Sending
-    stops, the sheet names the playlist and asks the person to check
-    YouTube, and the playlist is entered in the ledger, so it isn't sent
-    again automatically. An error that shows the request never arrived,
-    such as being offline, counts as failed and the playlist can be sent
-    again. Stop and account changes don't cut a create short: one already
+    skips the client's automatic retry. The client says when the request
+    is about to go out, after its API key and headers are ready. An error
+    before that, such as the API key not loading, changed nothing: it
+    counts as failed and the playlist can be sent again. After it, only a
+    clear refusal does the same: a 4xx answer, an expired session, or no
+    connection at all. Anything else leaves the outcome unknown, such as a
+    timeout, a dropped connection, a server error, or a success answer
+    that can't be read, and the playlist may already exist. Sending stops,
+    the sheet names the playlist and asks the person to check YouTube, and
+    the playlist is entered in the ledger, so it isn't sent again
+    automatically. Right before the request goes out, the ledger marks the
+    playlist pending; the mark is cleared on a refusal and becomes a record
+    otherwise. A mark left because Specto quit before the answer came
+    counts as on the account, so the next plan skips that playlist without
+    a notice. Stop and account changes don't cut a create short: one already
     sent runs to its response, at most the client's 15-second request
     timeout, so its outcome is known. A playlist YouTube did create is
     entered in the ledger as soon as the request returns, even when Stop
@@ -147,7 +161,10 @@ goes through a WebView.
     the request's error comes back as a cancellation. The sender and the
     copier keep the client's own error, so an expiry asks for a new
     sign-in rather than saying the transfer stopped.
-  - Each own playlist is created on an account once. `GuestPlaylistLedger`
+  - Each own playlist is created on an account once, and one plan creates
+    it once even when it sits under one ID in both the YouTube Music and
+    the YouTube playlists, as a playlist copied from both apps can.
+    `GuestPlaylistLedger`
     keeps, per account, the Guest playlists the account already has: those
     created there, and those copied from it by Copy to the Guest. The plan
     skips them, so sending again after Stop or a new sign-in, or sending a
@@ -176,8 +193,9 @@ goes through a WebView.
   the account signs out.
 - Adding to an account is a live write to YouTube. Tests cover it with mock
   clients only; it was not run against a real account during development.
-- A playlist whose creation was cut off is never resent by itself. If
-  YouTube didn't get it after all, the person has to recreate it there.
+- A playlist whose creation was cut off after it went out is never resent
+  by itself, including when Specto quit while it was under way. If YouTube
+  didn't get it after all, the person has to recreate it there.
 - An item YouTube refuses, such as a saved playlist that is gone, counts
   as failed without stopping the rest.
 - Takeout's music library songs file is described only in public reports,

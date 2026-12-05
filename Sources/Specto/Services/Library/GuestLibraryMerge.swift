@@ -109,9 +109,12 @@ enum GuestLibraryMerge {
             date: \.playedAt
         )
         // Takeout's watches carry no position, so a newer one keeps the
-        // Guest's: playback resumes from the latest entry for a video.
+        // Guest's: playback resumes from the latest entry for a video, and a
+        // latest entry at 0, started over, keeps that too.
         var positions: [String: (position: Double, duration: Double?)] = [:]
-        for entry in history.videoEntries where entry.position > 0 && positions[entry.video.videoId] == nil {
+        for entry in history.videoEntries.sorted(by: { $0.watchedAt > $1.watchedAt })
+            where positions[entry.video.videoId] == nil
+        {
             positions[entry.video.videoId] = (entry.position, entry.duration)
         }
         let incomingWatches = incoming.videoEntries.map { entry in
@@ -170,7 +173,14 @@ enum GuestLibraryMerge {
         for playlist in incoming {
             guard GuestPlaylistID.isLocal(playlist.id) else { continue }
             if let index = playlists.firstIndex(where: { $0.id == playlist.id }) {
-                let missing = self.missingOccurrences(of: playlist.entries, in: playlists[index].entries, key: \.song.videoId)
+                let missing = self.missingOccurrences(
+                    of: playlist.entries,
+                    in: playlists[index].entries,
+                    key: \.song.videoId,
+                    id: \.id
+                ) { entry, id in
+                    GuestPlaylist.Entry(id: id, song: entry.song, addedAt: entry.addedAt)
+                }
                 guard !missing.isEmpty else { continue }
                 playlists[index].entries += missing
                 playlists[index].updatedAt = max(playlists[index].updatedAt, playlist.updatedAt)
@@ -187,7 +197,14 @@ enum GuestLibraryMerge {
         for playlist in incoming {
             guard GuestPlaylistID.isLocal(playlist.id) else { continue }
             if let index = playlists.firstIndex(where: { $0.id == playlist.id }) {
-                let missing = self.missingOccurrences(of: playlist.entries, in: playlists[index].entries, key: \.video.videoId)
+                let missing = self.missingOccurrences(
+                    of: playlist.entries,
+                    in: playlists[index].entries,
+                    key: \.video.videoId,
+                    id: \.id
+                ) { entry, id in
+                    GuestVideoPlaylist.Entry(id: id, video: entry.video, addedAt: entry.addedAt)
+                }
                 guard !missing.isEmpty else { continue }
                 playlists[index].entries += missing
                 playlists[index].updatedAt = max(playlists[index].updatedAt, playlist.updatedAt)
@@ -222,17 +239,33 @@ enum GuestLibraryMerge {
 
     /// The incoming entries a playlist lacks, counting each video as often as
     /// it appears: a playlist ends with each video as many times as it has
-    /// in whichever holds more, whether or not it existed before.
-    private static func missingOccurrences<Entry>(of incoming: [Entry], in entries: [Entry], key: KeyPath<Entry, String>) -> [Entry] {
+    /// in whichever holds more, whether or not it existed before. An entry
+    /// whose ID the playlist already uses, as when the Guest removed an
+    /// earlier occurrence, comes in under a new one, so removing it later
+    /// removes only it.
+    private static func missingOccurrences<Entry>(
+        of incoming: [Entry],
+        in entries: [Entry],
+        key: KeyPath<Entry, String>,
+        id: KeyPath<Entry, String>,
+        renamed: (Entry, String) -> Entry
+    ) -> [Entry] {
         var present: [String: Int] = [:]
         for entry in entries {
             present[entry[keyPath: key], default: 0] += 1
         }
+        var ids = Set(entries.map { $0[keyPath: id] })
         var seen: [String: Int] = [:]
-        return incoming.filter { entry in
+        return incoming.compactMap { entry in
             let videoId = entry[keyPath: key]
             seen[videoId, default: 0] += 1
-            return (seen[videoId] ?? 0) > (present[videoId] ?? 0)
+            guard (seen[videoId] ?? 0) > (present[videoId] ?? 0) else { return nil }
+            guard ids.insert(entry[keyPath: id]).inserted else {
+                let newID = UUID().uuidString.lowercased()
+                ids.insert(newID)
+                return renamed(entry, newID)
+            }
+            return entry
         }
     }
 

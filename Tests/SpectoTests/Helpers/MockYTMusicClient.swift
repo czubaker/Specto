@@ -81,6 +81,9 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
     var beforeGetHomeReturn: (@MainActor () async -> Void)?
     var beforeGetHomeContinuationReturn: (@MainActor () async -> Void)?
     var beforeCreatePlaylistReturn: (@MainActor () async -> Void)?
+    /// Thrown by a create before its request would go out, as when the API
+    /// key can't be resolved.
+    var createPlaylistErrorBeforeSend: Error?
     var beforeGetLikedSongsReturn: (@MainActor () async -> Void)?
     var beforeSubscribeToPlaylistReturn: (@MainActor (String) async -> Void)?
     var beforeUnsubscribeFromPlaylistReturn: (@MainActor (String) async -> Void)?
@@ -1062,12 +1065,32 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
         privacyStatus: PlaylistPrivacyStatus,
         videoIds: [String]
     ) async throws -> String {
+        try await self.createPlaylist(
+            title: title,
+            description: description,
+            privacyStatus: privacyStatus,
+            videoIds: videoIds,
+            willSend: {}
+        )
+    }
+
+    func createPlaylist(
+        title: String,
+        description: String?,
+        privacyStatus: PlaylistPrivacyStatus,
+        videoIds: [String],
+        willSend: @escaping @MainActor () -> Void
+    ) async throws -> String {
         self.createPlaylistCalls.append(CreatePlaylistCall(
             title: title,
             description: description,
             privacyStatus: privacyStatus,
             videoIds: videoIds
         ))
+        if let error = self.createPlaylistErrorBeforeSend {
+            throw error
+        }
+        willSend()
         await self.beforeCreatePlaylistReturn?()
         if let error = shouldThrowError {
             throw error
@@ -1472,6 +1495,7 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
         self.getAddToPlaylistOptionsVideoIds = []
         self.createPlaylistCalls = []
         self.beforeCreatePlaylistReturn = nil
+        self.createPlaylistErrorBeforeSend = nil
         self.beforeGetLikedSongsReturn = nil
         self.addSongToPlaylistCalls = []
         self.addToPlaylistMenus = [:]

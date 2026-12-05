@@ -23,6 +23,26 @@ struct GuestLibraryInterruptedSendTests {
         Song(id: id, title: "Song \(id)", artists: [Artist(id: "UCartist-\(id)", name: "Artist \(id)")], videoId: id)
     }
 
+    /// A ledger in its own defaults suite, removed when the test ends.
+    private func makeLedger() throws -> (GuestPlaylistLedger, cleanup: () -> Void) {
+        let suiteName = "GuestPlaylistLedgerTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        return (GuestPlaylistLedger(defaults: defaults), { defaults.removePersistentDomain(forName: suiteName) })
+    }
+
+    /// A sender wired to `ledger` the way the transfer sheet wires it.
+    private func uploader(music: MockYTMusicClient, youtube: MockYouTubeClient, ledger: GuestPlaylistLedger) -> GuestLibraryUploader {
+        GuestLibraryUploader(
+            musicClient: music,
+            videoClient: youtube,
+            isCurrent: { true },
+            pause: .zero,
+            playlistCreated: { ledger.record([$0], onAccount: "scope-a") },
+            playlistSending: { ledger.markPending($0, onAccount: "scope-a") },
+            playlistRefused: { ledger.clearPending($0, onAccount: "scope-a") }
+        )
+    }
+
     /// One own playlist, sent first, and one liked video after it.
     private func roadTripLibrary() -> GuestLibrarySnapshot {
         var library = GuestLibrarySnapshot()
@@ -62,14 +82,128 @@ struct GuestLibraryInterruptedSendTests {
         #expect(youtube.ratedVideos.isEmpty)
     }
 
-    @Test("Only a lost or unreadable response leaves a request's outcome unknown")
-    func unknownOutcomes() {
-        #expect(GuestLibraryUploader.mayHaveTakenEffect(YTMusicError.networkError(underlying: URLError(.timedOut))))
-        #expect(GuestLibraryUploader.mayHaveTakenEffect(YTMusicError.networkError(underlying: URLError(.networkConnectionLost))))
-        #expect(GuestLibraryUploader.mayHaveTakenEffect(YTMusicError.parseError(message: "Missing playlist ID")))
-        #expect(!GuestLibraryUploader.mayHaveTakenEffect(YTMusicError.networkError(underlying: URLError(.notConnectedToInternet))))
-        #expect(!GuestLibraryUploader.mayHaveTakenEffect(YTMusicError.apiError(message: "HTTP 400", code: 400)))
+    @Test("After a create went out, only a clear refusal shows nothing was made")
+    func refusals() {
+        #expect(GuestLibraryUploader.wasRefused(YTMusicError.apiError(message: "HTTP 400", code: 400)))
+        #expect(GuestLibraryUploader.wasRefused(YTMusicError.authExpired))
+        #expect(GuestLibraryUploader.wasRefused(YTMusicError.networkError(underlying: URLError(.notConnectedToInternet))))
+        #expect(!GuestLibraryUploader.wasRefused(YTMusicError.apiError(message: "HTTP 503", code: 503)))
+        #expect(!GuestLibraryUploader.wasRefused(YTMusicError.networkError(underlying: URLError(.timedOut))))
+        #expect(!GuestLibraryUploader.wasRefused(YTMusicError.networkError(underlying: URLError(.networkConnectionLost))))
+        #expect(!GuestLibraryUploader.wasRefused(YTMusicError.parseError(message: "Missing playlist ID")))
+        // A success answer whose JSON can't be read.
+        #expect(!GuestLibraryUploader.wasRefused(NSError(domain: NSCocoaErrorDomain, code: 3840)))
         #expect(RetryPolicy.once.maxAttempts == 1)
+    }
+
+    @Test("A create that fails before it goes out can be sent again and isn't reported as maybe on YouTube")
+    func failureBeforeSending() async {
+        let music = MockYTMusicClient()
+        // As when the API key can't be loaded.
+        music.createPlaylistErrorBeforeSend = YTMusicError.networkError(underlying: URLError(.timedOut))
+        let youtube = MockYouTubeClient()
+        var recorded: [String] = []
+        var sending: [String] = []
+        let uploader = GuestLibraryUploader(
+            musicClient: music,
+            videoClient: youtube,
+            isCurrent: { true },
+            pause: .zero,
+            playlistCreated: { recorded.append($0) },
+            playlistSending: { sending.append($0) }
+        )
+
+        let result = await uploader.send(GuestLibraryUploadPlan(library: self.roadTripLibrary()))
+
+        #expect(result == GuestLibraryUploader.Result(sent: 1, failed: 1, outcome: .finished))
+        #expect(recorded.isEmpty)
+        #expect(sending.isEmpty)
+        #expect(youtube.ratedVideos.map(\.videoId) == ["v1"])
+    }
+
+    @Test("A create whose success answer can't be read may exist, so it's recorded and sending stops")
+    func unreadableSuccessAnswer() async {
+        let music = MockYTMusicClient()
+        music.shouldThrowError = NSError(domain: NSCocoaErrorDomain, code: 3840)
+        let youtube = MockYouTubeClient()
+        var recorded: [String] = []
+        let uploader = GuestLibraryUploader(
+            musicClient: music,
+            videoClient: youtube,
+            isCurrent: { true },
+            pause: .zero,
+            playlistCreated: { recorded.append($0) }
+        )
+
+        let result = await uploader.send(GuestLibraryUploadPlan(library: self.roadTripLibrary()))
+
+        #expect(result == GuestLibraryUploader.Result(sent: 0, failed: 0, outcome: .playlistMayExist(title: "Road Trip")))
+        #expect(recorded == [GuestPlaylistID.prefix + "road"])
+        #expect(youtube.ratedVideos.isEmpty)
+    }
+
+    @Test("A create YouTube refuses loses its pending mark and can be sent again")
+    func refusedCreate() async throws {
+        let (ledger, cleanup) = try self.makeLedger()
+        defer { cleanup() }
+        let music = MockYTMusicClient()
+        music.shouldThrowError = YTMusicError.apiError(message: "HTTP 400", code: 400)
+        let youtube = MockYouTubeClient()
+        let uploader = self.uploader(music: music, youtube: youtube, ledger: ledger)
+
+        let result = await uploader.send(GuestLibraryUploadPlan(library: self.roadTripLibrary()))
+
+        #expect(result == GuestLibraryUploader.Result(sent: 1, failed: 1, outcome: .finished))
+        #expect(ledger.playlistIDs(onAccount: "scope-a").isEmpty)
+    }
+
+    @Test("The pending mark is written before the create goes out, and a leftover one keeps the next plan from resending")
+    func pendingMarkBeforeSending() async throws {
+        let (ledger, cleanup) = try self.makeLedger()
+        defer { cleanup() }
+        let road = GuestPlaylistID.prefix + "road"
+        let music = MockYTMusicClient()
+        let markedBeforeTheAnswer = Flag()
+        music.beforeCreatePlaylistReturn = {
+            markedBeforeTheAnswer.value = ledger.playlistIDs(onAccount: "scope-a").contains(road)
+        }
+        let uploader = self.uploader(music: music, youtube: MockYouTubeClient(), ledger: ledger)
+
+        let result = await uploader.send(GuestLibraryUploadPlan(library: self.roadTripLibrary()))
+
+        #expect(result.outcome == .finished)
+        #expect(markedBeforeTheAnswer.value)
+        #expect(ledger.playlistIDs(onAccount: "scope-a") == [road])
+
+        // Quitting before the answer leaves only the mark.
+        let (quit, cleanupQuit) = try self.makeLedger()
+        defer { cleanupQuit() }
+        quit.markPending(road, onAccount: "scope-a")
+        let plan = GuestLibraryUploadPlan(library: self.roadTripLibrary(), skippingPlaylists: quit.playlistIDs(onAccount: "scope-a"))
+        let creates = plan.items.filter { item in
+            if case .createPlaylist = item {
+                return true
+            }
+            return false
+        }
+        #expect(creates.isEmpty)
+    }
+
+    @Test("Pending marks count as on the account until cleared or recorded")
+    func ledgerPendingMarks() throws {
+        let (ledger, cleanup) = try self.makeLedger()
+        defer { cleanup() }
+
+        ledger.markPending("p1", onAccount: "scope-a")
+        #expect(ledger.playlistIDs(onAccount: "scope-a") == ["p1"])
+        #expect(ledger.playlistIDs(onAccount: "scope-b").isEmpty)
+        ledger.clearPending("p1", onAccount: "scope-a")
+        #expect(ledger.playlistIDs(onAccount: "scope-a").isEmpty)
+        ledger.markPending("p2", onAccount: "scope-a")
+        ledger.record(["p2"], onAccount: "scope-a")
+        ledger.clearPending("p2", onAccount: "scope-a")
+        // Recorded, so clearing a mark that's gone doesn't drop it.
+        #expect(ledger.playlistIDs(onAccount: "scope-a") == ["p2"])
     }
 
     @Test("A session that expires mid-send asks for a new sign-in, not Stopped")

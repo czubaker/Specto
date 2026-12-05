@@ -265,9 +265,10 @@ enum TakeoutImporter {
     }
 
     /// Adds every videos file, with the ID the playlists list in its folder
-    /// gives it. A file without an ID is known by its title, unless another
-    /// file has the same one: then by its title and videos, so two different
-    /// playlists aren't merged into one.
+    /// gives it. A file without an ID is known by its title and the video
+    /// added to it first, which come from the file alone: the ID doesn't
+    /// change with the other files chosen, a later export of the playlist
+    /// keeps it, and two playlists with one title stay apart.
     private static func addPlaylists(
         _ files: [VideoFile],
         listed: [String: [String: [ListedPlaylist]]],
@@ -277,17 +278,13 @@ enum TakeoutImporter {
         let matched = files.map { file in
             self.match(file, in: listed[file.folder] ?? [:])
         }
-        let titleCounts = Dictionary(grouping: matched, by: { $0.file.title.lowercased() }).mapValues(\.count)
         for (file, playlists) in matched {
             // A title listed twice in one export names no playlist for sure.
             let listedOne = playlists?.count == 1 ? playlists?.first : nil
-            let fallbackID = (titleCounts[file.title.lowercased()] ?? 0) > 1
-                ? self.digest(of: file.title.lowercased() + "\n" + file.videoIDs.joined(separator: ","))
-                : self.digest(of: file.title.lowercased())
             let source = PlaylistSource(
                 id: file.detailID ?? listedOne?.id,
                 createdAt: listedOne?.createdAt,
-                fallbackID: fallbackID
+                fallbackID: self.digest(of: file.title.lowercased() + "\n" + (file.firstVideo ?? ""))
             )
             self.addPlaylist(file, source: source, into: &library, destination: destination)
         }
@@ -331,8 +328,17 @@ enum TakeoutImporter {
             return self.rows[1][0]
         }
 
-        var videoIDs: [String] {
-            self.rows.compactMap { TakeoutImporter.isVideoID($0.first ?? "") ? $0[0] : nil }
+        /// The video added first, with the second it was added, which a
+        /// playlist keeps as it grows.
+        var firstVideo: String? {
+            let added = self.rows.compactMap { row -> (videoId: String, second: Int64)? in
+                guard TakeoutImporter.isVideoRow(row), let date = TakeoutImporter.date(from: row[1]) else { return nil }
+                return (row[0], Int64(date.timeIntervalSince1970.rounded(.down)))
+            }
+            // The earliest; the file's order settles a tie.
+            guard let first = added.enumerated().min(by: { ($0.element.second, $0.offset) < ($1.element.second, $1.offset) })
+            else { return nil }
+            return "\(first.element.videoId)@\(first.element.second)"
         }
     }
 

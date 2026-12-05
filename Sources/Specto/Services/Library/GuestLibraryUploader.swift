@@ -48,7 +48,10 @@ struct GuestLibraryUploadPlan: Equatable {
             items.append(.likeSong(videoId: liked.song.videoId))
             counts.likedSongs += 1
         }
-        for playlist in library.playlists.reversed() where !skippingPlaylists.contains(playlist.id) {
+        // A playlist copied from both apps can sit in both lists under one
+        // ID; it is created once.
+        var ownPlaylistIDs = skippingPlaylists
+        for playlist in library.playlists.reversed() where ownPlaylistIDs.insert(playlist.id).inserted {
             items.append(.createPlaylist(
                 guestPlaylistId: playlist.id,
                 title: playlist.title,
@@ -93,7 +96,7 @@ struct GuestLibraryUploadPlan: Equatable {
             items.append(.subscribeToChannel(channelId: channel.channelId))
             counts.channels += 1
         }
-        for playlist in library.videoPlaylists.reversed() where !skippingPlaylists.contains(playlist.id) {
+        for playlist in library.videoPlaylists.reversed() where ownPlaylistIDs.insert(playlist.id).inserted {
             items.append(.createPlaylist(
                 guestPlaylistId: playlist.id,
                 title: playlist.title,
@@ -134,6 +137,12 @@ struct GuestLibraryUploader {
     /// Called with a Guest playlist's ID once the account has it, or may
     /// have it, so it isn't sent to the account again.
     var playlistCreated: @MainActor (String) -> Void = { _ in }
+    /// Called right before a playlist's create goes out, so quitting before
+    /// the answer comes can't lose track of it.
+    var playlistSending: @MainActor (String) -> Void = { _ in }
+    /// Called when YouTube refused a create that went out, so it can be sent
+    /// again.
+    var playlistRefused: @MainActor (String) -> Void = { _ in }
 
     struct Result: Equatable {
         enum Outcome: Equatable {
@@ -142,8 +151,9 @@ struct GuestLibraryUploader {
             case stopped
             /// The session expired; signing in again lets the rest be sent.
             case signInRequired
-            /// The connection dropped after the playlist with this title was
-            /// sent, so YouTube may have created it. It isn't sent again.
+            /// The playlist with this title was sent, but its answer was lost
+            /// or couldn't be read, so YouTube may have created it. It isn't
+            /// sent again.
             case playlistMayExist(title: String)
         }
 
@@ -162,21 +172,27 @@ struct GuestLibraryUploader {
             let attempt = TransferAttempt()
             do {
                 try await LibraryMutationActions.withAccountBoundaryTracking {
-                    try await attempt.run { try await self.perform(item) }
+                    try await attempt.run { try await self.perform(item, attempt: attempt) }
                 }
                 result.sent += 1
             } catch {
                 // The boundary may have turned the client's error into a
                 // cancellation; what the client said still decides.
-                let clientError = attempt.clientError ?? error
+                if case let .createPlaylist(guestPlaylistId, title, _, _) = item,
+                   attempt.wasSent, let clientError = attempt.clientError
+                {
+                    // A create that went out and got no clear refusal may
+                    // exist: resending could make a second copy, so the
+                    // person checks instead.
+                    guard Self.wasRefused(clientError) else {
+                        self.playlistCreated(guestPlaylistId)
+                        result.outcome = .playlistMayExist(title: title)
+                        break
+                    }
+                    self.playlistRefused(guestPlaylistId)
+                }
                 if attempt.sessionExpired, !Task.isCancelled {
                     result.outcome = .signInRequired
-                    break
-                }
-                if case let .createPlaylist(guestPlaylistId, title, _, _) = item, Self.mayHaveTakenEffect(clientError) {
-                    // Resending could make a second copy; the person checks instead.
-                    self.playlistCreated(guestPlaylistId)
-                    result.outcome = .playlistMayExist(title: title)
                     break
                 }
                 if error is CancellationError || Task.isCancelled || !self.isCurrent() {
@@ -204,24 +220,38 @@ struct GuestLibraryUploader {
         return result
     }
 
-    /// Whether a request that failed may still have reached YouTube and taken
-    /// effect: the connection timed out or dropped after it was sent, or the
-    /// response couldn't be read.
-    static func mayHaveTakenEffect(_ error: any Error) -> Bool {
-        let underlying: any Error
+    /// Whether the error of a request that went out shows YouTube didn't act
+    /// on it: it answered with a client error or refused the session, or no
+    /// connection was made. Anything else, such as a timeout, a dropped
+    /// connection, a server error, or an answer that can't be read, leaves
+    /// the outcome unknown.
+    static func wasRefused(_ error: any Error) -> Bool {
         switch error as? YTMusicError {
-        case .parseError:
-            return true
-        case let .networkError(networkError):
-            underlying = networkError
+        case let .apiError(_, code):
+            code.map { (400 ..< 500).contains($0) } ?? false
+        case .authExpired, .notAuthenticated:
+            true
+        case let .networkError(underlying):
+            self.madeNoConnection(underlying)
         default:
-            underlying = error
+            self.madeNoConnection(error)
         }
-        guard let urlError = underlying as? URLError else { return false }
-        return [.timedOut, .networkConnectionLost, .badServerResponse, .cannotParseResponse].contains(urlError.code)
     }
 
-    private func perform(_ item: GuestLibraryUploadItem) async throws {
+    private static func madeNoConnection(_ error: any Error) -> Bool {
+        guard let urlError = error as? URLError else { return false }
+        return [
+            .notConnectedToInternet,
+            .cannotFindHost,
+            .cannotConnectToHost,
+            .dnsLookupFailed,
+            .secureConnectionFailed,
+            .internationalRoamingOff,
+            .dataNotAllowed,
+        ].contains(urlError.code)
+    }
+
+    private func perform(_ item: GuestLibraryUploadItem, attempt: TransferAttempt) async throws {
         switch item {
         case let .likeSong(videoId):
             try await self.musicClient.rateSong(videoId: videoId, rating: .like)
@@ -231,12 +261,17 @@ struct GuestLibraryUploader {
             // runs in a task of its own, which cancelling this one doesn't
             // reach, and ends within the client's request timeout.
             let client = self.musicClient
+            let sending = self.playlistSending
             _ = try await Task { @MainActor in
                 try await client.createPlaylist(
                     title: title,
                     description: description,
                     privacyStatus: .private,
-                    videoIds: videoIds
+                    videoIds: videoIds,
+                    willSend: {
+                        attempt.wasSent = true
+                        sending(guestPlaylistId)
+                    }
                 )
             }.value
             // Recorded before the account check that follows the call, so a
@@ -270,6 +305,8 @@ struct GuestLibraryUploader {
 @MainActor
 final class TransferAttempt {
     private(set) var clientError: (any Error)?
+    /// Whether the request went out; an error before that changed nothing.
+    var wasSent = false
 
     var sessionExpired: Bool {
         if case .authExpired = self.clientError as? YTMusicError {
