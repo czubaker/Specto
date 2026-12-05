@@ -126,6 +126,64 @@ struct GuestLibraryTransferTests {
         #expect(again.isEmpty)
     }
 
+    @Test("A song added back after the Guest removed its first occurrence gets an entry ID of its own")
+    func readdedOccurrenceGetsItsOwnID() throws {
+        let entries = ["e1", "e2"].map { GuestPlaylist.Entry(id: $0, song: self.song("a"), addedAt: self.day) }
+        let archived = GuestPlaylist(
+            id: GuestPlaylistID.prefix + "road",
+            title: "Road",
+            description: nil,
+            createdAt: self.day,
+            updatedAt: self.day,
+            entries: entries
+        )
+        var kept = archived
+        kept.entries.removeFirst()
+        var library = GuestLibrarySnapshot()
+        library.playlists = [kept]
+        var incoming = GuestLibrarySnapshot()
+        incoming.playlists = [archived]
+
+        GuestLibraryMerge.merge(incoming, into: &library)
+        let again = GuestLibraryMerge.merge(incoming, into: &library)
+
+        let ids = try #require(library.playlists.first).entries.map(\.id)
+        #expect(ids.count == 2)
+        #expect(Set(ids).count == 2)
+        #expect(ids.first == "e2")
+        #expect(again.isEmpty)
+    }
+
+    @Test("A playlist under one ID in both apps' lists is created once, with the videos of both")
+    func planCreatesEachPlaylistOnce() {
+        let id = GuestPlaylistID.prefix + "google-PLboth"
+        var library = GuestLibrarySnapshot()
+        library.playlists = [GuestPlaylist(
+            id: id,
+            title: "Both",
+            description: nil,
+            createdAt: self.day,
+            updatedAt: self.day,
+            entries: [GuestPlaylist.Entry(id: "e1", song: self.song("a"), addedAt: self.day)]
+        )]
+        library.videoPlaylists = [GuestVideoPlaylist(
+            id: id,
+            title: "Both",
+            createdAt: self.day,
+            updatedAt: self.day,
+            entries: ["a", "v1"].map { GuestVideoPlaylist.Entry(id: "e-\($0)", video: self.video($0), addedAt: self.day) }
+        )]
+
+        let plan = GuestLibraryUploadPlan(library: library)
+
+        let creates = plan.items.compactMap { item -> [String]? in
+            guard case let .createPlaylist(_, _, _, videoIds) = item else { return nil }
+            return videoIds
+        }
+        #expect(creates == [["a", "v1"]])
+        #expect(plan.counts.playlists == 1)
+    }
+
     @Test("A playlist without a local ID isn't merged as an own playlist")
     func nonLocalPlaylistsAreSkipped() {
         var incoming = GuestLibrarySnapshot()
@@ -205,6 +263,25 @@ struct GuestLibraryTransferTests {
         #expect(history.videoEntries[0].position == 180)
         #expect(history.videoEntries[0].duration == 600)
         #expect(history.videoEntries[1].position == 0)
+    }
+
+    @Test("An imported watch takes the newest entry's position, even when it started over")
+    func importedWatchTakesTheNewestPosition() {
+        var history = GuestHistorySnapshot()
+        history.videoEntries = [
+            GuestWatchEntry(id: "w2", video: self.video("v1"), watchedAt: self.day, position: 0, duration: 600),
+            GuestWatchEntry(id: "w1", video: self.video("v1"), watchedAt: self.day.addingTimeInterval(-3600), position: 180, duration: 600),
+        ]
+        var incoming = GuestHistorySnapshot()
+        incoming.videoEntries = [
+            GuestWatchEntry(id: "t1", video: self.video("v1"), watchedAt: self.day.addingTimeInterval(3600), position: 0, duration: nil),
+        ]
+
+        GuestLibraryMerge.merge(incoming, into: &history, limit: 100)
+
+        #expect(history.videoEntries.first?.id == "t1")
+        #expect(history.videoEntries.first?.position == 0)
+        #expect(history.videoEntries.first?.duration == 600)
     }
 
     @Test("GuestLibrary.merge saves what it adds and counts history")

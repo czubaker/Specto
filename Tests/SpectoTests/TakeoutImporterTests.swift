@@ -196,6 +196,35 @@ struct TakeoutImporterTests {
         #expect(result.library.playlists.map(\.title) == ["Gym", "Gym"])
     }
 
+    @Test("A playlist without an ID keeps its ID whatever else is imported with it")
+    func fallbackIDIgnoresOtherFiles() throws {
+        let videos = "Video ID,Playlist Video Creation Timestamp\n"
+        let gymA = TakeoutImporter.SourceFile(
+            name: "Gym-videos.csv",
+            data: Data((videos + "vid00000011,2024-03-01T10:00:00Z\n").utf8),
+            folder: "a"
+        )
+        let gymB = TakeoutImporter.SourceFile(
+            name: "Gym-videos.csv",
+            data: Data((videos + "vid00000012,2024-03-01T10:00:00Z\n").utf8),
+            folder: "b"
+        )
+        // A later export of the first one, with a song added.
+        let gymLater = TakeoutImporter.SourceFile(
+            name: "Gym-videos.csv",
+            data: Data((videos + "vid00000011,2024-03-01T10:00:00Z\nvid00000013,2024-04-01T10:00:00Z\n").utf8),
+            folder: "c"
+        )
+
+        let alone = try #require(self.read([gymA]).library.playlists.first?.id)
+        let together = self.read([gymA, gymB]).library.playlists.map(\.id)
+
+        #expect(together.count == 2)
+        #expect(together.first == alone)
+        #expect(together.last != alone)
+        #expect(self.read([gymLater]).library.playlists.first?.id == alone)
+    }
+
     @Test("An older export's playlist file, details above its videos, is read")
     func olderPlaylistFile() {
         let result = self.read([self.file("Mix.csv", """

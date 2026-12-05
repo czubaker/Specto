@@ -718,6 +718,60 @@ struct YTMusicClientLibraryRequestTests {
 }
 
 extension YTMusicClientLibraryRequestTests {
+    @Test("A create says it's going out only once its API key is ready")
+    func createSaysWhenItGoesOut() async throws {
+        // The API key page times out: nothing goes out.
+        let offline = MockURLProtocol.makeMockSession()
+        let offlinePosts = LockedCounter()
+        MockURLProtocol.setRequestHandler(for: offline) { request in
+            if request.httpMethod != "GET" {
+                offlinePosts.increment()
+            }
+            throw URLError(.timedOut)
+        }
+        defer { MockURLProtocol.reset(session: offline) }
+        let offlineClient = try await Self.makeAuthenticatedClient(session: offline)
+        let offlineSends = LockedCounter()
+        await #expect(throws: (any Error).self) {
+            _ = try await offlineClient.createPlaylist(
+                title: "Road Trip",
+                description: nil,
+                privacyStatus: .private,
+                videoIds: ["old"],
+                willSend: { offlineSends.increment() }
+            )
+        }
+        #expect(offlineSends.isEmpty)
+        #expect(offlinePosts.isEmpty)
+
+        // A success answer that isn't JSON: the create went out.
+        let online = MockURLProtocol.makeMockSession()
+        MockURLProtocol.setRequestHandler(for: online) { request in
+            let url = try #require(request.url)
+            let isPage = request.httpMethod == "GET"
+            let response = try #require(HTTPURLResponse(
+                url: url,
+                statusCode: 200,
+                httpVersion: nil,
+                headerFields: ["Content-Type": isPage ? "text/html" : "application/json"]
+            ))
+            return (response, Data((isPage ? #"ytcfg.set({"INNERTUBE_API_KEY":"REDACTED"});"# : "not json").utf8))
+        }
+        defer { MockURLProtocol.reset(session: online) }
+        let onlineClient = try await Self.makeAuthenticatedClient(session: online)
+        let onlineSends = LockedCounter()
+        await #expect(throws: (any Error).self) {
+            _ = try await onlineClient.createPlaylist(
+                title: "Road Trip",
+                description: nil,
+                privacyStatus: .private,
+                videoIds: ["old"],
+                willSend: { onlineSends.increment() }
+            )
+        }
+        #expect(onlineSends.count == 1)
+    }
+
     @Test("Creating a playlist is sent once, even when its response is lost")
     func createPlaylistIsNotRetried() async throws {
         let session = MockURLProtocol.makeMockSession()
