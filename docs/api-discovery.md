@@ -874,10 +874,62 @@ _ = try await request("like/removelike", body: body)
 
 | Endpoint | Name | Auth | Notes |
 |----------|------|------|-------|
-| `player` | Player | 🌐 | No direct native-client integration; playback uses WebView. Guest responses can be `UNPLAYABLE` without streaming data |
+| `player` | Player | 🌐 | No direct native-client integration; playback uses WebView. Guest responses can be `UNPLAYABLE` without streaming data. Native routes: see "Streams a native player could open" |
 | `get_transcript` | YouTube Transcript | Unverified | Server-issued commands found, but both guest replays returned HTTP 400 on 2026-09-04. Captions are implemented separately |
 
 ---
+
+### Streams a native player could open (2026-12-10, prototype `proto/native-player`)
+
+Whether a video can play in `AVPlayer` with no web page under it. All probes are signed out:
+the session holds only `SOCS=CAI` and a visitor ID YouTube hands out. Stream URLs, tokens and
+visitor IDs are never printed.
+
+- `swift run api-explorer streams <videoId> [route]`: every route for one video, in detail.
+- `swift run api-explorer stream-coverage [routes=a,b] [label:]<videoId> …`: one verdict per route
+  per video. "Plays fully" means a request near the end succeeds: the HLS segment at 90%, or a
+  kilobyte at 90% of a plain file.
+- `swift run api-explorer stream-cutoff <videoId> …`: where the native clients' plain files stop
+  serving, by bisection.
+- `swift run api-explorer stream-live-soak <videoId> [seconds] [route]`: follows a live HLS stream
+  the way a player does (playlist refresh every target duration, every new segment downloaded) and
+  says when segments stop serving. A single segment at the live edge serves; this is the real test.
+- `swift run api-explorer page-streams <videoId> [seconds] [videoId …]`: loads the watch page in a
+  muted, offscreen WKWebView as Specto does and reports what the page plays; then tests the page's
+  own HLS manifest and token outside the page.
+
+Routes (`player` unless noted), and what they gave on 22 varied public videos (ordinary, music
+videos, Art Tracks, dubbed, fresh uploads, Shorts, age-restricted, made for kids, 4K, 3-hour) plus
+7 live streams:
+
+| Route | Answer | Plays fully |
+|-------|--------|-------------|
+| `IOS` 20.10.4 | `OK`; `hlsManifestUrl` only for `dQw4w9WgXcQ`; plain `adaptiveFormats` otherwise | 3/22 (that video, plus two under a minute long); 0/7 live |
+| `ANDROID_VR` 1.65.10 (+ visitor ID) | `OK`; `hlsManifestUrl` for live streams and, briefly, a just-ended one | 3/22 (two under a minute, one just-ended live whose manifest was gone an hour later); 0/7 live: the manifest lists, but segments stop serving after 40–45 s of media (`stream-live-soak`, and AVPlayer failing at 43 s) |
+| `WEB` with Safari or Chrome UA | `UNPLAYABLE` "The page needs to be reloaded." without `playbackContext.contentPlaybackContext.signatureTimestamp`; with it `OK` but SABR only: `adaptiveFormats` with neither `url` nor `signatureCipher`, plus `serverAbrStreamingUrl` | 0 |
+| `MWEB` (+ signature timestamp) | as `WEB`, plus one 360p muxed format whose deep ranges are 403 | 0 |
+| `TVHTML5` 7.x | `UNPLAYABLE` "The page needs to be reloaded.", with or without the timestamp | 0 |
+| `WEB_EMBEDDED_PLAYER` | `ERROR` "This video is unavailable" | 0 |
+| `TVHTML5_SIMPLY_EMBEDDED_PLAYER` | `ERROR` "YouTube is no longer supported in this application or device." | 0 |
+| `GET /watch` (`ytInitialPlayerResponse`), Safari UA | SABR; `hlsManifestUrl` only for `dQw4w9WgXcQ`, and its segments are 403 (first and last) | 0 |
+| `GET /embed/…` | no player response in the page | 0 |
+| Age-restricted, every route | `LOGIN_REQUIRED` | 0 |
+
+- **Live HLS stops 40–45 s in.** Following the stream (`stream-live-soak`, 720p variant), segments
+  serve for the first 40–45 s of media, then every new one is HTTP 403. Two of three streams
+  showed it (36YnV9STBqc, t3fvgmDDmdc); the third stopped adding segments during the soak.
+- **Plain files stop about a minute in.** `stream-cutoff` finds the first refused byte at 61–70 s
+  of media for every format and length tried (765 kB of a 3.9 MB file, 4.9 MB of a 1 GB one), on
+  `IOS` and `ANDROID_VR` alike. Whole files under a minute serve, so short Shorts play fully.
+- **The signature timestamp** is read from the player script as text
+  (`signatureTimestamp:NNNNN`); nothing in the script is run.
+- **What the page plays** (`page-streams`, Specto's Safari UA): `INNERTUBE_CLIENT_NAME` is `WEB`,
+  the `<video>` is fed through `MediaSource` (a `blob:` URL; not `ManagedMediaSource`, not a native
+  HLS `src`), content arrives over SABR (`POST /videoplayback?…&sabr=1`), and ads over plain
+  `GET /videoplayback`. No request carries `pot` in its URL. The SABR body's streamer context
+  (field 19) carries the attestation token (its field 2, per LuanRT/googlevideo's protos); in the
+  offscreen probe it stayed a 10-byte placeholder, and appending it as `pot` to `IOS`/`ANDROID_VR`
+  file URLs didn't lift the one-minute cut.
 
 ### Additional action response details
 

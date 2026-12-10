@@ -37,8 +37,19 @@ struct YouTubeWatchSurfaceView: NSViewRepresentable {
         let player = self.youtubePlayer
         let location = self.location
         let expectedVideoId = self.expectedVideoId
+        // PROTOTYPE: read the native player's mode so a switch between surfaces updates this view.
+        let usesNativeWrapper = NativeYouTubePlayback.preference != nil
+        _ = usesNativeWrapper ? NativeYouTubePlayback.shared.mode : nil
         nsView.claimSurface = { [weak nsView] in
             guard let nsView, player.surfaceLocation == location else { return }
+            if usesNativeWrapper {
+                NativeYouTubePlayback.shared.ensureInHierarchy(
+                    container: nsView,
+                    expectedVideoId: expectedVideoId,
+                    selectedVideoId: player.currentVideo?.videoId
+                )
+                return
+            }
             YouTubeWatchWebView.shared.ensureInHierarchy(
                 container: nsView,
                 expectedVideoId: expectedVideoId,
@@ -120,6 +131,9 @@ final class YouTubeWatchContainerView: NSView {
         // layer clips the overflow.
         for subview in self.subviews where subview is WKWebView {
             subview.frame = self.bounds.insetBy(dx: -1.5, dy: -1.5)
+        }
+        for subview in self.subviews where subview is NativePlayerSurfaceView {
+            subview.frame = self.bounds
         }
     }
 }

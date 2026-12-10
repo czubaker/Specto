@@ -14,6 +14,11 @@
 //    captions <videoId>            - List caption tracks and read one as json3
 //    channel-header <channelId>    - Summarize a channel page's header, About panel and subscription (--youtube)
 //    channel-feed <channelId>      - Read a channel's public uploads feed, without cookies (ADR-0071)
+//    streams <videoId> [route]     - Whether a video plays in AVPlayer with no web page, per InnerTube client (signed out)
+//    stream-coverage <id…>         - One verdict per client for many videos ([label:]<videoId>, routes=a,b)
+//    page-streams <videoId> [s]    - What the watch page plays in a WKWebView, and whether its HLS serves outside it
+//    stream-cutoff <videoId> …     - Where the signed-out native clients' plain files stop serving
+//    stream-live-soak <id> [s] [r] - Whether a live HLS stream keeps serving past the first minute (default 180 s, android_vr)
 //    action <endpoint> <body>      - Explore a JSON action endpoint (body as JSON)
 //    wire-action <endpoint> <body> - Safely inspect JSON, streaming, or opaque responses
 //    discover <endpoint> <body>    - Inspect and follow read-only navigation, with values redacted
@@ -3936,6 +3941,11 @@ func showHelp() {
           captions <videoId>             List caption tracks and read one as json3
           channel-header <channelId>     Channel header, About panel and subscription (use --youtube)
           channel-feed <channelId>       A channel's public uploads feed (RSS), without cookies
+          streams <videoId> [route]      Whether a video plays in AVPlayer with no web page, per client
+          stream-coverage <id…>          One verdict per client for many videos ([label:]<videoId>, routes=a,b)
+          page-streams <videoId> [s]     What the watch page plays in a WKWebView; whether its HLS serves outside it
+          stream-cutoff <videoId> …      Where the signed-out native clients' plain files stop serving
+          stream-live-soak <id> [s] [r]  Whether a live HLS stream keeps serving past the first minute
           action <endpoint> [body]       Explore a JSON action endpoint
           wire-action <endpoint> [body]  Safely inspect JSON, streaming, or opaque responses
           discover <endpoint> [body]     Inspect read-only navigation, filters, and response shapes
@@ -4332,6 +4342,38 @@ func runMain() async {
         }
         await exploreChannelHeader(channelId: filteredArgs[1])
 
+    case "streams":
+        guard (2 ... 3).contains(filteredArgs.count) else {
+            print("❌ Usage: streams <videoId> [route]")
+            return
+        }
+        await exploreNativeStreams(videoId: filteredArgs[1], routeName: filteredArgs.count == 3 ? filteredArgs[2] : nil)
+
+    case "stream-cutoff":
+        guard filteredArgs.count >= 2 else {
+            print("❌ Usage: stream-cutoff <videoId> …")
+            return
+        }
+        await exploreNativeStreamCutoff(videoIds: Array(filteredArgs.dropFirst()))
+
+    case "stream-live-soak":
+        guard filteredArgs.count >= 2 else {
+            print("❌ Usage: stream-live-soak <videoId> [seconds] [route]")
+            return
+        }
+        let seconds = filteredArgs.count >= 3 ? Double(filteredArgs[2]) ?? 180 : 180
+        await exploreNativeLiveSoak(videoId: filteredArgs[1], seconds: seconds, routeName: filteredArgs.count >= 4 ? filteredArgs[3] : "android_vr")
+
+    case "stream-coverage":
+        let routeArgument = filteredArgs.dropFirst().first { $0.hasPrefix("routes=") }
+        let videos = filteredArgs.dropFirst().filter { !$0.hasPrefix("routes=") }
+        guard !videos.isEmpty else {
+            print("❌ Usage: stream-coverage [routes=ios,web_safari] [label:]<videoId> …")
+            return
+        }
+        let routes = routeArgument.map { Set($0.dropFirst("routes=".count).split(separator: ",").map(String.init)) }
+        await exploreNativeStreamCoverage(arguments: Array(videos), routeFilter: routes)
+
     case "channel-feed":
         guard filteredArgs.count == 2 else {
             print("❌ Usage: channel-feed <channelId>")
@@ -4579,6 +4621,14 @@ func runMain() async {
         print("❌ Unknown command: \(command)")
         print("   Run 'swift run api-explorer help' for usage")
     }
+}
+
+// The page probe drives a WKWebView, which needs the main thread's run loop.
+if CommandLine.arguments.dropFirst().first == "page-streams" {
+    MainActor.assumeIsolated {
+        runPageStreamsProbe(arguments: Array(CommandLine.arguments.dropFirst(2)))
+    }
+    exit(0)
 }
 
 /// Run the async main
