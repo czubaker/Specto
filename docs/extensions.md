@@ -103,6 +103,13 @@ Click the **trash** icon next to any extension, then restart Specto.
 - When you add an extension, Specto copies that folder into `~/Library/Application Support/Specto/ManagedExtensions/`.
 - Specto loads enabled extensions when the app starts.
 - Extensions run inside Specto's YouTube and YouTube Music web players.
+- An extension runs under Safari's scheme, `safari-web-extension://`, so an extension made for
+  Safari knows it is running in WebKit. Its address is new every time Specto starts.
+- WebKit prepares uBlock Origin Lite's blocking rules once, after the add-on is installed or
+  updated, which can take up to a minute. After that they are ready as soon as Specto starts.
+- If Specto is closed while those rules are being prepared, WebKit leaves an unfinished file of
+  up to 121 MB in the extension's storage. Specto removes such files the next time it starts,
+  once they are an hour old.
 
 ## Troubleshooting
 
