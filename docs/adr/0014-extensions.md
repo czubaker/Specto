@@ -62,6 +62,45 @@ WebKit extension injection is not driven by `WKWebViewConfiguration.webExtension
 
 The host is intentionally an adapter around existing singleton playback WebViews rather than a new owner of playback lifecycle. Playback services still own loading, teardown, and navigation; the host only supplies WebKit extension tab/window identity and forwards navigation property changes.
 
+### Rule files WebKit never finished (2026-12-05)
+
+WebKit compiles an extension's `declarativeNetRequest` rules into one file in the extension's storage, `DeclarativeNetRequestContentRuleList.data`: 94 to 121 MB for uBlock Origin Lite. It writes the new file beside the old one under a temporary name (`ContentRuleList` and six random characters) and renames it when it is done. A process that ends meanwhile leaves the unfinished file there, and WebKit never removes it. The debug container on the Mac this was measured on held three, 264 MB in all.
+
+`UnfinishedRuleListFiles` removes them when `WebKitManager` starts: regular files of exactly that name, in an extension's directory under `Library/WebKit/WebExtensions`, that nothing has written to for an hour. The hour is for a second copy of the app that may be compiling right now; the file it is writing was touched moments ago. The removal runs off the main thread, beside the loading of the extensions rather than before it.
+
+### Safari's scheme for an extension's address (2026-12-05)
+
+`WKWebExtensionContext.baseURL` is where an extension's pages and files load from, and the origin it runs as. Left alone, WebKit makes one up for every context: `webkit-extension://` and a random identifier. Setting `uniqueIdentifier`, which Specto did, keeps the extension's storage in one place but leaves the address to WebKit (`LastSeenBaseURL` in the extension's `State.plist`).
+
+uBlock Origin Lite tells Safari from Chrome by that scheme (`runtime.getURL('')` starting with `safari-web-extension:`). In Specto it took the host for Chrome, although the add-on Specto installs is its Safari build:
+
+- It turned strict blocking on, which it leaves out in Safari because WebKit cannot run it ([webkit.org/b/298199](https://bugs.webkit.org/show_bug.cgi?id=298199)). Those rules are session rules: WebKit forgets them when the app quits, uBlock adds them again at every launch, and each carries the extension's address.
+- It skipped what it does to get around WebKit's bugs, such as leaving `scripting.insertCSS` alone in subframes ([webkit.org/b/262491](https://bugs.webkit.org/show_bug.cgi?id=262491)).
+
+WebKit keeps a hash of the rules it compiled (`LastLoadedDeclarativeNetRequestHash`) and takes the file again only when the rules at hand hash the same. With session rules that came and went they never did. Measured on a Mac (macOS 27.2, uBlock Origin Lite 2026.1127.1828, the debug app launched hidden), every launch compiled twice: the rules without the session's (94 MB), then with them (121 MB), and both the address and the hash were new each time.
+
+`WebExtensionAddress` now gives every extension `safari-web-extension://` and a host made for this launch, set together with `uniqueIdentifier` before the context loads. WebKit takes such an address only after `WKWebExtension.MatchPattern.registerCustomURLScheme` has registered the scheme; without that, setting it stops the app.
+
+Two variants were measured, three launches each:
+
+| Address | First launch | Later launches |
+|---|---|---|
+| `webkit-extension://<random>/` (before) | compiled twice | compiled twice |
+| `safari-web-extension://<Specto's ID for the extension>/` | compiled once (94 MB, no strict-blocking session rules); the three unfinished files removed | compiled nothing |
+| `safari-web-extension://<new for each launch>/` (chosen) | compiled nothing | compiled nothing, while the address changed every time |
+
+The address does not have to stay for the file to stay: what made the hash change was uBlock's session rules, and under Safari's scheme it adds none. The compiled file holds no address either: uBlock's redirects are stored as `"extension-path": "/web_accessible_resources/1x1.gif"` and resolved against the address the extension has when they happen.
+
+A fixed address would cost privacy. A page can learn the address of an extension that serves it a file, as uBlock's redirect rules do, and Specto's ID for an extension is a UUID made when it is installed, so a fixed address would let a site tell one install from another across launches, also in the store that keeps no cookies. A new one at every launch tells nothing apart, as WebKit's own did.
+
+What this changes for an extension:
+
+- It sees Safari's scheme. Specto hosts extensions in WebKit, so an extension that asks is given the answer that fits the engine it runs in.
+- Its origin is new at every launch, as before; WebKit moves the extension's local storage to it, as it did. Storage kept under `uniqueIdentifier`, such as `storage.local`, stays where it is.
+- `<all_urls>` covers the scheme, as it covered `webkit-extension`.
+
+Not measured: a launch with a visible window, where uBlock reloads its rules at the first window focus ([webkit.org/b/300236](https://bugs.webkit.org/show_bug.cgi?id=300236)). It reloads the same rules, so the hash should match; that is expected, not seen.
+
 ## Consequences
 
 - **Positive**: Users have full control — they can install any WebKit-compatible extension, custom content scripts, privacy tools, and similar tooling.

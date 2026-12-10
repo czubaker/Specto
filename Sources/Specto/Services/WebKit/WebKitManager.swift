@@ -139,6 +139,7 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
         #endif
 
         if loadsExtensions {
+            UnfinishedRuleListFiles.removeAtLaunch()
             Task { await self.loadExtensions() }
         }
     }
@@ -242,10 +243,9 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
                 return
             }
             let context = WKWebExtensionContext(for: webExtension)
-            // WebKit generates a new context identifier by default, which would
-            // move extension storage and webkit-extension:// origins every launch.
-            // Use Specto's persisted managed-extension ID as the stable host identity.
-            context.uniqueIdentifier = id
+            // WebKit makes up a new identifier and address for every context, moving the
+            // extension's storage and origin each launch; Specto's ID gives both.
+            WebExtensionAddress.apply(to: context, extensionId: id)
 
             self.extensionContexts[id] = context
 
