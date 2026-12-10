@@ -119,22 +119,25 @@ struct YouTubeContentView: View {
 
     /// A page pushed over a watch page (a channel, a playlist) hides it without
     /// making it disappear, so its video would keep playing where nobody sees
-    /// it. Hand it off as leaving the page does: pop out to the floating
-    /// window, or stop with pop-out off. Coming back to that watch page docks
-    /// the video again. A video pushed over a video takes playback itself.
+    /// it. Hand it off as leaving the page does: shrink into the player bar,
+    /// pop out to the floating window, or stop, as Settings says. Coming back
+    /// to that watch page docks the video again. A video pushed over a video
+    /// takes playback itself.
     private func handleWatchPageCovering(from oldPath: [YouTubeRoute], to newPath: [YouTubeRoute]) {
         switch YouTubeWatchPageCovering.change(from: oldPath, to: newPath) {
         case let .covered(videoId):
             self.youtubePlayer.inlineSurfaceWillDisappear(videoId: videoId)
         case let .revealed(video):
             if self.youtubePlayer.currentVideo?.videoId == video.videoId {
-                if self.youtubePlayer.surfaceLocation == .floating {
+                let location = self.youtubePlayer.surfaceLocation
+                if location == .floating || location == .playerBar {
                     self.youtubePlayer.dockInline()
                 }
                 self.youtubePlayer.activeInlineVideoId = video.videoId
             } else if self.youtubePlayer.currentVideo == nil {
-                // Stopped while covered (pop-out off, or the floating window
-                // closed): play it again, as opening the page does.
+                // Stopped while covered (Stop chosen, or the floating window
+                // or the player bar's video closed): play it again, as opening
+                // the page does.
                 self.youtubePlayer.play(
                     video: video,
                     usesCookieFreeDataStore: self.authService.shouldUseCookieFreePlaybackDataStore
@@ -146,8 +149,9 @@ struct YouTubeContentView: View {
         }
     }
 
-    /// Docks a popped-out video back into a watch view: adopts the one that
-    /// is already open for this video, or pushes a fresh watch route.
+    /// Docks a video from the pop-out window or the player bar back into a
+    /// watch view: adopts the one that is already open for this video, or
+    /// pushes a fresh watch route.
     private func handlePopInRequest(_ request: YouTubeVideo?) {
         guard let video = request else { return }
         defer {

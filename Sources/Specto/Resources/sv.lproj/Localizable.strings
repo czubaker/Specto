@@ -212,7 +212,6 @@
 "Sign-In Temporarily Unavailable" = "Inloggning tillfälligt otillgänglig";
 "Specto could not read saved sign-in data. Retry to restore your session." = "Specto kunde inte läsa sparade inloggningsdata. Försök igen för att återställa din session.";
 "Specto could not remove saved sign-in data. Try signing out again before quitting." = "Specto kunde inte ta bort sparade inloggningsdata. Försök logga ut igen innan du avslutar.";
-"Keep a playing video in a floating window when you leave the page. When off, the video stops instead." = "Behåll en spelande video i ett flytande fönster när du lämnar sidan. När det är av stannar videon i stället.";
 "Keep listening even when the window is closed" = "Fortsätt lyssna även när fönstret är stängt";
 "Keep Mini Player on Top" = "Håll minispelaren överst";
 "Keep suggestions queued ahead" = "Håll förslag i kön framför";
@@ -355,7 +354,6 @@
 "Podcast" = "Podd";
 "Podcasts" = "Poddar";
 "Pop" = "Pop";
-"Pop Out Video When Navigating Away" = "Pop-out-video vid navigering";
 "Pop video back into Specto" = "Flytta tillbaka videon till Specto";
 "Post comment" = "Publicera kommentar";
 "Preamp" = "Förstärkning";
@@ -544,7 +542,6 @@
 "What's New in Specto" = "Nytt i Specto";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "När det är aktiverat kan Specto lägga till mer omfattande köanalys, AI-driven förfining av spellistor och förklaringar av sångtext.";
 "When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "När det är aktiverat kan du använda kommandon på naturligt språk, AI-driven förfining av spellistor och förklaringar av sångtext.";
-"When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work." = "När det är avstängt stoppas en spelande video när du går tillbaka i stället för att öppna den flytande spelaren. Knapparna för pop-out och full vy fungerar fortfarande.";
 "Your Library" = "Ditt bibliotek";
 "Your library is empty" = "Ditt bibliotek är tomt";
 "YouTube" = "YouTube";
@@ -1123,3 +1120,13 @@
 "The Guest’s library was updated." = "Gästs bibliotek har uppdaterats.";
 "The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "Gästs bibliotek kan inte exporteras just nu eftersom filen på den här Macen inte kunde läsas.";
 "The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "Anslutningen bröts medan ”%@” skapades, så den kan redan finnas på YouTube. Specto skickar den inte igen. Kontrollera dina spellistor på YouTube och lägg sedan till Gästs bibliotek igen för resten.";
+"When You Leave a Playing Video" = "När du lämnar en spelande video";
+"Shrink into Player Bar" = "Krymp till spelarfältet";
+"Pop Out to a Window" = "Pop-out till ett fönster";
+"Choose what a playing video does when you leave its page: shrink into the player bar, pop out to a floating window, or stop." = "Välj vad en spelande video gör när du lämnar dess sida: krymper till spelarfältet, flyttas till ett flytande fönster eller stoppas.";
+"In the player bar, click the video to go back to it. A paused video stops when you leave its page. The pop-out and full-view buttons work with any choice." = "Klicka på videon i spelarfältet för att gå tillbaka till den. En pausad video stoppas när du lämnar dess sida. Knapparna för pop-out och full vy fungerar med alla val.";
+"Return to Video" = "Tillbaka till videon";
+"Close Video" = "Stäng video";
+"Video in Player Bar" = "Video i spelarfältet";
+"Keep Watching Anywhere" = "Fortsätt titta var som helst";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Lämna en spelande video så fortsätter den här, i spelarfältet. Klicka på den för att gå tillbaka till videon. Under Inställningar › YouTube väljer du om den krymper hit, flyttas till ett fönster eller stoppas.";

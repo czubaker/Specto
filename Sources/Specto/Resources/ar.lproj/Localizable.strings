@@ -212,7 +212,6 @@
 "Sign-In Temporarily Unavailable" = "تسجيل الدخول غير متاح مؤقتًا";
 "Specto could not read saved sign-in data. Retry to restore your session." = "تعذّر على Specto قراءة بيانات تسجيل الدخول المحفوظة. أعد المحاولة لاستعادة جلستك.";
 "Specto could not remove saved sign-in data. Try signing out again before quitting." = "تعذّر على Specto إزالة بيانات تسجيل الدخول المحفوظة. حاول تسجيل الخروج مرة أخرى قبل إنهاء التطبيق.";
-"Keep a playing video in a floating window when you leave the page. When off, the video stops instead." = "أبقِ الفيديو الجاري تشغيله في نافذة عائمة عند مغادرة الصفحة. عند إيقافه، سيتوقف الفيديو بدلًا من ذلك.";
 "Keep listening even when the window is closed" = "استمر في الاستماع حتى عند إغلاق النافذة";
 "Keep Mini Player on Top" = "إبقاء المشغّل المصغّر في المقدمة";
 "Keep suggestions queued ahead" = "إبقاء الاقتراحات في قائمة الانتظار";
@@ -355,7 +354,6 @@
 "Podcast" = "بودكاست";
 "Podcasts" = "بودكاست";
 "Pop" = "بوب";
-"Pop Out Video When Navigating Away" = "فتح الفيديو في نافذة عند مغادرة الصفحة";
 "Pop video back into Specto" = "إرجاع الفيديو إلى Specto";
 "Post comment" = "نشر التعليق";
 "Preamp" = "مكبر مسبق";
@@ -544,7 +542,6 @@
 "What's New in Specto" = "الجديد في Specto";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "عند التفعيل، يمكن لـ Specto إضافة تحليل أعمق لقائمة الانتظار، وتحسين قوائم التشغيل بالذكاء الاصطناعي، وشرح كلمات الأغاني.";
 "When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "عند التفعيل، يمكنك استخدام الأوامر بلغة طبيعية، وتحسين قوائم التشغيل بالذكاء الاصطناعي، وشرح كلمات الأغاني.";
-"When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work." = "عند إيقافه، يؤدي الرجوع من فيديو قيد التشغيل إلى إيقافه بدلًا من فتح المشغّل العائم. تظل أزرار الإخراج والعرض الكامل تعمل.";
 "Your Library" = "مكتبتك";
 "Your library is empty" = "مكتبتك فارغة";
 "YouTube" = "YouTube";
@@ -1123,3 +1120,13 @@
 "The Guest’s library was updated." = "تم تحديث مكتبة الضيف.";
 "The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "لا يمكن تصدير مكتبة الضيف الآن، لأن ملفها على هذا الـ Mac تعذّرت قراءته.";
 "The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "انقطع الاتصال أثناء إنشاء «%@»، لذا قد تكون موجودة على YouTube بالفعل. لن يرسلها Specto مرة أخرى. تحقّق من قوائم التشغيل على YouTube، ثم أضف مكتبة الضيف مرة أخرى لإرسال الباقي.";
+"When You Leave a Playing Video" = "عند مغادرة فيديو قيد التشغيل";
+"Shrink into Player Bar" = "تصغير إلى شريط المشغل";
+"Pop Out to a Window" = "إخراج إلى نافذة";
+"Choose what a playing video does when you leave its page: shrink into the player bar, pop out to a floating window, or stop." = "اختر ما يحدث لفيديو قيد التشغيل عند مغادرة صفحته: يُصغَّر إلى شريط المشغل، أو يُخرَج إلى نافذة عائمة، أو يتوقف.";
+"In the player bar, click the video to go back to it. A paused video stops when you leave its page. The pop-out and full-view buttons work with any choice." = "في شريط المشغل، انقر على الفيديو للعودة إليه. يتوقف الفيديو المتوقف مؤقتًا عند مغادرة صفحته. تعمل أزرار الإخراج والعرض الكامل مع أي خيار.";
+"Return to Video" = "العودة إلى الفيديو";
+"Close Video" = "إغلاق الفيديو";
+"Video in Player Bar" = "الفيديو في شريط المشغل";
+"Keep Watching Anywhere" = "تابع المشاهدة في أي مكان";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "غادر فيديو قيد التشغيل وسيستمر هنا، في شريط المشغل. انقر عليه للعودة إلى الفيديو. من الإعدادات › YouTube تختار ما إذا كان يُصغَّر هنا أو يُخرَج إلى نافذة أو يتوقف.";

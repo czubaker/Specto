@@ -1,0 +1,78 @@
+# ADR-0073: A YouTube video you leave shrinks into the player bar
+
+## Status
+
+Accepted.
+
+## Context
+
+Leaving the watch page of a playing YouTube video (Home, Back, a channel link) popped the video
+out into the floating window. A toggle in Settings (**Pop Out Video When Navigating Away**, on by
+default) could only swap that for stopping the video. The maintainer wanted the video to stay in
+the main window instead, the way a phone app shrinks a video into a mini player when you swipe it
+down, with the player bar holding it.
+
+## Decision
+
+- **A choice instead of a toggle.** Settings → YouTube → **When You Leave a Playing Video** offers
+  **Shrink into Player Bar**, **Pop Out to a Window**, and **Stop**
+  (`SettingsManager.youtubeLeaveVideoBehavior`, key `settings.youtube.leaveVideoBehavior`).
+  - Never set, it's **Shrink into Player Bar**.
+  - The old toggle carries over: a stored on becomes Pop Out, a stored off becomes Stop. The old
+    key is only read, never written, so going back to an older build keeps its own value.
+  - A **paused** video still stops when you leave it, whatever the choice, as before. The setting
+    is about a playing video, and a paused one left behind in the bar (or a window) is clutter the
+    user didn't ask for.
+- **A fourth surface location.** `YouTubePlayerService.SurfaceLocation.playerBar` joins `.inline`,
+  `.floating` and `.none`. The same singleton watch web view moves into the bar with the same
+  `NSView` reparenting the floating window uses (`ensureInHierarchy`), so playback carries on with
+  no reload and the extension host's active tab stays that web view.
+- **A fixed slot at the bar's leading end** (`YouTubePlayerBarSurfaceSlot`).
+  - 71 × 40 points, 16:9, inset 6 points from the capsule's top, bottom and end, with leading
+    corners concentric with the capsule's end (radius 20) and 8-point trailing corners.
+  - It isn't one of the bar's customizable items. It shows in the main window's bar while a video
+    is current and either the video is in the bar or Shrink is chosen. With Pop Out or Stop chosen
+    the bar stays as it was. The pop-out window's bar never shows it.
+  - With the video elsewhere it shows the current video's thumbnail, and the Thumbnail item steps
+    aside so the bar doesn't show the same picture twice.
+  - A click takes the video back to its watch page; the watch view adopts the surface as it does
+    from the floating window. Hovering over the video offers **Return to Video**, **Pop Out to a
+    Window** and **Close Video**. VoiceOver keeps those buttons shown, since hidden controls can't
+    be reached.
+  - The video crossfades in over the thumbnail. A real shrink from the watch page into the bar
+    would need a snapshot animated across two view hierarchies; it isn't worth the risk of a
+    stutter at the moment the page changes.
+- **One bar holds the video at a time.** Every YouTube page carries its own bar (ADR-0054), and
+  during a push or pop two pages' bars are in the window together. `YouTubePlayerBarSurfaceSlots`
+  keeps the slots that are in a window in the order they arrived: only the newest claims the web
+  view, and when it leaves, the newest one left takes over. Without it, whichever bar SwiftUI
+  updated last would win.
+- **The bar stays where the video is.** With **Show Controls on Video** on, pages without a watch
+  video drop the bottom bar; while a video is in the bar they keep it.
+- **Handoffs from the bar:**
+  - Opening the same video's watch page (or uncovering it with Back) docks the video inline.
+  - Opening another video plays it on its own watch page, as before.
+  - Skipping, autoplay and a refresh keep the video in the bar.
+  - Picture in Picture moves it to the floating window, whose pop-in button returns it to the
+    watch page.
+  - Full view uses the floating window's full screen, and leaving full screen returns the video to
+    its watch page. Main-window full view (ADR-0066) belongs to the watch page.
+  - Switching to YouTube Music pauses the video in the bar, as it pauses one on the watch page; the
+    bar leaves the screen with YouTube.
+  - Close Video stops playback, which records the watch as closing the floating window does.
+- **Tour.** A new step at the slot (`TourAnchor.playerBarVideo`, revision 1.7.0) shows the first
+  time the slot is on screen and names the setting. People who chose Pop Out or Stop never see the
+  slot, so the step waits for them.
+
+## Consequences
+
+- Most people, who never touched the old toggle, stop seeing the floating window after an update.
+  Anyone who wants it back picks Pop Out in Settings; the tour step says where.
+- The web view gets as small as 71 × 40 points. YouTube's automatic quality follows the player's
+  size, so a video in the bar may drop to a low resolution and take a few seconds to sharpen after
+  going back to its page; a quality chosen in the bar's menu stays.
+- The bar's leading side is 6 points wider than with the thumbnail it replaces. In the smallest
+  main window (640 points) the standard layout still fits without dropping its leading items; the
+  title steps aside there as it already did below 736 points, and the slot stays.
+- A test pins the slot's geometry, the bar width it needs, the handoffs and the migration
+  (`YouTubePlayerBarDockTests`, `SettingsManagerTests`).

@@ -23,12 +23,16 @@ struct YouTubeSettingsView: View {
                 Toggle(String(localized: "Float on Top"), isOn: self.$settings.keepYouTubeVideoOnTop)
                     .help(String(localized: "Keep the video above standard windows on this Space."))
 
-                Toggle(String(localized: "Pop Out Video When Navigating Away"), isOn: self.$settings.popOutVideoOnNavigateAway)
-                    .help(String(localized: "Keep a playing video in a floating window when you leave the page. When off, the video stops instead."))
+                Picker(String(localized: "When You Leave a Playing Video"), selection: self.$settings.youtubeLeaveVideoBehavior) {
+                    ForEach(YouTubeLeaveVideoBehavior.allCases) { behavior in
+                        Text(behavior.displayName).tag(behavior)
+                    }
+                }
+                .help(String(localized: "Choose what a playing video does when you leave its page: shrink into the player bar, pop out to a floating window, or stop."))
             } header: {
                 Text(String(localized: "Video Window"))
             } footer: {
-                Text(String(localized: "When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work."))
+                Text(String(localized: "In the player bar, click the video to go back to it. A paused video stops when you leave its page. The pop-out and full-view buttons work with any choice."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

@@ -4,8 +4,9 @@ import WebKit
 // MARK: - YouTubeWatchSurfaceView
 
 /// Hosts the extracted YouTube video surface (the watch WebView) inside a
-/// native view. Used by both the inline WatchView and the floating window;
-/// whichever is on screen reparents the singleton WebView into itself.
+/// native view. Used by the inline WatchView, the floating window, and the
+/// player bar's slot (ADR-0073); whichever is on screen reparents the
+/// singleton WebView into itself.
 struct YouTubeWatchSurfaceView: NSViewRepresentable {
     @Environment(YouTubePlayerService.self) private var youtubePlayer
 
@@ -28,6 +29,14 @@ struct YouTubeWatchSurfaceView: NSViewRepresentable {
 
     func makeNSView(context _: Context) -> YouTubeWatchContainerView {
         let container = YouTubeWatchContainerView()
+        if self.location == .playerBar {
+            container.isPlayerBarSlot = true
+            // Clipped here as well as by SwiftUI: the web view's layer is
+            // AppKit's, and the slot's corners aren't all the same.
+            container.maskPath = { bounds in
+                YouTubePlayerBarSurfaceSlot.shape.path(in: bounds).cgPath
+            }
+        }
         container.wantsLayer = true
         container.layer?.backgroundColor = NSColor.black.cgColor
         return container
@@ -38,7 +47,9 @@ struct YouTubeWatchSurfaceView: NSViewRepresentable {
         let location = self.location
         let expectedVideoId = self.expectedVideoId
         nsView.claimSurface = { [weak nsView] in
-            guard let nsView, player.surfaceLocation == location else { return }
+            guard let nsView, player.surfaceLocation == location,
+                  !nsView.isPlayerBarSlot || YouTubePlayerBarSurfaceSlots.shared.isFrontmost(nsView)
+            else { return }
             YouTubeWatchWebView.shared.ensureInHierarchy(
                 container: nsView,
                 expectedVideoId: expectedVideoId,
@@ -90,6 +101,16 @@ final class YouTubeWatchContainerView: NSView {
     /// comes back into the window.
     var claimSurface: (() -> Void)?
 
+    /// Whether this is a player bar's slot (ADR-0073). Every YouTube page has
+    /// its own bar, so while one page replaces another both bars can be in
+    /// the window: the slot joins ``YouTubePlayerBarSurfaceSlots`` while it's
+    /// in a window, and claims the surface only as the newest one there.
+    var isPlayerBarSlot = false
+
+    /// The shape this container clips the video to, when it isn't a plain
+    /// rectangle: the player bar's slot.
+    var maskPath: ((CGRect) -> CGPath)?
+
     func claimSurfaceIfOnScreen() {
         guard self.window != nil else { return }
         self.claimSurface?()
@@ -109,6 +130,16 @@ final class YouTubeWatchContainerView: NSView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        if self.isPlayerBarSlot {
+            let slots = YouTubePlayerBarSurfaceSlots.shared
+            if self.window != nil {
+                slots.slotDidEnterWindow(self)
+            } else if let next = slots.slotDidLeaveWindow(self) as? YouTubeWatchContainerView {
+                // The bar left with the page under it: the bar still on
+                // screen takes the video.
+                next.claimSurfaceIfOnScreen()
+            }
+        }
         self.claimSurfaceIfOnScreen()
     }
 
@@ -121,5 +152,56 @@ final class YouTubeWatchContainerView: NSView {
         for subview in self.subviews where subview is WKWebView {
             subview.frame = self.bounds.insetBy(dx: -1.5, dy: -1.5)
         }
+        if let maskPath, let layer = self.layer {
+            // A layer of our own animates its changes unless told not to.
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            let mask = layer.mask as? CAShapeLayer ?? CAShapeLayer()
+            mask.frame = self.bounds
+            mask.path = maskPath(self.bounds)
+            layer.mask = mask
+            CATransaction.commit()
+        }
+    }
+}
+
+// MARK: - YouTubePlayerBarSurfaceSlots
+
+/// The player bar slots in a window that can hold the video shrunk into the
+/// bar (ADR-0073), oldest first. Each YouTube page carries its own bar, and
+/// during a navigation transition two pages' bars share the window: the
+/// newest slot, on the page coming on screen, is the one that holds the
+/// video. When it leaves, the newest one left takes over.
+@MainActor
+final class YouTubePlayerBarSurfaceSlots {
+    static let shared = YouTubePlayerBarSurfaceSlots()
+
+    private struct Slot {
+        weak var view: NSView?
+    }
+
+    private var slots: [Slot] = []
+
+    /// The newest slot still in a window, which holds the video.
+    var frontmost: NSView? {
+        self.slots.removeAll { $0.view == nil }
+        return self.slots.last?.view
+    }
+
+    func isFrontmost(_ view: NSView) -> Bool {
+        self.frontmost === view
+    }
+
+    /// A slot reached a window: it's the newest now.
+    func slotDidEnterWindow(_ view: NSView) {
+        self.slots.removeAll { $0.view == nil || $0.view === view }
+        self.slots.append(Slot(view: view))
+    }
+
+    /// A slot left its window. Returns the slot that holds the video now.
+    @discardableResult
+    func slotDidLeaveWindow(_ view: NSView) -> NSView? {
+        self.slots.removeAll { $0.view == nil || $0.view === view }
+        return self.frontmost
     }
 }

@@ -350,7 +350,9 @@ final class YouTubeVideoWindowController {
         guard !self.isPoppingOutToFullView,
               !player.windowFullscreenPhase.isTransitioning
         else { return }
-        if player.surfaceLocation == .inline {
+        // From the watch page or the player bar: full screen in the pop-out
+        // window, and back to the watch page when it ends.
+        if player.surfaceLocation == .inline || player.surfaceLocation == .playerBar {
             player.popOutToWindow()
             self.isPoppingOutToFullView = true
             Task { @MainActor in

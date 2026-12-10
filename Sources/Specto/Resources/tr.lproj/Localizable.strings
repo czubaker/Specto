@@ -212,7 +212,6 @@
 "Sign-In Temporarily Unavailable" = "Oturum Açma Geçici Olarak Kullanılamıyor";
 "Specto could not read saved sign-in data. Retry to restore your session." = "Specto kayıtlı oturum açma verilerini okuyamadı. Oturumunuzu geri yüklemek için tekrar deneyin.";
 "Specto could not remove saved sign-in data. Try signing out again before quitting." = "Specto kayıtlı oturum açma verilerini kaldıramadı. Uygulamadan çıkmadan önce yeniden çıkış yapmayı deneyin.";
-"Keep a playing video in a floating window when you leave the page. When off, the video stops instead." = "Sayfadan ayrıldığınızda oynatılan videoyu kayan bir pencerede tutar. Kapalıysa video bunun yerine durur.";
 "Keep listening even when the window is closed" = "Pencere kapalıyken bile dinlemeye devam edin";
 "Keep Mini Player on Top" = "Mini Oynatıcıyı Üstte Tut";
 "Keep suggestions queued ahead" = "Önerileri ileride kuyrukta tut";
@@ -355,7 +354,6 @@
 "Podcast" = "Podcast";
 "Podcasts" = "Podcastler";
 "Pop" = "Pop";
-"Pop Out Video When Navigating Away" = "Sayfadan Ayrılırken Videoyu Açılır Pencerede Aç";
 "Pop video back into Specto" = "Videoyu yeniden Specto'ya al";
 "Post comment" = "Yorumu gönder";
 "Preamp" = "Ön Yükselteç";
@@ -544,7 +542,6 @@
 "What's New in Specto" = "Specto'daki Yenilikler";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "Etkinleştirildiğinde Specto; daha zengin kuyruk analizi, yapay zeka destekli çalma listesi iyileştirmesi ve şarkı sözü açıklamaları ekleyebilir.";
 "When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "Etkinleştirildiğinde doğal dil komutlarını, yapay zeka destekli çalma listesi iyileştirmeyi ve şarkı sözü açıklamalarını kullanabilirsiniz.";
-"When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work." = "Kapalıyken, oynatılan bir videodan geri gitmek kayan oynatıcıyı açmak yerine videoyu durdurur. Açılır pencere ve tam görünüm düğmeleri yine de çalışır.";
 "Your Library" = "Kitaplığınız";
 "Your library is empty" = "Kitaplığınız boş";
 "YouTube" = "YouTube";
@@ -1123,3 +1120,13 @@
 "The Guest’s library was updated." = "Misafir’in kitaplığı güncellendi.";
 "The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "Misafir’in kitaplığı şu anda dışa aktarılamıyor, çünkü bu Mac’teki dosyası okunamadı.";
 "The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "“%@” oluşturulurken bağlantı kesildi, bu yüzden YouTube’da zaten olabilir. Specto onu yeniden göndermeyecek. YouTube’daki oynatma listelerinizi kontrol edin, ardından kalanı için Misafir kitaplığını yeniden ekleyin.";
+"When You Leave a Playing Video" = "Oynatılan Bir Videodan Ayrıldığınızda";
+"Shrink into Player Bar" = "Oynatıcı Çubuğuna Küçült";
+"Pop Out to a Window" = "Ayrı Pencerede Aç";
+"Choose what a playing video does when you leave its page: shrink into the player bar, pop out to a floating window, or stop." = "Oynatılan bir videonun sayfasından ayrıldığınızda ne olacağını seçin: oynatıcı çubuğuna küçülür, kayan bir pencerede açılır veya durur.";
+"In the player bar, click the video to go back to it. A paused video stops when you leave its page. The pop-out and full-view buttons work with any choice." = "Oynatıcı çubuğunda videoya tıklayarak ona geri dönün. Duraklatılmış bir video, sayfasından ayrıldığınızda durur. Açılır pencere ve tam görünüm düğmeleri her seçimle çalışır.";
+"Return to Video" = "Videoya Dön";
+"Close Video" = "Videoyu Kapat";
+"Video in Player Bar" = "Oynatıcı Çubuğundaki Video";
+"Keep Watching Anywhere" = "Her Yerde İzlemeye Devam Edin";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Oynatılan bir videodan ayrıldığınızda video burada, oynatıcı çubuğunda oynamaya devam eder. Videoya dönmek için üzerine tıklayın. Buraya küçülmesini, bir pencerede açılmasını veya durmasını Ayarlar › YouTube'dan seçebilirsiniz.";

@@ -373,6 +373,596 @@
         }
       }
     },
+    "Choose what a playing video does when you leave its page: shrink into the player bar, pop out to a floating window, or stop.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر ما يحدث لفيديو قيد التشغيل عند مغادرة صفحته: يُصغَّر إلى شريط المشغل، أو يُخرَج إلى نافذة عائمة، أو يتوقف."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберыце, што робіць відэа, якое грае, калі вы сыходзіце з яго старонкі: згортваецца ў панэль прайгравальніка, адкрываецца ў плывучым акне або спыняецца."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vybierycie, što robić videa, jakoje hraje, kali vy sychodzicie z jaho staronki: zhortvajecca ŭ panel prajhravalnika, adkryvajecca ŭ płyvučym aknie abo spyniajecca."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyberte, co se stane s přehrávaným videem, když opustíte jeho stránku: zmenší se do panelu přehrávače, otevře se v plovoucím okně, nebo se zastaví."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle, was ein laufendes Video tut, wenn du seine Seite verlässt: in die Player-Leiste verkleinern, in einem schwebenden Fenster weiterlaufen oder stoppen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige qué hace un video en reproducción cuando sales de su página: reducirse a la barra del reproductor, abrirse en una ventana flotante o detenerse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez ce que fait une vidéo en cours de lecture lorsque vous quittez sa page : se réduire dans la barre du lecteur, se détacher dans une fenêtre flottante ou s'arrêter."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilih apa yang terjadi pada video yang sedang diputar saat Anda meninggalkan halamannya: dikecilkan ke bilah pemutar, dipindah ke jendela mengambang, atau dihentikan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli cosa fa un video in riproduzione quando lasci la sua pagina: si riduce nella barra del player, si apre in una finestra mobile o si interrompe."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生中の動画のページから移動したときの動作を選びます：プレーヤーバーに縮小、フローティングウィンドウにポップアウト、または停止。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재생 중인 비디오의 페이지에서 나갈 때 비디오를 플레이어 막대로 축소할지, 떠 있는 윈도우로 팝아웃할지, 중지할지 선택합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies wat een afspelende video doet als je de pagina verlaat: verkleinen naar de spelerbalk, uitklappen naar een zwevend venster of stoppen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybierz, co dzieje się z odtwarzanym filmem, gdy opuszczasz jego stronę: zmniejsza się do paska odtwarzacza, wysuwa do pływającego okna lub zatrzymuje."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha o que faz um vídeo em reprodução quando sai da respetiva página: reduz-se para a barra do reprodutor, destaca-se para uma janela flutuante ou para."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Välj vad en spelande video gör när du lämnar dess sida: krymper till spelarfältet, flyttas till ett flytande fönster eller stoppas."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oynatılan bir videonun sayfasından ayrıldığınızda ne olacağını seçin: oynatıcı çubuğuna küçülür, kayan bir pencerede açılır veya durur."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виберіть, що робить відео, яке відтворюється, коли ви залишаєте його сторінку: згортається в панель плеєра, відкривається в плаваючому вікні або зупиняється."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择离开正在播放的视频页面时的操作：缩小到播放栏、弹出到浮动窗口，或停止。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇離開正在播放的影片頁面時的動作：縮小到播放列、彈出到浮動視窗，或停止。"
+          }
+        }
+      }
+    },
+    "Close Video": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إغلاق الفيديو"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыць відэа"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zakryć videa"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zavřít video"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video schließen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar video"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer la vidéo"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutup Video"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudi video"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動画を閉じる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비디오 닫기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video sluiten"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamknij film"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fechar vídeo"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stäng video"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videoyu Kapat"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрити відео"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭视频"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉影片"
+          }
+        }
+      }
+    },
+    "In the player bar, click the video to go back to it. A paused video stops when you leave its page. The pop-out and full-view buttons work with any choice.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في شريط المشغل، انقر على الفيديو للعودة إليه. يتوقف الفيديو المتوقف مؤقتًا عند مغادرة صفحته. تعمل أزرار الإخراج والعرض الكامل مع أي خيار."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У панэлі прайгравальніка націсніце на відэа, каб вярнуцца да яго. Відэа на паўзе спыняецца, калі вы сыходзіце з яго старонкі. Кнопкі асобнага акна і поўнага выгляду працуюць пры любым выбары."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U paneli prajhravalnika naciśnicie na videa, kab viarnucca da jaho. Videa na paŭzie spyniajecca, kali vy sychodzicie z jaho staronki. Knopki asobnaha akna i poŭnaha vyhladu pracujuć pry lubym vybary."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V panelu přehrávače se na video vrátíte kliknutím. Pozastavené video se po opuštění jeho stránky zastaví. Tlačítka samostatného okna a plného zobrazení fungují při každé volbě."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicke in der Player-Leiste auf das Video, um zu ihm zurückzukehren. Ein pausiertes Video stoppt, wenn du seine Seite verlässt. Die Tasten für Pop-out und Vollansicht funktionieren bei jeder Auswahl."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la barra del reproductor, haz clic en el video para volver a él. Un video en pausa se detiene al salir de su página. Los botones de extraer y vista completa funcionan con cualquier opción."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans la barre du lecteur, cliquez sur la vidéo pour y revenir. Une vidéo en pause s'arrête lorsque vous quittez sa page. Les boutons de détachement et de vue complète fonctionnent quel que soit le choix."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di bilah pemutar, klik video untuk kembali ke video tersebut. Video yang dijeda akan berhenti saat Anda meninggalkan halamannya. Tombol pop-out dan tampilan penuh berfungsi dengan pilihan apa pun."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nella barra del player, fai clic sul video per tornarci. Un video in pausa si interrompe quando lasci la sua pagina. I pulsanti pop-out e vista completa funzionano con qualsiasi scelta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレーヤーバーで動画をクリックすると、その動画に戻ります。一時停止中の動画は、ページから移動すると停止します。ポップアウトとフルビューのボタンはどの設定でも使えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플레이어 막대에서 비디오를 클릭하면 비디오로 돌아갑니다. 일시 정지된 비디오는 페이지에서 나가면 중지됩니다. 팝아웃 및 전체 보기 버튼은 어떤 선택에서도 작동합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klik in de spelerbalk op de video om ernaar terug te gaan. Een gepauzeerde video stopt als je de pagina verlaat. De knoppen voor pop-out en volledige weergave werken bij elke keuze."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na pasku odtwarzacza kliknij film, aby do niego wrócić. Wstrzymany film zatrzymuje się, gdy opuszczasz jego stronę. Przyciski wysunięcia i pełnego widoku działają przy każdym wyborze."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na barra do reprodutor, clique no vídeo para voltar a ele. Um vídeo em pausa para quando sai da respetiva página. Os botões destacar e vista completa funcionam com qualquer opção."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicka på videon i spelarfältet för att gå tillbaka till den. En pausad video stoppas när du lämnar dess sida. Knapparna för pop-out och full vy fungerar med alla val."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oynatıcı çubuğunda videoya tıklayarak ona geri dönün. Duraklatılmış bir video, sayfasından ayrıldığınızda durur. Açılır pencere ve tam görünüm düğmeleri her seçimle çalışır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У панелі плеєра клацніть відео, щоб повернутися до нього. Призупинене відео зупиняється, коли ви залишаєте його сторінку. Кнопки відокремлення та повного перегляду працюють за будь-якого вибору."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在播放栏中点按视频即可返回该视频。离开页面时，已暂停的视频会停止。弹出和全屏按钮在任何选项下都可使用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在播放列中按一下影片即可回到該影片。離開頁面時，已暫停的影片會停止。彈出和全螢幕按鈕在任何選項下都可使用。"
+          }
+        }
+      }
+    },
+    "Keep Watching Anywhere": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تابع المشاهدة في أي مكان"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Глядзіце дзе заўгодна"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hladzicie dzie zaŭhodna"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sledujte kdekoli"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überall weiterschauen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue viendo desde cualquier lugar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuez à regarder partout"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tetap Menonton di Mana Saja"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continua a guardare ovunque"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どこでも見続けられる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어디서나 계속 시청"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overal verder kijken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oglądaj dalej w dowolnym miejscu"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue a ver em qualquer lado"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortsätt titta var som helst"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her Yerde İzlemeye Devam Edin"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дивіться будь-де"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "随处继续观看"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隨處繼續觀看"
+          }
+        }
+      }
+    },
+    "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غادر فيديو قيد التشغيل وسيستمر هنا، في شريط المشغل. انقر عليه للعودة إلى الفيديو. من الإعدادات › YouTube تختار ما إذا كان يُصغَّر هنا أو يُخرَج إلى نافذة أو يتوقف."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сыдзіце з відэа, якое грае, і яно будзе ісці далей тут, у панэлі прайгравальніка. Націсніце на яго, каб вярнуцца да відэа. У наладах › YouTube можна выбраць, ці згортваецца яно сюды, ці адкрываецца ў асобным акне, ці спыняецца."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sydzicie z videa, jakoje hraje, i jano budzie iści dalej tut, u paneli prajhravalnika. Naciśnicie na jaho, kab viarnucca da videa. U naładach › YouTube možna vybrać, ci zhortvajecca jano siudy, ci adkryvajecca ŭ asobnym aknie, ci spyniajecca."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opusťte přehrávané video a bude pokračovat tady, v panelu přehrávače. Kliknutím se na video vrátíte. V Nastavení › YouTube zvolíte, jestli se zmenší sem, otevře v samostatném okně, nebo zastaví."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlässt du ein laufendes Video, läuft es hier in der Player-Leiste weiter. Klicke darauf, um zum Video zurückzukehren. Unter Einstellungen › YouTube wählst du, ob es hierher verkleinert wird, in einem Fenster weiterläuft oder stoppt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sal de un video en reproducción y seguirá aquí, en la barra del reproductor. Haz clic en él para volver al video. En Ajustes › YouTube eliges si se reduce aquí, se abre en una ventana o se detiene."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quittez une vidéo en cours de lecture et elle continue ici, dans la barre du lecteur. Cliquez dessus pour revenir à la vidéo. Dans Réglages › YouTube, choisissez si elle se réduit ici, se détache dans une fenêtre ou s'arrête."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinggalkan video yang sedang diputar dan video akan terus berjalan di sini, di bilah pemutar. Klik untuk kembali ke video. Di Pengaturan › YouTube, pilih apakah video dikecilkan di sini, dipindah ke jendela, atau dihentikan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lascia un video in riproduzione e continuerà qui, nella barra del player. Fai clic per tornare al video. In Impostazioni › YouTube scegli se si riduce qui, si apre in una finestra o si interrompe."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生中の動画から移動すると、ここプレーヤーバーで再生が続きます。クリックすると動画に戻ります。ここに縮小するか、ウィンドウにポップアウトするか、停止するかは「設定」›「YouTube」で選べます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재생 중인 비디오에서 나가도 여기 플레이어 막대에서 계속 재생됩니다. 클릭하면 비디오로 돌아갑니다. 설정 › YouTube에서 여기로 축소할지, 윈도우로 팝아웃할지, 중지할지 선택할 수 있습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlaat je een afspelende video, dan speelt hij hier verder, in de spelerbalk. Klik erop om terug te gaan naar de video. In Instellingen › YouTube kies je of hij hierheen verkleint, naar een venster gaat of stopt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opuść odtwarzany film, a będzie grał dalej tutaj, na pasku odtwarzacza. Kliknij go, aby wrócić do filmu. W Ustawieniach › YouTube wybierzesz, czy zmniejsza się tutaj, wysuwa do okna, czy zatrzymuje."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saia de um vídeo em reprodução e ele continua aqui, na barra do reprodutor. Clique nele para voltar ao vídeo. Em Ajustes › YouTube escolhe se ele se reduz aqui, se destaca para uma janela ou para."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lämna en spelande video så fortsätter den här, i spelarfältet. Klicka på den för att gå tillbaka till videon. Under Inställningar › YouTube väljer du om den krymper hit, flyttas till ett fönster eller stoppas."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oynatılan bir videodan ayrıldığınızda video burada, oynatıcı çubuğunda oynamaya devam eder. Videoya dönmek için üzerine tıklayın. Buraya küçülmesini, bir pencerede açılmasını veya durmasını Ayarlar › YouTube'dan seçebilirsiniz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Залиште відео, що відтворюється, і воно гратиме далі тут, у панелі плеєра. Клацніть його, щоб повернутися до відео. У параметрах › YouTube можна вибрати, чи згортається воно сюди, чи відкривається в окремому вікні, чи зупиняється."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "离开正在播放的视频后，它会在这里的播放栏中继续播放。点按它即可返回视频。可在“设置” › “YouTube”中选择缩小到这里、弹出到窗口或停止。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "離開正在播放的影片後，它會在這裡的播放列中繼續播放。按一下即可回到影片。可在「設定」›「YouTube」中選擇縮小到這裡、彈出到視窗或停止。"
+          }
+        }
+      }
+    },
     "Match System": {
       "comment": "Appearance option that follows the macOS light or dark setting",
       "localizations": {
@@ -980,6 +1570,360 @@
           "stringUnit": {
             "state": "translated",
             "value": "廣告"
+          }
+        }
+      }
+    },
+    "Pop Out to a Window": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إخراج إلى نافذة"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адкрыць у асобным акне"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adkryć u asobnym aknie"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otevřít v samostatném okně"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In einem eigenen Fenster öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir en una ventana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Détacher dans une fenêtre"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pop-out ke Jendela"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri in una finestra"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウィンドウにポップアウト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "윈도우로 팝아웃"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pop-out naar een venster"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wysuń do okna"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destacar para uma janela"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pop-out till ett fönster"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayrı Pencerede Aç"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити в окремому вікні"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "弹出到窗口"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彈出到視窗"
+          }
+        }
+      }
+    },
+    "Return to Video": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العودة إلى الفيديو"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вярнуцца да відэа"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viarnucca da videa"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zpět na video"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück zum Video"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver al video"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenir à la vidéo"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kembali ke Video"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torna al video"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動画に戻る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비디오로 돌아가기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terug naar video"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wróć do filmu"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltar ao vídeo"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tillbaka till videon"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videoya Dön"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повернутися до відео"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回视频"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回到影片"
+          }
+        }
+      }
+    },
+    "Shrink into Player Bar": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصغير إلى شريط المشغل"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Згарнуць у панэль прайгравальніка"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zharnuć u panel prajhravalnika"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmenšit do panelu přehrávače"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In die Player-Leiste verkleinern"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reducir a la barra del reproductor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réduire dans la barre du lecteur"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kecilkan ke Bilah Pemutar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riduci nella barra del player"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレーヤーバーに縮小"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플레이어 막대로 축소"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verkleinen naar spelerbalk"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmniejsz do paska odtwarzacza"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reduzir para a barra do reprodutor"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krymp till spelarfältet"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oynatıcı Çubuğuna Küçült"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Згорнути в панель плеєра"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩小到播放栏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "縮小到播放列"
           }
         }
       }
@@ -2662,6 +3606,242 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 首歌曲"
+          }
+        }
+      }
+    },
+    "Video in Player Bar": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفيديو في شريط المشغل"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відэа ў панэлі прайгравальніка"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videa ŭ paneli prajhravalnika"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video v panelu přehrávače"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video in der Player-Leiste"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video en la barra del reproductor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vidéo dans la barre du lecteur"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video di Bilah Pemutar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video nella barra del player"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレーヤーバーの動画"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플레이어 막대의 비디오"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video in spelerbalk"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film na pasku odtwarzacza"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vídeo na barra do reprodutor"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video i spelarfältet"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oynatıcı Çubuğundaki Video"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відео в панелі плеєра"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放栏中的视频"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放列中的影片"
+          }
+        }
+      }
+    },
+    "When You Leave a Playing Video": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عند مغادرة فيديو قيد التشغيل"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Калі вы пакідаеце відэа, якое грае"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kali vy pakidajecie videa, jakoje hraje"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Když opustíte přehrávané video"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Verlassen eines laufenden Videos"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al salir de un video en reproducción"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En quittant une vidéo en cours de lecture"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saat Meninggalkan Video yang Diputar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando lasci un video in riproduzione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生中の動画から移動したとき"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재생 중인 비디오에서 나갈 때"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als je een afspelende video verlaat"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy opuszczasz odtwarzany film"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ao sair de um vídeo em reprodução"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "När du lämnar en spelande video"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oynatılan Bir Videodan Ayrıldığınızda"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коли ви залишаєте відео, що відтворюється"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "离开正在播放的视频时"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "離開正在播放的影片時"
           }
         }
       }
@@ -51178,124 +52358,6 @@
         }
       }
     },
-    "Keep a playing video in a floating window when you leave the page. When off, the video stops instead.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أبقِ الفيديو الجاري تشغيله في نافذة عائمة عند مغادرة الصفحة. عند إيقافه، سيتوقف الفيديو بدلًا من ذلك."
-          }
-        },
-        "be": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пакідаць відэа, якое грае, у плывучым акне, калі вы сыходзіце са старонкі. Калі выключана, відэа спыняецца."
-          }
-        },
-        "be-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pakidać videa, jakoje hraje, u płyvučym aknie, kali vy sychodzicie sa staronki. Kali vyklučana, videa spyniajecca."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Když stránku opustíte, přehrávané video zůstane v plovoucím okně. Když je volba vypnutá, video se místo toho zastaví."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Halte ein laufendes Video in einem schwebenden Fenster, wenn du die Seite verlässt. Ist die Option aus, stoppt das Video stattdessen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mantén un video en reproducción en una ventana flotante al salir de la página. Si está desactivado, el video se detiene."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Garde une vidéo en cours de lecture dans une fenêtre flottante quand vous quittez la page. Sinon, la vidéo s'arrête."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pertahankan video yang sedang diputar di jendela mengambang saat Anda meninggalkan halaman. Jika nonaktif, video akan berhenti."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mantieni un video in riproduzione in una finestra mobile quando lasci la pagina. Se disattivato, il video si interrompe."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ページを離れても再生中の動画をフローティングウィンドウに保持します。オフの場合は代わりに動画が停止します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "페이지를 벗어나도 재생 중인 비디오를 떠 있는 윈도우에 유지합니다. 끄면 대신 비디오가 중지됩니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Houd een afspelende video in een zwevend venster wanneer je de pagina verlaat. Als dit uit staat, stopt de video."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utrzymuj odtwarzany film w pływającym oknie po opuszczeniu strony. Gdy opcja jest wyłączona, film zatrzyma się."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mantenha um vídeo em reprodução numa janela flutuante quando sair da página. Se estiver desativado, o vídeo para em vez disso."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Behåll en spelande video i ett flytande fönster när du lämnar sidan. När det är av stannar videon i stället."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sayfadan ayrıldığınızda oynatılan videoyu kayan bir pencerede tutar. Kapalıysa video bunun yerine durur."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Залишає відео, що відтворюється, у плаваючому вікні, коли ви залишаєте сторінку. Якщо вимкнено, відео зупиняється."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "离开页面时，将正在播放的视频保留在浮动窗口中。关闭后视频会直接停止。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "離開頁面時，將正在播放的影片保留在浮動視窗中。關閉後影片會直接停止。"
-          }
-        }
-      }
-    },
     "Keep the mini player visible above other windows": {
       "localizations": {
         "ar": {
@@ -62507,124 +63569,6 @@
         }
       }
     },
-    "When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "عند إيقافه، يؤدي الرجوع من فيديو قيد التشغيل إلى إيقافه بدلًا من فتح المشغّل العائم. تظل أزرار الإخراج والعرض الكامل تعمل."
-          }
-        },
-        "be": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Калі выключана, пераход назад з відэа, якое грае, спыняе яго замест адкрыцця плывучага прайгравальніка. Кнопкі асобнага акна і поўнага выгляду працуюць і далей."
-          }
-        },
-        "be-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kali vyklučana, pierachod nazad z videa, jakoje hraje, spyniaje jaho zamiest adkryćcia płyvučaha prajhravalnika. Knopki asobnaha akna i poŭnaha vyhladu pracujuć i dalej."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Když je volba vypnutá, návrat zpět z přehrávaného videa ho zastaví místo otevření plovoucího přehrávače. Tlačítka samostatného okna a plného zobrazení fungují dál."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ist die Option aus, wird ein wiedergegebenes Video beim Zurücknavigieren gestoppt, statt den schwebenden Player zu öffnen. Die Tasten für Pop-out und Vollansicht funktionieren weiterhin."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si está desactivado, al volver desde un video en reproducción este se detiene en lugar de abrir el reproductor flotante. Los botones de extraer y vista completa siguen funcionando."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lorsque l'option est désactivée, revenir depuis une vidéo en cours de lecture l'arrête au lieu d'ouvrir le lecteur flottant. Les boutons de détachement et de vue complète fonctionnent toujours."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jika nonaktif, kembali dari video yang sedang diputar akan menghentikannya alih-alih membuka pemutar mengambang. Tombol pop-out dan tampilan penuh tetap berfungsi."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se disattivato, tornando indietro da un video in riproduzione questo si interrompe invece di aprire il player mobile. I pulsanti pop-out e vista completa continuano a funzionare."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "オフの場合、再生中の動画から戻るとフローティングプレイヤーを開く代わりに動画が停止します。ポップアウトとフルビューのボタンは引き続き機能します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "끄면 재생 중인 비디오에서 뒤로 이동할 때 떠 있는 플레이어가 열리는 대신 비디오가 중지됩니다. 팝아웃 및 전체 보기 버튼은 계속 작동합니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Als dit uit staat, stopt een afspelende video wanneer je terug navigeert in plaats van dat de zwevende speler wordt geopend. De knoppen voor pop-out en volledige weergave blijven werken."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gdy opcja jest wyłączona, cofnięcie się z odtwarzanego filmu zatrzymuje go zamiast otwierać pływający odtwarzacz. Przyciski wysunięcia i pełnego widoku nadal działają."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quando desativado, voltar atrás a partir de um vídeo em reprodução pára-o em vez de abrir o leitor flutuante. Os botões destacar e vista completa continuam a funcionar."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "När det är avstängt stoppas en spelande video när du går tillbaka i stället för att öppna den flytande spelaren. Knapparna för pop-out och full vy fungerar fortfarande."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kapalıyken, oynatılan bir videodan geri gitmek kayan oynatıcıyı açmak yerine videoyu durdurur. Açılır pencere ve tam görünüm düğmeleri yine de çalışır."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Якщо вимкнено, повернення назад із відео, що відтворюється, зупиняє його замість відкриття плаваючого програвача. Кнопки відокремлення та повного перегляду все одно працюють."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "关闭后，从正在播放的视频返回时会直接停止播放，而不会打开浮动播放器。弹出和全屏按钮仍可使用。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "關閉後，從正在播放的影片返回時會直接停止播放，而不會開啟浮動播放器。彈出和全螢幕按鈕仍可使用。"
-          }
-        }
-      }
-    },
     "YouTube": {
       "localizations": {
         "ar": {
@@ -63683,124 +64627,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "環境色背景"
-          }
-        }
-      }
-    },
-    "Pop Out Video When Navigating Away": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "فتح الفيديو في نافذة عند مغادرة الصفحة"
-          }
-        },
-        "be": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Адкрываць відэа ў асобным акне пры пераходзе"
-          }
-        },
-        "be-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adkryvać videa ŭ asobnym aknie pry pierachodzie"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Při odchodu ze stránky přesunout video do samostatného okna"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Video beim Verlassen der Seite ausklappen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sacar el video al salir de la página"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Détacher la vidéo en quittant la page"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pop Out Video Saat Menjelajah"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apri video in finestra separata uscendo dalla pagina"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "移動時に動画をポップアウト"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "페이지 이동 시 동영상 팝아웃"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Video loskoppelen bij navigeren"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wysuń wideo przy opuszczaniu strony"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Destacar vídeo ao sair da página"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pop-out-video vid navigering"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sayfadan Ayrılırken Videoyu Açılır Pencerede Aç"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Відкривати відео в окремому вікні під час переходу"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "离开页面时弹出视频"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "離開頁面時彈出影片"
           }
         }
       }

@@ -22,7 +22,7 @@ struct GuestWatchRecorderTests {
         }
         let player = YouTubePlayerService(
             playbackController: MockYouTubeWatchPlaybackController(),
-            shouldPopOutOnNavigateAway: { false }
+            leaveVideoBehavior: { .stop }
         )
         let library = GuestLibrary(store: GuestLibraryStore(directory: nil))
         let recorder = GuestWatchRecorder(
@@ -169,7 +169,7 @@ struct GuestWatchRecorderTests {
     func driftShowsTheNewVideosState() {
         let player = YouTubePlayerService(
             playbackController: MockYouTubeWatchPlaybackController(),
-            shouldPopOutOnNavigateAway: { false }
+            leaveVideoBehavior: { .stop }
         )
         let client = MockYouTubeClient()
         client.guestVideoStates["a"] = GuestVideoState(rating: .like, isInWatchLater: true, resumePosition: nil)
@@ -189,7 +189,7 @@ struct GuestWatchRecorderTests {
     func identitySwitchDropsGuestState() {
         let player = YouTubePlayerService(
             playbackController: MockYouTubeWatchPlaybackController(),
-            shouldPopOutOnNavigateAway: { false }
+            leaveVideoBehavior: { .stop }
         )
         let client = MockYouTubeClient()
         client.guestVideoStates["abc"] = GuestVideoState(rating: .like, isInWatchLater: true, resumePosition: nil)
@@ -208,7 +208,7 @@ struct GuestWatchRecorderTests {
     @Test("A video the Guest left partway resumes there, with its like and Watch Later shown")
     func playerResumesFromGuestLibrary() {
         let controller = MockYouTubeWatchPlaybackController()
-        let player = YouTubePlayerService(playbackController: controller, shouldPopOutOnNavigateAway: { false })
+        let player = YouTubePlayerService(playbackController: controller, leaveVideoBehavior: { .stop })
         let client = MockYouTubeClient()
         client.guestVideoStates["abc"] = GuestVideoState(rating: .like, isInWatchLater: true, resumePosition: 200)
         player.youtubeClient = client
@@ -229,7 +229,7 @@ struct GuestWatchRecorderTests {
     @Test("A queued video the Guest left partway resumes there too")
     func queuedVideoResumesFromGuestLibrary() {
         let controller = MockYouTubeWatchPlaybackController()
-        let player = YouTubePlayerService(playbackController: controller, shouldPopOutOnNavigateAway: { false })
+        let player = YouTubePlayerService(playbackController: controller, leaveVideoBehavior: { .stop })
         let client = MockYouTubeClient()
         client.guestVideoStates["queued"] = GuestVideoState(rating: .none, isInWatchLater: false, resumePosition: 120)
         player.youtubeClient = client

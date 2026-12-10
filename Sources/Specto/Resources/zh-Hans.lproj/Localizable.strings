@@ -220,7 +220,6 @@
 "Specto works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "无需登录即可使用 Specto 进行公开的 YouTube 搜索、发现和播放。登录后可访问个人视频收藏。";
 "Specto works without login for public browsing, search, and playback. Sign in to access personal music collections." = "无需登录即可使用 Specto 进行公开浏览、搜索和播放。登录后可访问个人音乐收藏。";
 "Keep Mini Player on Top" = "迷你播放器置顶";
-"Keep a playing video in a floating window when you leave the page. When off, the video stops instead." = "离开页面时，将正在播放的视频保留在浮动窗口中。关闭后视频会直接停止。";
 "Keep listening even when the window is closed" = "关闭窗口后继续播放";
 "Keep suggestions queued ahead" = "提前预备推荐曲目";
 "Keep the mini player visible above other windows" = "让迷你播放器始终显示在其他窗口之上";
@@ -364,7 +363,6 @@
 "Podcast" = "播客";
 "Podcasts" = "播客";
 "Pop" = "流行";
-"Pop Out Video When Navigating Away" = "离开页面时弹出视频";
 "Pop video back into Specto" = "将视频放回 Specto";
 "Post comment" = "发布评论";
 "Preamp" = "前置放大";
@@ -558,7 +556,6 @@
 "What's New in Specto" = "Specto 新功能";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "启用后，Specto 可提供更丰富的队列分析、AI 驱动的播放列表优化和歌词解读。";
 "When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "启用后，你可以使用自然语言命令、AI 驱动的播放列表优化和歌词解读。";
-"When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work." = "关闭后，从正在播放的视频返回时会直接停止播放，而不会打开浮动播放器。弹出和全屏按钮仍可使用。";
 "You asked: %@" = "你的提问：%@";
 "YouTube" = "YouTube";
 "YouTube response: %@" = "YouTube 回复：%@";
@@ -1121,3 +1118,13 @@
 "The Guest’s library was updated." = "访客的音乐库已更新。";
 "The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "目前无法导出访客的音乐库，因为无法读取其在此 Mac 上的文件。";
 "The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "创建“%@”时连接中断，因此它可能已在 YouTube 上。Specto 不会再次发送它。请在 YouTube 上检查你的播放列表，然后再次添加访客的音乐库以发送其余内容。";
+"When You Leave a Playing Video" = "离开正在播放的视频时";
+"Shrink into Player Bar" = "缩小到播放栏";
+"Pop Out to a Window" = "弹出到窗口";
+"Choose what a playing video does when you leave its page: shrink into the player bar, pop out to a floating window, or stop." = "选择离开正在播放的视频页面时的操作：缩小到播放栏、弹出到浮动窗口，或停止。";
+"In the player bar, click the video to go back to it. A paused video stops when you leave its page. The pop-out and full-view buttons work with any choice." = "在播放栏中点按视频即可返回该视频。离开页面时，已暂停的视频会停止。弹出和全屏按钮在任何选项下都可使用。";
+"Return to Video" = "返回视频";
+"Close Video" = "关闭视频";
+"Video in Player Bar" = "播放栏中的视频";
+"Keep Watching Anywhere" = "随处继续观看";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "离开正在播放的视频后，它会在这里的播放栏中继续播放。点按它即可返回视频。可在“设置” › “YouTube”中选择缩小到这里、弹出到窗口或停止。";

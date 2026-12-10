@@ -215,7 +215,6 @@
 "Specto works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "Specto はログインなしで公開 YouTube の検索、発見、再生が利用できます。個人の動画コレクションにアクセスするにはサインインしてください。";
 "Specto works without login for public browsing, search, and playback. Sign in to access personal music collections." = "Specto はログインなしで公開ブラウジング、検索、再生が利用できます。個人の音楽コレクションにアクセスするにはサインインしてください。";
 "Keep Mini Player on Top" = "ミニプレイヤーを最前面に維持";
-"Keep a playing video in a floating window when you leave the page. When off, the video stops instead." = "ページを離れても再生中の動画をフローティングウィンドウに保持します。オフの場合は代わりに動画が停止します。";
 "Keep listening even when the window is closed" = "ウィンドウを閉じても再生を続ける";
 "Keep suggestions queued ahead" = "キューに先出ししておくおすすめの数";
 "Keep the mini player visible above other windows" = "ミニプレイヤーを他のウィンドウの上に表示し続ける";
@@ -360,7 +359,6 @@
 "Podcast" = "ポッドキャスト";
 "Podcasts" = "ポッドキャスト";
 "Pop" = "ポップ";
-"Pop Out Video When Navigating Away" = "移動時に動画をポップアウト";
 "Pop video back into Specto" = "動画を Specto に戻す";
 "Post comment" = "コメントを投稿";
 "Preamp" = "プリアンプ";
@@ -555,7 +553,6 @@
 "What's New in Specto" = "Specto の新機能";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "有効にすると、Specto はより充実したキューの分析、AI によるプレイリストの調整、歌詞の説明を追加できます。";
 "When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "有効にすると、自然な言葉でのコマンド、AI によるプレイリストの調整、歌詞の説明を利用できます。";
-"When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work." = "オフの場合、再生中の動画から戻るとフローティングプレイヤーを開く代わりに動画が停止します。ポップアウトとフルビューのボタンは引き続き機能します。";
 "You asked: %@" = "質問：%@";
 "YouTube" = "YouTube";
 "YouTube response: %@" = "YouTube の回答：%@";
@@ -1118,3 +1115,13 @@
 "The Guest’s library was updated." = "ゲストのライブラリを更新しました。";
 "The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "このMac上のファイルを読み込めなかったため、ゲストのライブラリは現在書き出せません。";
 "The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "「%@」の作成中に接続が切れたため、YouTubeにすでに作成されている可能性があります。Spectoはこれを再送信しません。YouTubeでプレイリストを確認してから、残りを送るためにもう一度ゲストのライブラリを追加してください。";
+"When You Leave a Playing Video" = "再生中の動画から移動したとき";
+"Shrink into Player Bar" = "プレーヤーバーに縮小";
+"Pop Out to a Window" = "ウィンドウにポップアウト";
+"Choose what a playing video does when you leave its page: shrink into the player bar, pop out to a floating window, or stop." = "再生中の動画のページから移動したときの動作を選びます：プレーヤーバーに縮小、フローティングウィンドウにポップアウト、または停止。";
+"In the player bar, click the video to go back to it. A paused video stops when you leave its page. The pop-out and full-view buttons work with any choice." = "プレーヤーバーで動画をクリックすると、その動画に戻ります。一時停止中の動画は、ページから移動すると停止します。ポップアウトとフルビューのボタンはどの設定でも使えます。";
+"Return to Video" = "動画に戻る";
+"Close Video" = "動画を閉じる";
+"Video in Player Bar" = "プレーヤーバーの動画";
+"Keep Watching Anywhere" = "どこでも見続けられる";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "再生中の動画から移動すると、ここプレーヤーバーで再生が続きます。クリックすると動画に戻ります。ここに縮小するか、ウィンドウにポップアウトするか、停止するかは「設定」›「YouTube」で選べます。";

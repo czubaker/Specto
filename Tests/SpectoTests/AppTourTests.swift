@@ -135,6 +135,25 @@ struct AppTourTests {
         ])
     }
 
+    @Test("An update from 1.6.0 shows the player bar's video slot")
+    func updateFrom160ShowsVideoSlot() {
+        let plan = TourPlanner.plan(
+            current: "1.7.0",
+            history: .init(lastVersion: "1.6.0"),
+            steps: TourCatalog.steps
+        )
+        #expect(!plan.showsWelcome)
+        #expect(plan.pending == [TourEntry(anchor: .playerBarVideo, changedIn: "1.7.0")])
+        let step = TourCatalog.step(for: .playerBarVideo)
+        #expect(step?.revision == "1.7.0")
+        // It names the setting, so someone who'd rather keep the pop-out
+        // window knows where to choose it.
+        #expect(step?.message.contains("Settings") == true)
+        // The step comes right after the player bar's own.
+        let anchors = TourCatalog.steps.map(\.anchor)
+        #expect(anchors.firstIndex(of: .playerBarVideo) == anchors.firstIndex(of: .playerBar).map { $0 + 1 })
+    }
+
     @Test("An update from 1.3.2 shows the new account menu and the Guest's History")
     func updateFrom132ShowsAccountMenuAndGuestHistory() {
         let changed = [
@@ -216,7 +235,7 @@ struct AppTourTests {
 
         // The player bar's step waits for the bar, across launches too.
         let stored = TourProgressStore(defaults: self.defaults).pending.map(\.anchor)
-        #expect(Set(stored) == [.sourceSwitch, .accountMenu, .playerBar, .guestHistory, .guestNotifications])
+        #expect(Set(stored) == [.sourceSwitch, .accountMenu, .playerBar, .playerBarVideo, .guestHistory, .guestNotifications])
 
         tour.mount(.playerBar)
         await self.settle()

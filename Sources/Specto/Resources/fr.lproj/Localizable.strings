@@ -212,7 +212,6 @@
 "Sign-In Temporarily Unavailable" = "Connexion temporairement indisponible";
 "Specto could not read saved sign-in data. Retry to restore your session." = "Specto n'a pas pu lire les données de connexion enregistrées. Réessayez pour restaurer votre session.";
 "Specto could not remove saved sign-in data. Try signing out again before quitting." = "Specto n’a pas pu supprimer les données de connexion enregistrées. Essayez de vous déconnecter à nouveau avant de quitter.";
-"Keep a playing video in a floating window when you leave the page. When off, the video stops instead." = "Garde une vidéo en cours de lecture dans une fenêtre flottante quand vous quittez la page. Sinon, la vidéo s'arrête.";
 "Keep listening even when the window is closed" = "Continuer l'écoute même lorsque la fenêtre est fermée";
 "Keep Mini Player on Top" = "Garder le mini lecteur au premier plan";
 "Keep suggestions queued ahead" = "Garder des suggestions en file d’attente";
@@ -355,7 +354,6 @@
 "Podcast" = "Podcast";
 "Podcasts" = "Podcasts";
 "Pop" = "Pop";
-"Pop Out Video When Navigating Away" = "Détacher la vidéo en quittant la page";
 "Pop video back into Specto" = "Réintégrer la vidéo dans Specto";
 "Post comment" = "Publier le commentaire";
 "Preamp" = "Pré-ampli";
@@ -544,7 +542,6 @@
 "What's New in Specto" = "Nouveautés de Specto";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "Une fois activé, Specto peut ajouter une analyse de file d'attente plus riche, un affinage de playlist par IA et des explications de paroles.";
 "When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "Lorsque cette option est activée, vous pouvez utiliser des commandes en langage naturel, l'affinement de playlists par IA et les explications de paroles.";
-"When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work." = "Lorsque l'option est désactivée, revenir depuis une vidéo en cours de lecture l'arrête au lieu d'ouvrir le lecteur flottant. Les boutons de détachement et de vue complète fonctionnent toujours.";
 "Your Library" = "Votre bibliothèque";
 "Your library is empty" = "Votre bibliothèque est vide";
 "YouTube" = "YouTube";
@@ -1123,3 +1120,13 @@
 "The Guest’s library was updated." = "La bibliothèque de l’Invité a été mise à jour.";
 "The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "La bibliothèque de l’Invité ne peut pas être exportée pour l’instant, car son fichier sur ce Mac n’a pas pu être lu.";
 "The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "La connexion a été interrompue pendant la création de « %@ », qui est peut-être déjà sur YouTube. Specto ne l’enverra pas à nouveau. Vérifiez vos playlists sur YouTube, puis ajoutez à nouveau la bibliothèque de l’Invité pour envoyer le reste.";
+"When You Leave a Playing Video" = "En quittant une vidéo en cours de lecture";
+"Shrink into Player Bar" = "Réduire dans la barre du lecteur";
+"Pop Out to a Window" = "Détacher dans une fenêtre";
+"Choose what a playing video does when you leave its page: shrink into the player bar, pop out to a floating window, or stop." = "Choisissez ce que fait une vidéo en cours de lecture lorsque vous quittez sa page : se réduire dans la barre du lecteur, se détacher dans une fenêtre flottante ou s'arrêter.";
+"In the player bar, click the video to go back to it. A paused video stops when you leave its page. The pop-out and full-view buttons work with any choice." = "Dans la barre du lecteur, cliquez sur la vidéo pour y revenir. Une vidéo en pause s'arrête lorsque vous quittez sa page. Les boutons de détachement et de vue complète fonctionnent quel que soit le choix.";
+"Return to Video" = "Revenir à la vidéo";
+"Close Video" = "Fermer la vidéo";
+"Video in Player Bar" = "Vidéo dans la barre du lecteur";
+"Keep Watching Anywhere" = "Continuez à regarder partout";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Quittez une vidéo en cours de lecture et elle continue ici, dans la barre du lecteur. Cliquez dessus pour revenir à la vidéo. Dans Réglages › YouTube, choisissez si elle se réduit ici, se détache dans une fenêtre ou s'arrête.";

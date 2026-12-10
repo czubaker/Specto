@@ -12,6 +12,9 @@ enum TourAnchor: String, CaseIterable, Sendable {
     case search
     case accountMenu
     case playerBar
+    /// The video slot at the YouTube player bar's leading end, where a video
+    /// you leave keeps playing (ADR-0073).
+    case playerBarVideo
     /// Clear History on the History pages, shown only to the Guest, whose
     /// history is kept on this Mac (ADR-0069).
     case guestHistory
@@ -87,6 +90,15 @@ enum TourCatalog {
                 message: String(localized: "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons."),
                 shortcutTitle: String(localized: "Play or pause"),
                 shortcut: [String(localized: "Space Bar")]
+            ),
+            // Shows once a YouTube video plays with Shrink into Player Bar
+            // chosen, the choice for anyone who never changed it.
+            TourStep(
+                anchor: .playerBarVideo,
+                symbol: "rectangle.bottomhalf.inset.filled",
+                title: String(localized: "Keep Watching Anywhere"),
+                message: String(localized: "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops."),
+                revision: "1.7.0"
             ),
             // Shows only to the Guest, the first time History has something
             // in it; for a Google account it stays waiting for the control.

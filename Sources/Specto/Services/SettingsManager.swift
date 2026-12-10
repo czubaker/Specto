@@ -37,7 +37,10 @@ final class SettingsManager {
         static let ambientBackdropEnabled = "settings.ambientBackdropEnabled"
         static let ambientBackdropStyle = "settings.ambientBackdropStyle"
         static let youtubeDarkTheme = "settings.youtube.darkTheme"
+        /// The earlier on/off toggle for leaving a playing video; read once to
+        /// carry the choice over to `youtubeLeaveVideoBehavior`.
         static let popOutVideoOnNavigateAway = "settings.popOutVideoOnNavigateAway"
+        static let youtubeLeaveVideoBehavior = "settings.youtube.leaveVideoBehavior"
         static let showYouTubeControlsOnVideo = "settings.showYouTubeControlsOnVideo"
         static let swipeToGoBackEnabled = "settings.swipeToGoBackEnabled"
         static let musicPlayerBar = "settings.playerBar.music"
@@ -454,13 +457,13 @@ final class SettingsManager {
         }
     }
 
-    /// Whether a playing YouTube video pops out into the floating window when
-    /// the user navigates away from the inline watch view. When disabled,
-    /// playback stops instead. Applies to regular YouTube videos only, not the
-    /// Music experience.
-    var popOutVideoOnNavigateAway: Bool {
+    /// What a playing YouTube video does when the user leaves its watch page:
+    /// shrink into the player bar, pop out to the floating window, or stop
+    /// (ADR-0073). Applies to regular YouTube videos only, not the Music
+    /// experience.
+    var youtubeLeaveVideoBehavior: YouTubeLeaveVideoBehavior {
         didSet {
-            UserDefaults.standard.set(self.popOutVideoOnNavigateAway, forKey: Keys.popOutVideoOnNavigateAway)
+            UserDefaults.standard.set(self.youtubeLeaveVideoBehavior.rawValue, forKey: Keys.youtubeLeaveVideoBehavior)
         }
     }
 
@@ -577,6 +580,16 @@ final class SettingsManager {
         defaults.object(forKey: Keys.keepYouTubeVideoOnTop) as? Bool ?? false
     }
 
+    /// The saved choice for leaving a playing video. Before it was a choice it
+    /// was a toggle: on pops out, off stops. Never set, the video shrinks into
+    /// the player bar.
+    static func loadYouTubeLeaveVideoBehavior(from defaults: UserDefaults) -> YouTubeLeaveVideoBehavior {
+        YouTubeLeaveVideoBehavior.load(
+            stored: defaults.string(forKey: Keys.youtubeLeaveVideoBehavior),
+            legacyPopOut: defaults.object(forKey: Keys.popOutVideoOnNavigateAway) as? Bool
+        )
+    }
+
     static func loadShowYouTubeControlsOnVideo(from defaults: UserDefaults) -> Bool {
         defaults.object(forKey: Keys.showYouTubeControlsOnVideo) as? Bool ?? false
     }
@@ -680,7 +693,7 @@ final class SettingsManager {
         )
         self.ambientBackdropEnabled = UserDefaults.standard.object(forKey: Keys.ambientBackdropEnabled) as? Bool ?? true
         self.youtubeDarkTheme = UserDefaults.standard.string(forKey: Keys.youtubeDarkTheme).flatMap(YouTubeDarkTheme.init(rawValue:)) ?? .standard
-        self.popOutVideoOnNavigateAway = UserDefaults.standard.object(forKey: Keys.popOutVideoOnNavigateAway) as? Bool ?? true
+        self.youtubeLeaveVideoBehavior = Self.loadYouTubeLeaveVideoBehavior(from: UserDefaults.standard)
         self.showYouTubeControlsOnVideo = Self.loadShowYouTubeControlsOnVideo(from: UserDefaults.standard)
         self.swipeToGoBackEnabled = Self.loadSwipeToGoBackEnabled(from: UserDefaults.standard)
         let defaults = UserDefaults.standard

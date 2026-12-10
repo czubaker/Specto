@@ -72,25 +72,60 @@ struct SettingsManagerTests {
         #expect(manager.rememberPlaybackSettings == false)
     }
 
-    @Test("Default popOutVideoOnNavigateAway is true")
-    func defaultPopOutVideoOnNavigateAway() {
-        let manager = SettingsManager.shared
-        #expect(manager.popOutVideoOnNavigateAway == true)
+    @Test("Leaving a playing video shrinks it into the player bar unless changed")
+    func leaveVideoBehaviorDefaultsToShrink() throws {
+        let suiteName = "SettingsManagerTests.leaveVideo.default.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        #expect(SettingsManager.loadYouTubeLeaveVideoBehavior(from: defaults) == .shrinkIntoPlayerBar)
     }
 
-    @Test("popOutVideoOnNavigateAway persists to UserDefaults")
-    func popOutVideoOnNavigateAwayPersists() {
+    @Test(
+        "The earlier pop-out toggle carries over: on pops out, off stops",
+        arguments: [(true, YouTubeLeaveVideoBehavior.popOutToWindow), (false, .stop)]
+    )
+    func leaveVideoBehaviorMigratesTheToggle(legacy: Bool, expected: YouTubeLeaveVideoBehavior) throws {
+        let suiteName = "SettingsManagerTests.leaveVideo.legacy.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        defaults.set(legacy, forKey: SettingsManager.Keys.popOutVideoOnNavigateAway)
+
+        #expect(SettingsManager.loadYouTubeLeaveVideoBehavior(from: defaults) == expected)
+    }
+
+    @Test("A saved choice wins over the earlier toggle")
+    func leaveVideoBehaviorPrefersTheSavedChoice() throws {
+        let suiteName = "SettingsManagerTests.leaveVideo.saved.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        defaults.set(false, forKey: SettingsManager.Keys.popOutVideoOnNavigateAway)
+        defaults.set(YouTubeLeaveVideoBehavior.shrinkIntoPlayerBar.rawValue, forKey: SettingsManager.Keys.youtubeLeaveVideoBehavior)
+
+        #expect(SettingsManager.loadYouTubeLeaveVideoBehavior(from: defaults) == .shrinkIntoPlayerBar)
+    }
+
+    @Test("An unknown saved choice falls back to the earlier toggle, then the standard one")
+    func leaveVideoBehaviorIgnoresUnknownValues() {
+        #expect(YouTubeLeaveVideoBehavior.load(stored: "minimize", legacyPopOut: true) == .popOutToWindow)
+        #expect(YouTubeLeaveVideoBehavior.load(stored: "minimize", legacyPopOut: nil) == .shrinkIntoPlayerBar)
+        #expect(YouTubeLeaveVideoBehavior.load(stored: nil, legacyPopOut: nil) == YouTubeLeaveVideoBehavior.standard)
+    }
+
+    @Test("The leave-video choice persists to UserDefaults")
+    func leaveVideoBehaviorPersists() {
         let manager = SettingsManager.shared
-        let originalValue = manager.popOutVideoOnNavigateAway
+        let originalValue = manager.youtubeLeaveVideoBehavior
         defer {
-            manager.popOutVideoOnNavigateAway = originalValue
+            manager.youtubeLeaveVideoBehavior = originalValue
         }
 
-        manager.popOutVideoOnNavigateAway = false
-        #expect(UserDefaults.standard.bool(forKey: SettingsManager.Keys.popOutVideoOnNavigateAway) == false)
-
-        manager.popOutVideoOnNavigateAway = true
-        #expect(UserDefaults.standard.bool(forKey: SettingsManager.Keys.popOutVideoOnNavigateAway) == true)
+        for behavior in YouTubeLeaveVideoBehavior.allCases {
+            manager.youtubeLeaveVideoBehavior = behavior
+            #expect(UserDefaults.standard.string(forKey: SettingsManager.Keys.youtubeLeaveVideoBehavior) == behavior.rawValue)
+        }
     }
 
     @Test("Swipe to Go Back is on unless turned off")

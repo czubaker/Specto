@@ -261,23 +261,38 @@ The extracted surface lives in exactly one place at a time, tracked by
   controlled from the player bar (at the bottom, or on the video — see
   [Controls on Video](#controls-on-video))
 - `.floating` — hosted by `YouTubeVideoWindowController`
+- `.playerBar` — shrunk into the YouTube player bar's leading slot
+  (`YouTubePlayerBarSurfaceSlot`, ADR-0073)
 - `.none` — no playback
 
 Handoff rules:
 
 - Opening a watch view auto-plays (or adopts the surface if its video is
-  already playing, closing the floating window).
-- Navigating away within YouTube while **playing** pops the surface out
-  to the floating window; while **paused**, playback stops. The
-  playing-case pop-out is gated by the `popOutVideoOnNavigateAway` setting
-  (Settings → YouTube, default on); when disabled, navigating away **stops**
-  playback instead of opening the floating window. The setting gates only this
-  automatic hand-off — the player-bar PiP / Full-view buttons and the
-  `specto://` URL scheme open the floating window regardless.
+  already playing, from the floating window or the player bar).
+- Navigating away within YouTube while **playing** hands the surface off as
+  `youtubeLeaveVideoBehavior` says (Settings → YouTube → When You Leave a
+  Playing Video): **Shrink into Player Bar** (the default) moves it into the
+  player bar's slot, **Pop Out to a Window** opens the floating window, and
+  **Stop** stops playback. While **paused**, playback stops whatever the
+  choice. The earlier `popOutVideoOnNavigateAway` toggle carries over: on
+  becomes Pop Out, off becomes Stop. The setting gates only this automatic
+  hand-off — the player-bar PiP / Full-view buttons and the `specto://` URL
+  scheme open the floating window regardless.
+- In the player bar the video keeps playing while the user browses. The slot
+  is the bar's first element, outside its customizable items; with Shrink
+  chosen it shows the current video's thumbnail when the video isn't in it,
+  and the Thumbnail item steps aside. A click on the slot (or **Return to
+  Video** on hover) opens the watch page, which adopts the surface without a
+  reload; hover also offers **Pop Out to a Window** and **Close Video**. Every
+  YouTube page carries its own bar, so `YouTubePlayerBarSurfaceSlots` lets
+  only the newest slot in the window claim the surface during navigation.
+  Full view from the bar uses the floating window's full screen and returns
+  to the watch page when it ends.
 - **Toggling to Music pauses the docked video in place** — no pop-out
   appears, and toggling back restores the same watch view (the YouTube
   drill-in path lives in `YouTubeViewModelStore`, which survives source
-  switches). A deliberately popped-out window keeps playing.
+  switches). A video in the player bar pauses there too. A deliberately
+  popped-out window keeps playing.
 - Closing the main window with the red button hides it and keeps an inline
   video playing as background audio. This never opens the floating window,
   even when automatic pop-out is enabled. Reopening Specto restores the same

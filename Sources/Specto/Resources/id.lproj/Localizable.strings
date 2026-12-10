@@ -212,7 +212,6 @@
 "Sign-In Temporarily Unavailable" = "Masuk sementara tidak tersedia";
 "Specto could not read saved sign-in data. Retry to restore your session." = "Specto tidak dapat membaca data masuk yang tersimpan. Coba lagi untuk memulihkan sesi Anda.";
 "Specto could not remove saved sign-in data. Try signing out again before quitting." = "Specto tidak dapat menghapus data masuk yang tersimpan. Coba keluar lagi sebelum menutup aplikasi.";
-"Keep a playing video in a floating window when you leave the page. When off, the video stops instead." = "Pertahankan video yang sedang diputar di jendela mengambang saat Anda meninggalkan halaman. Jika nonaktif, video akan berhenti.";
 "Keep listening even when the window is closed" = "Lanjutkan mendengarkan meski jendela ditutup";
 "Keep Mini Player on Top" = "Tampilkan Mini Player di Atas";
 "Keep suggestions queued ahead" = "Simpan saran dalam antrean di depan";
@@ -355,7 +354,6 @@
 "Podcast" = "Podcast";
 "Podcasts" = "Podcast";
 "Pop" = "Pop";
-"Pop Out Video When Navigating Away" = "Pop Out Video Saat Menjelajah";
 "Pop video back into Specto" = "Kembalikan video ke Specto";
 "Post comment" = "Posting komentar";
 "Preamp" = "Preamp";
@@ -544,7 +542,6 @@
 "What's New in Specto" = "Apa yang Baru di Specto";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "Saat diaktifkan, Specto dapat menambahkan analisis antrean yang lebih kaya, penyempurnaan playlist bertenaga AI, dan penjelasan lirik.";
 "When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "Jika diaktifkan, Anda dapat menggunakan perintah bahasa alami, penyempurnaan daftar putar bertenaga AI, dan penjelasan lirik.";
-"When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work." = "Jika nonaktif, kembali dari video yang sedang diputar akan menghentikannya alih-alih membuka pemutar mengambang. Tombol pop-out dan tampilan penuh tetap berfungsi.";
 "Your Library" = "Pustaka Anda";
 "Your library is empty" = "Pustaka Anda kosong";
 "YouTube" = "YouTube";
@@ -1123,3 +1120,13 @@
 "The Guest’s library was updated." = "Pustaka Tamu diperbarui.";
 "The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "Pustaka Tamu tidak dapat diekspor sekarang karena filenya di Mac ini tidak dapat dibaca.";
 "The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "Koneksi terputus saat “%@” sedang dibuat, jadi mungkin sudah ada di YouTube. Specto tidak akan mengirimnya lagi. Periksa playlist Anda di YouTube, lalu tambahkan pustaka Tamu lagi untuk sisanya.";
+"When You Leave a Playing Video" = "Saat Meninggalkan Video yang Diputar";
+"Shrink into Player Bar" = "Kecilkan ke Bilah Pemutar";
+"Pop Out to a Window" = "Pop-out ke Jendela";
+"Choose what a playing video does when you leave its page: shrink into the player bar, pop out to a floating window, or stop." = "Pilih apa yang terjadi pada video yang sedang diputar saat Anda meninggalkan halamannya: dikecilkan ke bilah pemutar, dipindah ke jendela mengambang, atau dihentikan.";
+"In the player bar, click the video to go back to it. A paused video stops when you leave its page. The pop-out and full-view buttons work with any choice." = "Di bilah pemutar, klik video untuk kembali ke video tersebut. Video yang dijeda akan berhenti saat Anda meninggalkan halamannya. Tombol pop-out dan tampilan penuh berfungsi dengan pilihan apa pun.";
+"Return to Video" = "Kembali ke Video";
+"Close Video" = "Tutup Video";
+"Video in Player Bar" = "Video di Bilah Pemutar";
+"Keep Watching Anywhere" = "Tetap Menonton di Mana Saja";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Tinggalkan video yang sedang diputar dan video akan terus berjalan di sini, di bilah pemutar. Klik untuk kembali ke video. Di Pengaturan › YouTube, pilih apakah video dikecilkan di sini, dipindah ke jendela, atau dihentikan.";

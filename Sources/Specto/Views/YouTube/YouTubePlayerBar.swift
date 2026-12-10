@@ -8,12 +8,6 @@ struct YouTubePlayerBar: View {
         PackageResourceLookup.brandAccent
     }
 
-    private struct ChapterProgressSpan {
-        let chapter: YouTubeChapter
-        let start: TimeInterval
-        let end: TimeInterval
-    }
-
     @Environment(AuthService.self) private var authService
     @Environment(YouTubePlayerService.self) private var youtubePlayer
     @Environment(YouTubeViewModelStore.self) private var youtubeStore: YouTubeViewModelStore?
@@ -46,21 +40,28 @@ struct YouTubePlayerBar: View {
             // sidebar animation or a window resize changes the width on every
             // frame, and the bar's buttons don't need building again for it.
             let usesCompactDetails = self.widthClass.usesCompactDetails
+            let showsSurfaceSlot = self.showsSurfaceSlot
             let fullLeading = self.shownItems(in: .leading, compact: usesCompactDetails)
             let leading = self.widthClass.hidesDetails ? YouTubePlayerBarMetrics.narrowLeading(fullLeading) : fullLeading
             let trailing = self.shownItems(in: .trailing, compact: usesCompactDetails)
+            let hiddenDetailsBreakpoint = self.hiddenDetailsBreakpoint(hasSurfaceSlot: showsSurfaceSlot)
 
             HStack(spacing: 10) {
-                if !leading.isEmpty {
-                    self.sideRow(leading, area: .leading, compact: usesCompactDetails)
+                if showsSurfaceSlot || !leading.isEmpty {
+                    self.leadingSide(leading, showsSurfaceSlot: showsSurfaceSlot, compact: usesCompactDetails)
                         .frame(
-                            width: YouTubePlayerBarMetrics.sideWidth(leading, area: .leading, compact: usesCompactDetails),
+                            width: YouTubePlayerBarMetrics.sideWidth(
+                                leading,
+                                area: .leading,
+                                compact: usesCompactDetails,
+                                hasSurfaceSlot: showsSurfaceSlot
+                            ),
                             height: 52
                         )
                 }
 
                 self.youtubeProgressSection
-                    .padding(.leading, leading.isEmpty ? PlayerBarItemSpacing.emptySideInset : 0)
+                    .padding(.leading, leading.isEmpty && !showsSurfaceSlot ? PlayerBarItemSpacing.emptySideInset : 0)
                     .padding(.trailing, trailing.isEmpty ? PlayerBarItemSpacing.emptySideInset : 0)
                     .frame(maxWidth: .infinity)
                     .frame(height: 52)
@@ -75,7 +76,7 @@ struct YouTubePlayerBar: View {
             }
             .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             .frame(height: 52)
-            .onGeometryChange(for: PlayerBarWidthClass.self) { [hiddenDetailsBreakpoint = self.hiddenDetailsBreakpoint] proxy in
+            .onGeometryChange(for: PlayerBarWidthClass.self) { [hiddenDetailsBreakpoint] proxy in
                 PlayerBarWidthClass(
                     usesCompactDetails: proxy.size.width <= PlayerBarLayout.compactDetailsBreakpoint,
                     hidesDetails: proxy.size.width <= hiddenDetailsBreakpoint
@@ -136,11 +137,22 @@ struct YouTubePlayerBar: View {
 
     /// Only the resizable detached window gets this narrow; below it the
     /// leading side's details would collide with the transport controls.
-    private var hiddenDetailsBreakpoint: CGFloat {
+    private func hiddenDetailsBreakpoint(hasSurfaceSlot: Bool) -> CGFloat {
         YouTubePlayerBarMetrics.hiddenDetailsBreakpoint(
             leading: self.shownItems(in: .leading, compact: true),
             trailing: self.shownItems(in: .trailing, compact: true),
-            center: self.shownItems(in: .center, compact: true)
+            center: self.shownItems(in: .center, compact: true),
+            hasSurfaceSlot: hasSurfaceSlot
+        )
+    }
+
+    /// Whether the bar starts with the fixed video slot (ADR-0073).
+    private var showsSurfaceSlot: Bool {
+        YouTubePlayerBarSurfaceSlot.isShown(
+            isDetachedWindow: self.isDetachedWindow,
+            hasCurrentVideo: self.youtubePlayer.currentVideo != nil,
+            surfaceLocation: self.youtubePlayer.surfaceLocation,
+            leaveBehavior: self.settings.youtubeLeaveVideoBehavior
         )
     }
 
@@ -156,6 +168,9 @@ struct YouTubePlayerBar: View {
 
     private func isShown(_ item: YouTubePlayerBarItem, compact: Bool) -> Bool {
         switch item {
+        case .thumbnail:
+            // The video slot shows the thumbnail while it's there.
+            !self.showsSurfaceSlot
         case .videoInfo:
             !compact
         // The Guest keeps these on this Mac (ADR-0069).
@@ -175,6 +190,26 @@ struct YouTubePlayerBar: View {
             YouTubePlayerBarMenu.isShown(item, player: self.youtubePlayer)
         default:
             true
+        }
+    }
+
+    /// The leading side: the video slot at the capsule's end when it shows,
+    /// then the side's items.
+    @ViewBuilder
+    private func leadingSide(_ items: [YouTubePlayerBarItem], showsSurfaceSlot: Bool, compact: Bool) -> some View {
+        if showsSurfaceSlot {
+            HStack(spacing: PlayerBarItemSpacing.nextToBlock) {
+                YouTubePlayerBarSurfaceSlot()
+                if !items.isEmpty {
+                    PlayerBarItemRow(items: items, isBlock: YouTubePlayerBarMetrics.isBlock) { item in
+                        self.itemView(item, compact: compact)
+                    }
+                }
+            }
+            .padding(.leading, YouTubePlayerBarMetrics.surfaceSlotInset)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        } else {
+            self.sideRow(items, area: .leading, compact: compact)
         }
     }
 
@@ -653,62 +688,6 @@ struct YouTubePlayerBar: View {
         )
     }
 
-    /// Converts YouTube's chapter starts and optional bounds into the same normalized spans used by
-    /// the music player's segmented mix seek bar. Marker data remains separate so chapter snapping
-    /// and the existing metadata preview continue to work while segment visuals are active.
-    static func chapterProgressSegments(
-        chapters: [YouTubeChapter],
-        duration: TimeInterval
-    ) -> [PlayerBarProgressSegment] {
-        guard duration.isFinite, duration > 0 else { return [] }
-
-        let sortedChapters = chapters
-            .filter { chapter in
-                chapter.startTime.isFinite
-                    && chapter.startTime >= 0
-                    && chapter.startTime < duration
-            }
-            .sorted { lhs, rhs in
-                if lhs.startTime != rhs.startTime {
-                    return lhs.startTime < rhs.startTime
-                }
-                return lhs.title < rhs.title
-            }
-
-        var uniqueChapters: [YouTubeChapter] = []
-        for chapter in sortedChapters where uniqueChapters.last?.startTime != chapter.startTime {
-            uniqueChapters.append(chapter)
-        }
-
-        let resolvedChapters: [ChapterProgressSpan] = uniqueChapters.enumerated().compactMap { index, chapter in
-            let start = chapter.startTime
-            let nextStart = uniqueChapters.indices.contains(index + 1)
-                ? uniqueChapters[index + 1].startTime
-                : duration
-            let upperBound = min(nextStart, duration)
-            let explicitEnd = chapter.endTime.flatMap { endTime in
-                endTime.isFinite && endTime > start ? endTime : nil
-            }
-            let end = min(explicitEnd ?? upperBound, upperBound)
-            guard end > start else { return nil }
-            return ChapterProgressSpan(chapter: chapter, start: start, end: end)
-        }
-
-        let count = resolvedChapters.count
-        return resolvedChapters.enumerated().map { index, resolved in
-            PlayerBarProgressSegment(
-                id: resolved.chapter.id,
-                start: resolved.start / duration,
-                end: resolved.end / duration,
-                index: index,
-                count: count,
-                title: resolved.chapter.title,
-                itemLabel: String(localized: "Chapter"),
-                rangeText: "\(Self.formatTime(resolved.start)) – \(Self.formatTime(resolved.end))"
-            )
-        }
-    }
-
     private var isLive: Bool {
         self.youtubePlayer.currentVideo?.isLive == true
     }
@@ -808,18 +787,6 @@ private extension YouTubePlayerBar {
             guard let url, seen.insert(url).inserted else { return nil }
             return url
         }
-    }
-
-    static func formatTime(_ seconds: Double) -> String {
-        guard seconds.isFinite, seconds >= 0 else { return "0:00" }
-        let total = Int(seconds)
-        let hours = total / 3600
-        let mins = (total % 3600) / 60
-        let secs = total % 60
-        if hours > 0 {
-            return String(format: "%d:%02d:%02d", hours, mins, secs)
-        }
-        return String(format: "%d:%02d", mins, secs)
     }
 
     var youtubeFloatOnTopButton: some View {
