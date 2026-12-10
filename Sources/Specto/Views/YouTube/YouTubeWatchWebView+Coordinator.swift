@@ -14,6 +14,34 @@ extension YouTubeWatchWebView {
 
         func userContentController(_: WKUserContentController, didReceive message: WKScriptMessage) {
             let watchWebView = YouTubeWatchWebView.shared
+            // EXPERIMENT (proto/embed-player): the embed page can refuse, and
+            // show its first frame, before WebKit finishes the navigation,
+            // while the strict gate below still rejects the document.
+            if let body = message.body as? [String: Any],
+               let type = body["type"] as? String,
+               type == "EMBED_ERROR" || type == "PROTO_TIMING",
+               message.webView === watchWebView.webView,
+               YouTubeWatchWebView.acceptsBridgeSource(
+                   isMainFrame: message.frameInfo.isMainFrame,
+                   sourceScheme: message.frameInfo.securityOrigin.protocol,
+                   sourceHost: message.frameInfo.securityOrigin.host
+               ),
+               let generation = WebPlaybackDocumentGeneration.decode(body["documentGeneration"]),
+               generation == watchWebView.documentGeneration.currentGeneration
+               || generation == watchWebView.documentGeneration.inFlightGeneration
+            {
+                var fields = body
+                fields.removeValue(forKey: "type")
+                fields.removeValue(forKey: "documentGeneration")
+                fields["generation"] = generation
+                if type == "PROTO_TIMING" {
+                    ProtoTrace.log("pageTiming", fields)
+                } else {
+                    ProtoTrace.log("embedError", fields)
+                    YouTubePlayerPrototype.fallBackToWatchPage(generation: generation, reason: fields)
+                }
+                return
+            }
             guard let body = message.body as? [String: Any],
                   let messageDocumentGeneration = WebPlaybackDocumentGeneration.decode(
                       body["documentGeneration"]
@@ -40,19 +68,6 @@ extension YouTubeWatchWebView {
                 self.handleVideoEnded(body, documentGeneration: messageDocumentGeneration)
             case "TOGGLE_FULLSCREEN":
                 self.playerService.openFullView()
-            case "EMBED_ERROR":
-                var fields = body
-                fields.removeValue(forKey: "type")
-                fields.removeValue(forKey: "documentGeneration")
-                ProtoTrace.log("embedError", fields.merging(["generation": messageDocumentGeneration]) { $1 })
-                YouTubePlayerPrototype.fallBackToWatchPage(
-                    generation: messageDocumentGeneration,
-                    reason: fields
-                )
-            case "PROTO_TIMING":
-                var fields = body
-                fields.removeValue(forKey: "type")
-                ProtoTrace.log("pageTiming", fields)
             default:
                 return
             }
