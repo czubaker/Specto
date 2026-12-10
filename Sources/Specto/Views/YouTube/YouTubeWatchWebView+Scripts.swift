@@ -735,10 +735,28 @@ extension YouTubeWatchWebView {
         """
     }
 
+    /// Sections of the watch page Specto never shows: the masthead and guide,
+    /// the description, comments, related videos, live chat and engagement
+    /// panels. Specto draws its own from the API. The blackout only makes
+    /// them invisible, so without this YouTube still lays them out, loads
+    /// the first page of comments and fetches their avatars and fonts.
+    static let unusedWatchSectionSelectors = [
+        "ytd-masthead", "#masthead-container", "tp-yt-app-drawer", "#guide",
+        "ytd-mini-guide-renderer", "#below", "ytd-watch-metadata", "ytd-comments",
+        "#secondary", "#related", "#chat-container", "#chat", "ytd-live-chat-frame",
+        "#panels", "ytd-engagement-panel-section-list-renderer", "ytd-merch-shelf-renderer",
+    ]
+
     /// Document-start blackout: the page is black from its very first paint
     /// so YouTube's layout never flashes before extraction runs. Uses
     /// element selectors only, so the extraction script's class-based
     /// `.specto-visible` chain (and caption whitelists) win once applied.
+    ///
+    /// It also takes `unusedWatchSectionSelectors` out of layout with
+    /// `display: none`. `:not(.specto-visible)` keeps that off the video's
+    /// ancestor chain, should YouTube ever move the player into one of them.
+    /// `revealInterstitialScript` removes this style, so an interstitial gets
+    /// the whole page back.
     static var blackoutScript: String {
         """
         (function() {
@@ -748,6 +766,9 @@ extension YouTubeWatchWebView {
             style.textContent = `
                 html, body { background: #000 !important; }
                 html *, body * { visibility: hidden !important; }
+                :is(\(self.unusedWatchSectionSelectors.joined(separator: ", "))):not(.specto-visible) {
+                    display: none !important;
+                }
             `;
             document.documentElement.appendChild(style);
         })();
