@@ -34,11 +34,25 @@ extension YouTubeWatchWebView {
 
             switch type {
             case "STATE_UPDATE":
+                ProtoTrace.observe(stateUpdate: body, generation: messageDocumentGeneration)
                 self.handleStateUpdate(body, documentGeneration: messageDocumentGeneration)
             case "VIDEO_ENDED":
                 self.handleVideoEnded(body, documentGeneration: messageDocumentGeneration)
             case "TOGGLE_FULLSCREEN":
                 self.playerService.openFullView()
+            case "EMBED_ERROR":
+                var fields = body
+                fields.removeValue(forKey: "type")
+                fields.removeValue(forKey: "documentGeneration")
+                ProtoTrace.log("embedError", fields.merging(["generation": messageDocumentGeneration]) { $1 })
+                YouTubePlayerPrototype.fallBackToWatchPage(
+                    generation: messageDocumentGeneration,
+                    reason: fields
+                )
+            case "PROTO_TIMING":
+                var fields = body
+                fields.removeValue(forKey: "type")
+                ProtoTrace.log("pageTiming", fields)
             default:
                 return
             }
@@ -150,6 +164,7 @@ extension YouTubeWatchWebView {
         ) {
             let videoId = (body["videoId"] as? String).flatMap { $0.isEmpty ? nil : $0 }
             let endedDuringAd = body["isAd"] as? Bool ?? false
+            ProtoTrace.log("ended", ["videoId": videoId ?? "", "isAd": endedDuringAd])
             let playbackOccurrence = Self.playbackOccurrence(
                 from: body,
                 documentGeneration: documentGeneration

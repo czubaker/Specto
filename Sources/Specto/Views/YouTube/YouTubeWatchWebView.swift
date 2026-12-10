@@ -84,6 +84,16 @@ final class YouTubeWatchWebView {
             websiteDataStore: usesCookieFreeDataStore ? .nonPersistent() : nil
         )
         configuration.userContentController.add(self.coordinator!, name: "youtubePlayer")
+        // EXPERIMENT: EU guests stop on Google's consent page without SOCS.
+        if usesCookieFreeDataStore,
+           let consent = HTTPCookie(properties: [
+               .domain: ".youtube.com", .path: "/", .name: "SOCS", .value: "CAI",
+               .secure: "TRUE", .expires: Date(timeIntervalSinceNow: 60 * 60 * 24 * 365),
+           ])
+        {
+            configuration.websiteDataStore.httpCookieStore.setCookie(consent)
+        }
+        YouTubePlayerPrototype.installLiteWatchRules(on: configuration.userContentController)
         self.installUserScripts(
             on: configuration.userContentController,
             targetVolume: playerService.volume,
@@ -277,12 +287,31 @@ final class YouTubeWatchWebView {
             pendingSeekAttemptID: self.pendingSeekAttemptIDsByGeneration[navigationGeneration]
         )
 
-        guard let url = Self.watchURL(
-            videoId: videoId,
-            documentGeneration: navigationGeneration
-        ) else {
+        let usesEmbed = YouTubePlayerPrototype.usesEmbed(for: videoId)
+        let candidateURL = usesEmbed
+            ? YouTubePlayerPrototype.embedURL(
+                videoId: videoId,
+                documentGeneration: navigationGeneration,
+                start: navigationPendingSeek
+            )
+            : Self.watchURL(videoId: videoId, documentGeneration: navigationGeneration)
+        guard let url = candidateURL else {
             self.handlePendingDocumentNavigationFailure(webView: webView)
             return
+        }
+        var request = URLRequest(url: url)
+        if usesEmbed, let referer = YouTubePlayerPrototype.refererHeader {
+            request.setValue(referer, forHTTPHeaderField: "Referer")
+        }
+        YouTubePlayerPrototype.readyGenerations.remove(navigationGeneration)
+        ProtoTrace.log("load", [
+            "videoId": videoId,
+            "generation": navigationGeneration,
+            "page": usesEmbed ? "embed" : "watch",
+            "url": url.absoluteString,
+        ])
+        if usesEmbed {
+            YouTubePlayerPrototype.startWatchdog(generation: navigationGeneration, videoId: videoId)
         }
         // Do not wait for WebContent to acknowledge suppression. A provisional
         // process can defer the callback for seconds during rapid replacement;
@@ -298,10 +327,11 @@ final class YouTubeWatchWebView {
         )
         self.startDocumentNavigation(
             on: webView,
-            request: URLRequest(url: url),
+            request: request,
             generation: navigationGeneration,
             pendingSeek: navigationPendingSeek,
-            url: url
+            url: url,
+            forcesLoad: usesEmbed
         )
     }
 
@@ -384,7 +414,8 @@ extension YouTubeWatchWebView {
         request: URLRequest,
         generation: UInt64,
         pendingSeek: Double?,
-        url: URL
+        url: URL,
+        forcesLoad: Bool = false
     ) {
         guard webView === self.webView else {
             if self.documentGeneration.pendingGeneration == generation {
@@ -396,10 +427,14 @@ extension YouTubeWatchWebView {
             self.logger.debug("YouTube load superseded before navigation; skipping stale \(url.absoluteString)")
             return
         }
-        if WebPlaybackDocumentGeneration.isExpectedPlaybackURL(
-            webView.url,
-            host: "www.youtube.com"
-        ) {
+        // EXPERIMENT: an embed load carries its own Referer, which a
+        // `location.replace` from the outgoing page would overwrite.
+        if !forcesLoad,
+           WebPlaybackDocumentGeneration.isExpectedPlaybackURL(
+               webView.url,
+               host: "www.youtube.com"
+           )
+        {
             webView.evaluateJavaScript(
                 WebPlaybackDocumentGeneration.locationReplacementScript(for: url)
             ) { [weak self, weak webView] _, error in
@@ -869,5 +904,21 @@ extension YouTubeWatchWebView {
             forMainFrameOnly: true
         )
         contentController.addUserScript(extraction)
+
+        // EXPERIMENT (proto/embed-player)
+        if YouTubePlayerPrototype.mode == .embed || ProtoTrace.isEnabled {
+            contentController.addUserScript(WKUserScript(
+                source: YouTubePlayerPrototype.embedPageScript(trace: ProtoTrace.isEnabled),
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true
+            ))
+        }
+        if YouTubePlayerPrototype.mode == .lite {
+            contentController.addUserScript(WKUserScript(
+                source: YouTubePlayerPrototype.liteWatchStyleScript,
+                injectionTime: .atDocumentEnd,
+                forMainFrameOnly: true
+            ))
+        }
     }
 }

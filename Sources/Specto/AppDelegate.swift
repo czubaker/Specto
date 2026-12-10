@@ -71,6 +71,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_: Notification) {
         DiagnosticsLogger.app.info("AppDelegate: applicationDidFinishLaunching")
+        ProtoBench.installIfEnabled() // EXPERIMENT (proto/embed-player)
         // Set up notification center delegate to show notifications in foreground
         if !UITestConfig.isRunningUnitTests {
             UNUserNotificationCenter.current().delegate = self

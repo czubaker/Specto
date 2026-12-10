@@ -340,9 +340,11 @@ struct WebPlaybackDocumentGeneration: Equatable {
         guard self.isExpectedPlaybackURL(url, host: expectedHost),
               let components = url.flatMap({
                   URLComponents(url: $0, resolvingAgainstBaseURL: false)
-              }),
-              components.path == "/watch"
+              })
         else { return false }
+        // EXPERIMENT (proto/embed-player): the embed page plays the same video.
+        if components.path == "/embed/\(videoID)" { return true }
+        guard components.path == "/watch" else { return false }
         return components.queryItems?.first { $0.name == "v" }?.value == videoID
     }
 
