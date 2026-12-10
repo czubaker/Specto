@@ -307,15 +307,23 @@ enum YouTubePlayerPrototype {
 
     static let liteWatchRuleListIdentifier = "specto-proto-lite-watch"
 
-    static let liteWatchRules = """
-    [
-      {"trigger": {"url-filter": "^https?://i[0-9]*\\\\.ytimg\\\\.com/(vi|vi_webp|an_webp)/", "resource-type": ["image"]},
-       "action": {"type": "block"}},
-      {"trigger": {"url-filter": "^https?://yt3\\\\.(ggpht|googleusercontent)\\\\.com/"}, "action": {"type": "block"}},
-      {"trigger": {"url-filter": "^https?://www\\\\.youtube\\\\.com/live_chat"}, "action": {"type": "block"}},
-      {"trigger": {"url-filter": "/youtubei/v1/(guide|notification/)"}, "action": {"type": "block"}}
-    ]
-    """
+    /// WebKit's rule regexes have no `|`, so each alternative is its own rule.
+    static let liteWatchRules: String = {
+        let filters = [
+            "^https?://i[0-9]*\\\\.ytimg\\\\.com/vi/",
+            "^https?://i[0-9]*\\\\.ytimg\\\\.com/vi_webp/",
+            "^https?://i[0-9]*\\\\.ytimg\\\\.com/an_webp/",
+            "^https?://yt3\\\\.ggpht\\\\.com/",
+            "^https?://yt3\\\\.googleusercontent\\\\.com/",
+            "^https?://www\\\\.youtube\\\\.com/live_chat",
+            "/youtubei/v1/guide",
+            "/youtubei/v1/notification/",
+            "^https?://fonts\\\\.gstatic\\\\.com/",
+            "^https?://fonts\\\\.googleapis\\\\.com/",
+        ]
+        let rules = filters.map { "{\"trigger\": {\"url-filter\": \"\($0)\"}, \"action\": {\"type\": \"block\"}}" }
+        return "[" + rules.joined(separator: ",\n") + "]"
+    }()
 
     static let liteWatchStyleScript = """
     (function() {
@@ -333,8 +341,29 @@ enum YouTubePlayerPrototype {
     })();
     """
 
+    @MainActor static var liteRuleList: WKContentRuleList?
+
+    /// Compiles the lite rules at launch, so the first watch page already has them.
+    @MainActor static func prepareLiteWatchRules() {
+        guard self.mode == .lite, self.liteRuleList == nil else { return }
+        WKContentRuleListStore.default().compileContentRuleList(
+            forIdentifier: self.liteWatchRuleListIdentifier,
+            encodedContentRuleList: self.liteWatchRules
+        ) { list, error in
+            Task { @MainActor in
+                self.liteRuleList = list
+                ProtoTrace.log("liteRulesCompiled", ["ok": list != nil, "error": String(describing: error)])
+            }
+        }
+    }
+
     @MainActor static func installLiteWatchRules(on controller: WKUserContentController) {
         guard self.mode == .lite else { return }
+        if let list = self.liteRuleList {
+            controller.add(list)
+            ProtoTrace.log("liteRules", ["ok": true, "precompiled": true])
+            return
+        }
         WKContentRuleListStore.default().compileContentRuleList(
             forIdentifier: self.liteWatchRuleListIdentifier,
             encodedContentRuleList: self.liteWatchRules
@@ -483,6 +512,7 @@ enum ProtoBench {
 
     static func installIfEnabled() {
         guard YouTubePlayerPrototype.isExplicit, self.observer == nil else { return }
+        YouTubePlayerPrototype.prepareLiteWatchRules()
         self.observer = DistributedNotificationCenter.default().addObserver(
             forName: self.notificationName,
             object: nil,
