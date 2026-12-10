@@ -27,14 +27,15 @@ struct YouTubeWatchSurfaceView: NSViewRepresentable {
         self.location = location
     }
 
-    func makeNSView(context _: Context) -> YouTubeWatchContainerView {
+    func makeNSView(context: Context) -> YouTubeWatchContainerView {
         let container = YouTubeWatchContainerView()
         if self.location == .playerBar {
             container.isPlayerBarSlot = true
             // Clipped here as well as by SwiftUI: the web view's layer is
             // AppKit's, and the slot's corners aren't all the same.
-            container.maskPath = { bounds in
-                YouTubePlayerBarSurfaceSlot.shape.path(in: bounds).cgPath
+            container.maskLayoutDirection = context.environment.layoutDirection
+            container.maskPath = { bounds, layoutDirection in
+                YouTubePlayerBarSurfaceSlot.maskPath(in: bounds, layoutDirection: layoutDirection)
             }
         }
         container.wantsLayer = true
@@ -42,7 +43,8 @@ struct YouTubeWatchSurfaceView: NSViewRepresentable {
         return container
     }
 
-    func updateNSView(_ nsView: YouTubeWatchContainerView, context _: Context) {
+    func updateNSView(_ nsView: YouTubeWatchContainerView, context: Context) {
+        nsView.maskLayoutDirection = context.environment.layoutDirection
         let player = self.youtubePlayer
         let location = self.location
         let expectedVideoId = self.expectedVideoId
@@ -109,7 +111,16 @@ final class YouTubeWatchContainerView: NSView {
 
     /// The shape this container clips the video to, when it isn't a plain
     /// rectangle: the player bar's slot.
-    var maskPath: ((CGRect) -> CGPath)?
+    var maskPath: ((CGRect, LayoutDirection) -> CGPath)?
+
+    /// The layout direction ``maskPath`` follows, from SwiftUI's environment.
+    var maskLayoutDirection: LayoutDirection = .leftToRight {
+        didSet {
+            if self.maskLayoutDirection != oldValue {
+                self.needsLayout = true
+            }
+        }
+    }
 
     func claimSurfaceIfOnScreen() {
         guard self.window != nil else { return }
@@ -158,7 +169,7 @@ final class YouTubeWatchContainerView: NSView {
             CATransaction.setDisableActions(true)
             let mask = layer.mask as? CAShapeLayer ?? CAShapeLayer()
             mask.frame = self.bounds
-            mask.path = maskPath(self.bounds)
+            mask.path = maskPath(self.bounds, self.maskLayoutDirection)
             layer.mask = mask
             CATransaction.commit()
         }

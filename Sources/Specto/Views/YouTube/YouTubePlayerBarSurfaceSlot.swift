@@ -80,6 +80,17 @@ struct YouTubePlayerBarSurfaceSlot: View {
         )
     }
 
+    /// The slot's shape as a path for AppKit's layer mask. SwiftUI mirrors
+    /// the shape in a right-to-left layout, where the slot sits at the
+    /// capsule's right end; `Shape.path(in:)` always puts the leading corners
+    /// on the left, so the mask mirrors it to match.
+    static func maskPath(in bounds: CGRect, layoutDirection: LayoutDirection) -> CGPath {
+        let path = self.shape.path(in: bounds).cgPath
+        guard layoutDirection == .rightToLeft else { return path }
+        var mirror = CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: bounds.minX + bounds.maxX, ty: 0)
+        return path.copy(using: &mirror) ?? path
+    }
+
     // MARK: - Thumbnail
 
     private var thumbnail: some View {

@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import Testing
 @testable import Specto
 
@@ -214,6 +215,26 @@ struct YouTubePlayerBarDockTests {
 @Suite("YouTube player bar video slot")
 @MainActor
 struct YouTubePlayerBarSurfaceSlotPolicyTests {
+    @Test("The video's mask mirrors with the slot in a right-to-left layout")
+    func maskMirrorsRightToLeft() {
+        let bounds = CGRect(
+            x: 0, y: 0, width: YouTubePlayerBarMetrics.surfaceSlotWidth, height: YouTubePlayerBarMetrics.surfaceSlotHeight
+        )
+        // Just inside the corners: the 20pt leading corner cuts its point
+        // away, the 8pt trailing corner keeps its.
+        let left = CGPoint(x: 4, y: 4)
+        let right = CGPoint(x: bounds.maxX - 4, y: 4)
+
+        let leftToRight = YouTubePlayerBarSurfaceSlot.maskPath(in: bounds, layoutDirection: .leftToRight)
+        #expect(!leftToRight.contains(left))
+        #expect(leftToRight.contains(right))
+
+        let rightToLeft = YouTubePlayerBarSurfaceSlot.maskPath(in: bounds, layoutDirection: .rightToLeft)
+        #expect(rightToLeft.contains(left))
+        #expect(!rightToLeft.contains(right))
+        #expect(rightToLeft.boundingBox == leftToRight.boundingBox)
+    }
+
     @Test("The slot shows in the main window for a current video with Shrink chosen")
     func slotShowsWithShrink() {
         #expect(YouTubePlayerBarSurfaceSlot.isShown(
