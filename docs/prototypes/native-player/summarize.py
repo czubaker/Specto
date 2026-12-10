@@ -12,7 +12,7 @@ RUNS = [
     ("vod-web-3", "VOD web #3 (720p)"),
     ("live-native", "Live native (fell back to web at 43 s)"),
     ("live-web", "Live web"),
-
+    ("fallback-native", "No manifest → web player (never played: prototype bug)"),
     ("audio-native", "Song, bare AVPlayer (audio only)"),
     ("music-web", "Song, YouTube Music web view"),
 ]
@@ -43,7 +43,12 @@ def main(folder):
         r = json.load(open(path))
         p = r.get("playing", {})
         trace = r.get("trace", [])
-        first = ms(trace, r"first frame") or ms(trace, r"first content playing")
+        # Playing, on comparable events: AVPlayer's time control status turning to playing, or the
+        # page reporting playing with progress (the native path's service-side event fires while
+        # AVPlayer still waits, so it isn't used). Layer-ready is reported apart.
+        first = ms(trace, r"native timeControlStatus playing") or (
+            None if ms(trace, r"first frame") else ms(trace, r"first content playing"))
+        layer = ms(trace, r"first frame")
         seek = find(trace, r"seek landed and playing after (\d+) ms")
         page = find(trace, r"page seeked .* after (\d+) ms")
         res = find(trace, r"resolution (native|web) (\S+)(.*)")
@@ -57,6 +62,7 @@ def main(folder):
             "cpu": p.get("cpu_pct_of_core"),
             "gpu": p.get("gpu_pct"),
             "first": first,
+            "layer": layer,
             "seek": seek.group(1) if seek else (f"page {page.group(1)}, then stays paused" if page else None),
             "res": f"{res.group(2)}{res.group(3)}".strip() if res else "",
             "before": r.get("before_url_MB"),
@@ -67,11 +73,11 @@ def main(folder):
     def f(v, fmt="{}"):
         return "–" if v is None else fmt.format(v)
 
-    print("| Run | Footprint mean (max), MB | Instructions, G / 60 s | Energy, mW | CPU, % of a core | GPU, % | First frame, ms | Seek, ms | Decoding |")
-    print("|---|---|---|---|---|---|---|---|---|")
+    print("| Run | Footprint mean (max), MB | Instructions, G / 60 s | Energy, mW | CPU, % of a core | GPU, % | Playing, ms | First frame (layer), ms | Seek, ms | Decoding |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
     for x in rows:
         per60 = None if not x["ins"] or not x["secs"] else round(x["ins"] * 60 / x["secs"], 1)
-        print(f"| {x['title']} | {f(x['fp'])} ({f(x['fpmax'])}) | {f(per60)} | {f(x['mw'])} | {f(x['cpu'])} | {f(x['gpu'])} | {f(x['first'])} | {f(x['seek'])} | {x['res']} |")
+        print(f"| {x['title']} | {f(x['fp'])} ({f(x['fpmax'])}) | {f(per60)} | {f(x['mw'])} | {f(x['cpu'])} | {f(x['gpu'])} | {f(x['first'])} | {f(x['layer'])} | {f(x['seek'])} | {x['res']} |")
     print()
     print("| Run | Before the link, MB | After stop, MB | Biggest processes while playing, MB |")
     print("|---|---|---|---|")

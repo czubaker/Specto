@@ -18,6 +18,9 @@ m vod-native-1 --env SPECTO_PLAYER=native --env SPECTO_PROTO_TRACE=1 --env "SPEC
 m vod-web-1 --env SPECTO_PROTO_TRACE=1 --env "SPECTO_PROTO_URL=$VOD" --env SPECTO_PROTO_SCRIPT=seek@70,stop@100
 m vod-native-2 --env SPECTO_PLAYER=native --env SPECTO_PROTO_TRACE=1 --env "SPECTO_PROTO_URL=$VOD" --env SPECTO_PROTO_SCRIPT=seek@70,stop@100
 m vod-web-2 --env SPECTO_PROTO_TRACE=1 --env "SPECTO_PROTO_URL=$VOD" --env SPECTO_PROTO_SCRIPT=seek@70,stop@100
+m vod-web-3 --env SPECTO_PROTO_TRACE=1 --env "SPECTO_PROTO_URL=$VOD" --env SPECTO_PROTO_SCRIPT=seek@70,stop@100
+# The web player decodes 720p in this window: the same height, natively.
+m vod-native-cap --env SPECTO_PLAYER=native --env SPECTO_PROTO_MAX_HEIGHT=720 --env SPECTO_PROTO_TRACE=1 --env "SPECTO_PROTO_URL=$VOD" --env SPECTO_PROTO_SCRIPT=seek@70,stop@100
 m live-native --env SPECTO_PLAYER=native --env SPECTO_PROTO_TRACE=1 --env "SPECTO_PROTO_URL=$LIVE" --env SPECTO_PROTO_SCRIPT=stop@100
 m live-web --env SPECTO_PROTO_TRACE=1 --env "SPECTO_PROTO_URL=$LIVE" --env SPECTO_PROTO_SCRIPT=stop@100
 m fallback-native --env SPECTO_PLAYER=native --env SPECTO_PROTO_TRACE=1 --env "SPECTO_PROTO_URL=$FALLBACK" --env SPECTO_PROTO_SCRIPT=stop@70 --window 30 --stop-at 70

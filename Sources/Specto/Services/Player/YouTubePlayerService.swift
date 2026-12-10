@@ -416,10 +416,7 @@ final class YouTubePlayerService {
             ?? (NativeYouTubePlayback.preference != nil ? NativeYouTubePlayback.shared : YouTubeWatchWebView.shared)
         self.shouldPopOutOnNavigateAway = shouldPopOutOnNavigateAway
         self.playbackLoadingTimeout = playbackLoadingTimeout
-        // PROTOTYPE measuring aid; does nothing without `SPECTO_PROTO_*` variables.
-        if ProcessInfo.processInfo.environment["SPECTO_PROTO_TRACE"] == "1" {
-            NativePlayerProtoTrace.shared.attach(service: self)
-        }
+        self.attachNativePlayerProtoTrace()
     }
 
     // MARK: - Commands
@@ -471,10 +468,7 @@ final class YouTubePlayerService {
             self.surfaceLocation = .inline
         }
 
-        if NativeYouTubePlayback.preference == nil {
-            // PROTOTYPE measuring aid for the unwrapped web player.
-            NativePlayerProtoTrace.shared.begin(videoId: video.videoId, preference: "default")
-        }
+        self.traceUnwrappedWebLoad(videoId: video.videoId)
         // Create the WebView on demand; containers reparent it on appear.
         self.playbackController.prepare(
             webKitManager: self.webKitManager,

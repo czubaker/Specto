@@ -215,8 +215,10 @@ final class NativePlayerProtoTrace {
     /// What each player is decoding 10 s in: the native item's size and variant bitrate, or the
     /// page video's size and YouTube's quality label.
     private func logResolution() async {
-        let native = NativeYouTubePlayback.shared
-        if NativeYouTubePlayback.preference == .native, native.mode == .native, let item = native.player.currentItem {
+        // The web baseline must not create the native player: check the switch first.
+        if NativeYouTubePlayback.preference == .native, NativeYouTubePlayback.shared.mode == .native,
+           let item = NativeYouTubePlayback.shared.player.currentItem
+        {
             let size = item.presentationSize
             let event = item.accessLog()?.events.last
             let indicated = Int((event?.indicatedBitrate ?? 0) / 1000)
@@ -291,5 +293,28 @@ final class NativePlayerProtoTrace {
         let epoch = Int(Date().timeIntervalSince1970 * 1000)
         handle.write(Data("\(epoch) \(line)\n".utf8))
         try? handle.synchronize()
+    }
+}
+
+// MARK: - YouTubePlayerService hooks
+
+/// PROTOTYPE measuring hooks, kept out of the service's body. Debug builds only, and inert unless
+/// `SPECTO_PROTO_TRACE=1`.
+extension YouTubePlayerService {
+    func attachNativePlayerProtoTrace() {
+        #if DEBUG
+            if ProcessInfo.processInfo.environment["SPECTO_PROTO_TRACE"] == "1" {
+                NativePlayerProtoTrace.shared.attach(service: self)
+            }
+        #endif
+    }
+
+    /// The unwrapped web player's load: the same trace as the wrapper's, for the baseline runs.
+    func traceUnwrappedWebLoad(videoId: String) {
+        #if DEBUG
+            if NativeYouTubePlayback.preference == nil, ProcessInfo.processInfo.environment["SPECTO_PROTO_TRACE"] == "1" {
+                NativePlayerProtoTrace.shared.begin(videoId: videoId, preference: "default")
+            }
+        #endif
     }
 }

@@ -28,7 +28,14 @@ final class NativeYouTubePlayback: YouTubeWatchPlaybackControlling {
         case webwrap
     }
 
-    static let preference: Preference? = ProcessInfo.processInfo.environment["SPECTO_PLAYER"].flatMap(Preference.init(rawValue:))
+    /// Debug builds only: release builds always use the web view directly.
+    static let preference: Preference? = {
+        #if DEBUG
+            ProcessInfo.processInfo.environment["SPECTO_PLAYER"].flatMap(Preference.init(rawValue:))
+        #else
+            nil
+        #endif
+    }()
 
     enum Mode: Equatable {
         case idle
@@ -61,6 +68,9 @@ final class NativeYouTubePlayback: YouTubeWatchPlaybackControlling {
     @ObservationIgnored private var timeObserver: Any?
     /// A seek that finished and hasn't been reported yet: the service waits for it.
     @ObservationIgnored private var appliedSeek: (target: Double, videoId: String)?
+    /// A seek or pause that arrived while the stream was still resolving: applied when it starts.
+    @ObservationIgnored private var resolvingSeek: Double?
+    @ObservationIgnored private var pausedWhileResolving = false
     @ObservationIgnored private var rate: Float = 1
     @ObservationIgnored private var volume: Float = 1
     @ObservationIgnored private let logger = DiagnosticsLogger.player
@@ -153,6 +163,8 @@ final class NativeYouTubePlayback: YouTubeWatchPlaybackControlling {
             return
         }
         self.unloadNative()
+        self.resolvingSeek = nil
+        self.pausedWhileResolving = false
         if self.mode == .web, self.web.webView != nil {
             // Stop the page's player; the web view itself stays for a later fallback.
             self.web.tearDown()
@@ -162,6 +174,7 @@ final class NativeYouTubePlayback: YouTubeWatchPlaybackControlling {
             guard let self else { return }
             let stream = await self.resolver.resolve(videoId: videoId)
             guard !Task.isCancelled, self.videoId == videoId else { return }
+            let startAt = self.resolvingSeek ?? startAt
             if let stream {
                 self.trace.mark("resolved: native HLS from \(stream.client)")
                 self.playNative(stream, startAt: startAt)
@@ -188,7 +201,11 @@ final class NativeYouTubePlayback: YouTubeWatchPlaybackControlling {
         }
         self.setMode(.native)
         self.player.defaultRate = self.rate
-        self.player.play()
+        if self.pausedWhileResolving {
+            self.report()
+        } else {
+            self.player.play()
+        }
     }
 
     private func playOnWeb(videoId: String, startAt: Double?, reason: String) {
@@ -216,6 +233,8 @@ final class NativeYouTubePlayback: YouTubeWatchPlaybackControlling {
         case .web: return self.web.cancelPendingLoad()
         case .resolving:
             self.resolveTask?.cancel()
+            self.videoId = nil
+            self.setMode(.idle)
             return true
         case .native, .idle: return false
         }
@@ -224,6 +243,8 @@ final class NativeYouTubePlayback: YouTubeWatchPlaybackControlling {
     func playPause() {
         if self.mode == .web {
             self.web.playPause()
+        } else if self.mode == .resolving {
+            self.pausedWhileResolving.toggle()
         } else if self.player.timeControlStatus == .paused {
             self.play()
         } else {
@@ -234,6 +255,8 @@ final class NativeYouTubePlayback: YouTubeWatchPlaybackControlling {
     func play() {
         if self.mode == .web {
             self.web.play()
+        } else if self.mode == .resolving {
+            self.pausedWhileResolving = false
         } else {
             self.player.defaultRate = self.rate
             self.player.play()
@@ -243,6 +266,8 @@ final class NativeYouTubePlayback: YouTubeWatchPlaybackControlling {
     func pause() {
         if self.mode == .web {
             self.web.pause()
+        } else if self.mode == .resolving {
+            self.pausedWhileResolving = true
         } else {
             self.player.pause()
         }
@@ -255,6 +280,10 @@ final class NativeYouTubePlayback: YouTubeWatchPlaybackControlling {
     func seekWithRecovery(to seconds: Double) {
         guard self.mode != .web else {
             self.web.seekWithRecovery(to: seconds)
+            return
+        }
+        if self.mode == .resolving, seconds.isFinite {
+            self.resolvingSeek = max(0, seconds)
             return
         }
         guard let item = self.player.currentItem, seconds.isFinite, let videoId = self.videoId else { return }

@@ -21,7 +21,7 @@ ordinary videos, live streams or songs:
 **What it would save, where it works** (the one full VOD, same 720p as the web player): the
 whole app uses **239 MB instead of 860–900 MB** while a video plays, because the 570–680 MB
 `WebContent` process disappears. Instructions are the same (17.7 G vs 17.3–18.3 G per minute),
-energy is about the same (35 mW vs 37–44 mW), and so are the first frame (1.0–2.0 s vs 1.5–1.9 s)
+energy is about the same (35 mW vs 37–44 mW), and so are the start (playing at 1.2–2.2 s vs 1.5–1.9 s)
 and memory after closing (185–191 MB vs 194–221 MB). The saving is memory, not CPU, and it isn't
 reachable for real videos.
 
@@ -130,7 +130,8 @@ manifest (`EA_UjdVjn6g`) was gone an hour later.
 
 ## 3. The prototype
 
-Behind `SPECTO_PLAYER=native` (debug env var; unset = Specto unchanged):
+Behind `SPECTO_PLAYER=native` (an environment variable read only by debug builds; unset, or in a
+release build, Specto is unchanged; the trace hooks are debug-only too):
 
 - `NativeYouTubeStreamResolver`: `IOS`, then `ANDROID_VR` with a visitor ID; returns the HLS
   manifest or nil.
@@ -140,6 +141,8 @@ Behind `SPECTO_PLAYER=native` (debug env var; unset = Specto unchanged):
   `AVPlayerLayer` view in the same container the web view uses (inline and floating window).
   No manifest, or a stream failure mid-play → the web player loads the video (at the current
   position).
+  A seek or pause that arrives during the 0.5–0.8 s of resolving is kept and applied when the
+  stream starts.
 - `SPECTO_PLAYER=webwrap`: same wrapper, always web (a baseline); `SPECTO_PROTO_*` vars drive a
   scripted, traced run (open a link, seek to the middle, stop).
 
@@ -182,21 +185,21 @@ launch of the prototype build (own bundle ID and container, Guest, no ad blocker
 muted); `measure.py` samples the app plus every process it is responsible for (WebKit
 WebContent/GPU/Networking, VTDecoderXPCService, audio helper) through `proc_pid_rusage` v6 and
 `ioreg` GPU time; `summarize.py` prints these tables. Window: 60 s of steady playback starting 5 s
-after the first frame; seek to the middle at 70 s, stop at 100 s. Same video for both players
+after playback starts; seek to the middle at 70 s, stop at 100 s. Same video for both players
 (`dQw4w9WgXcQ`, the one with a full native stream). Load average was 3–10 from other sessions'
 builds: trust footprint and instructions; CPU %, energy and timings move with load.
 
-| Run | Footprint mean (max), MB | Instructions, G / 60 s | Energy, mW | CPU, % of a core | GPU, % | First frame, ms | Seek, ms |
+| Run | Footprint mean (max), MB | Instructions, G / 60 s | Energy, mW | CPU, % of a core | GPU, % | Playing, ms | Seek, ms |
 |---|---|---|---|---|---|---|---|
 | Idle app, no video (30 s) | 166.7 (169.4) | 10.5 | 23.8 | 14.3 | 3.8 | – | – |
-| VOD native #1, 1080p | 284.3 (287.9) | 17.2 | 36.4 | 21.6 | 2.7 | 2028 | 575 |
-| VOD native #2, 1080p | 276.6 (290.9) | 17.6 | 40.9 | 18.8 | 0.9 | 1034 | 536 |
-| **VOD native, capped to 720p** | **239.4** (246.2) | 17.7 | 34.9 | 24.2 | 3.7 | 1801 | 482 |
+| VOD native #1, 1080p | 284.3 (287.9) | 17.2 | 36.4 | 21.6 | 2.7 | 2167 | 575 |
+| VOD native #2, 1080p | 276.6 (290.9) | 17.6 | 40.9 | 18.8 | 0.9 | 1213 | 536 |
+| **VOD native, capped to 720p** | **239.4** (246.2) | 17.7 | 34.9 | 24.2 | 3.7 | 1890 | 482 |
 | **VOD web #1, 720p** | **874.2** (915.5) | 17.3 | 43.9 | 18.1 | 2.6 | 1460 | page 202, then paused |
 | VOD web #2, 720p | 898.9 (926.4) | 17.4 | 37.1 | 14.9 | 0.5 | 1509 | page 251, then paused |
 | VOD web #3, 720p | 860.4 (903.0) | 18.3 | 38.3 | 20.4 | 3.4 | 1904 | page 117, then paused |
 | Live web (36YnV9STBqc) | 1027.6 (1074.9) | 20.2 | 49.2 | 20.2 | 1.9 | 2316 | – |
-| Live native | invalid: the stream failed at 43 s and the web player loaded inside the window | | | | | 2842 | – |
+| Live native | invalid: the stream failed at 43 s and the web player loaded inside the window | | | | | 3168 | – |
 | Song, bare AVPlayer, audio only (HLS AAC) | 173.8 (178.9) | 11.1 | 28.2 | 14.3 | 3.5 | 1317 | – |
 | Song, YouTube Music web view | invalid: didn't play in this guest debug build (WebContent 46 MB, instructions at idle) | | | | | | |
 
@@ -217,8 +220,11 @@ Reading it:
   the web player's CPU work is decoding and compositing, which AVPlayer does too; YouTube's page
   JS isn't where the time goes.
 - **Energy and CPU:** within the noise of a loaded machine (35–41 mW native, 37–44 mW web).
-- **First frame:** the same range. Native pays one InnerTube request (0.5–0.8 s) before AVPlayer
-  starts; the web player's page is fast here because Specto keeps its WebKit process warm.
+- **Start:** the same range. "Playing" is AVPlayer's time control status turning to playing
+  (its layer shows the first frame 0.05–0.18 s earlier), and for the web player the page
+  reporting playing with progress past 0.05 s, polled every 20 ms (so it reads up to ~70 ms
+  late). Native pays one InnerTube request (0.5–0.8 s) before AVPlayer starts; the web player is
+  quick here because Specto keeps its WebKit process warm.
 - **Seek:** native lands and plays again in 0.48–0.58 s. The web player's page finishes the seek in
   0.12–0.25 s and then stays paused (side finding below), so it has no comparable number.
 - **After closing:** native returns to 185–191 MB, web to 194–221 MB (WebKit's GPU and Networking
@@ -245,7 +251,7 @@ Reading it:
 | Now Playing | Specto's own (`NowPlayingManager`) either way | same |
 | Watch history | none (signed out) | recorded by the page when signed in |
 | Age-restricted / members-only | not playable | playable signed in |
-| Start | 1.0–2.0 s to the first frame (an InnerTube request, then HLS) | 1.5–1.9 s; +0.6 s for every video if the native path is tried first and fails |
+| Start | 1.2–2.2 s to playing (an InnerTube request, then HLS) | 1.5–1.9 s; +0.6 s for every video if the native path is tried first and fails |
 | Seek | 0.48–0.58 s to playing at the new position | page seeks in 0.12–0.25 s, then stays paused in Specto today (side finding) |
 
 ## 7. Risks
