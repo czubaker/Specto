@@ -1,4 +1,3 @@
-// swiftlint:disable file_length
 import AppKit
 import Foundation
 import WebKit
@@ -132,7 +131,7 @@ enum YouTubePlayerPrototype {
 
     /// Runs on every watch-view document; acts only on `/embed/` pages, except
     /// for the timing probe, which also runs on watch pages when tracing.
-    nonisolated static func embedPageScript(trace: Bool) -> String {
+    nonisolated static func embedPageScript(trace: Bool) -> String { // swiftlint:disable:this function_body_length
         """
         (function() {
             'use strict';
