@@ -1176,9 +1176,11 @@ final class YouTubePlayerService {
 // MARK: - Watch Later
 
 extension YouTubePlayerService {
-    /// Adds/removes the current video from Watch Later (optimistic with rollback).
-    func toggleWatchLater() async {
-        guard let video = self.currentVideo, let client = self.youtubeClient else { return }
+    /// Adds/removes the current video from Watch Later (optimistic with
+    /// rollback); true once the edit went through.
+    @discardableResult
+    func toggleWatchLater() async -> Bool {
+        guard let video = self.currentVideo, let client = self.youtubeClient else { return false }
         self.watchLaterEdits += 1
         defer { self.watchLaterEdits += 1 }
         let wasInWatchLater = self.isInWatchLater
@@ -1190,9 +1192,11 @@ extension YouTubePlayerService {
                 try await client.addToWatchLater(videoId: video.videoId)
             }
             HapticService.toggle()
+            return true
         } catch {
             self.logger.error("Failed to edit Watch Later: \(error.localizedDescription)")
             self.isInWatchLater = wasInWatchLater
+            return false
         }
     }
 

@@ -60,41 +60,59 @@ final class YouTubeVideoActions {
     /// library) accepted it.
     @discardableResult
     func addToWatchLater(_ video: YouTubeVideo) async -> Bool {
-        guard let client = self.client else { return false }
-        do {
-            try await client.addToWatchLater(videoId: video.videoId)
-            self.membershipGeneration += 1
-            HapticService.toggle()
-            self.toast = Toast(message: String(localized: "Added to Watch Later"), isError: false)
-            return true
-        } catch is CancellationError {
-            return false
-        } catch {
-            DiagnosticsLogger.api.error("Failed to add a video to Watch Later: \(error.localizedDescription)")
-            self.toast = Toast(message: String(localized: "Couldn't add the video to Watch Later."), isError: true)
-            return false
-        }
+        await self.editWatchLater(video, adding: true)
     }
 
     /// Takes `video` off Watch Later; true once it's gone. The Watch Later
     /// page drops its card, as for any playlist.
     @discardableResult
     func removeFromWatchLater(_ video: YouTubeVideo) async -> Bool {
+        await self.editWatchLater(video, adding: false)
+    }
+
+    private func editWatchLater(_ video: YouTubeVideo, adding: Bool) async -> Bool {
         guard let client = self.client else { return false }
         do {
-            try await client.removeFromWatchLater(videoId: video.videoId)
-            self.membershipGeneration += 1
-            self.lastPlaylistRemoval = PlaylistRemoval(videoId: video.videoId, playlistId: YouTubeSaveOptions.watchLaterPlaylistId)
+            if adding {
+                try await client.addToWatchLater(videoId: video.videoId)
+            } else {
+                try await client.removeFromWatchLater(videoId: video.videoId)
+            }
             HapticService.toggle()
-            self.toast = Toast(message: String(localized: "Removed from \(String(localized: "Watch Later"))"), isError: false)
+            self.reportWatchLaterEdit(of: video, added: adding, succeeded: true)
             return true
         } catch is CancellationError {
             return false
         } catch {
-            DiagnosticsLogger.api.error("Failed to remove a video from Watch Later: \(error.localizedDescription)")
-            self.toast = Toast(message: String(localized: "Couldn't remove the video from the playlist."), isError: true)
+            if adding {
+                DiagnosticsLogger.api.error("Failed to add a video to Watch Later: \(error.localizedDescription)")
+            } else {
+                DiagnosticsLogger.api.error("Failed to remove a video from Watch Later: \(error.localizedDescription)")
+            }
+            self.reportWatchLaterEdit(of: video, added: adding, succeeded: false)
             return false
         }
+    }
+
+    /// Reports a Watch Later edit, made here or by the player for the video
+    /// it plays: a toast either way, and on success the checkmarks reload
+    /// and, for a removal, the Watch Later page drops the card.
+    func reportWatchLaterEdit(of video: YouTubeVideo, added: Bool, succeeded: Bool) {
+        guard succeeded else {
+            let message = added
+                ? String(localized: "Couldn't add the video to Watch Later.")
+                : String(localized: "Couldn't remove the video from the playlist.")
+            self.toast = Toast(message: message, isError: true)
+            return
+        }
+        self.membershipGeneration += 1
+        if !added {
+            self.lastPlaylistRemoval = PlaylistRemoval(videoId: video.videoId, playlistId: YouTubeSaveOptions.watchLaterPlaylistId)
+        }
+        let message = added
+            ? String(localized: "Added to Watch Later")
+            : String(localized: "Removed from \(String(localized: "Watch Later"))")
+        self.toast = Toast(message: message, isError: false)
     }
 
     /// Adds `video` to `playlist`; true once YouTube accepted it.
@@ -336,11 +354,14 @@ final class YouTubePlaylistMembership {
 
     /// Adds the video to Watch Later or takes it off: through the player while
     /// it plays the video, like its Watch Later button; otherwise directly.
+    /// Either way the edit is reported like any other in the list.
     private func toggleWatchLater(for video: YouTubeVideo, player: YouTubePlayerService?) async {
         if let player, player.currentVideo?.videoId == video.videoId {
-            await player.toggleWatchLater()
-            if self.videoId == video.videoId, player.currentVideo?.videoId == video.videoId {
-                self.listedInWatchLater = player.isInWatchLater
+            let adding = !player.isInWatchLater
+            let succeeded = await player.toggleWatchLater()
+            self.actions.reportWatchLaterEdit(of: video, added: adding, succeeded: succeeded)
+            if succeeded, self.videoId == video.videoId {
+                self.listedInWatchLater = adding
             }
             return
         }

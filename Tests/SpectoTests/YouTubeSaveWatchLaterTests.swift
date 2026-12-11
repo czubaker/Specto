@@ -127,7 +127,8 @@ struct YouTubeSaveWatchLaterTests {
     func playingVideoSharesThePlayersState() async {
         let client = self.clientWithWatchLater(selected: true)
         let player = self.makePlayer(client: client, playing: "test-video")
-        let membership = YouTubePlaylistMembership(actions: YouTubeVideoActions(client: client))
+        let actions = YouTubeVideoActions(client: client)
+        let membership = YouTubePlaylistMembership(actions: actions)
         // A Google account's player starts from "not in Watch Later".
         #expect(!player.isInWatchLater)
 
@@ -144,11 +145,36 @@ struct YouTubeSaveWatchLaterTests {
         #expect(client.playlistRemovals.isEmpty)
         #expect(!player.isInWatchLater)
         #expect(membership.entries(for: self.video, player: player).first?.isChecked == false)
+        // Reported like any entry: a toast, and the Watch Later page drops the card.
+        #expect(actions.toast?.isError == false)
+        #expect(actions.lastPlaylistRemoval?.playlistId == "WL")
+        #expect(actions.lastPlaylistRemoval?.videoId == "test-video")
 
-        // And the button's toggle shows in the entry.
+        // And the button's toggle shows in the entry; the button itself
+        // stays quiet, as before.
+        let toastBeforeButton = actions.toast?.id
         await player.toggleWatchLater()
         #expect(client.watchLaterAdds == ["test-video"])
         #expect(membership.entries(for: self.video, player: player).first?.isChecked == true)
+        #expect(actions.toast?.id == toastBeforeButton)
+    }
+
+    @Test("A refused edit for the video playing keeps the player's checkmark and reports it")
+    func playingVideoFailedEdit() async {
+        let client = self.clientWithWatchLater(selected: false)
+        let player = self.makePlayer(client: client, playing: "test-video")
+        let actions = YouTubeVideoActions(client: client)
+        let membership = YouTubePlaylistMembership(actions: actions)
+        await membership.load(for: self.video, player: player)
+
+        client.error = YTMusicError.apiError(message: "mock failure", code: nil)
+        if let watchLater = membership.entries(for: self.video, player: player).first {
+            await membership.pick(watchLater, for: self.video, player: player)
+        }
+
+        #expect(!player.isInWatchLater)
+        #expect(membership.entries(for: self.video, player: player).first?.isChecked == false)
+        #expect(actions.toast?.isError == true)
     }
 
     @Test("For a video that isn't playing, the entry adds and removes it directly")
