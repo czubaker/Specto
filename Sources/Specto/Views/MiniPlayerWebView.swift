@@ -671,6 +671,8 @@ final class SingletonPlayerWebView {
         #endif
 
         self.webView = newWebView
+        // A page exists again: whatever freed the last one (ADR-0074) is over.
+        playerService.isPlaybackPageUnloaded = false
         if let previousContainer {
             self.ensureInHierarchy(container: previousContainer)
         }
@@ -799,6 +801,16 @@ final class SingletonPlayerWebView {
         self.usesCookieFreeDataStore = nil
         self.hasStartedHomePreload = false
         self.isHomePreloadSuppressedForDeferredRestore = false
+    }
+
+    /// Frees the page of a paused track while the video player plays
+    /// (ADR-0074). The track waits as a deferred restore, so a page created
+    /// for it later must not preload YouTube Music's home page first.
+    func unloadPage() {
+        guard self.webView != nil else { return }
+        self.logger.info("Freeing the paused music page")
+        self.tearDown()
+        self.isHomePreloadSuppressedForDeferredRestore = true
     }
 
     /// Recreates the playback WebView across a cookie-store boundary while preserving only active document identity.

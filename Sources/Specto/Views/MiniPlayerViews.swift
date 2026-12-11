@@ -22,6 +22,9 @@ struct PersistentPlayerView: NSViewRepresentable {
         let container = NSView(frame: .zero)
         container.wantsLayer = true
 
+        // A freed page stays freed until play (ADR-0074).
+        guard !self.playerService.holdsPlaybackPageUnloaded else { return container }
+
         let webView = SingletonPlayerWebView.shared.getWebView(
             webKitManager: self.webKitManager,
             playerService: self.playerService,
@@ -46,6 +49,11 @@ struct PersistentPlayerView: NSViewRepresentable {
     }
 
     func updateNSView(_ container: NSView, context _: Context) {
+        // Freeing the page changes what this view reads, so SwiftUI can update
+        // it before its host drops it; getting the WebView here would build an
+        // empty page again (ADR-0074).
+        guard !self.playerService.holdsPlaybackPageUnloaded else { return }
+
         let webView = SingletonPlayerWebView.shared.getWebView(
             webKitManager: self.webKitManager,
             playerService: self.playerService,
@@ -112,7 +120,9 @@ struct MiniPlayerWindow: View {
         .background(alignment: .bottomTrailing) {
             // The picker needs the playback WebView in a visible window. Move
             // the same WebView here while the main window is hidden.
-            if self.playerService.shouldHostPlaybackInMiniPlayer {
+            if self.playerService.shouldHostPlaybackInMiniPlayer,
+               !self.playerService.holdsPlaybackPageUnloaded
+            {
                 PersistentPlayerView(videoId: self.playerService.pendingPlayVideoId, isExpanded: false)
                     .frame(width: 1, height: 1)
                     .opacity(0)

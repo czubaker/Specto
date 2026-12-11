@@ -28,8 +28,19 @@ final class MockYouTubeWatchPlaybackController: YouTubeWatchPlaybackControlling 
     var onLoadVideo: ((String) -> Void)?
     var onSeek: ((Double) -> Void)?
 
+    private(set) var silentReloadedVideoIds: [String] = []
+    private(set) var silentReloadResumeSeconds: [Double?] = []
+    private(set) var hasLoadedPage = false
+    var isSurfaceOnScreen = false
+
     func prepare(webKitManager _: WebKitManager, playerService _: YouTubePlayerService, usesCookieFreeDataStore _: Bool) {
         self.prepareCount += 1
+        self.hasLoadedPage = true
+    }
+
+    func reloadVideoSilently(videoId: String, resumeAt seconds: Double?) {
+        self.silentReloadedVideoIds.append(videoId)
+        self.silentReloadResumeSeconds.append(seconds)
     }
 
     func loadVideo(videoId: String) {
@@ -190,6 +201,7 @@ final class MockYouTubeWatchPlaybackController: YouTubeWatchPlaybackControlling 
 
     func tearDown() {
         self.tearDownCount += 1
+        self.hasLoadedPage = false
     }
 }
 

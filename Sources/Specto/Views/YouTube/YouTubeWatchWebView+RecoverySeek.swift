@@ -102,7 +102,7 @@ extension YouTubeWatchWebView {
         if self.documentGeneration.pendingGeneration != nil
             || self.documentGeneration.inFlightGeneration != nil
         {
-            let targetVolume = self.coordinator?.playerService.volume ?? 1.0
+            let targetVolume = self.documentTargetVolume
             self.installUserScripts(
                 on: webView.configuration.userContentController,
                 targetVolume: targetVolume,
