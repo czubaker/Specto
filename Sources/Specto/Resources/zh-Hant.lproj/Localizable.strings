@@ -1059,7 +1059,7 @@
 "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "不登入時，你是訪客，音樂庫儲存在此 Mac 上。在此選單中登入、切換帳號、遷移音樂庫、更改外觀，以及自訂播放列。也可以在「設定」›「YouTube」中試用更輕量的影片播放器。";
 "Settings" = "設定";
 "Your Player" = "你的播放器";
-"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "在這裡或用鍵盤上的媒體鍵播放、暫停和略過。右鍵點按播放列可選擇其按鈕。";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons. For videos, Save to Playlist starts with Watch Later." = "在這裡或用鍵盤上的媒體鍵播放、暫停和略過。右鍵點按播放列可選擇其按鈕。影片的「儲存至播放清單」以「稍後觀看」開頭。";
 "Play or pause" = "播放或暫停";
 "Space Bar" = "空白鍵";
 "History on This Mac" = "此 Mac 上的紀錄";

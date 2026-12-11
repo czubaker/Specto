@@ -323,8 +323,17 @@ final class YouTubePlayerService {
     /// YouTubeContentView can open the new video's watch view.
     private(set) var skipNavigationRequest: YouTubeVideo?
 
-    /// Whether the current video was added to Watch Later this session.
+    /// Whether the current video is in Watch Later: the Guest's library
+    /// knows; for a Google account, a Save to Playlist list read from YouTube
+    /// tells (`adoptWatchLater`), or an edit made here.
     private(set) var isInWatchLater = false
+
+    /// Bumped as a Watch Later edit starts and as it ends, so a list read
+    /// before or during one can't undo it.
+    @ObservationIgnored private(set) var watchLaterEdits = 0
+    /// Watch Later edits still waiting on YouTube: a list read while one is
+    /// pending may predate it, whatever `watchLaterEdits` says.
+    @ObservationIgnored private var watchLaterEditsInFlight = 0
 
     /// Fullscreen lifecycle for the regular YouTube pop-out. The controller
     /// advances this before each transition so commands and in-window controls
@@ -1036,26 +1045,6 @@ final class YouTubePlayerService {
         self.clearRelativeSeekCoalescingTarget()
     }
 
-    // MARK: - Watch Later
-
-    /// Adds/removes the current video from Watch Later (optimistic with rollback).
-    func toggleWatchLater() async {
-        guard let video = self.currentVideo, let client = self.youtubeClient else { return }
-        let wasInWatchLater = self.isInWatchLater
-        self.isInWatchLater = !wasInWatchLater
-        do {
-            if wasInWatchLater {
-                try await client.removeFromWatchLater(videoId: video.videoId)
-            } else {
-                try await client.addToWatchLater(videoId: video.videoId)
-            }
-            HapticService.toggle()
-        } catch {
-            self.logger.error("Failed to edit Watch Later: \(error.localizedDescription)")
-            self.isInWatchLater = wasInWatchLater
-        }
-    }
-
     // MARK: - Captions & Quality
 
     /// Loads the caption tracks and quality levels the watch page offers.
@@ -1185,6 +1174,51 @@ final class YouTubePlayerService {
     /// source: the inline surface pauses in place (no pop-out window) and
     /// the restored watch view re-adopts it when the user comes back.
     private var pauseInPlaceOnDisappear = false
+}
+
+// MARK: - Watch Later
+
+extension YouTubePlayerService {
+    /// Adds/removes the current video from Watch Later (optimistic with
+    /// rollback); true once the edit went through.
+    @discardableResult
+    func toggleWatchLater() async -> Bool {
+        guard let video = self.currentVideo, let client = self.youtubeClient else { return false }
+        self.watchLaterEdits += 1
+        self.watchLaterEditsInFlight += 1
+        defer {
+            self.watchLaterEdits += 1
+            self.watchLaterEditsInFlight -= 1
+        }
+        let wasInWatchLater = self.isInWatchLater
+        self.isInWatchLater = !wasInWatchLater
+        do {
+            if wasInWatchLater {
+                try await client.removeFromWatchLater(videoId: video.videoId)
+            } else {
+                try await client.addToWatchLater(videoId: video.videoId)
+            }
+            HapticService.toggle()
+            return true
+        } catch {
+            self.logger.error("Failed to edit Watch Later: \(error.localizedDescription)")
+            self.isInWatchLater = wasInWatchLater
+            return false
+        }
+    }
+
+    /// Takes Watch Later's checkmark from a Save to Playlist list read for
+    /// `videoId`, which is how a Google account's player learns a video was
+    /// already there. Ignored once another video plays, while a Watch Later
+    /// edit is pending, or when one started or ended since `editsAtRead`
+    /// (`watchLaterEdits` as the read began).
+    func adoptWatchLater(_ isInWatchLater: Bool, videoId: String, editsAtRead: Int) {
+        guard self.currentVideo?.videoId == videoId,
+              self.watchLaterEditsInFlight == 0,
+              editsAtRead == self.watchLaterEdits
+        else { return }
+        self.isInWatchLater = isInWatchLater
+    }
 }
 
 // MARK: - Deferred Reloads

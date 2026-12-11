@@ -32,7 +32,7 @@ struct YouTubeSettingsMenuItem: View {
         case .saveToPlaylist:
             Menu {
                 if let video = player.currentVideo {
-                    YouTubePlaylistMembershipItems(video: video, membership: self.membership)
+                    YouTubePlaylistMembershipItems(video: video, membership: self.membership, player: player)
                 }
             } label: {
                 Label(String(localized: "Save to Playlist"), systemImage: "text.badge.plus")

@@ -120,6 +120,39 @@ struct GuestYouTubeClientTests {
         #expect(harness.requestCount() == 0)
     }
 
+    @Test("Save to Playlist starts with the Guest's Watch Later, checked from this Mac, and edits it there")
+    func saveMenuWatchLaterEntry() async throws {
+        let harness = await self.makeGuestHarness()
+        defer { MockURLProtocol.reset(session: harness.session) }
+        harness.library.rememberVideos([self.video("a"), self.video("b")])
+        let id = harness.library.createVideoPlaylist(title: "Road", videos: [])
+        try await harness.client.addToWatchLater(videoId: "a")
+        let player = YouTubePlayerService(playbackController: MockYouTubeWatchPlaybackController(), leaveVideoBehavior: { .stop })
+        player.youtubeClient = harness.client
+        player.play(video: self.video("a"))
+        let membership = YouTubePlaylistMembership(actions: YouTubeVideoActions(client: harness.client))
+
+        // The video playing: Watch Later is the player's, which the Guest's library set.
+        await membership.load(for: self.video("a"), player: player)
+        #expect(player.isInWatchLater)
+        #expect(membership.entries(for: self.video("a"), player: player).map(\.id) == [YouTubeClient.watchLaterPlaylistId, id])
+        #expect(membership.entries(for: self.video("a"), player: player).map(\.isChecked) == [true, false])
+        if let watchLater = membership.entries(for: self.video("a"), player: player).first {
+            await membership.pick(watchLater, for: self.video("a"), player: player)
+        }
+        #expect(!player.isInWatchLater)
+        #expect(!harness.library.isInWatchLater(videoId: "a"))
+
+        // Another video: straight to the Guest's library.
+        await membership.load(for: self.video("b"), player: player)
+        if let watchLater = membership.entries(for: self.video("b"), player: player).first {
+            #expect(!watchLater.isChecked)
+            await membership.pick(watchLater, for: self.video("b"), player: player)
+        }
+        #expect(harness.library.isInWatchLater(videoId: "b"))
+        #expect(membership.entries(for: self.video("b"), player: player).first?.isChecked == true)
+    }
+
     @Test("History comes from this Mac, with Shorts apart and progress shown")
     func historyReadsLocally() async throws {
         let harness = await self.makeGuestHarness()
