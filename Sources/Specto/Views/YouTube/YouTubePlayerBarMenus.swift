@@ -304,7 +304,7 @@ struct YouTubeVideoSettingsMenu: View {
             generation: YouTubeVideoActions.shared.membershipGeneration
         ) : nil) {
             guard self.showsSaveToPlaylist, let video = self.player.currentVideo else { return }
-            await self.membership.load(for: video)
+            await self.membership.load(for: video, player: self.player)
         }
     }
 
@@ -331,8 +331,9 @@ struct YouTubeVideoSettingsMenu: View {
 
 // MARK: - YouTubePlayerBarPlaylistMenu
 
-/// Save to Playlist for the video playing: the user's playlists, checked
-/// where it already is; picking one adds it there or takes it off.
+/// Save to Playlist for the video playing: Watch Later, then the user's
+/// playlists, checked where it already is; picking one adds it there or
+/// takes it off.
 struct YouTubePlayerBarPlaylistMenu: View {
     @Environment(YouTubePlayerService.self) private var player
 
@@ -345,7 +346,7 @@ struct YouTubePlayerBarPlaylistMenu: View {
             accessibilityLabel: String(localized: "Save to Playlist")
         ) {
             if let video = self.player.currentVideo {
-                YouTubePlaylistMembershipItems(video: video, membership: self.membership)
+                YouTubePlaylistMembershipItems(video: video, membership: self.membership, player: self.player)
             }
         } icon: {
             Image(systemName: "text.badge.plus")
@@ -362,7 +363,7 @@ struct YouTubePlayerBarPlaylistMenu: View {
             generation: YouTubeVideoActions.shared.membershipGeneration
         )) {
             guard let video = self.player.currentVideo else { return }
-            await self.membership.load(for: video)
+            await self.membership.load(for: video, player: self.player)
         }
     }
 }

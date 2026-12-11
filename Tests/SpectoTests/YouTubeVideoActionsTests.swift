@@ -128,6 +128,18 @@ struct YouTubeVideoActionsTests {
         #expect(options.map(\.playlistId) == ["PLsaved", "PLother"])
     }
 
+    @Test("The Save dialog's Watch Later checkmark is kept apart from the playlists")
+    func saveOptionsKeepWatchLaterApart() async throws {
+        let client = MockYouTubeClient()
+        client.addToPlaylistMenu = PlaylistParser.parseAddToPlaylistMenu(SaveDialogFixture.response)
+        let actions = YouTubeVideoActions(client: client)
+
+        let options = try await actions.saveOptions(for: self.video)
+
+        #expect(options.isInWatchLater == false)
+        #expect(options.playlists.map(\.playlistId) == ["PLsaved", "PLother"])
+    }
+
     @Test("Dismissing an old toast keeps a newer one")
     func clearsOnlyMatchingToast() async {
         let actions = YouTubeVideoActions(client: MockYouTubeClient())

@@ -115176,120 +115176,120 @@
         }
       }
     },
-    "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons.": {
+    "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons. For videos, Save to Playlist starts with Watch Later.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "شغّل وأوقف مؤقتًا وتخطَّ من هنا أو بمفاتيح الوسائط في لوحة المفاتيح. انقر على الشريط بزر الماوس الأيمن لاختيار أزراره."
+            "value": "شغّل وأوقف مؤقتًا وتخطَّ من هنا أو بمفاتيح الوسائط في لوحة المفاتيح. انقر على الشريط بزر الماوس الأيمن لاختيار أزراره. في الفيديوهات، تبدأ «حفظ في قائمة تشغيل» بـ«المشاهدة لاحقًا»."
           }
         },
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Прайгравайце, стаўце на паўзу і перамыкайце трэкі тут або мультымедыйнымі клавішамі. Націсніце на панэль правай кнопкай, каб выбраць яе кнопкі."
+            "value": "Прайгравайце, стаўце на паўзу і перамыкайце трэкі тут або мультымедыйнымі клавішамі. Націсніце на панэль правай кнопкай, каб выбраць яе кнопкі. Для відэа спіс «Захаваць у плэй-ліст» пачынаецца з «Паглядзець пазней»."
           }
         },
         "be-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prajhravajcie, staŭcie na paŭzu i pieramykajcie treki tut abo multymiedyjnymi kłavišami. Naciśnicie na panel pravaj knopkaj, kab vybrać jaje knopki."
+            "value": "Prajhravajcie, staŭcie na paŭzu i pieramykajcie treki tut abo multymiedyjnymi kłavišami. Naciśnicie na panel pravaj knopkaj, kab vybrać jaje knopki. Dla videa śpis «Zachavać u płej-list» pačynajecca z «Pahladzieć paźniej»."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Přehrávejte, pozastavujte a přeskakujte zde nebo multimediálními klávesami. Klikněte na panel pravým tlačítkem a vyberte jeho tlačítka."
+            "value": "Přehrávejte, pozastavujte a přeskakujte zde nebo multimediálními klávesami. Klikněte na panel pravým tlačítkem a vyberte jeho tlačítka. U videí začíná Uložit do playlistu položkou Přehrát později."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wiedergeben, pausieren und überspringen – hier oder mit den Medientasten deiner Tastatur. Klicke mit der rechten Maustaste auf die Leiste, um ihre Tasten auszuwählen."
+            "value": "Wiedergeben, pausieren und überspringen – hier oder mit den Medientasten deiner Tastatur. Klicke mit der rechten Maustaste auf die Leiste, um ihre Tasten auszuwählen. Bei Videos steht „Später ansehen“ in „In Playlist speichern“ ganz oben."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reproduce, pausa y salta aquí o con las teclas multimedia del teclado. Haz clic derecho en la barra para elegir sus botones."
+            "value": "Reproduce, pausa y salta aquí o con las teclas multimedia del teclado. Haz clic derecho en la barra para elegir sus botones. En los vídeos, Guardar en playlist empieza por Ver más tarde."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lancez, mettez en pause et passez les morceaux ici ou avec les touches multimédia du clavier. Faites un clic droit sur la barre pour choisir ses boutons."
+            "value": "Lancez, mettez en pause et passez les morceaux ici ou avec les touches multimédia du clavier. Faites un clic droit sur la barre pour choisir ses boutons. Pour les vidéos, Enregistrer dans la playlist commence par Regarder plus tard."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Putar, jeda, dan lewati di sini atau dengan tombol media keyboard Anda. Klik kanan bilah untuk memilih tombolnya."
+            "value": "Putar, jeda, dan lewati di sini atau dengan tombol media keyboard Anda. Klik kanan bilah untuk memilih tombolnya. Untuk video, Simpan ke Playlist diawali dengan Tonton Nanti."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Riproduci, metti in pausa e salta da qui o con i tasti multimediali della tastiera. Fai clic destro sulla barra per sceglierne i pulsanti."
+            "value": "Riproduci, metti in pausa e salta da qui o con i tasti multimediali della tastiera. Fai clic destro sulla barra per sceglierne i pulsanti. Per i video, Salva nella playlist inizia con Guarda più tardi."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ここやキーボードのメディアキーで、再生、一時停止、スキップができます。バーを右クリックすると、表示するボタンを選べます。"
+            "value": "ここやキーボードのメディアキーで、再生、一時停止、スキップができます。バーを右クリックすると、表示するボタンを選べます。ビデオでは、「プレイリストに保存」の先頭に「後で見る」があります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "여기나 키보드의 미디어 키로 재생, 일시 정지, 건너뛰기를 할 수 있습니다. 막대를 오른쪽 클릭하면 버튼을 고를 수 있습니다."
+            "value": "여기나 키보드의 미디어 키로 재생, 일시 정지, 건너뛰기를 할 수 있습니다. 막대를 오른쪽 클릭하면 버튼을 고를 수 있습니다. 동영상에서는 재생목록에 저장의 맨 위에 나중에 볼 동영상이 있습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afspelen, pauzeren en overslaan doe je hier of met de mediatoetsen van je toetsenbord. Klik met de rechtermuisknop op de balk om de knoppen te kiezen."
+            "value": "Afspelen, pauzeren en overslaan doe je hier of met de mediatoetsen van je toetsenbord. Klik met de rechtermuisknop op de balk om de knoppen te kiezen. Bij video’s staat Later bekijken bovenaan in Opslaan in afspeellijst."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odtwarzaj, wstrzymuj i przewijaj tutaj lub klawiszami multimedialnymi. Kliknij pasek prawym przyciskiem, aby wybrać jego przyciski."
+            "value": "Odtwarzaj, wstrzymuj i przewijaj tutaj lub klawiszami multimedialnymi. Kliknij pasek prawym przyciskiem, aby wybrać jego przyciski. Przy wideo lista Zapisz do playlisty zaczyna się od Obejrzyj później."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reproduza, pause e salte faixas aqui ou com as teclas multimédia do teclado. Clique com o botão direito na barra para escolher os seus botões."
+            "value": "Reproduza, pause e salte faixas aqui ou com as teclas multimédia do teclado. Clique com o botão direito na barra para escolher os seus botões. Nos vídeos, Guardar na lista de reprodução começa por Ver mais tarde."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spela, pausa och hoppa över här eller med tangentbordets mediatangenter. Högerklicka på fältet för att välja dess knappar."
+            "value": "Spela, pausa och hoppa över här eller med tangentbordets mediatangenter. Högerklicka på fältet för att välja dess knappar. För videor börjar Spara i spellista med Titta senare."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buradan veya klavyenizin medya tuşlarıyla oynatın, duraklatın ve atlayın. Düğmelerini seçmek için çubuğa sağ tıklayın."
+            "value": "Buradan veya klavyenizin medya tuşlarıyla oynatın, duraklatın ve atlayın. Düğmelerini seçmek için çubuğa sağ tıklayın. Videolarda Çalma listesine kaydet, Daha Sonra İzle ile başlar."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відтворюйте, призупиняйте й перемикайте тут або мультимедійними клавішами. Клацніть панель правою кнопкою, щоб вибрати її кнопки."
+            "value": "Відтворюйте, призупиняйте й перемикайте тут або мультимедійними клавішами. Клацніть панель правою кнопкою, щоб вибрати її кнопки. Для відео список «Зберегти до плейлиста» починається з «Переглянути пізніше»."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在这里或用键盘上的媒体键播放、暂停和跳过。右键点按播放栏可选择其按钮。"
+            "value": "在这里或用键盘上的媒体键播放、暂停和跳过。右键点按播放栏可选择其按钮。视频的“保存到播放列表”以“稍后观看”开头。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在這裡或用鍵盤上的媒體鍵播放、暫停和略過。右鍵點按播放列可選擇其按鈕。"
+            "value": "在這裡或用鍵盤上的媒體鍵播放、暫停和略過。右鍵點按播放列可選擇其按鈕。影片的「儲存至播放清單」以「稍後觀看」開頭。"
           }
         }
       }

@@ -38,7 +38,8 @@ struct AppTourTests {
 
     /// The catalog as 1.6.0 and 1.7.0 shipped it: the account menu's step at
     /// 1.6.0, before the Lighter Video Player moved it to 1.8.0, and the
-    /// player bar's video slot at 1.7.0, before Close Video moved it to 1.8.0.
+    /// player bar's unchanged, before Watch Later in Save to Playlist, and
+    /// its video slot at 1.7.0, before Close Video moved it to 1.8.0.
     private static var catalogBefore180: [TourStep] {
         TourCatalog.steps.map { step in
             var step = step
@@ -46,6 +47,9 @@ struct AppTourTests {
             case .accountMenu: step.revision = "1.6.0"
             case .playerBarVideo: step.revision = "1.7.0"
             default: break
+            }
+            if step.anchor == .playerBar {
+                step.revision = nil
             }
             return step
         }
@@ -167,7 +171,7 @@ struct AppTourTests {
         #expect(anchors.firstIndex(of: .playerBarVideo) == anchors.firstIndex(of: .playerBar).map { $0 + 1 })
     }
 
-    @Test("An update from 1.7.0 shows the account menu again and the video slot's Close Video")
+    @Test("An update from 1.7.0 shows the account menu, the player bar, and the video slot's Close Video again")
     func updateFrom170ShowsLighterPlayer() {
         let plan = TourPlanner.plan(
             current: "1.8.0",
@@ -177,6 +181,7 @@ struct AppTourTests {
         #expect(!plan.showsWelcome)
         #expect(plan.pending == [
             TourEntry(anchor: .accountMenu, changedIn: "1.8.0"),
+            TourEntry(anchor: .playerBar, changedIn: "1.8.0"),
             TourEntry(anchor: .playerBarVideo, changedIn: "1.8.0"),
         ])
         // The video slot's step says where Close Video went.
@@ -187,12 +192,17 @@ struct AppTourTests {
         let accountMenu = TourCatalog.step(for: .accountMenu)
         #expect(accountMenu?.revision == "1.8.0")
         #expect(accountMenu?.message.contains("Settings › YouTube also has a lighter video player") == true)
+        // The player bar's step says Save to Playlist now starts with Watch Later.
+        let playerBar = TourCatalog.step(for: .playerBar)
+        #expect(playerBar?.revision == "1.8.0")
+        #expect(playerBar?.message.contains("Save to Playlist starts with Watch Later") == true)
 
         // Someone coming from 1.6.0 sees the video slot's step once, as it
         // is now.
         let fromOlder = TourPlanner.plan(current: "1.8.0", history: .init(lastVersion: "1.6.0"), steps: TourCatalog.steps)
         #expect(fromOlder.pending == [
             TourEntry(anchor: .accountMenu, changedIn: "1.8.0"),
+            TourEntry(anchor: .playerBar, changedIn: "1.8.0"),
             TourEntry(anchor: .playerBarVideo, changedIn: "1.8.0"),
         ])
     }

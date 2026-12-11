@@ -45,7 +45,7 @@ struct YouTubeVideoContextMenu: ViewModifier {
                 } label: {
                     Label(String(localized: "Add to Watch Later"), systemImage: "clock")
                 }
-                YouTubeAddToPlaylistMenu(video: self.video)
+                YouTubeAddToPlaylistMenu(video: self.video, player: self.youtubePlayer)
             }
 
             if let removal = self.removal {
@@ -131,16 +131,18 @@ extension View {
 
 // MARK: - YouTubeAddToPlaylistMenu
 
-/// The user's playlists, loaded each time the context menu opens. Playlists
-/// that hold the video are checked; picking one removes the video from it.
+/// Watch Later and the user's playlists, loaded each time the context menu
+/// opens. Those that hold the video are checked; picking one removes the
+/// video from it.
 private struct YouTubeAddToPlaylistMenu: View {
     let video: YouTubeVideo
+    let player: YouTubePlayerService
 
     @State private var membership = YouTubePlaylistMembership()
 
     var body: some View {
         Menu {
-            YouTubePlaylistMembershipItems(video: self.video, membership: self.membership)
+            YouTubePlaylistMembershipItems(video: self.video, membership: self.membership, player: self.player)
         } label: {
             Label(String(localized: "Add to Playlist"), systemImage: "text.badge.plus")
         }
@@ -148,35 +150,36 @@ private struct YouTubeAddToPlaylistMenu: View {
         // are largely snapshotted while open, so a late load would leave
         // "Loading Playlists…" until the menu is reopened.
         .task {
-            await self.membership.load(for: self.video)
+            await self.membership.load(for: self.video, player: self.player)
         }
     }
 }
 
 // MARK: - YouTubePlaylistMembershipItems
 
-/// Menu items for the user's playlists: each toggles whether it holds the
-/// video, with a checkmark on the ones that do.
+/// Menu items for Watch Later, first, then the user's playlists: each toggles
+/// whether it holds the video, with a checkmark on the ones that do. For the
+/// video playing, Watch Later is the player's own, as on its button.
 struct YouTubePlaylistMembershipItems: View {
     let video: YouTubeVideo
     let membership: YouTubePlaylistMembership
+    let player: YouTubePlayerService
 
     var body: some View {
-        if let options = self.membership.options {
+        ForEach(self.membership.entries(for: self.video, player: self.player)) { entry in
+            Button {
+                Task { await self.membership.pick(entry, for: self.video, player: self.player) }
+            } label: {
+                Label(entry.title, systemImage: entry.systemImage)
+            }
+        }
+        if let options = self.membership.options, self.membership.videoId == self.video.videoId {
             if options.isEmpty {
                 Label(String(localized: "No Playlists"), systemImage: "list.and.film")
-            } else {
-                ForEach(options) { option in
-                    Button {
-                        Task { await self.membership.toggle(option, for: self.video) }
-                    } label: {
-                        Label(option.title, systemImage: option.isSelected ? "checkmark.circle.fill" : "list.and.film")
-                    }
-                }
             }
         } else if self.membership.didFail {
             Button {
-                Task { await self.membership.load(for: self.video) }
+                Task { await self.membership.load(for: self.video, player: self.player) }
             } label: {
                 Label(String(localized: "Retry Loading Playlists"), systemImage: "arrow.clockwise")
             }
