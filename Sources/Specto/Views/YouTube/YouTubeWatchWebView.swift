@@ -40,6 +40,15 @@ final class YouTubeWatchWebView {
     /// exist until the new document loads. Cleared on apply.
     var pendingSeek: Double?
 
+    /// Whether the next watch page starts silent: a paused video shown again
+    /// after its page was freed (ADR-0074). YouTube starts it, and the
+    /// service pauses it as soon as it does.
+    var silencesNextDocument = false
+
+    /// Whether the page and the installed document scripts are silent,
+    /// until ``setVolume(_:)`` sets a level again.
+    var installsSilentDocuments = false
+
     /// Monotonic counter for `load(videoId:)` calls. The pre-navigation pause is
     /// async, so a newer load can be requested before an older one's callback
     /// issues `webView.load`. The callback captures the generation and bails if
@@ -300,7 +309,9 @@ final class YouTubeWatchWebView {
             self.pendingSeekRetryCounts[navigationGeneration] = 0
             self.beginPendingSeekAttempt(generation: navigationGeneration)
         }
-        let targetVolume = self.coordinator?.playerService.volume ?? 1.0
+        self.installsSilentDocuments = self.silencesNextDocument
+        self.silencesNextDocument = false
+        let targetVolume = self.documentTargetVolume
         self.installUserScripts(
             on: webView.configuration.userContentController,
             targetVolume: targetVolume,
@@ -366,6 +377,8 @@ final class YouTubeWatchWebView {
         self.coordinator = nil
         self.currentContainer = nil
         self.usesCookieFreeDataStore = nil
+        self.silencesNextDocument = false
+        self.installsSilentDocuments = false
     }
 }
 
@@ -392,28 +405,6 @@ extension YouTubeWatchWebView {
             url: response.url,
             host: "www.youtube.com",
             videoID: currentVideoId
-        )
-    }
-
-    private func refreshDocumentUserScripts(on webView: WKWebView) {
-        let targetVolume = self.coordinator?.playerService.volume ?? 1.0
-        let scriptGeneration = self.documentGeneration.userScriptGeneration
-        let pendingSeek: Double? = if self.documentGeneration.pendingGeneration != nil
-            || self.documentGeneration.inFlightGeneration != nil
-        {
-            self.pendingSeek
-        } else {
-            nil
-        }
-        self.installUserScripts(
-            on: webView.configuration.userContentController,
-            targetVolume: targetVolume,
-            documentGeneration: scriptGeneration,
-            pendingSeek: pendingSeek,
-            pendingSeekVideoId: pendingSeek == nil ? nil : self.currentVideoId,
-            pendingSeekAttemptID: pendingSeek == nil
-                ? nil
-                : self.pendingSeekAttemptIDsByGeneration[scriptGeneration]
         )
     }
 
@@ -549,7 +540,7 @@ extension YouTubeWatchWebView {
               trackedNavigation.generation == self.documentGeneration.inFlightGeneration,
               self.documentGeneration.pendingGeneration == nil
         else { return }
-        let targetVolume = self.coordinator?.playerService.volume ?? 1.0
+        let targetVolume = self.documentTargetVolume
         self.installUserScripts(
             on: webView.configuration.userContentController,
             targetVolume: targetVolume,

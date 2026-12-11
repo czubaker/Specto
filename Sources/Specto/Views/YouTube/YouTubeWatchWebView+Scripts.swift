@@ -1526,6 +1526,13 @@ extension YouTubeWatchWebView {
     /// Sets the playback volume (0...1) on the video element and player API.
     func setVolume(_ volume: Double) {
         let clamped = volume.isFinite ? min(max(volume, 0), 1) : 1.0
+        // A silent page (ADR-0074) is audible again: so are pages after it.
+        if self.installsSilentDocuments {
+            self.installsSilentDocuments = false
+            if let webView = self.webView {
+                self.refreshDocumentUserScripts(on: webView)
+            }
+        }
         self.webView?.evaluateJavaScript(
             """
             (function() {

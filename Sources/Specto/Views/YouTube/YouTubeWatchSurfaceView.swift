@@ -52,16 +52,31 @@ struct YouTubeWatchSurfaceView: NSViewRepresentable {
             guard let nsView, player.surfaceLocation == location,
                   !nsView.isPlayerBarSlot || YouTubePlayerBarSurfaceSlots.shared.isFrontmost(nsView)
             else { return }
+            if player.isPageUnloaded {
+                // The paused video's page was freed (ADR-0074): coming on
+                // screen shows it again. Not during SwiftUI's update.
+                guard expectedVideoId == nil || expectedVideoId == player.currentVideo?.videoId else { return }
+                if nsView.window?.isVisible == true {
+                    Task { @MainActor in
+                        player.restoreUnloadedPageForDisplay()
+                    }
+                } else {
+                    nsView.claimSurfaceWhenWindowShows()
+                }
+                return
+            }
             YouTubeWatchWebView.shared.ensureInHierarchy(
                 container: nsView,
                 expectedVideoId: expectedVideoId,
                 selectedVideoId: player.currentVideo?.videoId
             )
         }
-        // Read both here, even while the claim waits for the window, so
-        // SwiftUI runs this update again when either changes: a Shorts page
-        // can reach the window before its video is the selected one.
+        // Read these here, even while the claim waits for the window, so
+        // SwiftUI runs this update again when any changes: a Shorts page
+        // can reach the window before its video is the selected one, and a
+        // freed page (ADR-0074) comes back as a new web view to claim.
         let selectedVideoId = player.currentVideo?.videoId
+        _ = player.isPageUnloaded
         guard player.surfaceLocation == location, expectedVideoId == nil || expectedVideoId == selectedVideoId else {
             return
         }
@@ -127,6 +142,35 @@ final class YouTubeWatchContainerView: NSView {
         self.claimSurface?()
     }
 
+    /// Waits for this container's hidden or minimized window to show, then
+    /// claims the surface once. A page freed while its window was hidden
+    /// (ADR-0074) comes back this way: showing a window changes nothing
+    /// SwiftUI watches, so no update would run the claim.
+    private var windowShownObserver: (any NSObjectProtocol)?
+
+    func claimSurfaceWhenWindowShows() {
+        guard self.windowShownObserver == nil, let window = self.window else { return }
+        // A nil queue runs the block as AppKit posts the change, on the main thread.
+        self.windowShownObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.didChangeOcclusionStateNotification,
+            object: window,
+            queue: nil
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.window?.occlusionState.contains(.visible) == true else { return }
+                self.stopWaitingForWindow()
+                self.claimSurfaceIfOnScreen()
+            }
+        }
+    }
+
+    private func stopWaitingForWindow() {
+        if let windowShownObserver {
+            NotificationCenter.default.removeObserver(windowShownObserver)
+        }
+        self.windowShownObserver = nil
+    }
+
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         self.postsFrameChangedNotifications = true
@@ -141,6 +185,8 @@ final class YouTubeWatchContainerView: NSView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        // A new window, or none: the claim below waits for it again if needed.
+        self.stopWaitingForWindow()
         if self.isPlayerBarSlot {
             let slots = YouTubePlayerBarSurfaceSlots.shared
             if self.window != nil {

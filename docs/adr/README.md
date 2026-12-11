@@ -108,4 +108,5 @@ What becomes easier or more difficult because of this change?
 | [0071](0071-guest-feeds.md) | The Guest's own feeds | Accepted |
 | [0072](0072-moving-the-guest-library.md) | Moving the Guest's library | Accepted |
 | [0073](0073-youtube-video-shrinks-into-the-player-bar.md) | A YouTube video you leave shrinks into the player bar | Accepted |
+| [0074](0074-free-the-paused-players-page.md) | Free the paused player's page while the other one plays | Accepted |
 | [0075](0075-lighter-video-player.md) | The Lighter Video Player plays YouTube videos in the embed page, as an opt-in | Accepted |

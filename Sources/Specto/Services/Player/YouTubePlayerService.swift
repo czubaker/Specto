@@ -44,6 +44,17 @@ protocol YouTubeWatchPlaybackControlling: AnyObject {
     func setPlaybackRate(_ rate: Double)
     func storyboardSpec(expectedVideoId: String?) async -> String?
     func tearDown()
+
+    /// Loads the video again at `seconds` in a page that starts silent, for
+    /// showing a paused video whose page was freed (ADR-0074). The service
+    /// pauses it as it starts; ``setVolume(_:)`` makes it audible again.
+    func reloadVideoSilently(videoId: String, resumeAt seconds: Double?)
+
+    /// Whether a watch page is loaded.
+    var hasLoadedPage: Bool { get }
+
+    /// Whether the video surface is in a window on screen.
+    var isSurfaceOnScreen: Bool { get }
 }
 
 // MARK: - YouTubeWatchWebView + YouTubeWatchPlaybackControlling
@@ -55,6 +66,14 @@ extension YouTubeWatchWebView: YouTubeWatchPlaybackControlling {
             playerService: playerService,
             usesCookieFreeDataStore: usesCookieFreeDataStore
         )
+    }
+
+    var hasLoadedPage: Bool {
+        self.webView != nil
+    }
+
+    var isSurfaceOnScreen: Bool {
+        self.webView?.window?.isVisible == true
     }
 }
 
@@ -186,6 +205,19 @@ final class YouTubePlayerService {
     private var isIdentityReloadInFlight = false
     private var pausedIdentityReloadAwaitingFirstUpdate = false
 
+    /// Whether the paused video's watch page was freed while music played
+    /// (ADR-0074). The video stays paused where it was; play, or showing
+    /// the video again, loads its page back.
+    private(set) var isPageUnloaded = false
+
+    /// Whether the page now loaded shows a freed video again, silent until
+    /// the user plays it (ADR-0074).
+    @ObservationIgnored private var isPageSilencedUntilResume = false
+
+    /// The position a freed video shown again keeps on the seek bar until
+    /// its new page gets there (ADR-0074).
+    @ObservationIgnored private var restoredPageTarget: PendingUserSeekTarget?
+
     /// Current position in seconds.
     var progress: Double = 0
 
@@ -225,7 +257,8 @@ final class YouTubePlayerService {
     /// Playback volume (0...1).
     var volume: Double = 1.0 {
         didSet {
-            guard oldValue != self.volume else { return }
+            // A silent page (ADR-0074) takes the level when it's played.
+            guard oldValue != self.volume, !self.isPageSilencedUntilResume else { return }
             self.playbackController.setVolume(self.volume)
         }
     }
@@ -472,11 +505,9 @@ final class YouTubePlayerService {
         }
 
         // Create the WebView on demand; containers reparent it on appear.
-        self.playbackController.prepare(
-            webKitManager: self.webKitManager,
-            playerService: self,
-            usesCookieFreeDataStore: self.usesCookieFreePlaybackDataStore
-        )
+        self.isPageSilencedUntilResume = false
+        self.restoredPageTarget = nil
+        self.preparePlaybackController()
         if forceReload || normalizedStartAt != nil {
             self.playbackController.reloadVideo(videoId: video.videoId, resumeAt: normalizedStartAt)
         } else {
@@ -522,11 +553,7 @@ final class YouTubePlayerService {
             return
         }
 
-        self.playbackController.prepare(
-            webKitManager: self.webKitManager,
-            playerService: self,
-            usesCookieFreeDataStore: self.usesCookieFreePlaybackDataStore
-        )
+        self.preparePlaybackController()
         // Defer the seek to load completion: the new <video> element does not
         // exist until the reloaded document finishes, so seeking now would be a
         // no-op against the old/torn-down page.
@@ -582,6 +609,7 @@ final class YouTubePlayerService {
             videoId: videoId,
             seconds: seconds
         )
+        self.restoredPageTarget = nil
     }
 
     func clearPendingUserSeek() {
@@ -589,6 +617,9 @@ final class YouTubePlayerService {
     }
 
     func handlePendingSeekExhausted(videoId: String, target: Double) {
+        if self.restoredPageTarget?.videoId == videoId {
+            self.restoredPageTarget = nil
+        }
         if let explicitStartTarget = self.pendingExplicitStartTarget,
            explicitStartTarget.videoId == videoId,
            abs(explicitStartTarget.seconds - target) < 0.001
@@ -705,31 +736,35 @@ final class YouTubePlayerService {
             return
         }
         self.autoplayRecoveryRequestGeneration &+= 1
+        self.restoredPageTarget = nil
         if self.reloadPendingPausedIdentitySwitchForUserResume() {
             return
         }
         self.playbackWillStart?()
+        self.unsilencePageIfNeeded()
         self.playbackController.play()
     }
 
+    /// Loads the paused video's page again for a resume, at its saved
+    /// position: after a deferred reload (an account switch, a failed load)
+    /// or after its page was freed (ADR-0074).
     @discardableResult
     private func reloadPendingPausedIdentitySwitchForUserResume() -> Bool {
-        guard let currentVideo = self.currentVideo,
-              self.pendingPausedIdentityReloadVideoId == currentVideo.videoId
-        else {
+        guard let currentVideo = self.currentVideo else { return false }
+        let hasDeferredReload = self.pendingPausedIdentityReloadVideoId == currentVideo.videoId
+        guard hasDeferredReload || self.isPageUnloaded else {
             return false
         }
 
-        let resumeAt = self.pendingPausedIdentityReloadResumeAt
+        let resumeAt = hasDeferredReload ? self.pendingPausedIdentityReloadResumeAt : nil
         self.pendingPausedIdentityReloadVideoId = nil
         self.pendingPausedIdentityReloadResumeAt = nil
         self.userUpdatedPendingPausedIdentityReloadSeek = false
+        self.pausedIdentityReloadAwaitingFirstUpdate = false
+        self.restoredPageTarget = nil
         self.playbackWillStart?()
-        self.playbackController.prepare(
-            webKitManager: self.webKitManager,
-            playerService: self,
-            usesCookieFreeDataStore: self.usesCookieFreePlaybackDataStore
-        )
+        self.unsilencePageIfNeeded()
+        self.preparePlaybackController()
         self.invalidateAudioTrackRead()
         self.playbackController.reloadVideo(videoId: currentVideo.videoId, resumeAt: resumeAt)
         self.desiredPlaybackIntent = .playing
@@ -819,6 +854,9 @@ final class YouTubePlayerService {
         self.history = []
         self.skipNavigationRequest = nil
         self.pauseInPlaceOnDisappear = false
+        self.isPageUnloaded = false
+        self.isPageSilencedUntilResume = false
+        self.restoredPageTarget = nil
         self.playbackController.tearDown()
     }
 
@@ -897,11 +935,9 @@ final class YouTubePlayerService {
         self.isIdentityReloadInFlight = false
         self.resetPerVideoState()
         self.beginPlaybackLoading()
-        self.playbackController.prepare(
-            webKitManager: self.webKitManager,
-            playerService: self,
-            usesCookieFreeDataStore: self.usesCookieFreePlaybackDataStore
-        )
+        self.isPageSilencedUntilResume = false
+        self.restoredPageTarget = nil
+        self.preparePlaybackController()
         // A video the Guest left partway resumes there, as in `play`.
         self.loadVideo(videoId: video.videoId, resumeAt: self.guestResumePosition(videoId: video.videoId))
 
@@ -1447,8 +1483,16 @@ extension YouTubePlayerService {
         }
 
         self.isPlaying = effectiveIsPlaying
-        self.progress = update.progress
-        self.duration = update.duration
+        if self.holdsRestoredPagePosition(for: update, effectiveIsPlaying: effectiveIsPlaying) {
+            // A freed video shown again stays where it was on the seek bar
+            // until its new page gets there (ADR-0074).
+            if update.duration > 0 {
+                self.duration = update.duration
+            }
+        } else {
+            self.progress = update.progress
+            self.duration = update.duration
+        }
         self.isShowingAd = update.isAd
         if !update.isAd,
            update.hasReadyMedia,
@@ -1706,6 +1750,8 @@ extension YouTubePlayerService {
         self.isExplicitPauseIntentActive = false
         self.isAwaitingResumeConfirmation = false
         self.hasObservedPausedMedia = false
+        self.restoredPageTarget = nil
+        self.unsilencePageIfNeeded()
     }
 
     /// Whether the user input at `inputAt` that started a play in the page
@@ -2143,6 +2189,128 @@ extension YouTubePlayerService {
         // The channel may arrive after the tracks did.
         self.applyChannelCaptionPreferenceIfNeeded()
         self.applyChannelAudioPreferenceIfNeeded()
+    }
+}
+
+// MARK: - YouTubePlayerService + UnloadablePlayerPage
+
+extension YouTubePlayerService: UnloadablePlayerPage {
+    var isPlayingForPageUnload: Bool {
+        self.isPlaying
+    }
+
+    /// Whether the paused video's page can be freed now: paused for good,
+    /// with nothing loading, and off screen.
+    var canUnloadPausedPage: Bool {
+        guard self.currentVideo != nil,
+              !self.isPageUnloaded,
+              self.playbackController.hasLoadedPage,
+              !self.isPlaying,
+              self.desiredPlaybackIntent == .paused,
+              !self.isAwaitingResumeConfirmation,
+              !self.isPlaybackLoading,
+              !self.isIdentityReloadInFlight,
+              !self.isAutoplayTransitionPending,
+              self.autoplayPendingVideo == nil,
+              !self.isShowingAd
+        else { return false }
+        return Self.isSurfaceOffScreen(
+            location: self.surfaceLocation,
+            isSurfaceOnScreen: self.playbackController.isSurfaceOnScreen
+        )
+    }
+
+    /// Whether the paused video shows nowhere. The floating window always
+    /// counts as on screen, even minimized: it's the video's own window. The
+    /// watch page and the player bar's slot (ADR-0073) count while they're
+    /// in a visible window.
+    nonisolated static func isSurfaceOffScreen(location: SurfaceLocation, isSurfaceOnScreen: Bool) -> Bool {
+        switch location {
+        case .floating:
+            false
+        case .none, .inline, .playerBar:
+            !isSurfaceOnScreen
+        }
+    }
+
+    /// Frees the paused video's page, keeping the video, its position and
+    /// its paused state: the deferred reload an account switch uses brings
+    /// it back where it was when it's played.
+    func unloadPausedPage() {
+        guard self.canUnloadPausedPage, let currentVideo = self.currentVideo else { return }
+        self.logger.info("Freeing the paused video page")
+        if self.pendingPausedIdentityReloadVideoId != currentVideo.videoId {
+            self.pendingPausedIdentityReloadVideoId = currentVideo.videoId
+            self.pendingPausedIdentityReloadResumeAt = self.interruptionResumeAt(for: currentVideo.videoId)
+            self.userUpdatedPendingPausedIdentityReloadSeek = false
+        }
+        self.pausedIdentityReloadAwaitingFirstUpdate = false
+        self.isPageSilencedUntilResume = false
+        self.restoredPageTarget = nil
+        self.isPageUnloaded = true
+        self.playbackController.tearDown()
+    }
+
+    /// Shows a freed video again, still paused where it was: opening its
+    /// watch page, or its surface coming back on screen, loads the page
+    /// silent at the saved position, and the pause it starts with holds.
+    func restoreUnloadedPageForDisplay() {
+        guard self.isPageUnloaded,
+              let currentVideo = self.currentVideo,
+              self.desiredPlaybackIntent == .paused
+        else { return }
+        let resumeAt = self.pendingPausedIdentityReloadVideoId == currentVideo.videoId
+            ? self.pendingPausedIdentityReloadResumeAt
+            : nil
+        self.logger.info("Showing the freed video again, paused")
+        // Native pause intent stops YouTube's autoplay of the new page.
+        self.activateExplicitPauseIntent()
+        self.isPageSilencedUntilResume = true
+        self.restoredPageTarget = resumeAt.map {
+            PendingUserSeekTarget(videoId: currentVideo.videoId, seconds: $0)
+        }
+        // The deferred reload stays until the new page reports, so a play
+        // before then loads the video again, audibly.
+        self.pausedIdentityReloadAwaitingFirstUpdate = true
+        self.preparePlaybackController()
+        self.invalidateAudioTrackRead()
+        self.playbackController.reloadVideoSilently(videoId: currentVideo.videoId, resumeAt: resumeAt)
+    }
+
+    /// Creates the page on demand: a page exists again from here on.
+    private func preparePlaybackController() {
+        self.isPageUnloaded = false
+        self.playbackController.prepare(
+            webKitManager: self.webKitManager,
+            playerService: self,
+            usesCookieFreeDataStore: self.usesCookieFreePlaybackDataStore
+        )
+    }
+
+    /// Makes a silent page audible as the user plays it.
+    private func unsilencePageIfNeeded() {
+        guard self.isPageSilencedUntilResume else { return }
+        self.isPageSilencedUntilResume = false
+        self.playbackController.setVolume(self.volume)
+    }
+
+    /// Whether a freed video shown again keeps its saved position on the
+    /// seek bar for this update: paused content that hasn't reached it yet.
+    private func holdsRestoredPagePosition(for update: PlaybackUpdate, effectiveIsPlaying: Bool) -> Bool {
+        guard let target = self.restoredPageTarget else { return false }
+        guard target.videoId == self.currentVideo?.videoId,
+              !effectiveIsPlaying,
+              !update.isAd
+        else {
+            self.restoredPageTarget = nil
+            return false
+        }
+        let reachedTarget = update.hasReadyMedia && abs(update.progress - target.seconds) < 1
+        if update.didApplyPendingSeek || update.didFailPendingSeek || reachedTarget {
+            self.restoredPageTarget = nil
+            return false
+        }
+        return true
     }
 }
 

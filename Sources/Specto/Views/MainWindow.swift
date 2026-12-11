@@ -30,13 +30,17 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         let path: Path?
     }
 
+    /// - Parameter holdsPlaybackPageUnloaded: The paused track's page was
+    ///   freed while a video played (ADR-0074) and waits for play.
     nonisolated static func shouldMountPersistentPlayer(
         isLoggedIn: Bool,
         pendingVideoId: String?,
         isPendingRestoredLoadDeferred: Bool,
-        showVideo: Bool
+        showVideo: Bool,
+        holdsPlaybackPageUnloaded: Bool = false
     ) -> Bool {
-        !showVideo && (isLoggedIn || (!isPendingRestoredLoadDeferred && pendingVideoId != nil))
+        !showVideo && !holdsPlaybackPageUnloaded
+            && (isLoggedIn || (!isPendingRestoredLoadDeferred && pendingVideoId != nil))
     }
 
     @Environment(AuthService.self) private var authService
@@ -284,7 +288,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                    pendingVideoId: self.playerService.pendingPlayVideoId,
                    isPendingRestoredLoadDeferred: self.playerService.isPendingRestoredLoadDeferred,
                    // The video window or the full screen player shows the video.
-                   showVideo: self.playerService.showVideo || self.playerService.isNowPlayingVideoVisible
+                   showVideo: self.playerService.showVideo || self.playerService.isNowPlayingVideoVisible,
+                   holdsPlaybackPageUnloaded: self.playerService.holdsPlaybackPageUnloaded
                )
             {
                 PersistentPlayerView(videoId: self.playerService.pendingPlayVideoId, isExpanded: false)

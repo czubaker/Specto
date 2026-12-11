@@ -411,6 +411,11 @@ final class PlayerService: NSObject, PlayerServiceProtocol {
     /// Whether a restored session is waiting for an explicit user-triggered load.
     var isPendingRestoredLoadDeferred: Bool = false
 
+    /// Whether the paused track's page was freed while the video player
+    /// played (ADR-0074). The persistent player stays unmounted while the
+    /// freed track waits as a deferred restore; a new page clears this.
+    var isPlaybackPageUnloaded: Bool = false
+
     /// Whether the deferred restored load must force a full page navigation even
     /// when the same video ID is already present in the WebView.
     var shouldForcePendingRestoredLoad: Bool = false

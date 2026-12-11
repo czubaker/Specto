@@ -61,7 +61,13 @@ extension YouTubeWatchWebView {
         self.logger.info(
             "Lighter Video Player: \(videoId) won't play as an embed (\(refusal.logDescription)); loading the watch page"
         )
-        self.reloadVideo(videoId: videoId, resumeAt: resumeAt)
+        if self.installsSilentDocuments {
+            // A freed paused video reloading for display (ADR-0074): the
+            // watch page stays silent until play, as the embed was.
+            self.reloadVideoSilently(videoId: videoId, resumeAt: resumeAt)
+        } else {
+            self.reloadVideo(videoId: videoId, resumeAt: resumeAt)
+        }
     }
 
     private func startEmbedWatchdog(generation: UInt64) {

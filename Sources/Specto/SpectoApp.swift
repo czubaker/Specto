@@ -56,6 +56,8 @@ struct SpectoApp: App {
     @State private var playerService = PlayerService()
     @State private var youtubePlayerService: YouTubePlayerService
     @State private var playbackArbiter: PlaybackArbiter
+    /// Frees the paused player's page while the other one plays (ADR-0074).
+    @State private var pausedPlayerUnloader: PausedPlayerUnloader
     @State private var sharedClient: any YTMusicClientProtocol
     @State private var sharedYouTubeClient: any YouTubeClientProtocol
     @State private var notificationService: NotificationService?
@@ -177,6 +179,10 @@ struct SpectoApp: App {
         _playerService = State(initialValue: player)
         _youtubePlayerService = State(initialValue: youtubePlayer)
         _playbackArbiter = State(initialValue: arbiter)
+        _pausedPlayerUnloader = State(initialValue: PausedPlayerUnloader(
+            music: MusicPlayerPage(playerService: player),
+            video: youtubePlayer
+        ))
         _sharedClient = State(initialValue: client)
         _sharedYouTubeClient = State(initialValue: youtubeClient)
         _syncedLyricsService = State(initialValue: SyncedLyricsService(providers: [
@@ -381,9 +387,14 @@ struct SpectoApp: App {
                         // One audio source at a time: music starting pauses video.
                         self.playbackArbiter.musicDidStartPlaying()
                     }
+                    self.pausedPlayerUnloader.evaluate()
+                }
+                .onChange(of: self.youtubePlayerService.isPlaying) { _, _ in
+                    self.pausedPlayerUnloader.evaluate()
                 }
                 .onChange(of: self.youtubePlayerService.surfaceLocation) { _, location in
                     self.handleYouTubeSurfaceLocationChange(location)
+                    self.pausedPlayerUnloader.evaluate()
                 }
                 .onChange(of: self.youtubePlayerService.popInRequest) { _, request in
                     // Pop-in from the floating window: bring the app to the

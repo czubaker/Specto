@@ -89,4 +89,66 @@ struct YouTubeWatchSurfaceOwnershipTests {
         container.claimSurfaceIfOnScreen()
         #expect(claims == 2)
     }
+
+    @Test("A host waiting for its hidden window claims the surface once, when the window shows")
+    func hostWaitingForHiddenWindowClaimsWhenShown() {
+        let container = YouTubeWatchContainerView()
+        var claims = 0
+        container.claimSurface = { claims += 1 }
+        let window = OcclusionTestWindow()
+        window.contentView?.addSubview(container)
+        #expect(claims == 1)
+
+        // A freed page's host in a hidden window (ADR-0074).
+        container.claimSurfaceWhenWindowShows()
+        window.postOcclusionChange(isShown: false)
+        #expect(claims == 1)
+
+        window.postOcclusionChange(isShown: true)
+        #expect(claims == 2)
+
+        window.postOcclusionChange(isShown: false)
+        window.postOcclusionChange(isShown: true)
+        #expect(claims == 2)
+    }
+
+    @Test("A host that leaves its window stops waiting for it to show")
+    func hostLeavingWindowStopsWaiting() {
+        let container = YouTubeWatchContainerView()
+        var claims = 0
+        container.claimSurface = { claims += 1 }
+        let window = OcclusionTestWindow()
+        window.contentView?.addSubview(container)
+        container.claimSurfaceWhenWindowShows()
+
+        container.removeFromSuperview()
+        window.postOcclusionChange(isShown: true)
+        #expect(claims == 1)
+    }
+}
+
+// MARK: - OcclusionTestWindow
+
+/// A window that reports the occlusion state a test sets, without going on screen.
+private final class OcclusionTestWindow: NSWindow {
+    private var isShown = false
+
+    override var occlusionState: NSWindow.OcclusionState {
+        self.isShown ? .visible : []
+    }
+
+    init() {
+        super.init(
+            contentRect: NSRect(x: 0, y: 0, width: 400, height: 300),
+            styleMask: [.titled],
+            backing: .buffered,
+            defer: false
+        )
+        self.isReleasedWhenClosed = false
+    }
+
+    func postOcclusionChange(isShown: Bool) {
+        self.isShown = isShown
+        NotificationCenter.default.post(name: NSWindow.didChangeOcclusionStateNotification, object: self)
+    }
 }

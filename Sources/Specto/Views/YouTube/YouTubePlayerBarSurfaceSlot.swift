@@ -31,7 +31,10 @@ struct YouTubePlayerBarSurfaceSlot: View {
     }
 
     var body: some View {
-        let content = Self.content(for: self.youtubePlayer.surfaceLocation)
+        let content = Self.content(
+            for: self.youtubePlayer.surfaceLocation,
+            isPageUnloaded: self.youtubePlayer.isPageUnloaded
+        )
         let canReturn = Self.canReturnToWatchPage(from: self.youtubePlayer.surfaceLocation)
         ZStack {
             switch content {
@@ -209,8 +212,14 @@ extension YouTubePlayerBarSurfaceSlot {
         return surfaceLocation == .playerBar || leaveBehavior == .shrinkIntoPlayerBar
     }
 
-    static func content(for surfaceLocation: YouTubePlayerService.SurfaceLocation) -> Content {
-        surfaceLocation == .playerBar ? .video : .thumbnail
+    /// - Parameter isPageUnloaded: The paused video's page was freed while
+    ///   music played (ADR-0074): its thumbnail stands in until it's played
+    ///   or its watch page is opened.
+    static func content(
+        for surfaceLocation: YouTubePlayerService.SurfaceLocation,
+        isPageUnloaded: Bool = false
+    ) -> Content {
+        surfaceLocation == .playerBar && !isPageUnloaded ? .video : .thumbnail
     }
 
     /// Whether a click can take the video back to its watch page: from the

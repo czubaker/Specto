@@ -305,7 +305,8 @@ extension YouTubeWatchWebView {
             // that the per-load bootstrap has carried the value into the page.
             YouTubeWatchWebView.shared.pendingSeek = nil
 
-            let savedVolume = self.playerService.volume
+            // Silent while a freed video is shown again (ADR-0074).
+            let savedVolume = YouTubeWatchWebView.shared.documentTargetVolume
             webView.evaluateJavaScript(
                 """
                 (function() {

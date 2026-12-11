@@ -14,6 +14,9 @@ enum YouTubeWatchPlaybackLifecycle {
             if player.surfaceLocation == .floating || player.surfaceLocation == .playerBar {
                 player.dockInline()
             }
+            // Its page was freed while music played (ADR-0074): show it
+            // again, paused where it was.
+            player.restoreUnloadedPageForDisplay()
         } else {
             player.play(
                 video: video,
