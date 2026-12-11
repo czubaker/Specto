@@ -347,10 +347,11 @@ enum PlayerBarVolumeSliderMetrics {
 /// Turns scrolling over the slider into volume changes while the pointer is
 /// on it, and keeps those scroll events from scrolling anything else.
 ///
-/// It acts only on events over its anchor view in a visible window: the
-/// popover can hide (say, when the app goes to the background) without the
-/// slider hearing that the pointer left, and the monitor must not keep
-/// taking the app's scrolling then.
+/// It acts only on events in its anchor view's visible window: the popover
+/// can hide (say, when the app goes to the background) without the slider
+/// hearing that the pointer left, and the monitor must not keep taking the
+/// app's scrolling then. `PlayerBarVolumeScrollLatch` decides which of
+/// those events are the slider's.
 @MainActor
 final class PlayerBarVolumeScrollMonitor {
     /// The view the slider draws over; set by `PlayerBarVolumeScrollAnchor`.
@@ -358,10 +359,12 @@ final class PlayerBarVolumeScrollMonitor {
 
     private var monitor: Any?
     private var onChange: ((Double) -> Void)?
+    private var latch = PlayerBarVolumeScrollLatch()
 
     func start(onChange: @escaping (Double) -> Void) {
         self.onChange = onChange
         guard self.monitor == nil else { return }
+        self.latch = PlayerBarVolumeScrollLatch()
         self.monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
             let isHandled = MainActor.assumeIsolated {
                 self?.handle(event) ?? false
@@ -381,18 +384,73 @@ final class PlayerBarVolumeScrollMonitor {
         guard let anchorView = self.anchorView,
               let window = anchorView.window,
               window.isVisible,
-              event.window === window,
-              anchorView.convert(anchorView.bounds, to: nil).contains(event.locationInWindow)
+              event.window === window
         else { return false }
-        let change = PlayerBarVolumeSliderMetrics.volumeChange(
-            scrollingDeltaY: event.scrollingDeltaY,
-            hasPreciseDeltas: event.hasPreciseScrollingDeltas,
-            isDirectionInverted: event.isDirectionInvertedFromDevice
-        )
-        if change != 0 {
-            self.onChange?(change)
+        let isOverSlider = anchorView.convert(anchorView.bounds, to: nil).contains(event.locationInWindow)
+        switch self.latch.action(phase: event.phase, momentumPhase: event.momentumPhase, isOverSlider: isOverSlider) {
+        case .ignore:
+            return false
+        case .swallow:
+            return true
+        case .adjust:
+            let change = PlayerBarVolumeSliderMetrics.volumeChange(
+                scrollingDeltaY: event.scrollingDeltaY,
+                hasPreciseDeltas: event.hasPreciseScrollingDeltas,
+                isDirectionInverted: event.isDirectionInvertedFromDevice
+            )
+            if change != 0 {
+                self.onChange?(change)
+            }
+            return true
         }
-        return true
+    }
+}
+
+// MARK: - PlayerBarVolumeScrollLatch
+
+/// Decides which scroll events belong to the volume slider.
+///
+/// A trackpad or Magic Mouse gesture is the slider's only if it began over
+/// the slider; one that began over the page stays the page's when the
+/// pointer drifts onto the slider. The momentum after a flick never changes
+/// the volume, since no finger is on the trackpad then, but momentum from
+/// the slider's own gesture is swallowed so the page doesn't scroll either.
+/// A mouse wheel has no phases: each notch over the slider counts.
+struct PlayerBarVolumeScrollLatch {
+    enum Action: Equatable {
+        /// Not the slider's: let the event through.
+        case ignore
+        /// The slider's, but it changes nothing.
+        case swallow
+        /// The slider's: change the volume.
+        case adjust
+    }
+
+    private var ownsGesture = false
+    private var ownsMomentum = false
+
+    mutating func action(phase: NSEvent.Phase, momentumPhase: NSEvent.Phase, isOverSlider: Bool) -> Action {
+        if !momentumPhase.isEmpty {
+            let owned = self.ownsMomentum
+            if momentumPhase.contains(.ended) || momentumPhase.contains(.cancelled) {
+                self.ownsMomentum = false
+            }
+            return owned ? .swallow : .ignore
+        }
+        if phase.isEmpty {
+            return isOverSlider ? .adjust : .ignore
+        }
+        if phase.contains(.mayBegin) || phase.contains(.began) {
+            self.ownsGesture = isOverSlider
+            self.ownsMomentum = false
+        }
+        guard self.ownsGesture else { return .ignore }
+        if phase.contains(.ended) || phase.contains(.cancelled) {
+            self.ownsGesture = false
+            self.ownsMomentum = phase.contains(.ended)
+            return .swallow
+        }
+        return .adjust
     }
 }
 

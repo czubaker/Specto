@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Testing
 @testable import Specto
@@ -34,6 +35,39 @@ struct PlayerBarVolumeSliderTests {
         let classic = Metrics.volumeChange(scrollingDeltaY: 20, hasPreciseDeltas: true, isDirectionInverted: false)
         #expect(natural == classic)
         #expect(natural > 0)
+    }
+
+    @Test("A trackpad gesture is the slider's only if it began over it, and its momentum never changes the volume")
+    func scrollLatch() {
+        var latch = PlayerBarVolumeScrollLatch()
+        // Begun over the slider: changes it, even if the pointer drifts off.
+        #expect(latch.action(phase: .mayBegin, momentumPhase: [], isOverSlider: true) == .adjust)
+        #expect(latch.action(phase: .began, momentumPhase: [], isOverSlider: true) == .adjust)
+        #expect(latch.action(phase: .changed, momentumPhase: [], isOverSlider: false) == .adjust)
+        #expect(latch.action(phase: .ended, momentumPhase: [], isOverSlider: true) == .swallow)
+        // Its momentum is swallowed, never applied.
+        #expect(latch.action(phase: [], momentumPhase: .began, isOverSlider: true) == .swallow)
+        #expect(latch.action(phase: [], momentumPhase: .changed, isOverSlider: true) == .swallow)
+        #expect(latch.action(phase: [], momentumPhase: .ended, isOverSlider: true) == .swallow)
+        #expect(latch.action(phase: [], momentumPhase: .changed, isOverSlider: true) == .ignore)
+
+        // Begun over the page: stays the page's on the slider, momentum too.
+        #expect(latch.action(phase: .began, momentumPhase: [], isOverSlider: false) == .ignore)
+        #expect(latch.action(phase: .changed, momentumPhase: [], isOverSlider: true) == .ignore)
+        #expect(latch.action(phase: .ended, momentumPhase: [], isOverSlider: true) == .ignore)
+        #expect(latch.action(phase: [], momentumPhase: .began, isOverSlider: true) == .ignore)
+
+        // A cancelled gesture leaves no momentum to swallow.
+        #expect(latch.action(phase: .began, momentumPhase: [], isOverSlider: true) == .adjust)
+        #expect(latch.action(phase: .cancelled, momentumPhase: [], isOverSlider: true) == .swallow)
+        #expect(latch.action(phase: [], momentumPhase: .began, isOverSlider: true) == .ignore)
+    }
+
+    @Test("A mouse wheel notch counts over the slider only")
+    func wheelOverSliderOnly() {
+        var latch = PlayerBarVolumeScrollLatch()
+        #expect(latch.action(phase: [], momentumPhase: [], isOverSlider: true) == .adjust)
+        #expect(latch.action(phase: [], momentumPhase: [], isOverSlider: false) == .ignore)
     }
 
     @Test("The speaker shows silence, a low level, and a high level")

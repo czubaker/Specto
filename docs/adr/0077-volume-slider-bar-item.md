@@ -54,7 +54,10 @@ The maintainer asked for:
   - Scrolling over it: a wheel notch is 5 %, and trackpad scrolling is proportional (200 pt for
     the whole range). Fingers up is louder, whichever way the content scrolls. The monitor acts
     only over the slider in a visible window and consumes those events, so the page under it
-    doesn't scroll too.
+    doesn't scroll too. A trackpad gesture is the slider's only if it began over it, so a page
+    scroll that drifts onto the bar stays the page's. The momentum after a flick is swallowed
+    but never changes the volume, since no finger is on the trackpad then
+    (`PlayerBarVolumeScrollLatch`).
   - The arrow keys with keyboard navigation on (5 %). Left and right work only on the horizontal
     slider.
   - VoiceOver: an adjustable element named "Volume" with the value as a percentage.
