@@ -71,7 +71,15 @@ final class NativePlayerProtoTrace {
             let player = AVPlayer(url: audioURL)
             self.audioPlayer = player
             player.play()
+            let deadline = Date().addingTimeInterval(20)
             while player.timeControlStatus != .playing || player.currentTime().seconds < 0.05 {
+                if player.currentItem?.status == .failed || Date() > deadline {
+                    let error = player.currentItem?.error as NSError?
+                    self.write("audio-only: never played (\(error?.domain ?? "timeout") \(error?.code ?? 0))")
+                    player.replaceCurrentItem(with: nil)
+                    self.audioPlayer = nil
+                    return
+                }
                 try? await Task.sleep(for: .milliseconds(20))
             }
             self.mark("first content playing")
