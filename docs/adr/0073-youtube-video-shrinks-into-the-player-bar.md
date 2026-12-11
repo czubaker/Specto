@@ -42,6 +42,11 @@ down, with the player bar holding it.
   - The video crossfades in over the thumbnail. A real shrink from the watch page into the bar
     would need a snapshot animated across two view hierarchies; it isn't worth the risk of a
     stutter at the moment the page changes.
+  - Moving between the slot and a page, WebKit keeps showing its last frame at the old size, in
+    the top-left corner, until the page draws at the new one. The container covers the video in
+    black until the page has drawn two animation frames since the move (about a quarter of a
+    second), or for 500 ms at most when it doesn't say so. Moves that change the size less than
+    twofold, such as one watch page handing the video to the next, aren't covered.
 - **One bar holds the video at a time.** Every YouTube page carries its own bar (ADR-0054), and
   during a push or pop two pages' bars are in the window together. `YouTubePlayerBarSurfaceSlots`
   keeps the slots that are in a window in the order they arrived: only the newest claims the web

@@ -174,6 +174,81 @@ final class YouTubeWatchContainerView: NSView {
             CATransaction.commit()
         }
     }
+
+    // MARK: Redraw Cover
+
+    /// Covers the video when it moves in from a container of a very different
+    /// size, such as the player bar's slot and the watch page (ADR-0073).
+    /// WebKit keeps showing its last frame, drawn at the old size in the
+    /// top-left corner, until the page draws again at the new one.
+    private var redrawCover: NSView?
+    /// The surface under the cover, which takes it along when it leaves.
+    private weak var coveredSurface: NSView?
+    private var redrawCoverGeneration = 0
+
+    /// How long the cover stays at most, when the page doesn't say it
+    /// redrew: WebKit draws no frames for a window that's hidden or covered.
+    static let redrawCoverTimeout: Duration = .milliseconds(500)
+
+    /// Whether the cover is on.
+    var isCoveringRedraw: Bool {
+        self.redrawCover != nil
+    }
+
+    /// Whether moving the video from `oldSize` to `newSize` leaves WebKit's
+    /// last frame visibly wrong until the page redraws: half or twice the
+    /// size, or more. Small changes (a page's layout settling) redraw unseen.
+    static func needsRedrawCover(from oldSize: CGSize, to newSize: CGSize) -> Bool {
+        guard oldSize.width > 0, oldSize.height > 0, newSize.width > 0, newSize.height > 0 else { return false }
+        let widthRatio = max(newSize.width / oldSize.width, oldSize.width / newSize.width)
+        let heightRatio = max(newSize.height / oldSize.height, oldSize.height / newSize.height)
+        return max(widthRatio, heightRatio) >= 2
+    }
+
+    /// Covers `surface` until `waitForRedraw` reports the page drew at the
+    /// new size, or ``redrawCoverTimeout`` passes, whichever comes first.
+    func coverUntilRedrawn(
+        _ surface: NSView,
+        waitForRedraw: (_ redrawn: @escaping @MainActor () -> Void) -> Void
+    ) {
+        self.redrawCoverGeneration &+= 1
+        let generation = self.redrawCoverGeneration
+        let cover = self.redrawCover ?? Self.makeRedrawCover()
+        cover.frame = self.bounds
+        self.addSubview(cover, positioned: .above, relativeTo: surface)
+        self.redrawCover = cover
+        self.coveredSurface = surface
+        waitForRedraw { [weak self] in
+            self?.removeRedrawCover(generation: generation)
+        }
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: Self.redrawCoverTimeout)
+            self?.removeRedrawCover(generation: generation)
+        }
+    }
+
+    override func willRemoveSubview(_ subview: NSView) {
+        super.willRemoveSubview(subview)
+        // The video left for another container before it redrew here.
+        if subview === self.coveredSurface {
+            self.removeRedrawCover(generation: self.redrawCoverGeneration)
+        }
+    }
+
+    private func removeRedrawCover(generation: Int) {
+        guard generation == self.redrawCoverGeneration, let cover = self.redrawCover else { return }
+        self.redrawCover = nil
+        self.coveredSurface = nil
+        cover.removeFromSuperview()
+    }
+
+    private static func makeRedrawCover() -> NSView {
+        let cover = NSView()
+        cover.wantsLayer = true
+        cover.layer?.backgroundColor = NSColor.black.cgColor
+        cover.autoresizingMask = [.width, .height]
+        return cover
+    }
 }
 
 // MARK: - YouTubePlayerBarSurfaceSlots

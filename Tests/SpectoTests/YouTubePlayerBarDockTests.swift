@@ -384,3 +384,86 @@ struct YouTubePlayerBarSurfaceSlotsTests {
         #expect(slots.isFrontmost(home))
     }
 }
+
+// MARK: - YouTubeWatchRedrawCoverTests
+
+@Suite("YouTube video redraw cover", .serialized, .timeLimit(.minutes(1)))
+@MainActor
+struct YouTubeWatchRedrawCoverTests {
+    /// A container holding a stand-in for the web view.
+    private func makeContainer() -> (YouTubeWatchContainerView, NSView) {
+        let container = YouTubeWatchContainerView(frame: CGRect(x: 0, y: 0, width: 1051, height: 591))
+        let surface = NSView(frame: container.bounds)
+        container.addSubview(surface)
+        return (container, surface)
+    }
+
+    @Test("Moving between the slot and the watch page needs the cover; small changes don't")
+    func coverNeedsALargeSizeChange() {
+        let slot = CGSize(width: 74, height: 43)
+        let page = CGSize(width: 1051, height: 591)
+        #expect(YouTubeWatchContainerView.needsRedrawCover(from: slot, to: page))
+        #expect(YouTubeWatchContainerView.needsRedrawCover(from: page, to: slot))
+        // A page's layout settling, or one watch page handing it to the next.
+        #expect(!YouTubeWatchContainerView.needsRedrawCover(from: CGSize(width: 1068, height: 601), to: page))
+        #expect(!YouTubeWatchContainerView.needsRedrawCover(from: page, to: page))
+        // A web view that never drew, or a container not laid out yet.
+        #expect(!YouTubeWatchContainerView.needsRedrawCover(from: .zero, to: page))
+        #expect(!YouTubeWatchContainerView.needsRedrawCover(from: slot, to: .zero))
+    }
+
+    @Test("The cover sits over the video until the page redraws")
+    func coverComesOffOnRedraw() throws {
+        let (container, surface) = self.makeContainer()
+        var redrawn: (@MainActor () -> Void)?
+        container.coverUntilRedrawn(surface) { redrawn = $0 }
+
+        #expect(container.isCoveringRedraw)
+        let cover = try #require(container.subviews.last)
+        #expect(cover !== surface)
+        #expect(cover.frame == container.bounds)
+
+        let reportRedrawn = try #require(redrawn)
+        reportRedrawn()
+        #expect(!container.isCoveringRedraw)
+        #expect(container.subviews.count == 1)
+        #expect(container.subviews.first === surface)
+    }
+
+    @Test("The cover goes when the video leaves before it redraws")
+    func coverLeavesWithTheVideo() {
+        let (container, surface) = self.makeContainer()
+        container.coverUntilRedrawn(surface) { _ in }
+        #expect(container.isCoveringRedraw)
+
+        surface.removeFromSuperview()
+        #expect(!container.isCoveringRedraw)
+        #expect(container.subviews.isEmpty)
+    }
+
+    @Test("An earlier move's redraw doesn't take a later move's cover off")
+    func staleRedrawKeepsTheCover() {
+        let (container, surface) = self.makeContainer()
+        var callbacks: [@MainActor () -> Void] = []
+        container.coverUntilRedrawn(surface) { callbacks.append($0) }
+        container.coverUntilRedrawn(surface) { callbacks.append($0) }
+        #expect(callbacks.count == 2)
+        // One cover, not two.
+        #expect(container.subviews.count == 2)
+
+        callbacks[0]()
+        #expect(container.isCoveringRedraw)
+        callbacks[1]()
+        #expect(!container.isCoveringRedraw)
+    }
+
+    @Test("The cover comes off on its own when the page never says it redrew")
+    func coverTimesOut() async throws {
+        let (container, surface) = self.makeContainer()
+        container.coverUntilRedrawn(surface) { _ in }
+        #expect(container.isCoveringRedraw)
+
+        try await Task.sleep(for: YouTubeWatchContainerView.redrawCoverTimeout + .milliseconds(400))
+        #expect(!container.isCoveringRedraw)
+    }
+}
