@@ -52,7 +52,6 @@ final class YouTubeChannelSubscriptions {
             guard generation == self.generation else { return false }
             self.pending.remove(channelId)
             self.changeCounts[channelId, default: 0] += 1
-            HapticService.toggle()
             return true
         } catch {
             guard generation == self.generation else { return false }

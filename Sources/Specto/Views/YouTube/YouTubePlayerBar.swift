@@ -269,6 +269,8 @@ struct YouTubePlayerBar: View {
             YouTubePlayerBarShareButton()
         case .volume:
             self.volumeButton
+        case .volumeSlider:
+            self.volumeSliderItem
         case .fullView:
             self.fullViewButton
         case .watchLater:
@@ -502,7 +504,6 @@ struct YouTubePlayerBar: View {
     private var playPauseButton: some View {
         PlayerBarIconButton(
             action: {
-                HapticService.playback()
                 self.youtubePlayer.playPause()
             },
             accessibilityID: AccessibilityID.YouTubeContent.watchPlayPause,
@@ -580,7 +581,6 @@ struct YouTubePlayerBar: View {
     private var airPlayButton: some View {
         PlayerBarIconButton(
             action: {
-                HapticService.toggle()
                 self.youtubePlayer.showAirPlayPicker(at: self.airPlayAnchor.screenPoint)
             },
             accessibilityLabel: String(localized: "AirPlay"),
@@ -619,10 +619,7 @@ struct YouTubePlayerBar: View {
 
     private var closeVideoButton: some View {
         PlayerBarIconButton(
-            action: {
-                HapticService.toggle()
-                self.youtubePlayer.stop()
-            },
+            action: { self.youtubePlayer.stop() },
             accessibilityID: AccessibilityID.YouTubeContent.playerBarCloseVideo,
             accessibilityLabel: String(localized: "Close Video"),
             icon: {
@@ -636,53 +633,38 @@ struct YouTubePlayerBar: View {
     }
 
     private var youtubeVolumeOverlay: some View {
-        CompatGlassContainer(spacing: 0) {
-            // Just the slider: the button that opened it already shows the
-            // speaker.
-            VStack(spacing: 10) {
-                PlayerBarVerticalSlider(
-                    value: self.$volumeValue,
-                    accent: Self.brandAccent,
-                    accessibilityIdentifier: nil,
-                    accessibilityLabel: String(localized: "Volume"),
-                    onEditingChanged: { editing in
-                        self.isAdjustingVolume = editing
-                        if !editing {
-                            self.youtubePlayer.volume = self.volumeValue
-                        }
-                    },
-                    onValueChanged: { oldValue, newValue in
-                        if self.isAdjustingVolume {
-                            if (oldValue > 0 && newValue == 0) || (oldValue < 1 && newValue == 1) {
-                                HapticService.sliderBoundary()
-                            }
-                            self.youtubePlayer.volume = newValue
-                        }
-                    }
-                )
-            }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 16)
-            .frame(width: 46, height: 142)
-            .background {
-                Capsule()
-                    .fill(self.volumeOverlayFill)
-            }
-            .compatGlass(interactive: true, tint: self.volumeOverlayTint, in: .capsule)
-            .shadow(color: self.volumeOverlayShadow, radius: 14, y: 5)
+        PlayerBarVolumePopover(
+            value: self.$volumeValue,
+            accent: Self.brandAccent,
+            accessibilityIdentifier: AccessibilityID.YouTubeContent.watchVolumeSlider,
+            onEditingChanged: self.volumeEditingChanged,
+            onValueChanged: self.volumeValueChanged
+        )
+    }
+
+    /// The Volume Slider item: the same slider, flat on the bar.
+    private var volumeSliderItem: some View {
+        PlayerBarVolumeSlider(
+            value: self.$volumeValue,
+            axis: .horizontal,
+            accent: Self.brandAccent,
+            accessibilityIdentifier: AccessibilityID.YouTubeContent.watchVolumeSliderItem,
+            onEditingChanged: self.volumeEditingChanged,
+            onValueChanged: self.volumeValueChanged
+        )
+    }
+
+    private func volumeEditingChanged(_ editing: Bool) {
+        self.isAdjustingVolume = editing
+        if !editing {
+            self.youtubePlayer.volume = self.volumeValue
         }
     }
 
-    private var volumeOverlayFill: Color {
-        self.colorScheme == .dark ? .black.opacity(0.22) : .white.opacity(0.72)
-    }
-
-    private var volumeOverlayTint: Color {
-        self.colorScheme == .dark ? .white.opacity(0.10) : .black.opacity(0.06)
-    }
-
-    private var volumeOverlayShadow: Color {
-        self.colorScheme == .dark ? .black.opacity(0.36) : .black.opacity(0.18)
+    private func volumeValueChanged(_ newValue: Double) {
+        if self.isAdjustingVolume {
+            self.youtubePlayer.volume = newValue
+        }
     }
 
     private var currentSeekIdentity: String {
@@ -756,13 +738,7 @@ struct YouTubePlayerBar: View {
     }
 
     private var volumeIcon: String {
-        if self.displayedVolume == 0 {
-            "speaker.slash.fill"
-        } else if self.displayedVolume < 0.5 {
-            "speaker.wave.1.fill"
-        } else {
-            "speaker.wave.2.fill"
-        }
+        PlayerBarVolumeSlider.symbol(for: self.displayedVolume)
     }
 
     private var displayedVolume: Double {
@@ -770,7 +746,6 @@ struct YouTubePlayerBar: View {
     }
 
     private func toggleYouTubeVolumeOverlay() {
-        HapticService.toggle()
         let isPresented = !self.showsVolumeOverlay
         withAnimation(AppAnimation.quick) {
             self.showsVolumeOverlay = isPresented
@@ -778,13 +753,11 @@ struct YouTubePlayerBar: View {
     }
 
     private func openYouTubeFullView() {
-        HapticService.toggle()
         self.youtubePlayer.openFullView()
     }
 
     private func toggleYouTubePictureInPicture() {
         guard !self.youtubePlayer.isWindowFullscreen else { return }
-        HapticService.toggle()
         self.youtubePlayer.togglePictureInPicture()
     }
 }
@@ -842,7 +815,6 @@ private extension YouTubePlayerBar {
     }
 
     func toggleYouTubeFloatOnTop() {
-        HapticService.toggle()
         self.settings.keepYouTubeVideoOnTop.toggle()
     }
 }
@@ -856,6 +828,8 @@ extension AccessibilityID.YouTubeContent {
     static let watchLaterButton = "youtubeContent.watchLaterButton"
     static let watchPictureInPicture = "youtubeContent.watchPictureInPicture"
     static let watchFullView = "youtubeContent.watchFullView"
+    static let watchVolumeSlider = "youtubeContent.watchVolumeSlider"
+    static let watchVolumeSliderItem = "youtubeContent.watchVolumeSliderItem"
     static let captionsButton = "youtubeContent.captionsButton"
     static let qualityButton = "youtubeContent.qualityButton"
     static let qualityMenuButton = "youtubeContent.qualityMenuButton"

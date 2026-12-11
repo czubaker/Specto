@@ -777,7 +777,6 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                 self.navigationSelection = item
             }
         }
-        HapticService.navigation()
     }
 
     private func selectYouTubeTab(_ item: YouTubeNavigationItem) {
@@ -788,7 +787,6 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                 self.youtubeNavigationSelection = item
             }
         }
-        HapticService.navigation()
     }
 
     /// The Search button: opens Search, or, on Search, goes back to the page
@@ -834,7 +832,6 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             try? await Task.sleep(for: .milliseconds(100))
             self.searchFocusTrigger.wrappedValue = true
         }
-        HapticService.navigation()
     }
 
     /// Goes back to the tab Search covered, with the page that was on it;
@@ -848,7 +845,6 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         withAnimation(AppAnimation.quick) {
             self.navigationSelection = destination.section
         }
-        HapticService.navigation()
     }
 
     private func leaveYouTubeSearch() {
@@ -860,7 +856,6 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         withAnimation(AppAnimation.quick) {
             self.youtubeNavigationSelection = destination.section
         }
-        HapticService.navigation()
     }
 
     /// Another section clears Forward; opening Search, however it's opened

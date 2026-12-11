@@ -561,8 +561,7 @@ private struct PlayerBarItemChip<Item: PlayerBarItemKind>: View {
 
     var body: some View {
         VStack(spacing: 5) {
-            Image(systemName: self.item.systemImage)
-                .font(.system(size: self.showsTitle ? 14 : 12, weight: .regular))
+            self.tileContent
                 .foregroundStyle(.primary)
                 .frame(width: self.tileWidth, height: self.tileHeight)
                 // Glass capsules, as the toolbar's own buttons are.
@@ -581,14 +580,36 @@ private struct PlayerBarItemChip<Item: PlayerBarItemKind>: View {
         .accessibilityLabel(self.item.title)
     }
 
+    /// The item's symbol; a slider adds a short track after it.
+    @ViewBuilder
+    private var tileContent: some View {
+        let symbol = Image(systemName: self.item.systemImage)
+            .font(.system(size: self.showsTitle ? 14 : 12, weight: .regular))
+        if self.item.isSlider {
+            HStack(spacing: 4) {
+                symbol
+                Capsule()
+                    .fill(.tertiary)
+                    .frame(width: self.showsTitle ? 26 : 22, height: 3)
+                    .overlay(alignment: .leading) {
+                        Capsule()
+                            .frame(width: self.showsTitle ? 14 : 12, height: 3)
+                    }
+            }
+        } else {
+            symbol
+        }
+    }
+
     private var tileHeight: CGFloat {
         self.showsTitle ? 32 : 28
     }
 
-    /// Media details blocks are wider on the real bar, so their tiles are too.
+    /// Media details blocks and sliders are wider on the real bar, so their
+    /// tiles are too.
     private var tileWidth: CGFloat {
-        let isBlock = self.item.isDetailsBlock
-        switch (isBlock, self.showsTitle) {
+        let isWide = self.item.isDetailsBlock || self.item.isSlider
+        switch (isWide, self.showsTitle) {
         case (true, true): return 64
         case (true, false): return 48
         case (false, true): return 32

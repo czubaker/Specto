@@ -182,7 +182,6 @@ struct CommandExecutor {
     }
 
     private func executeTransportControl(_ request: Request) async -> Outcome {
-        HapticService.playback()
         switch request {
         case .pause:
             await self.playerService.pause()
@@ -202,7 +201,6 @@ struct CommandExecutor {
     }
 
     private func executeImmediateControl(_ request: Request) -> Outcome {
-        HapticService.toggle()
         switch request {
         case .like:
             self.playerService.likeCurrentTrack()
@@ -326,7 +324,6 @@ struct CommandExecutor {
 
         switch intent.action {
         case .play:
-            HapticService.playback()
             if searchQuery.isEmpty, intent.query.isEmpty {
                 await self.playerService.resume()
                 return .result("Resuming playback")
@@ -344,7 +341,6 @@ struct CommandExecutor {
             )
 
         case .queue:
-            HapticService.success()
             if !searchQuery.isEmpty {
                 return await self.queueContent(
                     ResolvedContentRequest(
@@ -360,7 +356,6 @@ struct CommandExecutor {
             return .error(String(localized: "Couldn't search for music"))
 
         case .shuffle:
-            HapticService.toggle()
             if intent.shuffleScope == "queue" {
                 self.playerService.shuffleQueue()
                 return .result("Queue shuffled")
@@ -370,32 +365,26 @@ struct CommandExecutor {
             return .result("Shuffle is now \(status)")
 
         case .like:
-            HapticService.toggle()
             self.playerService.likeCurrentTrack()
             return .result("Liked!")
 
         case .dislike:
-            HapticService.toggle()
             self.playerService.dislikeCurrentTrack()
             return .result("Disliked")
 
         case .skip:
-            HapticService.playback()
             await self.playerService.next()
             return .result("Skipped")
 
         case .previous:
-            HapticService.playback()
             await self.playerService.previous()
             return .result("Playing previous track")
 
         case .pause:
-            HapticService.playback()
             await self.playerService.pause()
             return .result("Paused")
 
         case .resume:
-            HapticService.playback()
             await self.playerService.resume()
             return .result("Playing")
 

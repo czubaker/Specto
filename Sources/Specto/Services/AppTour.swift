@@ -88,12 +88,12 @@ enum TourCatalog {
                 anchor: .playerBar,
                 symbol: "play.circle",
                 title: String(localized: "Your Player"),
-                message: String(localized: "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons. For videos, Save to Playlist starts with Watch Later."),
+                message: String(localized: "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons, or put a volume slider right on it. For videos, Save to Playlist starts with Watch Later."),
                 shortcutTitle: String(localized: "Play or pause"),
                 shortcut: [String(localized: "Space Bar")],
-                // 1.8.0: Watch Later heads every Save to Playlist list, with
-                // its checkmark (the player bar's menu, gear menu, and a
-                // video's Add to Playlist).
+                // 1.8.0: the Volume Slider item (ADR-0077), and Watch Later
+                // heads every Save to Playlist list, with its checkmark (the
+                // player bar's menu, gear menu, and a video's Add to Playlist).
                 revision: "1.8.0"
             ),
             // Shows once a YouTube video plays with Shrink into Player Bar

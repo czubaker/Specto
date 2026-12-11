@@ -235,7 +235,6 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
     private func subscribeButton(_ detail: ArtistDetail) -> some View {
         if detail.isSubscribed {
             Button {
-                HapticService.toggle()
                 Task {
                     await self.viewModel.toggleSubscription()
                 }
@@ -253,7 +252,6 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
             .disabled(self.viewModel.isSubscribing)
         } else {
             Button {
-                HapticService.toggle()
                 Task {
                     await self.viewModel.toggleSubscription()
                 }

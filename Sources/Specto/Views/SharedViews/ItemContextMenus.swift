@@ -281,7 +281,6 @@ struct PlaylistContextMenu: View {
                     )
                 }
                 guard self.playerService.acceptsAccountMutationOwner(owner) else { return }
-                HapticService.success()
             } catch is CancellationError {
                 return
             } catch {

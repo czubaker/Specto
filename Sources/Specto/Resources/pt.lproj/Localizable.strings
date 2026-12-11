@@ -365,7 +365,7 @@
 "Processing..." = "A processar…";
 "Profile" = "Perfil";
 "Profiles" = "Perfis";
-"Provide tactile feedback for actions on Force Touch trackpads" = "Fornece resposta háptica para ações em trackpads com Force Touch";
+"Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "Dá um toque no trackpad com Force Touch quando um nivelador que arrasta chega ao fim ou quando um gesto para voltar vai suficientemente longe. Os cliques não recebem toque extra.";
 "Queue" = "Fila";
 "Quick Access" = "Acesso rápido";
 "R&B" = "R&B";
@@ -529,6 +529,7 @@
 "View replies" = "Ver respostas";
 "Vocal Booster" = "Reforço vocal";
 "Volume" = "Volume";
+"Volume Slider" = "Nivelador do volume";
 "Volume Down" = "Diminuir volume";
 "Volume Up" = "Aumentar volume";
 "Waiting for authorization…" = "A aguardar autorização…";
@@ -1061,7 +1062,7 @@
 "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Sem conta, é o Convidado, com a sua biblioteca neste Mac. Inicie sessão, mude de conta, transfira a sua biblioteca, altere o aspeto e personalize a barra do reprodutor neste menu. Em Ajustes › YouTube também pode experimentar um reprodutor de vídeo mais leve.";
 "Settings" = "Ajustes";
 "Your Player" = "O seu reprodutor";
-"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons. For videos, Save to Playlist starts with Watch Later." = "Reproduza, pause e salte faixas aqui ou com as teclas multimédia do teclado. Clique com o botão direito na barra para escolher os seus botões. Nos vídeos, Guardar na lista de reprodução começa por Ver mais tarde.";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons, or put a volume slider right on it. For videos, Save to Playlist starts with Watch Later." = "Reproduza, pause e salte faixas aqui ou com as teclas multimédia do teclado. Clique com o botão direito na barra para escolher os seus botões ou para colocar nela um nivelador do volume. Nos vídeos, Guardar na lista de reprodução começa por Ver mais tarde.";
 "Play or pause" = "Reproduzir ou pausar";
 "Space Bar" = "Barra de espaço";
 "History on This Mac" = "Histórico neste Mac";

@@ -77,7 +77,7 @@ struct GeneralSettingsView: View {
 
                 // Haptic Feedback
                 Toggle("Haptic Feedback", isOn: self.$settings.hapticFeedbackEnabled)
-                    .help(String(localized: "Provide tactile feedback for actions on Force Touch trackpads"))
+                    .help(String(localized: "Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap."))
 
                 // Swipe to Go Back
                 Toggle(String(localized: "Swipe to Go Back"), isOn: self.$settings.swipeToGoBackEnabled)

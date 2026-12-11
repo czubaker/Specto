@@ -48,7 +48,6 @@ enum AppSourceSwitch {
         withAnimation(.easeInOut(duration: 0.2)) {
             settings.appSource = source
         }
-        HapticService.navigation()
         DiagnosticsLogger.ui.info("Source switched to \(source.rawValue)")
     }
 

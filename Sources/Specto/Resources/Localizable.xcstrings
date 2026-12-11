@@ -27020,120 +27020,120 @@
         }
       }
     },
-    "Provide tactile feedback for actions on Force Touch trackpads": {
+    "Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تقديم استجابة لمسية للإجراءات على لوحات التتبع Force Touch"
+            "value": "ينقر على لوحة التتبع Force Touch عندما يصل شريط تمرير تسحبه إلى نهايته، أو عندما تمتد إيماءة الرجوع بما يكفي. لا تُضاف نقرة إضافية إلى النقرات."
           }
         },
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тактыльны водгук на дзеянні на трэкпадах Force Touch"
+            "value": "Стукае ў трэкпад Force Touch, калі паўзунок, які вы цягнеце, даходзіць да краю або свайп назад заходзіць досыць далёка. Пстрычкі лішняга стуку не даюць."
           }
         },
         "be-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taktylny vodhuk na dziejańni na trekpadach Force Touch"
+            "value": "Stukaje ŭ trekpad Force Touch, kali paŭzunok, jaki vy ciahniecie, dachodzić da kraju abo svajp nazad zachodzić dosyć daloka. Pstryčki lišniaha stuku nie dajuć."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hmatová odezva na akce na trackpadech Force Touch"
+            "value": "Ťukne do trackpadu Force Touch, když posuvník, který táhnete, dojede na konec, nebo když gesto zpět dojde dost daleko. Kliknutí žádné ťuknutí navíc nepřidají."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Haptisches Feedback für Aktionen auf Force-Touch-Trackpads bereitstellen"
+            "value": "Tippt auf das Force-Touch-Trackpad, wenn ein Regler, den du ziehst, sein Ende erreicht oder eine Wischgeste zurück weit genug geht. Klicks lösen kein zusätzliches Tippen aus."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Proporciona respuesta táctil para acciones en trackpads Force Touch"
+            "value": "Da un toque en el trackpad Force Touch cuando un control que arrastras llega a su extremo o cuando un deslizamiento para volver llega lo bastante lejos. Los clics no añaden ningún toque extra."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fournir un retour tactile pour les actions sur les trackpads Force Touch"
+            "value": "Tapote le trackpad Force Touch quand un curseur que vous faites glisser atteint son extrémité ou qu’un balayage pour revenir va assez loin. Les clics n’en ajoutent pas."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Berikan umpan balik haptik untuk tindakan di trackpad Force Touch"
+            "value": "Mengetuk trackpad Force Touch saat penggeser yang Anda seret mencapai ujungnya, atau saat gesek untuk kembali sudah cukup jauh. Klik tidak menambah ketukan."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fornisci feedback tattile per le azioni sui trackpad Force Touch"
+            "value": "Dà un colpetto sul trackpad Force Touch quando un cursore che trascini arriva in fondo o quando uno scorrimento per tornare indietro va abbastanza lontano. I clic non ne aggiungono altri."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Force Touch トラックパッドでの操作に触覚フィードバックを提供"
+            "value": "ドラッグ中のスライダが端に達したときや、戻るスワイプが十分な距離に達したときに、Force Touch トラックパッドを軽くタップします。クリックで余分なタップは加わりません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Force Touch 트랙패드에서 동작에 대한 햅틱 피드백 제공"
+            "value": "드래그하는 슬라이더가 끝에 닿거나 뒤로 가기 스와이프가 충분히 나아가면 Force Touch 트랙패드를 가볍게 두드립니다. 클릭에는 추가 두드림이 없습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geef voelbare feedback voor acties op Force Touch-trackpads"
+            "value": "Tikt op het Force Touch-trackpad als een schuifregelaar die je sleept het einde bereikt of als een veeg terug ver genoeg gaat. Klikken krijgen geen extra tik."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zapewniaj dotykową informację zwrotną dla działań na gładzikach Force Touch"
+            "value": "Stuka w gładzik Force Touch, gdy przeciągany suwak dojdzie do końca albo gdy gest powrotu zajdzie dość daleko. Kliknięcia nie dostają dodatkowego stuknięcia."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fornece resposta háptica para ações em trackpads com Force Touch"
+            "value": "Dá um toque no trackpad com Force Touch quando um nivelador que arrasta chega ao fim ou quando um gesto para voltar vai suficientemente longe. Os cliques não recebem toque extra."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ge taktil feedback för åtgärder på Force Touch-styrplattor"
+            "value": "Knackar på Force Touch-styrplattan när ett reglage du drar når sitt slut eller när ett svep tillbaka går tillräckligt långt. Klick får ingen extra knackning."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Force Touch izleme dörtgenlerindeki eylemler için dokunsal geri bildirim sağlar"
+            "value": "Sürüklediğiniz bir sürgü sona ulaştığında ya da geri kaydırma yeterince ilerlediğinde Force Touch izleme dörtgenine hafifçe vurur. Tıklamalara ek vuruş eklenmez."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Надавати тактильний відгук для дій на трекпадах Force Touch"
+            "value": "Стукає в трекпад Force Touch, коли повзунок, який ви тягнете, доходить до краю або свайп назад заходить досить далеко. Клацання зайвого стуку не дають."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 Force Touch 触控板上为操作提供触感反馈"
+            "value": "拖移的滑块到达尽头，或返回轻扫足够远时，在 Force Touch 触控板上轻触一下。点按不会额外轻触。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 Force Touch 觸控式軌跡板上為操作提供觸感回饋"
+            "value": "拖移的滑桿到達盡頭，或返回滑動夠遠時，在 Force Touch 觸控式軌跡板上輕點一下。點按不會額外輕點。"
           }
         }
       }
@@ -63329,6 +63329,124 @@
           "stringUnit": {
             "state": "translated",
             "value": "音量"
+          }
+        }
+      }
+    },
+    "Volume Slider": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شريط تمرير الصوت"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Паўзунок гучнасці"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paŭzunok hučnaści"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posuvník hlasitosti"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lautstärkeregler"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control deslizante de volumen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curseur de volume"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penggeser Volume"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursore del volume"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量スライダ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "볼륨 슬라이더"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volumeschuifregelaar"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suwak głośności"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nivelador do volume"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volymreglage"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses Sürgüsü"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повзунок гучності"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量滑块"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量滑桿"
           }
         }
       }
@@ -115176,120 +115294,120 @@
         }
       }
     },
-    "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons. For videos, Save to Playlist starts with Watch Later.": {
+    "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons, or put a volume slider right on it. For videos, Save to Playlist starts with Watch Later.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "شغّل وأوقف مؤقتًا وتخطَّ من هنا أو بمفاتيح الوسائط في لوحة المفاتيح. انقر على الشريط بزر الماوس الأيمن لاختيار أزراره. في الفيديوهات، تبدأ «حفظ في قائمة تشغيل» بـ«المشاهدة لاحقًا»."
+            "value": "شغّل وأوقف مؤقتًا وتخطَّ من هنا أو بمفاتيح الوسائط في لوحة المفاتيح. انقر على الشريط بزر الماوس الأيمن لاختيار أزراره، أو ضع شريط تمرير للصوت عليه مباشرةً. في الفيديوهات، تبدأ «حفظ في قائمة تشغيل» بـ«المشاهدة لاحقًا»."
           }
         },
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Прайгравайце, стаўце на паўзу і перамыкайце трэкі тут або мультымедыйнымі клавішамі. Націсніце на панэль правай кнопкай, каб выбраць яе кнопкі. Для відэа спіс «Захаваць у плэй-ліст» пачынаецца з «Паглядзець пазней»."
+            "value": "Прайгравайце, стаўце на паўзу і перамыкайце трэкі тут або мультымедыйнымі клавішамі. Націсніце на панэль правай кнопкай, каб выбраць яе кнопкі, або пастаўце паўзунок гучнасці проста на яе. Для відэа спіс «Захаваць у плэй-ліст» пачынаецца з «Паглядзець пазней»."
           }
         },
         "be-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prajhravajcie, staŭcie na paŭzu i pieramykajcie treki tut abo multymiedyjnymi kłavišami. Naciśnicie na panel pravaj knopkaj, kab vybrać jaje knopki. Dla videa śpis «Zachavać u płej-list» pačynajecca z «Pahladzieć paźniej»."
+            "value": "Prajhravajcie, staŭcie na paŭzu i pieramykajcie treki tut abo multymiedyjnymi kłavišami. Naciśnicie na panel pravaj knopkaj, kab vybrać jaje knopki, abo pastaŭcie paŭzunok hučnaści prosta na jaje. Dla videa śpis «Zachavać u płej-list» pačynajecca z «Pahladzieć paźniej»."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Přehrávejte, pozastavujte a přeskakujte zde nebo multimediálními klávesami. Klikněte na panel pravým tlačítkem a vyberte jeho tlačítka. U videí začíná Uložit do playlistu položkou Přehrát později."
+            "value": "Přehrávejte, pozastavujte a přeskakujte zde nebo multimediálními klávesami. Klikněte na panel pravým tlačítkem a vyberte jeho tlačítka, nebo si na něj dejte rovnou posuvník hlasitosti. U videí začíná Uložit do playlistu položkou Přehrát později."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wiedergeben, pausieren und überspringen – hier oder mit den Medientasten deiner Tastatur. Klicke mit der rechten Maustaste auf die Leiste, um ihre Tasten auszuwählen. Bei Videos steht „Später ansehen“ in „In Playlist speichern“ ganz oben."
+            "value": "Wiedergeben, pausieren und überspringen – hier oder mit den Medientasten deiner Tastatur. Klicke mit der rechten Maustaste auf die Leiste, um ihre Tasten auszuwählen, oder setze einen Lautstärkeregler direkt darauf. Bei Videos steht „Später ansehen“ in „In Playlist speichern“ ganz oben."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reproduce, pausa y salta aquí o con las teclas multimedia del teclado. Haz clic derecho en la barra para elegir sus botones. En los vídeos, Guardar en playlist empieza por Ver más tarde."
+            "value": "Reproduce, pausa y salta aquí o con las teclas multimedia del teclado. Haz clic derecho en la barra para elegir sus botones o para poner un control de volumen directamente en ella. En los vídeos, Guardar en playlist empieza por Ver más tarde."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lancez, mettez en pause et passez les morceaux ici ou avec les touches multimédia du clavier. Faites un clic droit sur la barre pour choisir ses boutons. Pour les vidéos, Enregistrer dans la playlist commence par Regarder plus tard."
+            "value": "Lancez, mettez en pause et passez les morceaux ici ou avec les touches multimédia du clavier. Faites un clic droit sur la barre pour choisir ses boutons, ou pour y placer un curseur de volume. Pour les vidéos, Enregistrer dans la playlist commence par Regarder plus tard."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Putar, jeda, dan lewati di sini atau dengan tombol media keyboard Anda. Klik kanan bilah untuk memilih tombolnya. Untuk video, Simpan ke Playlist diawali dengan Tonton Nanti."
+            "value": "Putar, jeda, dan lewati di sini atau dengan tombol media keyboard Anda. Klik kanan bilah untuk memilih tombolnya, atau taruh penggeser volume langsung di bilah. Untuk video, Simpan ke Playlist diawali dengan Tonton Nanti."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Riproduci, metti in pausa e salta da qui o con i tasti multimediali della tastiera. Fai clic destro sulla barra per sceglierne i pulsanti. Per i video, Salva nella playlist inizia con Guarda più tardi."
+            "value": "Riproduci, metti in pausa e salta da qui o con i tasti multimediali della tastiera. Fai clic destro sulla barra per sceglierne i pulsanti o per metterci direttamente un cursore del volume. Per i video, Salva nella playlist inizia con Guarda più tardi."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ここやキーボードのメディアキーで、再生、一時停止、スキップができます。バーを右クリックすると、表示するボタンを選べます。ビデオでは、「プレイリストに保存」の先頭に「後で見る」があります。"
+            "value": "ここやキーボードのメディアキーで、再生、一時停止、スキップができます。バーを右クリックすると、表示するボタンを選んだり、音量スライダをバーに直接置いたりできます。ビデオでは、「プレイリストに保存」の先頭に「後で見る」があります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "여기나 키보드의 미디어 키로 재생, 일시 정지, 건너뛰기를 할 수 있습니다. 막대를 오른쪽 클릭하면 버튼을 고를 수 있습니다. 동영상에서는 재생목록에 저장의 맨 위에 나중에 볼 동영상이 있습니다."
+            "value": "여기나 키보드의 미디어 키로 재생, 일시 정지, 건너뛰기를 할 수 있습니다. 막대를 오른쪽 클릭하면 버튼을 고르거나 볼륨 슬라이더를 막대에 바로 놓을 수 있습니다. 동영상에서는 재생목록에 저장의 맨 위에 나중에 볼 동영상이 있습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afspelen, pauzeren en overslaan doe je hier of met de mediatoetsen van je toetsenbord. Klik met de rechtermuisknop op de balk om de knoppen te kiezen. Bij video’s staat Later bekijken bovenaan in Opslaan in afspeellijst."
+            "value": "Afspelen, pauzeren en overslaan doe je hier of met de mediatoetsen van je toetsenbord. Klik met de rechtermuisknop op de balk om de knoppen te kiezen, of zet er direct een volumeschuifregelaar op. Bij video’s staat Later bekijken bovenaan in Opslaan in afspeellijst."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odtwarzaj, wstrzymuj i przewijaj tutaj lub klawiszami multimedialnymi. Kliknij pasek prawym przyciskiem, aby wybrać jego przyciski. Przy wideo lista Zapisz do playlisty zaczyna się od Obejrzyj później."
+            "value": "Odtwarzaj, wstrzymuj i przewijaj tutaj lub klawiszami multimedialnymi. Kliknij pasek prawym przyciskiem, aby wybrać jego przyciski albo umieścić na nim suwak głośności. Przy wideo lista Zapisz do playlisty zaczyna się od Obejrzyj później."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reproduza, pause e salte faixas aqui ou com as teclas multimédia do teclado. Clique com o botão direito na barra para escolher os seus botões. Nos vídeos, Guardar na lista de reprodução começa por Ver mais tarde."
+            "value": "Reproduza, pause e salte faixas aqui ou com as teclas multimédia do teclado. Clique com o botão direito na barra para escolher os seus botões ou para colocar nela um nivelador do volume. Nos vídeos, Guardar na lista de reprodução começa por Ver mais tarde."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spela, pausa och hoppa över här eller med tangentbordets mediatangenter. Högerklicka på fältet för att välja dess knappar. För videor börjar Spara i spellista med Titta senare."
+            "value": "Spela, pausa och hoppa över här eller med tangentbordets mediatangenter. Högerklicka på fältet för att välja dess knappar eller lägga ett volymreglage direkt på det. För videor börjar Spara i spellista med Titta senare."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buradan veya klavyenizin medya tuşlarıyla oynatın, duraklatın ve atlayın. Düğmelerini seçmek için çubuğa sağ tıklayın. Videolarda Çalma listesine kaydet, Daha Sonra İzle ile başlar."
+            "value": "Buradan veya klavyenizin medya tuşlarıyla oynatın, duraklatın ve atlayın. Düğmelerini seçmek ya da üzerine doğrudan bir ses sürgüsü koymak için çubuğa sağ tıklayın. Videolarda Çalma listesine kaydet, Daha Sonra İzle ile başlar."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відтворюйте, призупиняйте й перемикайте тут або мультимедійними клавішами. Клацніть панель правою кнопкою, щоб вибрати її кнопки. Для відео список «Зберегти до плейлиста» починається з «Переглянути пізніше»."
+            "value": "Відтворюйте, призупиняйте й перемикайте тут або мультимедійними клавішами. Клацніть панель правою кнопкою, щоб вибрати її кнопки або поставити повзунок гучності просто на неї. Для відео список «Зберегти до плейлиста» починається з «Переглянути пізніше»."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在这里或用键盘上的媒体键播放、暂停和跳过。右键点按播放栏可选择其按钮。视频的“保存到播放列表”以“稍后观看”开头。"
+            "value": "在这里或用键盘上的媒体键播放、暂停和跳过。右键点按播放栏可选择其按钮，或直接在栏上放一个音量滑块。视频的“保存到播放列表”以“稍后观看”开头。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在這裡或用鍵盤上的媒體鍵播放、暫停和略過。右鍵點按播放列可選擇其按鈕。影片的「儲存至播放清單」以「稍後觀看」開頭。"
+            "value": "在這裡或用鍵盤上的媒體鍵播放、暫停和略過。右鍵點按播放列可選擇其按鈕，或直接在列上放一個音量滑桿。影片的「儲存至播放清單」以「稍後觀看」開頭。"
           }
         }
       }

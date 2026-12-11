@@ -208,6 +208,8 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
             self.repeatButton
         case .volume:
             self.volumeButton
+        case .volumeSlider:
+            self.volumeSliderItem
         case .lyrics:
             self.lyricsButton
         case .queue:
@@ -629,53 +631,38 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
     }
 
     private var volumeOverlay: some View {
-        CompatGlassContainer(spacing: 0) {
-            // Just the slider: the button that opened it already shows the
-            // speaker.
-            VStack(spacing: 10) {
-                PlayerBarVerticalSlider(
-                    value: self.$volumeValue,
-                    accent: Self.brandAccent,
-                    accessibilityIdentifier: AccessibilityID.PlayerBar.volumeSlider,
-                    accessibilityLabel: String(localized: "Volume"),
-                    onEditingChanged: { editing in
-                        self.isAdjustingVolume = editing
-                        if !editing {
-                            self.playerService.setVolumeImmediately(self.volumeValue)
-                        }
-                    },
-                    onValueChanged: { oldValue, newValue in
-                        if self.isAdjustingVolume {
-                            if (oldValue > 0 && newValue == 0) || (oldValue < 1 && newValue == 1) {
-                                HapticService.sliderBoundary()
-                            }
-                            self.playerService.setVolumeImmediately(newValue)
-                        }
-                    }
-                )
-            }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 16)
-            .frame(width: 46, height: 142)
-            .background {
-                Capsule()
-                    .fill(self.volumeOverlayFill)
-            }
-            .compatGlass(interactive: true, tint: self.volumeOverlayTint, in: .capsule)
-            .shadow(color: self.volumeOverlayShadow, radius: 14, y: 5)
+        PlayerBarVolumePopover(
+            value: self.$volumeValue,
+            accent: Self.brandAccent,
+            accessibilityIdentifier: AccessibilityID.PlayerBar.volumeSlider,
+            onEditingChanged: self.volumeEditingChanged,
+            onValueChanged: self.volumeValueChanged
+        )
+    }
+
+    /// The Volume Slider item: the same slider, flat on the bar.
+    private var volumeSliderItem: some View {
+        PlayerBarVolumeSlider(
+            value: self.$volumeValue,
+            axis: .horizontal,
+            accent: Self.brandAccent,
+            accessibilityIdentifier: AccessibilityID.PlayerBar.volumeSliderItem,
+            onEditingChanged: self.volumeEditingChanged,
+            onValueChanged: self.volumeValueChanged
+        )
+    }
+
+    private func volumeEditingChanged(_ editing: Bool) {
+        self.isAdjustingVolume = editing
+        if !editing {
+            self.playerService.setVolumeImmediately(self.volumeValue)
         }
     }
 
-    private var volumeOverlayFill: Color {
-        self.colorScheme == .dark ? .black.opacity(0.22) : .white.opacity(0.72)
-    }
-
-    private var volumeOverlayTint: Color {
-        self.colorScheme == .dark ? .white.opacity(0.10) : .black.opacity(0.06)
-    }
-
-    private var volumeOverlayShadow: Color {
-        self.colorScheme == .dark ? .black.opacity(0.36) : .black.opacity(0.18)
+    private func volumeValueChanged(_ newValue: Double) {
+        if self.isAdjustingVolume {
+            self.playerService.setVolumeImmediately(newValue)
+        }
     }
 
     private var canShowCurrentTrackVideo: Bool {
@@ -693,7 +680,6 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
 
         return PlayerBarIconButton(
             action: {
-                HapticService.toggle()
                 withAnimation(AppAnimation.standard) {
                     player.showLyrics.toggle()
                 }
@@ -718,7 +704,6 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
 
         return PlayerBarIconButton(
             action: {
-                HapticService.toggle()
                 withAnimation(AppAnimation.standard) {
                     player.showQueue.toggle()
                 }
@@ -764,7 +749,6 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
 
         return PlayerBarIconButton(
             action: {
-                HapticService.toggle()
                 _ = player.toggleMiniPlayer(mode: .switchFromMainWindow)
             },
             isSelected: self.playerService.isMiniPlayerVisible,
@@ -788,7 +772,6 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
 
     private func toggleVideo() {
         guard self.canShowCurrentTrackVideo else { return }
-        HapticService.toggle()
         DiagnosticsLogger.player.debug(
             "Video button clicked, toggling showVideo from \(self.playerService.showVideo)"
         )
@@ -854,7 +837,6 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
 
     private func openFullScreenPlayer() {
         guard self.playerService.currentTrack != nil else { return }
-        HapticService.toggle()
         withAnimation(AppAnimation.standard) {
             self.playerService.showFullScreenPlayer = true
         }
@@ -882,7 +864,6 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
 
     private func likeCurrentTrack() {
         guard self.hasLibrary else { return }
-        HapticService.toggle()
         self.playerService.likeCurrentTrack()
     }
 
@@ -921,10 +902,9 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
     private func openCurrentArtist() {
         guard self.canOpenCurrentArtist else { return }
         guard !self.isResolvingArtist else { return }
-        HapticService.toggle()
 
         if let artist = self.currentArtistTarget {
-            self.openArtist(artist, playsHaptic: false)
+            self.openArtist(artist)
             return
         }
 
@@ -941,17 +921,16 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
             self.isResolvingArtist = false
 
             guard let artist, !self.isCurrentArtistTarget else { return }
-            self.openArtist(artist, playsHaptic: false)
+            self.openArtist(artist)
         }
     }
 
     private func openCurrentAlbum() {
         guard self.canOpenCurrentAlbum else { return }
         guard !self.isResolvingAlbum else { return }
-        HapticService.toggle()
 
         if let album = self.currentAlbumTarget {
-            self.openAlbum(album, playsHaptic: false)
+            self.openAlbum(album)
             return
         }
 
@@ -969,7 +948,7 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
             self.isResolvingAlbum = false
 
             guard let album else { return }
-            self.openAlbum(album, playsHaptic: false)
+            self.openAlbum(album)
         }
     }
 
@@ -982,17 +961,11 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
         self.isResolvingAlbum = false
     }
 
-    private func openArtist(_ artist: Artist, playsHaptic: Bool = true) {
-        if playsHaptic {
-            HapticService.toggle()
-        }
+    private func openArtist(_ artist: Artist) {
         self.navigationAction.openArtist?(artist)
     }
 
-    private func openAlbum(_ album: Playlist, playsHaptic: Bool = true) {
-        if playsHaptic {
-            HapticService.toggle()
-        }
+    private func openAlbum(_ album: Playlist) {
         self.navigationAction.openAlbum?(album)
     }
 
@@ -1095,31 +1068,26 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
 
     private func dislikeCurrentTrack() {
         guard self.hasLibrary else { return }
-        HapticService.toggle()
         self.playerService.dislikeCurrentTrack()
     }
 
     private func showAirPlayPicker() {
-        HapticService.toggle()
         self.playerService.showAirPlayPicker(at: self.airPlayAnchor.screenPoint)
     }
 
     private func previousTrack() {
-        HapticService.playback()
         Task {
             await self.playerService.previous()
         }
     }
 
     private func playPause() {
-        HapticService.playback()
         Task {
             await self.playerService.playPause()
         }
     }
 
     private func nextTrack() {
-        HapticService.playback()
         Task {
             await self.playerService.next()
         }
@@ -1141,30 +1109,21 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
     }
 
     private func cycleShuffle() {
-        HapticService.toggle()
         self.playerService.cycleShuffleMode()
     }
 
     private func cycleRepeatMode() {
-        HapticService.toggle()
         self.playerService.cycleRepeatMode()
     }
 
     private func toggleVolumePopover() {
-        HapticService.toggle()
         withAnimation(AppAnimation.quick) {
             self.showsVolumeOverlay.toggle()
         }
     }
 
     private var volumeIcon: String {
-        if self.displayedVolume == 0 {
-            "speaker.slash.fill"
-        } else if self.displayedVolume < 0.5 {
-            "speaker.wave.1.fill"
-        } else {
-            "speaker.wave.2.fill"
-        }
+        PlayerBarVolumeSlider.symbol(for: self.displayedVolume)
     }
 
     private var displayedVolume: Double {

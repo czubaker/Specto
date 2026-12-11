@@ -114,11 +114,11 @@ struct PlayerBarConfigurationTests {
     @Test("The palette offers what's not placed, and spaces always")
     func paletteItems() {
         let layout = Music.standard
-        #expect(layout.paletteItems == [.sleepTimer, .space, .flexibleSpace])
+        #expect(layout.paletteItems == [.volumeSlider, .sleepTimer, .space, .flexibleSpace])
 
         var trimmed = layout
         trimmed.remove(from: .trailing, at: 3)
-        #expect(trimmed.paletteItems == [.miniPlayer, .sleepTimer, .space, .flexibleSpace])
+        #expect(trimmed.paletteItems == [.volumeSlider, .miniPlayer, .sleepTimer, .space, .flexibleSpace])
     }
 
     @Test("A layout survives encoding, and unknown items from other versions are dropped")
@@ -134,6 +134,60 @@ struct PlayerBarConfigurationTests {
         #expect(decoded.items(in: .leading) == [.thumbnail])
         #expect(decoded.items(in: .center) == [.playPause])
         #expect(decoded.items(in: .settingsMenu).isEmpty)
+    }
+
+    @Test("The Volume Slider sits on the bar, never in the settings menu, and isn't in the standard layout")
+    func volumeSliderAreas() {
+        let barAreas: Set<PlayerBarArea> = [.leading, .center, .trailing]
+        #expect(MusicPlayerBarItem.volumeSlider.allowedAreas == barAreas)
+        #expect(YouTubePlayerBarItem.volumeSlider.allowedAreas == barAreas)
+        #expect(!Music.standard.contains(.volumeSlider))
+        #expect(!YouTube.standard.contains(.volumeSlider))
+        #expect(YouTube.standard.paletteItems.contains(.volumeSlider))
+
+        var music = Music.standard
+        let addedToMusicMenu = music.add(.volumeSlider, to: .settingsMenu)
+        #expect(!addedToMusicMenu)
+        let addedToMusicBar = music.add(.volumeSlider, to: .trailing, at: 0)
+        #expect(addedToMusicBar)
+        #expect(music.items(in: .trailing).first == .volumeSlider)
+        // The button stays: the slider is added next to it, not in its place.
+        #expect(music.contains(.volume))
+
+        var youTube = YouTube.standard
+        let addedToYouTubeMenu = youTube.add(.volumeSlider, to: .settingsMenu)
+        #expect(!addedToYouTubeMenu)
+        let addedToYouTubeBar = youTube.add(.volumeSlider, to: .center)
+        #expect(addedToYouTubeBar)
+        #expect(youTube.items(in: .center) == [.skipBack, .playPause, .skipForward, .volume, .volumeSlider])
+    }
+
+    @Test("Only the Volume Slider is a slider, and it's a playback control")
+    func volumeSliderKind() {
+        #expect(MusicPlayerBarItem.allCases.filter(\.isSlider) == [.volumeSlider])
+        #expect(YouTubePlayerBarItem.allCases.filter(\.isSlider) == [.volumeSlider])
+        #expect(MusicPlayerBarItem.volumeSlider.category == .playback)
+        #expect(YouTubePlayerBarItem.volumeSlider.category == .playback)
+        #expect(!MusicPlayerBarItem.volumeSlider.isRepeatable)
+        #expect(!YouTubePlayerBarItem.volumeSlider.isRepeatable)
+    }
+
+    @Test("A saved Volume Slider decodes where it may sit and is dropped from the settings menu")
+    func volumeSliderDecodes() throws {
+        let saved = Data(#"{"leading":["artwork"],"center":["playPause","volumeSlider"],"trailing":[],"settingsMenu":[]}"#.utf8)
+        let music = try JSONDecoder().decode(Music.self, from: saved)
+        #expect(music.items(in: .center) == [.playPause, .volumeSlider])
+
+        let inMenu = Data(#"{"leading":[],"center":["playPause"],"trailing":[],"settingsMenu":["volumeSlider","quality"]}"#.utf8)
+        let youTube = try JSONDecoder().decode(YouTube.self, from: inMenu)
+        #expect(youTube.items(in: .settingsMenu) == [.quality])
+        #expect(!youTube.contains(.volumeSlider))
+
+        var placed = YouTube.standard
+        placed.add(.volumeSlider, to: .trailing, at: 0)
+        let data = try JSONEncoder().encode(placed)
+        #expect(String(bytes: data, encoding: .utf8)?.contains("\"volumeSlider\"") == true)
+        #expect(try JSONDecoder().decode(YouTube.self, from: data) == placed)
     }
 
     @Test("Row items keep their identity when an earlier item hides, and repeated spaces stay distinct")

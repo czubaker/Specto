@@ -365,7 +365,7 @@
 "Processing..." = "جارٍ المعالجة...";
 "Profile" = "الملف الشخصي";
 "Profiles" = "الملفات الشخصية";
-"Provide tactile feedback for actions on Force Touch trackpads" = "تقديم استجابة لمسية للإجراءات على لوحات التتبع Force Touch";
+"Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "ينقر على لوحة التتبع Force Touch عندما يصل شريط تمرير تسحبه إلى نهايته، أو عندما تمتد إيماءة الرجوع بما يكفي. لا تُضاف نقرة إضافية إلى النقرات.";
 "Queue" = "قائمة الانتظار";
 "Quick Access" = "وصول سريع";
 "R&B" = "R&B";
@@ -529,6 +529,7 @@
 "View replies" = "عرض الردود";
 "Vocal Booster" = "معزز الصوت";
 "Volume" = "الصوت";
+"Volume Slider" = "شريط تمرير الصوت";
 "Volume Down" = "خفض الصوت";
 "Volume Up" = "رفع الصوت";
 "Waiting for authorization…" = "بانتظار التفويض…";
@@ -1061,7 +1062,7 @@
 "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "بدون حساب، أنت ضيف ومكتبتك على هذا الـ Mac. سجّل الدخول وبدّل الحسابات وانقل مكتبتك وغيّر المظهر وخصّص شريط المشغّل من هذه القائمة. وفي الإعدادات › YouTube أيضًا مشغّل فيديو أخف يمكنك تجربته.";
 "Settings" = "الإعدادات";
 "Your Player" = "مشغّلك";
-"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons. For videos, Save to Playlist starts with Watch Later." = "شغّل وأوقف مؤقتًا وتخطَّ من هنا أو بمفاتيح الوسائط في لوحة المفاتيح. انقر على الشريط بزر الماوس الأيمن لاختيار أزراره. في الفيديوهات، تبدأ «حفظ في قائمة تشغيل» بـ«المشاهدة لاحقًا».";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons, or put a volume slider right on it. For videos, Save to Playlist starts with Watch Later." = "شغّل وأوقف مؤقتًا وتخطَّ من هنا أو بمفاتيح الوسائط في لوحة المفاتيح. انقر على الشريط بزر الماوس الأيمن لاختيار أزراره، أو ضع شريط تمرير للصوت عليه مباشرةً. في الفيديوهات، تبدأ «حفظ في قائمة تشغيل» بـ«المشاهدة لاحقًا».";
 "Play or pause" = "تشغيل أو إيقاف مؤقت";
 "Space Bar" = "مفتاح المسافة";
 "History on This Mac" = "السجل على هذا الـ Mac";

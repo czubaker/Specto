@@ -32,6 +32,8 @@ protocol PlayerBarItemKind: RawRepresentable, CaseIterable, Hashable, Sendable w
     var isRepeatable: Bool { get }
     /// A media details block (artwork, title, avatar, ...), wider than a button.
     var isDetailsBlock: Bool { get }
+    /// A slider that sits on the bar, wider than a button but one row tall.
+    var isSlider: Bool { get }
     /// The palette group the item is listed under.
     var category: PlayerBarItemCategory { get }
     /// The bar as it shipped, area by area.

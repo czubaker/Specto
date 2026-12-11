@@ -38,8 +38,9 @@ struct AppTourTests {
 
     /// The catalog as 1.6.0 and 1.7.0 shipped it: the account menu's step at
     /// 1.6.0, before the Lighter Video Player moved it to 1.8.0, and the
-    /// player bar's unchanged, before Watch Later in Save to Playlist, and
-    /// its video slot at 1.7.0, before Close Video moved it to 1.8.0.
+    /// player bar's unchanged, before the Volume Slider and Watch Later in
+    /// Save to Playlist, and its video slot at 1.7.0, before Close Video
+    /// moved it to 1.8.0.
     private static var catalogBefore180: [TourStep] {
         TourCatalog.steps.map { step in
             var step = step
@@ -192,9 +193,11 @@ struct AppTourTests {
         let accountMenu = TourCatalog.step(for: .accountMenu)
         #expect(accountMenu?.revision == "1.8.0")
         #expect(accountMenu?.message.contains("Settings › YouTube also has a lighter video player") == true)
-        // The player bar's step says Save to Playlist now starts with Watch Later.
+        // The player bar's step points at the Volume Slider item and says
+        // Save to Playlist now starts with Watch Later.
         let playerBar = TourCatalog.step(for: .playerBar)
         #expect(playerBar?.revision == "1.8.0")
+        #expect(playerBar?.message.contains("volume slider") == true)
         #expect(playerBar?.message.contains("Save to Playlist starts with Watch Later") == true)
 
         // Someone coming from 1.6.0 sees the video slot's step once, as it

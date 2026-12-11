@@ -365,7 +365,7 @@
 "Processing..." = "Traitement en cours...";
 "Profile" = "Profil";
 "Profiles" = "Profils";
-"Provide tactile feedback for actions on Force Touch trackpads" = "Fournir un retour tactile pour les actions sur les trackpads Force Touch";
+"Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "Tapote le trackpad Force Touch quand un curseur que vous faites glisser atteint son extrémité ou qu’un balayage pour revenir va assez loin. Les clics n’en ajoutent pas.";
 "Queue" = "File d'attente";
 "Quick Access" = "Accès rapide";
 "R&B" = "R&B";
@@ -529,6 +529,7 @@
 "View replies" = "Voir les réponses";
 "Vocal Booster" = "Amplificateur vocal";
 "Volume" = "Volume";
+"Volume Slider" = "Curseur de volume";
 "Volume Down" = "Baisser le volume";
 "Volume Up" = "Augmenter le volume";
 "Waiting for authorization…" = "En attente d'autorisation…";
@@ -1061,7 +1062,7 @@
 "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Sans compte, vous êtes Invité, avec votre bibliothèque sur ce Mac. Connectez-vous, changez de compte, transférez votre bibliothèque, modifiez l’apparence et personnalisez la barre du lecteur depuis ce menu. Dans Réglages › YouTube, vous pouvez aussi essayer un lecteur vidéo plus léger.";
 "Settings" = "Réglages";
 "Your Player" = "Votre lecteur";
-"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons. For videos, Save to Playlist starts with Watch Later." = "Lancez, mettez en pause et passez les morceaux ici ou avec les touches multimédia du clavier. Faites un clic droit sur la barre pour choisir ses boutons. Pour les vidéos, Enregistrer dans la playlist commence par Regarder plus tard.";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons, or put a volume slider right on it. For videos, Save to Playlist starts with Watch Later." = "Lancez, mettez en pause et passez les morceaux ici ou avec les touches multimédia du clavier. Faites un clic droit sur la barre pour choisir ses boutons, ou pour y placer un curseur de volume. Pour les vidéos, Enregistrer dans la playlist commence par Regarder plus tard.";
 "Play or pause" = "Lecture ou pause";
 "Space Bar" = "Barre d’espace";
 "History on This Mac" = "Historique sur ce Mac";

@@ -420,7 +420,6 @@ struct YouTubeWatchView: View {
                             .foregroundStyle(.white.opacity(0.7))
                         Button {
                             self.youtubePlayer.dockInline()
-                            HapticService.toggle()
                         } label: {
                             Text("Move Video Here", comment: "Button that docks the popped-out video back inline")
                                 .font(.system(size: 12, weight: .semibold))

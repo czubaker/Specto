@@ -365,7 +365,7 @@
 "Processing..." = "처리 중...";
 "Profile" = "프로필";
 "Profiles" = "프로필";
-"Provide tactile feedback for actions on Force Touch trackpads" = "Force Touch 트랙패드에서 동작에 대한 햅틱 피드백 제공";
+"Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "드래그하는 슬라이더가 끝에 닿거나 뒤로 가기 스와이프가 충분히 나아가면 Force Touch 트랙패드를 가볍게 두드립니다. 클릭에는 추가 두드림이 없습니다.";
 "Queue" = "대기열";
 "Quick Access" = "빠른 액세스";
 "R&B" = "R&B";
@@ -529,6 +529,7 @@
 "View replies" = "답글 보기";
 "Vocal Booster" = "보컬 부스터";
 "Volume" = "볼륨";
+"Volume Slider" = "볼륨 슬라이더";
 "Volume Down" = "볼륨 줄이기";
 "Volume Up" = "볼륨 높이기";
 "Waiting for authorization…" = "인증 대기 중…";
@@ -1061,7 +1062,7 @@
 "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "계정이 없으면 게스트로 사용하며, 보관함은 이 Mac에 저장됩니다. 이 메뉴에서 로그인, 계정 전환, 보관함 옮기기, 모양 변경, 플레이어 막대 사용자화를 할 수 있습니다. 설정 › YouTube에서 더 가벼운 비디오 플레이어도 사용해 볼 수 있습니다.";
 "Settings" = "설정";
 "Your Player" = "플레이어";
-"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons. For videos, Save to Playlist starts with Watch Later." = "여기나 키보드의 미디어 키로 재생, 일시 정지, 건너뛰기를 할 수 있습니다. 막대를 오른쪽 클릭하면 버튼을 고를 수 있습니다. 동영상에서는 재생목록에 저장의 맨 위에 나중에 볼 동영상이 있습니다.";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons, or put a volume slider right on it. For videos, Save to Playlist starts with Watch Later." = "여기나 키보드의 미디어 키로 재생, 일시 정지, 건너뛰기를 할 수 있습니다. 막대를 오른쪽 클릭하면 버튼을 고르거나 볼륨 슬라이더를 막대에 바로 놓을 수 있습니다. 동영상에서는 재생목록에 저장의 맨 위에 나중에 볼 동영상이 있습니다.";
 "Play or pause" = "재생 또는 일시 정지";
 "Space Bar" = "스페이스 바";
 "History on This Mac" = "이 Mac의 기록";

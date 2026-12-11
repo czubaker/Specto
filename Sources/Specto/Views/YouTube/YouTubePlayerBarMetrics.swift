@@ -63,6 +63,8 @@ enum YouTubePlayerBarMetrics {
             compact ? self.avatarSize : self.avatarSize + self.avatarTitleSpacing + self.titleWidth
         case .space, .flexibleSpace:
             PlayerBarItemSpacing.space
+        case .volumeSlider:
+            PlayerBarVolumeSliderMetrics.inlineWidth
         default:
             self.buttonWidth
         }

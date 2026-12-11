@@ -1,39 +1,27 @@
 import AppKit
 
-/// Centralized service for haptic feedback on macOS.
-/// Uses the Force Touch trackpad via NSHapticFeedbackManager.
+/// Haptic feedback on Force Touch trackpads, only for gestures that have no
+/// click of their own (ADR-0076): a slider reaching an end while it's dragged
+/// or scrolled, and a swipe back passing the point where letting go goes back.
+///
+/// Never call it from a button, menu, or an action's completion: the trackpad
+/// already clicks, and a second tick from the app reads as a double click.
 @MainActor
 enum HapticService {
-    /// Types of haptic feedback mapped to user actions.
-    enum FeedbackType {
-        /// Playback actions like play, pause, skip.
-        case playbackAction
-        /// Toggle actions like shuffle, repeat, like/dislike.
-        case toggle
-        /// Slider boundaries (volume/seek at limits).
+    /// The gestures that get feedback.
+    enum FeedbackType: CaseIterable {
+        /// A volume slider reached 0% or 100% while being dragged or scrolled.
         case sliderBoundary
-        /// Navigation selection in sidebar.
-        case navigation
-        /// Successful action completion (add to library).
-        case success
-        /// Action failure.
-        case error
+        /// A swipe back crossed the point where letting go goes back.
+        case swipeThreshold
 
         /// Maps the feedback type to NSHapticFeedbackManager pattern.
         fileprivate var pattern: NSHapticFeedbackManager.FeedbackPattern {
             switch self {
-            case .playbackAction:
-                .generic
-            case .toggle:
-                .alignment
             case .sliderBoundary:
                 .levelChange
-            case .navigation:
+            case .swipeThreshold:
                 .alignment
-            case .success:
-                .generic
-            case .error:
-                .generic
             }
         }
     }
@@ -70,33 +58,13 @@ enum HapticService {
         )
     }
 
-    /// Performs haptic feedback for a playback action (play, pause, skip).
-    static func playback() {
-        self.perform(.playbackAction)
-    }
-
-    /// Performs haptic feedback for a toggle action (shuffle, repeat, like).
-    static func toggle() {
-        self.perform(.toggle)
-    }
-
-    /// Performs haptic feedback when a slider reaches its boundary (0% or 100%).
+    /// Performs haptic feedback when a dragged or scrolled slider reaches 0% or 100%.
     static func sliderBoundary() {
         self.perform(.sliderBoundary)
     }
 
-    /// Performs haptic feedback for navigation selection.
-    static func navigation() {
-        self.perform(.navigation)
-    }
-
-    /// Performs haptic feedback for successful action completion.
-    static func success() {
-        self.perform(.success)
-    }
-
-    /// Performs haptic feedback for action failure.
-    static func error() {
-        self.perform(.error)
+    /// Performs haptic feedback when a swipe back crosses its threshold.
+    static func swipeThreshold() {
+        self.perform(.swipeThreshold)
     }
 }
