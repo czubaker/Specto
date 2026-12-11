@@ -212,7 +212,6 @@
 "Sign-In Temporarily Unavailable" = "Uvachod časova niedastupny";
 "Specto could not read saved sign-in data. Retry to restore your session." = "Specto nie ŭdałosia pračytać zachavanyja danyja ŭvachodu. Paŭtarycie sprobu, kab adnavić sieans.";
 "Specto could not remove saved sign-in data. Try signing out again before quitting." = "Specto nie ŭdałosia vydalić zachavanyja danyja ŭvachodu. Pasprabujcie vyjści znoŭ, pierš čym zakryvać prahramu.";
-"Keep a playing video in a floating window when you leave the page. When off, the video stops instead." = "Pakidać videa, jakoje hraje, u płyvučym aknie, kali vy sychodzicie sa staronki. Kali vyklučana, videa spyniajecca.";
 "Keep listening even when the window is closed" = "Słuchajcie dalej, navat kali akno zakryta";
 "Keep Mini Player on Top" = "Trymać mini-prajhravalnik pa-nad inšymi voknami";
 "Keep suggestions queued ahead" = "Trymać prapanovy ŭ čarzie napierad";
@@ -355,7 +354,6 @@
 "Podcast" = "Padkast";
 "Podcasts" = "Padkasty";
 "Pop" = "Pop";
-"Pop Out Video When Navigating Away" = "Adkryvać videa ŭ asobnym aknie pry pierachodzie";
 "Pop video back into Specto" = "Viarnuć videa ŭ Specto";
 "Post comment" = "Apublikavać kamientaryj";
 "Preamp" = "Pieraduzmacnialnik";
@@ -544,7 +542,6 @@
 "What's New in Specto" = "Što novaha ŭ Specto";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "Kali ŭklučana, Specto moža rabić hłybiejšy analiz čarhi, udaskanalvać płej-listy z dapamohaj ŠI i tłumačyć teksty piesień.";
 "When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "Kali ŭklučana, možna vykarystoŭvać kamandy naturalnaj movaj, udaskanalvańnie płej-listoŭ z dapamohaj ŠI i tłumačeńni tekstaŭ piesień.";
-"When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work." = "Kali vyklučana, pierachod nazad z videa, jakoje hraje, spyniaje jaho zamiest adkryćcia płyvučaha prajhravalnika. Knopki asobnaha akna i poŭnaha vyhladu pracujuć i dalej.";
 "Your Library" = "Vaša biblijateka";
 "Your library is empty" = "Vaša biblijateka pustaja";
 "YouTube" = "YouTube";
@@ -1123,3 +1120,13 @@
 "The Guest’s library was updated." = "Biblijateka Hościa abnoŭlena.";
 "The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "Biblijateku Hościa zaraz nielha ekspartavać: nie ŭdałosia pračytać jaje fajł na hetym Mac.";
 "The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "Złučeńnie pierarvałasia, kali stvarałasia «%@», tamu jon užo moža być na YouTube. Specto nie budzie adpraŭlać jaho znoŭ. Praviercie svaje płejlisty na YouTube, potym znoŭ dadajcie biblijateku Hościa, kab adpravić astatniaje.";
+"When You Leave a Playing Video" = "Kali vy pakidajecie videa, jakoje hraje";
+"Shrink into Player Bar" = "Zharnuć u panel prajhravalnika";
+"Pop Out to a Window" = "Adkryć u asobnym aknie";
+"Choose what a playing video does when you leave its page: shrink into the player bar, pop out to a floating window, or stop." = "Vybierycie, što robić videa, jakoje hraje, kali vy sychodzicie z jaho staronki: zhortvajecca ŭ panel prajhravalnika, adkryvajecca ŭ płyvučym aknie abo spyniajecca.";
+"In the player bar, click the video to go back to it. A paused video stops when you leave its page. The pop-out and full-view buttons work with any choice." = "U paneli prajhravalnika naciśnicie na videa, kab viarnucca da jaho. Videa na paŭzie spyniajecca, kali vy sychodzicie z jaho staronki. Knopki asobnaha akna i poŭnaha vyhladu pracujuć pry lubym vybary.";
+"Return to Video" = "Viarnucca da videa";
+"Close Video" = "Zakryć videa";
+"Video in Player Bar" = "Videa ŭ paneli prajhravalnika";
+"Keep Watching Anywhere" = "Hladzicie dzie zaŭhodna";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Sydzicie z videa, jakoje hraje, i jano budzie iści dalej tut, u paneli prajhravalnika. Naciśnicie na jaho, kab viarnucca da videa. U naładach › YouTube možna vybrać, ci zhortvajecca jano siudy, ci adkryvajecca ŭ asobnym aknie, ci spyniajecca.";

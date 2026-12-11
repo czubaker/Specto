@@ -119,6 +119,8 @@ final class YouTubeWatchWebView {
         selectedVideoId: String? = nil
     ) {
         guard let webView else { return }
+        let previousSize = webView.frame.size
+        let isMoving = webView.superview !== container
         guard YouTubeWatchSurfaceAttachment.claim(
             surface: webView,
             in: container,
@@ -130,6 +132,28 @@ final class YouTubeWatchWebView {
         webView.translatesAutoresizingMaskIntoConstraints = true
         webView.frame = container.bounds
         webView.autoresizingMask = [.width, .height]
+        if isMoving,
+           let container = container as? YouTubeWatchContainerView,
+           YouTubeWatchContainerView.needsRedrawCover(from: previousSize, to: container.bounds.size)
+        {
+            container.coverUntilRedrawn(webView) { redrawn in
+                Self.waitForRedraw(of: webView, then: redrawn)
+            }
+        }
+    }
+
+    /// Calls `redrawn` once the page has drawn a frame since now: the size
+    /// change reaches the page before this script does, and two animation
+    /// frames later it has been drawn at the new size.
+    private static func waitForRedraw(of webView: WKWebView, then redrawn: @escaping @MainActor () -> Void) {
+        webView.callAsyncJavaScript(
+            "await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))",
+            arguments: [:],
+            in: nil,
+            in: .defaultClient
+        ) { _ in
+            redrawn()
+        }
     }
 
     /// Loads a watch page for the given video, skipping if it is already current.

@@ -212,7 +212,6 @@
 "Sign-In Temporarily Unavailable" = "Přihlášení je dočasně nedostupné";
 "Specto could not read saved sign-in data. Retry to restore your session." = "Specto nemohlo přečíst uložené přihlašovací údaje. Zkuste to znovu a obnovte relaci.";
 "Specto could not remove saved sign-in data. Try signing out again before quitting." = "Specto nemohlo odstranit uložené přihlašovací údaje. Před ukončením se zkuste znovu odhlásit.";
-"Keep a playing video in a floating window when you leave the page. When off, the video stops instead." = "Když stránku opustíte, přehrávané video zůstane v plovoucím okně. Když je volba vypnutá, video se místo toho zastaví.";
 "Keep listening even when the window is closed" = "Poslouchejte dál, i když je okno zavřené";
 "Keep Mini Player on Top" = "Ponechat miniaturní přehrávač navrchu";
 "Keep suggestions queued ahead" = "Udržovat návrhy ve frontě dopředu";
@@ -355,7 +354,6 @@
 "Podcast" = "Podcast";
 "Podcasts" = "Podcasty";
 "Pop" = "Pop";
-"Pop Out Video When Navigating Away" = "Při odchodu ze stránky přesunout video do samostatného okna";
 "Pop video back into Specto" = "Vrátit video zpět do Specta";
 "Post comment" = "Zveřejnit komentář";
 "Preamp" = "Předzesílení";
@@ -544,7 +542,6 @@
 "What's New in Specto" = "Co je nového ve Spectu";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "Po zapnutí může Specto podrobněji analyzovat frontu, vylepšovat playlisty pomocí AI a vysvětlovat texty skladeb.";
 "When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "Po zapnutí můžete používat příkazy v přirozeném jazyce, vylepšování playlistů pomocí AI a vysvětlení textů.";
-"When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work." = "Když je volba vypnutá, návrat zpět z přehrávaného videa ho zastaví místo otevření plovoucího přehrávače. Tlačítka samostatného okna a plného zobrazení fungují dál.";
 "Your Library" = "Vaše knihovna";
 "Your library is empty" = "Vaše knihovna je prázdná";
 "YouTube" = "YouTube";
@@ -1123,3 +1120,13 @@
 "The Guest’s library was updated." = "Knihovna Hosta byla aktualizována.";
 "The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "Knihovnu Hosta teď nelze exportovat, protože se nepodařilo načíst její soubor v tomto Macu.";
 "The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "Při vytváření playlistu „%@“ se přerušilo připojení, takže už na YouTube může být. Specto ho znovu neodešle. Zkontrolujte své playlisty na YouTube a pak znovu přidejte knihovnu Hosta, aby se odeslal zbytek.";
+"When You Leave a Playing Video" = "Když opustíte přehrávané video";
+"Shrink into Player Bar" = "Zmenšit do panelu přehrávače";
+"Pop Out to a Window" = "Otevřít v samostatném okně";
+"Choose what a playing video does when you leave its page: shrink into the player bar, pop out to a floating window, or stop." = "Vyberte, co se stane s přehrávaným videem, když opustíte jeho stránku: zmenší se do panelu přehrávače, otevře se v plovoucím okně, nebo se zastaví.";
+"In the player bar, click the video to go back to it. A paused video stops when you leave its page. The pop-out and full-view buttons work with any choice." = "V panelu přehrávače se na video vrátíte kliknutím. Pozastavené video se po opuštění jeho stránky zastaví. Tlačítka samostatného okna a plného zobrazení fungují při každé volbě.";
+"Return to Video" = "Zpět na video";
+"Close Video" = "Zavřít video";
+"Video in Player Bar" = "Video v panelu přehrávače";
+"Keep Watching Anywhere" = "Sledujte kdekoli";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Opusťte přehrávané video a bude pokračovat tady, v panelu přehrávače. Kliknutím se na video vrátíte. V Nastavení › YouTube zvolíte, jestli se zmenší sem, otevře v samostatném okně, nebo zastaví.";

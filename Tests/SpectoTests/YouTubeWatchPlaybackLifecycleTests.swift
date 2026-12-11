@@ -8,7 +8,7 @@ struct YouTubeWatchPlaybackLifecycleTests {
     func linkVideoTakesLoadedTitle() {
         let player = YouTubePlayerService(
             playbackController: MockYouTubeWatchPlaybackController(),
-            shouldPopOutOnNavigateAway: { true }
+            leaveVideoBehavior: { .popOutToWindow }
         )
         player.play(video: YouTubeVideo(videoId: "video-a", title: YouTubePlayerService.linkPlaceholderTitle))
         let data = WatchNextData(videoTitle: "Loaded title", viewCountText: nil, publishedText: nil, channel: nil, related: [])
@@ -23,7 +23,7 @@ struct YouTubeWatchPlaybackLifecycleTests {
     func cardTitleStays() {
         let player = YouTubePlayerService(
             playbackController: MockYouTubeWatchPlaybackController(),
-            shouldPopOutOnNavigateAway: { true }
+            leaveVideoBehavior: { .popOutToWindow }
         )
         player.play(video: YouTubeVideo(videoId: "video-a", title: "Card title"))
         let data = WatchNextData(videoTitle: "Loaded title", viewCountText: nil, publishedText: nil, channel: nil, related: [])
@@ -38,7 +38,7 @@ struct YouTubeWatchPlaybackLifecycleTests {
         let controller = MockYouTubeWatchPlaybackController()
         let player = YouTubePlayerService(
             playbackController: controller,
-            shouldPopOutOnNavigateAway: { true }
+            leaveVideoBehavior: { .popOutToWindow }
         )
         let video = MockYouTubeClient.makeVideo(videoId: "video-a")
 
@@ -60,7 +60,7 @@ struct YouTubeWatchPlaybackLifecycleTests {
         let controller = MockYouTubeWatchPlaybackController()
         let player = YouTubePlayerService(
             playbackController: controller,
-            shouldPopOutOnNavigateAway: { true }
+            leaveVideoBehavior: { .popOutToWindow }
         )
         let video = MockYouTubeClient.makeVideo(videoId: "video-a")
         player.play(video: video)
@@ -83,7 +83,7 @@ struct YouTubeWatchPlaybackLifecycleTests {
         let controller = MockYouTubeWatchPlaybackController()
         let player = YouTubePlayerService(
             playbackController: controller,
-            shouldPopOutOnNavigateAway: { true }
+            leaveVideoBehavior: { .popOutToWindow }
         )
         let video = MockYouTubeClient.makeVideo(videoId: "video-a")
         let related = MockYouTubeClient.makeVideo(videoId: "video-b")
@@ -124,7 +124,7 @@ struct YouTubeWatchPlaybackLifecycleTests {
         let controller = MockYouTubeWatchPlaybackController()
         let player = YouTubePlayerService(
             playbackController: controller,
-            shouldPopOutOnNavigateAway: { true }
+            leaveVideoBehavior: { .popOutToWindow }
         )
         let currentVideo = MockYouTubeClient.makeVideo(videoId: "video-a")
         let existingRelated = MockYouTubeClient.makeVideo(videoId: "video-b")

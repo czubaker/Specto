@@ -4,8 +4,9 @@ import WebKit
 // MARK: - YouTubeWatchSurfaceView
 
 /// Hosts the extracted YouTube video surface (the watch WebView) inside a
-/// native view. Used by both the inline WatchView and the floating window;
-/// whichever is on screen reparents the singleton WebView into itself.
+/// native view. Used by the inline WatchView, the floating window, and the
+/// player bar's slot (ADR-0073); whichever is on screen reparents the
+/// singleton WebView into itself.
 struct YouTubeWatchSurfaceView: NSViewRepresentable {
     @Environment(YouTubePlayerService.self) private var youtubePlayer
 
@@ -26,19 +27,31 @@ struct YouTubeWatchSurfaceView: NSViewRepresentable {
         self.location = location
     }
 
-    func makeNSView(context _: Context) -> YouTubeWatchContainerView {
+    func makeNSView(context: Context) -> YouTubeWatchContainerView {
         let container = YouTubeWatchContainerView()
+        if self.location == .playerBar {
+            container.isPlayerBarSlot = true
+            // Clipped here as well as by SwiftUI: the web view's layer is
+            // AppKit's, and the slot's corners aren't all the same.
+            container.maskLayoutDirection = context.environment.layoutDirection
+            container.maskPath = { bounds, layoutDirection in
+                YouTubePlayerBarSurfaceSlot.maskPath(in: bounds, layoutDirection: layoutDirection)
+            }
+        }
         container.wantsLayer = true
         container.layer?.backgroundColor = NSColor.black.cgColor
         return container
     }
 
-    func updateNSView(_ nsView: YouTubeWatchContainerView, context _: Context) {
+    func updateNSView(_ nsView: YouTubeWatchContainerView, context: Context) {
+        nsView.maskLayoutDirection = context.environment.layoutDirection
         let player = self.youtubePlayer
         let location = self.location
         let expectedVideoId = self.expectedVideoId
         nsView.claimSurface = { [weak nsView] in
-            guard let nsView, player.surfaceLocation == location else { return }
+            guard let nsView, player.surfaceLocation == location,
+                  !nsView.isPlayerBarSlot || YouTubePlayerBarSurfaceSlots.shared.isFrontmost(nsView)
+            else { return }
             YouTubeWatchWebView.shared.ensureInHierarchy(
                 container: nsView,
                 expectedVideoId: expectedVideoId,
@@ -90,6 +103,25 @@ final class YouTubeWatchContainerView: NSView {
     /// comes back into the window.
     var claimSurface: (() -> Void)?
 
+    /// Whether this is a player bar's slot (ADR-0073). Every YouTube page has
+    /// its own bar, so while one page replaces another both bars can be in
+    /// the window: the slot joins ``YouTubePlayerBarSurfaceSlots`` while it's
+    /// in a window, and claims the surface only as the newest one there.
+    var isPlayerBarSlot = false
+
+    /// The shape this container clips the video to, when it isn't a plain
+    /// rectangle: the player bar's slot.
+    var maskPath: ((CGRect, LayoutDirection) -> CGPath)?
+
+    /// The layout direction ``maskPath`` follows, from SwiftUI's environment.
+    var maskLayoutDirection: LayoutDirection = .leftToRight {
+        didSet {
+            if self.maskLayoutDirection != oldValue {
+                self.needsLayout = true
+            }
+        }
+    }
+
     func claimSurfaceIfOnScreen() {
         guard self.window != nil else { return }
         self.claimSurface?()
@@ -109,6 +141,16 @@ final class YouTubeWatchContainerView: NSView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        if self.isPlayerBarSlot {
+            let slots = YouTubePlayerBarSurfaceSlots.shared
+            if self.window != nil {
+                slots.slotDidEnterWindow(self)
+            } else if let next = slots.slotDidLeaveWindow(self) as? YouTubeWatchContainerView {
+                // The bar left with the page under it: the bar still on
+                // screen takes the video.
+                next.claimSurfaceIfOnScreen()
+            }
+        }
         self.claimSurfaceIfOnScreen()
     }
 
@@ -121,5 +163,131 @@ final class YouTubeWatchContainerView: NSView {
         for subview in self.subviews where subview is WKWebView {
             subview.frame = self.bounds.insetBy(dx: -1.5, dy: -1.5)
         }
+        if let maskPath, let layer = self.layer {
+            // A layer of our own animates its changes unless told not to.
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            let mask = layer.mask as? CAShapeLayer ?? CAShapeLayer()
+            mask.frame = self.bounds
+            mask.path = maskPath(self.bounds, self.maskLayoutDirection)
+            layer.mask = mask
+            CATransaction.commit()
+        }
+    }
+
+    // MARK: Redraw Cover
+
+    /// Covers the video when it moves in from a container of a very different
+    /// size, such as the player bar's slot and the watch page (ADR-0073).
+    /// WebKit keeps showing its last frame, drawn at the old size in the
+    /// top-left corner, until the page draws again at the new one.
+    private var redrawCover: NSView?
+    /// The surface under the cover, which takes it along when it leaves.
+    private weak var coveredSurface: NSView?
+    private var redrawCoverGeneration = 0
+
+    /// How long the cover stays at most, when the page doesn't say it
+    /// redrew: WebKit draws no frames for a window that's hidden or covered.
+    static let redrawCoverTimeout: Duration = .milliseconds(500)
+
+    /// Whether the cover is on.
+    var isCoveringRedraw: Bool {
+        self.redrawCover != nil
+    }
+
+    /// Whether moving the video from `oldSize` to `newSize` leaves WebKit's
+    /// last frame visibly wrong until the page redraws: half or twice the
+    /// size, or more. Small changes (a page's layout settling) redraw unseen.
+    static func needsRedrawCover(from oldSize: CGSize, to newSize: CGSize) -> Bool {
+        guard oldSize.width > 0, oldSize.height > 0, newSize.width > 0, newSize.height > 0 else { return false }
+        let widthRatio = max(newSize.width / oldSize.width, oldSize.width / newSize.width)
+        let heightRatio = max(newSize.height / oldSize.height, oldSize.height / newSize.height)
+        return max(widthRatio, heightRatio) >= 2
+    }
+
+    /// Covers `surface` until `waitForRedraw` reports the page drew at the
+    /// new size, or ``redrawCoverTimeout`` passes, whichever comes first.
+    func coverUntilRedrawn(
+        _ surface: NSView,
+        waitForRedraw: (_ redrawn: @escaping @MainActor () -> Void) -> Void
+    ) {
+        self.redrawCoverGeneration &+= 1
+        let generation = self.redrawCoverGeneration
+        let cover = self.redrawCover ?? Self.makeRedrawCover()
+        cover.frame = self.bounds
+        self.addSubview(cover, positioned: .above, relativeTo: surface)
+        self.redrawCover = cover
+        self.coveredSurface = surface
+        waitForRedraw { [weak self] in
+            self?.removeRedrawCover(generation: generation)
+        }
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: Self.redrawCoverTimeout)
+            self?.removeRedrawCover(generation: generation)
+        }
+    }
+
+    override func willRemoveSubview(_ subview: NSView) {
+        super.willRemoveSubview(subview)
+        // The video left for another container before it redrew here.
+        if subview === self.coveredSurface {
+            self.removeRedrawCover(generation: self.redrawCoverGeneration)
+        }
+    }
+
+    private func removeRedrawCover(generation: Int) {
+        guard generation == self.redrawCoverGeneration, let cover = self.redrawCover else { return }
+        self.redrawCover = nil
+        self.coveredSurface = nil
+        cover.removeFromSuperview()
+    }
+
+    private static func makeRedrawCover() -> NSView {
+        let cover = NSView()
+        cover.wantsLayer = true
+        cover.layer?.backgroundColor = NSColor.black.cgColor
+        cover.autoresizingMask = [.width, .height]
+        return cover
+    }
+}
+
+// MARK: - YouTubePlayerBarSurfaceSlots
+
+/// The player bar slots in a window that can hold the video shrunk into the
+/// bar (ADR-0073), oldest first. Each YouTube page carries its own bar, and
+/// during a navigation transition two pages' bars share the window: the
+/// newest slot, on the page coming on screen, is the one that holds the
+/// video. When it leaves, the newest one left takes over.
+@MainActor
+final class YouTubePlayerBarSurfaceSlots {
+    static let shared = YouTubePlayerBarSurfaceSlots()
+
+    private struct Slot {
+        weak var view: NSView?
+    }
+
+    private var slots: [Slot] = []
+
+    /// The newest slot still in a window, which holds the video.
+    var frontmost: NSView? {
+        self.slots.removeAll { $0.view == nil }
+        return self.slots.last?.view
+    }
+
+    func isFrontmost(_ view: NSView) -> Bool {
+        self.frontmost === view
+    }
+
+    /// A slot reached a window: it's the newest now.
+    func slotDidEnterWindow(_ view: NSView) {
+        self.slots.removeAll { $0.view == nil || $0.view === view }
+        self.slots.append(Slot(view: view))
+    }
+
+    /// A slot left its window. Returns the slot that holds the video now.
+    @discardableResult
+    func slotDidLeaveWindow(_ view: NSView) -> NSView? {
+        self.slots.removeAll { $0.view == nil || $0.view === view }
+        return self.frontmost
     }
 }

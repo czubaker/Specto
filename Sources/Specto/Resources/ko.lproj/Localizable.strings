@@ -212,7 +212,6 @@
 "Sign-In Temporarily Unavailable" = "일시적으로 로그인할 수 없음";
 "Specto could not read saved sign-in data. Retry to restore your session." = "Specto가 저장된 로그인 데이터를 읽지 못했습니다. 세션을 복원하려면 재시도하세요.";
 "Specto could not remove saved sign-in data. Try signing out again before quitting." = "Specto가 저장된 로그인 데이터를 제거하지 못했습니다. 앱을 종료하기 전에 다시 로그아웃해 보세요.";
-"Keep a playing video in a floating window when you leave the page. When off, the video stops instead." = "페이지를 벗어나도 재생 중인 비디오를 떠 있는 윈도우에 유지합니다. 끄면 대신 비디오가 중지됩니다.";
 "Keep listening even when the window is closed" = "창이 닫혀도 계속 재생";
 "Keep Mini Player on Top" = "미니 플레이어를 항상 위에 표시";
 "Keep suggestions queued ahead" = "미리 대기열에 유지할 추천";
@@ -355,7 +354,6 @@
 "Podcast" = "팟캐스트";
 "Podcasts" = "팟캐스트";
 "Pop" = "팝";
-"Pop Out Video When Navigating Away" = "페이지 이동 시 동영상 팝아웃";
 "Pop video back into Specto" = "비디오를 Specto로 다시 가져오기";
 "Post comment" = "댓글 게시";
 "Preamp" = "프리앰프";
@@ -544,7 +542,6 @@
 "What's New in Specto" = "Specto의 새로운 기능";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "활성화하면 Specto가 더 풍부한 대기열 분석, AI 기반 재생목록 개선, 가사 설명을 추가할 수 있습니다.";
 "When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "활성화하면 자연어 명령, AI 기반 재생목록 다듬기, 가사 설명을 사용할 수 있습니다.";
-"When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work." = "끄면 재생 중인 비디오에서 뒤로 이동할 때 떠 있는 플레이어가 열리는 대신 비디오가 중지됩니다. 팝아웃 및 전체 보기 버튼은 계속 작동합니다.";
 "Your Library" = "내 보관함";
 "Your library is empty" = "보관함이 비어 있습니다";
 "YouTube" = "YouTube";
@@ -1123,3 +1120,13 @@
 "The Guest’s library was updated." = "게스트 보관함이 업데이트되었습니다.";
 "The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "이 Mac에 있는 파일을 읽을 수 없어 지금은 게스트 보관함을 내보낼 수 없습니다.";
 "The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "“%@”을(를) 만드는 중에 연결이 끊어져 이미 YouTube에 있을 수 있습니다. Specto는 이를 다시 보내지 않습니다. YouTube에서 재생목록을 확인한 다음, 나머지를 보내려면 게스트 보관함을 다시 추가하세요.";
+"When You Leave a Playing Video" = "재생 중인 비디오에서 나갈 때";
+"Shrink into Player Bar" = "플레이어 막대로 축소";
+"Pop Out to a Window" = "윈도우로 팝아웃";
+"Choose what a playing video does when you leave its page: shrink into the player bar, pop out to a floating window, or stop." = "재생 중인 비디오의 페이지에서 나갈 때 비디오를 플레이어 막대로 축소할지, 떠 있는 윈도우로 팝아웃할지, 중지할지 선택합니다.";
+"In the player bar, click the video to go back to it. A paused video stops when you leave its page. The pop-out and full-view buttons work with any choice." = "플레이어 막대에서 비디오를 클릭하면 비디오로 돌아갑니다. 일시 정지된 비디오는 페이지에서 나가면 중지됩니다. 팝아웃 및 전체 보기 버튼은 어떤 선택에서도 작동합니다.";
+"Return to Video" = "비디오로 돌아가기";
+"Close Video" = "비디오 닫기";
+"Video in Player Bar" = "플레이어 막대의 비디오";
+"Keep Watching Anywhere" = "어디서나 계속 시청";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "재생 중인 비디오에서 나가도 여기 플레이어 막대에서 계속 재생됩니다. 클릭하면 비디오로 돌아갑니다. 설정 › YouTube에서 여기로 축소할지, 윈도우로 팝아웃할지, 중지할지 선택할 수 있습니다.";

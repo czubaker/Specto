@@ -235,6 +235,9 @@ final class YouTubePlayerService {
         case none
         case inline
         case floating
+        /// The YouTube player bar's leading slot, after the user left the
+        /// watch page of a playing video (ADR-0073).
+        case playerBar
     }
 
     /// Current surface placement. SpectoApp observes this to open/close the
@@ -398,21 +401,24 @@ final class YouTubePlayerService {
     private let playbackLoadingTimeout: Duration
     private let logger = DiagnosticsLogger.player
 
-    /// Whether a playing video should pop out into the floating window when the
-    /// inline watch view disappears (navigate-away). Read live so the user's
-    /// setting takes effect mid-session; injected so tests stay deterministic
-    /// without touching global `UserDefaults`.
-    private let shouldPopOutOnNavigateAway: @MainActor () -> Bool
+    /// What a playing video does when the inline watch view disappears
+    /// (navigate-away): shrink into the player bar, pop out to the floating
+    /// window, or stop. Read live so the user's setting takes effect
+    /// mid-session; injected so tests stay deterministic without touching
+    /// global `UserDefaults`.
+    private let leaveVideoBehavior: @MainActor () -> YouTubeLeaveVideoBehavior
 
     init(
         webKitManager: WebKitManager = .shared,
         playbackController: (any YouTubeWatchPlaybackControlling)? = nil,
-        shouldPopOutOnNavigateAway: @escaping @MainActor () -> Bool = { SettingsManager.shared.popOutVideoOnNavigateAway },
+        leaveVideoBehavior: @escaping @MainActor () -> YouTubeLeaveVideoBehavior = {
+            SettingsManager.shared.youtubeLeaveVideoBehavior
+        },
         playbackLoadingTimeout: Duration = .seconds(15)
     ) {
         self.webKitManager = webKitManager
         self.playbackController = playbackController ?? YouTubeWatchWebView.shared
-        self.shouldPopOutOnNavigateAway = shouldPopOutOnNavigateAway
+        self.leaveVideoBehavior = leaveVideoBehavior
         self.playbackLoadingTimeout = playbackLoadingTimeout
     }
 
@@ -779,11 +785,12 @@ final class YouTubePlayerService {
         self.logger.info("YouTubePlayer: stop")
         // Closing/stopping a video that accrued progress changes its resume
         // state in history, so signal the conclusion before clearing — this
-        // covers closing the floating window (windowWillClose -> stop) and
-        // navigating away with pop-out disabled (inlineSurfaceWillDisappear ->
-        // stop) after a partial watch, neither of which emits a skip or finish
-        // event. `signalWatchConclusion` de-dupes, so a close right after a
-        // natural end (already signalled) does not re-signal the finished video.
+        // covers closing the floating window (windowWillClose -> stop), closing
+        // the video in the player bar, and navigating away with Stop chosen
+        // (inlineSurfaceWillDisappear -> stop) after a partial watch, none of
+        // which emits a skip or finish event. `signalWatchConclusion`
+        // de-dupes, so a close right after a natural end (already signalled)
+        // does not re-signal the finished video.
         if self.currentVideo != nil, self.progress > 0 {
             if self.signalWatchConclusion() {
                 self.watchActivityGeneration += 1
@@ -1208,19 +1215,30 @@ extension YouTubePlayerService {
         self.playbackLoadingTimeoutTask = nil
     }
 
-    /// Prepares the inline surface for a switch to the music source:
-    /// pause in place, keep everything loaded for restore.
+    /// Prepares the surface for a switch to the music source: pause in place,
+    /// keep everything loaded for restore. A video in the YouTube player bar
+    /// pauses there too, since that bar leaves the screen with YouTube.
     func prepareForSourceSwitch() {
-        guard self.surfaceLocation == .inline, self.currentVideo != nil else { return }
-        if self.desiredPlaybackIntent == .playing {
-            self.pause()
+        guard self.currentVideo != nil else { return }
+        switch self.surfaceLocation {
+        case .inline:
+            if self.desiredPlaybackIntent == .playing {
+                self.pause()
+            }
+            self.pauseInPlaceOnDisappear = true
+        case .playerBar:
+            if self.desiredPlaybackIntent == .playing {
+                self.pause()
+            }
+        case .none, .floating:
+            break
         }
-        self.pauseInPlaceOnDisappear = true
     }
 
     /// A WatchView for `videoId` is disappearing. If it owns the inline
-    /// surface, hand off: keep playing in the floating window, stop if
-    /// paused — or, during a source switch, stay paused in place.
+    /// surface, hand off as Settings says: a playing video shrinks into the
+    /// player bar, pops out to the floating window, or stops; a paused one
+    /// stops — or, during a source switch, stays paused in place.
     func inlineSurfaceWillDisappear(videoId: String) {
         guard self.activeInlineVideoId == videoId else { return }
         self.activeInlineVideoId = nil
@@ -1237,11 +1255,17 @@ extension YouTubePlayerService {
             return
         }
 
-        if self.isPlaying, self.shouldPopOutOnNavigateAway() {
+        guard self.isPlaying else {
+            // Paused: stop instead of leaving a detached surface.
+            self.stop()
+            return
+        }
+        switch self.leaveVideoBehavior() {
+        case .shrinkIntoPlayerBar:
+            self.dockInPlayerBar()
+        case .popOutToWindow:
             self.popOutToWindow()
-        } else {
-            // Playing with pop-out disabled, or paused: stop instead of
-            // leaving a detached surface.
+        case .stop:
             self.stop()
         }
     }
@@ -2166,9 +2190,27 @@ extension YouTubePlayerService {
         self.surfaceLocation = .inline
     }
 
+    /// Moves the surface into the YouTube player bar's leading slot, where it
+    /// keeps playing while the user browses (ADR-0073).
+    func dockInPlayerBar() {
+        guard self.currentVideo != nil else { return }
+        self.logger.info("YouTubePlayer: dock in player bar")
+        self.surfaceLocation = .playerBar
+    }
+
     /// The floating window asked to dock the video back into the app.
     func requestPopIn() {
-        guard self.surfaceLocation == .floating, let video = self.currentVideo else { return }
+        guard self.surfaceLocation == .floating else { return }
+        self.returnToWatchPage()
+    }
+
+    /// Takes the video from the floating window or the player bar back to its
+    /// watch page: YouTubeContentView adopts the watch view that's open for
+    /// it, or opens one, and consumes the request.
+    func returnToWatchPage() {
+        guard self.surfaceLocation == .floating || self.surfaceLocation == .playerBar,
+              let video = self.currentVideo
+        else { return }
         self.popInRequest = video
     }
 

@@ -212,7 +212,6 @@
 "Sign-In Temporarily Unavailable" = "Aanmelden tijdelijk niet beschikbaar";
 "Specto could not read saved sign-in data. Retry to restore your session." = "Specto kon de opgeslagen aanmeldgegevens niet lezen. Probeer het opnieuw om je sessie te herstellen.";
 "Specto could not remove saved sign-in data. Try signing out again before quitting." = "Specto kon de opgeslagen aanmeldgegevens niet verwijderen. Probeer opnieuw af te melden voordat je stopt.";
-"Keep a playing video in a floating window when you leave the page. When off, the video stops instead." = "Houd een afspelende video in een zwevend venster wanneer je de pagina verlaat. Als dit uit staat, stopt de video.";
 "Keep listening even when the window is closed" = "Blijf luisteren, zelfs wanneer het venster is gesloten";
 "Keep Mini Player on Top" = "Mini-speler bovenop houden";
 "Keep suggestions queued ahead" = "Houd suggesties vooruit in de wachtrij";
@@ -355,7 +354,6 @@
 "Podcast" = "Podcast";
 "Podcasts" = "Podcasts";
 "Pop" = "Pop";
-"Pop Out Video When Navigating Away" = "Video loskoppelen bij navigeren";
 "Pop video back into Specto" = "Video terug in Specto plaatsen";
 "Post comment" = "Reactie plaatsen";
 "Preamp" = "Voorversterking";
@@ -544,7 +542,6 @@
 "What's New in Specto" = "Nieuw in Specto";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "Wanneer dit is ingeschakeld, kan Specto uitgebreidere wachtrijanalyse, AI-gestuurde verfijning van afspeellijsten en uitleg van songteksten toevoegen.";
 "When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "Wanneer dit is ingeschakeld, kun je opdrachten in natuurlijke taal, AI-gestuurde verfijning van afspeellijsten en uitleg van songteksten gebruiken.";
-"When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work." = "Als dit uit staat, stopt een afspelende video wanneer je terug navigeert in plaats van dat de zwevende speler wordt geopend. De knoppen voor pop-out en volledige weergave blijven werken.";
 "Your Library" = "Jouw bibliotheek";
 "Your library is empty" = "Je bibliotheek is leeg";
 "YouTube" = "YouTube";
@@ -1123,3 +1120,13 @@
 "The Guest’s library was updated." = "De bibliotheek van de Gast is bijgewerkt.";
 "The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "De bibliotheek van de Gast kan nu niet worden geëxporteerd, omdat het bestand op deze Mac niet kon worden gelezen.";
 "The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "De verbinding viel weg terwijl ‘%@’ werd aangemaakt, dus misschien staat hij al op YouTube. Specto stuurt hem niet opnieuw. Controleer je afspeellijsten op YouTube en voeg daarna de bibliotheek van de Gast opnieuw toe voor de rest.";
+"When You Leave a Playing Video" = "Als je een afspelende video verlaat";
+"Shrink into Player Bar" = "Verkleinen naar spelerbalk";
+"Pop Out to a Window" = "Pop-out naar een venster";
+"Choose what a playing video does when you leave its page: shrink into the player bar, pop out to a floating window, or stop." = "Kies wat een afspelende video doet als je de pagina verlaat: verkleinen naar de spelerbalk, uitklappen naar een zwevend venster of stoppen.";
+"In the player bar, click the video to go back to it. A paused video stops when you leave its page. The pop-out and full-view buttons work with any choice." = "Klik in de spelerbalk op de video om ernaar terug te gaan. Een gepauzeerde video stopt als je de pagina verlaat. De knoppen voor pop-out en volledige weergave werken bij elke keuze.";
+"Return to Video" = "Terug naar video";
+"Close Video" = "Video sluiten";
+"Video in Player Bar" = "Video in spelerbalk";
+"Keep Watching Anywhere" = "Overal verder kijken";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Verlaat je een afspelende video, dan speelt hij hier verder, in de spelerbalk. Klik erop om terug te gaan naar de video. In Instellingen › YouTube kies je of hij hierheen verkleint, naar een venster gaat of stopt.";

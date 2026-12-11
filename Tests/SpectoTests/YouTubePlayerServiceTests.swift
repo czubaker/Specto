@@ -204,6 +204,17 @@ private final class BooleanBox {
     }
 }
 
+// MARK: - LeaveVideoBehaviorBox
+
+@MainActor
+private final class LeaveVideoBehaviorBox {
+    var value: YouTubeLeaveVideoBehavior
+
+    init(_ value: YouTubeLeaveVideoBehavior) {
+        self.value = value
+    }
+}
+
 // MARK: - YouTubePlayerServiceTests
 
 @Suite("YouTubePlayerService", .serialized, .tags(.service), .timeLimit(.minutes(1)))
@@ -214,11 +225,11 @@ struct YouTubePlayerServiceTests {
 
     init() {
         self.controller = MockYouTubeWatchPlaybackController()
-        // Pin the navigate-away pop-out gate ON so the existing pop-out
+        // Pin the navigate-away choice to Pop Out so the existing pop-out
         // assertions don't depend on the global SettingsManager.shared state.
         self.sut = YouTubePlayerService(
             playbackController: self.controller,
-            shouldPopOutOnNavigateAway: { true }
+            leaveVideoBehavior: { .popOutToWindow }
         )
     }
 
@@ -608,12 +619,12 @@ struct YouTubePlayerServiceTests {
         #expect(self.sut.activeInlineVideoId == "abc")
     }
 
-    @Test("Pop-out disabled: inline disappearance while playing stops instead of floating")
+    @Test("Stop chosen: inline disappearance while playing stops instead of floating")
     func disappearWhilePlayingStopsWhenPopOutDisabled() {
         let controller = MockYouTubeWatchPlaybackController()
         let sut = YouTubePlayerService(
             playbackController: controller,
-            shouldPopOutOnNavigateAway: { false }
+            leaveVideoBehavior: { .stop }
         )
         sut.play(video: MockYouTubeClient.makeVideo(videoId: "abc"))
         sut.activeInlineVideoId = "abc"
@@ -629,12 +640,12 @@ struct YouTubePlayerServiceTests {
         #expect(controller.tearDownCount == 1)
     }
 
-    @Test("Pop-out disabled still yields to the one-shot source-switch suppression")
+    @Test("Stop chosen still yields to the one-shot source-switch suppression")
     func sourceSwitchStillPausesInPlaceWhenPopOutDisabled() {
         let controller = MockYouTubeWatchPlaybackController()
         let sut = YouTubePlayerService(
             playbackController: controller,
-            shouldPopOutOnNavigateAway: { false }
+            leaveVideoBehavior: { .stop }
         )
         sut.play(video: MockYouTubeClient.makeVideo(videoId: "abc"))
         sut.activeInlineVideoId = "abc"
@@ -653,16 +664,16 @@ struct YouTubePlayerServiceTests {
         #expect(controller.tearDownCount == 0)
     }
 
-    @Test("Pop-out gate is read live, not captured at init")
-    func popOutGateReadLive() {
+    @Test("The leave-video choice is read live, not captured at init")
+    func leaveVideoBehaviorReadLive() {
         let controller = MockYouTubeWatchPlaybackController()
-        let popOutEnabled = BooleanBox(false)
+        let behavior = LeaveVideoBehaviorBox(.stop)
         let sut = YouTubePlayerService(
             playbackController: controller,
-            shouldPopOutOnNavigateAway: { popOutEnabled.value }
+            leaveVideoBehavior: { behavior.value }
         )
 
-        // First navigate-away with the gate off: stops.
+        // First navigate-away with Stop chosen: stops.
         sut.play(video: MockYouTubeClient.makeVideo(videoId: "abc"))
         sut.activeInlineVideoId = "abc"
         sut.updatePlaybackState(.init(
@@ -672,8 +683,8 @@ struct YouTubePlayerServiceTests {
         sut.inlineSurfaceWillDisappear(videoId: "abc")
         #expect(sut.surfaceLocation == .none)
 
-        // Flip the gate on; a fresh playback now pops out.
-        popOutEnabled.value = true
+        // Choose Pop Out; a fresh playback now pops out.
+        behavior.value = .popOutToWindow
         sut.play(video: MockYouTubeClient.makeVideo(videoId: "abc"))
         sut.activeInlineVideoId = "abc"
         sut.updatePlaybackState(.init(

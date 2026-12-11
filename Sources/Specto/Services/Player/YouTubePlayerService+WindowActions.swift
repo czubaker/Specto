@@ -7,8 +7,9 @@ import Foundation
 extension YouTubePlayerService {
     /// Opens or closes full view: the main window's full screen, where the
     /// watch page's video fills the screen (ADR-0066), or the floating
-    /// window's full screen while the video plays there. Ignored while that
-    /// window's full screen is still opening or closing.
+    /// window's full screen while the video plays there or in the player bar
+    /// (ADR-0073). Ignored while that window's full screen is still opening
+    /// or closing.
     func openFullView() {
         let fullView = YouTubeFullView.shared
         if self.surfaceLocation == .inline, fullView.isActive || fullView.isAvailable {

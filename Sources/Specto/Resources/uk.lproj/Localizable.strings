@@ -212,7 +212,6 @@
 "Sign-In Temporarily Unavailable" = "Вхід тимчасово недоступний";
 "Specto could not read saved sign-in data. Retry to restore your session." = "Specto не вдалося прочитати збережені дані входу. Повторіть спробу, щоб відновити сеанс.";
 "Specto could not remove saved sign-in data. Try signing out again before quitting." = "Specto не вдалося видалити збережені дані входу. Спробуйте вийти ще раз перед завершенням роботи.";
-"Keep a playing video in a floating window when you leave the page. When off, the video stops instead." = "Залишає відео, що відтворюється, у плаваючому вікні, коли ви залишаєте сторінку. Якщо вимкнено, відео зупиняється.";
 "Keep listening even when the window is closed" = "Продовжуйте слухати, навіть коли вікно закрито";
 "Keep Mini Player on Top" = "Тримати міні-плеєр поверх інших вікон";
 "Keep suggestions queued ahead" = "Тримати пропозиції в черзі попереду";
@@ -355,7 +354,6 @@
 "Podcast" = "Подкаст";
 "Podcasts" = "Подкасти";
 "Pop" = "Pop";
-"Pop Out Video When Navigating Away" = "Відкривати відео в окремому вікні під час переходу";
 "Pop video back into Specto" = "Повернути відео назад у Specto";
 "Post comment" = "Опублікувати коментар";
 "Preamp" = "Передпідсилювач";
@@ -544,7 +542,6 @@
 "What's New in Specto" = "Нове в Specto";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "Коли увімкнено, Specto може додавати розширений аналіз черги, удосконалення плейлистів за допомогою ШІ та пояснення тексту пісень.";
 "When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "Коли увімкнено, ви можете використовувати команди природною мовою, удосконалення плейлистів за допомогою ШІ та пояснення тексту пісень.";
-"When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work." = "Якщо вимкнено, повернення назад із відео, що відтворюється, зупиняє його замість відкриття плаваючого програвача. Кнопки відокремлення та повного перегляду все одно працюють.";
 "Your Library" = "Ваша бібліотека";
 "Your library is empty" = "Ваша бібліотека порожня";
 "YouTube" = "YouTube";
@@ -1123,3 +1120,13 @@
 "The Guest’s library was updated." = "Бібліотеку Гостя оновлено.";
 "The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "Бібліотеку Гостя зараз не можна експортувати, бо не вдалося прочитати її файл на цьому Mac.";
 "The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "З’єднання обірвалося, коли створювався «%@», тож він уже може бути на YouTube. Specto не надсилатиме його знову. Перевірте свої плейлисти на YouTube, а потім знову додайте бібліотеку Гостя, щоб надіслати решту.";
+"When You Leave a Playing Video" = "Коли ви залишаєте відео, що відтворюється";
+"Shrink into Player Bar" = "Згорнути в панель плеєра";
+"Pop Out to a Window" = "Відкрити в окремому вікні";
+"Choose what a playing video does when you leave its page: shrink into the player bar, pop out to a floating window, or stop." = "Виберіть, що робить відео, яке відтворюється, коли ви залишаєте його сторінку: згортається в панель плеєра, відкривається в плаваючому вікні або зупиняється.";
+"In the player bar, click the video to go back to it. A paused video stops when you leave its page. The pop-out and full-view buttons work with any choice." = "У панелі плеєра клацніть відео, щоб повернутися до нього. Призупинене відео зупиняється, коли ви залишаєте його сторінку. Кнопки відокремлення та повного перегляду працюють за будь-якого вибору.";
+"Return to Video" = "Повернутися до відео";
+"Close Video" = "Закрити відео";
+"Video in Player Bar" = "Відео в панелі плеєра";
+"Keep Watching Anywhere" = "Дивіться будь-де";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Залиште відео, що відтворюється, і воно гратиме далі тут, у панелі плеєра. Клацніть його, щоб повернутися до відео. У параметрах › YouTube можна вибрати, чи згортається воно сюди, чи відкривається в окремому вікні, чи зупиняється.";

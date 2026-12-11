@@ -118,7 +118,7 @@ struct YouTubeChannelPlaybackApplyTests {
     init() {
         self.sut = YouTubePlayerService(
             playbackController: self.controller,
-            shouldPopOutOnNavigateAway: { true }
+            leaveVideoBehavior: { .popOutToWindow }
         )
         self.controller.audioTracks = [
             YouTubeAudioTrack(id: "en-US.4", displayName: "English original", isOriginal: true, isAutoDubbed: false),

@@ -10,7 +10,8 @@ enum YouTubeWatchPlaybackLifecycle {
         data: WatchNextData
     ) {
         if player.currentVideo?.videoId == video.videoId {
-            if player.surfaceLocation == .floating {
+            // Back from the pop-out window or the player bar.
+            if player.surfaceLocation == .floating || player.surfaceLocation == .playerBar {
                 player.dockInline()
             }
         } else {

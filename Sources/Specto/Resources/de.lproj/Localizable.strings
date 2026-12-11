@@ -212,7 +212,6 @@
 "Sign-In Temporarily Unavailable" = "Anmeldung vorübergehend nicht verfügbar";
 "Specto could not read saved sign-in data. Retry to restore your session." = "Specto konnte die gespeicherten Anmeldedaten nicht lesen. Versuche es erneut, um deine Sitzung wiederherzustellen.";
 "Specto could not remove saved sign-in data. Try signing out again before quitting." = "Specto konnte die gespeicherten Anmeldedaten nicht entfernen. Versuche vor dem Beenden erneut, dich abzumelden.";
-"Keep a playing video in a floating window when you leave the page. When off, the video stops instead." = "Halte ein laufendes Video in einem schwebenden Fenster, wenn du die Seite verlässt. Ist die Option aus, stoppt das Video stattdessen.";
 "Keep listening even when the window is closed" = "Weiterhören, auch wenn das Fenster geschlossen ist";
 "Keep Mini Player on Top" = "Mini-Player im Vordergrund halten";
 "Keep suggestions queued ahead" = "Vorschläge in der Warteschlange voraus bereithalten";
@@ -355,7 +354,6 @@
 "Podcast" = "Podcast";
 "Podcasts" = "Podcasts";
 "Pop" = "Pop";
-"Pop Out Video When Navigating Away" = "Video beim Verlassen der Seite ausklappen";
 "Pop video back into Specto" = "Video zurück in Specto holen";
 "Post comment" = "Kommentar posten";
 "Preamp" = "Vorverstärkung";
@@ -544,7 +542,6 @@
 "What's New in Specto" = "Neu in Specto";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "Wenn diese Option aktiviert ist, kann Specto eine umfassendere Warteschlangenanalyse, KI-gestützte Playlist-Verfeinerung und Songtext-Erklärungen hinzufügen.";
 "When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "Wenn diese Option aktiviert ist, kannst du Befehle in natürlicher Sprache, KI-gestützte Playlist-Verfeinerung und Songtext-Erklärungen verwenden.";
-"When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work." = "Ist die Option aus, wird ein wiedergegebenes Video beim Zurücknavigieren gestoppt, statt den schwebenden Player zu öffnen. Die Tasten für Pop-out und Vollansicht funktionieren weiterhin.";
 "Your Library" = "Deine Mediathek";
 "Your library is empty" = "Deine Mediathek ist leer";
 "YouTube" = "YouTube";
@@ -1123,3 +1120,13 @@
 "The Guest’s library was updated." = "Die Mediathek des Gasts wurde aktualisiert.";
 "The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "Die Mediathek des Gasts lässt sich gerade nicht exportieren, weil ihre Datei auf diesem Mac nicht gelesen werden konnte.";
 "The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "Die Verbindung brach ab, während „%@“ angelegt wurde, daher gibt es die Playlist auf YouTube vielleicht schon. Specto sendet sie nicht noch einmal. Sieh in deinen Playlists auf YouTube nach und füge dann die Mediathek des Gasts erneut hinzu, um den Rest zu senden.";
+"When You Leave a Playing Video" = "Beim Verlassen eines laufenden Videos";
+"Shrink into Player Bar" = "In die Player-Leiste verkleinern";
+"Pop Out to a Window" = "In einem eigenen Fenster öffnen";
+"Choose what a playing video does when you leave its page: shrink into the player bar, pop out to a floating window, or stop." = "Wähle, was ein laufendes Video tut, wenn du seine Seite verlässt: in die Player-Leiste verkleinern, in einem schwebenden Fenster weiterlaufen oder stoppen.";
+"In the player bar, click the video to go back to it. A paused video stops when you leave its page. The pop-out and full-view buttons work with any choice." = "Klicke in der Player-Leiste auf das Video, um zu ihm zurückzukehren. Ein pausiertes Video stoppt, wenn du seine Seite verlässt. Die Tasten für Pop-out und Vollansicht funktionieren bei jeder Auswahl.";
+"Return to Video" = "Zurück zum Video";
+"Close Video" = "Video schließen";
+"Video in Player Bar" = "Video in der Player-Leiste";
+"Keep Watching Anywhere" = "Überall weiterschauen";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Verlässt du ein laufendes Video, läuft es hier in der Player-Leiste weiter. Klicke darauf, um zum Video zurückzukehren. Unter Einstellungen › YouTube wählst du, ob es hierher verkleinert wird, in einem Fenster weiterläuft oder stoppt.";

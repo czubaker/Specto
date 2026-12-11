@@ -220,7 +220,6 @@
 "Specto works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "無需登入即可使用 Specto 進行公開的 YouTube 搜尋、探索和播放。登入後可存取個人影片收藏。";
 "Specto works without login for public browsing, search, and playback. Sign in to access personal music collections." = "無需登入即可使用 Specto 進行公開瀏覽、搜尋和播放。登入後可存取個人音樂收藏。";
 "Keep Mini Player on Top" = "迷你播放器置頂";
-"Keep a playing video in a floating window when you leave the page. When off, the video stops instead." = "離開頁面時，將正在播放的影片保留在浮動視窗中。關閉後影片會直接停止。";
 "Keep listening even when the window is closed" = "關閉視窗後繼續播放";
 "Keep suggestions queued ahead" = "提前預備推薦曲目";
 "Keep the mini player visible above other windows" = "讓迷你播放器始終顯示在其他視窗之上";
@@ -364,7 +363,6 @@
 "Podcast" = "Podcast";
 "Podcasts" = "Podcast";
 "Pop" = "流行";
-"Pop Out Video When Navigating Away" = "離開頁面時彈出影片";
 "Pop video back into Specto" = "將影片放回 Specto";
 "Post comment" = "發布留言";
 "Preamp" = "前級增益";
@@ -558,7 +556,6 @@
 "What's New in Specto" = "Specto 新功能";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "啟用後，Specto 可提供更豐富的待播清單分析、AI 驅動的播放清單調整和歌詞解讀。";
 "When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "啟用後，你可以使用自然語言指令、AI 驅動的播放清單調整和歌詞解讀。";
-"When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work." = "關閉後，從正在播放的影片返回時會直接停止播放，而不會開啟浮動播放器。彈出和全螢幕按鈕仍可使用。";
 "You asked: %@" = "你的提問：%@";
 "YouTube" = "YouTube";
 "YouTube response: %@" = "YouTube 回覆：%@";
@@ -1121,3 +1118,13 @@
 "The Guest’s library was updated." = "訪客的音樂庫已更新。";
 "The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "目前無法匯出訪客的音樂庫，因為無法讀取其在此 Mac 上的檔案。";
 "The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "建立「%@」時連線中斷，因此它可能已在 YouTube 上。Specto 不會再次傳送它。請在 YouTube 上檢查你的播放清單，然後再次加入訪客的音樂庫以傳送其餘內容。";
+"When You Leave a Playing Video" = "離開正在播放的影片時";
+"Shrink into Player Bar" = "縮小到播放列";
+"Pop Out to a Window" = "彈出到視窗";
+"Choose what a playing video does when you leave its page: shrink into the player bar, pop out to a floating window, or stop." = "選擇離開正在播放的影片頁面時的動作：縮小到播放列、彈出到浮動視窗，或停止。";
+"In the player bar, click the video to go back to it. A paused video stops when you leave its page. The pop-out and full-view buttons work with any choice." = "在播放列中按一下影片即可回到該影片。離開頁面時，已暫停的影片會停止。彈出和全螢幕按鈕在任何選項下都可使用。";
+"Return to Video" = "回到影片";
+"Close Video" = "關閉影片";
+"Video in Player Bar" = "播放列中的影片";
+"Keep Watching Anywhere" = "隨處繼續觀看";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "離開正在播放的影片後，它會在這裡的播放列中繼續播放。按一下即可回到影片。可在「設定」›「YouTube」中選擇縮小到這裡、彈出到視窗或停止。";

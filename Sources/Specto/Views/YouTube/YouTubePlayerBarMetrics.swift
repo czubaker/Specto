@@ -16,6 +16,20 @@ enum YouTubePlayerBarMetrics {
     /// play/pause, skip forward, volume).
     static let centerRowMargin: CGFloat = 99
 
+    /// The capsule's height.
+    static let barHeight: CGFloat = 52
+
+    /// The fixed slot at the leading end that holds the video shrunk into the
+    /// bar, or its thumbnail (ADR-0073): 16:9, inset from the capsule's top,
+    /// bottom and end by `surfaceSlotInset`.
+    static let surfaceSlotHeight: CGFloat = 40
+    /// 40pt × 16 / 9, to the nearest point.
+    static let surfaceSlotWidth: CGFloat = 71
+    static let surfaceSlotInset: CGFloat = 6
+    /// The slot's leading corners follow the capsule's end (concentric).
+    static let surfaceSlotLeadingRadius: CGFloat = barHeight / 2 - surfaceSlotInset
+    static let surfaceSlotTrailingRadius: CGFloat = 8
+
     static let thumbnailWidth: CGFloat = 57
     static let titleWidth: CGFloat = 129
     static let avatarSize: CGFloat = 24
@@ -73,11 +87,24 @@ enum YouTubePlayerBarMetrics {
 
     /// Width of one side showing `items` (already filtered to the ones shown
     /// right now), with its inset from the capsule. Zero for an empty side.
-    static func sideWidth(_ items: [YouTubePlayerBarItem], area: PlayerBarArea, compact: Bool) -> CGFloat {
-        guard items.contains(where: { self.width(of: $0, compact: compact) != nil }) else { return 0 }
-        let inset = area == .leading ? self.leadingInset : self.trailingInset
+    /// The leading side starts with the video slot when `hasSurfaceSlot`.
+    static func sideWidth(
+        _ items: [YouTubePlayerBarItem],
+        area: PlayerBarArea,
+        compact: Bool,
+        hasSurfaceSlot: Bool = false
+    ) -> CGFloat {
+        let hasItems = items.contains { self.width(of: $0, compact: compact) != nil }
         let hasTitle = !compact && items.contains { $0 == .videoInfo || $0 == .channelInfo }
-        return inset + self.rowWidth(items, compact: compact) + (hasTitle ? self.titleTrailingGap : 0)
+        let titleGap = hasTitle ? self.titleTrailingGap : 0
+        if area == .leading, hasSurfaceSlot {
+            let slot = self.surfaceSlotInset + self.surfaceSlotWidth
+            guard hasItems else { return slot }
+            return slot + PlayerBarItemSpacing.nextToBlock + self.rowWidth(items, compact: compact) + titleGap
+        }
+        guard hasItems else { return 0 }
+        let inset = area == .leading ? self.leadingInset : self.trailingInset
+        return inset + self.rowWidth(items, compact: compact) + titleGap
     }
 
     /// What the middle of the bar needs for the row above the timeline
@@ -91,9 +118,10 @@ enum YouTubePlayerBarMetrics {
     static func hiddenDetailsBreakpoint(
         leading: [YouTubePlayerBarItem],
         trailing: [YouTubePlayerBarItem],
-        center: [YouTubePlayerBarItem]
+        center: [YouTubePlayerBarItem],
+        hasSurfaceSlot: Bool = false
     ) -> CGFloat {
-        self.sideWidth(leading, area: .leading, compact: true)
+        self.sideWidth(leading, area: .leading, compact: true, hasSurfaceSlot: hasSurfaceSlot)
             + self.sideWidth(trailing, area: .trailing, compact: true)
             + self.centerWidth(center)
     }

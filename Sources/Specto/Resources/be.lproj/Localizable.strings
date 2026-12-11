@@ -212,7 +212,6 @@
 "Sign-In Temporarily Unavailable" = "Уваход часова недаступны";
 "Specto could not read saved sign-in data. Retry to restore your session." = "Specto не ўдалося прачытаць захаваныя даныя ўваходу. Паўтарыце спробу, каб аднавіць сеанс.";
 "Specto could not remove saved sign-in data. Try signing out again before quitting." = "Specto не ўдалося выдаліць захаваныя даныя ўваходу. Паспрабуйце выйсці зноў, перш чым закрываць праграму.";
-"Keep a playing video in a floating window when you leave the page. When off, the video stops instead." = "Пакідаць відэа, якое грае, у плывучым акне, калі вы сыходзіце са старонкі. Калі выключана, відэа спыняецца.";
 "Keep listening even when the window is closed" = "Слухайце далей, нават калі акно закрыта";
 "Keep Mini Player on Top" = "Трымаць міні-прайгравальнік па-над іншымі вокнамі";
 "Keep suggestions queued ahead" = "Трымаць прапановы ў чарзе наперад";
@@ -355,7 +354,6 @@
 "Podcast" = "Падкаст";
 "Podcasts" = "Падкасты";
 "Pop" = "Поп";
-"Pop Out Video When Navigating Away" = "Адкрываць відэа ў асобным акне пры пераходзе";
 "Pop video back into Specto" = "Вярнуць відэа ў Specto";
 "Post comment" = "Апублікаваць каментарый";
 "Preamp" = "Перадузмацняльнік";
@@ -544,7 +542,6 @@
 "What's New in Specto" = "Што новага ў Specto";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "Калі ўключана, Specto можа рабіць глыбейшы аналіз чаргі, удасканальваць плэй-лісты з дапамогай ШІ і тлумачыць тэксты песень.";
 "When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "Калі ўключана, можна выкарыстоўваць каманды натуральнай мовай, удасканальванне плэй-лістоў з дапамогай ШІ і тлумачэнні тэкстаў песень.";
-"When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work." = "Калі выключана, пераход назад з відэа, якое грае, спыняе яго замест адкрыцця плывучага прайгравальніка. Кнопкі асобнага акна і поўнага выгляду працуюць і далей.";
 "Your Library" = "Ваша бібліятэка";
 "Your library is empty" = "Ваша бібліятэка пустая";
 "YouTube" = "YouTube";
@@ -1123,3 +1120,13 @@
 "The Guest’s library was updated." = "Бібліятэка Госця абноўлена.";
 "The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "Бібліятэку Госця зараз нельга экспартаваць: не ўдалося прачытаць яе файл на гэтым Mac.";
 "The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "Злучэнне перарвалася, калі стваралася «%@», таму ён ужо можа быць на YouTube. Specto не будзе адпраўляць яго зноў. Праверце свае плэйлісты на YouTube, потым зноў дадайце бібліятэку Госця, каб адправіць астатняе.";
+"When You Leave a Playing Video" = "Калі вы пакідаеце відэа, якое грае";
+"Shrink into Player Bar" = "Згарнуць у панэль прайгравальніка";
+"Pop Out to a Window" = "Адкрыць у асобным акне";
+"Choose what a playing video does when you leave its page: shrink into the player bar, pop out to a floating window, or stop." = "Выберыце, што робіць відэа, якое грае, калі вы сыходзіце з яго старонкі: згортваецца ў панэль прайгравальніка, адкрываецца ў плывучым акне або спыняецца.";
+"In the player bar, click the video to go back to it. A paused video stops when you leave its page. The pop-out and full-view buttons work with any choice." = "У панэлі прайгравальніка націсніце на відэа, каб вярнуцца да яго. Відэа на паўзе спыняецца, калі вы сыходзіце з яго старонкі. Кнопкі асобнага акна і поўнага выгляду працуюць пры любым выбары.";
+"Return to Video" = "Вярнуцца да відэа";
+"Close Video" = "Закрыць відэа";
+"Video in Player Bar" = "Відэа ў панэлі прайгравальніка";
+"Keep Watching Anywhere" = "Глядзіце дзе заўгодна";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Сыдзіце з відэа, якое грае, і яно будзе ісці далей тут, у панэлі прайгравальніка. Націсніце на яго, каб вярнуцца да відэа. У наладах › YouTube можна выбраць, ці згортваецца яно сюды, ці адкрываецца ў асобным акне, ці спыняецца.";

@@ -84,7 +84,9 @@ extension View {
     /// (feeds, search, channels, playlists). With Show Controls on Video on,
     /// these pages drop it: they never host a docked video. Opening a video
     /// pushes the watch page, and one still playing when you leave it moves
-    /// to the pop-out window, which carries its own controls.
+    /// to the pop-out window, which carries its own controls. A video shrunk
+    /// into the player bar keeps the bar on every page, since the bar holds
+    /// it (ADR-0073).
     ///
     /// - Parameter keepsBar: Shorts keeps the bar regardless, since its
     ///   vertical pager has no controls of its own.
@@ -115,11 +117,14 @@ private struct YouTubePlayerBarInsetModifier: ViewModifier {
 private struct YouTubePagePlayerBarInsetModifier: ViewModifier {
     let keepsBar: Bool
 
+    @Environment(YouTubePlayerService.self) private var youtubePlayer
     @State private var settings = SettingsManager.shared
 
     func body(content: Content) -> some View {
         content.youtubePlayerBarInset(
-            isHidden: !self.keepsBar && self.settings.showYouTubeControlsOnVideo
+            isHidden: !self.keepsBar
+                && self.settings.showYouTubeControlsOnVideo
+                && self.youtubePlayer.surfaceLocation != .playerBar
         )
     }
 }

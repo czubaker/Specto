@@ -11,7 +11,7 @@ import Testing
 struct YouTubeCaptionStateTests {
     private let sut = YouTubePlayerService(
         playbackController: MockYouTubeWatchPlaybackController(),
-        shouldPopOutOnNavigateAway: { true }
+        leaveVideoBehavior: { .popOutToWindow }
     )
 
     @Test("Captions YouTube turned on show as on")

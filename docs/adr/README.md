@@ -107,3 +107,4 @@ What becomes easier or more difficult because of this change?
 | [0070](0070-several-google-accounts.md) | Several Google accounts on one Mac | Accepted |
 | [0071](0071-guest-feeds.md) | The Guest's own feeds | Accepted |
 | [0072](0072-moving-the-guest-library.md) | Moving the Guest's library | Accepted |
+| [0073](0073-youtube-video-shrinks-into-the-player-bar.md) | A YouTube video you leave shrinks into the player bar | Accepted |

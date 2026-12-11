@@ -212,7 +212,6 @@
 "Sign-In Temporarily Unavailable" = "Inicio de sesión no disponible temporalmente";
 "Specto could not read saved sign-in data. Retry to restore your session." = "Specto no pudo leer los datos de inicio de sesión guardados. Reinténtalo para restaurar tu sesión.";
 "Specto could not remove saved sign-in data. Try signing out again before quitting." = "Specto no pudo eliminar los datos de inicio de sesión guardados. Intenta cerrar sesión de nuevo antes de salir.";
-"Keep a playing video in a floating window when you leave the page. When off, the video stops instead." = "Mantén un video en reproducción en una ventana flotante al salir de la página. Si está desactivado, el video se detiene.";
 "Keep listening even when the window is closed" = "Sigue escuchando aunque la ventana esté cerrada";
 "Keep Mini Player on Top" = "Mantener el mini reproductor encima";
 "Keep suggestions queued ahead" = "Mantener sugerencias en cola por delante de";
@@ -355,7 +354,6 @@
 "Podcast" = "Podcast";
 "Podcasts" = "Podcasts";
 "Pop" = "Pop";
-"Pop Out Video When Navigating Away" = "Sacar el video al salir de la página";
 "Pop video back into Specto" = "Volver a poner el video en Specto";
 "Post comment" = "Publicar comentario";
 "Preamp" = "Preamplificación";
@@ -544,7 +542,6 @@
 "What's New in Specto" = "Novedades de Specto";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "Cuando está activado, Specto puede añadir un análisis de cola más completo, refinado de playlists con IA y explicaciones de letras.";
 "When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "Cuando está activado, puedes usar comandos en lenguaje natural, refinado de playlists con IA y explicaciones de letras.";
-"When off, navigating back from a playing video stops it instead of opening the floating player. The pop-out and full-view buttons still work." = "Si está desactivado, al volver desde un video en reproducción este se detiene en lugar de abrir el reproductor flotante. Los botones de extraer y vista completa siguen funcionando.";
 "Your Library" = "Tu biblioteca";
 "Your library is empty" = "Tu biblioteca está vacía";
 "YouTube" = "YouTube";
@@ -1123,3 +1120,13 @@
 "The Guest’s library was updated." = "Se actualizó la biblioteca del Invitado.";
 "The Guest’s library can’t be exported now, because its file on this Mac couldn’t be read." = "La biblioteca del Invitado no se puede exportar ahora porque no se pudo leer su archivo en este Mac.";
 "The connection dropped while “%@” was being created, so it may already be on YouTube. Specto won’t send it again. Check your playlists on YouTube, then add the Guest’s library again for the rest." = "La conexión se cortó mientras se creaba «%@», así que puede que ya esté en YouTube. Specto no volverá a enviarla. Revisa tus listas en YouTube y vuelve a añadir la biblioteca del Invitado para enviar el resto.";
+"When You Leave a Playing Video" = "Al salir de un video en reproducción";
+"Shrink into Player Bar" = "Reducir a la barra del reproductor";
+"Pop Out to a Window" = "Abrir en una ventana";
+"Choose what a playing video does when you leave its page: shrink into the player bar, pop out to a floating window, or stop." = "Elige qué hace un video en reproducción cuando sales de su página: reducirse a la barra del reproductor, abrirse en una ventana flotante o detenerse.";
+"In the player bar, click the video to go back to it. A paused video stops when you leave its page. The pop-out and full-view buttons work with any choice." = "En la barra del reproductor, haz clic en el video para volver a él. Un video en pausa se detiene al salir de su página. Los botones de extraer y vista completa funcionan con cualquier opción.";
+"Return to Video" = "Volver al video";
+"Close Video" = "Cerrar video";
+"Video in Player Bar" = "Video en la barra del reproductor";
+"Keep Watching Anywhere" = "Sigue viendo desde cualquier lugar";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Sal de un video en reproducción y seguirá aquí, en la barra del reproductor. Haz clic en él para volver al video. En Ajustes › YouTube eliges si se reduce aquí, se abre en una ventana o se detiene.";
