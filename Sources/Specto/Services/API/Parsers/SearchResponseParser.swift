@@ -192,13 +192,20 @@ private extension SearchResponseParser {
         into accumulator: inout ParseAccumulator
     ) {
         let endpoints = Self.cardEndpointCandidates(from: card)
-        if let item = Self.parseItemRenderer(card, endpointCandidates: endpoints) {
-            accumulator.append(item)
+        let cardItem = Self.parseItemRenderer(card, endpointCandidates: endpoints)
+        if let cardItem {
+            accumulator.append(cardItem)
         }
 
         if let contents = card["contents"] as? [[String: Any]] {
+            let firstNested = accumulator.items.count
             for content in contents {
                 Self.parseContainer(content, into: &accumulator)
+            }
+            if case let .artist(artist) = cardItem {
+                for index in firstNested ..< accumulator.items.count {
+                    accumulator.items[index] = Self.item(accumulator.items[index], onCardOf: artist)
+                }
             }
         }
 

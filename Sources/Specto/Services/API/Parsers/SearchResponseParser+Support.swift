@@ -10,6 +10,47 @@ extension SearchResponseParser {
             .filter { !$0.isEmpty }
     }
 
+    /// The item with the artist of the card it sits on, when it names none of
+    /// its own.
+    ///
+    /// An artist's card lists that artist's songs and releases without the
+    /// name the card already shows: a song reads "Song • 5:38", a release
+    /// "EP • 2026". Left as they come, those rows show no artist and offer no
+    /// way to the artist's page. The card's artist is one of a song's artists
+    /// and not always the only one: a song made with others names them all in
+    /// the plain results, and here it gets this one. Verified with
+    /// api-explorer on five signed-out searches, December 2026.
+    static func item(_ item: SearchResultItem, onCardOf cardArtist: Artist) -> SearchResultItem {
+        let artist = Artist(id: cardArtist.id, name: cardArtist.name, profileKind: cardArtist.profileKind)
+        func credited(_ song: Song) -> Song {
+            song.replacingDisplayMetadata(title: song.title, artists: [artist], thumbnailURL: song.thumbnailURL)
+        }
+        func credited(_ album: Album) -> Album {
+            Album(
+                id: album.id,
+                title: album.title,
+                artists: [artist],
+                thumbnailURL: album.thumbnailURL,
+                year: album.year,
+                trackCount: album.trackCount,
+                libraryTargetId: album.libraryTargetId
+            )
+        }
+
+        switch item {
+        case let .song(song) where song.artists.isEmpty:
+            return .song(credited(song))
+        case let .video(song) where song.artists.isEmpty:
+            return .video(credited(song))
+        case let .album(album) where album.artists?.isEmpty ?? true:
+            return .album(credited(album))
+        case let .audiobook(album) where album.artists?.isEmpty ?? true:
+            return .audiobook(credited(album))
+        default:
+            return item
+        }
+    }
+
     static func descriptionText(from renderer: [String: Any]) -> String? {
         guard let description = renderer["description"] as? [String: Any],
               let runs = description["runs"] as? [[String: Any]]

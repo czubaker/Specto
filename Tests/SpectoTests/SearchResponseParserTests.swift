@@ -223,6 +223,40 @@ struct SearchResponseParserTests {
         #expect(response.videos.allSatisfy { $0.hasVideo != true })
     }
 
+    @Test("Songs and releases on an artist's card take that artist when they name none")
+    func artistCardCreditsItsUncreditedItems() throws {
+        let data = Self.makeTopCardData(cardSubtitle: "Artist", cardBrowseId: "UCcard-artist")
+
+        let response = SearchResponseParser.parse(data)
+
+        #expect(response.artists.map(\.id) == ["UCcard-artist"])
+        #expect(response.songs.map(\.videoId) == ["card-song-1", "card-song-2"])
+        let first = try #require(response.songs.first)
+        #expect(first.artists.map(\.id) == ["UCcard-artist"])
+        #expect(first.artistsDisplay == "Card Artist")
+        #expect(first.duration == 338)
+        // The card's own line ("69M monthly audience") belongs to the card, not to the credit.
+        #expect(first.artists.first?.subtitle == nil)
+        // A song that names its artists keeps them.
+        #expect(response.songs.last?.artistsDisplay == "Other Artist")
+        #expect(response.albums.map(\.id) == ["MPREcard-release"])
+        #expect(response.albums.first?.artistsDisplay == "Card Artist")
+        #expect(response.albums.first?.year == "2026")
+    }
+
+    @Test("A card that is not an artist's leaves its items as they come")
+    func otherCardsLeaveUncreditedItemsAlone() throws {
+        let data = Self.makeTopCardData(cardSubtitle: "Video", cardBrowseId: nil)
+
+        let response = SearchResponseParser.parse(data)
+
+        #expect(response.videos.map(\.videoId) == ["card-video"])
+        let first = try #require(response.songs.first)
+        #expect(first.videoId == "card-song-1")
+        #expect(first.artists.isEmpty)
+        #expect(response.albums.first?.artists == nil)
+    }
+
     @Test("Multi-row second subtitles contribute semantic metadata")
     func multiRowSecondSubtitleParses() {
         let response = SearchResponseParser.parse(Self.makeSecondSubtitleVideoData())

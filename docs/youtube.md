@@ -106,7 +106,15 @@ YouTube is mid-migration between renderer generations (June 2026):
 
 - Search videos/channels: legacy `videoRenderer` / `channelRenderer`
 - Watch-next, channel pages, playlists, playlist search: `lockupViewModel`
-- Destination feeds: `videoCardRenderer` / `gridVideoRenderer`
+- Destination feeds: `videoRenderer` inside `richItemRenderer`; the Gaming
+  destination's shelves (`horizontalCardListRenderer`) serve
+  `videoCardRenderer` (signed out, December 2026)
+
+A `videoCardRenderer` has its own fields: the channel is in `bylineText`
+(a run with a `browseEndpoint`), and views and date come as one line in
+`metadataText`, `"196M views · 1 year ago"` (`"1.3M views · Streamed 5 months
+ago"` for a past stream). It has no `ownerText`, `shortBylineText`,
+`viewCountText` or `publishedTimeText`.
 
 `YouTubeItemParser` handles all of them; `YouTubeFeedParser.collect`
 walks responses recursively so container reshuffles don't break feeds.
