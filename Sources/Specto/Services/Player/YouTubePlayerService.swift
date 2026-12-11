@@ -2091,7 +2091,7 @@ extension YouTubePlayerService {
         self.switchCaptionTrack(to: languageCode)
     }
 
-    /// Switches caption tracks without the haptic (nil turns captions off).
+    /// Switches caption tracks (nil turns captions off).
     func switchCaptionTrack(to languageCode: String?) {
         self.activeCaptionLanguageCode = languageCode
         self.captionSelectionHeldUntil = Date().addingTimeInterval(Self.captionSelectionHold)
@@ -2107,12 +2107,12 @@ extension YouTubePlayerService {
 
     /// Switches the current video to an audio track (original or a dub).
     func selectAudioTrack(id: String) {
-        guard self.switchAudioTrack(to: id) else { return }
+        self.switchAudioTrack(to: id)
     }
 
-    /// Switches audio tracks without the haptic: the user's pick and a
-    /// channel's saved choice both go through here. False when the video has
-    /// no such track or an ad is playing.
+    /// Switches audio tracks: the user's pick and a channel's saved choice
+    /// both go through here. False when the video has no such track or an ad
+    /// is playing.
     @discardableResult
     func switchAudioTrack(to id: String) -> Bool {
         guard !self.isShowingAd, self.audioTracks.contains(where: { $0.id == id }) else { return false }

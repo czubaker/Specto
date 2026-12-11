@@ -209,7 +209,8 @@ struct PlayerBarVolumeSlider: View {
                     self.isDragging = true
                     self.onEditingChanged(true)
                 }
-                self.set(Double(fraction(drag.location)), isGesture: true)
+                // A press alone is a click: only a drag that moved taps at an end.
+                self.set(Double(fraction(drag.location)), isGesture: drag.translation != .zero)
             }
             .onEnded { _ in
                 self.endDragIfNeeded()
