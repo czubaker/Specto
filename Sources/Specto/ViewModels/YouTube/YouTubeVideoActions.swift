@@ -212,11 +212,6 @@ struct YouTubeSaveOptions: Equatable {
     /// The user's playlists, in YouTube's order, without Watch Later.
     let playlists: [AddToPlaylistOption]
 
-    init(isInWatchLater: Bool?, playlists: [AddToPlaylistOption]) {
-        self.isInWatchLater = isInWatchLater
-        self.playlists = playlists
-    }
-
     /// Splits Watch Later off a dialog, which lists it first, though not
     /// always and possibly twice.
     init(_ menu: AddToPlaylistMenu) {
