@@ -1129,7 +1129,7 @@
 "Close Video" = "Закрыць відэа";
 "Video in Player Bar" = "Відэа ў панэлі прайгравальніка";
 "Keep Watching Anywhere" = "Глядзіце дзе заўгодна";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Сыдзіце з відэа, якое грае, і яно будзе ісці далей тут, у панэлі прайгравальніка. Націсніце на яго, каб вярнуцца да відэа. У наладах › YouTube можна выбраць, ці згортваецца яно сюды, ці адкрываецца ў асобным акне, ці спыняецца.";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video." = "Сыдзіце з відэа, якое грае, і яно будзе ісці далей тут, у панэлі прайгравальніка. Націсніце на яго, каб вярнуцца да відэа. У наладах › YouTube можна выбраць, ці згортваецца яно сюды, ці адкрываецца ў асобным акне, ці спыняецца. Націсніце на панэль правай кнопкай, каб дадаць «Закрыць відэа».";
 "Lighter Video Player (Experimental)" = "Лягчэйшы прайгравальнік відэа (эксперыментальны)";
 "Takes effect with the next video you open." = "Дзейнічае з наступнага відэа, якое вы адкрыеце.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Выкарыстоўвае ўбудаваны прайгравальнік YouTube, якому патрэбна менш памяці і які запускаецца хутчэй. Некаторыя відэа адкрываюцца на поўнай старонцы YouTube.";

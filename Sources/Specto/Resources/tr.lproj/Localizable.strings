@@ -1129,7 +1129,7 @@
 "Close Video" = "Videoyu Kapat";
 "Video in Player Bar" = "Oynatıcı Çubuğundaki Video";
 "Keep Watching Anywhere" = "Her Yerde İzlemeye Devam Edin";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Oynatılan bir videodan ayrıldığınızda video burada, oynatıcı çubuğunda oynamaya devam eder. Videoya dönmek için üzerine tıklayın. Buraya küçülmesini, bir pencerede açılmasını veya durmasını Ayarlar › YouTube'dan seçebilirsiniz.";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video." = "Oynatılan bir videodan ayrıldığınızda video burada, oynatıcı çubuğunda oynamaya devam eder. Videoya dönmek için üzerine tıklayın. Buraya küçülmesini, bir pencerede açılmasını veya durmasını Ayarlar › YouTube'dan seçebilirsiniz. “Videoyu Kapat” düğmesini eklemek için çubuğa sağ tıklayın.";
 "Lighter Video Player (Experimental)" = "Daha Hafif Video Oynatıcı (Deneysel)";
 "Takes effect with the next video you open." = "Açtığınız sonraki videodan itibaren geçerli olur.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "YouTube’un gömülü oynatıcısını kullanır; bu oynatıcı daha az bellek gerektirir ve daha hızlı başlar. Bazı videolar tam YouTube sayfasında oynatılır.";

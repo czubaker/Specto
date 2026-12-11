@@ -1129,7 +1129,7 @@
 "Close Video" = "Fechar vídeo";
 "Video in Player Bar" = "Vídeo na barra do reprodutor";
 "Keep Watching Anywhere" = "Continue a ver em qualquer lado";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Saia de um vídeo em reprodução e ele continua aqui, na barra do reprodutor. Clique nele para voltar ao vídeo. Em Ajustes › YouTube escolhe se ele se reduz aqui, se destaca para uma janela ou para.";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video." = "Saia de um vídeo em reprodução e ele continua aqui, na barra do reprodutor. Clique nele para voltar ao vídeo. Em Ajustes › YouTube escolhe se ele se reduz aqui, se destaca para uma janela ou para. Clique com o botão direito na barra para adicionar «Fechar vídeo».";
 "Lighter Video Player (Experimental)" = "Reprodutor de vídeo mais leve (experimental)";
 "Takes effect with the next video you open." = "Aplica-se ao próximo vídeo que abrir.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Usa o reprodutor incorporado do YouTube, que precisa de menos memória e começa mais depressa. Alguns vídeos voltam à página completa do YouTube.";

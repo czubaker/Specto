@@ -1129,7 +1129,7 @@
 "Close Video" = "Zamknij film";
 "Video in Player Bar" = "Film na pasku odtwarzacza";
 "Keep Watching Anywhere" = "Oglądaj dalej w dowolnym miejscu";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Opuść odtwarzany film, a będzie grał dalej tutaj, na pasku odtwarzacza. Kliknij go, aby wrócić do filmu. W Ustawieniach › YouTube wybierzesz, czy zmniejsza się tutaj, wysuwa do okna, czy zatrzymuje.";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video." = "Opuść odtwarzany film, a będzie grał dalej tutaj, na pasku odtwarzacza. Kliknij go, aby wrócić do filmu. W Ustawieniach › YouTube wybierzesz, czy zmniejsza się tutaj, wysuwa do okna, czy zatrzymuje. Kliknij pasek prawym przyciskiem, aby dodać „Zamknij film”.";
 "Lighter Video Player (Experimental)" = "Lżejszy odtwarzacz wideo (eksperymentalny)";
 "Takes effect with the next video you open." = "Działa od następnego filmu, który otworzysz.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Używa osadzonego odtwarzacza YouTube, który potrzebuje mniej pamięci i szybciej startuje. Niektóre filmy wracają do pełnej strony YouTube.";

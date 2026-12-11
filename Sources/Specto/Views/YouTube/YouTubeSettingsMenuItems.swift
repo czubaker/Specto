@@ -75,6 +75,12 @@ struct YouTubeSettingsMenuItem: View {
                 isFloating: player.surfaceLocation == .floating,
                 isFullscreenOrTransitioning: player.isWindowFullscreen
             ))
+        case .closeVideo:
+            Button {
+                player.stop()
+            } label: {
+                Label(String(localized: "Close Video"), systemImage: "xmark")
+            }
         case .queue:
             Toggle(isOn: Binding(get: { player.showsQueue }, set: { player.showsQueue = $0 })) {
                 Label(String(localized: "Show Queue"), systemImage: "list.bullet")

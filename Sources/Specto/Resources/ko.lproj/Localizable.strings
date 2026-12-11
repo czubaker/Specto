@@ -1129,7 +1129,7 @@
 "Close Video" = "비디오 닫기";
 "Video in Player Bar" = "플레이어 막대의 비디오";
 "Keep Watching Anywhere" = "어디서나 계속 시청";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "재생 중인 비디오에서 나가도 여기 플레이어 막대에서 계속 재생됩니다. 클릭하면 비디오로 돌아갑니다. 설정 › YouTube에서 여기로 축소할지, 윈도우로 팝아웃할지, 중지할지 선택할 수 있습니다.";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video." = "재생 중인 비디오에서 나가도 여기 플레이어 막대에서 계속 재생됩니다. 클릭하면 비디오로 돌아갑니다. 설정 › YouTube에서 여기로 축소할지, 윈도우로 팝아웃할지, 중지할지 선택할 수 있습니다. 막대를 오른쪽 클릭하면 ‘비디오 닫기’를 추가할 수 있습니다.";
 "Lighter Video Player (Experimental)" = "더 가벼운 비디오 플레이어(실험적)";
 "Takes effect with the next video you open." = "다음에 여는 비디오부터 적용됩니다.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "YouTube의 임베드 플레이어를 사용하여 메모리를 덜 쓰고 더 빨리 시작합니다. 일부 비디오는 전체 YouTube 페이지에서 재생됩니다.";

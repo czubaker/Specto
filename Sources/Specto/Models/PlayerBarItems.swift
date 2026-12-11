@@ -157,6 +157,9 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
     case audioTrack
     case floatOnTop
     case pictureInPicture
+    /// Stops the video shrunk into the bar or popped out to a window
+    /// (ADR-0073); hidden on its watch page.
+    case closeVideo
     case queue
     case sleepTimer
     case space
@@ -198,6 +201,7 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
         case .audioTrack: String(localized: "Audio track")
         case .floatOnTop: String(localized: "Float on Top")
         case .pictureInPicture: String(localized: "Picture in Picture")
+        case .closeVideo: String(localized: "Close Video")
         case .queue: String(localized: "Queue")
         case .sleepTimer: String(localized: "Sleep Timer")
         case .space: String(localized: "Space")
@@ -234,6 +238,7 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
         case .audioTrack: "waveform"
         case .floatOnTop: "pin"
         case .pictureInPicture: "pip.enter"
+        case .closeVideo: "xmark"
         case .queue: "list.bullet"
         case .sleepTimer: "moon.zzz"
         case .space: "square.dashed"
@@ -278,7 +283,7 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
              .volume, .airPlay, .sleepTimer:
             .playback
         case .captions, .settingsMenu, .quality, .playbackSpeed, .audioTrack: .videoSettings
-        case .fullView, .floatOnTop, .pictureInPicture, .queue: .panels
+        case .fullView, .floatOnTop, .pictureInPicture, .closeVideo, .queue: .panels
         case .space, .flexibleSpace: .spacing
         }
     }
@@ -291,6 +296,12 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
             .trailing: [.fullView, .watchLater, .airPlay, .captions, .settingsMenu, .floatOnTop, .pictureInPicture],
             .settingsMenu: [.audioTrack, .playbackSpeed, .quality],
         ]
+    }
+
+    /// Whether Close Video shows: wherever the video plays but its watch page,
+    /// where leaving the page is how it stops or shrinks.
+    static func showsCloseVideo(surfaceLocation: YouTubePlayerService.SurfaceLocation) -> Bool {
+        surfaceLocation != .inline
     }
 
     /// Whether the item is a details block whose two lines the user picks.

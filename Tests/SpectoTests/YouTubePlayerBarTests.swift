@@ -224,6 +224,36 @@ struct YouTubePlayerBarTests {
         )
     }
 
+    @Test("Close Video is an item of its own: off the standard bar, beside Picture in Picture in the palette")
+    func closeVideoItem() throws {
+        let item = YouTubePlayerBarItem.closeVideo
+        #expect(item.category == .panels)
+        #expect(item.systemImage == "xmark")
+        #expect(!item.isRepeatable)
+        #expect(item.allowedAreas.isSuperset(of: [.leading, .center, .trailing, .settingsMenu]))
+
+        // Not on anyone's bar until they add it.
+        let standard = PlayerBarConfiguration<YouTubePlayerBarItem>.standard
+        #expect(!standard.contains(item))
+        #expect(standard.paletteItems.contains(item))
+
+        // Added, it's saved and read back.
+        var layout = standard
+        let added = layout.add(item, to: .trailing)
+        #expect(added)
+        let data = try JSONEncoder().encode(layout)
+        let decoded = try JSONDecoder().decode(PlayerBarConfiguration<YouTubePlayerBarItem>.self, from: data)
+        #expect(decoded.items(in: .trailing).last == item)
+    }
+
+    @Test("Close Video shows wherever the video plays but its own watch page")
+    func closeVideoVisibility() {
+        #expect(YouTubePlayerBarItem.showsCloseVideo(surfaceLocation: .playerBar))
+        #expect(YouTubePlayerBarItem.showsCloseVideo(surfaceLocation: .floating))
+        #expect(YouTubePlayerBarItem.showsCloseVideo(surfaceLocation: .none))
+        #expect(!YouTubePlayerBarItem.showsCloseVideo(surfaceLocation: .inline))
+    }
+
     @Test("Every item's symbol exists, so the palette and the seek buttons draw")
     func itemSymbolsExist() {
         for item in YouTubePlayerBarItem.allCases {
