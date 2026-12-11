@@ -7,6 +7,19 @@
         <language>en</language>
 
         <item>
+            <title>Version 1.8.0</title>
+            <sparkle:releaseNotesLink>https://github.com/czubaker/Specto/releases/tag/1.8.0</sparkle:releaseNotesLink>
+            <pubDate>Fri, 11 Dec 2026 14:58:17 +0000</pubDate>
+            <enclosure
+                url="https://github.com/czubaker/Specto/releases/download/1.8.0/Specto-1.8.0.dmg"
+                sparkle:version="13"
+                sparkle:shortVersionString="1.8.0"
+                length="31867670"
+                type="application/octet-stream"
+                sparkle:edSignature="wJExXY/zDSBHHfPIvBCoJsRbXU+hQctppnQ+k8ppxYYSL+6xraLkvFqWzn77ADCj1B9F9Kw7bjF6J2W5RfNsAQ=="/>
+            <sparkle:minimumSystemVersion>15.4</sparkle:minimumSystemVersion>
+        </item>
+        <item>
             <title>Version 1.7.0</title>
             <sparkle:releaseNotesLink>https://github.com/czubaker/Specto/releases/tag/1.7.0</sparkle:releaseNotesLink>
             <pubDate>Fri, 11 Dec 2026 04:09:20 +0000</pubDate>
