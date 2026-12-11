@@ -329,13 +329,33 @@ extension YouTubeWatchWebView {
 }
 
 extension YouTubeWatchWebView {
+    /// Whether a subframe of the watch page may load `url`.
+    ///
+    /// A live stream's watch page embeds YouTube's own chat as a `/live_chat`
+    /// (or `/live_chat_replay`) iframe: a second YouTube document that polls
+    /// and renders chat inside the hidden page. Specto's chat panel reads the
+    /// same messages from the API, so that iframe only costs memory, CPU and
+    /// a duplicate poll. Every other subframe loads as before.
+    static func subframeNavigationPolicy(for url: URL?) -> WKNavigationActionPolicy {
+        guard let url,
+              let host = url.host?.lowercased(),
+              host == "youtube.com" || host.hasSuffix(".youtube.com"),
+              url.path.hasPrefix("/live_chat")
+        else { return .allow }
+        return .cancel
+    }
+
     func decideNavigationPolicy(
         webView: WKWebView,
         navigationAction: WKNavigationAction,
         decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void
     ) {
         guard navigationAction.targetFrame?.isMainFrame == true else {
-            decisionHandler(.allow)
+            decisionHandler(
+                navigationAction.targetFrame == nil
+                    ? .allow
+                    : Self.subframeNavigationPolicy(for: navigationAction.request.url)
+            )
             return
         }
 
