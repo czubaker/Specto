@@ -1134,3 +1134,5 @@
 "Lighter Video Player (Experimental)" = "Lehčí přehrávač videa (experimentální)";
 "Takes effect with the next video you open." = "Projeví se u dalšího videa, které otevřete.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Používá vložený přehrávač YouTube, který potřebuje méně paměti a spouští se rychleji. Některá videa se přehrají na plné stránce YouTube.";
+"Channel Filters" = "Filtry kanálu";
+"On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Na kanálu s členstvím zobrazte jen jeho videa pro členy, nebo jen ta veřejná. Všechna uvidíte, když filtr vyberete znovu.";

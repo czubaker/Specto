@@ -150,14 +150,30 @@ struct YouTubeChannelSortOption: Hashable, Identifiable {
     }
 }
 
+// MARK: - YouTubeChannelFilterOption
+
+/// A filter a channel tab offers beside its sorts, such as Members only or
+/// Public. Picking one reloads the tab through its continuation; picking the
+/// selected one takes the filter off again.
+struct YouTubeChannelFilterOption: Hashable, Identifiable {
+    let title: String
+    let continuation: String?
+    let isSelected: Bool
+
+    var id: String {
+        self.title
+    }
+}
+
 // MARK: - YouTubeChannelTabPage
 
-/// A page of a channel tab: its videos, Shorts, or playlists, the sorts it
-/// offers, and the token for the next page.
+/// A page of a channel tab: its videos, Shorts, or playlists, the sorts and
+/// filters it offers, and the token for the next page.
 struct YouTubeChannelTabPage: Hashable {
     var videos: [YouTubeVideo] = []
     var shorts: [YouTubeVideo] = []
     var playlists: [YouTubePlaylist] = []
     var sortOptions: [YouTubeChannelSortOption] = []
+    var filterOptions: [YouTubeChannelFilterOption] = []
     var continuation: String?
 }

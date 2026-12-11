@@ -684,7 +684,13 @@ final class MockYouTubeClient: YouTubeClientProtocol {
         return self.channelTabPages[params] ?? YouTubeChannelTabPage()
     }
 
+    /// Runs while a `getChannelTabContinuation` call is on its way, before it answers or fails.
+    var beforeChannelTabContinuationReturn: (@MainActor (String) async -> Void)?
+
     func getChannelTabContinuation(_ continuation: String) async throws -> YouTubeChannelTabPage {
+        if let beforeChannelTabContinuationReturn {
+            await beforeChannelTabContinuationReturn(continuation)
+        }
         if let error {
             throw error
         }

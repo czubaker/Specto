@@ -1132,3 +1132,5 @@
 "Lighter Video Player (Experimental)" = "更轻量的视频播放器（实验性）";
 "Takes effect with the next video you open." = "从你打开的下一个视频开始生效。";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "使用 YouTube 的嵌入式播放器，占用内存更少，启动更快。部分视频会改用完整的 YouTube 页面播放。";
+"Channel Filters" = "频道过滤条件";
+"On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "在提供会员资格的频道上，可以只显示会员视频，或只显示公开视频。再次选择该过滤条件即可查看全部视频。";

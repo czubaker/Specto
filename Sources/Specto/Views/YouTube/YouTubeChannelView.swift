@@ -87,16 +87,14 @@ struct YouTubeChannelView: View {
                 if detail.tabs.count > 1 {
                     HStack(spacing: 12) {
                         self.tabPicker(detail.tabs)
-                        if let sortOptions = self.selectedTabSortOptions {
-                            self.sortPicker(sortOptions)
-                        }
+                        self.sortAndFilterMenus
                     }
-                } else if let sortOptions = self.selectedTabSortOptions {
+                } else if self.selectedTabSortOptions != nil || self.selectedTabFilterOptions != nil {
                     // A channel with one section has no chips, but its sorts
-                    // still apply.
+                    // and filters still apply.
                     HStack {
                         Spacer()
-                        self.sortPicker(sortOptions)
+                        self.sortAndFilterMenus
                     }
                 }
 
@@ -137,6 +135,28 @@ struct YouTubeChannelView: View {
               let options = self.viewModel.page(for: tab)?.sortOptions, !options.isEmpty
         else { return nil }
         return options
+    }
+
+    /// The filters the tab on screen offers (Members only, Public), on a
+    /// channel with memberships; shown after its sorts.
+    private var selectedTabFilterOptions: [YouTubeChannelFilterOption]? {
+        guard let tab = self.viewModel.selectedTab, tab.kind != .home,
+              let options = self.viewModel.page(for: tab)?.filterOptions, !options.isEmpty
+        else { return nil }
+        return options
+    }
+
+    /// The sort chip and, where the channel offers filters, the filter chip,
+    /// spaced like the chips beside them.
+    private var sortAndFilterMenus: some View {
+        HStack(spacing: 8) {
+            if let sortOptions = self.selectedTabSortOptions {
+                self.sortPicker(sortOptions)
+            }
+            if let filterOptions = self.selectedTabFilterOptions {
+                self.filterMenu(filterOptions)
+            }
+        }
     }
 
     @ViewBuilder
@@ -198,6 +218,35 @@ struct YouTubeChannelView: View {
         .accessibilityLabel(String(localized: "Sort Order"))
         .accessibilityValue(selectedTitle)
         .help(String(localized: "Sort Order"))
+    }
+
+    /// Members only, Public, as a pull-down chip named after the filter in
+    /// effect, and filled while one is. They're YouTube's own choices: one at
+    /// a time, and picking the one in effect takes it off again.
+    private func filterMenu(_ options: [YouTubeChannelFilterOption]) -> some View {
+        let selected = options.first(where: \.isSelected)
+        return Menu {
+            ForEach(options) { option in
+                Toggle(option.title, isOn: Binding(
+                    get: { option.isSelected },
+                    set: { _ in
+                        Task { await self.viewModel.selectFilter(option) }
+                    }
+                ))
+                .disabled(option.continuation == nil)
+            }
+        } label: {
+            ChipMenuLabel(
+                title: selected?.title ?? String(localized: "Filters"),
+                systemImage: "line.3.horizontal.decrease"
+            )
+        }
+        .chipMenuStyle(isActive: selected != nil)
+        .accessibilityLabel(String(localized: "Filters"))
+        .accessibilityValue(selected?.title ?? "")
+        .accessibilityAddTraits(selected != nil ? .isSelected : [])
+        .help(String(localized: "Filters"))
+        .tourAnchor(.channelFilters)
     }
 
     @ViewBuilder

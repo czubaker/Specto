@@ -1134,3 +1134,5 @@
 "Lighter Video Player (Experimental)" = "Lättare videospelare (experimentell)";
 "Takes effect with the next video you open." = "Gäller från nästa video du öppnar.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Använder YouTubes inbäddade spelare, som behöver mindre minne och startar snabbare. Vissa videor faller tillbaka på den fullständiga YouTube-sidan.";
+"Channel Filters" = "Kanalfilter";
+"On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "På en kanal med medlemskap visar du bara dess videor för medlemmar, eller bara de offentliga. Välj filtret igen för att se alla.";

@@ -1134,3 +1134,5 @@
 "Lighter Video Player (Experimental)" = "مشغّل فيديو أخف (تجريبي)";
 "Takes effect with the next video you open." = "يسري مع الفيديو التالي الذي تفتحه.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "يستخدم مشغّل YouTube المضمَّن، الذي يحتاج إلى ذاكرة أقل ويبدأ أسرع. تعود بعض الفيديوهات إلى صفحة YouTube الكاملة.";
+"Channel Filters" = "عوامل تصفية القناة";
+"On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "في قناة لديها عضويات، اعرض فيديوهاتها المخصصة للأعضاء فقط، أو فيديوهاتها العامة فقط. اختر عامل التصفية مرة أخرى لعرضها كلها.";

@@ -1134,3 +1134,5 @@
 "Lighter Video Player (Experimental)" = "Daha Hafif Video Oynatıcı (Deneysel)";
 "Takes effect with the next video you open." = "Açtığınız sonraki videodan itibaren geçerli olur.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "YouTube’un gömülü oynatıcısını kullanır; bu oynatıcı daha az bellek gerektirir ve daha hızlı başlar. Bazı videolar tam YouTube sayfasında oynatılır.";
+"Channel Filters" = "Kanal Filtreleri";
+"On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Kanal üyeliği olan bir kanalda yalnızca üyelere özel videoları ya da yalnızca herkese açık olanları gösterin. Hepsini görmek için filtreyi yeniden seçin.";
