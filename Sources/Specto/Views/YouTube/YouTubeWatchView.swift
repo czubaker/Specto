@@ -572,59 +572,27 @@ struct YouTubeWatchView: View {
                 YouTubePageRefresh.shared.store?.navigationPath.append(YouTubeRoute.channel(channelId: channelId))
             }
         } else if showsChannel || (showsSubscribers && channel.subscriberCountText != nil) || showsSubscribe {
-            HStack(spacing: 12) {
+            YouTubeWatchChannelRow {
                 if showsChannel {
-                    self.channelLink(channel, showsSubscribers: showsSubscribers)
+                    YouTubeWatchChannelInfo(channel: channel, showsSubscribers: showsSubscribers)
                 } else if showsSubscribers, let subscriberCountText = channel.subscriberCountText {
                     Text(subscriberCountText)
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
-
+            } actions: {
                 if showsSubscribe {
-                    self.subscribeButton
+                    // On Subscribe's inner side, so Subscribe keeps the row's end.
                     if let preference = self.viewModel.notificationPreference {
                         YouTubeNotificationBell(preference: preference) { option in
                             Task { await self.viewModel.setNotificationPreference(option) }
                         }
                     }
-                }
-
-                Spacer(minLength: 0)
-            }
-        }
-    }
-
-    private func channelLink(_ channel: YouTubeChannel, showsSubscribers: Bool) -> some View {
-        NavigationLink(value: YouTubeRoute.channel(channelId: channel.channelId)) {
-            HStack(spacing: 10) {
-                CachedAsyncImage(
-                    url: channel.thumbnailURL,
-                    targetSize: CGSize(width: 36, height: 36)
-                ) { image in
-                    image
-                        .resizable()
-                        .scaledToFill()
-                } placeholder: {
-                    Circle().fill(.quaternary)
-                }
-                .frame(width: 36, height: 36)
-                .clipShape(.circle)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(channel.name)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.primary)
-                    if showsSubscribers, let subscriberCountText = channel.subscriberCountText {
-                        Text(subscriberCountText)
-                            .font(.system(size: 11))
-                            .foregroundStyle(.secondary)
-                    }
+                    self.subscribeButton
                 }
             }
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
     }
 
     private var subscribeButton: some View {
