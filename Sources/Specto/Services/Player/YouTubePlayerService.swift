@@ -1163,7 +1163,6 @@ final class YouTubePlayerService {
         self.currentRating = newRating
         do {
             try await client.rateVideo(videoId: video.videoId, rating: newRating)
-            HapticService.toggle()
         } catch {
             self.logger.error("Failed to rate video: \(error.localizedDescription)")
             self.currentRating = previous
@@ -1198,7 +1197,6 @@ extension YouTubePlayerService {
             } else {
                 try await client.addToWatchLater(videoId: video.videoId)
             }
-            HapticService.toggle()
             return true
         } catch {
             self.logger.error("Failed to edit Watch Later: \(error.localizedDescription)")
@@ -2091,7 +2089,6 @@ extension YouTubePlayerService {
     /// Selects a caption track (nil turns captions off).
     func selectCaptionTrack(languageCode: String?) {
         self.switchCaptionTrack(to: languageCode)
-        HapticService.toggle()
     }
 
     /// Switches caption tracks without the haptic (nil turns captions off).
@@ -2106,13 +2103,11 @@ extension YouTubePlayerService {
         self.currentQuality = level
         self.userPinnedQuality = level == "auto" ? nil : level
         self.playbackController.setQualityLevel(level)
-        HapticService.toggle()
     }
 
     /// Switches the current video to an audio track (original or a dub).
     func selectAudioTrack(id: String) {
         guard self.switchAudioTrack(to: id) else { return }
-        HapticService.toggle()
     }
 
     /// Switches audio tracks without the haptic: the user's pick and a
@@ -2134,7 +2129,6 @@ extension YouTubePlayerService {
         if self.currentVideo != nil {
             self.playbackController.setPlaybackRate(rate)
         }
-        HapticService.toggle()
     }
 
     /// Speeds to offer: the player's list, or a standard set before it loads,

@@ -365,7 +365,7 @@
 "Processing..." = "İşleniyor...";
 "Profile" = "Profil";
 "Profiles" = "Profiller";
-"Provide tactile feedback for actions on Force Touch trackpads" = "Force Touch izleme dörtgenlerindeki eylemler için dokunsal geri bildirim sağlar";
+"Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "Sürüklediğiniz bir sürgü sona ulaştığında ya da geri kaydırma yeterince ilerlediğinde Force Touch izleme dörtgenine hafifçe vurur. Tıklamalara ek vuruş eklenmez.";
 "Queue" = "Sıra";
 "Quick Access" = "Hızlı Erişim";
 "R&B" = "R&B";
@@ -529,6 +529,7 @@
 "View replies" = "Yanıtları görüntüle";
 "Vocal Booster" = "Vokal Yükseltici";
 "Volume" = "Ses";
+"Volume Slider" = "Ses Sürgüsü";
 "Volume Down" = "Sesi Azalt";
 "Volume Up" = "Sesi Artır";
 "Waiting for authorization…" = "Yetkilendirme bekleniyor…";
@@ -1061,7 +1062,7 @@
 "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Hesap olmadan Misafir olursunuz ve kitaplığınız bu Mac’te kalır. Bu menüden oturum açın, hesap değiştirin, kitaplığınızı taşıyın, görünümü değiştirin ve oynatıcı çubuğunu özelleştirin. Ayarlar › YouTube'da daha hafif bir video oynatıcıyı da deneyebilirsiniz.";
 "Settings" = "Ayarlar";
 "Your Player" = "Oynatıcınız";
-"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons. For videos, Save to Playlist starts with Watch Later." = "Buradan veya klavyenizin medya tuşlarıyla oynatın, duraklatın ve atlayın. Düğmelerini seçmek için çubuğa sağ tıklayın. Videolarda Çalma listesine kaydet, Daha Sonra İzle ile başlar.";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons, or put a volume slider right on it. For videos, Save to Playlist starts with Watch Later." = "Buradan veya klavyenizin medya tuşlarıyla oynatın, duraklatın ve atlayın. Düğmelerini seçmek ya da üzerine doğrudan bir ses sürgüsü koymak için çubuğa sağ tıklayın. Videolarda Çalma listesine kaydet, Daha Sonra İzle ile başlar.";
 "Play or pause" = "Oynat veya duraklat";
 "Space Bar" = "Boşluk Çubuğu";
 "History on This Mac" = "Bu Mac’teki Geçmiş";

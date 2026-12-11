@@ -104,7 +104,6 @@ private extension YouTubeVideoContextMenu {
         } else {
             self.youtubePlayer.addToQueue(self.video)
         }
-        HapticService.toggle()
     }
 }
 

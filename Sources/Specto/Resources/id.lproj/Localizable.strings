@@ -365,7 +365,7 @@
 "Processing..." = "Memproses...";
 "Profile" = "Profil";
 "Profiles" = "Profil";
-"Provide tactile feedback for actions on Force Touch trackpads" = "Berikan umpan balik haptik untuk tindakan di trackpad Force Touch";
+"Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "Mengetuk trackpad Force Touch saat penggeser yang Anda seret mencapai ujungnya, atau saat gesek untuk kembali sudah cukup jauh. Klik tidak menambah ketukan.";
 "Queue" = "Antrean";
 "Quick Access" = "Akses Cepat";
 "R&B" = "R&B";
@@ -529,6 +529,7 @@
 "View replies" = "Lihat balasan";
 "Vocal Booster" = "Penguat Vokal";
 "Volume" = "Volume";
+"Volume Slider" = "Penggeser Volume";
 "Volume Down" = "Volume Turun";
 "Volume Up" = "Volume Naik";
 "Waiting for authorization…" = "Menunggu otorisasi…";
@@ -1061,7 +1062,7 @@
 "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Tanpa akun, Anda adalah Tamu, dengan pustaka di Mac ini. Masuk, ganti akun, pindahkan pustaka, ubah tampilan, dan sesuaikan bilah pemutar dari menu ini. Di Pengaturan › YouTube, Anda juga dapat mencoba pemutar video yang lebih ringan.";
 "Settings" = "Pengaturan";
 "Your Player" = "Pemutar Anda";
-"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons. For videos, Save to Playlist starts with Watch Later." = "Putar, jeda, dan lewati di sini atau dengan tombol media keyboard Anda. Klik kanan bilah untuk memilih tombolnya. Untuk video, Simpan ke Playlist diawali dengan Tonton Nanti.";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons, or put a volume slider right on it. For videos, Save to Playlist starts with Watch Later." = "Putar, jeda, dan lewati di sini atau dengan tombol media keyboard Anda. Klik kanan bilah untuk memilih tombolnya, atau taruh penggeser volume langsung di bilah. Untuk video, Simpan ke Playlist diawali dengan Tonton Nanti.";
 "Play or pause" = "Putar atau jeda";
 "Space Bar" = "Spasi";
 "History on This Mac" = "Riwayat di Mac Ini";

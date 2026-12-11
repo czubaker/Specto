@@ -365,7 +365,7 @@
 "Processing..." = "Zpracování...";
 "Profile" = "Profil";
 "Profiles" = "Profily";
-"Provide tactile feedback for actions on Force Touch trackpads" = "Hmatová odezva na akce na trackpadech Force Touch";
+"Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "Ťukne do trackpadu Force Touch, když posuvník, který táhnete, dojede na konec, nebo když gesto zpět dojde dost daleko. Kliknutí žádné ťuknutí navíc nepřidají.";
 "Queue" = "Fronta";
 "Quick Access" = "Rychlý přístup";
 "R&B" = "R&B";
@@ -529,6 +529,7 @@
 "View replies" = "Zobrazit odpovědi";
 "Vocal Booster" = "Zesílení vokálů";
 "Volume" = "Hlasitost";
+"Volume Slider" = "Posuvník hlasitosti";
 "Volume Down" = "Snížit hlasitost";
 "Volume Up" = "Zvýšit hlasitost";
 "Waiting for authorization…" = "Čekání na autorizaci…";
@@ -1061,7 +1062,7 @@
 "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Bez účtu jste Host a vaše knihovna je v tomto Macu. V této nabídce se přihlásíte, přepnete účty, přesunete knihovnu, změníte vzhled a přizpůsobíte panel přehrávače. V Nastavení › YouTube si navíc můžete vyzkoušet lehčí přehrávač videa.";
 "Settings" = "Nastavení";
 "Your Player" = "Váš přehrávač";
-"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons. For videos, Save to Playlist starts with Watch Later." = "Přehrávejte, pozastavujte a přeskakujte zde nebo multimediálními klávesami. Klikněte na panel pravým tlačítkem a vyberte jeho tlačítka. U videí začíná Uložit do playlistu položkou Přehrát později.";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons, or put a volume slider right on it. For videos, Save to Playlist starts with Watch Later." = "Přehrávejte, pozastavujte a přeskakujte zde nebo multimediálními klávesami. Klikněte na panel pravým tlačítkem a vyberte jeho tlačítka, nebo si na něj dejte rovnou posuvník hlasitosti. U videí začíná Uložit do playlistu položkou Přehrát později.";
 "Play or pause" = "Přehrát nebo pozastavit";
 "Space Bar" = "Mezerník";
 "History on This Mac" = "Historie v tomto Macu";

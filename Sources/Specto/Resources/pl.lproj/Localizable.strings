@@ -365,7 +365,7 @@
 "Processing..." = "Przetwarzanie…";
 "Profile" = "Profil";
 "Profiles" = "Profile";
-"Provide tactile feedback for actions on Force Touch trackpads" = "Zapewniaj dotykową informację zwrotną dla działań na gładzikach Force Touch";
+"Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "Stuka w gładzik Force Touch, gdy przeciągany suwak dojdzie do końca albo gdy gest powrotu zajdzie dość daleko. Kliknięcia nie dostają dodatkowego stuknięcia.";
 "Queue" = "Kolejka";
 "Quick Access" = "Szybki dostęp";
 "R&B" = "R&B";
@@ -529,6 +529,7 @@
 "View replies" = "Zobacz odpowiedzi";
 "Vocal Booster" = "Wzmocnienie wokalu";
 "Volume" = "Głośność";
+"Volume Slider" = "Suwak głośności";
 "Volume Down" = "Ścisz";
 "Volume Up" = "Podgłośnij";
 "Waiting for authorization…" = "Oczekiwanie na autoryzację…";
@@ -1061,7 +1062,7 @@
 "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Bez konta jesteś Gościem, a Twoja biblioteka jest na tym Macu. W tym menu zalogujesz się, przełączysz konta, przeniesiesz bibliotekę, zmienisz wygląd i dostosujesz pasek odtwarzacza. W Ustawieniach › YouTube możesz też wypróbować lżejszy odtwarzacz wideo.";
 "Settings" = "Ustawienia";
 "Your Player" = "Twój odtwarzacz";
-"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons. For videos, Save to Playlist starts with Watch Later." = "Odtwarzaj, wstrzymuj i przewijaj tutaj lub klawiszami multimedialnymi. Kliknij pasek prawym przyciskiem, aby wybrać jego przyciski. Przy wideo lista Zapisz do playlisty zaczyna się od Obejrzyj później.";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons, or put a volume slider right on it. For videos, Save to Playlist starts with Watch Later." = "Odtwarzaj, wstrzymuj i przewijaj tutaj lub klawiszami multimedialnymi. Kliknij pasek prawym przyciskiem, aby wybrać jego przyciski albo umieścić na nim suwak głośności. Przy wideo lista Zapisz do playlisty zaczyna się od Obejrzyj później.";
 "Play or pause" = "Odtwórz lub wstrzymaj";
 "Space Bar" = "Spacja";
 "History on This Mac" = "Historia na tym Macu";

@@ -14,7 +14,6 @@ struct YouTubePlayerBarSeekButton: View {
     var body: some View {
         PlayerBarIconButton(
             action: {
-                HapticService.playback()
                 if self.isForward {
                     self.youtubePlayer.seekForward(by: Double(self.seconds))
                 } else {
@@ -60,7 +59,6 @@ struct YouTubePlayerBarVideoSkipButton: View {
     var body: some View {
         PlayerBarIconButton(
             action: {
-                HapticService.playback()
                 if self.isForward {
                     Task { await self.youtubePlayer.skipForward() }
                 } else {
@@ -90,7 +88,6 @@ struct YouTubePlayerBarShareButton: View {
         PlayerBarIconButton(
             action: {
                 guard let url else { return }
-                HapticService.toggle()
                 ShareContextMenu.showSharePicker(for: url)
             },
             accessibilityLabel: String(localized: "Share"),
@@ -117,7 +114,6 @@ struct YouTubePlayerBarQueueButton: View {
         let count = self.youtubePlayer.videoQueue.count
         PlayerBarIconButton(
             action: {
-                HapticService.toggle()
                 withAnimation(AppAnimation.standard) {
                     self.youtubePlayer.showsQueue.toggle()
                 }

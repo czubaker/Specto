@@ -375,7 +375,7 @@
 "Processing..." = "正在處理…";
 "Profile" = "個人資料";
 "Profiles" = "個人資料";
-"Provide tactile feedback for actions on Force Touch trackpads" = "在 Force Touch 觸控式軌跡板上為操作提供觸感回饋";
+"Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "拖移的滑桿到達盡頭，或返回滑動夠遠時，在 Force Touch 觸控式軌跡板上輕點一下。點按不會額外輕點。";
 "Queue" = "待播清單";
 "Quick Access" = "快速存取";
 "R&B" = "R&B";
@@ -543,6 +543,7 @@
 "View replies" = "查看回覆";
 "Vocal Booster" = "人聲增強";
 "Volume" = "音量";
+"Volume Slider" = "音量滑桿";
 "Volume Down" = "降低音量";
 "Volume Up" = "提高音量";
 "Waiting for authorization…" = "正在等待授權…";
@@ -1059,7 +1060,7 @@
 "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "不登入時，你是訪客，音樂庫儲存在此 Mac 上。在此選單中登入、切換帳號、遷移音樂庫、更改外觀，以及自訂播放列。也可以在「設定」›「YouTube」中試用更輕量的影片播放器。";
 "Settings" = "設定";
 "Your Player" = "你的播放器";
-"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons. For videos, Save to Playlist starts with Watch Later." = "在這裡或用鍵盤上的媒體鍵播放、暫停和略過。右鍵點按播放列可選擇其按鈕。影片的「儲存至播放清單」以「稍後觀看」開頭。";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons, or put a volume slider right on it. For videos, Save to Playlist starts with Watch Later." = "在這裡或用鍵盤上的媒體鍵播放、暫停和略過。右鍵點按播放列可選擇其按鈕，或直接在列上放一個音量滑桿。影片的「儲存至播放清單」以「稍後觀看」開頭。";
 "Play or pause" = "播放或暫停";
 "Space Bar" = "空白鍵";
 "History on This Mac" = "此 Mac 上的紀錄";

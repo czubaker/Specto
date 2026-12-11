@@ -373,7 +373,6 @@ final class YouTubeWatchViewModel {
                 self.likedComments.insert(comment.id)
                 self.dislikedComments.remove(comment.id)
             }
-            HapticService.toggle()
         } catch {
             guard generation == self.commentsGeneration else { return }
             self.logger.error("Failed to toggle comment like: \(error.localizedDescription)")
@@ -396,7 +395,6 @@ final class YouTubeWatchViewModel {
                 self.dislikedComments.insert(comment.id)
                 self.likedComments.remove(comment.id)
             }
-            HapticService.toggle()
         } catch {
             guard generation == self.commentsGeneration else { return }
             self.logger.error("Failed to toggle comment dislike: \(error.localizedDescription)")
@@ -496,12 +494,10 @@ final class YouTubeWatchViewModel {
             } else {
                 self.postedReplies[thread.id, default: []].append(reply)
             }
-            HapticService.success()
             return true
         } catch {
             guard generation == self.commentsGeneration else { return false }
             self.logger.error("Failed to post comment reply: \(error.localizedDescription)")
-            HapticService.error()
             return false
         }
     }
@@ -534,12 +530,10 @@ final class YouTubeWatchViewModel {
         do {
             try await self.client.postComment(text: trimmed, createCommentParams: params)
             guard generation == self.commentsGeneration else { return false }
-            HapticService.success()
             return true
         } catch {
             guard generation == self.commentsGeneration else { return false }
             self.logger.error("Failed to post comment: \(error.localizedDescription)")
-            HapticService.error()
             return false
         }
     }

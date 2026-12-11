@@ -137,18 +137,15 @@ struct YouTubePlayerBarSurfaceSlot: View {
     }
 
     private func returnToWatchPage() {
-        HapticService.toggle()
         self.youtubePlayer.returnToWatchPage()
     }
 
     private func popOut() {
         guard !self.youtubePlayer.isWindowFullscreen else { return }
-        HapticService.toggle()
         self.youtubePlayer.popOutToWindow()
     }
 
     private func close() {
-        HapticService.toggle()
         self.youtubePlayer.stop()
     }
 }

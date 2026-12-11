@@ -295,16 +295,12 @@ Remote command center integration for media key support:
 
 **File**: `Sources/Specto/Services/HapticService.swift`
 
-Provides tactile feedback on Macs with Force Touch trackpads:
+Taps Force Touch trackpads only during gestures that have no click of their own (ADR-0076). Buttons, menus, and an action's completion get none: the trackpad already clicks.
 
 | Feedback Type | Pattern | Used For |
 |---------------|---------|----------|
-| `.playbackAction` | `.generic` | Play, pause, skip |
-| `.toggle` | `.alignment` | Shuffle, repeat, like/dislike |
-| `.sliderBoundary` | `.levelChange` | Volume/seek at 0% or 100% |
-| `.navigation` | `.alignment` | Tab and source selection |
-| `.success` | `.generic` | Add to library, search submit |
-| `.error` | `.generic` | Action failures |
+| `.sliderBoundary` | `.levelChange` | A volume slider reaching 0% or 100% while dragged or scrolled |
+| `.swipeThreshold` | `.alignment` | A swipe back passing the point where letting go goes back |
 
 **Accessibility**: Respects user preference (Settings → General) and system "Reduce Motion" setting.
 

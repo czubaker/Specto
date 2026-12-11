@@ -365,7 +365,7 @@
 "Processing..." = "Apracoŭka...";
 "Profile" = "Profil";
 "Profiles" = "Profili";
-"Provide tactile feedback for actions on Force Touch trackpads" = "Taktylny vodhuk na dziejańni na trekpadach Force Touch";
+"Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "Stukaje ŭ trekpad Force Touch, kali paŭzunok, jaki vy ciahniecie, dachodzić da kraju abo svajp nazad zachodzić dosyć daloka. Pstryčki lišniaha stuku nie dajuć.";
 "Queue" = "Čarha";
 "Quick Access" = "Chutki dostup";
 "R&B" = "R&B";
@@ -529,6 +529,7 @@
 "View replies" = "Pakazać adkazy";
 "Vocal Booster" = "Uzmacnieńnie vakału";
 "Volume" = "Hučnaść";
+"Volume Slider" = "Paŭzunok hučnaści";
 "Volume Down" = "Pamienšyć hučnaść";
 "Volume Up" = "Pavialičyć hučnaść";
 "Waiting for authorization…" = "Čakańnie aŭtaryzacyi…";
@@ -1061,7 +1062,7 @@
 "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Biez ulikovaha zapisu vy — Hość, i vaša biblijateka na hetym Mac. Uvachodźcie, źmianiajcie ŭlikovyja zapisy, pieranoście biblijateku, źmianiajcie vyhlad i naładžvajcie panel prajhravalnika ŭ hetym mieniu. U naładach › YouTube taksama jość lahčejšy prajhravalnik videa, jaki možna pasprabavać.";
 "Settings" = "Nałady";
 "Your Player" = "Vaš prajhravalnik";
-"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons. For videos, Save to Playlist starts with Watch Later." = "Prajhravajcie, staŭcie na paŭzu i pieramykajcie treki tut abo multymiedyjnymi kłavišami. Naciśnicie na panel pravaj knopkaj, kab vybrać jaje knopki. Dla videa śpis «Zachavać u płej-list» pačynajecca z «Pahladzieć paźniej».";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons, or put a volume slider right on it. For videos, Save to Playlist starts with Watch Later." = "Prajhravajcie, staŭcie na paŭzu i pieramykajcie treki tut abo multymiedyjnymi kłavišami. Naciśnicie na panel pravaj knopkaj, kab vybrać jaje knopki, abo pastaŭcie paŭzunok hučnaści prosta na jaje. Dla videa śpis «Zachavać u płej-list» pačynajecca z «Pahladzieć paźniej».";
 "Play or pause" = "Prajhrać abo paŭza";
 "Space Bar" = "Prabieł";
 "History on This Mac" = "Historyja na hetym Mac";

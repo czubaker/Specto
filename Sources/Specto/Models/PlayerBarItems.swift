@@ -23,6 +23,8 @@ enum MusicPlayerBarItem: String, PlayerBarItemKind {
     case next
     case repeatMode
     case volume
+    /// A volume slider on the bar itself, beside the Volume button's popover.
+    case volumeSlider
     case lyrics
     case queue
     case video
@@ -45,6 +47,7 @@ enum MusicPlayerBarItem: String, PlayerBarItemKind {
         case .next: String(localized: "Next track")
         case .repeatMode: String(localized: "Repeat")
         case .volume: String(localized: "Volume")
+        case .volumeSlider: String(localized: "Volume Slider")
         case .lyrics: String(localized: "Lyrics")
         case .queue: String(localized: "Queue")
         case .video: String(localized: "Video")
@@ -69,6 +72,7 @@ enum MusicPlayerBarItem: String, PlayerBarItemKind {
         case .next: "forward.fill"
         case .repeatMode: "repeat"
         case .volume: "speaker.wave.2.fill"
+        case .volumeSlider: "speaker.wave.2"
         case .lyrics: "quote.bubble"
         case .queue: "list.bullet"
         case .video: "pip.enter"
@@ -94,11 +98,16 @@ enum MusicPlayerBarItem: String, PlayerBarItemKind {
         self == .artwork || self == .songInfo
     }
 
+    var isSlider: Bool {
+        self == .volumeSlider
+    }
+
     var category: PlayerBarItemCategory {
         switch self {
         case .artwork, .songInfo: .nowPlaying
         case .like, .dislike: .library
-        case .mixTracks, .airPlay, .shuffle, .previous, .playPause, .next, .repeatMode, .volume, .sleepTimer: .playback
+        case .mixTracks, .airPlay, .shuffle, .previous, .playPause, .next, .repeatMode, .volume, .volumeSlider, .sleepTimer:
+            .playback
         case .lyrics, .queue, .video, .miniPlayer: .panels
         case .space, .flexibleSpace: .spacing
         }
@@ -145,6 +154,8 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
     case skipBack60
     case skipForward60
     case volume
+    /// A volume slider on the bar itself, beside the Volume button's popover.
+    case volumeSlider
     case fullView
     case watchLater
     case saveToPlaylist
@@ -189,6 +200,7 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
         case .skipBack60: String(localized: "Back 1 minute")
         case .skipForward60: String(localized: "Forward 1 minute")
         case .volume: String(localized: "Volume")
+        case .volumeSlider: String(localized: "Volume Slider")
         case .fullView: String(localized: "Full view")
         case .watchLater: String(localized: "Watch Later")
         case .saveToPlaylist: String(localized: "Save to Playlist")
@@ -226,6 +238,7 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
              .skipBack15, .skipForward15, .skipBack60, .skipForward60:
             self.seekSymbol
         case .volume: "speaker.wave.2.fill"
+        case .volumeSlider: "speaker.wave.2"
         case .fullView: "arrow.up.left.and.arrow.down.right"
         case .watchLater: "clock"
         case .saveToPlaylist: "text.badge.plus"
@@ -254,7 +267,7 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
             // Only the detached video window shows it, on its bar or in the
             // gear menu.
             barAreas.union([.settingsMenu])
-        case .subscribeIcon, .volume, .settingsMenu, .space, .flexibleSpace:
+        case .subscribeIcon, .volume, .volumeSlider, .settingsMenu, .space, .flexibleSpace:
             barAreas
         default:
             // The pickers and the plain buttons can also be items of the gear
@@ -274,13 +287,17 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
         }
     }
 
+    var isSlider: Bool {
+        self == .volumeSlider
+    }
+
     var category: PlayerBarItemCategory {
         switch self {
         case .thumbnail, .channelAvatar, .videoInfo, .channelInfo: .nowPlaying
         case .subscribe, .subscribeIcon, .like, .dislike, .watchLater, .saveToPlaylist, .share: .library
         case .previousVideo, .skipBack, .playPause, .skipForward, .nextVideo, .skipBack5, .skipForward5,
              .skipBack10, .skipForward10, .skipBack15, .skipForward15, .skipBack60, .skipForward60,
-             .volume, .airPlay, .sleepTimer:
+             .volume, .volumeSlider, .airPlay, .sleepTimer:
             .playback
         case .captions, .settingsMenu, .quality, .playbackSpeed, .audioTrack: .videoSettings
         case .fullView, .floatOnTop, .pictureInPicture, .closeVideo, .queue: .panels

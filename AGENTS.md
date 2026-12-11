@@ -46,6 +46,7 @@ Project rules that differ from standard Swift/SwiftUI conventions and aren't mec
 |-------|-----|-----|
 | `.background(.ultraThinMaterial)` | `compatGlass(...)` helpers in `LiquidGlassCompat.swift`, or `.glassEffect()` behind `#available(macOS 26.0, *)` | Liquid Glass on macOS 26 with a macOS 15 fallback |
 | Force unwraps (`!`) | Optional handling or `guard` | Project policy |
+| `HapticService` on a click, menu item or completion | Haptics only during gestures with no click of their own (a slider reaching its end, swipe back) | The trackpad already clicks; a second tick repeats it late (ADR-0076) |
 
 - Mark `@Observable` classes with `@MainActor`.
 - Write new unit tests with Swift Testing (`@Test`, `#expect`).

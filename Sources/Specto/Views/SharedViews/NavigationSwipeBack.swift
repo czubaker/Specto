@@ -531,7 +531,7 @@ private struct NavigationSwipeIndicator: View {
             .animation(AppAnimation.quick, value: self.isArmed)
             .onChange(of: self.isArmed) { _, isArmed in
                 if isArmed {
-                    HapticService.navigation()
+                    HapticService.swipeThreshold()
                 }
             }
     }

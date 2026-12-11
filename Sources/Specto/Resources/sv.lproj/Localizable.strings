@@ -365,7 +365,7 @@
 "Processing..." = "Bearbetar…";
 "Profile" = "Profil";
 "Profiles" = "Profiler";
-"Provide tactile feedback for actions on Force Touch trackpads" = "Ge taktil feedback för åtgärder på Force Touch-styrplattor";
+"Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "Knackar på Force Touch-styrplattan när ett reglage du drar når sitt slut eller när ett svep tillbaka går tillräckligt långt. Klick får ingen extra knackning.";
 "Queue" = "Kö";
 "Quick Access" = "Snabbåtkomst";
 "R&B" = "R&B";
@@ -529,6 +529,7 @@
 "View replies" = "Visa svar";
 "Vocal Booster" = "Röstförstärkare";
 "Volume" = "Volym";
+"Volume Slider" = "Volymreglage";
 "Volume Down" = "Sänk volym";
 "Volume Up" = "Höj volym";
 "Waiting for authorization…" = "Väntar på auktorisering…";
@@ -1061,7 +1062,7 @@
 "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Utan konto är du Gäst, med ditt bibliotek på den här Macen. Logga in, byt konto, flytta ditt bibliotek, ändra utseendet och anpassa spelarfältet i den här menyn. Under Inställningar › YouTube kan du också prova en lättare videospelare.";
 "Settings" = "Inställningar";
 "Your Player" = "Din spelare";
-"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons. For videos, Save to Playlist starts with Watch Later." = "Spela, pausa och hoppa över här eller med tangentbordets mediatangenter. Högerklicka på fältet för att välja dess knappar. För videor börjar Spara i spellista med Titta senare.";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons, or put a volume slider right on it. For videos, Save to Playlist starts with Watch Later." = "Spela, pausa och hoppa över här eller med tangentbordets mediatangenter. Högerklicka på fältet för att välja dess knappar eller lägga ett volymreglage direkt på det. För videor börjar Spara i spellista med Titta senare.";
 "Play or pause" = "Spela eller pausa";
 "Space Bar" = "Mellanslag";
 "History on This Mac" = "Historik på den här Macen";

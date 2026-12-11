@@ -365,7 +365,7 @@
 "Processing..." = "Апрацоўка...";
 "Profile" = "Профіль";
 "Profiles" = "Профілі";
-"Provide tactile feedback for actions on Force Touch trackpads" = "Тактыльны водгук на дзеянні на трэкпадах Force Touch";
+"Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "Стукае ў трэкпад Force Touch, калі паўзунок, які вы цягнеце, даходзіць да краю або свайп назад заходзіць досыць далёка. Пстрычкі лішняга стуку не даюць.";
 "Queue" = "Чарга";
 "Quick Access" = "Хуткі доступ";
 "R&B" = "R&B";
@@ -529,6 +529,7 @@
 "View replies" = "Паказаць адказы";
 "Vocal Booster" = "Узмацненне вакалу";
 "Volume" = "Гучнасць";
+"Volume Slider" = "Паўзунок гучнасці";
 "Volume Down" = "Паменшыць гучнасць";
 "Volume Up" = "Павялічыць гучнасць";
 "Waiting for authorization…" = "Чаканне аўтарызацыі…";
@@ -1061,7 +1062,7 @@
 "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Без уліковага запісу вы — Госць, і ваша бібліятэка на гэтым Mac. Уваходзьце, змяняйце ўліковыя запісы, пераносьце бібліятэку, змяняйце выгляд і наладжвайце панэль прайгравальніка ў гэтым меню. У наладах › YouTube таксама ёсць лягчэйшы прайгравальнік відэа, які можна паспрабаваць.";
 "Settings" = "Налады";
 "Your Player" = "Ваш прайгравальнік";
-"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons. For videos, Save to Playlist starts with Watch Later." = "Прайгравайце, стаўце на паўзу і перамыкайце трэкі тут або мультымедыйнымі клавішамі. Націсніце на панэль правай кнопкай, каб выбраць яе кнопкі. Для відэа спіс «Захаваць у плэй-ліст» пачынаецца з «Паглядзець пазней».";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons, or put a volume slider right on it. For videos, Save to Playlist starts with Watch Later." = "Прайгравайце, стаўце на паўзу і перамыкайце трэкі тут або мультымедыйнымі клавішамі. Націсніце на панэль правай кнопкай, каб выбраць яе кнопкі, або пастаўце паўзунок гучнасці проста на яе. Для відэа спіс «Захаваць у плэй-ліст» пачынаецца з «Паглядзець пазней».";
 "Play or pause" = "Прайграць або паўза";
 "Space Bar" = "Прабел";
 "History on This Mac" = "Гісторыя на гэтым Mac";

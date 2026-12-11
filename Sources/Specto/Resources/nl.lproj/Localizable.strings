@@ -365,7 +365,7 @@
 "Processing..." = "Verwerken…";
 "Profile" = "Profiel";
 "Profiles" = "Profielen";
-"Provide tactile feedback for actions on Force Touch trackpads" = "Geef voelbare feedback voor acties op Force Touch-trackpads";
+"Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "Tikt op het Force Touch-trackpad als een schuifregelaar die je sleept het einde bereikt of als een veeg terug ver genoeg gaat. Klikken krijgen geen extra tik.";
 "Queue" = "Wachtrij";
 "Quick Access" = "Snelle toegang";
 "R&B" = "R&B";
@@ -529,6 +529,7 @@
 "View replies" = "Reacties bekijken";
 "Vocal Booster" = "Stemversterking";
 "Volume" = "Volume";
+"Volume Slider" = "Volumeschuifregelaar";
 "Volume Down" = "Volume omlaag";
 "Volume Up" = "Volume omhoog";
 "Waiting for authorization…" = "Wachten op autorisatie…";
@@ -1061,7 +1062,7 @@
 "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Zonder account ben je Gast, met je bibliotheek op deze Mac. Log in, wissel van account, verplaats je bibliotheek, verander de weergave en pas de spelerbalk aan vanuit dit menu. In Instellingen › YouTube kun je ook een lichtere videospeler proberen.";
 "Settings" = "Instellingen";
 "Your Player" = "Je speler";
-"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons. For videos, Save to Playlist starts with Watch Later." = "Afspelen, pauzeren en overslaan doe je hier of met de mediatoetsen van je toetsenbord. Klik met de rechtermuisknop op de balk om de knoppen te kiezen. Bij video’s staat Later bekijken bovenaan in Opslaan in afspeellijst.";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons, or put a volume slider right on it. For videos, Save to Playlist starts with Watch Later." = "Afspelen, pauzeren en overslaan doe je hier of met de mediatoetsen van je toetsenbord. Klik met de rechtermuisknop op de balk om de knoppen te kiezen, of zet er direct een volumeschuifregelaar op. Bij video’s staat Later bekijken bovenaan in Opslaan in afspeellijst.";
 "Play or pause" = "Afspelen of pauzeren";
 "Space Bar" = "Spatiebalk";
 "History on This Mac" = "Geschiedenis op deze Mac";

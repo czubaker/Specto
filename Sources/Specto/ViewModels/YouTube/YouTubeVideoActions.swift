@@ -78,7 +78,6 @@ final class YouTubeVideoActions {
             } else {
                 try await client.removeFromWatchLater(videoId: video.videoId)
             }
-            HapticService.toggle()
             self.reportWatchLaterEdit(of: video, added: adding, succeeded: true)
             return true
         } catch is CancellationError {
@@ -122,7 +121,6 @@ final class YouTubeVideoActions {
         do {
             try await client.addToPlaylist(videoId: video.videoId, playlistId: playlist.playlistId)
             self.membershipGeneration += 1
-            HapticService.toggle()
             self.toast = Toast(message: String(localized: "Added to \(playlist.title)"), isError: false)
             return true
         } catch is CancellationError {
@@ -142,7 +140,6 @@ final class YouTubeVideoActions {
             try await client.removeFromPlaylist(videoId: video.videoId, playlistId: playlistId)
             self.membershipGeneration += 1
             self.lastPlaylistRemoval = PlaylistRemoval(videoId: video.videoId, playlistId: playlistId)
-            HapticService.toggle()
             self.toast = Toast(message: String(localized: "Removed from \(title)"), isError: false)
             return true
         } catch is CancellationError {

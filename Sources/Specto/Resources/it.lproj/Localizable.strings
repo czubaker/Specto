@@ -365,7 +365,7 @@
 "Processing..." = "Elaborazione…";
 "Profile" = "Profilo";
 "Profiles" = "Profili";
-"Provide tactile feedback for actions on Force Touch trackpads" = "Fornisci feedback tattile per le azioni sui trackpad Force Touch";
+"Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "Dà un colpetto sul trackpad Force Touch quando un cursore che trascini arriva in fondo o quando uno scorrimento per tornare indietro va abbastanza lontano. I clic non ne aggiungono altri.";
 "Queue" = "Coda";
 "Quick Access" = "Accesso rapido";
 "R&B" = "R&B";
@@ -529,6 +529,7 @@
 "View replies" = "Visualizza risposte";
 "Vocal Booster" = "Vocal Booster";
 "Volume" = "Volume";
+"Volume Slider" = "Cursore del volume";
 "Volume Down" = "Abbassa volume";
 "Volume Up" = "Alza volume";
 "Waiting for authorization…" = "In attesa di autorizzazione…";
@@ -1061,7 +1062,7 @@
 "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Senza account sei Ospite, con la tua libreria su questo Mac. Accedi, cambia account, trasferisci la libreria, modifica l’aspetto e personalizza la barra del player da questo menu. In Impostazioni › YouTube puoi anche provare un player video più leggero.";
 "Settings" = "Impostazioni";
 "Your Player" = "Il tuo player";
-"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons. For videos, Save to Playlist starts with Watch Later." = "Riproduci, metti in pausa e salta da qui o con i tasti multimediali della tastiera. Fai clic destro sulla barra per sceglierne i pulsanti. Per i video, Salva nella playlist inizia con Guarda più tardi.";
+"Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons, or put a volume slider right on it. For videos, Save to Playlist starts with Watch Later." = "Riproduci, metti in pausa e salta da qui o con i tasti multimediali della tastiera. Fai clic destro sulla barra per sceglierne i pulsanti o per metterci direttamente un cursore del volume. Per i video, Salva nella playlist inizia con Guarda più tardi.";
 "Play or pause" = "Riproduci o metti in pausa";
 "Space Bar" = "Barra spaziatrice";
 "History on This Mac" = "Cronologia su questo Mac";
