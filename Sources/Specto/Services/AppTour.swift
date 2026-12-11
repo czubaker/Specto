@@ -80,9 +80,9 @@ enum TourCatalog {
                 shortcutTitle: String(localized: "Settings"),
                 shortcut: ["⌘", ","],
                 // 1.4.0: the Guest, with a library on this Mac, replaced Guest
-                // Mode. 1.6.0: Move Library (ADR-0072). 1.7.0: the Lighter
+                // Mode. 1.6.0: Move Library (ADR-0072). 1.8.0: the Lighter
                 // Video Player in Settings › YouTube (ADR-0075).
-                revision: "1.7.0"
+                revision: "1.8.0"
             ),
             TourStep(
                 anchor: .playerBar,

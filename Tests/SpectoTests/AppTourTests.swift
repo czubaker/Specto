@@ -36,9 +36,9 @@ struct AppTourTests {
         }
     }
 
-    /// The catalog as 1.6.0 shipped it: the account menu's step at 1.6.0,
-    /// before the Lighter Video Player moved it to 1.7.0.
-    private static var catalogBefore170: [TourStep] {
+    /// The catalog as 1.6.0 and 1.7.0 shipped it: the account menu's step at
+    /// 1.6.0, before the Lighter Video Player moved it to 1.8.0.
+    private static var catalogBefore180: [TourStep] {
         TourCatalog.steps.map { step in
             var step = step
             if step.anchor == .accountMenu {
@@ -132,36 +132,29 @@ struct AppTourTests {
         let plan = TourPlanner.plan(
             current: "1.6.0",
             history: .init(lastVersion: "1.5.0"),
-            steps: Self.catalogBefore170
+            steps: Self.catalogBefore180
         )
         #expect(!plan.showsWelcome)
         #expect(plan.pending == [TourEntry(anchor: .accountMenu, changedIn: "1.6.0")])
         #expect(TourCatalog.step(for: .accountMenu)?.message.contains("move your library") == true)
 
         // Someone coming from 1.4.0 sees it once, with the Guest's inbox.
-        let fromOlder = TourPlanner.plan(current: "1.6.0", history: .init(lastVersion: "1.4.0"), steps: Self.catalogBefore170)
+        let fromOlder = TourPlanner.plan(current: "1.6.0", history: .init(lastVersion: "1.4.0"), steps: Self.catalogBefore180)
         #expect(fromOlder.pending == [
             TourEntry(anchor: .accountMenu, changedIn: "1.6.0"),
             TourEntry(anchor: .guestNotifications, changedIn: "1.5.0"),
         ])
     }
 
-    @Test("An update from 1.6.0 shows the account menu, for the Lighter Video Player, and the player bar's video slot")
-    func updateFrom160ShowsLighterPlayerAndVideoSlot() {
+    @Test("An update from 1.6.0 shows the player bar's video slot")
+    func updateFrom160ShowsVideoSlot() {
         let plan = TourPlanner.plan(
             current: "1.7.0",
             history: .init(lastVersion: "1.6.0"),
             steps: TourCatalog.steps
         )
         #expect(!plan.showsWelcome)
-        #expect(plan.pending == [
-            TourEntry(anchor: .accountMenu, changedIn: "1.7.0"),
-            TourEntry(anchor: .playerBarVideo, changedIn: "1.7.0"),
-        ])
-        // The account menu's step names the new setting and where it is.
-        let accountMenu = TourCatalog.step(for: .accountMenu)
-        #expect(accountMenu?.revision == "1.7.0")
-        #expect(accountMenu?.message.contains("Settings › YouTube also has a lighter video player") == true)
+        #expect(plan.pending == [TourEntry(anchor: .playerBarVideo, changedIn: "1.7.0")])
         let step = TourCatalog.step(for: .playerBarVideo)
         #expect(step?.revision == "1.7.0")
         // It names the setting, so someone who'd rather keep the pop-out
@@ -170,6 +163,28 @@ struct AppTourTests {
         // The step comes right after the player bar's own.
         let anchors = TourCatalog.steps.map(\.anchor)
         #expect(anchors.firstIndex(of: .playerBarVideo) == anchors.firstIndex(of: .playerBar).map { $0 + 1 })
+    }
+
+    @Test("An update from 1.7.0 shows the account menu again, for the Lighter Video Player")
+    func updateFrom170ShowsLighterPlayer() {
+        let plan = TourPlanner.plan(
+            current: "1.8.0",
+            history: .init(lastVersion: "1.7.0"),
+            steps: TourCatalog.steps
+        )
+        #expect(!plan.showsWelcome)
+        #expect(plan.pending == [TourEntry(anchor: .accountMenu, changedIn: "1.8.0")])
+        // The account menu's step names the new setting and where it is.
+        let accountMenu = TourCatalog.step(for: .accountMenu)
+        #expect(accountMenu?.revision == "1.8.0")
+        #expect(accountMenu?.message.contains("Settings › YouTube also has a lighter video player") == true)
+
+        // Someone coming from 1.6.0 also gets the player bar's video slot.
+        let fromOlder = TourPlanner.plan(current: "1.8.0", history: .init(lastVersion: "1.6.0"), steps: TourCatalog.steps)
+        #expect(fromOlder.pending == [
+            TourEntry(anchor: .accountMenu, changedIn: "1.8.0"),
+            TourEntry(anchor: .playerBarVideo, changedIn: "1.7.0"),
+        ])
     }
 
     @Test("An update from 1.3.2 shows the new account menu and the Guest's History")
