@@ -389,6 +389,7 @@ Manages user preferences persisted via `UserDefaults`:
 | `rememberPlaybackSettings` | `Bool` | `false` | Persist shuffle/repeat state |
 | `syncedLyricsEnabled` | `Bool` | `true` | Enable synced lyrics provider lookup before plain lyrics fallback |
 | `youtubeLeaveVideoBehavior` | `YouTubeLeaveVideoBehavior` | `.shrinkIntoPlayerBar` | What a playing YouTube video does when navigating away: shrink into the player bar, pop out to the floating window, or stop (ADR-0073); migrated from the earlier `popOutVideoOnNavigateAway` toggle (on → pop out, off → stop) |
+| `youtubeLighterPlayerEnabled` | `Bool` | `false` | Play YouTube videos in YouTube's embed page instead of the full watch page, falling back to the watch page for refused videos (ADR-0075); experimental |
 | `showYouTubeControlsOnVideo` | `Bool` | `false` | Overlay the YouTube player bar on the docked watch-page video (auto-hiding while playing) instead of the bottom bar; other YouTube pages except Shorts drop the bottom bar |
 
 **Music LaunchPage Options**: Home, Explore, Charts, Moods & Genres, New Releases, Liked Music, Playlists, Last Used

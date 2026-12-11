@@ -1058,7 +1058,7 @@
 "Search Everything" = "Hledejte cokoli";
 "Songs, artists, albums, videos, and channels, from any page." = "Skladby, interpreti, alba, videa a kanály – z kterékoli stránky.";
 "Account and Settings" = "Účet a nastavení";
-"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu." = "Bez účtu jste Host a vaše knihovna je v tomto Macu. V této nabídce se přihlásíte, přepnete účty, přesunete knihovnu, změníte vzhled a přizpůsobíte panel přehrávače.";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Bez účtu jste Host a vaše knihovna je v tomto Macu. V této nabídce se přihlásíte, přepnete účty, přesunete knihovnu, změníte vzhled a přizpůsobíte panel přehrávače. V Nastavení › YouTube si navíc můžete vyzkoušet lehčí přehrávač videa.";
 "Settings" = "Nastavení";
 "Your Player" = "Váš přehrávač";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Přehrávejte, pozastavujte a přeskakujte zde nebo multimediálními klávesami. Klikněte na panel pravým tlačítkem a vyberte jeho tlačítka.";
@@ -1130,3 +1130,6 @@
 "Video in Player Bar" = "Video v panelu přehrávače";
 "Keep Watching Anywhere" = "Sledujte kdekoli";
 "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Opusťte přehrávané video a bude pokračovat tady, v panelu přehrávače. Kliknutím se na video vrátíte. V Nastavení › YouTube zvolíte, jestli se zmenší sem, otevře v samostatném okně, nebo zastaví.";
+"Lighter Video Player (Experimental)" = "Lehčí přehrávač videa (experimentální)";
+"Takes effect with the next video you open." = "Projeví se u dalšího videa, které otevřete.";
+"Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Používá vložený přehrávač YouTube, který potřebuje méně paměti a spouští se rychleji. Některá videa se přehrají na plné stránce YouTube.";

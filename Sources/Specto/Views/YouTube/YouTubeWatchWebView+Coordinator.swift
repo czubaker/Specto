@@ -14,6 +14,25 @@ extension YouTubeWatchWebView {
 
         func userContentController(_: WKUserContentController, didReceive message: WKScriptMessage) {
             let watchWebView = YouTubeWatchWebView.shared
+            if let body = message.body as? [String: Any],
+               let refusal = YouTubeEmbedRefusal(body: body)
+            {
+                if YouTubeWatchWebView.acceptsBridgeSource(
+                    isMainFrame: message.frameInfo.isMainFrame,
+                    sourceScheme: message.frameInfo.securityOrigin.protocol,
+                    sourceHost: message.frameInfo.securityOrigin.host
+                ),
+                    let generation = YouTubeWatchWebView.embedRefusalGeneration(
+                        rawDocumentGeneration: body["documentGeneration"],
+                        sourceWebView: message.webView,
+                        currentWebView: watchWebView.webView,
+                        documentGeneration: watchWebView.documentGeneration
+                    )
+                {
+                    watchWebView.fallBackToWatchPage(fromEmbed: generation, refusal: refusal)
+                }
+                return
+            }
             guard let body = message.body as? [String: Any],
                   let messageDocumentGeneration = WebPlaybackDocumentGeneration.decode(
                       body["documentGeneration"]
@@ -34,6 +53,9 @@ extension YouTubeWatchWebView {
 
             switch type {
             case "STATE_UPDATE":
+                if body["hasReadyMedia"] as? Bool == true {
+                    watchWebView.noteEmbedReadyMedia(generation: messageDocumentGeneration)
+                }
                 self.handleStateUpdate(body, documentGeneration: messageDocumentGeneration)
             case "VIDEO_ENDED":
                 self.handleVideoEnded(body, documentGeneration: messageDocumentGeneration)
@@ -423,7 +445,7 @@ extension YouTubeWatchWebView {
                     Task { @MainActor in
                         self.startBoundNavigationContinuation(
                             on: webView,
-                            request: boundRequest,
+                            request: YouTubeEmbedPlayer.withSpectoRefererIfEmbed(boundRequest),
                             generation: inFlightGeneration
                         )
                     }

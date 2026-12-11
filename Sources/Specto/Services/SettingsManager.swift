@@ -41,6 +41,7 @@ final class SettingsManager {
         /// carry the choice over to `youtubeLeaveVideoBehavior`.
         static let popOutVideoOnNavigateAway = "settings.popOutVideoOnNavigateAway"
         static let youtubeLeaveVideoBehavior = "settings.youtube.leaveVideoBehavior"
+        static let youtubeLighterPlayer = "settings.youtube.lighterPlayer"
         static let showYouTubeControlsOnVideo = "settings.showYouTubeControlsOnVideo"
         static let swipeToGoBackEnabled = "settings.swipeToGoBackEnabled"
         static let musicPlayerBar = "settings.playerBar.music"
@@ -467,6 +468,16 @@ final class SettingsManager {
         }
     }
 
+    /// Whether YouTube videos play in YouTube's embedded player instead of the
+    /// full watch page: less memory and a faster start, with the watch page as
+    /// the fallback for videos the embed refuses (ADR-0075). Off by default,
+    /// experimental. Takes effect with the next video that loads.
+    var youtubeLighterPlayerEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(self.youtubeLighterPlayerEnabled, forKey: Keys.youtubeLighterPlayer)
+        }
+    }
+
     /// Whether a trackpad swipe to the right goes back a page, like a browser.
     var swipeToGoBackEnabled: Bool {
         didSet {
@@ -590,6 +601,10 @@ final class SettingsManager {
         )
     }
 
+    static func loadYouTubeLighterPlayerEnabled(from defaults: UserDefaults) -> Bool {
+        defaults.object(forKey: Keys.youtubeLighterPlayer) as? Bool ?? false
+    }
+
     static func loadShowYouTubeControlsOnVideo(from defaults: UserDefaults) -> Bool {
         defaults.object(forKey: Keys.showYouTubeControlsOnVideo) as? Bool ?? false
     }
@@ -694,6 +709,7 @@ final class SettingsManager {
         self.ambientBackdropEnabled = UserDefaults.standard.object(forKey: Keys.ambientBackdropEnabled) as? Bool ?? true
         self.youtubeDarkTheme = UserDefaults.standard.string(forKey: Keys.youtubeDarkTheme).flatMap(YouTubeDarkTheme.init(rawValue:)) ?? .standard
         self.youtubeLeaveVideoBehavior = Self.loadYouTubeLeaveVideoBehavior(from: UserDefaults.standard)
+        self.youtubeLighterPlayerEnabled = Self.loadYouTubeLighterPlayerEnabled(from: UserDefaults.standard)
         self.showYouTubeControlsOnVideo = Self.loadShowYouTubeControlsOnVideo(from: UserDefaults.standard)
         self.swipeToGoBackEnabled = Self.loadSwipeToGoBackEnabled(from: UserDefaults.standard)
         let defaults = UserDefaults.standard

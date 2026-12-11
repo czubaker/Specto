@@ -1056,7 +1056,7 @@
 "Search Everything" = "搜尋一切";
 "Songs, artists, albums, videos, and channels, from any page." = "在任何頁面搜尋歌曲、藝人、專輯、影片和頻道。";
 "Account and Settings" = "帳號與設定";
-"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu." = "不登入時，你是訪客，音樂庫儲存在此 Mac 上。在此選單中登入、切換帳號、遷移音樂庫、更改外觀，以及自訂播放列。";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "不登入時，你是訪客，音樂庫儲存在此 Mac 上。在此選單中登入、切換帳號、遷移音樂庫、更改外觀，以及自訂播放列。也可以在「設定」›「YouTube」中試用更輕量的影片播放器。";
 "Settings" = "設定";
 "Your Player" = "你的播放器";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "在這裡或用鍵盤上的媒體鍵播放、暫停和略過。右鍵點按播放列可選擇其按鈕。";
@@ -1128,3 +1128,6 @@
 "Video in Player Bar" = "播放列中的影片";
 "Keep Watching Anywhere" = "隨處繼續觀看";
 "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "離開正在播放的影片後，它會在這裡的播放列中繼續播放。按一下即可回到影片。可在「設定」›「YouTube」中選擇縮小到這裡、彈出到視窗或停止。";
+"Lighter Video Player (Experimental)" = "更輕量的影片播放器（實驗性）";
+"Takes effect with the next video you open." = "從你打開的下一部影片開始生效。";
+"Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "使用 YouTube 的嵌入式播放器，佔用記憶體更少，啟動更快。部分影片會改用完整的 YouTube 頁面播放。";

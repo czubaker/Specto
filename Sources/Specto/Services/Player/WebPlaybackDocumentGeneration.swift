@@ -332,6 +332,8 @@ struct WebPlaybackDocumentGeneration: Equatable {
             && components.host?.lowercased() == expectedHost.lowercased()
     }
 
+    /// The watch page for `videoID`, or, on www.youtube.com, its embed page,
+    /// which the Lighter Video Player loads instead (ADR-0075).
     static func isExpectedPlaybackURL(
         _ url: URL?,
         host expectedHost: String,
@@ -340,9 +342,12 @@ struct WebPlaybackDocumentGeneration: Equatable {
         guard self.isExpectedPlaybackURL(url, host: expectedHost),
               let components = url.flatMap({
                   URLComponents(url: $0, resolvingAgainstBaseURL: false)
-              }),
-              components.path == "/watch"
+              })
         else { return false }
+        if components.path == "/embed/\(videoID)" {
+            return expectedHost.lowercased() == YouTubeEmbedPlayer.host
+        }
+        guard components.path == "/watch" else { return false }
         return components.queryItems?.first { $0.name == "v" }?.value == videoID
     }
 

@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Settings for the regular YouTube video experience (distinct from the Music
-/// experience): playback, the video window, the watch page, and the layout of
-/// the tabs and player bar.
+/// experience): playback, the video player, the video window, the watch page,
+/// and the layout of the tabs and player bar.
 struct YouTubeSettingsView: View {
     @State private var settings = SettingsManager.shared
 
@@ -15,6 +15,15 @@ struct YouTubeSettingsView: View {
                 Text(String(localized: "Playback"))
             } footer: {
                 Text(String(localized: "Videos you queue with Play Next or Add to Queue play first, with or without Autoplay."))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                Toggle(String(localized: "Lighter Video Player (Experimental)"), isOn: self.$settings.youtubeLighterPlayerEnabled)
+                    .help(String(localized: "Takes effect with the next video you open."))
+            } footer: {
+                Text(String(localized: "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
