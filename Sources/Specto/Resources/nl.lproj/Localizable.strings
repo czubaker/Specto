@@ -1129,7 +1129,7 @@
 "Close Video" = "Video sluiten";
 "Video in Player Bar" = "Video in spelerbalk";
 "Keep Watching Anywhere" = "Overal verder kijken";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Verlaat je een afspelende video, dan speelt hij hier verder, in de spelerbalk. Klik erop om terug te gaan naar de video. In Instellingen › YouTube kies je of hij hierheen verkleint, naar een venster gaat of stopt.";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video." = "Verlaat je een afspelende video, dan speelt hij hier verder, in de spelerbalk. Klik erop om terug te gaan naar de video. In Instellingen › YouTube kies je of hij hierheen verkleint, naar een venster gaat of stopt. Klik met de rechtermuisknop op de balk om ‘Video sluiten’ toe te voegen.";
 "Lighter Video Player (Experimental)" = "Lichtere videospeler (experimenteel)";
 "Takes effect with the next video you open." = "Geldt vanaf de volgende video die je opent.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Gebruikt de ingesloten speler van YouTube, die minder geheugen nodig heeft en sneller start. Sommige video’s vallen terug op de volledige YouTube-pagina.";

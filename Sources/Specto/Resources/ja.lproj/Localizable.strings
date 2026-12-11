@@ -1124,7 +1124,7 @@
 "Close Video" = "動画を閉じる";
 "Video in Player Bar" = "プレーヤーバーの動画";
 "Keep Watching Anywhere" = "どこでも見続けられる";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "再生中の動画から移動すると、ここプレーヤーバーで再生が続きます。クリックすると動画に戻ります。ここに縮小するか、ウィンドウにポップアウトするか、停止するかは「設定」›「YouTube」で選べます。";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video." = "再生中の動画から移動すると、ここプレーヤーバーで再生が続きます。クリックすると動画に戻ります。ここに縮小するか、ウィンドウにポップアウトするか、停止するかは「設定」›「YouTube」で選べます。バーを右クリックすると、「動画を閉じる」を追加できます。";
 "Lighter Video Player (Experimental)" = "軽量動画プレーヤー（実験的）";
 "Takes effect with the next video you open." = "次に開く動画から適用されます。";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "YouTubeの埋め込みプレーヤーを使います。メモリの使用量が少なく、再生の開始も速くなります。一部の動画は通常のYouTubeページで再生されます。";

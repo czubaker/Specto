@@ -1127,7 +1127,7 @@
 "Close Video" = "关闭视频";
 "Video in Player Bar" = "播放栏中的视频";
 "Keep Watching Anywhere" = "随处继续观看";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "离开正在播放的视频后，它会在这里的播放栏中继续播放。点按它即可返回视频。可在“设置” › “YouTube”中选择缩小到这里、弹出到窗口或停止。";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video." = "离开正在播放的视频后，它会在这里的播放栏中继续播放。点按它即可返回视频。可在“设置” › “YouTube”中选择缩小到这里、弹出到窗口或停止。右键点按播放栏可添加“关闭视频”。";
 "Lighter Video Player (Experimental)" = "更轻量的视频播放器（实验性）";
 "Takes effect with the next video you open." = "从你打开的下一个视频开始生效。";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "使用 YouTube 的嵌入式播放器，占用内存更少，启动更快。部分视频会改用完整的 YouTube 页面播放。";

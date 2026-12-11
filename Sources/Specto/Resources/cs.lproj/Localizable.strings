@@ -1129,7 +1129,7 @@
 "Close Video" = "Zavřít video";
 "Video in Player Bar" = "Video v panelu přehrávače";
 "Keep Watching Anywhere" = "Sledujte kdekoli";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Opusťte přehrávané video a bude pokračovat tady, v panelu přehrávače. Kliknutím se na video vrátíte. V Nastavení › YouTube zvolíte, jestli se zmenší sem, otevře v samostatném okně, nebo zastaví.";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video." = "Opusťte přehrávané video a bude pokračovat tady, v panelu přehrávače. Kliknutím se na video vrátíte. V Nastavení › YouTube zvolíte, jestli se zmenší sem, otevře v samostatném okně, nebo zastaví. Kliknutím pravým tlačítkem na panel přidáte „Zavřít video“.";
 "Lighter Video Player (Experimental)" = "Lehčí přehrávač videa (experimentální)";
 "Takes effect with the next video you open." = "Projeví se u dalšího videa, které otevřete.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Používá vložený přehrávač YouTube, který potřebuje méně paměti a spouští se rychleji. Některá videa se přehrají na plné stránce YouTube.";

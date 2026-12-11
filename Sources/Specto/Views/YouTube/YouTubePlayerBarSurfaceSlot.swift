@@ -7,8 +7,10 @@ import SwiftUI
 /// video's thumbnail. It isn't one of the bar's customizable items, and the
 /// Thumbnail item steps aside while it shows.
 ///
-/// A click takes the video back to its watch page. Hovering over the video
-/// offers that, Pop Out to a Window, and Close Video.
+/// A click takes the video back to its watch page, and that's all it does:
+/// nothing shows over the video on hover. Pop Out and Close Video are player
+/// bar items of their own (Picture in Picture, Close Video), and VoiceOver
+/// offers them here as actions.
 struct YouTubePlayerBarSurfaceSlot: View {
     /// What the slot shows.
     enum Content: Equatable {
@@ -20,15 +22,6 @@ struct YouTubePlayerBarSurfaceSlot: View {
 
     @Environment(YouTubePlayerService.self) private var youtubePlayer
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverEnabled
-
-    @State private var isHovering: Bool
-
-    /// - Parameter isHovering: starts with the pointer over the slot, so a
-    ///   preview or a render can show the controls.
-    init(isHovering: Bool = false) {
-        self._isHovering = State(initialValue: isHovering)
-    }
 
     var body: some View {
         let content = Self.content(
@@ -52,7 +45,9 @@ struct YouTubePlayerBarSurfaceSlot: View {
         .background(.black)
         .clipShape(Self.shape)
         .overlay {
-            self.overlay(content: content, canReturn: canReturn)
+            if canReturn {
+                self.returnButton(content: content)
+            }
         }
         .overlay {
             Self.shape
@@ -60,11 +55,7 @@ struct YouTubePlayerBarSurfaceSlot: View {
                 .allowsHitTesting(false)
         }
         .contentShape(Self.shape)
-        .onHover { hovering in
-            self.isHovering = hovering
-        }
         .animation(self.reduceMotion ? nil : AppAnimation.quick, value: content)
-        .animation(self.reduceMotion ? nil : AppAnimation.quick, value: self.isHovering)
         .help(canReturn ? String(localized: "Return to Video") : String())
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Video in Player Bar"))
@@ -125,57 +116,24 @@ struct YouTubePlayerBarSurfaceSlot: View {
         return video.thumbnailURL ?? URL(string: "https://i.ytimg.com/vi/\(video.videoId)/mqdefault.jpg")
     }
 
-    // MARK: - Controls
+    // MARK: - Click
 
-    @ViewBuilder
-    private func overlay(content: Content, canReturn: Bool) -> some View {
-        let showsControls = content == .video && (self.isHovering || self.isVoiceOverEnabled)
-        ZStack {
-            // The whole slot takes the video back; the buttons sit above it.
-            if canReturn {
-                Button(action: self.returnToWatchPage) {
-                    Color.black.opacity(showsControls || self.isHovering ? 0.38 : 0.001)
-                        .overlay {
-                            if !showsControls, self.isHovering {
-                                Image(systemName: "arrow.up.left.and.arrow.down.right")
-                                    .font(.system(size: 12, weight: .semibold))
-                                    .foregroundStyle(.white)
-                            }
-                        }
-                        .contentShape(Self.shape)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "Return to Video"))
-                .accessibilityIdentifier(AccessibilityID.YouTubeContent.playerBarSurfaceReturn)
-            }
-
-            if showsControls {
-                HStack(spacing: 3) {
-                    SlotControlButton(
-                        systemImage: "arrow.up.left.and.arrow.down.right",
-                        label: String(localized: "Return to Video"),
-                        accessibilityID: AccessibilityID.YouTubeContent.playerBarSurfaceReturnButton,
-                        action: self.returnToWatchPage
-                    )
-                    SlotControlButton(
-                        systemImage: "pip.enter",
-                        label: String(localized: "Pop Out to a Window"),
-                        accessibilityID: AccessibilityID.YouTubeContent.playerBarSurfacePopOut,
-                        action: self.popOut
-                    )
-                    .disabled(self.youtubePlayer.isWindowFullscreen)
-                    SlotControlButton(
-                        systemImage: "xmark",
-                        label: String(localized: "Close Video"),
-                        accessibilityID: AccessibilityID.YouTubeContent.playerBarSurfaceClose,
-                        action: self.close
-                    )
-                }
-                .transition(.opacity)
-            }
+    /// The whole slot, clear: a click takes the video back to its watch page.
+    private func returnButton(content: Content) -> some View {
+        Button(action: self.returnToWatchPage) {
+            Color.clear
+                .contentShape(Self.shape)
         }
-        // Over the video, in either appearance.
-        .environment(\.colorScheme, .dark)
+        .buttonStyle(.plain)
+        .accessibilityLabel(String(localized: "Return to Video"))
+        .accessibilityIdentifier(AccessibilityID.YouTubeContent.playerBarSurfaceReturn)
+        .accessibilityActions {
+            if content == .video {
+                Button(String(localized: "Pop Out to a Window"), action: self.popOut)
+                    .disabled(self.youtubePlayer.isWindowFullscreen)
+            }
+            Button(String(localized: "Close Video"), action: self.close)
+        }
     }
 
     private func returnToWatchPage() {
@@ -230,46 +188,10 @@ extension YouTubePlayerBarSurfaceSlot {
     }
 }
 
-// MARK: - SlotControlButton
-
-/// A small round button over the shrunk video.
-private struct SlotControlButton: View {
-    let systemImage: String
-    let label: String
-    let accessibilityID: String
-    let action: () -> Void
-
-    @Environment(\.isEnabled) private var isEnabled
-    @State private var isHovering = false
-
-    var body: some View {
-        Button(action: self.action) {
-            Image(systemName: self.systemImage)
-                .font(.system(size: 9, weight: .bold))
-                .foregroundStyle(.white.opacity(self.isEnabled ? 1 : 0.4))
-                .frame(width: 19, height: 19)
-                .background {
-                    Circle()
-                        .fill(.black.opacity(self.isHovering ? 0.75 : 0.5))
-                }
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .onHover { hovering in
-            self.isHovering = hovering
-        }
-        .help(self.label)
-        .accessibilityLabel(self.label)
-        .accessibilityIdentifier(self.accessibilityID)
-    }
-}
-
 // MARK: - AccessibilityID Additions
 
 extension AccessibilityID.YouTubeContent {
     static let playerBarSurfaceSlot = "youtubeContent.playerBarSurfaceSlot"
     static let playerBarSurfaceReturn = "youtubeContent.playerBarSurfaceReturn"
-    static let playerBarSurfaceReturnButton = "youtubeContent.playerBarSurfaceReturnButton"
-    static let playerBarSurfacePopOut = "youtubeContent.playerBarSurfacePopOut"
-    static let playerBarSurfaceClose = "youtubeContent.playerBarSurfaceClose"
+    static let playerBarCloseVideo = "youtubeContent.playerBarCloseVideo"
 }

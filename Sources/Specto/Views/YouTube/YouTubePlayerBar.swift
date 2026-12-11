@@ -183,6 +183,8 @@ struct YouTubePlayerBar: View {
             !self.isUnseekableLive
         case .floatOnTop:
             self.showsFloatOnTopControl
+        case .closeVideo:
+            YouTubePlayerBarItem.showsCloseVideo(surfaceLocation: self.youtubePlayer.surfaceLocation)
         case .settingsMenu:
             // Always has Customize Player Bar…, even with no picker to show.
             true
@@ -283,6 +285,8 @@ struct YouTubePlayerBar: View {
             self.youtubeFloatOnTopButton
         case .pictureInPicture:
             self.pictureInPictureButton
+        case .closeVideo:
+            self.closeVideoButton
         case .queue:
             YouTubePlayerBarQueueButton()
         case .sleepTimer:
@@ -611,6 +615,24 @@ struct YouTubePlayerBar: View {
                 .contentTransition(.symbolEffect(.replace))
         }
         .disabled(self.youtubePlayer.currentVideo == nil || self.youtubePlayer.isWindowFullscreen)
+    }
+
+    private var closeVideoButton: some View {
+        PlayerBarIconButton(
+            action: {
+                HapticService.toggle()
+                self.youtubePlayer.stop()
+            },
+            accessibilityID: AccessibilityID.YouTubeContent.playerBarCloseVideo,
+            accessibilityLabel: String(localized: "Close Video"),
+            icon: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 14, weight: .regular))
+                    .frame(width: 16, height: 16)
+                    .foregroundStyle(.primary)
+            }
+        )
+        .disabled(self.youtubePlayer.currentVideo == nil)
     }
 
     private var youtubeVolumeOverlay: some View {

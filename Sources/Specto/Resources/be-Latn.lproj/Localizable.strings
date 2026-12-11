@@ -1129,7 +1129,7 @@
 "Close Video" = "Zakryć videa";
 "Video in Player Bar" = "Videa ŭ paneli prajhravalnika";
 "Keep Watching Anywhere" = "Hladzicie dzie zaŭhodna";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Sydzicie z videa, jakoje hraje, i jano budzie iści dalej tut, u paneli prajhravalnika. Naciśnicie na jaho, kab viarnucca da videa. U naładach › YouTube možna vybrać, ci zhortvajecca jano siudy, ci adkryvajecca ŭ asobnym aknie, ci spyniajecca.";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video." = "Sydzicie z videa, jakoje hraje, i jano budzie iści dalej tut, u paneli prajhravalnika. Naciśnicie na jaho, kab viarnucca da videa. U naładach › YouTube možna vybrać, ci zhortvajecca jano siudy, ci adkryvajecca ŭ asobnym aknie, ci spyniajecca. Naciśnicie na panel pravaj knopkaj, kab dadać «Zakryć videa».";
 "Lighter Video Player (Experimental)" = "Lahčejšy prajhravalnik videa (ekśpierymientalny)";
 "Takes effect with the next video you open." = "Dziejničaje z nastupnaha videa, jakoje vy adkryjecie.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Vykarystoŭvaje ŭbudavany prajhravalnik YouTube, jakomu patrebna mienš pamiaci i jaki zapuskajecca chutčej. Niekatoryja videa adkryvajucca na poŭnaj staroncy YouTube.";

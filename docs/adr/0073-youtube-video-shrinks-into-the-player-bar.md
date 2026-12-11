@@ -36,9 +36,11 @@ down, with the player bar holding it.
   - With the video elsewhere it shows the current video's thumbnail, and the Thumbnail item steps
     aside so the bar doesn't show the same picture twice.
   - A click takes the video back to its watch page; the watch view adopts the surface as it does
-    from the floating window. Hovering over the video offers **Return to Video**, **Pop Out to a
-    Window** and **Close Video**. VoiceOver keeps those buttons shown, since hidden controls can't
-    be reached.
+    from the floating window. That's all the slot does: nothing shows over the video on hover.
+    VoiceOver offers **Pop Out to a Window** and **Close Video** as actions on it. (1.7.0 showed
+    those as buttons on hover, over a dimmed video; the maintainer found them redundant with the
+    bar's own buttons, and the dimming poked out past the slot's rounded corners. See the update
+    below.)
   - The video crossfades in over the thumbnail. A real shrink from the watch page into the bar
     would need a snapshot animated across two view hierarchies; it isn't worth the risk of a
     stutter at the moment the page changes.
@@ -81,3 +83,12 @@ down, with the player bar holding it.
   title steps aside there as it already did below 736 points, and the slot stays.
 - A test pins the slot's geometry, the bar width it needs, the handoffs and the migration
   (`YouTubePlayerBarDockTests`, `SettingsManagerTests`).
+
+## Update (1.8.0)
+
+The slot lost its hover controls: a click on it is the only action, as on a phone's mini player.
+The two others are player bar items. **Picture in Picture** already popped the video out, and a
+new **Close Video** item (`YouTubePlayerBarItem.closeVideo`, in Panels and Windows, off the
+standard layout) stops it. Close Video shows wherever the video plays except its own watch page,
+where leaving the page is how a video stops or shrinks. It can also sit in the video settings
+menu. The slot's tour step gained a line about adding it, with revision 1.8.0.

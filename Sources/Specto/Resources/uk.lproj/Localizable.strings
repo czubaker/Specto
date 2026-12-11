@@ -1129,7 +1129,7 @@
 "Close Video" = "Закрити відео";
 "Video in Player Bar" = "Відео в панелі плеєра";
 "Keep Watching Anywhere" = "Дивіться будь-де";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Залиште відео, що відтворюється, і воно гратиме далі тут, у панелі плеєра. Клацніть його, щоб повернутися до відео. У параметрах › YouTube можна вибрати, чи згортається воно сюди, чи відкривається в окремому вікні, чи зупиняється.";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video." = "Залиште відео, що відтворюється, і воно гратиме далі тут, у панелі плеєра. Клацніть його, щоб повернутися до відео. У параметрах › YouTube можна вибрати, чи згортається воно сюди, чи відкривається в окремому вікні, чи зупиняється. Клацніть панель правою кнопкою, щоб додати «Закрити відео».";
 "Lighter Video Player (Experimental)" = "Легший відеоплеєр (експериментальний)";
 "Takes effect with the next video you open." = "Діє з наступного відео, яке ви відкриєте.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Використовує вбудований плеєр YouTube, якому потрібно менше пам’яті й який запускається швидше. Деякі відео відкриваються на повній сторінці YouTube.";

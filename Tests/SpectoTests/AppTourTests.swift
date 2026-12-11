@@ -37,12 +37,15 @@ struct AppTourTests {
     }
 
     /// The catalog as 1.6.0 and 1.7.0 shipped it: the account menu's step at
-    /// 1.6.0, before the Lighter Video Player moved it to 1.8.0.
+    /// 1.6.0, before the Lighter Video Player moved it to 1.8.0, and the
+    /// player bar's video slot at 1.7.0, before Close Video moved it to 1.8.0.
     private static var catalogBefore180: [TourStep] {
         TourCatalog.steps.map { step in
             var step = step
-            if step.anchor == .accountMenu {
-                step.revision = "1.6.0"
+            switch step.anchor {
+            case .accountMenu: step.revision = "1.6.0"
+            case .playerBarVideo: step.revision = "1.7.0"
+            default: break
             }
             return step
         }
@@ -151,12 +154,11 @@ struct AppTourTests {
         let plan = TourPlanner.plan(
             current: "1.7.0",
             history: .init(lastVersion: "1.6.0"),
-            steps: TourCatalog.steps
+            steps: Self.catalogBefore180
         )
         #expect(!plan.showsWelcome)
         #expect(plan.pending == [TourEntry(anchor: .playerBarVideo, changedIn: "1.7.0")])
         let step = TourCatalog.step(for: .playerBarVideo)
-        #expect(step?.revision == "1.7.0")
         // It names the setting, so someone who'd rather keep the pop-out
         // window knows where to choose it.
         #expect(step?.message.contains("Settings") == true)
@@ -165,7 +167,7 @@ struct AppTourTests {
         #expect(anchors.firstIndex(of: .playerBarVideo) == anchors.firstIndex(of: .playerBar).map { $0 + 1 })
     }
 
-    @Test("An update from 1.7.0 shows the account menu again, for the Lighter Video Player")
+    @Test("An update from 1.7.0 shows the account menu again and the video slot's Close Video")
     func updateFrom170ShowsLighterPlayer() {
         let plan = TourPlanner.plan(
             current: "1.8.0",
@@ -173,17 +175,25 @@ struct AppTourTests {
             steps: TourCatalog.steps
         )
         #expect(!plan.showsWelcome)
-        #expect(plan.pending == [TourEntry(anchor: .accountMenu, changedIn: "1.8.0")])
+        #expect(plan.pending == [
+            TourEntry(anchor: .accountMenu, changedIn: "1.8.0"),
+            TourEntry(anchor: .playerBarVideo, changedIn: "1.8.0"),
+        ])
+        // The video slot's step says where Close Video went.
+        let videoSlot = TourCatalog.step(for: .playerBarVideo)
+        #expect(videoSlot?.revision == "1.8.0")
+        #expect(videoSlot?.message.contains("Close Video") == true)
         // The account menu's step names the new setting and where it is.
         let accountMenu = TourCatalog.step(for: .accountMenu)
         #expect(accountMenu?.revision == "1.8.0")
         #expect(accountMenu?.message.contains("Settings › YouTube also has a lighter video player") == true)
 
-        // Someone coming from 1.6.0 also gets the player bar's video slot.
+        // Someone coming from 1.6.0 sees the video slot's step once, as it
+        // is now.
         let fromOlder = TourPlanner.plan(current: "1.8.0", history: .init(lastVersion: "1.6.0"), steps: TourCatalog.steps)
         #expect(fromOlder.pending == [
             TourEntry(anchor: .accountMenu, changedIn: "1.8.0"),
-            TourEntry(anchor: .playerBarVideo, changedIn: "1.7.0"),
+            TourEntry(anchor: .playerBarVideo, changedIn: "1.8.0"),
         ])
     }
 

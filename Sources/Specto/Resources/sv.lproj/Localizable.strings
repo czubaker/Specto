@@ -1129,7 +1129,7 @@
 "Close Video" = "Stäng video";
 "Video in Player Bar" = "Video i spelarfältet";
 "Keep Watching Anywhere" = "Fortsätt titta var som helst";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Lämna en spelande video så fortsätter den här, i spelarfältet. Klicka på den för att gå tillbaka till videon. Under Inställningar › YouTube väljer du om den krymper hit, flyttas till ett fönster eller stoppas.";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video." = "Lämna en spelande video så fortsätter den här, i spelarfältet. Klicka på den för att gå tillbaka till videon. Under Inställningar › YouTube väljer du om den krymper hit, flyttas till ett fönster eller stoppas. Högerklicka på fältet för att lägga till ”Stäng video”.";
 "Lighter Video Player (Experimental)" = "Lättare videospelare (experimentell)";
 "Takes effect with the next video you open." = "Gäller från nästa video du öppnar.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Använder YouTubes inbäddade spelare, som behöver mindre minne och startar snabbare. Vissa videor faller tillbaka på den fullständiga YouTube-sidan.";

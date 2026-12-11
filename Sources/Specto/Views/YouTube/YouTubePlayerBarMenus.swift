@@ -200,6 +200,7 @@ struct YouTubePlayerBarMenu: View {
         switch item {
         case .audioTrack: player.audioTracks.count > 1
         case .quality: !player.qualityLevels.isEmpty
+        case .closeVideo: YouTubePlayerBarItem.showsCloseVideo(surfaceLocation: player.surfaceLocation)
         default: true
         }
     }

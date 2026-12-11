@@ -845,120 +845,120 @@
         }
       }
     },
-    "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops.": {
+    "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "غادر فيديو قيد التشغيل وسيستمر هنا، في شريط المشغل. انقر عليه للعودة إلى الفيديو. من الإعدادات › YouTube تختار ما إذا كان يُصغَّر هنا أو يُخرَج إلى نافذة أو يتوقف."
+            "value": "غادر فيديو قيد التشغيل وسيستمر هنا، في شريط المشغل. انقر عليه للعودة إلى الفيديو. من الإعدادات › YouTube تختار ما إذا كان يُصغَّر هنا أو يُخرَج إلى نافذة أو يتوقف. انقر على الشريط بزر الماوس الأيمن لإضافة «إغلاق الفيديو»."
           }
         },
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сыдзіце з відэа, якое грае, і яно будзе ісці далей тут, у панэлі прайгравальніка. Націсніце на яго, каб вярнуцца да відэа. У наладах › YouTube можна выбраць, ці згортваецца яно сюды, ці адкрываецца ў асобным акне, ці спыняецца."
+            "value": "Сыдзіце з відэа, якое грае, і яно будзе ісці далей тут, у панэлі прайгравальніка. Націсніце на яго, каб вярнуцца да відэа. У наладах › YouTube можна выбраць, ці згортваецца яно сюды, ці адкрываецца ў асобным акне, ці спыняецца. Націсніце на панэль правай кнопкай, каб дадаць «Закрыць відэа»."
           }
         },
         "be-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sydzicie z videa, jakoje hraje, i jano budzie iści dalej tut, u paneli prajhravalnika. Naciśnicie na jaho, kab viarnucca da videa. U naładach › YouTube možna vybrać, ci zhortvajecca jano siudy, ci adkryvajecca ŭ asobnym aknie, ci spyniajecca."
+            "value": "Sydzicie z videa, jakoje hraje, i jano budzie iści dalej tut, u paneli prajhravalnika. Naciśnicie na jaho, kab viarnucca da videa. U naładach › YouTube možna vybrać, ci zhortvajecca jano siudy, ci adkryvajecca ŭ asobnym aknie, ci spyniajecca. Naciśnicie na panel pravaj knopkaj, kab dadać «Zakryć videa»."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opusťte přehrávané video a bude pokračovat tady, v panelu přehrávače. Kliknutím se na video vrátíte. V Nastavení › YouTube zvolíte, jestli se zmenší sem, otevře v samostatném okně, nebo zastaví."
+            "value": "Opusťte přehrávané video a bude pokračovat tady, v panelu přehrávače. Kliknutím se na video vrátíte. V Nastavení › YouTube zvolíte, jestli se zmenší sem, otevře v samostatném okně, nebo zastaví. Kliknutím pravým tlačítkem na panel přidáte „Zavřít video“."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verlässt du ein laufendes Video, läuft es hier in der Player-Leiste weiter. Klicke darauf, um zum Video zurückzukehren. Unter Einstellungen › YouTube wählst du, ob es hierher verkleinert wird, in einem Fenster weiterläuft oder stoppt."
+            "value": "Verlässt du ein laufendes Video, läuft es hier in der Player-Leiste weiter. Klicke darauf, um zum Video zurückzukehren. Unter Einstellungen › YouTube wählst du, ob es hierher verkleinert wird, in einem Fenster weiterläuft oder stoppt. Mit einem Rechtsklick auf die Leiste fügst du „Video schließen“ hinzu."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sal de un video en reproducción y seguirá aquí, en la barra del reproductor. Haz clic en él para volver al video. En Ajustes › YouTube eliges si se reduce aquí, se abre en una ventana o se detiene."
+            "value": "Sal de un video en reproducción y seguirá aquí, en la barra del reproductor. Haz clic en él para volver al video. En Ajustes › YouTube eliges si se reduce aquí, se abre en una ventana o se detiene. Haz clic derecho en la barra para añadir «Cerrar video»."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quittez une vidéo en cours de lecture et elle continue ici, dans la barre du lecteur. Cliquez dessus pour revenir à la vidéo. Dans Réglages › YouTube, choisissez si elle se réduit ici, se détache dans une fenêtre ou s'arrête."
+            "value": "Quittez une vidéo en cours de lecture et elle continue ici, dans la barre du lecteur. Cliquez dessus pour revenir à la vidéo. Dans Réglages › YouTube, choisissez si elle se réduit ici, se détache dans une fenêtre ou s'arrête. Faites un clic droit sur la barre pour ajouter « Fermer la vidéo »."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tinggalkan video yang sedang diputar dan video akan terus berjalan di sini, di bilah pemutar. Klik untuk kembali ke video. Di Pengaturan › YouTube, pilih apakah video dikecilkan di sini, dipindah ke jendela, atau dihentikan."
+            "value": "Tinggalkan video yang sedang diputar dan video akan terus berjalan di sini, di bilah pemutar. Klik untuk kembali ke video. Di Pengaturan › YouTube, pilih apakah video dikecilkan di sini, dipindah ke jendela, atau dihentikan. Klik kanan bilah untuk menambahkan Tutup Video."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lascia un video in riproduzione e continuerà qui, nella barra del player. Fai clic per tornare al video. In Impostazioni › YouTube scegli se si riduce qui, si apre in una finestra o si interrompe."
+            "value": "Lascia un video in riproduzione e continuerà qui, nella barra del player. Fai clic per tornare al video. In Impostazioni › YouTube scegli se si riduce qui, si apre in una finestra o si interrompe. Fai clic destro sulla barra per aggiungere «Chiudi video»."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "再生中の動画から移動すると、ここプレーヤーバーで再生が続きます。クリックすると動画に戻ります。ここに縮小するか、ウィンドウにポップアウトするか、停止するかは「設定」›「YouTube」で選べます。"
+            "value": "再生中の動画から移動すると、ここプレーヤーバーで再生が続きます。クリックすると動画に戻ります。ここに縮小するか、ウィンドウにポップアウトするか、停止するかは「設定」›「YouTube」で選べます。バーを右クリックすると、「動画を閉じる」を追加できます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "재생 중인 비디오에서 나가도 여기 플레이어 막대에서 계속 재생됩니다. 클릭하면 비디오로 돌아갑니다. 설정 › YouTube에서 여기로 축소할지, 윈도우로 팝아웃할지, 중지할지 선택할 수 있습니다."
+            "value": "재생 중인 비디오에서 나가도 여기 플레이어 막대에서 계속 재생됩니다. 클릭하면 비디오로 돌아갑니다. 설정 › YouTube에서 여기로 축소할지, 윈도우로 팝아웃할지, 중지할지 선택할 수 있습니다. 막대를 오른쪽 클릭하면 ‘비디오 닫기’를 추가할 수 있습니다."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verlaat je een afspelende video, dan speelt hij hier verder, in de spelerbalk. Klik erop om terug te gaan naar de video. In Instellingen › YouTube kies je of hij hierheen verkleint, naar een venster gaat of stopt."
+            "value": "Verlaat je een afspelende video, dan speelt hij hier verder, in de spelerbalk. Klik erop om terug te gaan naar de video. In Instellingen › YouTube kies je of hij hierheen verkleint, naar een venster gaat of stopt. Klik met de rechtermuisknop op de balk om ‘Video sluiten’ toe te voegen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opuść odtwarzany film, a będzie grał dalej tutaj, na pasku odtwarzacza. Kliknij go, aby wrócić do filmu. W Ustawieniach › YouTube wybierzesz, czy zmniejsza się tutaj, wysuwa do okna, czy zatrzymuje."
+            "value": "Opuść odtwarzany film, a będzie grał dalej tutaj, na pasku odtwarzacza. Kliknij go, aby wrócić do filmu. W Ustawieniach › YouTube wybierzesz, czy zmniejsza się tutaj, wysuwa do okna, czy zatrzymuje. Kliknij pasek prawym przyciskiem, aby dodać „Zamknij film”."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saia de um vídeo em reprodução e ele continua aqui, na barra do reprodutor. Clique nele para voltar ao vídeo. Em Ajustes › YouTube escolhe se ele se reduz aqui, se destaca para uma janela ou para."
+            "value": "Saia de um vídeo em reprodução e ele continua aqui, na barra do reprodutor. Clique nele para voltar ao vídeo. Em Ajustes › YouTube escolhe se ele se reduz aqui, se destaca para uma janela ou para. Clique com o botão direito na barra para adicionar «Fechar vídeo»."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lämna en spelande video så fortsätter den här, i spelarfältet. Klicka på den för att gå tillbaka till videon. Under Inställningar › YouTube väljer du om den krymper hit, flyttas till ett fönster eller stoppas."
+            "value": "Lämna en spelande video så fortsätter den här, i spelarfältet. Klicka på den för att gå tillbaka till videon. Under Inställningar › YouTube väljer du om den krymper hit, flyttas till ett fönster eller stoppas. Högerklicka på fältet för att lägga till ”Stäng video”."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oynatılan bir videodan ayrıldığınızda video burada, oynatıcı çubuğunda oynamaya devam eder. Videoya dönmek için üzerine tıklayın. Buraya küçülmesini, bir pencerede açılmasını veya durmasını Ayarlar › YouTube'dan seçebilirsiniz."
+            "value": "Oynatılan bir videodan ayrıldığınızda video burada, oynatıcı çubuğunda oynamaya devam eder. Videoya dönmek için üzerine tıklayın. Buraya küçülmesini, bir pencerede açılmasını veya durmasını Ayarlar › YouTube'dan seçebilirsiniz. “Videoyu Kapat” düğmesini eklemek için çubuğa sağ tıklayın."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Залиште відео, що відтворюється, і воно гратиме далі тут, у панелі плеєра. Клацніть його, щоб повернутися до відео. У параметрах › YouTube можна вибрати, чи згортається воно сюди, чи відкривається в окремому вікні, чи зупиняється."
+            "value": "Залиште відео, що відтворюється, і воно гратиме далі тут, у панелі плеєра. Клацніть його, щоб повернутися до відео. У параметрах › YouTube можна вибрати, чи згортається воно сюди, чи відкривається в окремому вікні, чи зупиняється. Клацніть панель правою кнопкою, щоб додати «Закрити відео»."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "离开正在播放的视频后，它会在这里的播放栏中继续播放。点按它即可返回视频。可在“设置” › “YouTube”中选择缩小到这里、弹出到窗口或停止。"
+            "value": "离开正在播放的视频后，它会在这里的播放栏中继续播放。点按它即可返回视频。可在“设置” › “YouTube”中选择缩小到这里、弹出到窗口或停止。右键点按播放栏可添加“关闭视频”。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "離開正在播放的影片後，它會在這裡的播放列中繼續播放。按一下即可回到影片。可在「設定」›「YouTube」中選擇縮小到這裡、彈出到視窗或停止。"
+            "value": "離開正在播放的影片後，它會在這裡的播放列中繼續播放。按一下即可回到影片。可在「設定」›「YouTube」中選擇縮小到這裡、彈出到視窗或停止。右鍵點按播放列可加入「關閉影片」。"
           }
         }
       }

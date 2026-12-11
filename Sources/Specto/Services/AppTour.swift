@@ -98,8 +98,10 @@ enum TourCatalog {
                 anchor: .playerBarVideo,
                 symbol: "rectangle.bottomhalf.inset.filled",
                 title: String(localized: "Keep Watching Anywhere"),
-                message: String(localized: "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops."),
-                revision: "1.7.0"
+                message: String(localized: "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video."),
+                // 1.7.0: the video shrinks into the bar (ADR-0073). 1.8.0: no
+                // buttons over it; Close Video is a player bar item.
+                revision: "1.8.0"
             ),
             // Shows only to the Guest, the first time History has something
             // in it; for a Google account it stays waiting for the control.
