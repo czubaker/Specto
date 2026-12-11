@@ -64,6 +64,80 @@ struct YouTubeItemParserTests {
         #expect(video.lengthText == "4:56")
     }
 
+    /// The shape of the Gaming destination's shelves, taken from a signed-out
+    /// `FEgaming_destination` response (api-explorer, December 2026).
+    private func makeVideoCard(metadataText: String?) -> [String: Any] {
+        var card: [String: Any] = [
+            "videoId": "card123",
+            "title": ["runs": [["text": "Card Video"]]],
+            "bylineText": [
+                "runs": [[
+                    "text": "Card Channel",
+                    "navigationEndpoint": ["browseEndpoint": ["browseId": "UCcard"]],
+                ]],
+            ],
+            "lengthText": ["simpleText": "2:47"],
+        ]
+        if let metadataText {
+            card["metadataText"] = ["simpleText": metadataText]
+        }
+        return ["videoCardRenderer": card]
+    }
+
+    @Test("A video card names its channel in bylineText and gives views and date as one line")
+    func parsesVideoCardRenderer() throws {
+        let item = self.makeVideoCard(metadataText: "196M views · 1 year ago")
+
+        let video = try #require(YouTubeItemParser.video(fromAnyItem: item))
+        #expect(video.videoId == "card123")
+        #expect(video.channelName == "Card Channel")
+        #expect(video.channelId == "UCcard")
+        #expect(video.lengthText == "2:47")
+        #expect(video.viewCountText == "196M views")
+        #expect(video.publishedText == "1 year ago")
+    }
+
+    private struct CardLine {
+        let text: String?
+        let views: String?
+        let published: String?
+    }
+
+    @Test("A video card's line of numbers is read by its parts")
+    func parsesVideoCardStatsLine() throws {
+        let lines = [
+            CardLine(
+                text: "1.3M views · Streamed 5 months ago",
+                views: "1.3M views",
+                published: "Streamed 5 months ago"
+            ),
+            CardLine(text: "2.6K watching", views: "2.6K watching", published: nil),
+            CardLine(text: "3 days ago", views: nil, published: "3 days ago"),
+            CardLine(text: nil, views: nil, published: nil),
+        ]
+        for line in lines {
+            let item = self.makeVideoCard(metadataText: line.text)
+            let video = try #require(YouTubeItemParser.video(fromAnyItem: item))
+            #expect(video.viewCountText == line.views, "views of \(line.text ?? "no line")")
+            #expect(video.publishedText == line.published, "date of \(line.text ?? "no line")")
+        }
+    }
+
+    @Test("A renderer's own fields for views and date win over a line of numbers")
+    func videoRendererFieldsWinOverStatsLine() throws {
+        let renderer: [String: Any] = [
+            "videoId": "both123",
+            "title": ["runs": [["text": "Both"]]],
+            "shortViewCountText": ["simpleText": "1.2K views"],
+            "publishedTimeText": ["simpleText": "3 days ago"],
+            "metadataText": ["simpleText": "9M views · 9 years ago"],
+        ]
+
+        let video = try #require(YouTubeItemParser.video(fromVideoRenderer: renderer))
+        #expect(video.viewCountText == "1.2K views")
+        #expect(video.publishedText == "3 days ago")
+    }
+
     @Test("Rejects a videoRenderer without a videoId")
     func rejectsVideoRendererWithoutId() {
         let renderer: [String: Any] = [
@@ -147,6 +221,88 @@ struct YouTubeItemParserTests {
         #expect(video.publishedText == "9 months ago")
         #expect(video.lengthText == "17:10")
         #expect(video.thumbnailURL?.absoluteString == "https://example.com/thumb.jpg")
+    }
+
+    /// A video lockup with the given metadata rows; a part is its text and, where YouTube
+    /// labels it for VoiceOver, that label.
+    private func makeLockup(rows: [[(text: String, label: String?)]], badge: String? = nil) -> [String: Any] {
+        var metadataRows: [[String: Any]] = rows.map { parts in
+            ["metadataParts": parts.map { part -> [String: Any] in
+                var json: [String: Any] = ["text": ["content": part.text]]
+                if let label = part.label {
+                    json["accessibilityLabel"] = label
+                }
+                return json
+            }]
+        }
+        if let badge {
+            metadataRows.append(["badges": [["badgeViewModel": ["badgeText": badge, "badgeStyle": "BADGE_MEMBERS_ONLY"]]]])
+        }
+        return [
+            "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+            "contentId": "rows1",
+            "metadata": ["lockupMetadataViewModel": [
+                "title": ["content": "Rows Video"],
+                "metadata": ["contentMetadataViewModel": ["metadataRows": metadataRows, "delimiter": " • "]],
+            ]],
+        ]
+    }
+
+    @Test("A channel's own tab gives views and date in one row, with no channel name before it")
+    func parsesChannelTabLockupRows() throws {
+        let lockup = self.makeLockup(rows: [[("32K views", nil), ("5 hours ago", "5 hours ago")]])
+        let video = try #require(YouTubeItemParser.video(fromLockup: lockup))
+
+        #expect(video.channelName == nil)
+        #expect(video.viewCountText == "32K views")
+        #expect(video.publishedText == "5 hours ago")
+    }
+
+    @Test("A members-first video on a channel's tab has its date and no views")
+    func parsesMembersFirstLockupRows() throws {
+        let lockup = self.makeLockup(rows: [[("2 hours ago", "2 hours ago")]], badge: "Members first")
+        let video = try #require(YouTubeItemParser.video(fromLockup: lockup))
+
+        #expect(video.channelName == nil)
+        #expect(video.viewCountText == nil)
+        #expect(video.publishedText == "2 hours ago")
+        #expect(video.isMembersOnly)
+    }
+
+    @Test("A video made with another channel keeps its names row on a channel's tab")
+    func parsesCollaborationLockupRows() throws {
+        let lockup = self.makeLockup(rows: [
+            [("First Channel and Second Channel", nil)],
+            [("183K views", nil), ("11 days ago", "11 days ago")],
+        ])
+        let video = try #require(YouTubeItemParser.video(fromLockup: lockup))
+
+        #expect(video.channelName == "First Channel and Second Channel")
+        #expect(video.viewCountText == "183K views")
+        #expect(video.publishedText == "11 days ago")
+    }
+
+    @Test("A watch page's short numbers are read by their place, not their words")
+    func parsesWatchNextLockupRows() throws {
+        let lockup = self.makeLockup(rows: [
+            [("Lockup Channel", nil)],
+            [("775K", "775 thousand views"), ("3y ago", "3 years ago")],
+        ])
+        let video = try #require(YouTubeItemParser.video(fromLockup: lockup))
+
+        #expect(video.channelName == "Lockup Channel")
+        #expect(video.viewCountText == "775K")
+        #expect(video.publishedText == "3y ago")
+    }
+
+    @Test("A count that stands alone, as on a live video, is not taken for a date")
+    func parsesLoneCountLockupRow() throws {
+        let lockup = self.makeLockup(rows: [[("Lockup Channel", nil)], [("2.6K watching", "2.6 thousand watching")]])
+        let video = try #require(YouTubeItemParser.video(fromLockup: lockup))
+
+        #expect(video.channelName == "Lockup Channel")
+        #expect(video.viewCountText == "2.6K watching")
+        #expect(video.publishedText == nil)
     }
 
     @Test("Video parser rejects playlist lockups and vice versa")

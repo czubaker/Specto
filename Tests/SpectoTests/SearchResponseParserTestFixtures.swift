@@ -264,6 +264,79 @@ extension SearchResponseParserTests {
         ]
     }
 
+    /// A top-result card as a signed-out mixed search returns it (api-explorer,
+    /// December 2026): under an artist's card the songs read "Song • 5:38" and
+    /// a release "EP • 2026", with no artist of their own.
+    static func makeTopCardData(cardSubtitle: String, cardBrowseId: String?) -> [String: Any] {
+        func column(_ runs: [[String: Any]]) -> [String: Any] {
+            ["musicResponsiveListItemFlexColumnRenderer": ["text": ["runs": runs]]]
+        }
+        func song(_ videoId: String, title: String, details: [[String: Any]]) -> [String: Any] {
+            [
+                "musicResponsiveListItemRenderer": [
+                    "playlistItemData": ["videoId": videoId],
+                    "flexColumns": [
+                        column([[
+                            "text": title,
+                            "navigationEndpoint": ["watchEndpoint": [
+                                "videoId": videoId,
+                                "watchEndpointMusicSupportedConfigs": [
+                                    "watchEndpointMusicConfig": ["musicVideoType": "MUSIC_VIDEO_TYPE_ATV"],
+                                ],
+                            ]],
+                        ]]),
+                        column([["text": "Song"], ["text": " • "]] + details),
+                        column([["text": "1.2B plays"]]),
+                    ],
+                ],
+            ]
+        }
+        let otherArtist: [String: Any] = [
+            "text": "Other Artist",
+            "navigationEndpoint": ["browseEndpoint": [
+                "browseId": "UCother-artist",
+                "browseEndpointContextSupportedConfigs": [
+                    "browseEndpointContextMusicConfig": ["pageType": "MUSIC_PAGE_TYPE_ARTIST"],
+                ],
+            ]],
+        ]
+        let release: [String: Any] = [
+            "musicResponsiveListItemRenderer": [
+                "navigationEndpoint": ["browseEndpoint": [
+                    "browseId": "MPREcard-release",
+                    "browseEndpointContextSupportedConfigs": [
+                        "browseEndpointContextMusicConfig": ["pageType": "MUSIC_PAGE_TYPE_ALBUM"],
+                    ],
+                ]],
+                "flexColumns": [
+                    column([["text": "Card Release"]]),
+                    column([["text": "EP"], ["text": " • "], ["text": "2026"]]),
+                ],
+            ],
+        ]
+
+        var card: [String: Any] = [
+            "title": ["runs": [["text": "Card Artist"]]],
+            "subtitle": ["runs": [["text": cardSubtitle], ["text": " • "], ["text": "69M monthly audience"]]],
+            "contents": [
+                song("card-song-1", title: "First Song", details: [["text": "5:38"]]),
+                song("card-song-2", title: "Shared Song", details: [otherArtist]),
+                release,
+            ],
+        ]
+        if let cardBrowseId {
+            card["onTap"] = ["browseEndpoint": [
+                "browseId": cardBrowseId,
+                "browseEndpointContextSupportedConfigs": [
+                    "browseEndpointContextMusicConfig": ["pageType": "MUSIC_PAGE_TYPE_ARTIST"],
+                ],
+            ]]
+        } else {
+            card["onTap"] = ["watchEndpoint": ["videoId": "card-video"]]
+        }
+        return ["contents": ["sectionListRenderer": ["contents": [["musicCardShelfRenderer": card]]]]]
+    }
+
     static func makeRelativeDateEpisodeData(
         showTitle: String = "Fixture Podcast",
         showBrowseId: String? = "MPSPPrelative-date",

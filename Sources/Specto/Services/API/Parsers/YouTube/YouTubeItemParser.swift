@@ -48,8 +48,14 @@ enum YouTubeItemParser {
             return nil
         }
 
+        // A `videoCardRenderer` (the shelves of the Gaming destination) names its
+        // channel in `bylineText` and gives its numbers as one line in
+        // `metadataText`, "196M views · 1 year ago"; it has none of the fields
+        // the other renderers use for them. Verified with api-explorer on
+        // `FEgaming_destination`, December 2026.
         let ownerRun = (renderer["ownerText"] as? [String: Any])?["runs"] as? [[String: Any]]
             ?? (renderer["shortBylineText"] as? [String: Any])?["runs"] as? [[String: Any]]
+            ?? (renderer["bylineText"] as? [String: Any])?["runs"] as? [[String: Any]]
         let channelName = ownerRun?.first?["text"] as? String
         let channelId = (
             ((ownerRun?.first?["navigationEndpoint"] as? [String: Any])?["browseEndpoint"]
@@ -58,6 +64,7 @@ enum YouTubeItemParser {
 
         let lengthText = self.text(from: renderer["lengthText"])
         let isLive = self.hasLiveBadge(renderer["badges"]) || lengthText == nil && self.hasLiveOverlay(renderer)
+        let cardStats = Self.viewsAndDate(in: Self.parts(ofStatsLine: self.text(from: renderer["metadataText"])))
 
         return YouTubeVideo(
             videoId: videoId,
@@ -66,8 +73,9 @@ enum YouTubeItemParser {
             channelId: channelId,
             lengthText: lengthText,
             viewCountText: self.text(from: renderer["shortViewCountText"])
-                ?? self.text(from: renderer["viewCountText"]),
-            publishedText: self.text(from: renderer["publishedTimeText"]),
+                ?? self.text(from: renderer["viewCountText"])
+                ?? cardStats.views,
+            publishedText: self.text(from: renderer["publishedTimeText"]) ?? cardStats.published,
             thumbnailURL: self.thumbnailURL(fromThumbnail: renderer["thumbnail"]),
             isLive: isLive,
             isShort: self.isShort(navigationContainer: renderer["navigationEndpoint"]),
@@ -188,13 +196,17 @@ enum YouTubeItemParser {
             return nil
         }
 
-        let metadataRowTexts = self.metadataRowTexts(of: metadata)
-        // Row 0 is typically the channel name; row 1 holds "X views · Y ago".
-        let channelName = metadataRowTexts.first?.first
-        let statsRow = metadataRowTexts.dropFirst().first ?? []
-        let viewCountText = statsRow.first { $0.localizedCaseInsensitiveContains("view") }
-            ?? statsRow.first
-        let publishedText = statsRow.first { $0.localizedCaseInsensitiveContains("ago") }
+        let rows = self.metadataRows(of: metadata)
+        // Feeds and watch pages give the channel's name in a row of its own,
+        // then "X views • Y ago". A channel's own tabs give the numbers alone
+        // (a video made with another channel keeps its names row), and a
+        // members-first video has only its date. YouTube labels the numbers
+        // for VoiceOver ("775 thousand views", "3 years ago") and never the
+        // name, so the first labelled row is the numbers; without one it is
+        // the second row. Verified with api-explorer, December 2026.
+        let statsIndex = rows.firstIndex(where: \.isLabelled) ?? 1
+        let channelName = statsIndex > 0 ? rows.first?.texts.first : nil
+        let stats = Self.viewsAndDate(in: rows.indices.contains(statsIndex) ? rows[statsIndex].texts : [])
 
         let badgeText = self.thumbnailBadgeText(of: lockup)
         let isShort = self.isShort(navigationContainer: self.onTapCommand(of: lockup))
@@ -206,8 +218,8 @@ enum YouTubeItemParser {
             channelName: channelName,
             channelId: self.channelBrowseId(of: metadata),
             lengthText: badgeText.flatMap { $0.contains(":") ? $0 : nil },
-            viewCountText: viewCountText,
-            publishedText: publishedText,
+            viewCountText: stats.views,
+            publishedText: stats.published,
             thumbnailURL: self.thumbnailURL(fromLockup: lockup),
             isLive: badgeText?.localizedCaseInsensitiveCompare("live") == .orderedSame,
             isShort: isShort,
@@ -215,6 +227,24 @@ enum YouTubeItemParser {
             feedbackActions: YouTubeFeedbackParser.actions(fromLockup: lockup),
             isMembersOnly: Self.containsMembersOnlyBadge(metadata)
         )
+    }
+
+    /// Views and date from the parts of one line of numbers: views, then the
+    /// date. A part that stands alone is the date when it reads like one, and
+    /// otherwise a count ("2.6K watching").
+    private static func viewsAndDate(in parts: [String]) -> (views: String?, published: String?) {
+        let published = parts.count > 1
+            ? parts.last
+            : parts.first { $0.localizedCaseInsensitiveContains("ago") }
+        return (parts.first { $0 != published }, published)
+    }
+
+    /// The parts of a line of numbers that comes as one text, split at its dots.
+    private static func parts(ofStatsLine line: String?) -> [String] {
+        (line ?? "")
+            .split(whereSeparator: { $0 == "·" || $0 == "•" })
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
     }
 
     /// Portrait (taller-than-wide) lockup thumbnails indicate Shorts.
@@ -252,7 +282,7 @@ enum YouTubeItemParser {
             return nil
         }
 
-        let metadataRowTexts = self.metadataRowTexts(of: metadata)
+        let metadataRowTexts = self.metadataRows(of: metadata).map(\.texts)
         let watchEndpoint = self.onTapCommand(of: lockup)?["watchEndpoint"] as? [String: Any]
         let badgeText = self.thumbnailBadgeText(of: lockup)
 
@@ -354,8 +384,9 @@ enum YouTubeItemParser {
         )?["innertubeCommand"] as? [String: Any]
     }
 
-    /// Metadata row texts: one inner array of part texts per row.
-    private static func metadataRowTexts(of metadata: [String: Any]?) -> [[String]] {
+    /// A lockup's metadata rows that hold text: each row's part texts, and
+    /// whether any part carries an `accessibilityLabel`.
+    private static func metadataRows(of metadata: [String: Any]?) -> [(texts: [String], isLabelled: Bool)] {
         let rows = (
             (metadata?["metadata"] as? [String: Any])?["contentMetadataViewModel"]
                 as? [String: Any]
@@ -366,7 +397,8 @@ enum YouTubeItemParser {
             let texts = parts.compactMap { part in
                 (part["text"] as? [String: Any])?["content"] as? String
             }
-            return texts.isEmpty ? nil : texts
+            guard !texts.isEmpty else { return nil }
+            return (texts, parts.contains { $0["accessibilityLabel"] is String })
         }
     }
 

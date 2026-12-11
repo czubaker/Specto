@@ -514,6 +514,11 @@ Verified signed out with `swift run api-explorer --youtube --guest channel-heade
 
 **Subscription and bell**: Specto reads them from `next` for one of the channel's own videos (the `subscribeButtonRenderer` the watch page already parses: `subscribed` and `notificationPreferenceButton`), checking that the owner is the channel. The signed-in channel header's own subscribe button was not captured (the debug cookie export wasn't readable from the agent's sandbox), so it isn't parsed; `channel-header` prints the action kinds and the watch-next subscription so a signed-in run can confirm both.
 
+**Tab videos** (signed in, `swift run api-explorer --youtube browse <channelId> <Videos tab params>`, December 2026; a channel with memberships and one without):
+
+- Each video is a `lockupViewModel` whose `metadata.lockupMetadataViewModel.metadata.contentMetadataViewModel.metadataRows` hold one row, `["32K views", "5 hours ago"]`: a channel's own tab gives no channel name. A video made with another channel has a names row before it (`["First and Second"]`), and a members-first video has its date alone, then a row of `badges` (`badgeStyle: BADGE_MEMBERS_ONLY`, `badgeText: "Members first"`) and no view count.
+- The date part always carries an `accessibilityLabel`; on a watch page (`next`) the views part does too, where the texts are short (`"775K"` labelled `"775 thousand views"`, `"3y ago"` labelled `"3 years ago"`). A channel's name never does. `YouTubeItemParser.video(fromLockup:)` takes the first labelled row for the numbers, and reads views and date by their place in it.
+
 #### YouTube channel uploads feed (`/feeds/videos.xml`, not InnerTube)
 
 Verified signed out with `swift run api-explorer channel-feed <channelId>` (December 2026, the YouTube channel `UCBR8-60-B28hp2BmDPdntcQ`). A plain `GET https://www.youtube.com/feeds/videos.xml?channel_id=<id>`, sent without cookies, returns HTTP 200 and an Atom feed of about 18 KB holding the channel's 15 latest uploads, newest first. The Guest's subscriptions feed, its YouTube Home rail and its inbox are built from it (ADR-0071); `ChannelUploadsFeedParser` reads it.
@@ -597,6 +602,15 @@ let body = ["query": "never gonna give you up"]
   }
 }
 ```
+
+**Rows on an artist's card** (guest session, five queries, 2026-12-11): the card's `contents` list
+that artist's songs and releases without the artist's name. A song's second column is
+`["Song", " • ", "5:38"]` and its third `["1.2B plays"]`; a release reads `["EP", " • ", "2026"]`.
+The plain rows below the card are the other way round: `["Song", " • ", <artist run>]` and a plays
+column, with no duration anywhere in the row. `SearchResponseParser` gives the card's artist to a
+card row that names none. That artist is one of a song's artists and not always the only one: the
+same song among the plain rows can name two. A card that is a song, video or album has rows with
+their own artist runs.
 
 **Observed mixed result types (guest session, 2026-07-19)**:
 
