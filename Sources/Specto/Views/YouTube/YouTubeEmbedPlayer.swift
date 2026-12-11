@@ -311,6 +311,17 @@ struct YouTubeEmbedSession: Equatable, Sendable {
         self.hasReadyMedia = true
     }
 
+    /// Where the watch page resumes when the current embed falls back. Before
+    /// the embed had media it's where the load meant to start (`loadStart`).
+    /// After that, the player error came mid-video, so it's where the content
+    /// had got to (`contentPosition`), when known.
+    func fallbackResumePosition(loadStart: Double?, contentPosition: Double?) -> Double? {
+        if self.hasReadyMedia, let contentPosition {
+            return contentPosition
+        }
+        return loadStart
+    }
+
     /// Whether a refusal from document `generation` should send the current
     /// video to the watch page: the document is the embed loaded for that
     /// video, and it's the active document, or the one still loading.

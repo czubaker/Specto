@@ -270,6 +270,28 @@ struct YouTubeEmbedPlayerTests {
         ))
     }
 
+    @Test("A fallback resumes at the load's start before the embed had media, then where the content got to")
+    func fallbackResumePosition() {
+        var session = YouTubeEmbedSession()
+        session.beginLoad(generation: 3, videoId: self.videoId, asEmbed: true)
+        // Refused before it played: the start the load asked for.
+        #expect(session.fallbackResumePosition(loadStart: 42, contentPosition: 600) == 42)
+        #expect(session.fallbackResumePosition(loadStart: nil, contentPosition: 600) == nil)
+
+        // Media from another document doesn't count.
+        session.noteReadyMedia(generation: 2)
+        #expect(session.fallbackResumePosition(loadStart: 42, contentPosition: 600) == 42)
+
+        // A player error mid-video: keep the person's place.
+        session.noteReadyMedia(generation: 3)
+        #expect(session.fallbackResumePosition(loadStart: 42, contentPosition: 600) == 600)
+        #expect(session.fallbackResumePosition(loadStart: 42, contentPosition: nil) == 42)
+
+        // A new load starts over.
+        session.beginLoad(generation: 4, videoId: self.videoId, asEmbed: true)
+        #expect(session.fallbackResumePosition(loadStart: nil, contentPosition: 600) == nil)
+    }
+
     @Test("The watchdog falls back only from an active embed that never had media")
     func watchdogDecision() throws {
         let (documentGeneration, generation) = try self.committedEmbed(self.videoId)

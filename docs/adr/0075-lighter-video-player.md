@@ -58,7 +58,8 @@ Two findings shape how it can ship:
   `EMBED_ERROR` with the reason. Specto then:
   - marks the video as refused for the rest of the session (`YouTubeEmbedSession`), so a replay
     goes straight to the watch page;
-  - loads the watch page in place of the embed, keeping any resume position.
+  - loads the watch page in place of the embed, at the position the load meant to start from;
+    after a player error mid-video (the embed already had media), where the content had got to.
   The message is taken from the document still loading as well as the committed one, because the
   embed can refuse before WebKit reports the navigation committed. Every other check on bridge
   messages stays: the video web view, its main frame, https on www.youtube.com, and a generation

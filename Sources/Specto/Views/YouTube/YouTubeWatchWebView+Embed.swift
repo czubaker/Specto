@@ -52,11 +52,16 @@ extension YouTubeWatchWebView {
                   documentGeneration: self.documentGeneration
               )
         else { return }
+        // Read before recordRefusal clears the embed document.
+        let resumeAt = self.embedSession.fallbackResumePosition(
+            loadStart: self.pendingSeeksByGeneration[generation],
+            contentPosition: self.coordinator?.playerService.interruptionResumeAt(for: videoId)
+        )
         self.embedSession.recordRefusal(videoId: videoId)
         self.logger.info(
             "Lighter Video Player: \(videoId) won't play as an embed (\(refusal.logDescription)); loading the watch page"
         )
-        self.reloadVideo(videoId: videoId, resumeAt: self.pendingSeeksByGeneration[generation])
+        self.reloadVideo(videoId: videoId, resumeAt: resumeAt)
     }
 
     private func startEmbedWatchdog(generation: UInt64) {

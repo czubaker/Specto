@@ -541,8 +541,9 @@ final class YouTubePlayerService {
 
     /// Returns the best native resume target for an interrupted document.
     /// Native seek intent wins until the observer proves it was applied;
-    /// otherwise use the last genuine content clock.
-    private func interruptionResumeAt(for videoId: String) -> Double? {
+    /// otherwise use the last genuine content clock. Also where the Lighter
+    /// Video Player resumes an embed that fails mid-video (ADR-0075).
+    func interruptionResumeAt(for videoId: String) -> Double? {
         if let pendingUserSeekTarget = self.pendingUserSeekTarget,
            pendingUserSeekTarget.videoId == videoId
         {
