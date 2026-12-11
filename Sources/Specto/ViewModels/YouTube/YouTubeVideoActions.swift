@@ -319,11 +319,12 @@ final class YouTubePlaylistMembership {
     }
 
     /// Adds the video to the entry's playlist or, for a checked one, takes it
-    /// off.
+    /// off. Goes by the checkmark the entry showed: an open menu isn't
+    /// redrawn, and the state may have changed since it was.
     func pick(_ entry: YouTubeSaveEntry, for video: YouTubeVideo, player: YouTubePlayerService?) async {
         switch entry.target {
         case .watchLater:
-            await self.toggleWatchLater(for: video, player: player)
+            await self.setWatchLater(!entry.isChecked, for: video, player: player)
         case let .playlist(option):
             await self.toggle(option, for: video)
         }
@@ -352,27 +353,34 @@ final class YouTubePlaylistMembership {
         return self.listedInWatchLater
     }
 
-    /// Adds the video to Watch Later or takes it off: through the player while
+    /// Puts the video in Watch Later or takes it off: through the player while
     /// it plays the video, like its Watch Later button; otherwise directly.
-    /// Either way the edit is reported like any other in the list.
-    private func toggleWatchLater(for video: YouTubeVideo, player: YouTubePlayerService?) async {
+    /// Either way the result is reported like any other edit in the list,
+    /// also when the video was already where the person wanted it.
+    private func setWatchLater(_ isInWatchLater: Bool, for video: YouTubeVideo, player: YouTubePlayerService?) async {
         if let player, player.currentVideo?.videoId == video.videoId {
-            let adding = !player.isInWatchLater
+            guard player.isInWatchLater != isInWatchLater else {
+                self.actions.reportWatchLaterEdit(of: video, added: isInWatchLater, succeeded: true)
+                return
+            }
             let succeeded = await player.toggleWatchLater()
-            self.actions.reportWatchLaterEdit(of: video, added: adding, succeeded: succeeded)
+            self.actions.reportWatchLaterEdit(of: video, added: isInWatchLater, succeeded: succeeded)
             if succeeded, self.videoId == video.videoId {
-                self.listedInWatchLater = adding
+                self.listedInWatchLater = isInWatchLater
             }
             return
         }
-        guard let isInWatchLater = self.isInWatchLater(video, player: player) else { return }
+        if self.videoId == video.videoId, self.listedInWatchLater == isInWatchLater {
+            self.actions.reportWatchLaterEdit(of: video, added: isInWatchLater, succeeded: true)
+            return
+        }
         let succeeded = if isInWatchLater {
-            await self.actions.removeFromWatchLater(video)
-        } else {
             await self.actions.addToWatchLater(video)
+        } else {
+            await self.actions.removeFromWatchLater(video)
         }
         guard succeeded, self.videoId == video.videoId else { return }
-        self.listedInWatchLater = !isInWatchLater
+        self.listedInWatchLater = isInWatchLater
     }
 }
 

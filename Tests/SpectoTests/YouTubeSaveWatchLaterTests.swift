@@ -258,6 +258,54 @@ struct YouTubeSaveWatchLaterTests {
         #expect(!player.isInWatchLater)
     }
 
+    @Test("An entry drawn before the list loaded does what it showed, not the opposite")
+    func entryActsOnWhatItShowed() async {
+        // The video playing is already in Watch Later, which a Google
+        // account's player learns only from the list.
+        let client = self.clientWithWatchLater(selected: true)
+        let player = self.makePlayer(client: client, playing: "test-video")
+        let actions = YouTubeVideoActions(client: client)
+        let membership = YouTubePlaylistMembership(actions: actions)
+        // The menu was drawn before the list loaded: Watch Later unchecked.
+        let shown = membership.entries(for: self.video, player: player).first
+        #expect(shown?.isChecked == false)
+        await membership.load(for: self.video, player: player)
+        #expect(player.isInWatchLater)
+
+        // Picking it means "add": it's already there, so nothing is removed.
+        if let shown {
+            await membership.pick(shown, for: self.video, player: player)
+        }
+
+        #expect(client.watchLaterRemovals.isEmpty)
+        #expect(client.watchLaterAdds.isEmpty)
+        #expect(player.isInWatchLater)
+        #expect(actions.toast?.isError == false)
+        #expect(actions.lastPlaylistRemoval == nil)
+    }
+
+    @Test("For a video that isn't playing, a stale entry does what it showed too")
+    func staleEntryForAnotherVideo() async {
+        let client = self.clientWithWatchLater(selected: false)
+        let membership = YouTubePlaylistMembership(actions: YouTubeVideoActions(client: client))
+        await membership.load(for: self.video)
+        let shown = membership.entries(for: self.video, player: nil).first
+        // A reload finds it added elsewhere meanwhile.
+        client.addToPlaylistMenu = AddToPlaylistMenu(
+            title: nil,
+            options: [self.option("WL", selected: true)],
+            canCreatePlaylist: false
+        )
+        await membership.load(for: self.video)
+
+        if let shown {
+            await membership.pick(shown, for: self.video, player: nil)
+        }
+
+        #expect(client.watchLaterRemovals.isEmpty)
+        #expect(membership.entries(for: self.video, player: nil).first?.isChecked == true)
+    }
+
     @Test("A list read entirely while a Watch Later edit is pending can't undo it")
     func listReadDuringAnEditDoesNotUndoIt() async {
         // YouTube still lists the video as not in Watch Later while the add is pending.
