@@ -3,8 +3,9 @@ import SwiftUI
 // MARK: - YouTubeWatchCollaborators
 
 /// The owner row of a collaboration upload: the channels' avatars stacked,
-/// their names together, and a list with each channel and its own Subscribe
-/// button. Ported from KasetPlus (github.com/Yoddikko/kasetPlus, MIT).
+/// their names together, Subscribe… at the row's trailing end, and a list with
+/// each channel and its own Subscribe button. Ported from KasetPlus
+/// (github.com/Yoddikko/kasetPlus, MIT).
 struct YouTubeWatchCollaborators: View {
     let title: String
     let collaborators: [VideoCollaborator]
@@ -16,18 +17,28 @@ struct YouTubeWatchCollaborators: View {
     let client: any YouTubeClientProtocol
     let openChannel: (String) -> Void
 
-    @State private var showsList = false
+    /// The control that opened the list: its popover points at it, at either
+    /// end of the row.
+    @State private var listSource: ListSource?
     @State private var hoveredChannelID: String?
 
+    private enum ListSource {
+        case channels
+        case subscribe
+    }
+
     var body: some View {
-        HStack(spacing: 12) {
+        YouTubeWatchChannelRow {
             if self.showsChannels {
                 self.channelsButton
+                    .popover(isPresented: self.showsList(from: .channels), arrowEdge: .bottom) {
+                        self.popoverList
+                    }
             }
-
+        } actions: {
             if self.allowsSubscribing {
                 Button {
-                    self.showsList = true
+                    self.listSource = .subscribe
                 } label: {
                     Text(String(localized: "Subscribe…"))
                         .font(.system(size: 12, weight: .semibold))
@@ -38,18 +49,35 @@ struct YouTubeWatchCollaborators: View {
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
+                .popover(isPresented: self.showsList(from: .subscribe), arrowEdge: .bottom) {
+                    self.popoverList
+                }
             }
         }
-        .popover(isPresented: self.$showsList, arrowEdge: .bottom) {
-            self.list
-                // A click closes the popover without a hover exit.
-                .onDisappear { self.hoveredChannelID = nil }
-        }
+    }
+
+    private func showsList(from source: ListSource) -> Binding<Bool> {
+        Binding(
+            get: { self.listSource == source },
+            set: { isShown in
+                if isShown {
+                    self.listSource = source
+                } else if self.listSource == source {
+                    self.listSource = nil
+                }
+            }
+        )
+    }
+
+    private var popoverList: some View {
+        self.list
+            // A click closes the popover without a hover exit.
+            .onDisappear { self.hoveredChannelID = nil }
     }
 
     private var channelsButton: some View {
         Button {
-            self.showsList = true
+            self.listSource = .channels
         } label: {
             HStack(spacing: 10) {
                 self.avatarStack
@@ -61,6 +89,7 @@ struct YouTubeWatchCollaborators: View {
                     Text(String(localized: "\(self.collaborators.count) channels"))
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
             }
             .contentShape(.rect)
@@ -96,7 +125,7 @@ struct YouTubeWatchCollaborators: View {
     private func row(_ collaborator: VideoCollaborator) -> some View {
         HStack(spacing: 10) {
             Button {
-                self.showsList = false
+                self.listSource = nil
                 self.openChannel(collaborator.channelId)
             } label: {
                 HStack(spacing: 10) {
