@@ -635,7 +635,9 @@ final class SingletonPlayerWebView {
         self.coordinator = coordinator
 
         let configuration = webKitManager.createWebViewConfiguration(
-            websiteDataStore: usesCookieFreeDataStore ? .nonPersistent() : nil
+            websiteDataStore: usesCookieFreeDataStore
+                ? PlaybackConsentCookie.makeCookieFreePlaybackDataStore()
+                : nil
         )
 
         // Preserve feature-specific queue/SPA ingress checks while the main
