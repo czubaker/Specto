@@ -1058,7 +1058,7 @@
 "Search Everything" = "Шукайце што заўгодна";
 "Songs, artists, albums, videos, and channels, from any page." = "Песні, выканаўцы, альбомы, відэа і каналы — з любой старонкі.";
 "Account and Settings" = "Уліковы запіс і налады";
-"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu." = "Без уліковага запісу вы — Госць, і ваша бібліятэка на гэтым Mac. Уваходзьце, змяняйце ўліковыя запісы, пераносьце бібліятэку, змяняйце выгляд і наладжвайце панэль прайгравальніка ў гэтым меню.";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Без уліковага запісу вы — Госць, і ваша бібліятэка на гэтым Mac. Уваходзьце, змяняйце ўліковыя запісы, пераносьце бібліятэку, змяняйце выгляд і наладжвайце панэль прайгравальніка ў гэтым меню. У наладах › YouTube таксама ёсць лягчэйшы прайгравальнік відэа, які можна паспрабаваць.";
 "Settings" = "Налады";
 "Your Player" = "Ваш прайгравальнік";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Прайгравайце, стаўце на паўзу і перамыкайце трэкі тут або мультымедыйнымі клавішамі. Націсніце на панэль правай кнопкай, каб выбраць яе кнопкі.";
@@ -1130,3 +1130,6 @@
 "Video in Player Bar" = "Відэа ў панэлі прайгравальніка";
 "Keep Watching Anywhere" = "Глядзіце дзе заўгодна";
 "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Сыдзіце з відэа, якое грае, і яно будзе ісці далей тут, у панэлі прайгравальніка. Націсніце на яго, каб вярнуцца да відэа. У наладах › YouTube можна выбраць, ці згортваецца яно сюды, ці адкрываецца ў асобным акне, ці спыняецца.";
+"Lighter Video Player (Experimental)" = "Лягчэйшы прайгравальнік відэа (эксперыментальны)";
+"Takes effect with the next video you open." = "Дзейнічае з наступнага відэа, якое вы адкрыеце.";
+"Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Выкарыстоўвае ўбудаваны прайгравальнік YouTube, якому патрэбна менш памяці і які запускаецца хутчэй. Некаторыя відэа адкрываюцца на поўнай старонцы YouTube.";

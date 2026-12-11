@@ -1058,7 +1058,7 @@
 "Search Everything" = "Busca lo que quieras";
 "Songs, artists, albums, videos, and channels, from any page." = "Canciones, artistas, álbumes, vídeos y canales, desde cualquier página.";
 "Account and Settings" = "Cuenta y ajustes";
-"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu." = "Sin cuenta, eres Invitado y tu biblioteca está en este Mac. Inicia sesión, cambia de cuenta, traslada tu biblioteca, cambia el aspecto y personaliza la barra del reproductor desde este menú.";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Sin cuenta, eres Invitado y tu biblioteca está en este Mac. Inicia sesión, cambia de cuenta, traslada tu biblioteca, cambia el aspecto y personaliza la barra del reproductor desde este menú. En Ajustes › YouTube también puedes probar un reproductor de video más ligero.";
 "Settings" = "Ajustes";
 "Your Player" = "Tu reproductor";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Reproduce, pausa y salta aquí o con las teclas multimedia del teclado. Haz clic derecho en la barra para elegir sus botones.";
@@ -1130,3 +1130,6 @@
 "Video in Player Bar" = "Video en la barra del reproductor";
 "Keep Watching Anywhere" = "Sigue viendo desde cualquier lugar";
 "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Sal de un video en reproducción y seguirá aquí, en la barra del reproductor. Haz clic en él para volver al video. En Ajustes › YouTube eliges si se reduce aquí, se abre en una ventana o se detiene.";
+"Lighter Video Player (Experimental)" = "Reproductor de video más ligero (experimental)";
+"Takes effect with the next video you open." = "Se aplica al siguiente video que abras.";
+"Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Usa el reproductor integrado de YouTube, que necesita menos memoria y empieza más rápido. Algunos videos vuelven a la página completa de YouTube.";

@@ -1,3 +1,4 @@
+// swiftlint:disable file_length
 import os
 import SwiftUI
 import WebKit
@@ -57,6 +58,11 @@ final class YouTubeWatchWebView {
     var cancelledPendingSeekGenerations: Set<UInt64> = []
     var directSeekGenerations: Set<UInt64> = []
     var pendingSeekRetryCounts: [UInt64: Int] = [:]
+
+    /// The Lighter Video Player's state for this session: the embed document,
+    /// and the videos the embed player refused (ADR-0075).
+    var embedSession = YouTubeEmbedSession()
+    var embedWatchdog: Task<Void, Never>?
 
     private init() {}
 
@@ -175,8 +181,9 @@ final class YouTubeWatchWebView {
     /// Used after an account/session-identity switch: the page identity lives in
     /// the served document, so the in-flight watch page must be re-fetched under
     /// the new session for subsequent watch-history pings to attribute correctly.
+    /// Also used when the embed player refuses a video, to load its watch page.
     func reloadVideo(videoId: String, resumeAt seconds: Double? = nil) {
-        self.logger.info("Force-reloading YouTube video under new session identity: \(videoId)")
+        self.logger.info("Force-reloading YouTube video: \(videoId)")
         self.pendingSeek = seconds
         self.load(videoId: videoId)
     }
@@ -303,9 +310,11 @@ final class YouTubeWatchWebView {
             pendingSeekAttemptID: self.pendingSeekAttemptIDsByGeneration[navigationGeneration]
         )
 
-        guard let url = Self.watchURL(
+        guard let page = self.beginPlaybackPage(
             videoId: videoId,
-            documentGeneration: navigationGeneration
+            generation: navigationGeneration,
+            start: navigationPendingSeek,
+            lighterPlayerEnabled: SettingsManager.shared.youtubeLighterPlayerEnabled
         ) else {
             self.handlePendingDocumentNavigationFailure(webView: webView)
             return
@@ -324,10 +333,11 @@ final class YouTubeWatchWebView {
         )
         self.startDocumentNavigation(
             on: webView,
-            request: URLRequest(url: url),
+            request: page.request,
             generation: navigationGeneration,
             pendingSeek: navigationPendingSeek,
-            url: url
+            url: page.url,
+            replacesInPlace: !page.isEmbed
         )
     }
 
@@ -337,6 +347,8 @@ final class YouTubeWatchWebView {
         guard let webView else { return }
         self.logger.info("Tearing down YouTube watch WebView")
         self.loadGeneration += 1
+        self.embedWatchdog?.cancel()
+        self.embedWatchdog = nil
         self.currentVideoId = nil
         webView.evaluateJavaScript(
             "window.__spectoStopYTExtraction?.(); document.querySelector('video')?.pause()"
@@ -410,7 +422,8 @@ extension YouTubeWatchWebView {
         request: URLRequest,
         generation: UInt64,
         pendingSeek: Double?,
-        url: URL
+        url: URL,
+        replacesInPlace: Bool = true
     ) {
         guard webView === self.webView else {
             if self.documentGeneration.pendingGeneration == generation {
@@ -422,10 +435,15 @@ extension YouTubeWatchWebView {
             self.logger.debug("YouTube load superseded before navigation; skipping stale \(url.absoluteString)")
             return
         }
-        if WebPlaybackDocumentGeneration.isExpectedPlaybackURL(
-            webView.url,
-            host: "www.youtube.com"
-        ) {
+        // An embed loads through `load(_:)`, never in place: the outgoing
+        // page's `location.replace` would send its own URL as the Referer,
+        // which the embed player refuses (ADR-0075).
+        if replacesInPlace,
+           WebPlaybackDocumentGeneration.isExpectedPlaybackURL(
+               webView.url,
+               host: "www.youtube.com"
+           )
+        {
             webView.evaluateJavaScript(
                 WebPlaybackDocumentGeneration.locationReplacementScript(for: url)
             ) { [weak self, weak webView] _, error in
@@ -895,5 +913,13 @@ extension YouTubeWatchWebView {
             forMainFrameOnly: true
         )
         contentController.addUserScript(extraction)
+
+        // Reports a refusal on an embed page; a no-op on the watch page.
+        let embedRefusal = WKUserScript(
+            source: YouTubeEmbedPlayer.refusalScript,
+            injectionTime: .atDocumentStart,
+            forMainFrameOnly: true
+        )
+        contentController.addUserScript(embedRefusal)
     }
 }

@@ -1058,7 +1058,7 @@
 "Search Everything" = "Zoek alles";
 "Songs, artists, albums, videos, and channels, from any page." = "Nummers, artiesten, albums, video’s en kanalen, vanaf elke pagina.";
 "Account and Settings" = "Account en instellingen";
-"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu." = "Zonder account ben je Gast, met je bibliotheek op deze Mac. Log in, wissel van account, verplaats je bibliotheek, verander de weergave en pas de spelerbalk aan vanuit dit menu.";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Zonder account ben je Gast, met je bibliotheek op deze Mac. Log in, wissel van account, verplaats je bibliotheek, verander de weergave en pas de spelerbalk aan vanuit dit menu. In Instellingen › YouTube kun je ook een lichtere videospeler proberen.";
 "Settings" = "Instellingen";
 "Your Player" = "Je speler";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Afspelen, pauzeren en overslaan doe je hier of met de mediatoetsen van je toetsenbord. Klik met de rechtermuisknop op de balk om de knoppen te kiezen.";
@@ -1130,3 +1130,6 @@
 "Video in Player Bar" = "Video in spelerbalk";
 "Keep Watching Anywhere" = "Overal verder kijken";
 "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Verlaat je een afspelende video, dan speelt hij hier verder, in de spelerbalk. Klik erop om terug te gaan naar de video. In Instellingen › YouTube kies je of hij hierheen verkleint, naar een venster gaat of stopt.";
+"Lighter Video Player (Experimental)" = "Lichtere videospeler (experimenteel)";
+"Takes effect with the next video you open." = "Geldt vanaf de volgende video die je opent.";
+"Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Gebruikt de ingesloten speler van YouTube, die minder geheugen nodig heeft en sneller start. Sommige video’s vallen terug op de volledige YouTube-pagina.";

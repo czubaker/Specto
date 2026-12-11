@@ -1058,7 +1058,7 @@
 "Search Everything" = "Sök efter allt";
 "Songs, artists, albums, videos, and channels, from any page." = "Låtar, artister, album, videor och kanaler, från vilken sida som helst.";
 "Account and Settings" = "Konto och inställningar";
-"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu." = "Utan konto är du Gäst, med ditt bibliotek på den här Macen. Logga in, byt konto, flytta ditt bibliotek, ändra utseendet och anpassa spelarfältet i den här menyn.";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Utan konto är du Gäst, med ditt bibliotek på den här Macen. Logga in, byt konto, flytta ditt bibliotek, ändra utseendet och anpassa spelarfältet i den här menyn. Under Inställningar › YouTube kan du också prova en lättare videospelare.";
 "Settings" = "Inställningar";
 "Your Player" = "Din spelare";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Spela, pausa och hoppa över här eller med tangentbordets mediatangenter. Högerklicka på fältet för att välja dess knappar.";
@@ -1130,3 +1130,6 @@
 "Video in Player Bar" = "Video i spelarfältet";
 "Keep Watching Anywhere" = "Fortsätt titta var som helst";
 "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Lämna en spelande video så fortsätter den här, i spelarfältet. Klicka på den för att gå tillbaka till videon. Under Inställningar › YouTube väljer du om den krymper hit, flyttas till ett fönster eller stoppas.";
+"Lighter Video Player (Experimental)" = "Lättare videospelare (experimentell)";
+"Takes effect with the next video you open." = "Gäller från nästa video du öppnar.";
+"Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Använder YouTubes inbäddade spelare, som behöver mindre minne och startar snabbare. Vissa videor faller tillbaka på den fullständiga YouTube-sidan.";

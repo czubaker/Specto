@@ -1058,7 +1058,7 @@
 "Search Everything" = "Cari Apa Saja";
 "Songs, artists, albums, videos, and channels, from any page." = "Lagu, artis, album, video, dan saluran, dari halaman mana pun.";
 "Account and Settings" = "Akun dan Pengaturan";
-"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu." = "Tanpa akun, Anda adalah Tamu, dengan pustaka di Mac ini. Masuk, ganti akun, pindahkan pustaka, ubah tampilan, dan sesuaikan bilah pemutar dari menu ini.";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Tanpa akun, Anda adalah Tamu, dengan pustaka di Mac ini. Masuk, ganti akun, pindahkan pustaka, ubah tampilan, dan sesuaikan bilah pemutar dari menu ini. Di Pengaturan › YouTube, Anda juga dapat mencoba pemutar video yang lebih ringan.";
 "Settings" = "Pengaturan";
 "Your Player" = "Pemutar Anda";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Putar, jeda, dan lewati di sini atau dengan tombol media keyboard Anda. Klik kanan bilah untuk memilih tombolnya.";
@@ -1130,3 +1130,6 @@
 "Video in Player Bar" = "Video di Bilah Pemutar";
 "Keep Watching Anywhere" = "Tetap Menonton di Mana Saja";
 "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Tinggalkan video yang sedang diputar dan video akan terus berjalan di sini, di bilah pemutar. Klik untuk kembali ke video. Di Pengaturan › YouTube, pilih apakah video dikecilkan di sini, dipindah ke jendela, atau dihentikan.";
+"Lighter Video Player (Experimental)" = "Pemutar Video Lebih Ringan (Eksperimental)";
+"Takes effect with the next video you open." = "Berlaku untuk video berikutnya yang Anda buka.";
+"Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Menggunakan pemutar sematan YouTube, yang memerlukan lebih sedikit memori dan mulai lebih cepat. Beberapa video kembali ke halaman YouTube lengkap.";

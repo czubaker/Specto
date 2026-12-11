@@ -1058,7 +1058,7 @@
 "Search Everything" = "ابحث عن أي شيء";
 "Songs, artists, albums, videos, and channels, from any page." = "الأغاني والفنانون والألبومات والفيديوهات والقنوات، من أي صفحة.";
 "Account and Settings" = "الحساب والإعدادات";
-"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu." = "بدون حساب، أنت ضيف ومكتبتك على هذا الـ Mac. سجّل الدخول وبدّل الحسابات وانقل مكتبتك وغيّر المظهر وخصّص شريط المشغّل من هذه القائمة.";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "بدون حساب، أنت ضيف ومكتبتك على هذا الـ Mac. سجّل الدخول وبدّل الحسابات وانقل مكتبتك وغيّر المظهر وخصّص شريط المشغّل من هذه القائمة. وفي الإعدادات › YouTube أيضًا مشغّل فيديو أخف يمكنك تجربته.";
 "Settings" = "الإعدادات";
 "Your Player" = "مشغّلك";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "شغّل وأوقف مؤقتًا وتخطَّ من هنا أو بمفاتيح الوسائط في لوحة المفاتيح. انقر على الشريط بزر الماوس الأيمن لاختيار أزراره.";
@@ -1130,3 +1130,6 @@
 "Video in Player Bar" = "الفيديو في شريط المشغل";
 "Keep Watching Anywhere" = "تابع المشاهدة في أي مكان";
 "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "غادر فيديو قيد التشغيل وسيستمر هنا، في شريط المشغل. انقر عليه للعودة إلى الفيديو. من الإعدادات › YouTube تختار ما إذا كان يُصغَّر هنا أو يُخرَج إلى نافذة أو يتوقف.";
+"Lighter Video Player (Experimental)" = "مشغّل فيديو أخف (تجريبي)";
+"Takes effect with the next video you open." = "يسري مع الفيديو التالي الذي تفتحه.";
+"Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "يستخدم مشغّل YouTube المضمَّن، الذي يحتاج إلى ذاكرة أقل ويبدأ أسرع. تعود بعض الفيديوهات إلى صفحة YouTube الكاملة.";

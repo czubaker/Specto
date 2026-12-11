@@ -1058,7 +1058,7 @@
 "Search Everything" = "Alles durchsuchen";
 "Songs, artists, albums, videos, and channels, from any page." = "Songs, Künstler, Alben, Videos und Kanäle – von jeder Seite aus.";
 "Account and Settings" = "Account und Einstellungen";
-"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu." = "Ohne Account bist du Gast, und deine Mediathek liegt auf diesem Mac. In diesem Menü meldest du dich an, wechselst Accounts, überträgst deine Mediathek, änderst das Erscheinungsbild und passt die Player-Leiste an.";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Ohne Account bist du Gast, und deine Mediathek liegt auf diesem Mac. In diesem Menü meldest du dich an, wechselst Accounts, überträgst deine Mediathek, änderst das Erscheinungsbild und passt die Player-Leiste an. Unter Einstellungen › YouTube kannst du außerdem einen leichteren Videoplayer ausprobieren.";
 "Settings" = "Einstellungen";
 "Your Player" = "Dein Player";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Wiedergeben, pausieren und überspringen – hier oder mit den Medientasten deiner Tastatur. Klicke mit der rechten Maustaste auf die Leiste, um ihre Tasten auszuwählen.";
@@ -1130,3 +1130,6 @@
 "Video in Player Bar" = "Video in der Player-Leiste";
 "Keep Watching Anywhere" = "Überall weiterschauen";
 "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Verlässt du ein laufendes Video, läuft es hier in der Player-Leiste weiter. Klicke darauf, um zum Video zurückzukehren. Unter Einstellungen › YouTube wählst du, ob es hierher verkleinert wird, in einem Fenster weiterläuft oder stoppt.";
+"Lighter Video Player (Experimental)" = "Leichterer Videoplayer (experimentell)";
+"Takes effect with the next video you open." = "Gilt ab dem nächsten Video, das du öffnest.";
+"Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Verwendet den eingebetteten Player von YouTube, der weniger Speicher braucht und schneller startet. Manche Videos werden stattdessen auf der vollständigen YouTube-Seite abgespielt.";

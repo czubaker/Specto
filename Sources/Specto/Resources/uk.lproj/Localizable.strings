@@ -1058,7 +1058,7 @@
 "Search Everything" = "Шукайте що завгодно";
 "Songs, artists, albums, videos, and channels, from any page." = "Пісні, виконавці, альбоми, відео й канали — з будь-якої сторінки.";
 "Account and Settings" = "Обліковий запис і параметри";
-"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu." = "Без облікового запису ви — Гість, а ваша бібліотека на цьому Mac. У цьому меню можна увійти, змінити обліковий запис, перенести бібліотеку, змінити вигляд і налаштувати панель плеєра.";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Без облікового запису ви — Гість, а ваша бібліотека на цьому Mac. У цьому меню можна увійти, змінити обліковий запис, перенести бібліотеку, змінити вигляд і налаштувати панель плеєра. У параметрах › YouTube також можна спробувати легший відеоплеєр.";
 "Settings" = "Параметри";
 "Your Player" = "Ваш плеєр";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Відтворюйте, призупиняйте й перемикайте тут або мультимедійними клавішами. Клацніть панель правою кнопкою, щоб вибрати її кнопки.";
@@ -1130,3 +1130,6 @@
 "Video in Player Bar" = "Відео в панелі плеєра";
 "Keep Watching Anywhere" = "Дивіться будь-де";
 "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Залиште відео, що відтворюється, і воно гратиме далі тут, у панелі плеєра. Клацніть його, щоб повернутися до відео. У параметрах › YouTube можна вибрати, чи згортається воно сюди, чи відкривається в окремому вікні, чи зупиняється.";
+"Lighter Video Player (Experimental)" = "Легший відеоплеєр (експериментальний)";
+"Takes effect with the next video you open." = "Діє з наступного відео, яке ви відкриєте.";
+"Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Використовує вбудований плеєр YouTube, якому потрібно менше пам’яті й який запускається швидше. Деякі відео відкриваються на повній сторінці YouTube.";

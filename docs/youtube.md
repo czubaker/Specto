@@ -252,6 +252,26 @@ Audio tracks and playback speed use the same API:
 `setPlaybackRate()`. The chosen speed is kept for the session and re-applied
 when each video's options load.
 
+### Lighter Video Player
+
+Settings → YouTube → **Lighter Video Player (Experimental)**, off by default,
+loads `www.youtube.com/embed/{id}` instead of the watch page (ADR-0075). The
+embed page has the same `#movie_player` and player API, so the scripts above
+work on it unchanged, and it needs about half the memory and starts about
+0.5 s sooner. `YouTubeEmbedPlayer` builds the URL (bare player:
+`controls=0&rel=0&iv_load_policy=3&disablekb=1&fs=0`, plus `v=` for the ad
+detection) and the request, which carries the Referer
+`https://com.czubaker.specto/`: without it every embed fails with Error 153.
+An embed always loads through `WKWebView.load(_:)`, never `location.replace`,
+so the Referer survives.
+
+A document-start script (a no-op off `/embed/`) reports refusals as
+`EMBED_ERROR`, read from `ytcfg PLAYER_VARS.embedded_player_response`'s
+`previewPlayabilityStatus`, the player's playability status, the error screen
+or `onError`. Specto then loads the watch page instead and keeps that video on
+it for the session (`YouTubeEmbedSession`). A 12 s watchdog does the same for
+an embed with no ready media.
+
 ### Surface Placement
 
 The extracted surface lives in exactly one place at a time, tracked by

@@ -76,12 +76,13 @@ enum TourCatalog {
                 anchor: .accountMenu,
                 symbol: "person.crop.circle",
                 title: String(localized: "Account and Settings"),
-                message: String(localized: "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu."),
+                message: String(localized: "Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try."),
                 shortcutTitle: String(localized: "Settings"),
                 shortcut: ["⌘", ","],
                 // 1.4.0: the Guest, with a library on this Mac, replaced Guest
-                // Mode. 1.6.0: Move Library (ADR-0072).
-                revision: "1.6.0"
+                // Mode. 1.6.0: Move Library (ADR-0072). 1.7.0: the Lighter
+                // Video Player in Settings › YouTube (ADR-0075).
+                revision: "1.7.0"
             ),
             TourStep(
                 anchor: .playerBar,

@@ -1058,7 +1058,7 @@
 "Search Everything" = "Her Şeyi Arayın";
 "Songs, artists, albums, videos, and channels, from any page." = "Şarkılar, sanatçılar, albümler, videolar ve kanallar; her sayfadan.";
 "Account and Settings" = "Hesap ve Ayarlar";
-"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu." = "Hesap olmadan Misafir olursunuz ve kitaplığınız bu Mac’te kalır. Bu menüden oturum açın, hesap değiştirin, kitaplığınızı taşıyın, görünümü değiştirin ve oynatıcı çubuğunu özelleştirin.";
+"Without an account, you’re the Guest, with your library on this Mac. Sign in, switch accounts, move your library, change the look, and customize the player bar from this menu. Settings › YouTube also has a lighter video player to try." = "Hesap olmadan Misafir olursunuz ve kitaplığınız bu Mac’te kalır. Bu menüden oturum açın, hesap değiştirin, kitaplığınızı taşıyın, görünümü değiştirin ve oynatıcı çubuğunu özelleştirin. Ayarlar › YouTube'da daha hafif bir video oynatıcıyı da deneyebilirsiniz.";
 "Settings" = "Ayarlar";
 "Your Player" = "Oynatıcınız";
 "Play, pause, and skip here or with your keyboard’s media keys. Right-click the bar to choose its buttons." = "Buradan veya klavyenizin medya tuşlarıyla oynatın, duraklatın ve atlayın. Düğmelerini seçmek için çubuğa sağ tıklayın.";
@@ -1130,3 +1130,6 @@
 "Video in Player Bar" = "Oynatıcı Çubuğundaki Video";
 "Keep Watching Anywhere" = "Her Yerde İzlemeye Devam Edin";
 "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops." = "Oynatılan bir videodan ayrıldığınızda video burada, oynatıcı çubuğunda oynamaya devam eder. Videoya dönmek için üzerine tıklayın. Buraya küçülmesini, bir pencerede açılmasını veya durmasını Ayarlar › YouTube'dan seçebilirsiniz.";
+"Lighter Video Player (Experimental)" = "Daha Hafif Video Oynatıcı (Deneysel)";
+"Takes effect with the next video you open." = "Açtığınız sonraki videodan itibaren geçerli olur.";
+"Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "YouTube’un gömülü oynatıcısını kullanır; bu oynatıcı daha az bellek gerektirir ve daha hızlı başlar. Bazı videolar tam YouTube sayfasında oynatılır.";
