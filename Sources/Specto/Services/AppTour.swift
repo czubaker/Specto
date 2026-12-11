@@ -21,6 +21,9 @@ enum TourAnchor: String, CaseIterable, Sendable {
     /// The toolbar's inbox while the Guest is active, which lists new
     /// uploads from its channels (ADR-0071).
     case guestNotifications
+    /// The filter chip beside a channel tab's sorts (Members only, Public),
+    /// there only on a channel with memberships.
+    case channelFilters
 }
 
 // MARK: - TourStep
@@ -124,6 +127,17 @@ enum TourCatalog {
                 title: String(localized: "New From Your Channels"),
                 message: String(localized: "New videos from channels you subscribe to as the Guest show up here, checked from this Mac every half hour. Your YouTube Home shows the newest ones too, apart from Shorts."),
                 revision: "1.5.0"
+            ),
+            // Shows on the first channel with memberships opened: only such a
+            // channel offers filters.
+            TourStep(
+                anchor: .channelFilters,
+                symbol: "line.3.horizontal.decrease",
+                title: String(localized: "Channel Filters"),
+                message: String(localized: "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all."),
+                // 1.8.1: the filters have their own chip; they were offered
+                // as sorts before.
+                revision: "1.8.1"
             ),
         ]
     }

@@ -28,6 +28,7 @@ enum ChannelTabParser {
         let content = Self.tabRenderers(in: data).first { $0["selected"] as? Bool == true }?["content"] ?? data
         var page = Self.collect(in: content as Any)
         page.sortOptions = Self.sortOptions(in: content as Any)
+        page.filterOptions = Self.filterOptions(in: content as Any)
         return page
     }
 
@@ -44,6 +45,7 @@ enum ChannelTabParser {
         }
         var page = Self.collect(in: items)
         page.sortOptions = Self.sortOptions(in: items)
+        page.filterOptions = Self.filterOptions(in: items)
         return page
     }
 
@@ -63,18 +65,31 @@ enum ChannelTabParser {
     /// Latest / Popular / Oldest, from the grid header's chip bar (the
     /// `chipBarViewModel` YouTube serves now, or the older
     /// `feedFilterChipBarRenderer`).
+    ///
+    /// The bar has a chip for each sort, or, on a channel that also offers
+    /// filters, one drop-down chip named after the sort in use, whose sheet
+    /// lists them all (verified with api-explorer on a channel with
+    /// memberships, December 2026).
     static func sortOptions(in value: Any) -> [YouTubeChannelSortOption] {
         if let bar = ResponseTreeSearch.firstDictionary(named: "chipBarViewModel", in: value) {
-            return (bar["chips"] as? [[String: Any]] ?? []).compactMap { entry in
-                guard let chip = entry["chipViewModel"] as? [String: Any],
-                      let title = chip["text"] as? String
-                else { return nil }
-                let token = (
-                    ((chip["tapCommand"] as? [String: Any])?["innertubeCommand"] as? [String: Any])?[
-                        "continuationCommand"
-                    ] as? [String: Any]
-                )?["token"] as? String
-                return YouTubeChannelSortOption(title: title, continuation: token, isSelected: chip["selected"] as? Bool == true)
+            let chips = Self.chips(of: bar)
+            if let sorts = chips.lazy.map(Self.sheetItems(of:)).first(where: { !$0.isEmpty }) {
+                return sorts.compactMap { item in
+                    guard let title = (item["title"] as? [String: Any])?["content"] as? String else { return nil }
+                    return YouTubeChannelSortOption(
+                        title: title,
+                        continuation: Self.continuationToken(in: item["rendererContext"]),
+                        isSelected: item["isSelected"] as? Bool == true
+                    )
+                }
+            }
+            return chips.compactMap { chip in
+                guard let title = chip["text"] as? String else { return nil }
+                return YouTubeChannelSortOption(
+                    title: title,
+                    continuation: Self.continuationToken(ofChip: chip),
+                    isSelected: chip["selected"] as? Bool == true
+                )
             }
         }
         if let bar = ResponseTreeSearch.firstDictionary(named: "feedFilterChipBarRenderer", in: value) {
@@ -89,6 +104,49 @@ enum ChannelTabParser {
             }
         }
         return []
+    }
+
+    /// Members only / Public: the chips that stand beside the sorts'
+    /// drop-down. A bar without a drop-down has only sorts.
+    static func filterOptions(in value: Any) -> [YouTubeChannelFilterOption] {
+        guard let bar = ResponseTreeSearch.firstDictionary(named: "chipBarViewModel", in: value) else { return [] }
+        let chips = Self.chips(of: bar)
+        guard chips.contains(where: { !Self.sheetItems(of: $0).isEmpty }) else { return [] }
+        return chips.compactMap { chip in
+            guard Self.sheetItems(of: chip).isEmpty, let title = chip["text"] as? String else { return nil }
+            return YouTubeChannelFilterOption(
+                title: title,
+                continuation: Self.continuationToken(ofChip: chip),
+                isSelected: chip["selected"] as? Bool == true
+            )
+        }
+    }
+
+    private static func chips(of bar: [String: Any]) -> [[String: Any]] {
+        (bar["chips"] as? [[String: Any]] ?? []).compactMap { $0["chipViewModel"] as? [String: Any] }
+    }
+
+    /// What a drop-down chip's sheet lists; nothing for a chip that is tapped.
+    private static func sheetItems(of chip: [String: Any]) -> [[String: Any]] {
+        guard let sheet = ((chip["tapCommand"] as? [String: Any])?["innertubeCommand"] as? [String: Any])?[
+            "showSheetCommand"
+        ] else { return [] }
+        return ResponseTreeSearch.dictionaries(named: "listItemViewModel", in: sheet)
+    }
+
+    private static func continuationToken(ofChip chip: [String: Any]) -> String? {
+        (
+            ((chip["tapCommand"] as? [String: Any])?["innertubeCommand"] as? [String: Any])?[
+                "continuationCommand"
+            ] as? [String: Any]
+        )?["token"] as? String
+    }
+
+    /// A sheet item's token sits a few commands deep
+    /// (`onTap.innertubeCommand.commandExecutorCommand.commands[]`).
+    private static func continuationToken(in value: Any?) -> String? {
+        guard let value else { return nil }
+        return ResponseTreeSearch.firstDictionary(named: "continuationCommand", in: value)?["token"] as? String
     }
 
     private static func collect(in value: Any) -> YouTubeChannelTabPage {

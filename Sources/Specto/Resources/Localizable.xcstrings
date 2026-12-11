@@ -122621,6 +122621,242 @@
           }
         }
       }
+    },
+    "Channel Filters": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عوامل تصفية القناة"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фільтры канала"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtry kanała"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtry kanálu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanalfilter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtros del canal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtres de la chaîne"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter Saluran"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtri del canale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャンネルのフィルタ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "채널 필터"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanaalfilters"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtry kanału"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtros do canal"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanalfilter"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanal Filtreleri"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фільтри каналу"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "频道过滤条件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "頻道篩選條件"
+          }
+        }
+      }
+    },
+    "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في قناة لديها عضويات، اعرض فيديوهاتها المخصصة للأعضاء فقط، أو فيديوهاتها العامة فقط. اختر عامل التصفية مرة أخرى لعرضها كلها."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На канале са спонсарствам паказвайце толькі відэа для спонсараў або толькі агульнадаступныя. Каб убачыць усе, выберыце фільтр яшчэ раз."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na kanale sa sponsarstvam pakazvajcie tolki videa dla sponsaraŭ abo tolki ahulnadastupnyja. Kab ubačyć usie, vybierycie filtr jašče raz."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na kanálu s členstvím zobrazte jen jeho videa pro členy, nebo jen ta veřejná. Všechna uvidíte, když filtr vyberete znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf einem Kanal mit Mitgliedschaften zeigst du nur seine Videos für Mitglieder oder nur die öffentlichen. Wähle den Filter erneut, um alle zu sehen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En un canal con membresías, muestra solo sus vídeos para miembros o solo los públicos. Vuelve a elegir el filtro para verlos todos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur une chaîne qui propose des adhésions, affichez seulement ses vidéos réservées aux membres, ou seulement les publiques. Choisissez de nouveau le filtre pour toutes les voir."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di saluran dengan keanggotaan, tampilkan hanya videonya untuk anggota, atau hanya yang publik. Pilih filter itu lagi untuk melihat semuanya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su un canale con abbonamenti, mostra solo i suoi video per i membri o solo quelli pubblici. Scegli di nuovo il filtro per vederli tutti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メンバーシップのあるチャンネルでは、メンバー限定のビデオだけ、または公開ビデオだけを表示できます。すべて表示するには、もう一度フィルタを選びます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "멤버십이 있는 채널에서는 회원 전용 동영상만 또는 공개 동영상만 표시할 수 있습니다. 모두 보려면 필터를 다시 선택하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op een kanaal met lidmaatschappen toon je alleen de video’s voor leden, of alleen de openbare. Kies het filter opnieuw om ze allemaal te zien."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na kanale, który oferuje wspieranie, pokaż tylko wideo dla wspierających albo tylko publiczne. Wybierz filtr ponownie, aby zobaczyć wszystkie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Num canal com membros, mostre só os vídeos para membros ou só os públicos. Escolha o filtro de novo para ver todos."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På en kanal med medlemskap visar du bara dess videor för medlemmar, eller bara de offentliga. Välj filtret igen för att se alla."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kanal üyeliği olan bir kanalda yalnızca üyelere özel videoları ya da yalnızca herkese açık olanları gösterin. Hepsini görmek için filtreyi yeniden seçin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На каналі зі спонсорством показуйте лише відео для спонсорів або лише загальнодоступні. Щоб побачити всі, виберіть фільтр ще раз."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在提供会员资格的频道上，可以只显示会员视频，或只显示公开视频。再次选择该过滤条件即可查看全部视频。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在提供會員資格的頻道上，可以只顯示會員影片，或只顯示公開影片。再次選擇該篩選條件即可查看所有影片。"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

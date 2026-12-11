@@ -1134,3 +1134,5 @@
 "Lighter Video Player (Experimental)" = "Легший відеоплеєр (експериментальний)";
 "Takes effect with the next video you open." = "Діє з наступного відео, яке ви відкриєте.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Використовує вбудований плеєр YouTube, якому потрібно менше пам’яті й який запускається швидше. Деякі відео відкриваються на повній сторінці YouTube.";
+"Channel Filters" = "Фільтри каналу";
+"On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "На каналі зі спонсорством показуйте лише відео для спонсорів або лише загальнодоступні. Щоб побачити всі, виберіть фільтр ще раз.";

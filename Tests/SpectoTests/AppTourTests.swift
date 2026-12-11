@@ -210,6 +210,23 @@ struct AppTourTests {
         ])
     }
 
+    @Test("An update from 1.8.0 shows a channel's filter chip, which waits for a channel with memberships")
+    func updateFrom180ShowsChannelFilters() {
+        let plan = TourPlanner.plan(
+            current: "1.8.1",
+            history: .init(lastVersion: "1.8.0"),
+            steps: TourCatalog.steps
+        )
+        #expect(!plan.showsWelcome)
+        #expect(plan.pending == [TourEntry(anchor: .channelFilters, changedIn: "1.8.1")])
+        // It says how to see every video again.
+        #expect(TourCatalog.step(for: .channelFilters)?.message.contains("Pick the filter again") == true)
+
+        // A later minor release still owes it to someone on 1.8.0.
+        let later = TourPlanner.plan(current: "1.9.0", history: .init(lastVersion: "1.8.0"), steps: TourCatalog.steps)
+        #expect(later.pending == [TourEntry(anchor: .channelFilters, changedIn: "1.8.1")])
+    }
+
     @Test("An update from 1.3.2 shows the new account menu and the Guest's History")
     func updateFrom132ShowsAccountMenuAndGuestHistory() {
         let changed = [
@@ -291,7 +308,9 @@ struct AppTourTests {
 
         // The player bar's step waits for the bar, across launches too.
         let stored = TourProgressStore(defaults: self.defaults).pending.map(\.anchor)
-        #expect(Set(stored) == [.sourceSwitch, .accountMenu, .playerBar, .playerBarVideo, .guestHistory, .guestNotifications])
+        #expect(Set(stored) == [
+            .sourceSwitch, .accountMenu, .playerBar, .playerBarVideo, .guestHistory, .guestNotifications, .channelFilters,
+        ])
 
         tour.mount(.playerBar)
         await self.settle()

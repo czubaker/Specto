@@ -1129,3 +1129,5 @@
 "Lighter Video Player (Experimental)" = "軽量動画プレーヤー（実験的）";
 "Takes effect with the next video you open." = "次に開く動画から適用されます。";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "YouTubeの埋め込みプレーヤーを使います。メモリの使用量が少なく、再生の開始も速くなります。一部の動画は通常のYouTubeページで再生されます。";
+"Channel Filters" = "チャンネルのフィルタ";
+"On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "メンバーシップのあるチャンネルでは、メンバー限定のビデオだけ、または公開ビデオだけを表示できます。すべて表示するには、もう一度フィルタを選びます。";

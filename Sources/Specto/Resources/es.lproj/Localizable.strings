@@ -1134,3 +1134,5 @@
 "Lighter Video Player (Experimental)" = "Reproductor de video más ligero (experimental)";
 "Takes effect with the next video you open." = "Se aplica al siguiente video que abras.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Usa el reproductor integrado de YouTube, que necesita menos memoria y empieza más rápido. Algunos videos vuelven a la página completa de YouTube.";
+"Channel Filters" = "Filtros del canal";
+"On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "En un canal con membresías, muestra solo sus vídeos para miembros o solo los públicos. Vuelve a elegir el filtro para verlos todos.";

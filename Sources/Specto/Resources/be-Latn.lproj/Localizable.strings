@@ -1134,3 +1134,5 @@
 "Lighter Video Player (Experimental)" = "Lahčejšy prajhravalnik videa (ekśpierymientalny)";
 "Takes effect with the next video you open." = "Dziejničaje z nastupnaha videa, jakoje vy adkryjecie.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Vykarystoŭvaje ŭbudavany prajhravalnik YouTube, jakomu patrebna mienš pamiaci i jaki zapuskajecca chutčej. Niekatoryja videa adkryvajucca na poŭnaj staroncy YouTube.";
+"Channel Filters" = "Filtry kanała";
+"On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Na kanale sa sponsarstvam pakazvajcie tolki videa dla sponsaraŭ abo tolki ahulnadastupnyja. Kab ubačyć usie, vybierycie filtr jašče raz.";

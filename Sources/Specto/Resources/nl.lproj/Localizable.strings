@@ -1134,3 +1134,5 @@
 "Lighter Video Player (Experimental)" = "Lichtere videospeler (experimenteel)";
 "Takes effect with the next video you open." = "Geldt vanaf de volgende video die je opent.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Gebruikt de ingesloten speler van YouTube, die minder geheugen nodig heeft en sneller start. Sommige video’s vallen terug op de volledige YouTube-pagina.";
+"Channel Filters" = "Kanaalfilters";
+"On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Op een kanaal met lidmaatschappen toon je alleen de video’s voor leden, of alleen de openbare. Kies het filter opnieuw om ze allemaal te zien.";

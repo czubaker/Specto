@@ -1134,3 +1134,5 @@
 "Lighter Video Player (Experimental)" = "Pemutar Video Lebih Ringan (Eksperimental)";
 "Takes effect with the next video you open." = "Berlaku untuk video berikutnya yang Anda buka.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Menggunakan pemutar sematan YouTube, yang memerlukan lebih sedikit memori dan mulai lebih cepat. Beberapa video kembali ke halaman YouTube lengkap.";
+"Channel Filters" = "Filter Saluran";
+"On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Di saluran dengan keanggotaan, tampilkan hanya videonya untuk anggota, atau hanya yang publik. Pilih filter itu lagi untuk melihat semuanya.";
