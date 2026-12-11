@@ -464,6 +464,9 @@ final class MockYouTubeClient: YouTubeClientProtocol {
     private(set) var sentLiveChatMessages: [(text: String, params: String)] = []
     private(set) var watchLaterAdds: [String] = []
     private(set) var watchLaterRemovals: [String] = []
+    /// Awaited inside `addToWatchLater` and `removeFromWatchLater` before they
+    /// return, so a test can act while a Watch Later edit is pending.
+    var beforeWatchLaterEditReturns: (@MainActor () async -> Void)?
     /// Returned by `getAddToPlaylistOptions`.
     var addToPlaylistMenu = AddToPlaylistMenu(title: nil, options: [], canCreatePlaylist: false)
     /// Video and playlist of each `addToPlaylist` call.
@@ -648,6 +651,7 @@ final class MockYouTubeClient: YouTubeClientProtocol {
             throw error
         }
         self.watchLaterAdds.append(videoId)
+        await self.beforeWatchLaterEditReturns?()
     }
 
     func removeFromWatchLater(videoId: String) async throws {
@@ -655,6 +659,7 @@ final class MockYouTubeClient: YouTubeClientProtocol {
             throw error
         }
         self.watchLaterRemovals.append(videoId)
+        await self.beforeWatchLaterEditReturns?()
     }
 
     func getAddToPlaylistOptions(videoId _: String) async throws -> AddToPlaylistMenu {

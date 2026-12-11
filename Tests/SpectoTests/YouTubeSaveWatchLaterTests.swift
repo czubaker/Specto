@@ -257,4 +257,23 @@ struct YouTubeSaveWatchLaterTests {
         player.adoptWatchLater(false, videoId: "test-video", editsAtRead: player.watchLaterEdits)
         #expect(!player.isInWatchLater)
     }
+
+    @Test("A list read entirely while a Watch Later edit is pending can't undo it")
+    func listReadDuringAnEditDoesNotUndoIt() async {
+        // YouTube still lists the video as not in Watch Later while the add is pending.
+        let client = self.clientWithWatchLater(selected: false)
+        let player = self.makePlayer(client: client, playing: "test-video")
+        let membership = YouTubePlaylistMembership(actions: YouTubeVideoActions(client: client))
+        client.beforeWatchLaterEditReturns = {
+            client.beforeWatchLaterEditReturns = nil
+            await membership.load(for: self.video, player: player)
+        }
+
+        // The player bar's button adds it; the list loads and finishes meanwhile.
+        await player.toggleWatchLater()
+
+        #expect(client.watchLaterAdds == ["test-video"])
+        #expect(player.isInWatchLater)
+        #expect(membership.entries(for: self.video, player: player).first?.isChecked == true)
+    }
 }

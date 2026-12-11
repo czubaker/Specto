@@ -331,6 +331,9 @@ final class YouTubePlayerService {
     /// Bumped as a Watch Later edit starts and as it ends, so a list read
     /// before or during one can't undo it.
     @ObservationIgnored private(set) var watchLaterEdits = 0
+    /// Watch Later edits still waiting on YouTube: a list read while one is
+    /// pending may predate it, whatever `watchLaterEdits` says.
+    @ObservationIgnored private var watchLaterEditsInFlight = 0
 
     /// Fullscreen lifecycle for the regular YouTube pop-out. The controller
     /// advances this before each transition so commands and in-window controls
@@ -1182,7 +1185,11 @@ extension YouTubePlayerService {
     func toggleWatchLater() async -> Bool {
         guard let video = self.currentVideo, let client = self.youtubeClient else { return false }
         self.watchLaterEdits += 1
-        defer { self.watchLaterEdits += 1 }
+        self.watchLaterEditsInFlight += 1
+        defer {
+            self.watchLaterEdits += 1
+            self.watchLaterEditsInFlight -= 1
+        }
         let wasInWatchLater = self.isInWatchLater
         self.isInWatchLater = !wasInWatchLater
         do {
@@ -1202,10 +1209,14 @@ extension YouTubePlayerService {
 
     /// Takes Watch Later's checkmark from a Save to Playlist list read for
     /// `videoId`, which is how a Google account's player learns a video was
-    /// already there. Ignored once another video plays, or when Watch Later
-    /// was edited since `editsAtRead` (`watchLaterEdits` as the read began).
+    /// already there. Ignored once another video plays, while a Watch Later
+    /// edit is pending, or when one started or ended since `editsAtRead`
+    /// (`watchLaterEdits` as the read began).
     func adoptWatchLater(_ isInWatchLater: Bool, videoId: String, editsAtRead: Int) {
-        guard self.currentVideo?.videoId == videoId, editsAtRead == self.watchLaterEdits else { return }
+        guard self.currentVideo?.videoId == videoId,
+              self.watchLaterEditsInFlight == 0,
+              editsAtRead == self.watchLaterEdits
+        else { return }
         self.isInWatchLater = isInWatchLater
     }
 }
