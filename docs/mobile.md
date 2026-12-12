@@ -72,6 +72,16 @@ by cable, is afterwards reached over the local network too, so later installs ne
 phone only has to be awake and on the same network. The first time, the iPhone refuses to open
 the app until you trust the developer under Settings → General → VPN & Device Management.
 
+The Apple Watch app goes to the Watch with the iPhone app, and the Watch refuses it unless the
+Watch app's provisioning profile lists the Watch: "Unable to install Specto. This app cannot be
+installed because its integrity could not be verified" (2026-12-12). Xcode registers only the
+device it builds for, the iPhone, so the profile listed the phone alone. When the paired Watch is
+missing from it, `Scripts/install-device.sh` builds the Watch app for the Watch once (which
+registers the Watch with the team), sets aside the Watch app's profiles that leave the Watch out
+and signs again. The Watch must be paired with this Mac (Xcode → Devices and Simulators) and
+have Developer Mode on. `xcrun devicectl device install app` installs the Watch app straight on
+the Watch too, from `Specto.app/Watch/SpectoWatch.app`.
+
 To see what the app did on a device, have a Debug build write a trace to
 `NSTemporaryDirectory()` ([the template](common-bug-patterns.md)) and copy the file off, with
 your own bundle ID if `Config/Local.xcconfig` sets one. The device need not be unlocked, and the

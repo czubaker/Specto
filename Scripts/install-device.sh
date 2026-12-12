@@ -127,16 +127,37 @@ for name in os.listdir(folder):
 PY
 fi
 
-xcodebuild \
-  -project SpectoMobile.xcodeproj \
-  -scheme SpectoMobile \
-  -configuration "${CONFIGURATION:-Debug}" \
-  -destination "platform=iOS,id=$DEVICE" \
-  -derivedDataPath .build/xcode-mobile-device \
-  -allowProvisioningUpdates \
-  -allowProvisioningDeviceRegistration \
-  -quiet \
-  build
+build_for_device() {
+  xcodebuild \
+    -project SpectoMobile.xcodeproj \
+    -scheme SpectoMobile \
+    -configuration "${CONFIGURATION:-Debug}" \
+    -destination "platform=iOS,id=$DEVICE" \
+    -derivedDataPath .build/xcode-mobile-device \
+    -allowProvisioningUpdates \
+    -allowProvisioningDeviceRegistration \
+    -quiet \
+    build
+}
+
+# Whether a provisioning profile lets an app run on a device.
+profile_lists_device() {
+  python3 - "$1" "$2" <<'PY'
+import os
+import plistlib
+import subprocess
+import sys
+
+path, device = sys.argv[1:3]
+if not os.path.exists(path):
+    sys.exit(1)
+decoded = subprocess.run(["security", "cms", "-D", "-i", path], capture_output=True).stdout
+profile = plistlib.loads(decoded)
+sys.exit(0 if profile.get("ProvisionsAllDevices") or device in profile.get("ProvisionedDevices", []) else 1)
+PY
+}
+
+build_for_device
 
 # The build signed with new profiles, so the ones set aside are of no more use.
 if [ -n "$ASIDE" ]; then
@@ -145,6 +166,71 @@ if [ -n "$ASIDE" ]; then
 fi
 
 APP=".build/xcode-mobile-device/Build/Products/${CONFIGURATION:-Debug}-iphoneos/Specto.app"
+WATCH_APP="$APP/Watch/SpectoWatch.app"
+
+# An Apple Watch refuses a Watch app whose profile leaves it out: "This app cannot be installed
+# because its integrity could not be verified" (2026-12-12). Xcode registers only the device it
+# builds for, which is the iPhone. So when the paired Watch is missing, the Watch app is built for
+# the Watch once, which registers it with the team and gets a profile that lists it, and the app
+# is signed again with that profile in place of the ones that leave the Watch out.
+WATCH="$(python3 - "$LIST" <<'PY'
+import json
+import sys
+
+for device in json.load(open(sys.argv[1]))["result"]["devices"]:
+    hardware = device.get("hardwareProperties", {})
+    if hardware.get("platform") != "watchOS" or hardware.get("reality") != "physical":
+        continue
+    if device.get("connectionProperties", {}).get("pairingState") != "paired":
+        continue
+    print(hardware.get("udid", ""))
+    break
+PY
+)"
+if [ -n "$WATCH" ] && [ -d "$WATCH_APP" ] && ! profile_lists_device "$WATCH_APP/embedded.mobileprovision" "$WATCH"; then
+  echo "The Watch app's profile leaves out your Apple Watch; registering the Watch with your team."
+  if xcodebuild \
+    -project SpectoMobile.xcodeproj \
+    -scheme SpectoWatch \
+    -configuration "${CONFIGURATION:-Debug}" \
+    -destination "platform=watchOS,id=$WATCH" \
+    -derivedDataPath .build/xcode-mobile-device \
+    -allowProvisioningUpdates \
+    -allowProvisioningDeviceRegistration \
+    -quiet \
+    build; then
+    WATCH_BUNDLE_ID="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$WATCH_APP/Info.plist")"
+    ASIDE="$(mktemp -d)"
+    python3 - "$PROFILES" "$ASIDE" "$WATCH_BUNDLE_ID" "$WATCH" <<'PY'
+import os
+import plistlib
+import shutil
+import subprocess
+import sys
+
+folder, aside, bundle_id, watch = sys.argv[1:5]
+for name in os.listdir(folder):
+    if not name.endswith(".mobileprovision"):
+        continue
+    path = os.path.join(folder, name)
+    decoded = subprocess.run(["security", "cms", "-D", "-i", path], capture_output=True).stdout
+    try:
+        profile = plistlib.loads(decoded)
+    except Exception:
+        continue
+    app_id = profile.get("Entitlements", {}).get("application-identifier", "").partition(".")[2]
+    if app_id == bundle_id and watch not in profile.get("ProvisionedDevices", []):
+        shutil.move(path, os.path.join(aside, name))
+PY
+    build_for_device
+    rm -rf "$ASIDE"
+    ASIDE=""
+  fi
+  if ! profile_lists_device "$WATCH_APP/embedded.mobileprovision" "$WATCH"; then
+    echo "The Watch app is still not signed for your Apple Watch, which will refuse it. Wake the Watch, keep it near the iPhone and run this again." >&2
+  fi
+fi
+
 xcrun devicectl device install app --device "$DEVICE" "$APP"
 
 echo "Installed Specto. The first time, trust the developer on the device:"
