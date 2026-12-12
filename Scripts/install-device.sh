@@ -116,8 +116,13 @@ for name in os.listdir(folder):
     path = os.path.join(folder, name)
     decoded = subprocess.run(["security", "cms", "-D", "-i", path], capture_output=True).stdout
     try:
-        entitlements = plistlib.loads(decoded).get("Entitlements", {})
+        profile = plistlib.loads(decoded)
     except Exception:
+        continue
+    entitlements = profile.get("Entitlements", {})
+    # Development profiles only: one for the App Store, Ad Hoc or an enterprise is not Xcode's
+    # to ask for again, and is left alone.
+    if not entitlements.get("get-task-allow") or "ProvisionedDevices" not in profile:
         continue
     # "TEAMID.bundle.id": the app itself, or a part of it such as the Watch app. Profiles of
     # other apps stay where they are.
@@ -218,8 +223,12 @@ for name in os.listdir(folder):
         profile = plistlib.loads(decoded)
     except Exception:
         continue
-    app_id = profile.get("Entitlements", {}).get("application-identifier", "").partition(".")[2]
-    if app_id == bundle_id and watch not in profile.get("ProvisionedDevices", []):
+    entitlements = profile.get("Entitlements", {})
+    # Development profiles only, as for --renew.
+    if not entitlements.get("get-task-allow") or "ProvisionedDevices" not in profile:
+        continue
+    app_id = entitlements.get("application-identifier", "").partition(".")[2]
+    if app_id == bundle_id and watch not in profile["ProvisionedDevices"]:
         shutil.move(path, os.path.join(aside, name))
 PY
     build_for_device
