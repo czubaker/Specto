@@ -82,13 +82,37 @@ private struct IPadPlayerBarModifier: ViewModifier {
 
     @Environment(YouTubePlayerService.self) private var player
     @Environment(AppRouter.self) private var router
+    @Bindable private var customization = PlayerBarCustomization.shared
 
     func body(content: Content) -> some View {
         content.modifier(PlayerBarInsetModifier(isAvailable: self.isShown && self.player.showsMainWindowPlayerBar) {
             YouTubePlayerBar(isDetachedWindow: false)
         })
+        // The bar's Queue item shows the Mac's queue panel at the window's trailing edge, above
+        // the bar, as the Mac's main window does: only with the bar, which closing the video takes
+        // away while `showsQueue` stays set.
+        .overlay(alignment: .trailing) {
+            if self.isShown, self.player.showsMainWindowPlayerBar, self.player.showsQueue {
+                YouTubeQueuePanel()
+                    .frame(maxHeight: .infinity)
+                    .padding(.top, 12)
+                    .padding(.bottom, 76)
+                    .padding(.trailing, 16)
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+            }
+        }
+        .animation(AppAnimation.standard, value: self.player.showsQueue)
+        // The Mac's Customize Player Bar sheet, from the bar's gear menu. Its preview and palette
+        // are as wide as the Mac's, so it takes the page size and scrolls when held upright.
+        .sheet(isPresented: self.$customization.isPresented) {
+            ScrollView {
+                PlayerBarCustomizationSheet(source: self.customization.source)
+            }
+            .presentationSizing(.page)
+        }
         #if DEBUG
         .task {
+            IPadPlayerBarDebugLaunch.openCustomizationIfAsked()
             await IPadPlayerBarDebugLaunch.run(player: self.player, router: self.router)
         }
         #endif

@@ -11,9 +11,20 @@
     /// - `-SpectoReturnToPage <seconds>` takes the video back to its page, as a tap on the bar's
     ///   video does.
     ///
+    /// - `-SpectoOpenBarMenu <seconds>:<n>[,<seconds>:<n>…]` opens the bar's `n`th menu from the
+    ///   right (1 is the rightmost) as a tap on it does, and closes it six seconds later.
+    /// - `-SpectoCustomizeAt <seconds>` opens Customize Player Bar, and closes it six seconds later.
+    ///
     /// Each step logs where the video is and whether it plays.
+    ///
+    /// `-SpectoCustomizePlayerBar YES` opens Customize Player Bar at launch, with no video needed.
     @MainActor
     enum IPadPlayerBarDebugLaunch {
+        static func openCustomizationIfAsked() {
+            guard UserDefaults.standard.bool(forKey: "SpectoCustomizePlayerBar") else { return }
+            PlayerBarCustomization.shared.present(for: .video)
+        }
+
         static func run(player: YouTubePlayerService, router: AppRouter) async {
             let defaults = UserDefaults.standard
             var steps: [Step] = []
@@ -26,6 +37,23 @@
             if let seconds = Self.times(defaults, "SpectoReturnToPage").first {
                 steps.append(Step(seconds: seconds, name: "return to page") { player.returnToWatchPage() })
             }
+            for (seconds, place) in Self.menus(defaults, "SpectoOpenBarMenu") {
+                steps.append(Step(seconds: seconds, name: "open menu \(place)") {
+                    let outcome = await IPadBarMenuOpener.open(fromRight: Int(place) ?? 1)
+                    DiagnosticsLogger.player.info("Test run: \(outcome, privacy: .public)")
+                })
+                steps.append(Step(seconds: seconds + 6, name: "close menu \(place)") {
+                    DiagnosticsLogger.player.info("Test run: \(IPadBarMenuOpener.closeMenus(), privacy: .public)")
+                })
+            }
+            if let seconds = Self.times(defaults, "SpectoCustomizeAt").first {
+                steps.append(Step(seconds: seconds, name: "customize") {
+                    PlayerBarCustomization.shared.present(for: .video)
+                })
+                steps.append(Step(seconds: seconds + 6, name: "customize done") {
+                    PlayerBarCustomization.shared.isPresented = false
+                })
+            }
             guard !steps.isEmpty else { return }
 
             // Each wait ends the run if the view's task is cancelled: a step must never fire early.
@@ -36,7 +64,7 @@
                 let start = ContinuousClock.now
                 for step in steps.sorted(by: { $0.seconds < $1.seconds }) {
                     try await Task.sleep(until: start + .seconds(step.seconds))
-                    step.action()
+                    await step.action()
                     try await Task.sleep(for: .seconds(1.5))
                     DiagnosticsLogger.player.info("""
                     Test run: \(step.name, privacy: .public) at \(step.seconds, privacy: .public)s: \
@@ -53,7 +81,20 @@
         private struct Step {
             let seconds: Double
             let name: String
-            let action: () -> Void
+            let action: @MainActor () async -> Void
+        }
+
+        /// `<seconds>:<value>` pairs, comma separated.
+        private static func menus(_ defaults: UserDefaults, _ key: String) -> [(Double, String)] {
+            (defaults.string(forKey: key) ?? "")
+                .split(separator: ",")
+                .compactMap { pair in
+                    let parts = pair.split(separator: ":", maxSplits: 1)
+                    guard parts.count == 2, let seconds = Double(parts[0].trimmingCharacters(in: .whitespaces)) else {
+                        return nil
+                    }
+                    return (seconds, parts[1].trimmingCharacters(in: .whitespaces))
+                }
         }
 
         private static func times(_ defaults: UserDefaults, _ key: String) -> [Double] {

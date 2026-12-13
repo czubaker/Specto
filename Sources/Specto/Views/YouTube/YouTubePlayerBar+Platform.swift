@@ -35,12 +35,8 @@ extension YouTubePlayerBar {
     }
 
     #if os(iOS)
-        /// The items the iPad's bar leaves out. Its volume is the device's buttons; AirPlay and
-        /// Picture in Picture are the video page's own (the bar's is the Mac's pop-out window);
-        /// Float on Top is a Mac window level; Share, Save to Playlist and Sleep Timer are built
-        /// of the Mac's menus and pickers.
-        static let leftOutOnIPad: Set<YouTubePlayerBarItem> = [
-            .volume, .volumeSlider, .airPlay, .pictureInPicture, .floatOnTop, .share, .saveToPlaylist, .sleepTimer,
-        ]
+        /// The items the iPad's bar leaves out: its volume is the device's buttons, and Float on
+        /// Top is a Mac window level. The customization sheet doesn't offer them either.
+        nonisolated static let leftOutOnIPad: Set<YouTubePlayerBarItem> = [.volume, .volumeSlider, .floatOnTop]
     #endif
 }

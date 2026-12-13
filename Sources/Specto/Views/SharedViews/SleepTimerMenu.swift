@@ -51,37 +51,33 @@ struct SleepTimerMenuContent: View {
     }
 }
 
-#if os(macOS)
+// MARK: - SleepTimerBarButton
 
-    // MARK: - SleepTimerBarButton
+/// The sleep timer on a player bar or the toolbar: a moon, filled and tinted
+/// while it runs, with its choices in a menu.
+struct SleepTimerBarButton: View {
+    @Bindable private var timer = SleepTimer.shared
 
-    /// The sleep timer on a player bar or the toolbar: a moon, filled and tinted
-    /// while it runs, with its choices in a menu.
-    struct SleepTimerBarButton: View {
-        @Bindable private var timer = SleepTimer.shared
-
-        var body: some View {
-            PlayerBarIconMenu(
-                isSelected: self.timer.isActive,
-                accessibilityLabel: String(localized: "Sleep Timer"),
-                menuContent: { SleepTimerMenuContent() },
-                icon: {
-                    Image(systemName: self.timer.isActive ? "moon.zzz.fill" : "moon.zzz")
-                        .font(.system(size: 15, weight: .regular))
-                        .frame(width: 16, height: 16)
-                        .foregroundStyle(self.timer.isActive ? PackageResourceLookup.brandAccent : .primary)
-                        .contentTransition(.symbolEffect(.replace))
-                }
-            )
-            .help(self.help)
-        }
-
-        private var help: String {
-            if let remaining = self.timer.remaining {
-                return String(localized: "Sleep Timer: pausing in \(SleepTimer.formatted(remaining))")
+    var body: some View {
+        PlayerBarIconMenu(
+            isSelected: self.timer.isActive,
+            accessibilityLabel: String(localized: "Sleep Timer"),
+            menuContent: { SleepTimerMenuContent() },
+            icon: {
+                Image(systemName: self.timer.isActive ? "moon.zzz.fill" : "moon.zzz")
+                    .font(.system(size: 15, weight: .regular))
+                    .frame(width: 16, height: 16)
+                    .foregroundStyle(self.timer.isActive ? PackageResourceLookup.brandAccent : .primary)
+                    .contentTransition(.symbolEffect(.replace))
             }
-            return String(localized: "Sleep Timer")
-        }
+        )
+        .help(self.help)
     }
 
-#endif
+    private var help: String {
+        if let remaining = self.timer.remaining {
+            return String(localized: "Sleep Timer: pausing in \(SleepTimer.formatted(remaining))")
+        }
+        return String(localized: "Sleep Timer")
+    }
+}

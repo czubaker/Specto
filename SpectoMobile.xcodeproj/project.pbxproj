@@ -87,6 +87,11 @@
 		BA44E13F3FBC76B115912D71 /* YouTubePlayerBarTitleBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1756BA789A5623AFC5937C87 /* YouTubePlayerBarTitleBlock.swift */; };
 		3E7AD051EAC416220410808E /* YouTubeChannelPlaybackMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C11D93BEE5721225C52509 /* YouTubeChannelPlaybackMenu.swift */; };
 		6F4C510B37FA74D3C66D21E0 /* YouTubePlayerBarPlace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70C1F5C90A1B9C94B33AAD5D /* YouTubePlayerBarPlace.swift */; };
+		5E919B744FA076010FDCF903 /* YouTubeSettingsMenuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97CB0BD347473E1F18B853C2 /* YouTubeSettingsMenuItems.swift */; };
+		ECEF4EC40ACB974EB5F3FFC3 /* YouTubePlaylistMembershipItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F116A197A7C11BA81A7F376 /* YouTubePlaylistMembershipItems.swift */; };
+		29E57E2C1AB7EE4835250ED8 /* YouTubeQueuePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B7F360884EBBD57EC4F29CB /* YouTubeQueuePanel.swift */; };
+		F16A35CE1C661C49F4E9C74D /* YouTubeWatchPageCustomization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ED84BA32F0DD22C6A3F7063 /* YouTubeWatchPageCustomization.swift */; };
+		98CDE1934BAEC96D19B7A0B6 /* PlayerBarCustomizationSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C032700974C3BE773D5580B4 /* PlayerBarCustomizationSheet.swift */; };
 		05751A739E2F215073683435 /* PlayerBarVisibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00F2B37A900D59066E87CD07 /* PlayerBarVisibility.swift */; };
 		CE2747FE7ABFA240BB0D29C1 /* PlayerBarAdIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E832F3372913C89F4E5F76CE /* PlayerBarAdIndicator.swift */; };
 		FE1F6F9A5F25836901BC0304 /* PlayerBarArtworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96D584D5B0928E86686D6FEE /* PlayerBarArtworkView.swift */; };
@@ -210,6 +215,11 @@
 		1756BA789A5623AFC5937C87 /* YouTubePlayerBarTitleBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubePlayerBarTitleBlock.swift; path = Sources/Specto/Views/YouTube/YouTubePlayerBarTitleBlock.swift; sourceTree = SOURCE_ROOT; };
 		25C11D93BEE5721225C52509 /* YouTubeChannelPlaybackMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeChannelPlaybackMenu.swift; path = Sources/Specto/Views/YouTube/YouTubeChannelPlaybackMenu.swift; sourceTree = SOURCE_ROOT; };
 		70C1F5C90A1B9C94B33AAD5D /* YouTubePlayerBarPlace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubePlayerBarPlace.swift; path = Sources/Specto/Views/YouTube/YouTubePlayerBarPlace.swift; sourceTree = SOURCE_ROOT; };
+		97CB0BD347473E1F18B853C2 /* YouTubeSettingsMenuItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeSettingsMenuItems.swift; path = Sources/Specto/Views/YouTube/YouTubeSettingsMenuItems.swift; sourceTree = SOURCE_ROOT; };
+		5F116A197A7C11BA81A7F376 /* YouTubePlaylistMembershipItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubePlaylistMembershipItems.swift; path = Sources/Specto/Views/YouTube/YouTubePlaylistMembershipItems.swift; sourceTree = SOURCE_ROOT; };
+		9B7F360884EBBD57EC4F29CB /* YouTubeQueuePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeQueuePanel.swift; path = Sources/Specto/Views/YouTube/YouTubeQueuePanel.swift; sourceTree = SOURCE_ROOT; };
+		1ED84BA32F0DD22C6A3F7063 /* YouTubeWatchPageCustomization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeWatchPageCustomization.swift; path = Sources/Specto/Views/YouTube/YouTubeWatchPageCustomization.swift; sourceTree = SOURCE_ROOT; };
+		C032700974C3BE773D5580B4 /* PlayerBarCustomizationSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerBarCustomizationSheet.swift; path = Sources/Specto/Views/PlayerBarCustomizationSheet.swift; sourceTree = SOURCE_ROOT; };
 		00F2B37A900D59066E87CD07 /* PlayerBarVisibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerBarVisibility.swift; path = Sources/Specto/Views/PlayerBarVisibility.swift; sourceTree = SOURCE_ROOT; };
 		E832F3372913C89F4E5F76CE /* PlayerBarAdIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerBarAdIndicator.swift; path = Sources/Specto/Views/PlayerBarAdIndicator.swift; sourceTree = SOURCE_ROOT; };
 		96D584D5B0928E86686D6FEE /* PlayerBarArtworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerBarArtworkView.swift; path = Sources/Specto/Views/PlayerBarArtworkView.swift; sourceTree = SOURCE_ROOT; };
@@ -558,6 +568,11 @@
 				1756BA789A5623AFC5937C87 /* YouTubePlayerBarTitleBlock.swift */,
 				25C11D93BEE5721225C52509 /* YouTubeChannelPlaybackMenu.swift */,
 				70C1F5C90A1B9C94B33AAD5D /* YouTubePlayerBarPlace.swift */,
+				97CB0BD347473E1F18B853C2 /* YouTubeSettingsMenuItems.swift */,
+				5F116A197A7C11BA81A7F376 /* YouTubePlaylistMembershipItems.swift */,
+				9B7F360884EBBD57EC4F29CB /* YouTubeQueuePanel.swift */,
+				1ED84BA32F0DD22C6A3F7063 /* YouTubeWatchPageCustomization.swift */,
+				C032700974C3BE773D5580B4 /* PlayerBarCustomizationSheet.swift */,
 				00F2B37A900D59066E87CD07 /* PlayerBarVisibility.swift */,
 				E832F3372913C89F4E5F76CE /* PlayerBarAdIndicator.swift */,
 				96D584D5B0928E86686D6FEE /* PlayerBarArtworkView.swift */,
@@ -796,6 +811,11 @@
 				BA44E13F3FBC76B115912D71 /* YouTubePlayerBarTitleBlock.swift in Sources */,
 				3E7AD051EAC416220410808E /* YouTubeChannelPlaybackMenu.swift in Sources */,
 				6F4C510B37FA74D3C66D21E0 /* YouTubePlayerBarPlace.swift in Sources */,
+				5E919B744FA076010FDCF903 /* YouTubeSettingsMenuItems.swift in Sources */,
+				ECEF4EC40ACB974EB5F3FFC3 /* YouTubePlaylistMembershipItems.swift in Sources */,
+				29E57E2C1AB7EE4835250ED8 /* YouTubeQueuePanel.swift in Sources */,
+				F16A35CE1C661C49F4E9C74D /* YouTubeWatchPageCustomization.swift in Sources */,
+				98CDE1934BAEC96D19B7A0B6 /* PlayerBarCustomizationSheet.swift in Sources */,
 				05751A739E2F215073683435 /* PlayerBarVisibility.swift in Sources */,
 				CE2747FE7ABFA240BB0D29C1 /* PlayerBarAdIndicator.swift in Sources */,
 				FE1F6F9A5F25836901BC0304 /* PlayerBarArtworkView.swift in Sources */,
