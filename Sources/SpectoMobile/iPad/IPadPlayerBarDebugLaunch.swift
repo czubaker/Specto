@@ -28,20 +28,25 @@
             }
             guard !steps.isEmpty else { return }
 
-            while !player.isPlaying || player.progress < 1 {
-                try? await Task.sleep(for: .milliseconds(500))
-            }
-            let start = ContinuousClock.now
-            for step in steps.sorted(by: { $0.seconds < $1.seconds }) {
-                try? await Task.sleep(until: start + .seconds(step.seconds))
-                step.action()
-                try? await Task.sleep(for: .seconds(1.5))
-                DiagnosticsLogger.player.info("""
-                Test run: \(step.name, privacy: .public) at \(step.seconds, privacy: .public)s: \
-                surface \(String(describing: player.surfaceLocation), privacy: .public), \
-                playing \(player.isPlaying, privacy: .public), \
-                bar \(PlayerBarPlace.shared.hasPlayerBar, privacy: .public)
-                """)
+            // Each wait ends the run if the view's task is cancelled: a step must never fire early.
+            do {
+                while !player.isPlaying || player.progress < 1 {
+                    try await Task.sleep(for: .milliseconds(500))
+                }
+                let start = ContinuousClock.now
+                for step in steps.sorted(by: { $0.seconds < $1.seconds }) {
+                    try await Task.sleep(until: start + .seconds(step.seconds))
+                    step.action()
+                    try await Task.sleep(for: .seconds(1.5))
+                    DiagnosticsLogger.player.info("""
+                    Test run: \(step.name, privacy: .public) at \(step.seconds, privacy: .public)s: \
+                    surface \(String(describing: player.surfaceLocation), privacy: .public), \
+                    playing \(player.isPlaying, privacy: .public), \
+                    bar \(PlayerBarPlace.shared.hasPlayerBar, privacy: .public)
+                    """)
+                }
+            } catch {
+                return
             }
         }
 

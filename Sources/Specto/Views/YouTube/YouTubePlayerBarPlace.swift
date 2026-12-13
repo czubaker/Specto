@@ -5,8 +5,9 @@
 /// (ADR-0078). One rule decides both whether the bar is shown and where the video goes, so a
 /// video is never put away into a bar that isn't on screen.
 ///
-/// The Mac doesn't use it: there, Settings → When Leaving a Video decides. It is compiled into
-/// the Mac app as well so that its tests run with the others.
+/// The Mac doesn't use it: there, Settings → When Leaving a Video decides. Only these decisions
+/// are compiled into the Mac app, so that their tests run with the others; the iPad's moves that
+/// act on them are in `Sources/SpectoMobile/iPad/IPadPlayerBar.swift`.
 enum YouTubePlayerBarPlace {
     /// An iPad window of regular width has the bar. A compact one (Slide Over, a narrow Split View
     /// or window) and every iPhone, also held sideways, have the mini player: the bar's two sides
@@ -38,37 +39,6 @@ enum YouTubePlayerBarPlace {
             return place == location ? nil : place
         case .none, .inline:
             return nil
-        }
-    }
-}
-
-extension YouTubePlayerService {
-    /// The video plays away from its page: in the mini player or in the player bar.
-    var isAwayFromPage: Bool {
-        self.surfaceLocation == .floating || self.surfaceLocation == .playerBar
-    }
-
-    /// The video's page was put away while its video is still the player's: the video goes on in
-    /// the player bar where the window has it, else in the mini player.
-    func putAwayFromPage(hasPlayerBar: Bool) {
-        switch YouTubePlayerBarPlace.awayLocation(hasPlayerBar: hasPlayerBar) {
-        case .playerBar:
-            self.dockInPlayerBar()
-        default:
-            self.popOutToWindow()
-        }
-    }
-
-    /// The window gained or lost the bar: a video playing away from its page goes along, from the
-    /// bar into the mini player when the window narrows, and back when it widens.
-    func followPlayerBarPlace(hasPlayerBar: Bool) {
-        switch YouTubePlayerBarPlace.relocation(of: self.surfaceLocation, hasPlayerBar: hasPlayerBar) {
-        case .playerBar:
-            self.dockInPlayerBar()
-        case .floating:
-            self.popOutToWindow()
-        default:
-            break
         }
     }
 }

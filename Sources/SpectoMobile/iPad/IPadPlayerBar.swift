@@ -35,10 +35,33 @@ final class PlayerBarPlace {
 // MARK: - Putting a Video Away
 
 extension YouTubePlayerService {
+    /// The video plays away from its page: in the mini player or in the player bar.
+    var isAwayFromPage: Bool {
+        self.surfaceLocation == .floating || self.surfaceLocation == .playerBar
+    }
+
     /// The video's page was put away while its video is still the player's: the video goes on in
     /// the player bar where this window has one, else in the mini player.
     func putAwayFromPage() {
-        self.putAwayFromPage(hasPlayerBar: PlayerBarPlace.shared.hasPlayerBar)
+        switch YouTubePlayerBarPlace.awayLocation(hasPlayerBar: PlayerBarPlace.shared.hasPlayerBar) {
+        case .playerBar:
+            self.dockInPlayerBar()
+        default:
+            self.popOutToWindow()
+        }
+    }
+
+    /// The window gained or lost the bar: a video playing away from its page goes along, from the
+    /// bar into the mini player when the window narrows, and back when it widens.
+    func followPlayerBarPlace(hasPlayerBar: Bool) {
+        switch YouTubePlayerBarPlace.relocation(of: self.surfaceLocation, hasPlayerBar: hasPlayerBar) {
+        case .playerBar:
+            self.dockInPlayerBar()
+        case .floating:
+            self.popOutToWindow()
+        default:
+            break
+        }
     }
 }
 
