@@ -89,12 +89,19 @@ struct VideoPlayerView: View {
             if self.controller.isPictureInPictureActive {
                 PictureInPictureNote()
             }
-            PlayerOverlay(isFullScreen: self.isFullScreen, onBack: self.onBack)
+            PlayerOverlay(isFullScreen: self.isFullScreen, onBack: self.onBack, controlsOnBar: self.controlsOnBar)
         }
     }
 
     private var isWeb: Bool {
         self.controller.engine == .web
+    }
+
+    /// On a wide iPad the video's page has the Mac's player bar at its foot, with the video's
+    /// controls (`iPadPlayerBar(isShown:onWatchPage:)`); full screen has none.
+    private var controlsOnBar: Bool {
+        !self.isFullScreen && self.pageDrag != nil && PlayerBarPlace.shared.hasPlayerBar
+            && self.player.showsMainWindowPlayerBar
     }
 
     private var isWaitingForCookieAnswer: Bool {

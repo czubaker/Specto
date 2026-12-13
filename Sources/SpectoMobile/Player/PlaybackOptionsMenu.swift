@@ -10,10 +10,36 @@ import UIKit
 /// and only UIKit says when a menu opens and when it closes: SwiftUI's `Menu` does not.
 struct PlaybackOptionsButton: UIViewRepresentable {
     let player: YouTubePlayerService
+    /// What the menu leaves out, because the iPad's player bar under the page has it.
+    var leavingOut: Set<Choices> = []
     /// Called with true as the menu opens and with false as it closes.
     let onMenuVisibilityChange: (Bool) -> Void
 
-    func makeUIView(context _: Context) -> MenuReportingButton {
+    /// The menu's parts.
+    enum Choices: CaseIterable {
+        case speed, quality, captions, audioTrack, sleepTimer
+
+        /// The player bar's item with the same choices.
+        var barItem: YouTubePlayerBarItem {
+            switch self {
+            case .speed: .playbackSpeed
+            case .quality: .quality
+            case .captions: .captions
+            case .audioTrack: .audioTrack
+            case .sleepTimer: .sleepTimer
+            }
+        }
+    }
+
+    /// Whether the menu would have anything in it.
+    @MainActor
+    static func hasChoices(player: YouTubePlayerService, leavingOut: Set<Choices>) -> Bool {
+        // The sleep timer is always there, unless the bar has it.
+        guard leavingOut.contains(.sleepTimer) else { return true }
+        return !PlaybackOptions.elements(player: player, leavingOut: leavingOut).isEmpty
+    }
+
+    func makeUIView(context: Context) -> MenuReportingButton {
         let button = MenuReportingButton(type: .system)
         let symbol = UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
         button.setImage(UIImage(systemName: "gearshape.fill", withConfiguration: symbol), for: .normal)
@@ -21,18 +47,30 @@ struct PlaybackOptionsButton: UIViewRepresentable {
         button.showsMenuAsPrimaryAction = true
         button.accessibilityLabel = String(localized: "Video Settings")
         let player = self.player
+        let current = context.coordinator
+        current.leavingOut = self.leavingOut
         // Made anew each time the menu opens, from what the player reports then.
         button.menu = UIMenu(children: [
             UIDeferredMenuElement.uncached { completion in
-                completion(PlaybackOptions.elements(player: player))
+                completion(PlaybackOptions.elements(player: player, leavingOut: current.leavingOut))
             },
         ])
         button.onMenuVisibilityChange = self.onMenuVisibilityChange
         return button
     }
 
-    func updateUIView(_ button: MenuReportingButton, context _: Context) {
+    func updateUIView(_ button: MenuReportingButton, context: Context) {
         button.onMenuVisibilityChange = self.onMenuVisibilityChange
+        context.coordinator.leavingOut = self.leavingOut
+    }
+
+    func makeCoordinator() -> Current {
+        Current()
+    }
+
+    /// What the menu leaves out as it opens: the menu itself is set once, so an open one stays.
+    final class Current {
+        var leavingOut: Set<Choices> = []
     }
 
     func sizeThatFits(_: ProposedViewSize, uiView _: MenuReportingButton, context _: Context) -> CGSize? {
@@ -77,9 +115,9 @@ private enum PlaybackOptions {
         let pick: () -> Void
     }
 
-    static func elements(player: YouTubePlayerService) -> [UIMenuElement] {
+    static func elements(player: YouTubePlayerService, leavingOut: Set<PlaybackOptionsButton.Choices> = []) -> [UIMenuElement] {
         var elements: [UIMenuElement] = []
-        if !player.playbackRateOptions.isEmpty {
+        if !player.playbackRateOptions.isEmpty, !leavingOut.contains(.speed) {
             elements.append(self.submenu(
                 String(localized: "Playback speed"),
                 systemImage: "gauge.with.dots.needle.67percent",
@@ -90,7 +128,7 @@ private enum PlaybackOptions {
                 }
             ))
         }
-        if !player.qualityLevels.isEmpty {
+        if !player.qualityLevels.isEmpty, !leavingOut.contains(.quality) {
             elements.append(self.submenu(
                 String(localized: "Video quality"),
                 systemImage: "sparkles.tv",
@@ -101,7 +139,7 @@ private enum PlaybackOptions {
                 }
             ))
         }
-        if !player.captionTracks.isEmpty {
+        if !player.captionTracks.isEmpty, !leavingOut.contains(.captions) {
             let off = Choice(title: String(localized: "Off"), isOn: player.activeCaptionLanguageCode == nil) {
                 player.selectCaptionTrack(languageCode: nil)
             }
@@ -115,7 +153,7 @@ private enum PlaybackOptions {
                 }
             ))
         }
-        if player.audioTracks.count > 1 {
+        if player.audioTracks.count > 1, !leavingOut.contains(.audioTrack) {
             elements.append(self.submenu(
                 String(localized: "Audio track"),
                 systemImage: "waveform",
@@ -126,7 +164,9 @@ private enum PlaybackOptions {
                 }
             ))
         }
-        elements.append(self.sleepTimer())
+        if !leavingOut.contains(.sleepTimer) {
+            elements.append(self.sleepTimer())
+        }
         return elements
     }
 

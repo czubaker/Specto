@@ -8,12 +8,19 @@ import SwiftUI
 /// A tap shows or hides them. Two taps on a side move ten seconds that way. Holding the video
 /// plays it at double speed. A swipe up opens full screen and a swipe down leaves it, or, on the
 /// video's page, sends the video to the mini player. In full screen a pinch fills the screen.
+///
+/// On a wide iPad the video's page has the Mac's player bar at its foot (`controlsOnBar`), and
+/// the controls over the video leave out what the bar has, as the Mac's video has none: the bar
+/// plays, skips, seeks and holds the video's settings. What the bar doesn't show stays.
 struct PlayerOverlay: View {
     @Environment(YouTubePlayerService.self) private var player
 
     let isFullScreen: Bool
     /// Leaves the video's page (the video goes on in the mini player). Nil in full screen.
     var onBack: (() -> Void)?
+    /// The player bar under the page has the video's controls (`IPadPlayerBarCoverage`). Never in
+    /// full screen, which has no bar.
+    var controlsOnBar = false
 
     @State private var own = NativeVideoPlayer.shared
     @State private var controller = MobilePlaybackController.shared
@@ -45,7 +52,14 @@ struct PlayerOverlay: View {
 
                 if self.showsControls {
                     LinearGradient(
-                        colors: [.black.opacity(0.55), .black.opacity(0.2), .black.opacity(0.6)],
+                        colors: self.controlsOnBar
+                            // Dark only behind the controls left over the video.
+                            ? [
+                                .black.opacity(0.55),
+                                self.hasCenterControls ? .black.opacity(0.2) : .clear,
+                                self.covers(.fullView) ? .clear : .black.opacity(0.6),
+                            ]
+                            : [.black.opacity(0.55), .black.opacity(0.2), .black.opacity(0.6)],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -63,7 +77,7 @@ struct PlayerOverlay: View {
 
                 if self.player.autoplayPendingVideo != nil {
                     AutoplayCard()
-                } else if self.showsControls {
+                } else if self.showsControls, self.hasCenterControls {
                     self.centerControls
                         .transition(.opacity)
                 } else if self.isWaiting {
@@ -107,11 +121,13 @@ struct PlayerOverlay: View {
                             self.sponsorBlock.clearLastSkip(id: skip.id)
                         }
                     }
-                    if self.showsControls {
+                    if self.showsControls, !self.covers(.fullView) {
                         self.bottomBar
                             .transition(.opacity)
                     }
-                    self.scrubber
+                    if !self.controlsOnBar {
+                        self.scrubber
+                    }
                 }
                 .padding(.horizontal, self.isFullScreen ? max(proxy.safeAreaInsets.leading, 16) : 0)
                 .padding(.bottom, self.isFullScreen ? max(proxy.safeAreaInsets.bottom, 12) : 0)
@@ -312,16 +328,10 @@ struct PlayerOverlay: View {
                 .shadow(radius: 3)
             }
             Spacer(minLength: 8)
-            if self.controller.engine == .own {
-                AirPlayButton()
-                    .frame(width: 44, height: 44)
-                    .accessibilityLabel(String(localized: "AirPlay"))
-            } else {
-                OverlayButton(systemImage: "airplayvideo", label: String(localized: "AirPlay")) {
-                    self.player.showAirPlayPicker()
-                }
+            if !self.covers(.airPlay) {
+                self.airPlayButton
             }
-            if self.controller.canUsePictureInPicture {
+            if self.controller.canUsePictureInPicture, !self.covers(.pictureInPicture) {
                 OverlayButton(
                     systemImage: self.controller.isPictureInPictureActive ? "pip.exit" : "pip.enter",
                     label: String(localized: "Picture in Picture")
@@ -329,7 +339,7 @@ struct PlayerOverlay: View {
                     self.controller.togglePictureInPicture()
                 }
             }
-            if !self.player.captionTracks.isEmpty {
+            if !self.player.captionTracks.isEmpty, !self.covers(.captions) {
                 let isOn = self.player.activeCaptionLanguageCode != nil
                 OverlayButton(
                     systemImage: isOn ? "captions.bubble.fill" : "captions.bubble",
@@ -339,53 +349,96 @@ struct PlayerOverlay: View {
                     self.scheduleHide()
                 }
             }
-            PlaybackOptionsButton(player: self.player) { isOpen in
-                self.optionsMenu(isOpen: isOpen)
+            if PlaybackOptionsButton.hasChoices(player: self.player, leavingOut: self.optionsOnBar) {
+                PlaybackOptionsButton(player: self.player, leavingOut: self.optionsOnBar) { isOpen in
+                    self.optionsMenu(isOpen: isOpen)
+                }
+                .frame(width: 44, height: 44)
             }
-            .frame(width: 44, height: 44)
         }
         .padding(.horizontal, 4)
     }
 
-    private var centerControls: some View {
-        HStack(spacing: self.isFullScreen ? 64 : 44) {
-            OverlayButton(systemImage: "backward.end.fill", label: String(localized: "Previous"), size: 24) {
-                self.player.skipBackward()
-                self.scheduleHide()
-            }
-            Button {
-                HapticService.playback()
-                self.player.playPause()
-                self.scheduleHide()
-            } label: {
-                ZStack {
-                    if self.isWaiting, !self.hasEnded {
-                        ProgressView()
-                            .controlSize(.large)
-                            .tint(.white)
-                    } else {
-                        Image(systemName: self.hasEnded ? "arrow.counterclockwise" : (self.player.isPlaying ? "pause.fill" : "play.fill"))
-                            .font(.system(size: 38, weight: .semibold))
-                            .contentTransition(.symbolEffect(.replace))
-                    }
-                }
-                .foregroundStyle(.white)
-                .frame(width: 72, height: 72)
-                .background(.black.opacity(0.25), in: .circle)
-                .contentShape(.circle)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(self.player.isPlaying ? String(localized: "Pause") : String(localized: "Play"))
-            OverlayButton(systemImage: "forward.end.fill", label: String(localized: "Next"), size: 24) {
-                Task { await self.player.skipForward() }
-                self.scheduleHide()
+    @ViewBuilder
+    private var airPlayButton: some View {
+        if self.controller.engine == .own {
+            AirPlayButton()
+                .frame(width: 44, height: 44)
+                .accessibilityLabel(String(localized: "AirPlay"))
+        } else {
+            OverlayButton(systemImage: "airplayvideo", label: String(localized: "AirPlay")) {
+                self.player.showAirPlayPicker()
             }
         }
     }
 
+    private var centerControls: some View {
+        HStack(spacing: self.isFullScreen ? 64 : 44) {
+            if !self.covers(.previousVideo) {
+                OverlayButton(systemImage: "backward.end.fill", label: String(localized: "Previous"), size: 24) {
+                    self.player.skipBackward()
+                    self.scheduleHide()
+                }
+            }
+            if !self.covers(.playPause) {
+                self.playPauseButton
+            }
+            if !self.covers(.nextVideo) {
+                OverlayButton(systemImage: "forward.end.fill", label: String(localized: "Next"), size: 24) {
+                    Task { await self.player.skipForward() }
+                    self.scheduleHide()
+                }
+            }
+        }
+    }
+
+    private var playPauseButton: some View {
+        Button {
+            HapticService.playback()
+            self.player.playPause()
+            self.scheduleHide()
+        } label: {
+            ZStack {
+                if self.isWaiting, !self.hasEnded {
+                    ProgressView()
+                        .controlSize(.large)
+                        .tint(.white)
+                } else {
+                    Image(systemName: self.hasEnded ? "arrow.counterclockwise" : (self.player.isPlaying ? "pause.fill" : "play.fill"))
+                        .font(.system(size: 38, weight: .semibold))
+                        .contentTransition(.symbolEffect(.replace))
+                }
+            }
+            .foregroundStyle(.white)
+            .frame(width: 72, height: 72)
+            .background(.black.opacity(0.25), in: .circle)
+            .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(self.player.isPlaying ? String(localized: "Pause") : String(localized: "Play"))
+    }
+
+    // MARK: Left to the Player Bar
+
+    /// The bar under the page shows `item`, so the video's own control for it stays away.
+    private func covers(_ item: YouTubePlayerBarItem) -> Bool {
+        self.controlsOnBar && IPadPlayerBarCoverage.shows(item)
+    }
+
+    private var hasCenterControls: Bool {
+        !self.covers(.previousVideo) || !self.covers(.playPause) || !self.covers(.nextVideo)
+    }
+
+    /// The gear's choices the bar has.
+    private var optionsOnBar: Set<PlaybackOptionsButton.Choices> {
+        Set(PlaybackOptionsButton.Choices.allCases.filter { self.covers($0.barItem) })
+    }
+
     private var bottomBar: some View {
         HStack(spacing: 8) {
-            if self.isLive {
+            if self.controlsOnBar {
+                // The bar's timeline has the time; only Full view is left.
+            } else if self.isLive {
                 Label(String(localized: "Live"), systemImage: "dot.radiowaves.left.and.right")
                     .font(.caption.weight(.bold))
                     .padding(.horizontal, 8)
@@ -396,7 +449,7 @@ struct PlayerOverlay: View {
                     .font(.caption.weight(.medium))
                     .monospacedDigit()
             }
-            if let chapter = self.currentChapter {
+            if !self.controlsOnBar, let chapter = self.currentChapter {
                 Text(verbatim: "· \(chapter.title)")
                     .font(.caption)
                     .lineLimit(1)

@@ -22,6 +22,7 @@ struct WatchPage: View {
     @State private var adBlockingOffer = AdBlockingOffer.shared
     @State private var videoActions = YouTubeVideoActions.shared
     @State private var pageChoice = PlayerPageChoice.shared
+    @State private var playerBarPlace = PlayerBarPlace.shared
     @State private var drag: WatchPageDrag
     /// How many pages this one has shown, so that each new one lies over the one it replaces.
     @State private var pageNumber = 0.0
@@ -68,6 +69,9 @@ struct WatchPage: View {
         .onChange(of: self.pageKey) {
             self.pageNumber += 1
         }
+        // On an iPad wide enough, the Mac's player bar stays at the foot of the video's page, as in
+        // the Mac's main window: the tabs' bar is under this page.
+        .iPadPlayerBar(isShown: self.playerBarPlace.hasPlayerBar, onWatchPage: true)
         // Gone the moment its video is the mini player's; the cover itself follows.
         .opacity(self.drag.hasLanded || self.isStillInMiniPlayer ? 0 : 1)
         .onChange(of: self.player.surfaceLocation, initial: true) { _, location in

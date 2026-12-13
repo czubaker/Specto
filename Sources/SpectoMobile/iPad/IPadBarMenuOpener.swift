@@ -34,7 +34,31 @@
             return "asked \(closed) menus to close"
         }
 
-        /// The buttons along the bottom of the screen that open a menu, left to right.
+        /// Scrolls each scroll view on top that scrolls up and down to its end, as a finger does
+        /// (`-SpectoScrollToEnd`), and says where it ends and how far its content is kept from the
+        /// bottom: the player bar's height and the home indicator's, when the bar is under it.
+        static func scrollToEnd() -> String {
+            var lines: [String] = []
+            for window in self.windows {
+                for case let scroll as UIScrollView in self.allViews(window) where !scroll.isHidden {
+                    let frame = scroll.convert(scroll.bounds, to: window)
+                    guard frame.height > 200, scroll.contentSize.height > scroll.bounds.height,
+                          window.hitTest(CGPoint(x: frame.midX, y: frame.midY), with: nil)?.isDescendant(of: scroll) == true
+                    else { continue }
+                    let inset = scroll.adjustedContentInset
+                    let end = scroll.contentSize.height - scroll.bounds.height + inset.bottom
+                    scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: max(-inset.top, end)), animated: false)
+                    lines.append("""
+                    from x \(Int(frame.minX)) to \(Int(frame.maxX)), down to \(Int(frame.maxY)) of \
+                    \(Int(window.bounds.height)), content kept \(Int(inset.bottom)) from its bottom
+                    """)
+                }
+            }
+            return lines.isEmpty ? "no scroll view to scroll" : lines.joined(separator: "; ")
+        }
+
+        /// The buttons along the bottom of the screen that open a menu, left to right, of the bar on
+        /// top.
         private static func barMenuButtons() -> [(UIControl, CGRect)] {
             self.windows.flatMap { window in
                 self.allViews(window).compactMap { view -> (UIControl, CGRect)? in
@@ -42,7 +66,10 @@
                           view.interactions.contains(where: { $0 is UIContextMenuInteraction })
                     else { return nil }
                     let frame = view.convert(view.bounds, to: window)
-                    return frame.minY >= window.bounds.height * 0.85 ? (control, frame) : nil
+                    guard frame.minY >= window.bounds.height * 0.85 else { return nil }
+                    // The one on top: over the video's page, the tabs' bar lies under the page's.
+                    let center = CGPoint(x: frame.midX, y: frame.midY)
+                    return window.hitTest(center, with: nil)?.isDescendant(of: view) == true ? (control, frame) : nil
                 }
             }
             .sorted { $0.1.minX < $1.1.minX }

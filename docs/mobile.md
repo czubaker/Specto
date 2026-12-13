@@ -205,10 +205,22 @@ slot instead of the mini player, and the bar's slot sits under the video's page 
 so the page's video has a place to shrink into. A compact window and the iPhone keep the mini
 player. `YouTubePlayerBarPlace` is the rule for both, and its tests run with the Mac's.
 
+The video's page keeps the bar at its foot, as the Mac's main window does. The page is a
+full-screen cover over the tabs, and over their bar, so it has a bar of its own in the same place
+(`iPadPlayerBar(isShown:onWatchPage:)`): the same player's, not a second player. The video stays on
+its page, so the bar's slot shows the thumbnail, and only the window's bar ever holds the video
+(`PlayerBarSlotPicture`): it goes there as the page goes away. With the bar under it, the video
+leaves out the controls the bar has (`PlayerOverlay`'s `controlsOnBar`,
+`IPadPlayerBarCoverage`): play, previous and next, the time and scrubber, Full view, AirPlay,
+Picture in Picture, captions, and the gear's choices the bar has. What the bar doesn't show stays
+over the video, and full screen, a compact window and the iPhone keep every control. The
+Minimize button, a swipe down and the taps on the video stay too.
+
 Its items are the Mac's, with the iPad's own where the Mac's need a window or a pointer:
 
 - **Share** opens the system share sheet (`ShareLink`) where the Mac opens its share picker.
-- **AirPlay** is the system's route button under the bar's icon, for both players.
+- **AirPlay** opens what the button over the video opens: WebKit's picker for the web player,
+  the system's route button, under the bar's icon, for the own player. The gear can't hold it.
 - **Picture in Picture** is the system's, in whichever player plays the video
   (`MobilePlaybackController`); on the Mac the item pops the video out into a window.
 - **Save to Playlist**, **Sleep Timer** and the gear menu, with the items placed in it, are the
@@ -927,6 +939,9 @@ Debug builds read these launch arguments (`MobileDebugLaunch`), for runs where n
 | `-SpectoReturnToPage <seconds>` | Takes the video back to its page, as a tap on the player bar's video does. |
 | `-SpectoCustomizePlayerBar YES` | Opens Customize Player Bar at launch, with no video needed (iPad, wide window). |
 | `-SpectoOpenBarMenu <seconds>:<n>[,…]` | Opens the player bar's `n`th menu from the right (1 is the rightmost) that long after the video starts, as a tap on it does, and closes it six seconds later (iPad, wide window). |
+| `-SpectoScrollToEnd <seconds>` | Scrolls the lists on screen to their ends that long after the video starts, twice, two seconds apart, and logs how far each keeps its content from the bottom (iPad). |
+| `-SpectoFullScreen <seconds>` | Opens full screen that long after the video starts, and leaves it twelve seconds later. |
+| `-SpectoNarrowAt <seconds>` | Makes the window as one too narrow for the player bar that long after the video starts, and wide again twelve seconds later (iPad). |
 | `-SpectoCustomizeAt <seconds>` | Opens Customize Player Bar that long after the video starts, and closes it six seconds later. |
 | `-SpectoTracePlayer YES` | Logs every four seconds what the player and, for the web player, its page are doing. |
 | `-SpectoTraceAdBlocking YES` | Logs every five seconds what the loaded add-ons do to the web player's page (see Ad blocking). |
