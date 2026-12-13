@@ -964,7 +964,7 @@ Debug builds read these launch arguments (`MobileDebugLaunch`), for runs where n
 | `-SpectoFullScreen <seconds>` | Opens full screen that long after the video starts, and leaves it twelve seconds later. |
 | `-SpectoNarrowAt <seconds>` | Makes the window as one too narrow for the player bar that long after the video starts, and wide again twelve seconds later (iPad). |
 | `-SpectoCustomizeAt <seconds>` | Opens Customize Player Bar that long after the video starts, and closes it six seconds later. |
-| `-SpectoTabTour <seconds>` | That long after launch, selects each tab of the tab bar in turn, that long apart, then pushes a page onto the first, then narrows the window to the iPad's own tabs and widens it again, logging the tab on screen at each step (iPad, wide window). |
+| `-SpectoTabTour <seconds>` | That long after launch, selects each tab of the tab bar in turn, that long apart, then pushes a page onto the first, then narrows the window to the iPad's own tabs and widens it again, logging the tab on screen at each step (iPad, wide window). It leaves out Shorts: that tab plays a short at once, and signed in the short goes into the account's watch history. |
 | `-SpectoTracePlayer YES` | Logs every four seconds what the player and, for the web player, its page are doing. |
 | `-SpectoTraceAdBlocking YES` | Logs every five seconds what the loaded add-ons do to the web player's page (see Ad blocking). |
 | `-SpectoQuality <level>` | Asks for a picture quality (`medium` is 360p). |

@@ -276,6 +276,9 @@ private struct IPadNotificationsBell: View {
     /// apart. Then it pushes a page onto the first tab, as a tap on a list does, and goes back.
     /// Last, on the last tab before Search, the window narrows to the iPad's own tabs, as Split
     /// View does, and widens again. Each step logs the tab on screen.
+    ///
+    /// Shorts is left out: its tab plays a short at once, and a short played signed in goes into
+    /// the account's watch history (seen on the iPad, 2026-12-13).
     @MainActor
     enum IPadTabTour {
         static func runIfAsked(router: AppRouter, player: YouTubePlayerService) async {
@@ -289,19 +292,20 @@ private struct IPadNotificationsBell: View {
                     DiagnosticsLogger.ui.info("Test run: no tab tour, the window has no player bar")
                     return
                 }
-                for tab in router.tabs {
+                let tabs = router.tabs.filter { $0 != .dock(.shorts) }
+                for tab in tabs {
                     router.selectedTab = tab
                     Self.log("tab", router)
                     try await Task.sleep(for: .seconds(seconds))
                 }
-                guard let first = router.tabs.first else { return }
+                guard let first = tabs.first else { return }
                 router.selectedTab = first
                 router.open(SettingsManager.shared.showsMusic ? .musicBrowse(.newReleases) : .playlists)
                 Self.log("pushed a page on", router)
                 try await Task.sleep(for: .seconds(seconds))
                 router.popToRoot(first)
-                guard router.tabs.count > 1 else { return }
-                router.selectedTab = router.tabs[router.tabs.count - 2]
+                guard tabs.count > 1 else { return }
+                router.selectedTab = tabs[tabs.count - 2]
                 Self.log("tab", router)
                 try await Task.sleep(for: .seconds(seconds))
                 place.update(hasPlayerBar: false, player: player)
