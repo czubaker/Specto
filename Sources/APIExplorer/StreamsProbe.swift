@@ -1,16 +1,30 @@
 import Foundation
 
-// MARK: - Streams probe
+// MARK: - StreamsProbeOptions
+
+/// How `streams` varies its request, to find which part of it decides what YouTube answers.
+struct StreamsProbeOptions {
+    /// Whether the request carries a signed-out visitor's ID, as the probe always did.
+    /// `YouTubeStreamResolver` in the app sends none.
+    var sendsVisitorID = true
+    /// The `hl` value. The app sends the content language.
+    var language = "en"
+    /// A client version other than the one the app sends.
+    var clientVersion: String?
+    /// Stops once the answer says whether there is a manifest, which makes a run over many
+    /// videos a single request each (two with the visitor ID).
+    var isBrief = false
+}
 
 /// `streams <videoId>`: asks `player` as YouTube's `IOS` client, signed out, and reports whether
 /// the answer carries a stream `AVPlayer` can open: the HLS manifest, its sound-only playlists,
 /// and whether a segment actually downloads. This is what the Apple Watch app plays from
 /// (`YouTubeStreamResolver`). Stream URLs carry the caller's IP address, so none is printed.
-func exploreStreams(videoId: String, client: String = "ios") async {
+func exploreStreams(videoId: String, client: String = "ios", options: StreamsProbeOptions = StreamsProbeOptions()) async {
     // Kept in step with `YouTubeStreamResolver.Profile` in the app. `android_vr` is the other
     // client known to answer a signed-out request with plain file URLs.
     let isVR = client == "android_vr"
-    let clientVersion = isVR ? "1.65.10" : "20.10.4"
+    let clientVersion = options.clientVersion ?? (isVR ? "1.65.10" : "20.10.4")
     let userAgent = isVR
         ? "com.google.android.apps.youtube.vr.oculus/\(clientVersion) (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip"
         : "com.google.ios.youtube/\(clientVersion) (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)"
@@ -19,13 +33,13 @@ func exploreStreams(videoId: String, client: String = "ios") async {
             "clientName": "ANDROID_VR", "clientVersion": clientVersion,
             "deviceMake": "Oculus", "deviceModel": "Quest 3",
             "androidSdkVersion": 32, "osName": "Android", "osVersion": "12L",
-            "hl": "en", "gl": "US",
+            "hl": options.language, "gl": "US",
         ]
         : [
             "clientName": "IOS", "clientVersion": clientVersion,
             "deviceMake": "Apple", "deviceModel": "iPhone16,2",
             "osName": "iPhone", "osVersion": "18.3.2.22D82",
-            "hl": "en", "gl": "US",
+            "hl": options.language, "gl": "US",
         ]
     let session = URLSession(configuration: .ephemeral)
 
@@ -36,13 +50,13 @@ func exploreStreams(videoId: String, client: String = "ios") async {
         return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
     }
 
-    print("📡 Streams for \(videoId) (\(isVR ? "ANDROID_VR" : "IOS") client, signed out)")
+    print("📡 Streams for \(videoId) (\(isVR ? "ANDROID_VR" : "IOS") \(clientVersion), hl=\(options.language), signed out)")
     do {
         guard let endpoint = URL(string: "https://www.youtube.com/youtubei/v1/player?prettyPrint=false") else { return }
         // A signed-out visitor's ID, as YouTube hands one to any first request. Some clients are
         // told to sign in unless the request carries one.
         var visitorData: String?
-        if let visitorURL = URL(string: "https://www.youtube.com/youtubei/v1/visitor_id?prettyPrint=false") {
+        if options.sendsVisitorID, let visitorURL = URL(string: "https://www.youtube.com/youtubei/v1/visitor_id?prettyPrint=false") {
             var visitorRequest = URLRequest(url: visitorURL)
             visitorRequest.httpMethod = "POST"
             visitorRequest.httpBody = try JSONSerialization.data(withJSONObject: ["context": ["client": clientContext]])
@@ -54,7 +68,7 @@ func exploreStreams(videoId: String, client: String = "ios") async {
                 visitorData = (visitorJSON["responseContext"] as? [String: Any])?["visitorData"] as? String
             }
         }
-        print("   visitor ID: \(visitorData == nil ? "none given" : "given")")
+        print("   visitor ID: \(options.sendsVisitorID ? (visitorData == nil ? "none given" : "given") : "not asked for")")
         if let visitorData {
             clientContext["visitorData"] = visitorData
         }
@@ -92,6 +106,11 @@ func exploreStreams(videoId: String, client: String = "ios") async {
         print("   videoDetails: lengthSeconds=\(details?["lengthSeconds"] as? String ?? "?") isLive=\(details?["isLive"] as? Bool ?? false)")
 
         let streamingData = json["streamingData"] as? [String: Any]
+        if options.isBrief {
+            print("   streamingData keys: \((streamingData?.keys.sorted() ?? []).joined(separator: ", "))")
+            print("   hlsManifestUrl: \(streamingData?["hlsManifestUrl"] is String ? "present" : "missing")")
+            return
+        }
         let adaptive = streamingData?["adaptiveFormats"] as? [[String: Any]] ?? []
         let audio = adaptive.filter { ($0["mimeType"] as? String)?.hasPrefix("audio/") == true }
         print("   streamingData: \(adaptive.count) adaptive formats, \(audio.count) audio,"
@@ -103,6 +122,20 @@ func exploreStreams(videoId: String, client: String = "ios") async {
         for format in muxed {
             print("     • itag=\(format["itag"] as? Int ?? 0) \(format["qualityLabel"] as? String ?? "?")"
                 + " mime=\((format["mimeType"] as? String ?? "?").prefix(40)) url=\(format["url"] != nil ? "plain" : "missing")")
+            // Whether the whole file serves, or only its start as with the separate files.
+            if let urlString = format["url"] as? String, let url = URL(string: urlString),
+               let length = (format["contentLength"] as? String).flatMap(Int.init), length > 4096
+            {
+                var results: [String] = []
+                for offset in [0, length / 4, length / 2, length * 3 / 4, length - 1024] {
+                    var ranged = URLRequest(url: url)
+                    ranged.setValue("AppleCoreMedia/1.0.0.22D82 (iPhone; U; CPU OS 18_3_2 like Mac OS X; en_us)", forHTTPHeaderField: "User-Agent")
+                    ranged.setValue("bytes=\(offset)-\(offset + 1023)", forHTTPHeaderField: "Range")
+                    let status = await ((try? session.data(for: ranged))?.1 as? HTTPURLResponse)?.statusCode ?? 0
+                    results.append("\(offset / 1000)k→\(status)")
+                }
+                print("       contentLength=\(length / 1000)k, a kilobyte at five depths: \(results.joined(separator: ", "))")
+            }
         }
         let pictures = adaptive.filter { ($0["mimeType"] as? String)?.hasPrefix("video/") == true }
         let pictureKinds = Set(pictures.map { format in
