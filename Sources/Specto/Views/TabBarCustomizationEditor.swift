@@ -10,7 +10,12 @@ struct TabBarCustomizationEditor<Tab: TabBarTab>: View {
 
     /// A plain list's row, separator included.
     private static var rowHeight: CGFloat {
-        32
+        #if os(macOS)
+            32
+        #else
+            // A row a finger can take, with the reorder handle beside the switch.
+            44
+        #endif
     }
 
     var body: some View {
@@ -40,6 +45,10 @@ struct TabBarCustomizationEditor<Tab: TabBarTab>: View {
                     }
                 }
             }
+            #if os(iOS)
+            // A touch list moves its rows by the handles edit mode shows.
+            .environment(\.editMode, .constant(.active))
+            #endif
             // A rounded well, like the sheet's other item areas, not a
             // bordered box.
             .listStyle(.plain)
@@ -64,14 +73,24 @@ struct TabBarCustomizationEditor<Tab: TabBarTab>: View {
                 Label(tab.displayName, systemImage: tab.icon)
                     .foregroundStyle(isVisible ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
             }
+            #if os(macOS)
             .toggleStyle(.checkbox)
+            #else
+            .toggleStyle(.switch)
+            #endif
             // The last tab stays.
             .disabled(isVisible && !self.layout.canHide(tab))
-            Spacer()
-            Image(systemName: "line.3.horizontal")
-                .foregroundStyle(.tertiary)
-                .accessibilityHidden(true)
+            #if os(macOS)
+                Spacer()
+                Image(systemName: "line.3.horizontal")
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            #endif
         }
         .frame(height: Self.rowHeight - 8)
+        #if os(iOS)
+            // On the well, not on rows of their own.
+            .listRowBackground(Color.clear)
+        #endif
     }
 }

@@ -122,9 +122,17 @@ struct PlayerBarCustomizationSheet: View {
                     .pickerStyle(.segmented)
                     .labelsHidden()
                     .fixedSize()
+                #else
+                    // The iPad's video page doesn't follow the Watch Page's settings yet. Its
+                    // Tabs page edits the tabs of the source on screen (`IPadPlayerBar`).
+                    Picker(String(localized: "Customize"), selection: self.$customization.page) {
+                        Text(String(localized: "Player Bar")).tag(PlayerBarCustomization.Page.playerBar)
+                        Text(String(localized: "Tabs")).tag(PlayerBarCustomization.Page.tabs)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .fixedSize()
                 #endif
-                // The iPad's sheet has the player bar's page only: its tabs and video page don't
-                // follow the other two pages' settings yet.
             }
 
             switch (self.source, self.page) {
@@ -134,9 +142,10 @@ struct PlayerBarCustomizationSheet: View {
                 case (.video, .tabs):
                     TabBarCustomizationEditor(layout: self.$settings.youtubeTabs)
             #else
-                case (_, .tabs):
-                    // The iPad's sheet has no Tabs page yet (see the page picker).
-                    EmptyView()
+                case (.music, .tabs):
+                    TabBarCustomizationEditor(layout: self.$settings.musicTabs)
+                case (.video, .tabs):
+                    TabBarCustomizationEditor(layout: self.$settings.youtubeTabs)
             #endif
             case (.music, _):
                 PlayerBarCustomizationEditor(configuration: self.$settings.musicPlayerBar)

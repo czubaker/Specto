@@ -92,6 +92,8 @@
 		29E57E2C1AB7EE4835250ED8 /* YouTubeQueuePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B7F360884EBBD57EC4F29CB /* YouTubeQueuePanel.swift */; };
 		F16A35CE1C661C49F4E9C74D /* YouTubeWatchPageCustomization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ED84BA32F0DD22C6A3F7063 /* YouTubeWatchPageCustomization.swift */; };
 		98CDE1934BAEC96D19B7A0B6 /* PlayerBarCustomizationSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C032700974C3BE773D5580B4 /* PlayerBarCustomizationSheet.swift */; };
+		F36B195A264FE219A7AFEC06 /* TabBarCustomizationEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F7CFC64B6FDE1042580F310 /* TabBarCustomizationEditor.swift */; };
+		82E52101E94F2AE59CF80458 /* ToolbarTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E795D297F5A9E59D3262E7 /* ToolbarTabBar.swift */; };
 		05751A739E2F215073683435 /* PlayerBarVisibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00F2B37A900D59066E87CD07 /* PlayerBarVisibility.swift */; };
 		CE2747FE7ABFA240BB0D29C1 /* PlayerBarAdIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E832F3372913C89F4E5F76CE /* PlayerBarAdIndicator.swift */; };
 		FE1F6F9A5F25836901BC0304 /* PlayerBarArtworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96D584D5B0928E86686D6FEE /* PlayerBarArtworkView.swift */; };
@@ -220,6 +222,8 @@
 		9B7F360884EBBD57EC4F29CB /* YouTubeQueuePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeQueuePanel.swift; path = Sources/Specto/Views/YouTube/YouTubeQueuePanel.swift; sourceTree = SOURCE_ROOT; };
 		1ED84BA32F0DD22C6A3F7063 /* YouTubeWatchPageCustomization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeWatchPageCustomization.swift; path = Sources/Specto/Views/YouTube/YouTubeWatchPageCustomization.swift; sourceTree = SOURCE_ROOT; };
 		C032700974C3BE773D5580B4 /* PlayerBarCustomizationSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerBarCustomizationSheet.swift; path = Sources/Specto/Views/PlayerBarCustomizationSheet.swift; sourceTree = SOURCE_ROOT; };
+		5F7CFC64B6FDE1042580F310 /* TabBarCustomizationEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TabBarCustomizationEditor.swift; path = Sources/Specto/Views/TabBarCustomizationEditor.swift; sourceTree = SOURCE_ROOT; };
+		C4E795D297F5A9E59D3262E7 /* ToolbarTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ToolbarTabBar.swift; path = Sources/Specto/Views/Toolbar/ToolbarTabBar.swift; sourceTree = SOURCE_ROOT; };
 		00F2B37A900D59066E87CD07 /* PlayerBarVisibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerBarVisibility.swift; path = Sources/Specto/Views/PlayerBarVisibility.swift; sourceTree = SOURCE_ROOT; };
 		E832F3372913C89F4E5F76CE /* PlayerBarAdIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerBarAdIndicator.swift; path = Sources/Specto/Views/PlayerBarAdIndicator.swift; sourceTree = SOURCE_ROOT; };
 		96D584D5B0928E86686D6FEE /* PlayerBarArtworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerBarArtworkView.swift; path = Sources/Specto/Views/PlayerBarArtworkView.swift; sourceTree = SOURCE_ROOT; };
@@ -573,6 +577,8 @@
 				9B7F360884EBBD57EC4F29CB /* YouTubeQueuePanel.swift */,
 				1ED84BA32F0DD22C6A3F7063 /* YouTubeWatchPageCustomization.swift */,
 				C032700974C3BE773D5580B4 /* PlayerBarCustomizationSheet.swift */,
+				5F7CFC64B6FDE1042580F310 /* TabBarCustomizationEditor.swift */,
+				C4E795D297F5A9E59D3262E7 /* ToolbarTabBar.swift */,
 				00F2B37A900D59066E87CD07 /* PlayerBarVisibility.swift */,
 				E832F3372913C89F4E5F76CE /* PlayerBarAdIndicator.swift */,
 				96D584D5B0928E86686D6FEE /* PlayerBarArtworkView.swift */,
@@ -816,6 +822,8 @@
 				29E57E2C1AB7EE4835250ED8 /* YouTubeQueuePanel.swift in Sources */,
 				F16A35CE1C661C49F4E9C74D /* YouTubeWatchPageCustomization.swift in Sources */,
 				98CDE1934BAEC96D19B7A0B6 /* PlayerBarCustomizationSheet.swift in Sources */,
+				F36B195A264FE219A7AFEC06 /* TabBarCustomizationEditor.swift in Sources */,
+				82E52101E94F2AE59CF80458 /* ToolbarTabBar.swift in Sources */,
 				05751A739E2F215073683435 /* PlayerBarVisibility.swift in Sources */,
 				CE2747FE7ABFA240BB0D29C1 /* PlayerBarAdIndicator.swift in Sources */,
 				FE1F6F9A5F25836901BC0304 /* PlayerBarArtworkView.swift in Sources */,

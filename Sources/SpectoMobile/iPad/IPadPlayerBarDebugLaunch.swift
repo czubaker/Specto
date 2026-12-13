@@ -23,10 +23,15 @@
     /// Each step logs where the video is and whether it plays. Putting the page away and taking
     /// the video back also log the next three seconds, every 0.15 s.
     ///
-    /// `-SpectoCustomizePlayerBar YES` opens Customize Player Bar at launch, with no video needed.
+    /// `-SpectoCustomizePlayerBar YES` opens Customize Player Bar at launch, with no video needed;
+    /// `-SpectoCustomizeTabs YES` opens it on its Tabs page.
     @MainActor
     enum IPadPlayerBarDebugLaunch {
         static func openCustomizationIfAsked() {
+            if UserDefaults.standard.bool(forKey: "SpectoCustomizeTabs") {
+                PlayerBarCustomization.shared.present(for: .video, page: .tabs)
+                return
+            }
             guard UserDefaults.standard.bool(forKey: "SpectoCustomizePlayerBar") else { return }
             PlayerBarCustomization.shared.present(for: .video)
         }

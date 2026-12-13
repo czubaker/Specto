@@ -90,6 +90,13 @@ private struct IPadPlayerBarModifier: ViewModifier {
         self.onWatchPage || !self.router.isWatchPagePresented
     }
 
+    /// The source the sheet edits. Its Player Bar page is always the YouTube bar's, the bar the
+    /// iPad shows, which opens it. Its Tabs page edits the tabs of the source on screen, as
+    /// the Mac's View → Customize Tabs… does.
+    private var customizationSource: AppSource {
+        self.customization.page == .tabs && SettingsManager.shared.showsMusic ? .music : self.customization.source
+    }
+
     @Environment(YouTubePlayerService.self) private var player
     @Environment(AppRouter.self) private var router
     @Bindable private var customization = PlayerBarCustomization.shared
@@ -121,7 +128,7 @@ private struct IPadPlayerBarModifier: ViewModifier {
             set: { self.customization.isPresented = $0 }
         )) {
             ScrollView {
-                PlayerBarCustomizationSheet(source: self.customization.source)
+                PlayerBarCustomizationSheet(source: self.customizationSource)
             }
             .presentationSizing(.page)
         }

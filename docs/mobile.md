@@ -231,9 +231,11 @@ Its items are the Mac's, with the iPad's own where the Mac's need a window or a 
   2026-12-13).
 - **Queue** shows the Mac's queue panel at the window's trailing edge, above the bar.
 - **Customize Player Bar…**, in the gear menu or the bar's own menu (a long press), opens the Mac's sheet (page sized, scrolling when
-  the iPad is held upright). It has the player bar's page only. The wide window's tabs follow
-  the Tabs page's settings (below), which stay the Mac's standard tabs until the sheet has that
-  page on iPad; the video page doesn't follow its page's settings yet.
+  the iPad is held upright). It has two of the Mac's three pages: Player Bar, the YouTube bar's,
+  and Tabs, which turns the wide window's tabs on and off and orders them (below), for the
+  source on screen. The video page doesn't follow the Watch Page's settings yet, so that page
+  stays the Mac's. Tabs shows the Mac's preview of the toolbar's tab bar (`ToolbarTabBar`,
+  compiled for iOS for it); the list's rows have a switch and move by edit mode's handles.
 
 The bar leaves out **Volume** and **Volume Slider** (the iPad's own buttons set the volume) and
 **Float on Top** (a Mac window level): the sheet doesn't offer them, and dims them where they're
@@ -959,6 +961,7 @@ Debug builds read these launch arguments (`MobileDebugLaunch`), for runs where n
 | `-SpectoPlayPause <seconds>[,<seconds>…]` | Presses the player bar's Play/Pause at each of those times (iPad, wide window). |
 | `-SpectoReturnToPage <seconds>` | Takes the video back to its page, as a tap on the player bar's video does. |
 | `-SpectoCustomizePlayerBar YES` | Opens Customize Player Bar at launch, with no video needed (iPad, wide window). |
+| `-SpectoCustomizeTabs YES` | Opens it on its Tabs page instead. |
 | `-SpectoOpenBarMenu <seconds>:<n>[,…]` | Opens the player bar's `n`th menu from the right (1 is the rightmost) that long after the video starts, as a tap on it does, and closes it six seconds later (iPad, wide window). |
 | `-SpectoScrollToEnd <seconds>` | Scrolls the lists on screen to their ends that long after the video starts, twice, two seconds apart, and logs how far each keeps its content from the bottom (iPad). |
 | `-SpectoFullScreen <seconds>` | Opens full screen that long after the video starts, and leaves it twelve seconds later. |

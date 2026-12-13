@@ -283,6 +283,9 @@ LOOSE: list[Loose] = [
     Loose(f"{YOUTUBE_VIEWS}/YouTubeQueuePanel.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeWatchPageCustomization.swift", (IOS,)),
     Loose("Sources/Specto/Views/PlayerBarCustomizationSheet.swift", (IOS,)),
+    # The sheet's Tabs page, and the toolbar's tab bar it previews the tabs in.
+    Loose("Sources/Specto/Views/TabBarCustomizationEditor.swift", (IOS,)),
+    Loose("Sources/Specto/Views/Toolbar/ToolbarTabBar.swift", (IOS,)),
     Loose("Sources/Specto/Views/PlayerBarVisibility.swift", (IOS,)),
     Loose("Sources/Specto/Views/PlayerBarAdIndicator.swift", (IOS,)),
     Loose("Sources/Specto/Views/PlayerBarArtworkView.swift", (IOS,)),
