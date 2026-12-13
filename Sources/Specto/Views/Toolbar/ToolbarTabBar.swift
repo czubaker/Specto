@@ -205,15 +205,22 @@ enum ToolbarTabBarLayout {
             NSFont.systemFont(ofSize: 13, weight: .medium)
         }
     #else
+        /// Larger than the Mac's, for the iPad's taller capsule.
         static var font: UIFont {
-            UIFont.systemFont(ofSize: 13, weight: .medium)
+            UIFont.systemFont(ofSize: 15, weight: .medium)
         }
     #endif
 
     static let horizontalPadding: CGFloat = 12
-    /// The pill's height; the capsule adds `inset` around it, which keeps the
-    /// two concentric and the capsule as tall as a toolbar button.
-    static let pillHeight: CGFloat = 28
+    #if os(macOS)
+        /// The pill's height; the capsule adds `inset` around it, which keeps the
+        /// two concentric and the capsule as tall as a toolbar button.
+        static let pillHeight: CGFloat = 28
+    #else
+        /// With the inset, as tall as the iPad's round bar buttons (44 points), as the Mac's
+        /// capsule is as tall as its toolbar buttons.
+        static let pillHeight: CGFloat = 36
+    #endif
     static let inset: CGFloat = 4
     static let chevronSize: CGFloat = 9
     static let chevronSpacing: CGFloat = 4
@@ -285,11 +292,21 @@ extension View {
     /// so the control draws the material capsule.
     @ViewBuilder
     func toolbarItemBackground(isEnabled: Bool = true) -> some View {
-        if #available(macOS 26.0, *) {
-            self
-        } else {
-            self.compatGlass(in: Capsule(), isEnabled: isEnabled)
-        }
+        #if os(macOS)
+            if #available(macOS 26.0, *) {
+                self
+            } else {
+                self.compatGlass(in: Capsule(), isEnabled: isEnabled)
+            }
+        #else
+            // The iPad's toolbar draws no glass behind an item in its middle: the control draws
+            // the glass of the round buttons beside it.
+            if isEnabled {
+                self.glassEffect(.regular.interactive(), in: .capsule)
+            } else {
+                self
+            }
+        #endif
     }
 }
 

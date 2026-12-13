@@ -40,14 +40,16 @@ struct RootView: View {
         // Set by hand, so a tap on the tab already on screen is heard too (`AppRouter.select`).
         TabView(selection: Binding(get: { self.router.selectedTab }, set: { self.router.select($0) })) {
             if self.playerBarPlace.hasPlayerBar {
-                // The Mac's tabs, and Search at the end of the bar, where the Mac's toolbar has
-                // its Search button (`IPadWindowTabs`).
+                // The Mac's tabs, picked with the Mac's tab bar, and Search, opened with its Search
+                // button (`IPadWindowTabs`).
                 ForEach(IPadWindowTabs.items(showsMusic: self.settings.showsMusic)) { item in
                     Tab(item.title, systemImage: item.systemImage, value: item.tab) {
                         TabStack(tab: item.tab) { IPadWindowTabScreen(tab: item.tab) }
                     }
                 }
-                Tab(String(localized: "Search"), systemImage: "magnifyingglass", value: self.searchTab, role: Self.searchTabRole) {
+                // No search role: the system's tab bar is hidden here, and a search tab's bar drops
+                // the page's middle, the Mac's tab bar with it (seen on the iPad, 2026-12-14).
+                Tab(String(localized: "Search"), systemImage: "magnifyingglass", value: self.searchTab) {
                     TabStack(tab: self.searchTab) { IPadWindowTabScreen(tab: self.searchTab) }
                 }
             } else if self.settings.showsMusic {
@@ -160,6 +162,7 @@ struct RootView: View {
             self.router.show(tabs: tabs)
         }
         .iPadNotificationsPolling()
+        .iPadWindowWidthTracking()
         #if DEBUG
             .task {
                 await IPadTabTour.runIfAsked(router: self.router, player: self.player)

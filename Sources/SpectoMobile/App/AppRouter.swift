@@ -127,6 +127,9 @@ final class AppRouter {
     /// The tabs the tab bar shows now, in order (`RootView`).
     private(set) var tabs: [AppTab] = []
 
+    /// The tab Search was opened over by the Mac's Search button (`toggleSearch`).
+    @ObservationIgnored private var tabBeforeSearch: AppTab?
+
     /// The video whose page is open, or was until it was minimized.
     ///
     /// The page covers the tabs rather than being pushed onto one: it comes up from the mini
@@ -171,6 +174,27 @@ final class AppRouter {
             self.paths[tab] = []
         }
         if tab == .search || tab == .musicSearch {
+            self.searchFocusRequests += 1
+        }
+    }
+
+    /// The Mac's Search button, in a window with the Mac's tab bar: opens Search and takes the
+    /// keyboard to its field once its screen is up, as ⌘F does on the Mac; on Search, goes back to
+    /// the tab Search covered.
+    func toggleSearch(_ search: AppTab) {
+        guard self.selectedTab != search else {
+            let back = self.tabBeforeSearch.flatMap { self.tabs.contains($0) ? $0 : nil } ?? self.tabs.first
+            if let back {
+                self.selectedTab = back
+            }
+            return
+        }
+        self.tabBeforeSearch = self.selectedTab
+        self.selectedTab = search
+        // A screen that is only now coming up hears a change after it appears, not with it.
+        Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            guard self.selectedTab == search else { return }
             self.searchFocusRequests += 1
         }
     }
