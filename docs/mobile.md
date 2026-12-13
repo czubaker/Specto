@@ -1041,8 +1041,19 @@ With Specto off screen, the video tries the own player first, even when the sett
 the video is a song (`MobilePlaybackController.preferringOwnPlayer`): iOS doesn't let the web
 player start a sound off screen. It lets the own player do so only sometimes, as a rule when
 Specto was the last to play, and `PlaybackSession` logs a refusal. A video YouTube has no stream
-for goes to the web player and waits. When the Watch woke an iPhone app that had no screen yet,
-nothing that plays a video is set up, and the video always waits.
+for goes to the web player and waits.
+
+What carries out the request is set up as the app starts (`WatchPlayRequest.connect`, from
+`SpectoMobileApp.init`), not with the window. When Specto isn't running, the Watch's request
+launches it in the background, and the request is handled before any window's `.task` runs. On
+2026-12-14 iOS made Specto's window in the background too, but its `.task` came a tenth of a
+second after the request. Until then the handler was set there, and such a request always waited.
+
+That day, with Specto swiped away on the iPhone and the iPhone locked, one tap on the Watch
+launched Specto in the background. The own player found the stream in 0.6 s, iOS let it take
+the sound, and the Watch said "Playing on your iPhone." a second after the tap. So iOS wakes an
+app the viewer swiped away for WatchConnectivity, and a cold background launch may start a
+sound.
 
 The Watch says "Can't reach your iPhone" only when the request didn't go. When the iPhone got it
 but its answer was lost (WatchConnectivity's `messageReplyTimedOut` or `messageReplyFailed`), or
@@ -1052,7 +1063,8 @@ outcome that comes later still replaces it.
 Before 2026-12-13 the iPhone answered at once, whether or not anything played, so the Watch took
 an iPhone in a pocket for one that played. The first fix held the answer until the iPhone knew the
 outcome. On a locked iPhone that was ten seconds, and the Watch said "Can't reach your iPhone"
-although the request had arrived.
+although the request had arrived. Until 2026-12-14 the video always waited when Specto wasn't
+running on the iPhone.
 
 ## Strings
 

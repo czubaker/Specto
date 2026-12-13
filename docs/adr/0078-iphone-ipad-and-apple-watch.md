@@ -430,7 +430,8 @@ only some videos (found on 2026-12-03, see the iPhone section above), so most vi
 on the Watch at all yet, and it has no web view to fall back on. And because the request is signed
 out, a video that needs an account doesn't play there, and what does play isn't added to watch
 history. For those, and for the picture, a video also offers **Play on iPhone** (a message
-to the iPhone app, which must be open).
+to the iPhone app, which iOS launches in the background when it isn't running; see
+[docs/mobile.md](../mobile.md)).
 
 Search and playback work on a Watch that has no session; the account's lists appear once the
 iPhone has sent one.
