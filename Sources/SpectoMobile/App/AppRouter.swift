@@ -192,6 +192,8 @@ final class AppRouter {
     /// tab Search covered.
     func toggleSearch(_ search: AppTab) {
         guard self.selectedTab == search else {
+            // Search itself, as ⌘F opens it on the Mac, and not a page left open over it.
+            self.paths[search] = []
             self.selectedTab = search
             self.requestSearchFocus(on: search)
             return
@@ -219,7 +221,8 @@ final class AppRouter {
     private func requestSearchFocus(on search: AppTab) {
         Task {
             try? await Task.sleep(for: .milliseconds(300))
-            guard self.selectedTab == search else { return }
+            // Not into a field a page now covers.
+            guard self.isShowingSearch(search) else { return }
             self.searchFocusRequests += 1
         }
     }
