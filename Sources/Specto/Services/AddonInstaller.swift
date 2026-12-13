@@ -44,14 +44,35 @@ final class AddonInstaller {
 
     private let manager: ExtensionsManager
     private let session: URLSession
+    private let defaults: UserDefaults
     private let logger = DiagnosticsLogger.extensions
+    private var isCheckingForUpdates = false
 
     /// Releases are a few megabytes; anything far larger isn't the build.
     private static let maximumDownloadSize = 64 * 1024 * 1024
 
-    init(manager: ExtensionsManager = .shared, session: URLSession = .shared) {
+    /// What every download and unpacked build in the temporary folder is named after.
+    nonisolated static let temporaryItemPrefix = "specto-addon-"
+
+    /// How old a download in the temporary folder is before it counts as abandoned. A download
+    /// and its unpacking take seconds.
+    private static let abandonedDownloadAge: TimeInterval = 60 * 60
+
+    /// Whether installed addons follow their projects' releases by themselves. On unless
+    /// the user turned it off; settings bind to this key.
+    static let automaticUpdatesKey = "addons.updatesAutomatically"
+    static let lastUpdateCheckKey = "addons.lastUpdateCheck"
+    static let lastUpdateAttemptKey = "addons.lastUpdateAttempt"
+
+    /// How often the projects are asked for a new release.
+    static let updateCheckInterval: TimeInterval = 24 * 60 * 60
+    /// How soon a check that failed is tried again.
+    static let updateRetryInterval: TimeInterval = 60 * 60
+
+    init(manager: ExtensionsManager = .shared, session: URLSession = .shared, defaults: UserDefaults = .standard) {
         self.manager = manager
         self.session = session
+        self.defaults = defaults
     }
 
     func installedExtension(for addon: Addon) -> ManagedExtension? {
@@ -67,6 +88,24 @@ final class AddonInstaller {
         defer { self.phases[addon] = nil }
 
         let release = try await self.latestRelease(of: addon)
+        let build = try await self.verifiedBuild(of: addon, in: release, phaseOnceDownloaded: .installing)
+        defer { try? FileManager.default.removeItem(at: build.unpacked) }
+
+        if let existing = self.installedExtension(for: addon) {
+            await self.manager.removeExtensionAndData(id: existing.id)
+        }
+        let id = try self.manager.addExtension(at: build.folder, addon: addon, version: release.tagName)
+        self.logger.info("Installed addon \(addon.rawValue, privacy: .public) \(release.tagName, privacy: .public)")
+        return id
+    }
+
+    /// Downloads a release's Safari build, accepts it only at the size and digest the
+    /// release lists, and unpacks it. The caller deletes `unpacked` when done with `folder`.
+    private func verifiedBuild(
+        of addon: Addon,
+        in release: GitHubRelease,
+        phaseOnceDownloaded: Phase? = nil
+    ) async throws -> (unpacked: URL, folder: URL) {
         guard let asset = release.assets.first(where: { addon.isBuild(named: $0.name) }) else {
             throw InstallError.noBuild
         }
@@ -79,17 +118,16 @@ final class AddonInstaller {
             throw InstallError.verificationFailed
         }
 
-        self.phases[addon] = .installing
-        let unpacked = try await Self.unpack(archive)
-        defer { try? FileManager.default.removeItem(at: unpacked) }
-        let folder = try Self.extensionFolder(in: unpacked)
-
-        if let existing = self.installedExtension(for: addon) {
-            await self.manager.removeExtensionAndData(id: existing.id)
+        if let phaseOnceDownloaded {
+            self.phases[addon] = phaseOnceDownloaded
         }
-        let id = try self.manager.addExtension(at: folder, addon: addon, version: release.tagName)
-        self.logger.info("Installed addon \(addon.rawValue, privacy: .public) \(release.tagName, privacy: .public)")
-        return id
+        let unpacked = try await Self.unpack(archive)
+        do {
+            return try (unpacked, Self.extensionFolder(in: unpacked))
+        } catch {
+            try? FileManager.default.removeItem(at: unpacked)
+            throw error
+        }
     }
 
     /// Removes `addon`'s files and the data it stored.
@@ -97,6 +135,95 @@ final class AddonInstaller {
         guard let installed = self.installedExtension(for: addon) else { return }
         await self.manager.removeExtensionAndData(id: installed.id)
         self.logger.info("Removed addon \(addon.rawValue, privacy: .public)")
+    }
+
+    // MARK: Updates
+
+    /// What the app calls when it launches and when it comes back to the front.
+    static func checkForUpdatesInBackground() {
+        guard !UITestConfig.isUITestMode, !UITestConfig.isRunningUnitTests else { return }
+        // Not a lower priority: the system throttles the disk for those, and unpacking a
+        // thousand small files then takes minutes, long enough for the app to be put away
+        // in the middle of it.
+        Task(priority: .medium) {
+            await AddonInstaller.shared.checkForUpdatesIfDue()
+        }
+    }
+
+    /// Asks for updates when the last check is a day old, or an hour old if it failed.
+    /// Cheap to call at every launch and every return to the app.
+    func checkForUpdatesIfDue(now: Date = Date()) async {
+        guard self.defaults.object(forKey: Self.automaticUpdatesKey) as? Bool ?? true,
+              !self.isCheckingForUpdates,
+              self.manager.extensions.contains(where: { $0.addon != nil })
+        else { return }
+        if let last = self.defaults.object(forKey: Self.lastUpdateCheckKey) as? Date,
+           now.timeIntervalSince(last) < Self.updateCheckInterval
+        {
+            return
+        }
+        if let lastAttempt = self.defaults.object(forKey: Self.lastUpdateAttemptKey) as? Date,
+           now.timeIntervalSince(lastAttempt) < Self.updateRetryInterval
+        {
+            return
+        }
+        self.defaults.set(now, forKey: Self.lastUpdateAttemptKey)
+        if await self.checkForUpdates() {
+            self.defaults.set(now, forKey: Self.lastUpdateCheckKey)
+        }
+    }
+
+    /// Downloads the latest release of every installed addon that isn't on it yet and
+    /// leaves it waiting for the next launch (`ExtensionsManager.stageUpdate`). Returns
+    /// false when a project couldn't be asked or its release couldn't be taken.
+    @discardableResult
+    func checkForUpdates() async -> Bool {
+        guard !self.isCheckingForUpdates else { return false }
+        self.isCheckingForUpdates = true
+        defer { self.isCheckingForUpdates = false }
+        self.removeAbandonedDownloads()
+
+        var reachedAll = true
+        for addon in Addon.allCases {
+            guard let installed = self.installedExtension(for: addon), self.phases[addon] == nil else { continue }
+            do {
+                try await self.stageUpdate(of: addon, installed: installed)
+            } catch {
+                reachedAll = false
+                self.logger.error("Failed to update addon \(addon.rawValue, privacy: .public): \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        return reachedAll
+    }
+
+    /// A download or an unpacked build left in the temporary folder by a check the app
+    /// didn't live to finish. Nothing of this installer's is in flight when this runs. A young
+    /// one may still be another copy of the app's: outside the sandbox (a test run, a build
+    /// started from the command line) every copy has the same temporary folder. It is left
+    /// for a later check.
+    private func removeAbandonedDownloads() {
+        guard self.phases.isEmpty else { return }
+        let temporary = FileManager.default.temporaryDirectory
+        let cutoff = Date().addingTimeInterval(-Self.abandonedDownloadAge)
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: temporary.path)) ?? []
+        for name in names where name.hasPrefix(Self.temporaryItemPrefix) {
+            let item = temporary.appendingPathComponent(name)
+            let modified = (try? item.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+            guard let modified, modified < cutoff else { continue }
+            try? FileManager.default.removeItem(at: item)
+        }
+    }
+
+    private func stageUpdate(of addon: Addon, installed: ManagedExtension) async throws {
+        let release = try await self.latestRelease(of: addon)
+        guard release.tagName != installed.version, release.tagName != installed.pendingUpdate?.version else { return }
+
+        // Held like an install, so the addon isn't removed or installed over meanwhile.
+        self.phases[addon] = .downloading
+        defer { self.phases[addon] = nil }
+        let build = try await self.verifiedBuild(of: addon, in: release)
+        defer { try? FileManager.default.removeItem(at: build.unpacked) }
+        try await self.manager.stageUpdate(id: installed.id, from: build.folder, version: release.tagName)
     }
 
     // MARK: Release
@@ -119,7 +246,7 @@ final class AddonInstaller {
         guard Self.isGitHubHost(asset.downloadURL) else { throw InstallError.unverifiable }
         let (temporary, response) = try await self.session.download(from: asset.downloadURL)
         let destination = FileManager.default.temporaryDirectory
-            .appendingPathComponent("addon-\(UUID().uuidString).zip")
+            .appendingPathComponent("\(Self.temporaryItemPrefix)\(UUID().uuidString).zip")
         try FileManager.default.moveItem(at: temporary, to: destination)
         guard let http = response as? HTTPURLResponse, http.statusCode == 200,
               let finalURL = http.url, Self.isGitHubHost(finalURL)
@@ -152,7 +279,7 @@ final class AddonInstaller {
     /// and the folder is checked again after.
     nonisolated static func unpack(_ archive: URL) async throws -> URL {
         let destination = FileManager.default.temporaryDirectory
-            .appendingPathComponent("addon-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("\(Self.temporaryItemPrefix)\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
         do {
             try AddonArchive.extract(archive, to: destination)
@@ -168,7 +295,7 @@ final class AddonInstaller {
     }
 
     nonisolated static func containsOnlyPlainItems(_ folder: URL) -> Bool {
-        let root = folder.resolvingSymlinksInPath().standardizedFileURL.path
+        let root = Self.resolvedPath(of: folder)
         guard let enumerator = FileManager.default.enumerator(
             at: folder,
             includingPropertiesForKeys: [.isSymbolicLinkKey],
@@ -178,10 +305,17 @@ final class AddonInstaller {
             if (try? item.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) == true {
                 return false
             }
-            let path = item.resolvingSymlinksInPath().standardizedFileURL.path
-            guard path.hasPrefix(root + "/") else { return false }
+            guard Self.resolvedPath(of: item).hasPrefix(root + "/") else { return false }
         }
         return true
+    }
+
+    /// Where a file really is, written one way. /var is a link to /private/var, and Foundation
+    /// leaves the /private on some paths and takes it off others, so it comes off here always:
+    /// an iPhone's temporary folder is under it.
+    nonisolated static func resolvedPath(of url: URL) -> String {
+        let path = url.resolvingSymlinksInPath().standardizedFileURL.path
+        return path.hasPrefix("/private/") ? String(path.dropFirst("/private".count)) : path
     }
 
     /// The folder with the extension's `manifest.json`: the archive's root,

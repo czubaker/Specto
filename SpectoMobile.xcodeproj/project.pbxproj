@@ -1,0 +1,895 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		8E21C531071B1F60C9A8EB0F /* SpectoWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 947A4F896BD3D0F6EFCA56E1 /* SpectoWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		94D19ED2F45E675B7C9469B6 /* YouTubeProtocols.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B6C6BC3D69E9E2F09ADA83A /* YouTubeProtocols.swift */; };
+		B823E531DBE080669775B914 /* YouTubeProtocols.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B6C6BC3D69E9E2F09ADA83A /* YouTubeProtocols.swift */; };
+		1194640AA941D8F7BE8ECCB5 /* SongLikeStatusManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B750C86FD7CD97EC3536A25D /* SongLikeStatusManager.swift */; };
+		DFB405BAD4BE48E482FD7ECB /* SongLikeStatusManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B750C86FD7CD97EC3536A25D /* SongLikeStatusManager.swift */; };
+		DFA7BE8A517E22BF83A89362 /* YouTubeSearchHistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C52754A4DACE97B3F58DB8B1 /* YouTubeSearchHistoryStore.swift */; };
+		115A485883832F9DEF0A2611 /* YouTubeSearchHistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C52754A4DACE97B3F58DB8B1 /* YouTubeSearchHistoryStore.swift */; };
+		6E709503AA69CEBA52B54329 /* SettingsManager+ContentLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 653D9275800C10028FD2C4F5 /* SettingsManager+ContentLanguage.swift */; };
+		3B29BD6293546C4A99834118 /* SettingsManager+ContentLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 653D9275800C10028FD2C4F5 /* SettingsManager+ContentLanguage.swift */; };
+		2A8304AE24D8DCD92834CA83 /* WebKitManager+AuthMaterial.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDB0791AF7EAC6050F84A1A3 /* WebKitManager+AuthMaterial.swift */; };
+		A91D1EBD4AC270CDC593F8C4 /* Protocols.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00A68526D4968C078A27A3A5 /* Protocols.swift */; };
+		6A5A8D86408F3A31D458B3B1 /* LoginSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB4F3D96DB3F656F77E4DB4D /* LoginSheet.swift */; };
+		C8A932B97600615C3263B519 /* FavoritesManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 451BABC682D7F73E61162F38 /* FavoritesManager.swift */; };
+		7FDAE7D28A0F5D5288A182F8 /* FavoritesManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 451BABC682D7F73E61162F38 /* FavoritesManager.swift */; };
+		CEBE50BCFF14E9C230ED2893 /* FavoritesManager+Convenience.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E8DAAEC4EB6981D7ED851F /* FavoritesManager+Convenience.swift */; };
+		270BC3F028D864CE0BF5F3CE /* FavoritesManager+Convenience.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E8DAAEC4EB6981D7ED851F /* FavoritesManager+Convenience.swift */; };
+		767B73C0F3EB7DF644CC8A9B /* FavoritesManager+SidebarPins.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33134DAD5FDE2E9B0D1BB928 /* FavoritesManager+SidebarPins.swift */; };
+		12212C55DFE15FB903FB739A /* FavoritesManager+SidebarPins.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33134DAD5FDE2E9B0D1BB928 /* FavoritesManager+SidebarPins.swift */; };
+		3D6D08BB6D284683B98C492C /* ExtensionsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB7E8F31FFCAC31D74F18FA8 /* ExtensionsManager.swift */; };
+		7C04E228B61FC3969B64DDC1 /* AddonInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0323D12AA8C586B3D53FD9B6 /* AddonInstaller.swift */; };
+		EC1497C4AC37207B4B3311AE /* AddonArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9ABECB671FA86D39DE29CF7 /* AddonArchive.swift */; };
+		2C49FF7D086778DCF3296127 /* URLHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C27D11F51BAE10545CFFB4 /* URLHandler.swift */; };
+		29F341E3F56298D9E252CD25 /* YouTubePlayerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B345BBCBCD81FFDBA004425 /* YouTubePlayerService.swift */; };
+		849BCA0F74549B9A3CD4B723 /* YouTubePlayerService+Autoplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 129EA16F86576752B374BA4E /* YouTubePlayerService+Autoplay.swift */; };
+		6E61C38EDB775864C96E937B /* YouTubePlayerService+Captions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCA0A81D94A7C0477830B4A8 /* YouTubePlayerService+Captions.swift */; };
+		5BBE863FFF8A9F5160BB58F0 /* YouTubePlayerService+ChannelPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F6925C3801B93E5C4CA3E06 /* YouTubePlayerService+ChannelPreferences.swift */; };
+		6C4C2078CD5CF7237B13CC20 /* YouTubePlayerService+Queue.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0732350D1A80D7BB0AA032D /* YouTubePlayerService+Queue.swift */; };
+		5638680DA57CADE5E3C8A42E /* YouTubePlayerService+RemoteCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = C697039028A4D76FDDB72857 /* YouTubePlayerService+RemoteCommands.swift */; };
+		B0D4D9E5D796862010168909 /* YouTubePlayerService+Seeking.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB0F387CC5AC32CAFE8E208 /* YouTubePlayerService+Seeking.swift */; };
+		B2CFE79841EA3CB936E98B20 /* YouTubePlayerService+WindowActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05DE2895BD44A6826324AC15 /* YouTubePlayerService+WindowActions.swift */; };
+		D25977D2CB86D9E6F85CF13B /* YouTubeVideoWindowFullscreenPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = B12AE2B09A511645F03494A4 /* YouTubeVideoWindowFullscreenPhase.swift */; };
+		AA79302BF7614ABD75F76DF3 /* WebPlaybackAudioOutput.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F543772FFA05E551F665216 /* WebPlaybackAudioOutput.swift */; };
+		58C748F6E2F651802A417915 /* WebPlaybackDocumentGeneration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49EACADAD33308F1DF51B0D2 /* WebPlaybackDocumentGeneration.swift */; };
+		6965FA0FCFC846628285F836 /* WebPlaybackNavigationMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46B3C7CF08E8382EC7E2A4A9 /* WebPlaybackNavigationMap.swift */; };
+		9BC737B6C66ADAF5D2B4EA27 /* WebVideoBackgroundKeeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77DF034F799D1930584E3177 /* WebVideoBackgroundKeeper.swift */; };
+		A42304D3AF83079D48B3B40B /* SleepTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C28DB68DE0869D549EEF6616 /* SleepTimer.swift */; };
+		7A85D3A799A266B3AAFF1BA4 /* PausedPlayerUnloader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B64496F11438771F3899476B /* PausedPlayerUnloader.swift */; };
+		CE43214CDD45F9955D5EE734 /* QueueSongMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30E0CD7238AB645836282419 /* QueueSongMetadata.swift */; };
+		36E50D40EF4C1FA39977E34F /* ShareService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C23C51227AC6E5FEE0AAB5B /* ShareService.swift */; };
+		CF259490BF6B016CBF695AF3 /* SleepTimerMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8A175C0A9D76500A680E7F /* SleepTimerMenu.swift */; };
+		B017222EB9A78C30F014D9E4 /* SyncedLyricsDisplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40C08C1FE99FA4B0D52BC5E6 /* SyncedLyricsDisplayView.swift */; };
+		CCCC6DAEF2AA22A8D67A1616 /* YouTubeChannelPlaybackPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411FB8650145569E1A9EEB21 /* YouTubeChannelPlaybackPreferences.swift */; };
+		178319BD469CB2DF19366B93 /* ExploreViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD5BE4A5A3382A10C876DDB5 /* ExploreViewModel.swift */; };
+		14787DE4745A593215B13468 /* ChartsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 204AB7B344DD1F98697E5111 /* ChartsViewModel.swift */; };
+		A7DAFFB2FBD5F543F81AA409 /* NewReleasesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CC84B0DC67859BE01D891C7 /* NewReleasesViewModel.swift */; };
+		78F67A747B043A57A68790C5 /* MoodsAndGenresViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A6EC245220036F11C464F8D /* MoodsAndGenresViewModel.swift */; };
+		EE2C3433CDDBF1F170745BC8 /* MoodCategoryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A85D9186BF223C58A855C82 /* MoodCategoryViewModel.swift */; };
+		B114E8DBAB5CB49AF4208D95 /* PodcastsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1157773D4C2D770E4109C84 /* PodcastsViewModel.swift */; };
+		9DCF15535AC9E2DE8D907934 /* PodcastsAvailabilityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41CC4569DE8580859AD576C8 /* PodcastsAvailabilityService.swift */; };
+		095A83A42A0FFF6DA7B803BE /* HistoryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E9EC7A8AFC6AF757CF91F4 /* HistoryViewModel.swift */; };
+		F9B2F9CE8E25E085C20A990D /* YouTubeWatchWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE81F7907D6287968E0F28D4 /* YouTubeWatchWebView.swift */; };
+		6E484B6C7B07EE0F7E1DAA0A /* YouTubeWatchWebView+Coordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6322D11ED14E48965C519E9A /* YouTubeWatchWebView+Coordinator.swift */; };
+		E560513071E3456D8A4FE487 /* YouTubeWatchWebView+DocumentGeneration.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDE04A85E6C4B22328816C85 /* YouTubeWatchWebView+DocumentGeneration.swift */; };
+		9520F2BC938217834EA6B958 /* YouTubeWatchWebView+DocumentVolume.swift in Sources */ = {isa = PBXBuildFile; fileRef = 705795EDC7D5AD005B93F0D9 /* YouTubeWatchWebView+DocumentVolume.swift */; };
+		2ECA321FEE2E2C0306159318 /* YouTubeWatchWebView+Embed.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29E3031D8216807CADEDCFC8 /* YouTubeWatchWebView+Embed.swift */; };
+		086A9943A7B74F7F833998C9 /* YouTubeEmbedPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC09A3699E01DC84BCB3B81B /* YouTubeEmbedPlayer.swift */; };
+		1782D6F926BDCB51AF0BD5F4 /* YouTubeWatchWebView+RecoverySeek.swift in Sources */ = {isa = PBXBuildFile; fileRef = 952E0597C38FE34279E54317 /* YouTubeWatchWebView+RecoverySeek.swift */; };
+		4CA8C04AC0BBDC62D4388860 /* YouTubeWatchWebView+Scripts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 478077FD123D3F25C995C5DE /* YouTubeWatchWebView+Scripts.swift */; };
+		3D6C3953D28E31D0FD853B76 /* YouTubeWatchPlaybackLifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 025442D4FDA3584EC15FE71B /* YouTubeWatchPlaybackLifecycle.swift */; };
+		BADF2A7F644D40683C117A56 /* CommentReplyDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A10FFF3AC4B78ED51738A46 /* CommentReplyDraft.swift */; };
+		8D672BE3B0E879BBE4CE404E /* YouTubeWatchSurfaceAttachment.swift in Sources */ = {isa = PBXBuildFile; fileRef = B99983F56F8844A3AE952DCC /* YouTubeWatchSurfaceAttachment.swift */; };
+		677CAF93AF59E1521B3CA87F /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 13A58E106EC700DC10D56706 /* Localizable.xcstrings */; };
+		704C9C0511DD6C56DB72C512 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 13A58E106EC700DC10D56706 /* Localizable.xcstrings */; };
+		57448FB458E6B42830A04208 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6B6399407D751A60563A3D4D /* Assets.xcassets */; };
+		276DA7622EBEB8A80ACD9FD5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6B6399407D751A60563A3D4D /* Assets.xcassets */; };
+		59A4461A69CD13D7D772CCEA /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 8A100AC059A313C893724A9E /* AppIcon.icon */; };
+		71E91118E0BB488C5A25F35B /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 8A100AC059A313C893724A9E /* AppIcon.icon */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0C8BF31E78CF5A0846342F3E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A093390D027A547A6B762ECB;
+			remoteInfo = SpectoWatch;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		08022EF1C22B665AEEF911E6 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				8E21C531071B1F60C9A8EB0F /* SpectoWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		B445E80C80622E41E62F3C3A /* Specto.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Specto.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		947A4F896BD3D0F6EFCA56E1 /* SpectoWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SpectoWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5D8BF93656355C2EBD3371D7 /* Mobile.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Mobile.xcconfig; sourceTree = "<group>"; };
+		0B6C6BC3D69E9E2F09ADA83A /* YouTubeProtocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeProtocols.swift; path = Sources/Specto/Services/YouTubeProtocols.swift; sourceTree = SOURCE_ROOT; };
+		B750C86FD7CD97EC3536A25D /* SongLikeStatusManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SongLikeStatusManager.swift; path = Sources/Specto/Services/SongLikeStatusManager.swift; sourceTree = SOURCE_ROOT; };
+		C52754A4DACE97B3F58DB8B1 /* YouTubeSearchHistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeSearchHistoryStore.swift; path = Sources/Specto/Services/YouTubeSearchHistoryStore.swift; sourceTree = SOURCE_ROOT; };
+		653D9275800C10028FD2C4F5 /* SettingsManager+ContentLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SettingsManager+ContentLanguage.swift"; path = "Sources/Specto/Services/SettingsManager+ContentLanguage.swift"; sourceTree = SOURCE_ROOT; };
+		BDB0791AF7EAC6050F84A1A3 /* WebKitManager+AuthMaterial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WebKitManager+AuthMaterial.swift"; path = "Sources/Specto/Services/WebKit/WebKitManager+AuthMaterial.swift"; sourceTree = SOURCE_ROOT; };
+		00A68526D4968C078A27A3A5 /* Protocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Protocols.swift; path = Sources/Specto/Services/Protocols.swift; sourceTree = SOURCE_ROOT; };
+		AB4F3D96DB3F656F77E4DB4D /* LoginSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LoginSheet.swift; path = Sources/Specto/Views/LoginSheet.swift; sourceTree = SOURCE_ROOT; };
+		451BABC682D7F73E61162F38 /* FavoritesManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FavoritesManager.swift; path = Sources/Specto/Services/FavoritesManager.swift; sourceTree = SOURCE_ROOT; };
+		A5E8DAAEC4EB6981D7ED851F /* FavoritesManager+Convenience.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "FavoritesManager+Convenience.swift"; path = "Sources/Specto/Services/FavoritesManager+Convenience.swift"; sourceTree = SOURCE_ROOT; };
+		33134DAD5FDE2E9B0D1BB928 /* FavoritesManager+SidebarPins.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "FavoritesManager+SidebarPins.swift"; path = "Sources/Specto/Services/FavoritesManager+SidebarPins.swift"; sourceTree = SOURCE_ROOT; };
+		AB7E8F31FFCAC31D74F18FA8 /* ExtensionsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ExtensionsManager.swift; path = Sources/Specto/Services/ExtensionsManager.swift; sourceTree = SOURCE_ROOT; };
+		0323D12AA8C586B3D53FD9B6 /* AddonInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AddonInstaller.swift; path = Sources/Specto/Services/AddonInstaller.swift; sourceTree = SOURCE_ROOT; };
+		A9ABECB671FA86D39DE29CF7 /* AddonArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AddonArchive.swift; path = Sources/Specto/Services/AddonArchive.swift; sourceTree = SOURCE_ROOT; };
+		89C27D11F51BAE10545CFFB4 /* URLHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = URLHandler.swift; path = Sources/Specto/Services/URLHandler.swift; sourceTree = SOURCE_ROOT; };
+		2B345BBCBCD81FFDBA004425 /* YouTubePlayerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubePlayerService.swift; path = Sources/Specto/Services/Player/YouTubePlayerService.swift; sourceTree = SOURCE_ROOT; };
+		129EA16F86576752B374BA4E /* YouTubePlayerService+Autoplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubePlayerService+Autoplay.swift"; path = "Sources/Specto/Services/Player/YouTubePlayerService+Autoplay.swift"; sourceTree = SOURCE_ROOT; };
+		CCA0A81D94A7C0477830B4A8 /* YouTubePlayerService+Captions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubePlayerService+Captions.swift"; path = "Sources/Specto/Services/Player/YouTubePlayerService+Captions.swift"; sourceTree = SOURCE_ROOT; };
+		6F6925C3801B93E5C4CA3E06 /* YouTubePlayerService+ChannelPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubePlayerService+ChannelPreferences.swift"; path = "Sources/Specto/Services/Player/YouTubePlayerService+ChannelPreferences.swift"; sourceTree = SOURCE_ROOT; };
+		E0732350D1A80D7BB0AA032D /* YouTubePlayerService+Queue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubePlayerService+Queue.swift"; path = "Sources/Specto/Services/Player/YouTubePlayerService+Queue.swift"; sourceTree = SOURCE_ROOT; };
+		C697039028A4D76FDDB72857 /* YouTubePlayerService+RemoteCommands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubePlayerService+RemoteCommands.swift"; path = "Sources/Specto/Services/Player/YouTubePlayerService+RemoteCommands.swift"; sourceTree = SOURCE_ROOT; };
+		CFB0F387CC5AC32CAFE8E208 /* YouTubePlayerService+Seeking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubePlayerService+Seeking.swift"; path = "Sources/Specto/Services/Player/YouTubePlayerService+Seeking.swift"; sourceTree = SOURCE_ROOT; };
+		05DE2895BD44A6826324AC15 /* YouTubePlayerService+WindowActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubePlayerService+WindowActions.swift"; path = "Sources/Specto/Services/Player/YouTubePlayerService+WindowActions.swift"; sourceTree = SOURCE_ROOT; };
+		B12AE2B09A511645F03494A4 /* YouTubeVideoWindowFullscreenPhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeVideoWindowFullscreenPhase.swift; path = Sources/Specto/Services/Player/YouTubeVideoWindowFullscreenPhase.swift; sourceTree = SOURCE_ROOT; };
+		4F543772FFA05E551F665216 /* WebPlaybackAudioOutput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WebPlaybackAudioOutput.swift; path = Sources/Specto/Services/Player/WebPlaybackAudioOutput.swift; sourceTree = SOURCE_ROOT; };
+		49EACADAD33308F1DF51B0D2 /* WebPlaybackDocumentGeneration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WebPlaybackDocumentGeneration.swift; path = Sources/Specto/Services/Player/WebPlaybackDocumentGeneration.swift; sourceTree = SOURCE_ROOT; };
+		46B3C7CF08E8382EC7E2A4A9 /* WebPlaybackNavigationMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WebPlaybackNavigationMap.swift; path = Sources/Specto/Services/Player/WebPlaybackNavigationMap.swift; sourceTree = SOURCE_ROOT; };
+		77DF034F799D1930584E3177 /* WebVideoBackgroundKeeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WebVideoBackgroundKeeper.swift; path = Sources/Specto/Services/Player/WebVideoBackgroundKeeper.swift; sourceTree = SOURCE_ROOT; };
+		C28DB68DE0869D549EEF6616 /* SleepTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SleepTimer.swift; path = Sources/Specto/Services/Player/SleepTimer.swift; sourceTree = SOURCE_ROOT; };
+		B64496F11438771F3899476B /* PausedPlayerUnloader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PausedPlayerUnloader.swift; path = Sources/Specto/Services/Player/PausedPlayerUnloader.swift; sourceTree = SOURCE_ROOT; };
+		30E0CD7238AB645836282419 /* QueueSongMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = QueueSongMetadata.swift; path = Sources/Specto/Services/Player/QueueSongMetadata.swift; sourceTree = SOURCE_ROOT; };
+		2C23C51227AC6E5FEE0AAB5B /* ShareService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShareService.swift; path = Sources/Specto/Services/ShareService.swift; sourceTree = SOURCE_ROOT; };
+		AF8A175C0A9D76500A680E7F /* SleepTimerMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SleepTimerMenu.swift; path = Sources/Specto/Views/SharedViews/SleepTimerMenu.swift; sourceTree = SOURCE_ROOT; };
+		40C08C1FE99FA4B0D52BC5E6 /* SyncedLyricsDisplayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SyncedLyricsDisplayView.swift; path = Sources/Specto/Views/SyncedLyricsDisplayView.swift; sourceTree = SOURCE_ROOT; };
+		411FB8650145569E1A9EEB21 /* YouTubeChannelPlaybackPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeChannelPlaybackPreferences.swift; path = Sources/Specto/Services/YouTubeChannelPlaybackPreferences.swift; sourceTree = SOURCE_ROOT; };
+		DD5BE4A5A3382A10C876DDB5 /* ExploreViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ExploreViewModel.swift; path = Sources/Specto/ViewModels/ExploreViewModel.swift; sourceTree = SOURCE_ROOT; };
+		204AB7B344DD1F98697E5111 /* ChartsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChartsViewModel.swift; path = Sources/Specto/ViewModels/ChartsViewModel.swift; sourceTree = SOURCE_ROOT; };
+		3CC84B0DC67859BE01D891C7 /* NewReleasesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NewReleasesViewModel.swift; path = Sources/Specto/ViewModels/NewReleasesViewModel.swift; sourceTree = SOURCE_ROOT; };
+		1A6EC245220036F11C464F8D /* MoodsAndGenresViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MoodsAndGenresViewModel.swift; path = Sources/Specto/ViewModels/MoodsAndGenresViewModel.swift; sourceTree = SOURCE_ROOT; };
+		1A85D9186BF223C58A855C82 /* MoodCategoryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MoodCategoryViewModel.swift; path = Sources/Specto/ViewModels/MoodCategoryViewModel.swift; sourceTree = SOURCE_ROOT; };
+		E1157773D4C2D770E4109C84 /* PodcastsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PodcastsViewModel.swift; path = Sources/Specto/ViewModels/PodcastsViewModel.swift; sourceTree = SOURCE_ROOT; };
+		41CC4569DE8580859AD576C8 /* PodcastsAvailabilityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PodcastsAvailabilityService.swift; path = Sources/Specto/Services/PodcastsAvailabilityService.swift; sourceTree = SOURCE_ROOT; };
+		F5E9EC7A8AFC6AF757CF91F4 /* HistoryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HistoryViewModel.swift; path = Sources/Specto/ViewModels/HistoryViewModel.swift; sourceTree = SOURCE_ROOT; };
+		DE81F7907D6287968E0F28D4 /* YouTubeWatchWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeWatchWebView.swift; path = Sources/Specto/Views/YouTube/YouTubeWatchWebView.swift; sourceTree = SOURCE_ROOT; };
+		6322D11ED14E48965C519E9A /* YouTubeWatchWebView+Coordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubeWatchWebView+Coordinator.swift"; path = "Sources/Specto/Views/YouTube/YouTubeWatchWebView+Coordinator.swift"; sourceTree = SOURCE_ROOT; };
+		EDE04A85E6C4B22328816C85 /* YouTubeWatchWebView+DocumentGeneration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubeWatchWebView+DocumentGeneration.swift"; path = "Sources/Specto/Views/YouTube/YouTubeWatchWebView+DocumentGeneration.swift"; sourceTree = SOURCE_ROOT; };
+		705795EDC7D5AD005B93F0D9 /* YouTubeWatchWebView+DocumentVolume.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubeWatchWebView+DocumentVolume.swift"; path = "Sources/Specto/Views/YouTube/YouTubeWatchWebView+DocumentVolume.swift"; sourceTree = SOURCE_ROOT; };
+		29E3031D8216807CADEDCFC8 /* YouTubeWatchWebView+Embed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubeWatchWebView+Embed.swift"; path = "Sources/Specto/Views/YouTube/YouTubeWatchWebView+Embed.swift"; sourceTree = SOURCE_ROOT; };
+		BC09A3699E01DC84BCB3B81B /* YouTubeEmbedPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeEmbedPlayer.swift; path = Sources/Specto/Views/YouTube/YouTubeEmbedPlayer.swift; sourceTree = SOURCE_ROOT; };
+		952E0597C38FE34279E54317 /* YouTubeWatchWebView+RecoverySeek.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubeWatchWebView+RecoverySeek.swift"; path = "Sources/Specto/Views/YouTube/YouTubeWatchWebView+RecoverySeek.swift"; sourceTree = SOURCE_ROOT; };
+		478077FD123D3F25C995C5DE /* YouTubeWatchWebView+Scripts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubeWatchWebView+Scripts.swift"; path = "Sources/Specto/Views/YouTube/YouTubeWatchWebView+Scripts.swift"; sourceTree = SOURCE_ROOT; };
+		025442D4FDA3584EC15FE71B /* YouTubeWatchPlaybackLifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeWatchPlaybackLifecycle.swift; path = Sources/Specto/Views/YouTube/YouTubeWatchPlaybackLifecycle.swift; sourceTree = SOURCE_ROOT; };
+		3A10FFF3AC4B78ED51738A46 /* CommentReplyDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommentReplyDraft.swift; path = Sources/Specto/Views/YouTube/CommentReplyDraft.swift; sourceTree = SOURCE_ROOT; };
+		B99983F56F8844A3AE952DCC /* YouTubeWatchSurfaceAttachment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeWatchSurfaceAttachment.swift; path = Sources/Specto/Views/YouTube/YouTubeWatchSurfaceAttachment.swift; sourceTree = SOURCE_ROOT; };
+		13A58E106EC700DC10D56706 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = Localizable.xcstrings; path = Sources/Specto/Resources/Localizable.xcstrings; sourceTree = SOURCE_ROOT; };
+		6B6399407D751A60563A3D4D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = Sources/Specto/Resources/Assets.xcassets; sourceTree = SOURCE_ROOT; };
+		8A100AC059A313C893724A9E /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; name = AppIcon.icon; path = Sources/Specto/Resources/AppIcon.icon; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		6EB4C802B54A9D90C261ADBB /* Exceptions for "Sources/SpectoMobile" folder in "SpectoMobile" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = D6F005F73734A585B4C6F5F3 /* SpectoMobile */;
+		};
+		6C3536A346947DAA6B2AEFCE /* Exceptions for "Sources/SpectoWatch" folder in "SpectoWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A093390D027A547A6B762ECB /* SpectoWatch */;
+		};
+		871025AC146528ECE81550AD /* Exceptions for "Sources/Specto/Models" folder in "SpectoMobile" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				AI/CommandBarParseResult.swift,
+				AI/MusicIntent.swift,
+				TabBarLayout.swift,
+				YouTubeSidebarOrder.swift,
+			);
+			target = D6F005F73734A585B4C6F5F3 /* SpectoMobile */;
+		};
+		9410A6DBF631FF0712BD80A3 /* Exceptions for "Sources/Specto/Models" folder in "SpectoWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				AI/CommandBarParseResult.swift,
+				AI/LyricsSummary.swift,
+				AI/MusicIntent.swift,
+				AI/PlaylistChanges.swift,
+				AI/QueueAnalysisSummary.swift,
+				AI/VideoSummary.swift,
+				ExtensionPermissions.swift,
+				TabBarLayout.swift,
+				YouTubeSidebarOrder.swift,
+			);
+			target = A093390D027A547A6B762ECB /* SpectoWatch */;
+		};
+		F3139E95FA0475265FB30EE7 /* Exceptions for "Sources/Specto/Utilities" folder in "SpectoMobile" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				AccessibilityIdentifiers.swift,
+				ColorExtractor.swift,
+				IntelligenceModifier.swift,
+				LiquidGlassCompat.swift,
+				MainWindowLayout.swift,
+				PackageResourceLookup.swift,
+				PlaybackSpaceKeyMonitor.swift,
+				PlayerBarLayout.swift,
+				TextInputFocusState.swift,
+			);
+			target = D6F005F73734A585B4C6F5F3 /* SpectoMobile */;
+		};
+		B32CC26A6AF0CE8DF73AEA68 /* Exceptions for "Sources/Specto/Utilities" folder in "SpectoWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				AccessibilityIdentifiers.swift,
+				ColorExtractor.swift,
+				IntelligenceModifier.swift,
+				LiquidGlassCompat.swift,
+				MainWindowLayout.swift,
+				PackageResourceLookup.swift,
+				PlaybackSpaceKeyMonitor.swift,
+				PlayerBarLayout.swift,
+				TextInputFocusState.swift,
+			);
+			target = A093390D027A547A6B762ECB /* SpectoWatch */;
+		};
+		D93F6B9416ACEDAD130C6BF6 /* Exceptions for "Sources/Specto/ViewModels/YouTube" folder in "SpectoMobile" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				YouTubeVideoSummaryViewModel.swift,
+			);
+			target = D6F005F73734A585B4C6F5F3 /* SpectoMobile */;
+		};
+		74653B270F004E76DEB0D8C7 /* Exceptions for "Sources/Specto/ViewModels/YouTube" folder in "SpectoWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				YouTubeLyricsViewModel.swift,
+				YouTubePlaylistMembership.swift,
+				YouTubeVideoSummaryViewModel.swift,
+			);
+			target = A093390D027A547A6B762ECB /* SpectoWatch */;
+		};
+		598D412DEC2F76432954A275 /* Exceptions for "Sources/Specto/Services/Library" folder in "SpectoMobile" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				GoogleLibraryCopier.swift,
+				GuestHistoryRecorder.swift,
+				GuestLibraryUploader.swift,
+				LibraryMutationActions.swift,
+			);
+			target = D6F005F73734A585B4C6F5F3 /* SpectoMobile */;
+		};
+		2EB93E0D84B80920D03DD1E8 /* Exceptions for "Sources/Specto/Services/Library" folder in "SpectoWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				GoogleLibraryCopier.swift,
+				GuestHistoryRecorder.swift,
+				GuestLibraryUploader.swift,
+				GuestWatchRecorder.swift,
+				LibraryMutationActions.swift,
+			);
+			target = A093390D027A547A6B762ECB /* SpectoWatch */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A5380FE28B8C63C132CD63A5 /* Sources/SpectoMobile */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				6EB4C802B54A9D90C261ADBB /* Exceptions for "Sources/SpectoMobile" folder in "SpectoMobile" target */,
+			);
+			name = SpectoMobile;
+			path = Sources/SpectoMobile;
+			sourceTree = "<group>";
+		};
+		FB45EEC80BB2E399B132784D /* Sources/SpectoWatch */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				6C3536A346947DAA6B2AEFCE /* Exceptions for "Sources/SpectoWatch" folder in "SpectoWatch" target */,
+			);
+			name = SpectoWatch;
+			path = Sources/SpectoWatch;
+			sourceTree = "<group>";
+		};
+		37330D00AD306EE6DB900C5D /* Sources/SpectoMobileShared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = SpectoMobileShared;
+			path = Sources/SpectoMobileShared;
+			sourceTree = "<group>";
+		};
+		F5D368684B7CA76F3A4BF2D3 /* Sources/YouTubeAskCore */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = YouTubeAskCore;
+			path = Sources/YouTubeAskCore;
+			sourceTree = "<group>";
+		};
+		5E7714AEA07C74A591CB788F /* Sources/Specto/Models */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				871025AC146528ECE81550AD /* Exceptions for "Sources/Specto/Models" folder in "SpectoMobile" target */,
+				9410A6DBF631FF0712BD80A3 /* Exceptions for "Sources/Specto/Models" folder in "SpectoWatch" target */,
+			);
+			name = Specto/Models;
+			path = Sources/Specto/Models;
+			sourceTree = "<group>";
+		};
+		EE51AEAD55AC3A0D3856583F /* Sources/Specto/Services/API */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = Specto/Services/API;
+			path = Sources/Specto/Services/API;
+			sourceTree = "<group>";
+		};
+		F2D4972129DBB962856B449A /* Sources/Specto/Utilities */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				F3139E95FA0475265FB30EE7 /* Exceptions for "Sources/Specto/Utilities" folder in "SpectoMobile" target */,
+				B32CC26A6AF0CE8DF73AEA68 /* Exceptions for "Sources/Specto/Utilities" folder in "SpectoWatch" target */,
+			);
+			name = Specto/Utilities;
+			path = Sources/Specto/Utilities;
+			sourceTree = "<group>";
+		};
+		A788435BE5B2842D0F197E15 /* Sources/Specto/ViewModels/YouTube */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				D93F6B9416ACEDAD130C6BF6 /* Exceptions for "Sources/Specto/ViewModels/YouTube" folder in "SpectoMobile" target */,
+				74653B270F004E76DEB0D8C7 /* Exceptions for "Sources/Specto/ViewModels/YouTube" folder in "SpectoWatch" target */,
+			);
+			name = Specto/ViewModels/YouTube;
+			path = Sources/Specto/ViewModels/YouTube;
+			sourceTree = "<group>";
+		};
+		53A177902A4D7F9562ABB4B8 /* Sources/Specto/Services/Library */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				598D412DEC2F76432954A275 /* Exceptions for "Sources/Specto/Services/Library" folder in "SpectoMobile" target */,
+				2EB93E0D84B80920D03DD1E8 /* Exceptions for "Sources/Specto/Services/Library" folder in "SpectoWatch" target */,
+			);
+			name = Specto/Services/Library;
+			path = Sources/Specto/Services/Library;
+			sourceTree = "<group>";
+		};
+		34663996F0626637E932CD97 /* Sources/Specto/Services/Auth */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = Specto/Services/Auth;
+			path = Sources/Specto/Services/Auth;
+			sourceTree = "<group>";
+		};
+		62B561911C138C551D06233F /* Sources/Specto/Services/WebKit */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = Specto/Services/WebKit;
+			path = Sources/Specto/Services/WebKit;
+			sourceTree = "<group>";
+		};
+		4B216B9B936ECD18EDFC2B5C /* Sources/Specto/Services/Lyrics */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = Specto/Services/Lyrics;
+			path = Sources/Specto/Services/Lyrics;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		8AD61D0DB28884E86BDEBF5F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		547F7CB383D2442FC2F87ED9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4EAE695AD1F489F78EA3E1C6 = {
+			isa = PBXGroup;
+			children = (
+				A5380FE28B8C63C132CD63A5 /* Sources/SpectoMobile */,
+				FB45EEC80BB2E399B132784D /* Sources/SpectoWatch */,
+				37330D00AD306EE6DB900C5D /* Sources/SpectoMobileShared */,
+				F5D368684B7CA76F3A4BF2D3 /* Sources/YouTubeAskCore */,
+				5E7714AEA07C74A591CB788F /* Sources/Specto/Models */,
+				EE51AEAD55AC3A0D3856583F /* Sources/Specto/Services/API */,
+				F2D4972129DBB962856B449A /* Sources/Specto/Utilities */,
+				A788435BE5B2842D0F197E15 /* Sources/Specto/ViewModels/YouTube */,
+				53A177902A4D7F9562ABB4B8 /* Sources/Specto/Services/Library */,
+				34663996F0626637E932CD97 /* Sources/Specto/Services/Auth */,
+				62B561911C138C551D06233F /* Sources/Specto/Services/WebKit */,
+				4B216B9B936ECD18EDFC2B5C /* Sources/Specto/Services/Lyrics */,
+				272988657D7597DE084C31D0 /* Shared files */,
+				4898BA602D87BE762B0F8BD0 /* Config */,
+				1D5F545FBA1B7116946BB4C6 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		272988657D7597DE084C31D0 /* Shared files */ = {
+			isa = PBXGroup;
+			children = (
+				0B6C6BC3D69E9E2F09ADA83A /* YouTubeProtocols.swift */,
+				B750C86FD7CD97EC3536A25D /* SongLikeStatusManager.swift */,
+				C52754A4DACE97B3F58DB8B1 /* YouTubeSearchHistoryStore.swift */,
+				653D9275800C10028FD2C4F5 /* SettingsManager+ContentLanguage.swift */,
+				BDB0791AF7EAC6050F84A1A3 /* WebKitManager+AuthMaterial.swift */,
+				00A68526D4968C078A27A3A5 /* Protocols.swift */,
+				AB4F3D96DB3F656F77E4DB4D /* LoginSheet.swift */,
+				451BABC682D7F73E61162F38 /* FavoritesManager.swift */,
+				A5E8DAAEC4EB6981D7ED851F /* FavoritesManager+Convenience.swift */,
+				33134DAD5FDE2E9B0D1BB928 /* FavoritesManager+SidebarPins.swift */,
+				AB7E8F31FFCAC31D74F18FA8 /* ExtensionsManager.swift */,
+				0323D12AA8C586B3D53FD9B6 /* AddonInstaller.swift */,
+				A9ABECB671FA86D39DE29CF7 /* AddonArchive.swift */,
+				89C27D11F51BAE10545CFFB4 /* URLHandler.swift */,
+				2B345BBCBCD81FFDBA004425 /* YouTubePlayerService.swift */,
+				129EA16F86576752B374BA4E /* YouTubePlayerService+Autoplay.swift */,
+				CCA0A81D94A7C0477830B4A8 /* YouTubePlayerService+Captions.swift */,
+				6F6925C3801B93E5C4CA3E06 /* YouTubePlayerService+ChannelPreferences.swift */,
+				E0732350D1A80D7BB0AA032D /* YouTubePlayerService+Queue.swift */,
+				C697039028A4D76FDDB72857 /* YouTubePlayerService+RemoteCommands.swift */,
+				CFB0F387CC5AC32CAFE8E208 /* YouTubePlayerService+Seeking.swift */,
+				05DE2895BD44A6826324AC15 /* YouTubePlayerService+WindowActions.swift */,
+				B12AE2B09A511645F03494A4 /* YouTubeVideoWindowFullscreenPhase.swift */,
+				4F543772FFA05E551F665216 /* WebPlaybackAudioOutput.swift */,
+				49EACADAD33308F1DF51B0D2 /* WebPlaybackDocumentGeneration.swift */,
+				46B3C7CF08E8382EC7E2A4A9 /* WebPlaybackNavigationMap.swift */,
+				77DF034F799D1930584E3177 /* WebVideoBackgroundKeeper.swift */,
+				C28DB68DE0869D549EEF6616 /* SleepTimer.swift */,
+				B64496F11438771F3899476B /* PausedPlayerUnloader.swift */,
+				30E0CD7238AB645836282419 /* QueueSongMetadata.swift */,
+				2C23C51227AC6E5FEE0AAB5B /* ShareService.swift */,
+				AF8A175C0A9D76500A680E7F /* SleepTimerMenu.swift */,
+				40C08C1FE99FA4B0D52BC5E6 /* SyncedLyricsDisplayView.swift */,
+				411FB8650145569E1A9EEB21 /* YouTubeChannelPlaybackPreferences.swift */,
+				DD5BE4A5A3382A10C876DDB5 /* ExploreViewModel.swift */,
+				204AB7B344DD1F98697E5111 /* ChartsViewModel.swift */,
+				3CC84B0DC67859BE01D891C7 /* NewReleasesViewModel.swift */,
+				1A6EC245220036F11C464F8D /* MoodsAndGenresViewModel.swift */,
+				1A85D9186BF223C58A855C82 /* MoodCategoryViewModel.swift */,
+				E1157773D4C2D770E4109C84 /* PodcastsViewModel.swift */,
+				41CC4569DE8580859AD576C8 /* PodcastsAvailabilityService.swift */,
+				F5E9EC7A8AFC6AF757CF91F4 /* HistoryViewModel.swift */,
+				DE81F7907D6287968E0F28D4 /* YouTubeWatchWebView.swift */,
+				6322D11ED14E48965C519E9A /* YouTubeWatchWebView+Coordinator.swift */,
+				EDE04A85E6C4B22328816C85 /* YouTubeWatchWebView+DocumentGeneration.swift */,
+				705795EDC7D5AD005B93F0D9 /* YouTubeWatchWebView+DocumentVolume.swift */,
+				29E3031D8216807CADEDCFC8 /* YouTubeWatchWebView+Embed.swift */,
+				BC09A3699E01DC84BCB3B81B /* YouTubeEmbedPlayer.swift */,
+				952E0597C38FE34279E54317 /* YouTubeWatchWebView+RecoverySeek.swift */,
+				478077FD123D3F25C995C5DE /* YouTubeWatchWebView+Scripts.swift */,
+				025442D4FDA3584EC15FE71B /* YouTubeWatchPlaybackLifecycle.swift */,
+				3A10FFF3AC4B78ED51738A46 /* CommentReplyDraft.swift */,
+				B99983F56F8844A3AE952DCC /* YouTubeWatchSurfaceAttachment.swift */,
+				13A58E106EC700DC10D56706 /* Localizable.xcstrings */,
+				6B6399407D751A60563A3D4D /* Assets.xcassets */,
+				8A100AC059A313C893724A9E /* AppIcon.icon */,
+			);
+			name = "Shared files";
+			sourceTree = "<group>";
+		};
+		4898BA602D87BE762B0F8BD0 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				5D8BF93656355C2EBD3371D7 /* Mobile.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		1D5F545FBA1B7116946BB4C6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B445E80C80622E41E62F3C3A /* Specto.app */,
+				947A4F896BD3D0F6EFCA56E1 /* SpectoWatch.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D6F005F73734A585B4C6F5F3 /* SpectoMobile */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 53AB53864988EA03CD811EF4 /* Build configuration list for PBXNativeTarget "SpectoMobile" */;
+			buildPhases = (
+				8A087CF8E4F9E9854D633149 /* Sources */,
+				8AD61D0DB28884E86BDEBF5F /* Frameworks */,
+				3244F93CD5000F558B4FF862 /* Resources */,
+				08022EF1C22B665AEEF911E6 /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F79AD1D4D4A97CC7A655C438 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A5380FE28B8C63C132CD63A5 /* Sources/SpectoMobile */,
+				37330D00AD306EE6DB900C5D /* Sources/SpectoMobileShared */,
+				F5D368684B7CA76F3A4BF2D3 /* Sources/YouTubeAskCore */,
+				5E7714AEA07C74A591CB788F /* Sources/Specto/Models */,
+				EE51AEAD55AC3A0D3856583F /* Sources/Specto/Services/API */,
+				F2D4972129DBB962856B449A /* Sources/Specto/Utilities */,
+				A788435BE5B2842D0F197E15 /* Sources/Specto/ViewModels/YouTube */,
+				53A177902A4D7F9562ABB4B8 /* Sources/Specto/Services/Library */,
+				34663996F0626637E932CD97 /* Sources/Specto/Services/Auth */,
+				62B561911C138C551D06233F /* Sources/Specto/Services/WebKit */,
+				4B216B9B936ECD18EDFC2B5C /* Sources/Specto/Services/Lyrics */,
+			);
+			name = SpectoMobile;
+			productName = SpectoMobile;
+			productReference = B445E80C80622E41E62F3C3A /* Specto.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A093390D027A547A6B762ECB /* SpectoWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 040352A6B035E866FECAF691 /* Build configuration list for PBXNativeTarget "SpectoWatch" */;
+			buildPhases = (
+				B7359FEECB7E2E0A70BE966C /* Sources */,
+				547F7CB383D2442FC2F87ED9 /* Frameworks */,
+				49FCB761D0D8508831E070D5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				FB45EEC80BB2E399B132784D /* Sources/SpectoWatch */,
+				37330D00AD306EE6DB900C5D /* Sources/SpectoMobileShared */,
+				F5D368684B7CA76F3A4BF2D3 /* Sources/YouTubeAskCore */,
+				5E7714AEA07C74A591CB788F /* Sources/Specto/Models */,
+				EE51AEAD55AC3A0D3856583F /* Sources/Specto/Services/API */,
+				F2D4972129DBB962856B449A /* Sources/Specto/Utilities */,
+				A788435BE5B2842D0F197E15 /* Sources/Specto/ViewModels/YouTube */,
+				53A177902A4D7F9562ABB4B8 /* Sources/Specto/Services/Library */,
+			);
+			name = SpectoWatch;
+			productName = SpectoWatch;
+			productReference = 947A4F896BD3D0F6EFCA56E1 /* SpectoWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2620;
+				LastUpgradeCheck = 2620;
+				TargetAttributes = {
+					D6F005F73734A585B4C6F5F3 = {
+						CreatedOnToolsVersion = 26.2;
+					};
+					A093390D027A547A6B762ECB = {
+						CreatedOnToolsVersion = 26.2;
+					};
+				};
+			};
+			buildConfigurationList = 43354254ABBF1517243CAD33 /* Build configuration list for PBXProject "SpectoMobile" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 4EAE695AD1F489F78EA3E1C6;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 1D5F545FBA1B7116946BB4C6 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D6F005F73734A585B4C6F5F3 /* SpectoMobile */,
+				A093390D027A547A6B762ECB /* SpectoWatch */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3244F93CD5000F558B4FF862 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				677CAF93AF59E1521B3CA87F /* Localizable.xcstrings in Resources */,
+				57448FB458E6B42830A04208 /* Assets.xcassets in Resources */,
+				59A4461A69CD13D7D772CCEA /* AppIcon.icon in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		49FCB761D0D8508831E070D5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				704C9C0511DD6C56DB72C512 /* Localizable.xcstrings in Resources */,
+				276DA7622EBEB8A80ACD9FD5 /* Assets.xcassets in Resources */,
+				71E91118E0BB488C5A25F35B /* AppIcon.icon in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8A087CF8E4F9E9854D633149 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				94D19ED2F45E675B7C9469B6 /* YouTubeProtocols.swift in Sources */,
+				1194640AA941D8F7BE8ECCB5 /* SongLikeStatusManager.swift in Sources */,
+				DFA7BE8A517E22BF83A89362 /* YouTubeSearchHistoryStore.swift in Sources */,
+				6E709503AA69CEBA52B54329 /* SettingsManager+ContentLanguage.swift in Sources */,
+				A91D1EBD4AC270CDC593F8C4 /* Protocols.swift in Sources */,
+				6A5A8D86408F3A31D458B3B1 /* LoginSheet.swift in Sources */,
+				C8A932B97600615C3263B519 /* FavoritesManager.swift in Sources */,
+				CEBE50BCFF14E9C230ED2893 /* FavoritesManager+Convenience.swift in Sources */,
+				767B73C0F3EB7DF644CC8A9B /* FavoritesManager+SidebarPins.swift in Sources */,
+				3D6D08BB6D284683B98C492C /* ExtensionsManager.swift in Sources */,
+				7C04E228B61FC3969B64DDC1 /* AddonInstaller.swift in Sources */,
+				EC1497C4AC37207B4B3311AE /* AddonArchive.swift in Sources */,
+				2C49FF7D086778DCF3296127 /* URLHandler.swift in Sources */,
+				29F341E3F56298D9E252CD25 /* YouTubePlayerService.swift in Sources */,
+				849BCA0F74549B9A3CD4B723 /* YouTubePlayerService+Autoplay.swift in Sources */,
+				6E61C38EDB775864C96E937B /* YouTubePlayerService+Captions.swift in Sources */,
+				5BBE863FFF8A9F5160BB58F0 /* YouTubePlayerService+ChannelPreferences.swift in Sources */,
+				6C4C2078CD5CF7237B13CC20 /* YouTubePlayerService+Queue.swift in Sources */,
+				5638680DA57CADE5E3C8A42E /* YouTubePlayerService+RemoteCommands.swift in Sources */,
+				B0D4D9E5D796862010168909 /* YouTubePlayerService+Seeking.swift in Sources */,
+				B2CFE79841EA3CB936E98B20 /* YouTubePlayerService+WindowActions.swift in Sources */,
+				D25977D2CB86D9E6F85CF13B /* YouTubeVideoWindowFullscreenPhase.swift in Sources */,
+				AA79302BF7614ABD75F76DF3 /* WebPlaybackAudioOutput.swift in Sources */,
+				58C748F6E2F651802A417915 /* WebPlaybackDocumentGeneration.swift in Sources */,
+				6965FA0FCFC846628285F836 /* WebPlaybackNavigationMap.swift in Sources */,
+				9BC737B6C66ADAF5D2B4EA27 /* WebVideoBackgroundKeeper.swift in Sources */,
+				A42304D3AF83079D48B3B40B /* SleepTimer.swift in Sources */,
+				7A85D3A799A266B3AAFF1BA4 /* PausedPlayerUnloader.swift in Sources */,
+				CE43214CDD45F9955D5EE734 /* QueueSongMetadata.swift in Sources */,
+				36E50D40EF4C1FA39977E34F /* ShareService.swift in Sources */,
+				CF259490BF6B016CBF695AF3 /* SleepTimerMenu.swift in Sources */,
+				B017222EB9A78C30F014D9E4 /* SyncedLyricsDisplayView.swift in Sources */,
+				CCCC6DAEF2AA22A8D67A1616 /* YouTubeChannelPlaybackPreferences.swift in Sources */,
+				178319BD469CB2DF19366B93 /* ExploreViewModel.swift in Sources */,
+				14787DE4745A593215B13468 /* ChartsViewModel.swift in Sources */,
+				A7DAFFB2FBD5F543F81AA409 /* NewReleasesViewModel.swift in Sources */,
+				78F67A747B043A57A68790C5 /* MoodsAndGenresViewModel.swift in Sources */,
+				EE2C3433CDDBF1F170745BC8 /* MoodCategoryViewModel.swift in Sources */,
+				B114E8DBAB5CB49AF4208D95 /* PodcastsViewModel.swift in Sources */,
+				9DCF15535AC9E2DE8D907934 /* PodcastsAvailabilityService.swift in Sources */,
+				095A83A42A0FFF6DA7B803BE /* HistoryViewModel.swift in Sources */,
+				F9B2F9CE8E25E085C20A990D /* YouTubeWatchWebView.swift in Sources */,
+				6E484B6C7B07EE0F7E1DAA0A /* YouTubeWatchWebView+Coordinator.swift in Sources */,
+				E560513071E3456D8A4FE487 /* YouTubeWatchWebView+DocumentGeneration.swift in Sources */,
+				9520F2BC938217834EA6B958 /* YouTubeWatchWebView+DocumentVolume.swift in Sources */,
+				2ECA321FEE2E2C0306159318 /* YouTubeWatchWebView+Embed.swift in Sources */,
+				086A9943A7B74F7F833998C9 /* YouTubeEmbedPlayer.swift in Sources */,
+				1782D6F926BDCB51AF0BD5F4 /* YouTubeWatchWebView+RecoverySeek.swift in Sources */,
+				4CA8C04AC0BBDC62D4388860 /* YouTubeWatchWebView+Scripts.swift in Sources */,
+				3D6C3953D28E31D0FD853B76 /* YouTubeWatchPlaybackLifecycle.swift in Sources */,
+				BADF2A7F644D40683C117A56 /* CommentReplyDraft.swift in Sources */,
+				8D672BE3B0E879BBE4CE404E /* YouTubeWatchSurfaceAttachment.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B7359FEECB7E2E0A70BE966C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B823E531DBE080669775B914 /* YouTubeProtocols.swift in Sources */,
+				DFB405BAD4BE48E482FD7ECB /* SongLikeStatusManager.swift in Sources */,
+				115A485883832F9DEF0A2611 /* YouTubeSearchHistoryStore.swift in Sources */,
+				3B29BD6293546C4A99834118 /* SettingsManager+ContentLanguage.swift in Sources */,
+				2A8304AE24D8DCD92834CA83 /* WebKitManager+AuthMaterial.swift in Sources */,
+				7FDAE7D28A0F5D5288A182F8 /* FavoritesManager.swift in Sources */,
+				270BC3F028D864CE0BF5F3CE /* FavoritesManager+Convenience.swift in Sources */,
+				12212C55DFE15FB903FB739A /* FavoritesManager+SidebarPins.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F79AD1D4D4A97CC7A655C438 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A093390D027A547A6B762ECB /* SpectoWatch */;
+			targetProxy = 0C8BF31E78CF5A0846342F3E /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		D48F58F8CA231B2301441318 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5D8BF93656355C2EBD3371D7 /* Mobile.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_PACKAGE_NAME = specto;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		6AFE22E70BE079CBB63426F8 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5D8BF93656355C2EBD3371D7 /* Mobile.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_PACKAGE_NAME = specto;
+				SWIFT_VERSION = 6.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		E0438ED9FAE2E6D6F1EB5AE0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Sources/SpectoMobile/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Specto;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = "$(SPECTO_IOS_DEPLOYMENT_TARGET)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SPECTO_BUNDLE_ID)";
+				PRODUCT_NAME = Specto;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		9027F6F198658FBE46933FE0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Sources/SpectoMobile/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Specto;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = "$(SPECTO_IOS_DEPLOYMENT_TARGET)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SPECTO_BUNDLE_ID)";
+				PRODUCT_NAME = Specto;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		7C177C18A7858F979FE0D6B6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Sources/SpectoWatch/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Specto;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(SPECTO_BUNDLE_ID)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SPECTO_BUNDLE_ID).watchkitapp";
+				PRODUCT_NAME = SpectoWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = "$(SPECTO_WATCHOS_DEPLOYMENT_TARGET)";
+			};
+			name = Debug;
+		};
+		808662BAB9F80F5CCC2203B6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Sources/SpectoWatch/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Specto;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(SPECTO_BUNDLE_ID)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SPECTO_BUNDLE_ID).watchkitapp";
+				PRODUCT_NAME = SpectoWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = "$(SPECTO_WATCHOS_DEPLOYMENT_TARGET)";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		43354254ABBF1517243CAD33 /* Build configuration list for PBXProject "SpectoMobile" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D48F58F8CA231B2301441318 /* Debug */,
+				6AFE22E70BE079CBB63426F8 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		53AB53864988EA03CD811EF4 /* Build configuration list for PBXNativeTarget "SpectoMobile" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E0438ED9FAE2E6D6F1EB5AE0 /* Debug */,
+				9027F6F198658FBE46933FE0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		040352A6B035E866FECAF691 /* Build configuration list for PBXNativeTarget "SpectoWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7C177C18A7858F979FE0D6B6 /* Debug */,
+				808662BAB9F80F5CCC2203B6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}

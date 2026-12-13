@@ -31,14 +31,21 @@ docs/                   → Documentation
   └── adr/              → Architecture Decision Records
 ```
 
+`Sources/SpectoMobile`, `Sources/SpectoWatch` and `Sources/SpectoMobileShared` hold the iPhone, iPad and Apple Watch apps. They are Xcode targets that compile `Models`, `Services/API`, `Services/Auth`, `Services/WebKit`, `ViewModels/YouTube` and the YouTube player from the tree above into their own module; see [mobile.md](mobile.md) and [ADR-0078](adr/0078-iphone-ipad-and-apple-watch.md).
+
 ## Service Protocols
 
 All major services have protocol definitions for testability:
 
 ```swift
-// Sources/Specto/Services/Protocols.swift
+// Sources/Specto/Services/API/YTMusicClientProtocol.swift
 protocol YTMusicClientProtocol: Sendable { ... }
+
+// Sources/Specto/Services/Protocols.swift
+protocol WebKitManagerProtocol { ... }
 protocol AuthServiceProtocol { ... }
+
+// Sources/Specto/Services/Player/PlayerServiceProtocol.swift
 protocol PlayerServiceProtocol { ... }
 
 // Sources/Specto/Services/YouTubeProtocols.swift

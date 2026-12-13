@@ -28,7 +28,7 @@ final class YouTubeWatchWebView {
 
     private(set) var webView: WKWebView?
     weak var webKitManager: WebKitManager?
-    private weak var currentContainer: NSView?
+    private weak var currentContainer: PlatformView?
     private var usesCookieFreeDataStore: Bool?
     var currentVideoId: String?
     var coordinator: Coordinator?
@@ -109,7 +109,11 @@ final class YouTubeWatchWebView {
 
         let newWebView = ScrollForwardingWebView(frame: .zero, configuration: configuration)
         newWebView.navigationDelegate = self.coordinator
-        newWebView.customUserAgent = WebKitManager.userAgent
+        // iPhone and iPad get the desktop page through WebKit's desktop mode instead
+        // (`WebKitManager.applyDesktopClassBrowsing`), which a custom user agent would override.
+        #if os(macOS)
+            newWebView.customUserAgent = WebKitManager.userAgent
+        #endif
         self.webKitManager = webKitManager
         webKitManager.registerExtensionHostWebView(newWebView, role: .youtubeWatch)
 
@@ -129,13 +133,15 @@ final class YouTubeWatchWebView {
 
     /// Ensures the WebView fills the given container (reparenting if needed).
     func ensureInHierarchy(
-        container: NSView,
+        container: PlatformView,
         expectedVideoId: String? = nil,
         selectedVideoId: String? = nil
     ) {
         guard let webView else { return }
-        let previousSize = webView.frame.size
-        let isMoving = webView.superview !== container
+        #if os(macOS)
+            let previousSize = webView.frame.size
+            let isMoving = webView.superview !== container
+        #endif
         guard YouTubeWatchSurfaceAttachment.claim(
             surface: webView,
             in: container,
@@ -144,32 +150,34 @@ final class YouTubeWatchWebView {
         ) else { return }
         self.currentContainer = container
         self.webKitManager?.extensionHostWebViewDidBecomeActive(webView)
-        webView.translatesAutoresizingMaskIntoConstraints = true
-        webView.frame = container.bounds
-        webView.autoresizingMask = [.width, .height]
-        if isMoving,
-           let container = container as? YouTubeWatchContainerView,
-           YouTubeWatchContainerView.needsRedrawCover(from: previousSize, to: container.bounds.size)
-        {
-            container.coverUntilRedrawn(webView) { redrawn in
-                Self.waitForRedraw(of: webView, then: redrawn)
+        webView.fill(container)
+        #if os(macOS)
+            if isMoving,
+               let container = container as? YouTubeWatchContainerView,
+               YouTubeWatchContainerView.needsRedrawCover(from: previousSize, to: container.bounds.size)
+            {
+                container.coverUntilRedrawn(webView) { redrawn in
+                    Self.waitForRedraw(of: webView, then: redrawn)
+                }
             }
-        }
+        #endif
     }
 
-    /// Calls `redrawn` once the page has drawn a frame since now: the size
-    /// change reaches the page before this script does, and two animation
-    /// frames later it has been drawn at the new size.
-    private static func waitForRedraw(of webView: WKWebView, then redrawn: @escaping @MainActor () -> Void) {
-        webView.callAsyncJavaScript(
-            "await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))",
-            arguments: [:],
-            in: nil,
-            in: .defaultClient
-        ) { _ in
-            redrawn()
+    #if os(macOS)
+        /// Calls `redrawn` once the page has drawn a frame since now: the size
+        /// change reaches the page before this script does, and two animation
+        /// frames later it has been drawn at the new size.
+        private static func waitForRedraw(of webView: WKWebView, then redrawn: @escaping @MainActor () -> Void) {
+            webView.callAsyncJavaScript(
+                "await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))",
+                arguments: [:],
+                in: nil,
+                in: .defaultClient
+            ) { _ in
+                redrawn()
+            }
         }
-    }
+    #endif
 
     /// Loads a watch page for the given video, skipping if it is already current.
     func loadVideo(videoId: String) {
@@ -890,6 +898,15 @@ extension YouTubeWatchWebView {
             forMainFrameOnly: true
         )
         contentController.addUserScript(fullscreenRedirect)
+
+        #if os(iOS)
+            // An iPhone plays a video inside the page only when its element says `playsinline`.
+            contentController.addUserScript(WKUserScript(
+                source: Self.inlinePlaybackScript,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true
+            ))
+        #endif
 
         let observer = WKUserScript(
             source: Self.observerScript,

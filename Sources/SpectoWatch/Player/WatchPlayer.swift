@@ -1,0 +1,267 @@
+import AVFoundation
+import MediaPlayer
+import Observation
+import os
+
+/// Plays a video's sound on the Watch itself.
+///
+/// The other apps play in a web view. The Watch has none, so it plays the HLS stream that
+/// `YouTubeStreamResolver` finds with `AVPlayer`: the sound-only playlist, so no picture is
+/// downloaded. The system's Now Playing screen (`NowPlayingView`) is its controls: play, pause,
+/// skip, the Digital Crown for volume, and the output picker.
+@MainActor
+@Observable
+final class WatchPlayer {
+    enum State: Equatable {
+        case idle
+        case loading
+        case playing
+        case paused
+        /// `reason` is YouTube's own sentence when it gave one.
+        case failed(reason: String?)
+    }
+
+    private(set) var state: State = .idle
+
+    /// The video being played, loaded or failed on.
+    private(set) var video: YouTubeVideo?
+
+    @ObservationIgnored private let resolver: YouTubeStreamResolver
+    @ObservationIgnored private let player = AVPlayer()
+    @ObservationIgnored private var stream: YouTubeDirectStream?
+    @ObservationIgnored private var loadTask: Task<Void, Never>?
+    @ObservationIgnored private var timeControlObservation: NSKeyValueObservation?
+    @ObservationIgnored private var itemObservation: NSKeyValueObservation?
+    @ObservationIgnored private var endObserver: (any NSObjectProtocol)?
+    @ObservationIgnored private let logger = DiagnosticsLogger.player
+
+    private static let skipInterval: TimeInterval = 15
+
+    init(resolver: YouTubeStreamResolver = YouTubeStreamResolver()) {
+        self.resolver = resolver
+        #if DEBUG
+            // A simulator plays through the Mac's speakers; `-SpectoMuted YES` keeps a test run silent.
+            self.player.isMuted = UserDefaults.standard.bool(forKey: "SpectoMuted")
+        #endif
+        self.timeControlObservation = self.player.observe(\.timeControlStatus) { [weak self] _, _ in
+            Task { @MainActor in
+                self?.playerStateChanged()
+            }
+        }
+        self.endObserver = NotificationCenter.default.addObserver(
+            forName: AVPlayerItem.didPlayToEndTimeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.playbackEnded()
+            }
+        }
+        self.registerRemoteCommands()
+    }
+
+    // MARK: Commands
+
+    /// Whether `video` is the one loaded here.
+    func isCurrent(_ video: YouTubeVideo) -> Bool {
+        self.video?.videoId == video.videoId
+    }
+
+    func play(_ video: YouTubeVideo) {
+        if self.isCurrent(video), self.state == .paused || self.state == .playing {
+            self.resume()
+            return
+        }
+        self.loadTask?.cancel()
+        self.player.replaceCurrentItem(with: nil)
+        self.video = video
+        self.stream = nil
+        self.state = .loading
+        self.logger.info("Watch player: finding a stream")
+        let language = SettingsManager.shared.contentLanguage.apiLanguageCode
+        self.loadTask = Task { [weak self, resolver] in
+            do {
+                let stream = try await resolver.resolve(videoId: video.videoId, language: language)
+                guard !Task.isCancelled, let self, self.isCurrent(video) else { return }
+                self.logger.info("Watch player: stream found, \(stream.audioPlaylists.count) sound-only playlists; asking for an audio output")
+                try await self.activateAudioSession()
+                guard !Task.isCancelled, self.isCurrent(video) else { return }
+                self.logger.info("Watch player: starting")
+                self.start(stream)
+            } catch is CancellationError {
+                // A newer video took over.
+            } catch {
+                guard let self, self.isCurrent(video) else { return }
+                self.fail(with: error)
+            }
+        }
+    }
+
+    func resume() {
+        guard self.player.currentItem != nil else { return }
+        self.player.play()
+    }
+
+    func pause() {
+        self.player.pause()
+    }
+
+    func togglePlayPause() {
+        if self.player.timeControlStatus == .paused {
+            self.resume()
+        } else {
+            self.pause()
+        }
+    }
+
+    func skip(by seconds: TimeInterval) {
+        guard let item = self.player.currentItem else { return }
+        var target = self.player.currentTime().seconds + seconds
+        if let duration = self.stream?.duration {
+            target = min(target, duration)
+        }
+        self.seek(to: max(target, 0), in: item)
+    }
+
+    func stop() {
+        self.loadTask?.cancel()
+        self.player.replaceCurrentItem(with: nil)
+        self.video = nil
+        self.stream = nil
+        self.state = .idle
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    // MARK: Playback
+
+    /// Long-form audio is what lets the Watch keep playing with the screen off. Activating asks
+    /// for headphones or a speaker when none is connected.
+    private func activateAudioSession() async throws {
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.playback, mode: .default, policy: .longFormAudio, options: [])
+        guard try await session.activate(options: []) else {
+            throw YTMusicError.playbackError(message: "No audio output was chosen")
+        }
+    }
+
+    private func start(_ stream: YouTubeDirectStream) {
+        self.stream = stream
+        let language = SettingsManager.shared.contentLanguage.languageCode
+        let item = AVPlayerItem(url: stream.audioURL(preferring: language))
+        self.itemObservation = item.observe(\.status) { [weak self] item, _ in
+            let failure = item.status == .failed ? item.error : nil
+            Task { @MainActor in
+                if let failure {
+                    self?.fail(with: failure)
+                }
+            }
+        }
+        self.player.replaceCurrentItem(with: item)
+        self.player.play()
+        self.publishNowPlaying()
+    }
+
+    private func fail(with error: any Error) {
+        self.logger.error("Watch playback failed: \(error.localizedDescription)")
+        self.player.replaceCurrentItem(with: nil)
+        if case let YouTubeDirectStreamError.notPlayable(reason) = error {
+            self.state = .failed(reason: reason)
+        } else {
+            self.state = .failed(reason: nil)
+        }
+    }
+
+    private func playerStateChanged() {
+        guard self.player.currentItem != nil else { return }
+        let newState: State = switch self.player.timeControlStatus {
+        case .playing: .playing
+        case .paused: .paused
+        case .waitingToPlayAtSpecifiedRate: .loading
+        @unknown default: self.state
+        }
+        if newState != self.state {
+            self.logger.info("Watch player: \(String(describing: newState), privacy: .public)")
+            self.state = newState
+        }
+        self.publishNowPlaying()
+    }
+
+    private func playbackEnded() {
+        guard self.player.currentItem != nil else { return }
+        self.state = .paused
+        self.publishNowPlaying()
+    }
+
+    private func seek(to seconds: TimeInterval, in item: AVPlayerItem) {
+        let time = CMTime(seconds: seconds, preferredTimescale: 600)
+        // AVFoundation raises an exception over a seek with a completion handler on an item
+        // that isn't ready to play yet, and Now Playing's buttons are there from the start.
+        guard item.status == .readyToPlay else {
+            self.player.seek(to: time)
+            return
+        }
+        self.player.seek(to: time) { [weak self] _ in
+            Task { @MainActor in
+                self?.publishNowPlaying()
+            }
+        }
+    }
+
+    // MARK: Now Playing
+
+    private func publishNowPlaying() {
+        guard let video = self.video, self.player.currentItem != nil else { return }
+        var info: [String: Any] = [
+            MPMediaItemPropertyTitle: self.stream?.title ?? video.title,
+            MPNowPlayingInfoPropertyPlaybackRate: self.player.timeControlStatus == .playing ? 1.0 : 0.0,
+            MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
+        ]
+        if let channel = self.stream?.channelName ?? video.channelName {
+            info[MPMediaItemPropertyArtist] = channel
+        }
+        let elapsed = self.player.currentTime().seconds
+        if elapsed.isFinite {
+            info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = elapsed
+        }
+        if let duration = self.stream?.duration {
+            info[MPMediaItemPropertyPlaybackDuration] = duration
+        }
+        if self.stream?.isLive == true {
+            info[MPNowPlayingInfoPropertyIsLiveStream] = true
+        }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+    }
+
+    private func registerRemoteCommands() {
+        let center = MPRemoteCommandCenter.shared()
+        func run(_ action: @escaping @MainActor (WatchPlayer) -> Void) -> (MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus {
+            { [weak self] _ in
+                Task { @MainActor in
+                    if let self {
+                        action(self)
+                    }
+                }
+                return .success
+            }
+        }
+        center.playCommand.addTarget(handler: run { $0.resume() })
+        center.pauseCommand.addTarget(handler: run { $0.pause() })
+        center.togglePlayPauseCommand.addTarget(handler: run { $0.togglePlayPause() })
+        center.skipForwardCommand.preferredIntervals = [NSNumber(value: Self.skipInterval)]
+        center.skipForwardCommand.addTarget(handler: run { $0.skip(by: Self.skipInterval) })
+        center.skipBackwardCommand.preferredIntervals = [NSNumber(value: Self.skipInterval)]
+        center.skipBackwardCommand.addTarget(handler: run { $0.skip(by: -Self.skipInterval) })
+        center.changePlaybackPositionCommand.addTarget { [weak self] event in
+            guard let position = (event as? MPChangePlaybackPositionCommandEvent)?.positionTime else {
+                return .commandFailed
+            }
+            Task { @MainActor in
+                if let self, let item = self.player.currentItem {
+                    self.seek(to: position, in: item)
+                }
+            }
+            return .success
+        }
+    }
+}

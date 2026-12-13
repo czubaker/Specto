@@ -63,6 +63,13 @@ final class YouTubeLyricsViewModel {
     /// The step of the panel's Earlier and Later buttons.
     static let offsetStep: TimeInterval = 0.5
 
+    /// An offset as the panel shows it: "+1.5 s", "−0.5 s", "0 s".
+    static func offsetText(_ offset: TimeInterval) -> String {
+        let value = abs(offset).formatted(.number.precision(.fractionLength(0 ... 1)))
+        let sign = offset > 0 ? "+" : offset < 0 ? "−" : ""
+        return String(localized: "\(sign)\(value) s")
+    }
+
     /// Moves the lines later (positive) or earlier, within a minute.
     func adjustOffset(by delta: TimeInterval) {
         self.setOffset(self.offset + delta)

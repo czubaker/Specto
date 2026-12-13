@@ -134,6 +134,25 @@ struct AddonInstallerTests {
         #expect(manifest == "{\"name\": \"Test\"}")
     }
 
+    @Test("A zip unpacks into a folder under /private, where an iPhone's temporary folder is")
+    func unpacksUnderPrivate() throws {
+        let directory = try self.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let archive = try Self.makeAddonArchive(in: directory)
+
+        // The Mac's temporary folder is /var/folders/…, which is /private/var/folders/…:
+        // the same folder, named the way an iPhone names its own.
+        let plainPath = directory.appendingPathComponent("unpacked", isDirectory: true).path
+        let privatePath = plainPath.hasPrefix("/private/") ? plainPath : "/private" + plainPath
+        let destination = URL(fileURLWithPath: privatePath, isDirectory: true)
+        try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
+        try #require(FileManager.default.fileExists(atPath: destination.path))
+
+        try AddonArchive.extract(archive, to: destination)
+        #expect(FileManager.default.fileExists(atPath: destination.appendingPathComponent("SponsorBlock/manifest.json").path))
+        #expect(AddonInstaller.containsOnlyPlainItems(destination))
+    }
+
     @Test("An archive with no entries, or one that isn't a zip, is refused")
     func refusesEmptyArchives() async throws {
         let directory = try self.makeTemporaryDirectory()
@@ -304,7 +323,7 @@ struct AddonInstallerTests {
 
     private static func temporaryAddonItems() -> Set<String> {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: FileManager.default.temporaryDirectory.path)) ?? []
-        return Set(names.filter { $0.hasPrefix("addon-") })
+        return Set(names.filter { $0.hasPrefix(AddonInstaller.temporaryItemPrefix) })
     }
 }
 

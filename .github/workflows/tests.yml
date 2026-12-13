@@ -15,6 +15,8 @@ on:
       - "Sources/**"
       - "Scripts/**"
       - "Tests/**"
+      - "Config/**"
+      - "SpectoMobile.xcodeproj/**"
       - ".swiftformat"
       - ".github/workflows/tests.yml"
   pull_request:
@@ -27,6 +29,8 @@ on:
       - "Sources/**"
       - "Scripts/**"
       - "Tests/**"
+      - "Config/**"
+      - "SpectoMobile.xcodeproj/**"
       - ".swiftformat"
       - ".github/workflows/tests.yml"
   workflow_dispatch:
@@ -37,7 +41,8 @@ on:
 jobs:
   macos_unit_tests:
     name: macOS Unit Tests (${{ matrix.os }})
-    timeout-minutes: 20
+    # About 13 minutes of tests, and on macOS 26 a cold build of the iPhone and Watch apps.
+    timeout-minutes: 30
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -115,6 +120,15 @@ jobs:
         # WebView. Serialize both runners so another suite cannot invalidate
         # a test's document generation while its bridge events are queued.
         run: swift test -q --skip SpectoUITests --disable-xctest --no-parallel
+
+      # The iPhone, iPad and Watch apps compile part of the Mac app's sources
+      # (ADR-0078), so a change to the Mac app can break them. A compile for
+      # the simulator, on this job's runner rather than one of its own: pull
+      # requests wait for only one macOS runner (ADR-0065). The script first
+      # checks that SpectoMobile.xcodeproj matches its generator.
+      - name: Build the iPhone, iPad and Watch apps
+        if: matrix.os == 'macos-26'
+        run: Scripts/build-mobile.sh
 
   macos_ui_tests:
     name: macOS UI Tests (${{ matrix.os }})

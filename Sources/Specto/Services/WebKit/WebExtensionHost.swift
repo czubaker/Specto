@@ -1,4 +1,8 @@
-import AppKit
+#if os(macOS)
+    import AppKit
+#else
+    import UIKit
+#endif
 import Foundation
 import os
 import WebKit
@@ -35,6 +39,9 @@ enum WebExtensionHostedWebViewRole: String {
         private var tabsByWebViewID: [ObjectIdentifier: SpectoWebExtensionTab] = [:]
         private weak var activeTab: SpectoWebExtensionTab?
         private var didOpenWindow = false
+        /// Set once the window was shown without a player (`presentWindow()`); it then stays
+        /// open when the last player goes.
+        private var keepsWindowOpen = false
 
         init(controller: WKWebExtensionController, logger: Logger = DiagnosticsLogger.extensions) {
             self.controller = controller
@@ -46,12 +53,30 @@ enum WebExtensionHostedWebViewRole: String {
         }
 
         var openWindows: [any WKWebExtensionWindow] {
-            guard !self.tabsByRole.isEmpty else { return [] }
+            guard self.didOpenWindow else { return [] }
             return [self.window]
         }
 
         var focusedWindow: (any WKWebExtensionWindow)? {
-            self.tabsByRole.isEmpty ? nil : self.window
+            self.didOpenWindow ? self.window : nil
+        }
+
+        /// Shows extensions Specto's window before any player exists, and says it has focus.
+        ///
+        /// An extension may wait for a window before it finishes setting up. uBlock Origin
+        /// Lite's Safari build reloads all its blocking rules the first time a window gains
+        /// focus (its workaround for webkit.org/b/300236). WebKit takes the file it built
+        /// for them before when they have not changed (`WebExtensionAddress`); when they
+        /// have, after an update, it builds the file again, a minute and more in a simulator.
+        /// Shown when extensions load, the window gets that over with before the first video
+        /// instead of during it.
+        func presentWindow() {
+            self.keepsWindowOpen = true
+            guard self.didOpenWindow else {
+                self.openWindowIfNeeded()
+                return
+            }
+            self.controller.didFocusWindow(self.window)
         }
 
         @discardableResult
@@ -113,7 +138,7 @@ enum WebExtensionHostedWebViewRole: String {
                 self.window.activeTab = nil
                 self.controller.didDeselectTabs([tab])
             }
-            let windowWillClose = self.tabsByRole.isEmpty
+            let windowWillClose = self.tabsByRole.isEmpty && !self.keepsWindowOpen
             self.tabsByWebViewID = self.tabsByWebViewID.filter { $0.value !== tab }
             self.window.remove(tab)
             self.controller.didCloseTab(tab, windowIsClosing: windowWillClose)
@@ -157,7 +182,14 @@ enum WebExtensionHostedWebViewRole: String {
 
         private func activate(_ tab: SpectoWebExtensionTab) {
             guard self.activeTab !== tab else {
-                self.controller.didFocusWindow(self.window)
+                // On iPhone and iPad: already the active tab, in a window that has focus since it
+                // opened, so there is nothing new to tell. Telling it again is an event of its own
+                // for extensions, one that wakes their background page, and the video's view says
+                // it became active every time it moves between its page and the mini player. The
+                // Mac tells it again, as it always has.
+                #if os(macOS)
+                    self.controller.didFocusWindow(self.window)
+                #endif
                 return
             }
 
@@ -270,44 +302,73 @@ enum WebExtensionHostedWebViewRole: String {
             .normal
         }
 
-        func windowState(for _: WKWebExtensionContext) -> WKWebExtension.WindowState {
-            guard let nsWindow = self.representativeNSWindow else { return .normal }
-            if nsWindow.styleMask.contains(.fullScreen) {
-                return .fullscreen
-            }
-            if nsWindow.isMiniaturized {
-                return .minimized
-            }
-            if nsWindow.isZoomed {
-                return .maximized
-            }
-            return .normal
-        }
-
         func isPrivate(for _: WKWebExtensionContext) -> Bool {
             false
         }
 
-        func screenFrame(for _: WKWebExtensionContext) -> CGRect {
-            self.representativeNSWindow?.screen?.frame ?? NSScreen.main?.frame ?? .null
-        }
-
-        func frame(for _: WKWebExtensionContext) -> CGRect {
-            self.representativeNSWindow?.frame ?? .null
-        }
-
-        func focus(for _: WKWebExtensionContext, completionHandler: @escaping (Error?) -> Void) {
-            self.representativeNSWindow?.makeKeyAndOrderFront(nil)
-            completionHandler(nil)
-        }
-
-        private var representativeNSWindow: NSWindow? {
-            for tab in self.tabs {
-                if let window = tab.webView?.window {
-                    return window
+        #if os(macOS)
+            func windowState(for _: WKWebExtensionContext) -> WKWebExtension.WindowState {
+                guard let nsWindow = self.representativeNSWindow else { return .normal }
+                if nsWindow.styleMask.contains(.fullScreen) {
+                    return .fullscreen
                 }
+                if nsWindow.isMiniaturized {
+                    return .minimized
+                }
+                if nsWindow.isZoomed {
+                    return .maximized
+                }
+                return .normal
             }
-            return nil
-        }
+
+            func screenFrame(for _: WKWebExtensionContext) -> CGRect {
+                self.representativeNSWindow?.screen?.frame ?? NSScreen.main?.frame ?? .null
+            }
+
+            func frame(for _: WKWebExtensionContext) -> CGRect {
+                self.representativeNSWindow?.frame ?? .null
+            }
+
+            func focus(for _: WKWebExtensionContext, completionHandler: @escaping (Error?) -> Void) {
+                self.representativeNSWindow?.makeKeyAndOrderFront(nil)
+                completionHandler(nil)
+            }
+
+            private var representativeNSWindow: NSWindow? {
+                for tab in self.tabs {
+                    if let window = tab.webView?.window {
+                        return window
+                    }
+                }
+                return nil
+            }
+        #else
+            /// An iPhone or iPad window is always a whole scene: nothing to minimize or zoom.
+            func windowState(for _: WKWebExtensionContext) -> WKWebExtension.WindowState {
+                .normal
+            }
+
+            func screenFrame(for _: WKWebExtensionContext) -> CGRect {
+                self.representativeWindow?.windowScene?.screen.bounds ?? .null
+            }
+
+            func frame(for _: WKWebExtensionContext) -> CGRect {
+                self.representativeWindow?.frame ?? .null
+            }
+
+            func focus(for _: WKWebExtensionContext, completionHandler: @escaping (Error?) -> Void) {
+                self.representativeWindow?.makeKey()
+                completionHandler(nil)
+            }
+
+            private var representativeWindow: UIWindow? {
+                for tab in self.tabs {
+                    if let window = tab.webView?.window {
+                        return window
+                    }
+                }
+                return nil
+            }
+        #endif
     }
 #endif

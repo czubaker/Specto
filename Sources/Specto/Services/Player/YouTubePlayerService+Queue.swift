@@ -41,19 +41,29 @@ extension YouTubePlayerService {
         self.advance(to: video)
     }
 
-    /// Plays the queue's first video now (Next). Returns whether there was one.
+    /// Plays the queue's first video now (Next). Returns whether there was one,
+    /// or whether the playback controller played something in its place
+    /// (`takesOverSkipForward`).
     func advanceToQueuedVideo() -> Bool {
-        guard let next = self.videoQueue.first else { return false }
+        guard let next = self.videoQueue.first else {
+            return self.playbackController.takesOverSkipForward()
+        }
         self.advance(to: next)
         return true
     }
 
     /// After `videoId` played to its end, plays the queue's first video, a
-    /// moment later so the finish settles first. Returns whether it will.
+    /// moment later so the finish settles first (`queueAdvanceDelay`).
+    /// Returns whether it will, or whether the playback controller has said
+    /// what follows in the queue's place (`takesOverAfterFinish`).
     func playQueueAfterFinish(of videoId: String?) -> Bool {
+        if let finished = videoId ?? self.currentVideo?.videoId, self.playbackController.takesOverAfterFinish(of: finished) {
+            return true
+        }
         guard let next = self.videoQueue.first else { return false }
+        let delay = self.queueAdvanceDelay
         Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(600))
+            try? await Task.sleep(for: delay)
             guard let self, self.currentVideo?.videoId == videoId, !self.isPlaying,
                   self.videoQueue.first?.videoId == next.videoId
             else { return }

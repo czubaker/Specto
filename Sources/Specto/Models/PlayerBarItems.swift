@@ -315,11 +315,13 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
         ]
     }
 
-    /// Whether Close Video shows: wherever the video plays but its watch page,
-    /// where leaving the page is how it stops or shrinks.
-    static func showsCloseVideo(surfaceLocation: YouTubePlayerService.SurfaceLocation) -> Bool {
-        surfaceLocation != .inline
-    }
+    #if !os(watchOS)
+        /// Whether Close Video shows: wherever the video plays but its watch page,
+        /// where leaving the page is how it stops or shrinks. (The Watch has no such player.)
+        static func showsCloseVideo(surfaceLocation: YouTubePlayerService.SurfaceLocation) -> Bool {
+            surfaceLocation != .inline
+        }
+    #endif
 
     /// Whether the item is a details block whose two lines the user picks.
     var hasDetailLines: Bool {

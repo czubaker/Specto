@@ -16,7 +16,14 @@ Safari build from its GitHub releases, accepts it only at the size and SHA-256
 digest the release lists, and then asks you to review what it can access, as
 for any extension. It loads at the next launch. **Remove** deletes its files and
 the data it stored; with nothing else added, Specto's extension storage is gone
-too. To update an addon, remove it and install it again.
+too.
+
+An installed addon keeps itself up to date: once a day Specto asks the project on
+GitHub for a new release, downloads and verifies it like an install, and uses it
+from the next time the app starts. If a new release asks for other access than you
+approved, it waits for your review in Settings and the approved version keeps
+running. **Update Automatically** in Settings turns this off; then removing an
+addon and installing it again is how it gets a newer release.
 
 Addons work inside the video player: SponsorBlock skips in the player, but its
 segments don't show on Specto's own progress bar.

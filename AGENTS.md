@@ -4,6 +4,8 @@ Guidance for AI coding agents working in this repository.
 
 Specto is a native macOS client for YouTube Music and YouTube, written in Swift 6 and SwiftUI. The deployment target is macOS 15.4, with macOS 26 features such as Liquid Glass layered on top. Write idiomatic SwiftUI and Swift Concurrency code that follows Apple's Human Interface Guidelines.
 
+Specto also has an iPhone and iPad app and an Apple Watch app in this repository (iOS 26.1, watchOS 26). They compile part of the Mac app's sources next to their own; see [iPhone, iPad and Apple Watch](#iphone-ipad-and-apple-watch).
+
 ## Rules
 
 - **Keep real credentials out of everything.** Cookies, SAPISID values, auth tokens, and API keys must not appear in code, comments, logs, docs, test fixtures, or your output. Use placeholders such as `"REDACTED"`, `"mock-token"`, or `"test-cookie"`. The repo is public and the app holds signed-in Google sessions, so a leaked value compromises a real account.
@@ -32,6 +34,8 @@ swiftlint --strict && swiftformat .      # Lint & format
 
 A code change is done when these pass for the code you touched. Stay CLI-first; use Xcode or `xcodebuild` only for UI tests, runtime debugging, screenshots, or scheme-specific investigation.
 
+A change under `Sources/SpectoMobile*`, `Sources/SpectoWatch`, or in a folder of `Sources/Specto` that the mobile apps compile, also has to pass `Scripts/build-mobile.sh`.
+
 CI pins the SwiftFormat version in `.github/workflows/tests.yml`; format with that version, since newer releases can rewrite unrelated files.
 
 Pull requests run only SwiftLint, SwiftFormat and the macOS 26 unit tests in CI; `main` runs the full matrix, with the UI tests and macOS 15 (ADR-0065). Before merging UI-heavy or macOS 15-sensitive work, run the full matrix on the branch with `gh workflow run tests.yml --ref <branch>`.
@@ -54,6 +58,26 @@ Project rules that differ from standard Swift/SwiftUI conventions and aren't mec
 - Use `.task` instead of `.onAppear { Task { } }`.
 
 `swiftlint --strict` enforces the mechanically checkable bans (`print()`, `DispatchQueue`, `NavigationView`, `foregroundColor`, `cornerRadius`, `contentMargins`) and names the replacement in each message; see `.swiftlint.yml`.
+
+## iPhone, iPad and Apple Watch
+
+The mobile apps are Xcode targets in `SpectoMobile.xcodeproj` that compile the Mac app's data layer and YouTube player directly, with no library module between them ([ADR-0078](docs/adr/0078-iphone-ipad-and-apple-watch.md), [docs/mobile.md](docs/mobile.md)).
+
+```bash
+Scripts/build-mobile.sh                # iPhone and iPad app with the Watch app inside; simulator, no signing
+Scripts/build-mobile.sh SpectoWatch    # the Watch app alone
+python3 Scripts/generate-mobile-project.py   # rewrite SpectoMobile.xcodeproj after changing its lists
+```
+
+- **`Models`, `Services/API`, `Services/Auth`, `Services/WebKit`, `Services/Lyrics`, `Services/Library`, `ViewModels/YouTube`, `Utilities` and the YouTube player files are shared.** A new file there is compiled for iOS, and most of them for watchOS, without anyone listing it. Keep AppKit out of them, or behind `#if os(macOS)`; `PlatformImage` and `PlatformView` name the image and view types of each platform. A file that can only ever be the Mac's goes in a `leave_out` list in `Scripts/generate-mobile-project.py`, with the reason.
+- **A change to shared code keeps the Mac app as it is.** The Mac is the app people use every day: behaviour meant for iPhone, iPad or the Watch goes behind `#if os(iOS)` (or `os(watchOS)`), and no Mac feature is dropped to make a mobile app compile.
+- **Don't edit `SpectoMobile.xcodeproj` by hand.** Change the lists in the script and run it; CI fails when the two differ.
+- **A name can be a different type per platform.** `SettingsManager`, `HapticService`, `PackageResourceLookup` and, on the Watch, `AuthService` and `WebKitManager` have small mobile files of the same name. A shared file that starts using a member they lack breaks that platform's build: add the member to the stand-in.
+- **The Watch has no WebKit.** It signs in with the session the iPhone sends it (`Sources/SpectoMobileShared/Link`) and calls YouTube itself. A `LinkedSession` is the user's Google session: never log it. It plays sound with `AVPlayer` from the stream `YouTubeStreamResolver` finds; check that stream with `swift run api-explorer streams <videoId>` before changing how it is requested or parsed.
+- **A web view on iPhone or iPad never sets `customUserAgent`.** It gets YouTube's desktop page through WebKit's desktop mode (`WebKitManager.applyDesktopClassBrowsing`). A user agent string alone leaves `navigator.platform` saying "iPhone", and YouTube stops the stream about a minute in.
+- **Mobile strings go in the Mac's catalog**, under the rules below.
+- **The iPhone and iPad app has two players behind `YouTubePlayerService`**: the Mac's web player for most videos, and its own (`AVPlayer` on an HLS stream) where YouTube lists a manifest. `MobilePlaybackController` picks. A feature has to work in both, or say which one it is for; `PlayerOverlay` is the controls of both. YouTube serves a video's separate files only for their first megabytes without its attestation token, so don't build playback on them ([ADR-0078](docs/adr/0078-iphone-ipad-and-apple-watch.md)).
+- The iPhone app runs on its maintainer's iPhone, signed in; the iPad app has started on a real iPad Air 3 and the Watch app on a real Watch, and beyond starting both have run only in the simulators, signed out (ADR-0078 lists what has been checked). Say so when a change to them can't be checked beyond that. `-SpectoMuted YES` on launch keeps a simulator run silent ([docs/mobile.md](docs/mobile.md) lists the other debug launch arguments).
 
 ## Localization
 

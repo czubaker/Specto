@@ -1,0 +1,281 @@
+import SwiftUI
+
+// MARK: - VideoCard
+
+/// A video in a feed: its thumbnail over its title, channel and numbers. Tapping opens its page.
+struct VideoCard: View {
+    @Environment(AppRouter.self) private var router
+
+    let video: YouTubeVideo
+    /// Sends "Not interested" and the like for this card, on the pages that can take it away.
+    var sendFeedback: ((YouTubeFeedbackAction) -> Void)?
+    /// In a row that scrolls sideways: every card is as high as the next (`VideoCaption`).
+    var keepsCaptionHeight = false
+
+    var body: some View {
+        Button {
+            self.router.open(video: self.video)
+        } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                VideoThumbnail(video: self.video)
+                VideoCaption(video: self.video, keepsHeight: self.keepsCaptionHeight)
+                    .padding(.horizontal, 2)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.pressable)
+        .contextMenu {
+            VideoMenuItems(video: self.video, sendFeedback: self.sendFeedback)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+// MARK: - VideoRow
+
+/// A video in a list: a small thumbnail beside its title, as in Related or a playlist.
+struct VideoRow: View {
+    @Environment(AppRouter.self) private var router
+
+    let video: YouTubeVideo
+    /// Takes the video off the list it is in, where the account may.
+    var removal: VideoRemoval?
+
+    var body: some View {
+        Button {
+            self.router.open(video: self.video)
+        } label: {
+            HStack(alignment: .top, spacing: 12) {
+                VideoThumbnail(video: self.video, cornerRadius: 10)
+                    .frame(width: 160)
+                VideoCaption(video: self.video, titleFont: .subheadline.weight(.medium))
+                Spacer(minLength: 0)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.pressableRow)
+        .contextMenu {
+            VideoMenuItems(video: self.video, removal: self.removal)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+// MARK: - VideoRemoval
+
+/// "Remove from Watch Later", "Remove from Playlist": what a video's menu says and does on a
+/// list the account can take it off.
+struct VideoRemoval {
+    let title: String
+    let action: () -> Void
+}
+
+// MARK: - VideoThumbnail
+
+/// A 16:9 thumbnail with the video's length, a live badge, and how much of it was watched.
+struct VideoThumbnail: View {
+    let video: YouTubeVideo
+    var cornerRadius: CGFloat = 14
+
+    var body: some View {
+        Color.clear
+            .aspectRatio(16 / 9, contentMode: .fit)
+            .overlay {
+                RemoteImage(url: self.video.thumbnailURL, targetSize: CGSize(width: 480, height: 270))
+            }
+            .overlay(alignment: .bottomTrailing) {
+                self.badge
+                    .padding(6)
+            }
+            .overlay(alignment: .topLeading) {
+                if self.video.isMembersOnly {
+                    self.membersOnlyBadge
+                        .padding(6)
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if let watched = self.video.watchedPercent, watched > 0 {
+                    WatchedBar(fraction: Double(watched) / 100)
+                }
+            }
+            .clipShape(.rect(cornerRadius: self.cornerRadius))
+    }
+
+    /// Green, as YouTube marks a video only the channel's members can watch. Such a video
+    /// comes without a view count.
+    private var membersOnlyBadge: some View {
+        Label {
+            Text("Members only", comment: "Badge on videos only the channel's members can watch")
+        } icon: {
+            Image(systemName: "star.fill")
+                .imageScale(.small)
+        }
+        .labelStyle(.titleAndIcon)
+        .font(.caption2.weight(.semibold))
+        .padding(.horizontal, 6)
+        .padding(.vertical, 3)
+        .foregroundStyle(.white)
+        .background(Color(red: 0.18, green: 0.55, blue: 0.34), in: .rect(cornerRadius: 5))
+    }
+
+    @ViewBuilder
+    private var badge: some View {
+        if self.video.isLive {
+            Text(String(localized: "Live"))
+                .textCase(.uppercase)
+                .font(.caption2.weight(.bold))
+                .padding(.horizontal, 6)
+                .padding(.vertical, 3)
+                .foregroundStyle(.white)
+                .background(.red, in: .rect(cornerRadius: 5))
+        } else if let length = self.video.lengthText {
+            Text(length)
+                .font(.caption2.weight(.semibold))
+                .monospacedDigit()
+                .padding(.horizontal, 6)
+                .padding(.vertical, 3)
+                .foregroundStyle(.white)
+                .background(.black.opacity(0.75), in: .rect(cornerRadius: 5))
+        }
+    }
+}
+
+// MARK: - WatchedBar
+
+private struct WatchedBar: View {
+    let fraction: Double
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Rectangle().fill(.white.opacity(0.35))
+                Rectangle().fill(.red)
+                    .frame(width: proxy.size.width * min(max(self.fraction, 0), 1))
+            }
+        }
+        .frame(height: 3)
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - VideoCaption
+
+/// A video's title over "Channel · views · date".
+struct VideoCaption: View {
+    let video: YouTubeVideo
+    var titleFont: Font = .body.weight(.medium)
+    /// Takes the height of two lines of title and two of details, however short the video's
+    /// own are. A row that scrolls sideways is as high as its first card; a card after it with
+    /// more lines was pressed into that height, and its picture came out smaller than the rest.
+    var keepsHeight = false
+
+    var body: some View {
+        if self.keepsHeight {
+            // The room under the lines and not between them: the details stay under the title.
+            ZStack(alignment: .topLeading) {
+                self.room
+                self.lines
+            }
+        } else {
+            self.lines
+        }
+    }
+
+    private var lines: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(self.video.title)
+                .font(self.titleFont)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+            if !self.details.isEmpty {
+                Text(self.details)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+            }
+        }
+    }
+
+    /// Two lines of title and two of details with nothing in them: as high as a caption gets.
+    private var room: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(verbatim: " ")
+                .font(self.titleFont)
+                .lineLimit(2, reservesSpace: true)
+            Text(verbatim: " ")
+                .font(.footnote)
+                .lineLimit(2, reservesSpace: true)
+        }
+        .hidden()
+    }
+
+    private var details: String {
+        [self.video.channelName, self.video.viewCountText, self.video.publishedText]
+            .compactMap(\.self)
+            .filter { !$0.isEmpty }
+            .joined(separator: " · ")
+    }
+}
+
+// MARK: - VideoMenuItems
+
+/// What a long press on a video offers.
+struct VideoMenuItems: View {
+    @Environment(AppRouter.self) private var router
+    @Environment(YouTubePlayerService.self) private var player
+    @Environment(AuthService.self) private var authService
+
+    let video: YouTubeVideo
+    var sendFeedback: ((YouTubeFeedbackAction) -> Void)?
+    var removal: VideoRemoval?
+
+    var body: some View {
+        if self.player.currentVideo != nil {
+            Button(String(localized: "Play Next"), systemImage: "text.line.first.and.arrowtriangle.forward") {
+                self.player.playNext(self.video)
+            }
+            Button(String(localized: "Add to Queue"), systemImage: "text.line.last.and.arrowtriangle.forward") {
+                self.player.addToQueue(self.video)
+            }
+        }
+        if self.authService.hasPersonalAccount {
+            Button(String(localized: "Add to Watch Later"), systemImage: "clock") {
+                Task { await YouTubeVideoActions.shared.saveToWatchLater(self.video) }
+            }
+        }
+        if let channelId = self.video.channelId {
+            Button(String(localized: "Channel"), systemImage: "person.crop.rectangle") {
+                self.router.open(.channel(id: channelId, name: self.video.channelName))
+            }
+        }
+        // Feedback needs a signed-in account; a guest's would go nowhere.
+        if let sendFeedback = self.sendFeedback, self.authService.hasPersonalAccount, !self.video.feedbackActions.isEmpty {
+            Section {
+                ForEach(self.video.feedbackActions, id: \.kind) { action in
+                    Button(action.title, systemImage: action.systemImage) {
+                        sendFeedback(action)
+                    }
+                }
+            }
+        }
+        if let url = self.video.shareURL {
+            Section {
+                ShareLink(item: url) {
+                    Label(String(localized: "Share"), systemImage: "square.and.arrow.up")
+                }
+                Button(String(localized: "Copy Link"), systemImage: "link") {
+                    UIPasteboard.general.url = url
+                    HapticService.toggle()
+                }
+            }
+        }
+        if let removal = self.removal {
+            Section {
+                Button(removal.title, systemImage: "minus.circle", role: .destructive, action: removal.action)
+            }
+        }
+    }
+}

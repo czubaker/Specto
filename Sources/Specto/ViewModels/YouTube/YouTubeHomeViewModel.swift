@@ -30,6 +30,13 @@ final class YouTubeHomeViewModel {
     /// Whether an explicit topic-rail batch is currently loading.
     private(set) var isLoadingTopicRails = false
 
+    /// The personalized topics the Home response offered, in its order and up
+    /// to the rail cap: those whose rails are in `sections` and those still
+    /// queued. For a page that offers the topics by name (the iPhone's
+    /// category buttons) rather than as rails. The tokens are the account's
+    /// and this response's; a new Home bundle replaces them.
+    private(set) var topicChips: [YouTubeHomeChip] = []
+
     /// The most recent "Not interested" / "Don't recommend channel" dismissal,
     /// shown as a confirmation with Undo until the view clears it.
     private(set) var lastDismissal: YouTubeFeedbackDismissal?
@@ -261,6 +268,7 @@ final class YouTubeHomeViewModel {
             }
 
             let cappedChips = Array(bundle.chips.prefix(Self.topicRailCap))
+            self.topicChips = cappedChips
             let initialChips = Array(cappedChips.prefix(Self.initialTopicRailBatchSize))
             self.pendingTopicChips = Array(cappedChips.dropFirst(initialChips.count))
             self.pendingTopicChipsForceRefresh = forceRefresh && !self.pendingTopicChips.isEmpty

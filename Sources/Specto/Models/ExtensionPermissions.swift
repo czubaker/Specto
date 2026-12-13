@@ -117,6 +117,9 @@ struct ExtensionPermissionReview: Identifiable {
     let id: String
     let name: String
     let permissions: ExtensionPermissions
+    /// The review is of a downloaded update, not of the installed extension
+    /// (`ExtensionsManager.stagedUpdateReview`).
+    var isUpdate = false
 }
 
 // MARK: - ExtensionConsentError

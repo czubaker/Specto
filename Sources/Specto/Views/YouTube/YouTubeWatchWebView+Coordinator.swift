@@ -382,6 +382,24 @@ extension YouTubeWatchWebView {
             return
         }
 
+        #if os(iOS)
+            // The watch page of a signed-in viewer's short, sent to YouTube's Shorts page. It is
+            // refused as below; the iPhone app then plays the video without the account.
+            if let videoId = self.currentVideoId,
+               WebPlaybackDocumentGeneration.isShortsPage(
+                   navigationAction.request.url,
+                   playbackHost: "www.youtube.com",
+                   videoID: videoId
+               )
+            {
+                if webView.configuration.websiteDataStore.isPersistent, let player = self.coordinator?.playerService {
+                    ShortsPageRedirect.playSignedOut(videoId: videoId, player: player)
+                }
+                decisionHandler(.cancel)
+                return
+            }
+        #endif
+
         if WebPlaybackDocumentGeneration.isInternalBlankNavigation(navigationAction.request.url) {
             decisionHandler(
                 self.documentGeneration.ownsBlankNavigation(navigationAction.request.url)

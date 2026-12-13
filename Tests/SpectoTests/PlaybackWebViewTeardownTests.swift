@@ -89,4 +89,36 @@ struct PlaybackWebViewTeardownTests {
             }
         #endif
     }
+
+    @Test("Extension host keeps a window it showed before any player")
+    func extensionHostKeepsPresentedWindow() {
+        #if compiler(>=5.9)
+            if #available(macOS 15.4, *) {
+                let controller = WKWebExtensionController()
+                let host = SpectoWebExtensionHost(controller: controller)
+                #expect(host.openWindows.isEmpty)
+
+                host.presentWindow()
+                #expect(host.registeredTabCount == 0)
+                #expect(host.openWindows.count == 1)
+                #expect(host.focusedWindow != nil)
+
+                let configuration = WKWebViewConfiguration()
+                configuration.websiteDataStore = .nonPersistent()
+                configuration.webExtensionController = controller
+                let webView = WKWebView(
+                    frame: CGRect(x: 0, y: 0, width: 320, height: 180),
+                    configuration: configuration
+                )
+                let tab = host.register(webView: webView, role: .youtubeWatch)
+                host.unregister(role: .youtubeWatch)
+
+                #expect(host.registeredTabCount == 0)
+                #expect(host.openWindows.count == 1)
+                #expect(host.focusedWindow != nil)
+                #expect(tab?.webView == nil)
+                #expect(tab?.window == nil)
+            }
+        #endif
+    }
 }

@@ -1,7 +1,9 @@
 // swiftlint:disable file_length
 import Foundation
 import os
-import YouTubeAskCore
+#if canImport(YouTubeAskCore)
+    import YouTubeAskCore
+#endif
 
 // MARK: - YouTubeClient
 
@@ -664,6 +666,51 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
         let body: [String: Any] = ["channelIds": [channelId]]
         _ = try await self.request(endpoint, body: body, retry: false)
         self.cache.invalidate(matching: Self.cachePrefix)
+    }
+
+    // MARK: - Watch Reports
+
+    func beginWatchReport(videoId: String) async throws -> YouTubeWatchReport? {
+        // The cookies name the primary account. What a brand account watches is told apart
+        // by more than they say, and nothing is reported rather than to the wrong account.
+        guard self.authService.hasPersonalAccount, self.brandIdProvider?() == nil else { return nil }
+        let generation = self.authService.accountIdentityGeneration
+        let player = try await self.request("player", body: ["videoId": videoId], retry: false, authPolicy: .required)
+        try self.validateAuthIdentity(authenticated: true, generation: generation)
+        guard let report = YouTubeWatchReport(player: player, videoId: videoId, accountGeneration: generation),
+              let url = report.playbackRequestURL
+        else { return nil }
+        try await self.sendWatchReport(to: url, accountGeneration: generation)
+        return report
+    }
+
+    func finishWatchReport(_ report: YouTubeWatchReport, seconds: Double) async throws {
+        guard let url = report.watchtimeRequestURL(seconds: seconds) else { return }
+        try await self.sendWatchReport(to: url, accountGeneration: report.accountGeneration)
+    }
+
+    /// Asks for one of a watch report's addresses as YouTube's page does: a `GET` with the
+    /// account's cookies and nothing else of the sign-in.
+    private func sendWatchReport(to url: URL, accountGeneration: UInt64) async throws {
+        try self.validateAuthIdentity(authenticated: true, generation: accountGeneration)
+        guard self.brandIdProvider?() == nil else { return }
+        let headers = try await self.buildAuthHeaders()
+        try self.validateAuthIdentity(authenticated: true, generation: accountGeneration)
+
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 20
+        request.httpShouldHandleCookies = false
+        request.setValue(headers["Cookie"], forHTTPHeaderField: "Cookie")
+        request.setValue(Self.origin + "/", forHTTPHeaderField: "Referer")
+        let (_, response) = try await self.session.data(for: request, delegate: YouTubeWatchReportRedirectRefusal())
+        let statusCode = (response as? HTTPURLResponse)?.statusCode
+        // A report that is refused says nothing certain about the session, which is left alone.
+        if statusCode == 401 || statusCode == 403 {
+            throw YTMusicError.authExpired
+        }
+        guard let statusCode, (200 ... 299).contains(statusCode) else {
+            throw YTMusicError.apiError(message: "Watch report failed", code: statusCode)
+        }
     }
 
     func getTranscriptTracks(videoId: String) async throws -> [YouTubeTranscriptTrack] {

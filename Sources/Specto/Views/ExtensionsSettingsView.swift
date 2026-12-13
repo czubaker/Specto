@@ -14,6 +14,7 @@ struct ExtensionsSettingsView: View {
     @State private var permissionReview: ExtensionPermissionReview?
     @State private var isReviewingPermissions = false
     @State private var extensionError: String?
+    @AppStorage(AddonInstaller.automaticUpdatesKey) private var updatesAddonsAutomatically = true
 
     var body: some View {
         Form {
@@ -118,7 +119,11 @@ struct ExtensionsSettingsView: View {
                     self.isReviewingPermissions = true
                     defer { self.isReviewingPermissions = false }
                     do {
-                        try await self.manager.approveExtension(review)
+                        if review.isUpdate {
+                            try await self.manager.approveStagedUpdate(review)
+                        } else {
+                            try await self.manager.approveExtension(review)
+                        }
                         self.permissionReview = nil
                         self.pendingChangeDescription = "\"\(review.name)\""
                         self.showRestartAlert = true
@@ -143,12 +148,16 @@ struct ExtensionsSettingsView: View {
             ForEach(Addon.allCases) { addon in
                 self.addonRow(addon)
             }
+            Toggle(String(localized: "Update Automatically"), isOn: self.$updatesAddonsAutomatically)
         } header: {
             Text(String(localized: "Addons"))
         } footer: {
-            Text(String(localized: "Downloaded from each project's official releases only when you install them. Removing an addon deletes its files and data."))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(String(localized: "Downloaded from each project's official releases. Removing an addon deletes its files and data."))
+                Text(String(localized: "Once a day Specto asks GitHub for a new release and downloads it. It replaces the installed one the next time Specto opens."))
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
         }
     }
 
@@ -180,6 +189,12 @@ struct ExtensionsSettingsView: View {
                     Text(self.addonStatus(installed))
                         .font(.caption)
                         .foregroundStyle(installed.isEnabled ? .green : .secondary)
+                    if let pending = installed.pendingUpdate {
+                        Text(pending.statusText)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
 
@@ -201,6 +216,13 @@ struct ExtensionsSettingsView: View {
                 } else if let extensionPage = WebKitManager.shared.extensionPage(forExtensionId: installed.id) {
                     Button(String(localized: "Options…")) {
                         self.configuringExtensionPage = extensionPage
+                    }
+                }
+                if installed.pendingUpdate?.needsReview == true {
+                    Button(String(localized: "Review Update")) {
+                        Task { @MainActor in
+                            await self.reviewUpdate(id: installed.id)
+                        }
                     }
                 }
                 Button(String(localized: "Remove"), role: .destructive) {
@@ -335,6 +357,16 @@ struct ExtensionsSettingsView: View {
         defer { self.isReviewingPermissions = false }
         do {
             self.permissionReview = try await self.manager.permissionReview(id: id)
+        } catch {
+            self.extensionError = error.localizedDescription
+        }
+    }
+
+    private func reviewUpdate(id: String) async {
+        self.isReviewingPermissions = true
+        defer { self.isReviewingPermissions = false }
+        do {
+            self.permissionReview = try await self.manager.stagedUpdateReview(id: id)
         } catch {
             self.extensionError = error.localizedDescription
         }
