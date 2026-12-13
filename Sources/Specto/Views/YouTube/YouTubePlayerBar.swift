@@ -103,6 +103,13 @@ struct YouTubePlayerBar: View {
                     .compatGlass(in: .capsule)
                     .compatGlassID("youtubePlayerBar", in: self.playerNamespace)
             }
+            // As on the Mac, the bar's own menu opens Customize, so taking the gear
+            // off the bar never loses the way back to it.
+            .contextMenu {
+                Button(String(localized: "Customize Player Bar…")) {
+                    PlayerBarCustomization.shared.present(for: .video)
+                }
+            }
             #endif
         }
         .padding(.horizontal, 16)

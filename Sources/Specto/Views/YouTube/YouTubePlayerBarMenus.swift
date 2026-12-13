@@ -317,6 +317,10 @@ struct YouTubeVideoSettingsMenu: View {
         let hasLibrary = self.authService.hasLibrary
         return self.items.filter { item in
             switch item {
+            #if os(iOS)
+                // The system's AirPlay picker is a button of its own: a menu can't open it.
+                case .airPlay: false
+            #endif
             case .like, .dislike, .watchLater, .saveToPlaylist: hasLibrary
             default: YouTubePlayerBarMenu.isShown(item, player: self.player)
             }

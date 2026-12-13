@@ -328,6 +328,10 @@ private struct PlayerBarDropZone<Item: PlayerBarItemKind>: View {
             // By position: spaces can repeat.
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 PlayerBarItemChip(item: item, showsTitle: false)
+                #if os(iOS)
+                    // Placed here, but the iPad's bar can't show it here.
+                    .opacity(item.isLeftOutOnIPad(in: self.area) ? 0.35 : 1)
+                #endif
                     .overlay(alignment: .leading) {
                         if self.targetedIndex == index {
                             Capsule()
@@ -601,12 +605,8 @@ private struct PlayerBarItemChip<Item: PlayerBarItemKind>: View {
         }
         .contentShape(.rect)
         .help(self.item.title)
-        #if os(iOS)
-            // Placed on the bar, but the iPad's bar leaves it out.
-            .opacity(self.item.isLeftOutOnIPad ? 0.35 : 1)
-        #endif
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(self.item.title)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(self.item.title)
     }
 
     /// The item's symbol; a slider adds a short track after it.
@@ -672,6 +672,12 @@ extension PlayerBarArea {
         /// palette doesn't offer it, and the preview dims it where it's placed.
         var isLeftOutOnIPad: Bool {
             (self as? YouTubePlayerBarItem).map { YouTubePlayerBar.leftOutOnIPad.contains($0) } ?? false
+        }
+
+        /// Whether the iPad's bar can't show the item in `area`: a left-out item anywhere, and
+        /// AirPlay in the gear menu, which can't open the system's picker.
+        func isLeftOutOnIPad(in area: PlayerBarArea) -> Bool {
+            self.isLeftOutOnIPad || (area == .settingsMenu && (self as? YouTubePlayerBarItem) == .airPlay)
         }
     }
 
