@@ -6,8 +6,8 @@ import UIKit
 /// The Watch's "Play on iPhone", carried out here, and what came of it for the Watch to say.
 @MainActor
 enum WatchPlayRequest {
-    /// How long the video has to start before the Watch hears it didn't. The Watch waits for the
-    /// answer, and iOS gives an app it woke for the Watch only a short while to run.
+    /// How long the video has to start before the Watch hears it didn't. iOS gives an app it woke
+    /// for the Watch only a short while to run.
     static let startWait: Duration = .seconds(10)
 
     private static let logger = DiagnosticsLogger.player
@@ -15,10 +15,11 @@ enum WatchPlayRequest {
     /// Opens the video's page, and plays the video.
     ///
     /// On screen, the page starts it, as a tap on the video would. Off screen no page appears to
-    /// do that, so the video is started here, as the page would start it. iOS lets an app that
-    /// isn't on screen start playing only sometimes (when it was the last to play, as a rule);
-    /// otherwise taking the sound fails, `PlaybackSession` logs why, and the video waits on its
-    /// page until Specto is opened, where it starts.
+    /// do that, so the video is started here, in the own player where YouTube has a stream for
+    /// it: iOS doesn't let the web player start a sound off screen. It lets the own player do so
+    /// only sometimes (when Specto was the last to play, as a rule); otherwise taking the sound
+    /// fails, `PlaybackSession` logs why, and the video waits on its page until Specto is opened,
+    /// where it starts.
     static func play(videoId: String, router: AppRouter, player: YouTubePlayerService, auth: AuthService) async -> SpectoLink.PlayOutcome {
         let video = YouTubeVideo(videoId: videoId, title: YouTubePlayerService.linkPlaceholderTitle)
         let isOnScreen = UIApplication.shared.applicationState == .active
@@ -32,7 +33,10 @@ enum WatchPlayRequest {
                 player.resume()
             }
         } else if !isOnScreen {
-            player.play(video: video, usesCookieFreeDataStore: auth.shouldUseCookieFreePlaybackDataStore)
+            // The web player can't start a sound off screen; the own player gets the first try.
+            MobilePlaybackController.shared.preferringOwnPlayer {
+                player.play(video: video, usesCookieFreeDataStore: auth.shouldUseCookieFreePlaybackDataStore)
+            }
         }
 
         let started = await self.waitUntilPlaying(videoId, player: player)

@@ -13,6 +13,12 @@ struct WatchVideoDetail: View {
     /// What the iPhone said to Play on iPhone, or `nil` while waiting for it.
     @State private var phoneAnswer: PhoneLink.PlayAnswer?
     @State private var asksPhone = false
+    /// When Play on iPhone was last tapped: what the iPhone said before is about another request.
+    @State private var askedPhoneAt: Date?
+
+    /// How long the Watch waits for what came of a request the iPhone acknowledged before it
+    /// says only that the request went. The iPhone knows within about ten seconds.
+    private static let outcomeWait: Duration = .seconds(25)
     @State private var actions = YouTubeVideoActions.shared
 
     var body: some View {
@@ -60,6 +66,9 @@ struct WatchVideoDetail: View {
             if state == .playing, oldState == .loading, self.isCurrent, self.router.path.last == .video(self.video) {
                 self.router.showNowPlaying()
             }
+        }
+        .onChange(of: self.phone.playOutcomes[self.video.videoId]) {
+            self.showOutcomeIfReceived()
         }
         .task {
             if WatchDebugLaunch.autoplays, WatchDebugLaunch.videoId == self.video.videoId, self.player.video == nil {
@@ -142,6 +151,8 @@ struct WatchVideoDetail: View {
             return String(localized: "Asking your iPhone…")
         }
         return switch self.phoneAnswer {
+        // The iPhone got the request and is still at it.
+        case .acknowledged: String(localized: "Asking your iPhone…")
         case .outcome(.playing): String(localized: "Playing on your iPhone.")
         case .outcome(.waiting):
             String(localized: "Your iPhone couldn't start it in the background. It will play when you open Specto on your iPhone.")
@@ -164,17 +175,42 @@ struct WatchVideoDetail: View {
     private func playOnPhone() {
         self.asksPhone = true
         self.phoneAnswer = nil
+        let askedAt = Date()
+        self.askedPhoneAt = askedAt
         Task {
             let answer = await self.phone.playOnPhone(videoID: self.video.videoId)
-            // The wrist is told whether anything plays: the note says the rest.
-            switch answer {
-            case .outcome(.playing), .delivered:
-                HapticService.success()
-            case .outcome(.waiting), .outcome(.failed), .unreachable:
-                HapticService.error()
-            }
-            self.phoneAnswer = answer
+            guard self.askedPhoneAt == askedAt else { return }
             self.asksPhone = false
+            self.show(answer)
+            // What came of it may have come with the answer, or may come only later.
+            self.showOutcomeIfReceived()
+            guard answer == .acknowledged else { return }
+            try? await Task.sleep(for: Self.outcomeWait)
+            if self.askedPhoneAt == askedAt, self.phoneAnswer == .acknowledged {
+                self.show(.delivered)
+            }
         }
+    }
+
+    /// Shows what the iPhone said came of the latest request, once it has said so.
+    private func showOutcomeIfReceived() {
+        guard let askedAt = self.askedPhoneAt, !self.asksPhone,
+              let received = self.phone.playOutcomes[self.video.videoId], received.receivedAt >= askedAt,
+              self.phoneAnswer != .outcome(received.outcome)
+        else { return }
+        self.show(.outcome(received.outcome))
+    }
+
+    private func show(_ answer: PhoneLink.PlayAnswer) {
+        // The wrist is told whether anything plays: the note says the rest.
+        switch answer {
+        case .outcome(.playing), .delivered:
+            HapticService.success()
+        case .outcome(.waiting), .outcome(.failed), .unreachable:
+            HapticService.error()
+        case .acknowledged:
+            break
+        }
+        self.phoneAnswer = answer
     }
 }

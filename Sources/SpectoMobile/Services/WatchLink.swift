@@ -130,6 +130,8 @@ final class WatchLink: NSObject {
                 reply.send(SpectoLink.playReply(.failed))
                 return
             }
+            // The Watch hears at once that the request arrived, and what came of it later.
+            reply.send(SpectoLink.playAcknowledgement())
             // A new request takes the place of one that waited.
             WaitingVideo.clear()
             // Woken by the Watch with Specto not on screen since it last started, nothing has
@@ -141,7 +143,35 @@ final class WatchLink: NSObject {
                 self.playWaitingVideo()
             }
             self.logger.info("Play on iPhone for the Watch: \(outcome.rawValue, privacy: .public)")
-            reply.send(SpectoLink.playReply(outcome))
+            self.send(outcome, for: videoID)
+        }
+    }
+
+    /// Tells the Watch what came of its request: at once while it can be reached, and otherwise
+    /// queued, for the Watch app to get when it runs again.
+    private func send(_ outcome: SpectoLink.PlayOutcome, for videoID: String) {
+        guard let session = self.session, session.activationState == .activated else { return }
+        let message = SpectoLink.playOutcomeMessage(outcome, videoID: videoID)
+        if session.isReachable {
+            session.sendOrQueue(message)
+        } else {
+            session.transferUserInfo(message)
+        }
+    }
+}
+
+// MARK: - WCSession
+
+private extension WCSession {
+    /// Sends `message` to the Watch app now, or queues it when that fails.
+    ///
+    /// WatchConnectivity calls `sendMessage`'s handlers on a queue of its own, where a closure
+    /// written in a main-actor method stops the app (Swift 6 checks the actor it belongs to):
+    /// the handler is written here, outside any actor.
+    nonisolated func sendOrQueue(_ message: [String: Any]) {
+        self.sendMessage(message, replyHandler: nil) { error in
+            DiagnosticsLogger.auth.info("The Watch didn't take the message now (\(error.localizedDescription)); queued it")
+            self.transferUserInfo(message)
         }
     }
 }

@@ -69,6 +69,9 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
     @ObservationIgnored private var hasReportedEnd = false
     /// Videos YouTube gave no stream for this session; they go straight to the web player.
     @ObservationIgnored private var videosWithoutStream = Set<String>()
+    /// Set while a video is loaded that tries the own player first, whatever the settings say
+    /// (`preferringOwnPlayer`).
+    @ObservationIgnored private var triesOwnPlayerFirst = false
     @ObservationIgnored private let logger = DiagnosticsLogger.player
 
     /// How long a video waits to hear whether YouTube has a stream for the own player.
@@ -150,6 +153,16 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
         }
     }
 
+    /// Runs `body`, in which a video that is loaded tries the own player first even when it is
+    /// switched off or the video is a song: with Specto off screen, iOS doesn't let the web
+    /// player start a sound, and lets the own player do it now and then. A video YouTube has
+    /// no stream for goes to the web player as ever.
+    func preferringOwnPlayer(_ body: () -> Void) {
+        self.triesOwnPlayerFirst = true
+        defer { self.triesOwnPlayerFirst = false }
+        body()
+    }
+
     func loadVideo(videoId: String) {
         // The same video, already here: nothing to load.
         if videoId == self.videoId, self.loadTask != nil || self.own.stream?.videoId == videoId {
@@ -182,9 +195,8 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
         // A song goes straight to the web player. Next to none has a stream for the own player,
         // asking would cost every song a wait, and with the web player's page kept, the next
         // song is only another video for a player that is already running.
-        guard SettingsManager.shared.usesOwnPlayer, !self.videosWithoutStream.contains(videoId),
-              !MusicPlayback.isSong(videoId)
-        else {
+        let triesOwnPlayer = self.triesOwnPlayerFirst || SettingsManager.shared.usesOwnPlayer && !MusicPlayback.isSong(videoId)
+        guard triesOwnPlayer, !self.videosWithoutStream.contains(videoId) else {
             self.startWeb(videoId: videoId, resumeAt: resumeAt, isReload: isReload)
             return
         }
