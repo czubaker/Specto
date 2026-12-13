@@ -112,7 +112,7 @@ struct WatchPage: View {
             get: { self.fullScreen.isFullScreen },
             set: { self.fullScreen.setFullScreen($0, for: self.player) }
         )) {
-            FullScreenPlayerView()
+            FullScreenVideoView()
         }
         .sheet(isPresented: self.$adBlockingOffer.isPresented) {
             AdBlockingOfferSheet()

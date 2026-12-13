@@ -21,7 +21,7 @@ struct VideoGrid: View {
     var body: some View {
         LazyVGrid(columns: Self.columns, alignment: .leading, spacing: 24) {
             ForEach(Array(self.videos.enumerated()), id: \.element.id) { index, video in
-                VideoCard(video: video, sendFeedback: self.sendFeedback.map { send in { send($0, video) } })
+                FeedVideoCard(video: video, sendFeedback: self.sendFeedback.map { send in { send($0, video) } })
                     .task {
                         if index >= self.videos.count - Self.prefetchDistance, self.loadMore != nil {
                             self.askedAfter = self.videos.last?.id
@@ -68,7 +68,7 @@ struct VideoShelf: View {
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: 12) {
                     ForEach(self.videos) { video in
-                        VideoCard(
+                        FeedVideoCard(
                             video: video,
                             sendFeedback: self.sendFeedback.map { send in { send($0, video) } },
                             keepsCaptionHeight: true

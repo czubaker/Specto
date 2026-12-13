@@ -89,18 +89,23 @@ struct InteractiveRowStyle: ButtonStyle {
 
 // MARK: - PressableButtonStyle
 
-/// A button style that provides subtle press feedback for icon buttons.
-struct PressableButtonStyle: ButtonStyle {
-    /// Scale factor when pressed.
-    var pressScale: CGFloat = 0.9
+#if os(macOS)
+    // The iPhone and iPad app has a `PressableButtonStyle` of its own, for touch
+    // (`Sources/SpectoMobile/Views/Components/Motion.swift`).
 
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? self.pressScale : 1.0)
-            .opacity(configuration.isPressed ? 0.7 : 1.0)
-            .animation(AppAnimation.quick, value: configuration.isPressed)
+    /// A button style that provides subtle press feedback for icon buttons.
+    struct PressableButtonStyle: ButtonStyle {
+        /// Scale factor when pressed.
+        var pressScale: CGFloat = 0.9
+
+        func makeBody(configuration: Configuration) -> some View {
+            configuration.label
+                .scaleEffect(configuration.isPressed ? self.pressScale : 1.0)
+                .opacity(configuration.isPressed ? 0.7 : 1.0)
+                .animation(AppAnimation.quick, value: configuration.isPressed)
+        }
     }
-}
+#endif
 
 // MARK: - ChipButtonStyle
 
@@ -265,12 +270,14 @@ extension ButtonStyle where Self == InteractiveRowStyle {
     }
 }
 
-extension ButtonStyle where Self == PressableButtonStyle {
-    /// Pressable button style with scale feedback.
-    static var pressable: PressableButtonStyle {
-        PressableButtonStyle()
+#if os(macOS)
+    extension ButtonStyle where Self == PressableButtonStyle {
+        /// Pressable button style with scale feedback.
+        static var pressable: PressableButtonStyle {
+            PressableButtonStyle()
+        }
     }
-}
+#endif
 
 extension ButtonStyle where Self == ChipButtonStyle {
     /// Chip button style for filter chips.

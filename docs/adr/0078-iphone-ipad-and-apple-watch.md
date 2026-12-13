@@ -89,14 +89,13 @@ members shared code uses. The compiler checks the fit on each platform's build.
 
 | Name | Mac | Mobile |
 |------|-----|--------|
-| `SettingsManager` | Windows, toolbar, player bars, 60 settings | `SpectoMobileShared`: language, accent, autoplay, romanization; same `UserDefaults` keys |
+| `SettingsManager` | Windows, toolbar, player bars, 60 settings | Watch: `SpectoMobileShared`, language and accent. iPhone and iPad compile the Mac's since 2026-12-13, with their own settings beside it (`SettingsManager+Mobile.swift`) |
 | `PackageResourceLookup` | Finds SwiftPM's resource bundle | `Bundle.main` |
 | `HapticService` | Force Touch trackpad | Taptic Engine, or the Watch's haptics |
 | `YouTubeVideoWindowController` | The separate video window | iPhone and iPad: the full screen player |
 | `ScrollForwardingWebView` | Forwards the scroll wheel | Switches the web view's own scrolling off |
-| `AirPlayPickerAnchor` | Positions WebKit's menu | Nothing to do: the system sheet places itself |
+| `AirPlayPickerAnchor`, `AirPlayPickerAnchorView` | Positions WebKit's menu | Nothing to do: the system sheet places itself |
 | `YouTubeWatchSurfaceView`, `LoginWebView` | `NSViewRepresentable` | `UIViewRepresentable` |
-| `compatGlassButton()` and friends | Glass with a macOS 15 fallback | Native glass styles (iOS 26) |
 | `AuthService` | The sign-in state machine | Watch: signed in while it holds a session |
 | `WebKitManager` | WebKit's cookie store | Watch: `SessionCookieStore`, a typealias |
 

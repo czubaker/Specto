@@ -1,7 +1,13 @@
-import AppKit
+#if os(macOS)
+    import AppKit
+#else
+    import UIKit
+#endif
 import Foundation
 import Observation
 import SwiftUI
+
+// MARK: - SettingsManager
 
 /// Manages user preferences persisted via UserDefaults.
 @MainActor
@@ -158,7 +164,9 @@ final class SettingsManager {
         didSet {
             guard self.appearance != oldValue else { return }
             UserDefaults.standard.set(self.appearance.rawValue, forKey: Keys.appearance)
-            self.appearance.apply()
+            #if os(macOS)
+                self.appearance.apply()
+            #endif
         }
     }
 
@@ -232,10 +240,22 @@ final class SettingsManager {
 
     /// `#RRGGBB` in sRGB.
     nonisolated static func hex(from color: Color) -> String {
-        let srgb = NSColor(color).usingColorSpace(.sRGB) ?? PackageResourceLookup.brandAccentNSColor
-        let red = Int((srgb.redComponent * 255).rounded())
-        let green = Int((srgb.greenComponent * 255).rounded())
-        let blue = Int((srgb.blueComponent * 255).rounded())
+        #if os(macOS)
+            let srgb = NSColor(color).usingColorSpace(.sRGB) ?? PackageResourceLookup.brandAccentNSColor
+            let red = Int((srgb.redComponent * 255).rounded())
+            let green = Int((srgb.greenComponent * 255).rounded())
+            let blue = Int((srgb.blueComponent * 255).rounded())
+        #else
+            // UIKit gives the components in extended sRGB, which can reach past 0 and 1.
+            var redComponent: CGFloat = 0
+            var greenComponent: CGFloat = 0
+            var blueComponent: CGFloat = 0
+            UIColor(color).getRed(&redComponent, green: &greenComponent, blue: &blueComponent, alpha: nil)
+            let byte = { (component: CGFloat) in Int((min(max(component, 0), 1) * 255).rounded()) }
+            let red = byte(redComponent)
+            let green = byte(greenComponent)
+            let blue = byte(blueComponent)
+        #endif
         return String(format: "#%02X%02X%02X", red, green, blue)
     }
 
@@ -595,14 +615,25 @@ final class SettingsManager {
     /// was a toggle: on pops out, off stops. Never set, the video shrinks into
     /// the player bar.
     static func loadYouTubeLeaveVideoBehavior(from defaults: UserDefaults) -> YouTubeLeaveVideoBehavior {
-        YouTubeLeaveVideoBehavior.load(
-            stored: defaults.string(forKey: Keys.youtubeLeaveVideoBehavior),
-            legacyPopOut: defaults.object(forKey: Keys.popOutVideoOnNavigateAway) as? Bool
-        )
+        #if os(iOS)
+            // The iPhone and iPad app has no such choice: a video left while it plays goes to
+            // the mini player, which the shared player calls popping out.
+            return .popOutToWindow
+        #else
+            return YouTubeLeaveVideoBehavior.load(
+                stored: defaults.string(forKey: Keys.youtubeLeaveVideoBehavior),
+                legacyPopOut: defaults.object(forKey: Keys.popOutVideoOnNavigateAway) as? Bool
+            )
+        #endif
     }
 
     static func loadYouTubeLighterPlayerEnabled(from defaults: UserDefaults) -> Bool {
-        defaults.object(forKey: Keys.youtubeLighterPlayer) as? Bool ?? false
+        #if os(iOS)
+            // Off on iPhone and iPad until they have been tried with it (ADR-0075).
+            return false
+        #else
+            return defaults.object(forKey: Keys.youtubeLighterPlayer) as? Bool ?? false
+        #endif
     }
 
     static func loadShowYouTubeControlsOnVideo(from defaults: UserDefaults) -> Bool {
@@ -670,7 +701,9 @@ final class SettingsManager {
         defaults.string(forKey: Keys.appearance).flatMap(AppAppearance.init(rawValue:)) ?? .system
     }
 
-    private init() {
+    /// Loads every setting. The iOS block takes the body past SwiftLint's limit; the Mac's part
+    /// is as long as it was.
+    private init() { // swiftlint:disable:this function_body_length
         // Load persisted settings or use defaults
         self.appearance = Self.loadAppearance(from: UserDefaults.standard)
         self.showNowPlayingNotifications = UserDefaults.standard.object(forKey: Keys.showNowPlayingNotifications) as? Bool ?? true
@@ -690,6 +723,12 @@ final class SettingsManager {
         self.scrobbleMinSeconds = UserDefaults.standard.object(forKey: Keys.scrobbleMinSeconds) as? Double ?? 240
         self.syncedLyricsEnabled = UserDefaults.standard.object(forKey: Keys.syncedLyricsEnabled) as? Bool ?? true
         self.romanizationEnabled = UserDefaults.standard.object(forKey: Keys.romanizationEnabled) as? Bool ?? true
+        #if os(iOS)
+            // Read again the way every iPhone and iPad switch is read, so a launch argument
+            // (text, which a cast to Bool doesn't take) can set it for a run on a device.
+            self.romanizationEnabled = Self.isOn(Keys.romanizationEnabled, in: .standard, unlessStored: true)
+            self.youtubeAutoplayEnabled = Self.isOn(Keys.youtubeAutoplayEnabled, in: .standard, unlessStored: false)
+        #endif
         self.keepMiniPlayerOnTop = UserDefaults.standard.object(forKey: Keys.keepMiniPlayerOnTop) as? Bool ?? false
         self.keepYouTubeVideoOnTop = Self.loadKeepYouTubeVideoOnTop(from: UserDefaults.standard)
         self.smartShuffleEnabled = UserDefaults.standard.object(forKey: Keys.smartShuffleEnabled) as? Bool ?? true

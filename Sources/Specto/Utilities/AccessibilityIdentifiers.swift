@@ -220,6 +220,12 @@ enum AccessibilityID {
     }
 }
 
+// MARK: AccessibilityID.YouTubeContent
+
+extension AccessibilityID {
+    enum YouTubeContent {}
+}
+
 extension AccessibilityID.YouTubeContent {
     static let videoWindow = "youtubeContent.videoWindow"
     static let videoWindowFloatOnTop = "youtubeContent.videoWindow.floatOnTop"

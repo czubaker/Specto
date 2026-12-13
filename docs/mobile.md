@@ -16,7 +16,7 @@ they are; this page is how to work on them.
 | `Sources/Specto` | The Mac app. The mobile apps compile its `Models`, `Services/API`, `Services/Auth`, `Services/WebKit`, `Services/Lyrics`, `Services/Library` (the Guest's library, which the API clients answer from), `ViewModels/YouTube`, `Utilities` and the YouTube player, apart from the files left out in the script below |
 | `Sources/SpectoMobile` | The iPhone and iPad app: `App` (entry point, services, router), `Views`, `Player` (what the shared player needs around it), `Services` (the link to the Watch) |
 | `Sources/SpectoWatch` | The Watch app: `Views`, `Session` (the link to the iPhone, services), `Platform` (its `AuthService` and cookie store) |
-| `Sources/SpectoMobileShared` | Both: `Platform` (their `SettingsManager`, `HapticService`, `PackageResourceLookup`), `Link` (what the two apps send each other), `Views` |
+| `Sources/SpectoMobileShared` | Both: `Platform` (their `HapticService` and `PackageResourceLookup`, and the Watch's `SettingsManager`), `Link` (what the two apps send each other), `Views` |
 | `SpectoMobile.xcodeproj` | The Xcode project, **generated**; don't edit it by hand |
 | `Config/Mobile.xcconfig` | Bundle ID, deployment targets, version |
 
@@ -183,6 +183,18 @@ stand-in.
 
 Don't reach for a stand-in to share *behaviour*. If the Mac's logic should run on the phone too,
 make the Mac's file compile there.
+
+`SettingsManager` went that way when the iPad began to take the Mac's views (2026-12-13): the
+iPhone and iPad app compiles the Mac's `Services/SettingsManager.swift`, so a Mac view reads and
+changes its settings with the Mac's keys, defaults and migrations. Where the phone must differ, the
+Mac's file says so behind `#if os(iOS)`: a video left while it plays goes to the mini player, the
+Lighter Video Player stays off, and the switches the phone reads (romanization, autoplay) are read
+as launch arguments too. The settings only the phone has (its own player, SponsorBlock, the tab
+bar's places, Home's parts, music or YouTube) are `MobileSettings`, handed on as properties of
+`SettingsManager` by `App/SettingsManager+Mobile.swift`, so screens keep reading
+`settings.usesOwnPlayer`. A switch there is read with `SettingsManager.isOn`, which takes a launch
+argument's text. The Watch keeps a small `SettingsManager` of its own
+(`SpectoMobileShared/Platform/SettingsManager.swift`): the content language and the accent.
 
 ## Players on iPhone and iPad
 
@@ -776,8 +788,9 @@ Added to the Mac after 1.2.0, and in the shared code since the Mac's main branch
 came together (2026-12-13), but with no screens here yet: the first-launch tour (ADR-0067),
 Guest mode with a library and feeds kept on the device, up to five Google accounts, Move
 Library, and its player's memory work. The shared player has these switched off here, through
-the mobile `SettingsManager`: the Lighter Video Player (`youtubeLighterPlayerEnabled`, ADR-0075)
-is off, a video left while playing goes to the mini player (`youtubeLeaveVideoBehavior`), and
+the Mac's `SettingsManager` and what it says for iOS: the Lighter Video Player
+(`youtubeLighterPlayerEnabled`, ADR-0075) is off, a video left while playing goes to the mini
+player (`youtubeLeaveVideoBehavior`), and
 `MobilePlaybackController` never offers its page for freeing (ADR-0074), so the Mac's unloader of
 paused pages has nothing to do here.
 

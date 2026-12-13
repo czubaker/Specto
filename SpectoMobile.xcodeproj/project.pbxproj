@@ -8,14 +8,22 @@
 
 /* Begin PBXBuildFile section */
 		8E21C531071B1F60C9A8EB0F /* SpectoWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 947A4F896BD3D0F6EFCA56E1 /* SpectoWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		D4C6292BCE5D7FA75A9AD6A7 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A7FBABC1D6B3EA3125C4D36 /* AppEnvironment.swift */; };
+		1C9FAE62502904776398ECF0 /* ToolbarTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F679FA5C46FDAA082F82347 /* ToolbarTab.swift */; };
 		94D19ED2F45E675B7C9469B6 /* YouTubeProtocols.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B6C6BC3D69E9E2F09ADA83A /* YouTubeProtocols.swift */; };
 		B823E531DBE080669775B914 /* YouTubeProtocols.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B6C6BC3D69E9E2F09ADA83A /* YouTubeProtocols.swift */; };
 		1194640AA941D8F7BE8ECCB5 /* SongLikeStatusManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B750C86FD7CD97EC3536A25D /* SongLikeStatusManager.swift */; };
 		DFB405BAD4BE48E482FD7ECB /* SongLikeStatusManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B750C86FD7CD97EC3536A25D /* SongLikeStatusManager.swift */; };
 		DFA7BE8A517E22BF83A89362 /* YouTubeSearchHistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C52754A4DACE97B3F58DB8B1 /* YouTubeSearchHistoryStore.swift */; };
 		115A485883832F9DEF0A2611 /* YouTubeSearchHistoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C52754A4DACE97B3F58DB8B1 /* YouTubeSearchHistoryStore.swift */; };
+		1B08E830D84CA15DA197DE5E /* SettingsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01A274CCE64A6E35646B25FF /* SettingsManager.swift */; };
 		6E709503AA69CEBA52B54329 /* SettingsManager+ContentLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 653D9275800C10028FD2C4F5 /* SettingsManager+ContentLanguage.swift */; };
 		3B29BD6293546C4A99834118 /* SettingsManager+ContentLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 653D9275800C10028FD2C4F5 /* SettingsManager+ContentLanguage.swift */; };
+		422E2D3B82E39AA933FD265E /* AmbientBackdropStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B8EDDA7887CA41D6B2C407 /* AmbientBackdropStyle.swift */; };
+		AECC531B877149BF6C43C04F /* YouTubeDarkTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DF29FD20481A9A47974A2C1 /* YouTubeDarkTheme.swift */; };
+		01F332FF48C8ED42644386F7 /* YouTubeGridZoom.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F730DC90196E310C61D2C2A /* YouTubeGridZoom.swift */; };
+		9A85A1533716F1D2CB62B577 /* YouTubePageRefresh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56E00EAB48EAD582A49739CD /* YouTubePageRefresh.swift */; };
+		375C36B9EFE3313042530C8D /* YouTubeViewModelStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00249B54C91340174C10E936 /* YouTubeViewModelStore.swift */; };
 		2A8304AE24D8DCD92834CA83 /* WebKitManager+AuthMaterial.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDB0791AF7EAC6050F84A1A3 /* WebKitManager+AuthMaterial.swift */; };
 		A91D1EBD4AC270CDC593F8C4 /* Protocols.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00A68526D4968C078A27A3A5 /* Protocols.swift */; };
 		6A5A8D86408F3A31D458B3B1 /* LoginSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB4F3D96DB3F656F77E4DB4D /* LoginSheet.swift */; };
@@ -104,10 +112,18 @@
 		B445E80C80622E41E62F3C3A /* Specto.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Specto.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		947A4F896BD3D0F6EFCA56E1 /* SpectoWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SpectoWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5D8BF93656355C2EBD3371D7 /* Mobile.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Mobile.xcconfig; sourceTree = "<group>"; };
+		6A7FBABC1D6B3EA3125C4D36 /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppEnvironment.swift; path = Sources/Specto/Views/AppEnvironment.swift; sourceTree = SOURCE_ROOT; };
+		8F679FA5C46FDAA082F82347 /* ToolbarTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ToolbarTab.swift; path = Sources/Specto/Views/Toolbar/ToolbarTab.swift; sourceTree = SOURCE_ROOT; };
 		0B6C6BC3D69E9E2F09ADA83A /* YouTubeProtocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeProtocols.swift; path = Sources/Specto/Services/YouTubeProtocols.swift; sourceTree = SOURCE_ROOT; };
 		B750C86FD7CD97EC3536A25D /* SongLikeStatusManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SongLikeStatusManager.swift; path = Sources/Specto/Services/SongLikeStatusManager.swift; sourceTree = SOURCE_ROOT; };
 		C52754A4DACE97B3F58DB8B1 /* YouTubeSearchHistoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeSearchHistoryStore.swift; path = Sources/Specto/Services/YouTubeSearchHistoryStore.swift; sourceTree = SOURCE_ROOT; };
+		01A274CCE64A6E35646B25FF /* SettingsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsManager.swift; path = Sources/Specto/Services/SettingsManager.swift; sourceTree = SOURCE_ROOT; };
 		653D9275800C10028FD2C4F5 /* SettingsManager+ContentLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SettingsManager+ContentLanguage.swift"; path = "Sources/Specto/Services/SettingsManager+ContentLanguage.swift"; sourceTree = SOURCE_ROOT; };
+		04B8EDDA7887CA41D6B2C407 /* AmbientBackdropStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AmbientBackdropStyle.swift; path = Sources/Specto/Views/YouTube/AmbientBackdropStyle.swift; sourceTree = SOURCE_ROOT; };
+		7DF29FD20481A9A47974A2C1 /* YouTubeDarkTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeDarkTheme.swift; path = Sources/Specto/Views/YouTube/YouTubeDarkTheme.swift; sourceTree = SOURCE_ROOT; };
+		4F730DC90196E310C61D2C2A /* YouTubeGridZoom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeGridZoom.swift; path = Sources/Specto/Views/YouTube/YouTubeGridZoom.swift; sourceTree = SOURCE_ROOT; };
+		56E00EAB48EAD582A49739CD /* YouTubePageRefresh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubePageRefresh.swift; path = Sources/Specto/Views/YouTube/YouTubePageRefresh.swift; sourceTree = SOURCE_ROOT; };
+		00249B54C91340174C10E936 /* YouTubeViewModelStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeViewModelStore.swift; path = Sources/Specto/Views/YouTube/YouTubeViewModelStore.swift; sourceTree = SOURCE_ROOT; };
 		BDB0791AF7EAC6050F84A1A3 /* WebKitManager+AuthMaterial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WebKitManager+AuthMaterial.swift"; path = "Sources/Specto/Services/WebKit/WebKitManager+AuthMaterial.swift"; sourceTree = SOURCE_ROOT; };
 		00A68526D4968C078A27A3A5 /* Protocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Protocols.swift; path = Sources/Specto/Services/Protocols.swift; sourceTree = SOURCE_ROOT; };
 		AB4F3D96DB3F656F77E4DB4D /* LoginSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LoginSheet.swift; path = Sources/Specto/Views/LoginSheet.swift; sourceTree = SOURCE_ROOT; };
@@ -177,13 +193,18 @@
 			);
 			target = A093390D027A547A6B762ECB /* SpectoWatch */;
 		};
+		9BEED8085C78E7876C08FDF8 /* Exceptions for "Sources/SpectoMobileShared" folder in "SpectoMobile" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Platform/SettingsManager.swift,
+			);
+			target = D6F005F73734A585B4C6F5F3 /* SpectoMobile */;
+		};
 		871025AC146528ECE81550AD /* Exceptions for "Sources/Specto/Models" folder in "SpectoMobile" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				AI/CommandBarParseResult.swift,
 				AI/MusicIntent.swift,
-				TabBarLayout.swift,
-				YouTubeSidebarOrder.swift,
 			);
 			target = D6F005F73734A585B4C6F5F3 /* SpectoMobile */;
 		};
@@ -197,7 +218,10 @@
 				AI/QueueAnalysisSummary.swift,
 				AI/VideoSummary.swift,
 				ExtensionPermissions.swift,
+				NavigationItem.swift,
 				TabBarLayout.swift,
+				YouTubeNavigationItem.swift,
+				YouTubeRoute.swift,
 				YouTubeSidebarOrder.swift,
 			);
 			target = A093390D027A547A6B762ECB /* SpectoWatch */;
@@ -205,14 +229,11 @@
 		F3139E95FA0475265FB30EE7 /* Exceptions for "Sources/Specto/Utilities" folder in "SpectoMobile" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				AccessibilityIdentifiers.swift,
 				ColorExtractor.swift,
 				IntelligenceModifier.swift,
-				LiquidGlassCompat.swift,
 				MainWindowLayout.swift,
 				PackageResourceLookup.swift,
 				PlaybackSpaceKeyMonitor.swift,
-				PlayerBarLayout.swift,
 				TextInputFocusState.swift,
 			);
 			target = D6F005F73734A585B4C6F5F3 /* SpectoMobile */;
@@ -292,6 +313,9 @@
 		};
 		37330D00AD306EE6DB900C5D /* Sources/SpectoMobileShared */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				9BEED8085C78E7876C08FDF8 /* Exceptions for "Sources/SpectoMobileShared" folder in "SpectoMobile" target */,
+			);
 			name = SpectoMobileShared;
 			path = Sources/SpectoMobileShared;
 			sourceTree = "<group>";
@@ -410,10 +434,18 @@
 		272988657D7597DE084C31D0 /* Shared files */ = {
 			isa = PBXGroup;
 			children = (
+				6A7FBABC1D6B3EA3125C4D36 /* AppEnvironment.swift */,
+				8F679FA5C46FDAA082F82347 /* ToolbarTab.swift */,
 				0B6C6BC3D69E9E2F09ADA83A /* YouTubeProtocols.swift */,
 				B750C86FD7CD97EC3536A25D /* SongLikeStatusManager.swift */,
 				C52754A4DACE97B3F58DB8B1 /* YouTubeSearchHistoryStore.swift */,
+				01A274CCE64A6E35646B25FF /* SettingsManager.swift */,
 				653D9275800C10028FD2C4F5 /* SettingsManager+ContentLanguage.swift */,
+				04B8EDDA7887CA41D6B2C407 /* AmbientBackdropStyle.swift */,
+				7DF29FD20481A9A47974A2C1 /* YouTubeDarkTheme.swift */,
+				4F730DC90196E310C61D2C2A /* YouTubeGridZoom.swift */,
+				56E00EAB48EAD582A49739CD /* YouTubePageRefresh.swift */,
+				00249B54C91340174C10E936 /* YouTubeViewModelStore.swift */,
 				BDB0791AF7EAC6050F84A1A3 /* WebKitManager+AuthMaterial.swift */,
 				00A68526D4968C078A27A3A5 /* Protocols.swift */,
 				AB4F3D96DB3F656F77E4DB4D /* LoginSheet.swift */,
@@ -615,10 +647,18 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D4C6292BCE5D7FA75A9AD6A7 /* AppEnvironment.swift in Sources */,
+				1C9FAE62502904776398ECF0 /* ToolbarTab.swift in Sources */,
 				94D19ED2F45E675B7C9469B6 /* YouTubeProtocols.swift in Sources */,
 				1194640AA941D8F7BE8ECCB5 /* SongLikeStatusManager.swift in Sources */,
 				DFA7BE8A517E22BF83A89362 /* YouTubeSearchHistoryStore.swift in Sources */,
+				1B08E830D84CA15DA197DE5E /* SettingsManager.swift in Sources */,
 				6E709503AA69CEBA52B54329 /* SettingsManager+ContentLanguage.swift in Sources */,
+				422E2D3B82E39AA933FD265E /* AmbientBackdropStyle.swift in Sources */,
+				AECC531B877149BF6C43C04F /* YouTubeDarkTheme.swift in Sources */,
+				01F332FF48C8ED42644386F7 /* YouTubeGridZoom.swift in Sources */,
+				9A85A1533716F1D2CB62B577 /* YouTubePageRefresh.swift in Sources */,
+				375C36B9EFE3313042530C8D /* YouTubeViewModelStore.swift in Sources */,
 				A91D1EBD4AC270CDC593F8C4 /* Protocols.swift in Sources */,
 				6A5A8D86408F3A31D458B3B1 /* LoginSheet.swift in Sources */,
 				C8A932B97600615C3263B519 /* FavoritesManager.swift in Sources */,

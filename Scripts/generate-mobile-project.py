@@ -51,27 +51,38 @@ MAC_ONLY_MODELS = [
     # The command bar's models, tied to the Mac's player and Services/AI.
     "AI/CommandBarParseResult.swift",
     "AI/MusicIntent.swift",
-    # The Mac's tab bar and sidebar order.
+]
+
+# The main window's sections and its tab bar, which the iPad takes from the Mac and the Watch has
+# no use for.
+MAIN_WINDOW_MODELS = [
+    "NavigationItem.swift",
     "TabBarLayout.swift",
+    "YouTubeNavigationItem.swift",
+    "YouTubeRoute.swift",
     "YouTubeSidebarOrder.swift",
 ]
 
 MAC_ONLY_UTILITIES = [
-    # Identifiers for the Mac's UI tests.
-    "AccessibilityIdentifiers.swift",
     # AppKit: the Mac's windows, keyboard and artwork colors.
     "ColorExtractor.swift",
     "MainWindowLayout.swift",
     "PlaybackSpaceKeyMonitor.swift",
-    "PlayerBarLayout.swift",
     "TextInputFocusState.swift",
-    # Liquid Glass with a macOS 15 fallback; the mobile apps start at iOS 26.
-    "LiquidGlassCompat.swift",
     # Needs Services/AI.
     "IntelligenceModifier.swift",
     # Finds SwiftPM's resource bundle; the mobile apps have their own
     # (Sources/SpectoMobileShared/Platform/PackageResourceLookup.swift).
     "PackageResourceLookup.swift",
+]
+
+# What the Mac's views lean on, which the iPad takes with them and the Watch doesn't need.
+VIEW_UTILITIES = [
+    # Identifiers the Mac's views carry for its UI tests.
+    "AccessibilityIdentifiers.swift",
+    # Liquid Glass, with the macOS 15 fallback the iPad never takes.
+    "LiquidGlassCompat.swift",
+    "PlayerBarLayout.swift",
 ]
 
 # The Guest library's parts that only the Mac uses: recording the music player's plays, and Move
@@ -87,7 +98,9 @@ FOLDERS: list[Folder] = [
     # The mobile apps' own code.
     Folder("Sources/SpectoMobile", (IOS,), {IOS: ["Info.plist"]}),
     Folder("Sources/SpectoWatch", (WATCH,), {WATCH: ["Info.plist"]}),
-    Folder("Sources/SpectoMobileShared", BOTH),
+    # The Watch's SettingsManager: the iPhone and iPad app compiles the Mac's
+    # (Sources/SpectoMobile/App/SettingsManager+Mobile.swift has its own settings).
+    Folder("Sources/SpectoMobileShared", BOTH, {IOS: ["Platform/SettingsManager.swift"]}),
     # A SwiftPM module of its own for the Mac app and the API explorer; here it is compiled into
     # the app, so the shared files import it only where it exists (`#if canImport`).
     Folder("Sources/YouTubeAskCore", BOTH),
@@ -99,6 +112,7 @@ FOLDERS: list[Folder] = [
             IOS: MAC_ONLY_MODELS,
             WATCH: [
                 *MAC_ONLY_MODELS,
+                *MAIN_WINDOW_MODELS,
                 # Foundation Models, which watchOS 26 doesn't have.
                 "AI/LyricsSummary.swift",
                 "AI/PlaylistChanges.swift",
@@ -110,7 +124,11 @@ FOLDERS: list[Folder] = [
         },
     ),
     Folder("Sources/Specto/Services/API", BOTH),
-    Folder("Sources/Specto/Utilities", BOTH, {IOS: MAC_ONLY_UTILITIES, WATCH: MAC_ONLY_UTILITIES}),
+    Folder(
+        "Sources/Specto/Utilities",
+        BOTH,
+        {IOS: MAC_ONLY_UTILITIES, WATCH: [*MAC_ONLY_UTILITIES, *VIEW_UTILITIES]},
+    ),
     Folder(
         "Sources/Specto/ViewModels/YouTube",
         BOTH,
@@ -150,14 +168,27 @@ PLAYER = "Sources/Specto/Services/Player"
 YOUTUBE_VIEWS = "Sources/Specto/Views/YouTube"
 
 LOOSE: list[Loose] = [
+    # What the Mac's main window hands its pages through the environment, for the Mac's views on
+    # the iPad.
+    Loose("Sources/Specto/Views/AppEnvironment.swift", (IOS,)),
+    # What a tab of the toolbar's tab bar is, for the tab layouts in Models.
+    Loose("Sources/Specto/Views/Toolbar/ToolbarTab.swift", (IOS,)),
     # What the API clients and view models lean on.
     Loose(f"{SERVICES}/YouTubeProtocols.swift", BOTH),
     Loose(f"{SERVICES}/SongLikeStatusManager.swift", BOTH),
     Loose(f"{SERVICES}/YouTubeSearchHistoryStore.swift", BOTH),
-    # The Mac's SettingsManager is its window, toolbar and player bar settings; the mobile apps
-    # have their own (Sources/SpectoMobileShared/Platform/SettingsManager.swift) and share the
-    # language list.
+    # The Mac's settings, which the Mac's views on the iPad read and change. The iPhone and iPad
+    # app adds its own (Sources/SpectoMobile/App/SettingsManager+Mobile.swift); the Watch has a
+    # small class of the same name (Sources/SpectoMobileShared/Platform/SettingsManager.swift)
+    # and shares only the language list.
+    Loose(f"{SERVICES}/SettingsManager.swift", (IOS,)),
     Loose(f"{SERVICES}/SettingsManager+ContentLanguage.swift", BOTH),
+    # The types of YouTube settings, and what YouTube's grid zoom asks of the page on screen.
+    Loose(f"{YOUTUBE_VIEWS}/AmbientBackdropStyle.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubeDarkTheme.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubeGridZoom.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubePageRefresh.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubeViewModelStore.swift", (IOS,)),
     # The cookie-to-request-header half of the cookie store, which has no WebKit in it. The iPhone
     # gets it with the rest of Services/WebKit; the Watch pairs it with its own store
     # (Sources/SpectoWatch/Platform/SessionCookieStore.swift).
