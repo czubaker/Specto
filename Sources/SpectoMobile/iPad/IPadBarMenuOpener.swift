@@ -34,7 +34,8 @@
             return "asked \(closed) menus to close"
         }
 
-        /// The buttons along the bottom of the screen that open a menu, left to right.
+        /// The buttons along the bottom of the screen that open a menu, left to right, of the bar on
+        /// top.
         private static func barMenuButtons() -> [(UIControl, CGRect)] {
             self.windows.flatMap { window in
                 self.allViews(window).compactMap { view -> (UIControl, CGRect)? in
@@ -42,7 +43,10 @@
                           view.interactions.contains(where: { $0 is UIContextMenuInteraction })
                     else { return nil }
                     let frame = view.convert(view.bounds, to: window)
-                    return frame.minY >= window.bounds.height * 0.85 ? (control, frame) : nil
+                    guard frame.minY >= window.bounds.height * 0.85 else { return nil }
+                    // The one on top: over the video's page, the tabs' bar lies under the page's.
+                    let center = CGPoint(x: frame.midX, y: frame.midY)
+                    return window.hitTest(center, with: nil)?.isDescendant(of: view) == true ? (control, frame) : nil
                 }
             }
             .sorted { $0.1.minX < $1.1.minX }

@@ -69,9 +69,13 @@ extension YouTubePlayerService {
 
 extension View {
     /// The Mac's YouTube player bar at the foot of an iPad window wide enough for it, under every
-    /// tab: shown while a video is current or queued, as in the Mac's main window.
-    func iPadPlayerBar(isShown: Bool) -> some View {
-        self.modifier(IPadPlayerBarModifier(isShown: isShown))
+    /// tab and on the video's page: shown while a video is current or queued, as in the Mac's main
+    /// window.
+    ///
+    /// The video's page lies over the tabs, and their bar, so it has one of its own
+    /// (`onWatchPage`): the same player's, in the same place.
+    func iPadPlayerBar(isShown: Bool, onWatchPage: Bool = false) -> some View {
+        self.modifier(IPadPlayerBarModifier(isShown: isShown, onWatchPage: onWatchPage))
     }
 }
 
@@ -79,6 +83,12 @@ extension View {
 
 private struct IPadPlayerBarModifier: ViewModifier {
     let isShown: Bool
+    let onWatchPage: Bool
+
+    /// Not under the video's page, which has a bar of its own.
+    private var isFrontmost: Bool {
+        self.onWatchPage || !self.router.isWatchPagePresented
+    }
 
     @Environment(YouTubePlayerService.self) private var player
     @Environment(AppRouter.self) private var router
@@ -87,12 +97,13 @@ private struct IPadPlayerBarModifier: ViewModifier {
     func body(content: Content) -> some View {
         content.modifier(PlayerBarInsetModifier(isAvailable: self.isShown && self.player.showsMainWindowPlayerBar) {
             YouTubePlayerBar(isDetachedWindow: false)
+                .environment(\.isIPadPlayerBarOnWatchPage, self.onWatchPage)
         })
         // The bar's Queue item shows the Mac's queue panel at the window's trailing edge, above
         // the bar, as the Mac's main window does: only with the bar, which closing the video takes
-        // away while `showsQueue` stays set.
+        // away while `showsQueue` stays set. Over the video's page, the page's.
         .overlay(alignment: .trailing) {
-            if self.isShown, self.player.showsMainWindowPlayerBar, self.player.showsQueue {
+            if self.isShown, self.player.showsMainWindowPlayerBar, self.player.showsQueue, self.isFrontmost {
                 YouTubeQueuePanel()
                     .frame(maxHeight: .infinity)
                     .padding(.top, 12)
@@ -104,7 +115,11 @@ private struct IPadPlayerBarModifier: ViewModifier {
         .animation(AppAnimation.standard, value: self.player.showsQueue)
         // The Mac's Customize Player Bar sheet, from the bar's gear menu. Its preview and palette
         // are as wide as the Mac's, so it takes the page size and scrolls when held upright.
-        .sheet(isPresented: self.$customization.isPresented) {
+        // Over the video's page the page presents it, as it does the ad-blocking offer.
+        .sheet(isPresented: Binding(
+            get: { self.customization.isPresented && self.isFrontmost },
+            set: { self.customization.isPresented = $0 }
+        )) {
             ScrollView {
                 PlayerBarCustomizationSheet(source: self.customization.source)
             }
@@ -112,6 +127,8 @@ private struct IPadPlayerBarModifier: ViewModifier {
         }
         #if DEBUG
         .task {
+            // Once, from the window's own bar.
+            guard !self.onWatchPage else { return }
             IPadPlayerBarDebugLaunch.openCustomizationIfAsked()
             await IPadPlayerBarDebugLaunch.run(player: self.player, router: self.router)
         }
@@ -126,8 +143,19 @@ private struct IPadPlayerBarModifier: ViewModifier {
 /// real small size the web player would lay its page out again, and the picture would blink.
 struct PlayerBarSlotPicture: View {
     @State private var geometry = MiniPlayerGeometry.shared
+    @Environment(\.isIPadPlayerBarOnWatchPage) private var isOnWatchPage
 
     var body: some View {
+        // One view holds the video at a time: the page's own bar never takes it. The video goes
+        // into a bar only as the page goes away, and then it is the window's bar's.
+        if self.isOnWatchPage {
+            Color.clear
+        } else {
+            self.picture
+        }
+    }
+
+    private var picture: some View {
         GeometryReader { slot in
             let full = self.geometry.videoSize
             let width = max(slot.size.width, 0)
@@ -138,4 +166,11 @@ struct PlayerBarSlotPicture: View {
                 .frame(width: width, height: height)
         }
     }
+}
+
+// MARK: - On the Video's Page
+
+extension EnvironmentValues {
+    /// The bar is the video page's own, over the window's (`iPadPlayerBar(isShown:onWatchPage:)`).
+    @Entry var isIPadPlayerBarOnWatchPage = false
 }

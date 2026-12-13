@@ -3,18 +3,36 @@ import SwiftUI
 
 // MARK: - IPadPlayerBarAirPlayButton
 
-/// The bar's AirPlay item on iPad: the system's route button, which opens its list of speakers
-/// and screens itself, drawn as the bar's other icons are. The Mac asks WebKit for its picker; on
-/// iPad only the system's button can open it, for both players.
+/// The bar's AirPlay item on iPad, as the video's own AirPlay button (`PlayerOverlay`): for the
+/// web player WebKit's picker for its video, for the iPad's own player the system's route button,
+/// which opens its list of speakers and screens itself, drawn as the bar's other icons are.
 struct IPadPlayerBarAirPlayButton: View {
     @Environment(YouTubePlayerService.self) private var player
+    @State private var playback = MobilePlaybackController.shared
 
     var body: some View {
+        if self.playback.engine == .web {
+            PlayerBarIconButton(
+                action: { self.player.showAirPlayPicker() },
+                accessibilityLabel: String(localized: "AirPlay"),
+                icon: { self.icon }
+            )
+            .disabled(self.player.currentVideo == nil)
+        } else {
+            self.routePicker
+        }
+    }
+
+    private var icon: some View {
+        Image(systemName: "airplayvideo")
+            .font(.system(size: 16, weight: .regular))
+            .frame(width: 16, height: 16)
+            .foregroundStyle(.primary)
+    }
+
+    private var routePicker: some View {
         ZStack {
-            Image(systemName: "airplayvideo")
-                .font(.system(size: 16, weight: .regular))
-                .frame(width: 16, height: 16)
-                .foregroundStyle(.primary)
+            self.icon
                 .accessibilityHidden(true)
             // The system's button takes the tap; its own glyph is clear, so the icon above shows.
             ClearRoutePickerButton()
