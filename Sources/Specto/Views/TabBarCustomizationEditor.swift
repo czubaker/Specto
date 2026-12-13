@@ -8,6 +8,12 @@ import SwiftUI
 struct TabBarCustomizationEditor<Tab: TabBarTab>: View {
     @Binding var layout: TabBarLayout<Tab>
 
+    #if os(iOS)
+        /// The list's height as its rows make it: iOS draws a row taller than asked (49 points
+        /// for 44 on iOS 26), so a height counted from the rows cut off the last ones.
+        @State private var listHeight: CGFloat?
+    #endif
+
     /// A plain list's row, separator included.
     private static var rowHeight: CGFloat {
         #if os(macOS)
@@ -54,11 +60,22 @@ struct TabBarCustomizationEditor<Tab: TabBarTab>: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .scrollDisabled(true)
-            .frame(height: CGFloat(self.layout.order.count) * Self.rowHeight + 16)
-            .background(Color.secondary.opacity(0.06), in: .rounded(CornerRadius.medium))
-            .clipShape(.rounded(CornerRadius.medium))
-            .frame(maxWidth: 420)
-            .frame(maxWidth: .infinity)
+            #if os(macOS)
+                .frame(height: CGFloat(self.layout.order.count) * Self.rowHeight + 16)
+            #else
+                .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                    geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
+                } action: { _, height in
+                    // Nothing before the list's first layout: a list made 0 high never lays out.
+                    guard height > 0 else { return }
+                    self.listHeight = height
+                }
+                .frame(height: self.listHeight ?? CGFloat(self.layout.order.count) * Self.rowHeight + 16)
+            #endif
+                .background(Color.secondary.opacity(0.06), in: .rounded(CornerRadius.medium))
+                .clipShape(.rounded(CornerRadius.medium))
+                .frame(maxWidth: 420)
+                .frame(maxWidth: .infinity)
         }
         .animation(AppAnimation.quick, value: self.layout)
     }
@@ -89,6 +106,8 @@ struct TabBarCustomizationEditor<Tab: TabBarTab>: View {
         }
         .frame(height: Self.rowHeight - 8)
         #if os(iOS)
+            // iOS 26's own insets made a row 65 points (seen on the iPad, 2026-12-13).
+            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
             // On the well, not on rows of their own.
             .listRowBackground(Color.clear)
         #endif
