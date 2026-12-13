@@ -19,6 +19,8 @@ struct IPadPlayerBarAirPlayButton: View {
             // The system's button takes the tap; its own glyph is clear, so the icon above shows.
             ClearRoutePickerButton()
                 .frame(width: 28, height: 28)
+                // `disabled` doesn't reach a UIKit view: without a video it takes no taps.
+                .allowsHitTesting(self.player.currentVideo != nil)
                 .accessibilityLabel(String(localized: "AirPlay"))
         }
         .frame(width: 28, height: 28)
