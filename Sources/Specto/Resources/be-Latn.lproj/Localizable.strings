@@ -1189,3 +1189,10 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "Pieraciahvajcie, kab źmianić paradak. Vyklučycie častku, kab prybrać jaje z «Hałoŭnaj».";
 "Categories as Buttons" = "Katehoryi knopkami";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "Katehoryi, jakija prapanuje YouTube, stanoviacca radam knopak, i dotyk pakazvaje videa hetaj katehoryi. Inakš kožnaja katehoryja — heta rad videa.";
+"YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube nie daje takoha patoku hetaha videa, jaki moža prajhrać Apple Watch. Prajhrajcie jaho na iPhone.";
+"Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch nie moža prajhravać praz svoj dynamik, pakul zaradžajecca. Padklučycie navušniki Bluetooth abo źnimicie hadzińnik z zaradki.";
+"No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "Aŭdyjavychad nie vybrany. Padklučycie navušniki Bluetooth abo vybierycie vychad, kali Apple Watch spytaje.";
+"The stream couldn't be played: %@" = "Nie ŭdałosia prajhrać patok: %@";
+"Couldn't reach YouTube: %@" = "Nie ŭdałosia źviazacca z YouTube: %@";
+"YouTube refused the request (HTTP %lld)." = "YouTube adchiliŭ zapyt (HTTP %lld).";
+"Playback failed: %@" = "Nie ŭdałosia prajhrać: %@";

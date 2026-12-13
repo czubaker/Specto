@@ -1187,3 +1187,10 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "拖移以更改順序。關閉某個部分即可將其從首頁移除。";
 "Categories as Buttons" = "以按鈕顯示類別";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "YouTube 推薦的類別會變成一排按鈕，點一下即可顯示該類別的影片。否則每個類別會顯示為一排影片。";
+"YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube 未提供此影片可在 Apple Watch 上播放的串流。請改為在 iPhone 上播放。";
+"Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch 充電時無法透過揚聲器播放。請連接藍牙耳機，或將其從充電器上取下。";
+"No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "未選擇音訊輸出。請連接藍牙耳機，或在 Apple Watch 詢問時選擇輸出裝置。";
+"The stream couldn't be played: %@" = "無法播放串流：%@";
+"Couldn't reach YouTube: %@" = "無法連線至 YouTube：%@";
+"YouTube refused the request (HTTP %lld)." = "YouTube 拒絕了請求（HTTP %lld）。";
+"Playback failed: %@" = "播放失敗：%@";

@@ -1189,3 +1189,10 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "드래그하여 순서를 변경하세요. 항목을 끄면 홈에서 빠집니다.";
 "Categories as Buttons" = "카테고리를 버튼으로 표시";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "YouTube가 제안하는 카테고리가 버튼 줄로 표시되고, 탭하면 해당 카테고리의 동영상이 표시됩니다. 끄면 카테고리마다 동영상 줄로 표시됩니다.";
+"YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube에서 Apple Watch가 재생할 수 있는 이 동영상의 스트림을 제공하지 않습니다. 대신 iPhone에서 재생하세요.";
+"Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch는 충전 중에는 내장 스피커로 재생할 수 없습니다. Bluetooth 헤드폰을 연결하거나 충전기에서 분리하세요.";
+"No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "오디오 출력이 선택되지 않았습니다. Bluetooth 헤드폰을 연결하거나 Apple Watch에서 물어볼 때 출력을 선택하세요.";
+"The stream couldn't be played: %@" = "스트림을 재생할 수 없습니다: %@";
+"Couldn't reach YouTube: %@" = "YouTube에 연결할 수 없습니다: %@";
+"YouTube refused the request (HTTP %lld)." = "YouTube가 요청을 거부했습니다(HTTP %lld).";
+"Playback failed: %@" = "재생 실패: %@";

@@ -1189,3 +1189,10 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "Перетягуйте, щоб змінити порядок. Вимкніть частину, щоб прибрати її з «Головної».";
 "Categories as Buttons" = "Категорії кнопками";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "Категорії, які пропонує YouTube, стають рядом кнопок, і дотик показує відео цієї категорії. Інакше кожна категорія — це ряд відео.";
+"YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube не надає потоку цього відео, який може відтворити Apple Watch. Відтворіть його натомість на iPhone.";
+"Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch не може відтворювати звук через свій динамік під час заряджання. Підключіть навушники Bluetooth або зніміть годинник із зарядного пристрою.";
+"No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "Аудіовихід не вибрано. Підключіть навушники Bluetooth або виберіть вихід, коли Apple Watch запитає.";
+"The stream couldn't be played: %@" = "Не вдалося відтворити потік: %@";
+"Couldn't reach YouTube: %@" = "Не вдалося зв’язатися з YouTube: %@";
+"YouTube refused the request (HTTP %lld)." = "YouTube відхилив запит (HTTP %lld).";
+"Playback failed: %@" = "Не вдалося відтворити: %@";

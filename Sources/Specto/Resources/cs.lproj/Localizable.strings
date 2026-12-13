@@ -1189,3 +1189,10 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "Přetažením změníte pořadí. Vypnutím část z Domů vynecháte.";
 "Categories as Buttons" = "Kategorie jako tlačítka";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "Kategorie, které YouTube navrhuje, se stanou řadou tlačítek a klepnutí ukáže videa dané kategorie. Jinak je každá kategorie řadou videí.";
+"YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube nenabízí žádný stream tohoto videa, který by Apple Watch dokázaly přehrát. Přehrajte ho raději na iPhonu.";
+"Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch nemůžou během nabíjení přehrávat přes svůj reproduktor. Připojte sluchátka Bluetooth nebo hodinky sundejte z nabíječky.";
+"No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "Nebyl vybrán žádný zvukový výstup. Připojte sluchátka Bluetooth nebo vyberte výstup, až se Apple Watch zeptají.";
+"The stream couldn't be played: %@" = "Stream se nepodařilo přehrát: %@";
+"Couldn't reach YouTube: %@" = "Nepodařilo se spojit s YouTube: %@";
+"YouTube refused the request (HTTP %lld)." = "YouTube požadavek odmítl (HTTP %lld).";
+"Playback failed: %@" = "Přehrávání selhalo: %@";

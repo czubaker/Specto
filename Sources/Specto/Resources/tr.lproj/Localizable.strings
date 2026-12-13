@@ -1189,3 +1189,10 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "Sırayı değiştirmek için sürükleyin. Bir bölümü Ana Sayfa'dan çıkarmak için kapatın.";
 "Categories as Buttons" = "Kategoriler Düğme Olarak";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "YouTube'un önerdiği kategoriler bir düğme sırasına dönüşür ve dokunmak o kategorinin videolarını gösterir. Aksi halde her kategori bir video sırasıdır.";
+"YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube bu videonun Apple Watch’ın oynatabileceği bir akışını sunmuyor. Bunun yerine iPhone’da oynatın.";
+"Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch şarj olurken hoparlöründen ses çalamaz. Bluetooth kulaklık bağlayın veya saati şarj aletinden çıkarın.";
+"No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "Ses çıkışı seçilmedi. Bluetooth kulaklık bağlayın veya Apple Watch sorduğunda bir çıkış seçin.";
+"The stream couldn't be played: %@" = "Akış oynatılamadı: %@";
+"Couldn't reach YouTube: %@" = "YouTube’a ulaşılamadı: %@";
+"YouTube refused the request (HTTP %lld)." = "YouTube isteği reddetti (HTTP %lld).";
+"Playback failed: %@" = "Oynatma başarısız oldu: %@";

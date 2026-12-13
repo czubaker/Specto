@@ -113,8 +113,8 @@ struct WatchVideoDetail: View {
 
     @ViewBuilder
     private var playbackNote: some View {
-        if self.isCurrent, case let .failed(reason) = self.player.state {
-            Text(reason ?? String(localized: "This video can't be played on Apple Watch."))
+        if self.isCurrent, case let .failed(message) = self.player.state {
+            Text(message)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }

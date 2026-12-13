@@ -1189,3 +1189,10 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "Przeciągnij, aby zmienić kolejność. Wyłącz część, aby usunąć ją z ekranu Początek.";
 "Categories as Buttons" = "Kategorie jako przyciski";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "Kategorie proponowane przez YouTube stają się rzędem przycisków, a stuknięcie pokazuje filmy z danej kategorii. W przeciwnym razie każda kategoria jest rzędem filmów.";
+"YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube nie udostępnia strumienia tego filmu, który Apple Watch mógłby odtworzyć. Odtwórz go zamiast tego na iPhonie.";
+"Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch nie może odtwarzać dźwięku przez swój głośnik podczas ładowania. Podłącz słuchawki Bluetooth albo zdejmij zegarek z ładowarki.";
+"No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "Nie wybrano wyjścia audio. Podłącz słuchawki Bluetooth albo wybierz wyjście, gdy Apple Watch o to zapyta.";
+"The stream couldn't be played: %@" = "Nie udało się odtworzyć strumienia: %@";
+"Couldn't reach YouTube: %@" = "Nie udało się połączyć z YouTube: %@";
+"YouTube refused the request (HTTP %lld)." = "YouTube odrzucił żądanie (HTTP %lld).";
+"Playback failed: %@" = "Odtwarzanie nie powiodło się: %@";
