@@ -77,22 +77,25 @@ struct YouTubePlayerBarTimelineLane: View {
     /// its "most replayed" curve), held inside the bar's ends.
     @ViewBuilder
     private var framePreview: some View {
-        if let hoverFraction = self.hoverFraction, !self.isLive, self.youtubePlayer.duration > 0,
-           let spec = self.youtubePlayer.storyboardSpec
-        {
-            GeometryReader { proxy in
-                let halfWidth = StoryboardHoverPreview.previewWidth / 2
-                StoryboardHoverPreview(spec: spec, fraction: hoverFraction, duration: self.youtubePlayer.duration)
-                    .position(
-                        x: min(max(halfWidth, proxy.size.width * hoverFraction), max(halfWidth, proxy.size.width - halfWidth)),
-                        y: -StoryboardHoverPreview.totalHeight / 2 - PlayerBarHeatmap.height + 12
-                            - Self.chapterLabelLift(labelHeight: self.chapterLabelHeight)
-                    )
-                    .animation(.easeOut(duration: 0.14), value: self.chapterLabelHeight)
+        // The frames are cut from YouTube's storyboard with AppKit (`StoryboardSheet`).
+        #if os(macOS)
+            if let hoverFraction = self.hoverFraction, !self.isLive, self.youtubePlayer.duration > 0,
+               let spec = self.youtubePlayer.storyboardSpec
+            {
+                GeometryReader { proxy in
+                    let halfWidth = StoryboardHoverPreview.previewWidth / 2
+                    StoryboardHoverPreview(spec: spec, fraction: hoverFraction, duration: self.youtubePlayer.duration)
+                        .position(
+                            x: min(max(halfWidth, proxy.size.width * hoverFraction), max(halfWidth, proxy.size.width - halfWidth)),
+                            y: -StoryboardHoverPreview.totalHeight / 2 - PlayerBarHeatmap.height + 12
+                                - Self.chapterLabelLift(labelHeight: self.chapterLabelHeight)
+                        )
+                        .animation(.easeOut(duration: 0.14), value: self.chapterLabelHeight)
+                }
+                .allowsHitTesting(false)
+                .transition(.opacity)
             }
-            .allowsHitTesting(false)
-            .transition(.opacity)
-        }
+        #endif
     }
 
     /// How much higher the frame preview sits so its time clears the chapter

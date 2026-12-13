@@ -95,6 +95,7 @@ members shared code uses. The compiler checks the fit on each platform's build.
 | `YouTubeVideoWindowController` | The separate video window | iPhone and iPad: the full screen player |
 | `ScrollForwardingWebView` | Forwards the scroll wheel | Switches the web view's own scrolling off |
 | `AirPlayPickerAnchor`, `AirPlayPickerAnchorView` | Positions WebKit's menu | Nothing to do: the system sheet places itself |
+| `PlayerBarMarqueeText` | A long title on the player bar scrolls (AppKit) | iPad: one line, cut at its end |
 | `YouTubeWatchSurfaceView`, `LoginWebView` | `NSViewRepresentable` | `UIViewRepresentable` |
 | `AuthService` | The sign-in state machine | Watch: signed in while it holds a session |
 | `WebKitManager` | WebKit's cookie store | Watch: `SessionCookieStore`, a typealias |
@@ -141,8 +142,16 @@ field showed nothing on iOS 27.2.
 | `surfaceLocation` | Mac | iPhone and iPad |
 |-------------------|-----|-----------------|
 | `.inline` | The watch page | The video's page, which lies over the tabs |
-| `.floating` | The video window | The mini player in the tab bar's accessory (`tabViewBottomAccessory`) |
+| `.floating` | The video window | The mini player in the tab bar's accessory (`tabViewBottomAccessory`): iPhone, and an iPad window of compact width |
+| `.playerBar` | The player bar's video slot | An iPad window of regular width: the slot of the Mac's own player bar, at the window's foot |
 | Full view | The video window, full screen | A full screen cover, turned to landscape on iPhone |
+
+An iPad window of regular width has the Mac's YouTube player bar (`YouTubePlayerBar`), and a video
+put away goes into its slot. A compact window (Slide Over, a narrow Split View) and every iPhone,
+also held sideways, have the mini player: the bar needs about 520 points and Slide Over is 320.
+One rule decides both, `YouTubePlayerBarPlace` (2026-12-13), so a video is never put away into a
+bar that isn't on screen; when the window's width class changes, a video away from its page moves
+along. The Mac's setting for leaving a video is not read for this on iOS.
 
 iOS 26.1 is the minimum because the accessory can only be switched off since then, and that is
 how the mini player comes and goes.

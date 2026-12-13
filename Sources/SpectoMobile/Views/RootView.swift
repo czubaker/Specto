@@ -2,7 +2,8 @@ import SwiftUI
 
 // MARK: - RootView
 
-/// The app's window: the tabs, the mini player over the tab bar, and the sheets above them.
+/// The app's window: the tabs, the mini player over the tab bar (on an iPad wide enough, the
+/// Mac's player bar at the foot of the window instead), and the sheets above them.
 struct RootView: View {
     @Environment(AppServices.self) private var services
     @Environment(AuthService.self) private var authService
@@ -10,6 +11,7 @@ struct RootView: View {
     @Environment(YouTubePlayerService.self) private var player
     @Environment(AppRouter.self) private var router
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     /// What sets the Search tab apart from the row of the others, as a circle of its own.
     /// `.prominent` is new in the iOS 27 SDK (Xcode 27); CI's Xcode 26 builds the iOS 26 one.
@@ -27,6 +29,7 @@ struct RootView: View {
     @State private var fullScreen = YouTubeVideoWindowController.shared
     @State private var videoActions = YouTubeVideoActions.shared
     @State private var settings = SettingsManager.shared
+    @State private var playerBarPlace = PlayerBarPlace.shared
     /// `showsMiniPlayer`, a step behind: set inside an animation, so the mini player comes and
     /// goes, and the tab bar makes room for it, in a move and not in a jump.
     @State private var miniPlayerIsUp = false
@@ -76,6 +79,10 @@ struct RootView: View {
         .tabBarMinimizeBehavior(.onScrollDown)
         .tabViewBottomAccessory(isEnabled: self.miniPlayerIsUp) {
             MiniPlayerView()
+        }
+        .iPadPlayerBar(isShown: self.playerBarPlace.hasPlayerBar)
+        .onChange(of: self.hasPlayerBar, initial: true) { _, hasPlayerBar in
+            self.playerBarPlace.update(hasPlayerBar: hasPlayerBar, player: self.player)
         }
         .onChange(of: self.showsMiniPlayer, initial: true) { _, shows in
             TabBarMotion.settle {
@@ -208,10 +215,17 @@ struct RootView: View {
     }
 
     /// The mini player shows while a video plays away from its page. It is also there under
-    /// the page itself, so it is already in its place when the page is dragged down.
+    /// the page itself, so it is already in its place when the page is dragged down. A window
+    /// with the player bar has the bar for that instead.
     private var showsMiniPlayer: Bool {
         self.player.currentVideo != nil
+            && !self.playerBarPlace.hasPlayerBar
             && (self.player.surfaceLocation == .floating || self.router.isWatchPagePresented)
+    }
+
+    /// The window is an iPad's, wide enough for the Mac's player bar (`PlayerBarPlace`).
+    private var hasPlayerBar: Bool {
+        PlayerBarPlace.hasPlayerBar(idiom: UIDevice.current.userInterfaceIdiom, horizontalSizeClass: self.horizontalSizeClass)
     }
 
     /// Full screen from anywhere but the video's page, which presents its own (`WatchPage`):

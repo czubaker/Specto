@@ -84,14 +84,18 @@ struct YouTubePlayerBar: View {
             } action: { widthClass in
                 self.widthClass = widthClass
             }
+            #if os(macOS)
             .contextMenu {
                 Button(String(localized: "Customize Player Bar…")) {
                     PlayerBarCustomization.shared.present(for: .video)
                 }
             }
+            #endif
             .compatGlass(interactive: true, in: .capsule)
             .compatGlassID("youtubePlayerBar", in: self.playerNamespace)
-            .tourAnchor(.playerBar, arrowEdge: .top, isEnabled: !self.isDetachedWindow)
+            #if os(macOS)
+                .tourAnchor(.playerBar, arrowEdge: .top, isEnabled: !self.isDetachedWindow)
+            #endif
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
@@ -118,8 +122,8 @@ struct YouTubePlayerBar: View {
     private var playerAreaFade: some View {
         LinearGradient(
             colors: [
-                Color(nsColor: .windowBackgroundColor).opacity(0),
-                Color(nsColor: .windowBackgroundColor).opacity(0.22),
+                Self.windowBackground.opacity(0),
+                Self.windowBackground.opacity(0.22),
             ],
             startPoint: .top,
             endPoint: .bottom
@@ -152,7 +156,7 @@ struct YouTubePlayerBar: View {
             isDetachedWindow: self.isDetachedWindow,
             hasCurrentVideo: self.youtubePlayer.currentVideo != nil,
             surfaceLocation: self.youtubePlayer.surfaceLocation,
-            leaveBehavior: self.settings.youtubeLeaveVideoBehavior
+            leaveBehavior: Self.leaveBehavior(settings: self.settings)
         )
     }
 
@@ -167,7 +171,10 @@ struct YouTubePlayerBar: View {
     }
 
     private func isShown(_ item: YouTubePlayerBarItem, compact: Bool) -> Bool {
-        switch item {
+        #if os(iOS)
+            guard !Self.leftOutOnIPad.contains(item) else { return false }
+        #endif
+        return switch item {
         case .thumbnail:
             // The video slot shows the thumbnail while it's there.
             !self.showsSurfaceSlot
@@ -181,8 +188,10 @@ struct YouTubePlayerBar: View {
         case .skipBack, .skipForward, .skipBack5, .skipForward5, .skipBack10, .skipForward10,
              .skipBack15, .skipForward15, .skipBack60, .skipForward60:
             !self.isUnseekableLive
-        case .floatOnTop:
-            self.showsFloatOnTopControl
+        #if os(macOS)
+            case .floatOnTop:
+                self.showsFloatOnTopControl
+        #endif
         case .closeVideo:
             YouTubePlayerBarItem.showsCloseVideo(surfaceLocation: self.youtubePlayer.surfaceLocation)
         case .settingsMenu:
@@ -265,34 +274,46 @@ struct YouTubePlayerBar: View {
             YouTubePlayerBarVideoSkipButton(isForward: item == .nextVideo)
         case .playPause:
             self.playPauseButton
-        case .share:
-            YouTubePlayerBarShareButton()
-        case .volume:
-            self.volumeButton
-        case .volumeSlider:
-            self.volumeSliderItem
+        #if os(macOS)
+            case .share:
+                YouTubePlayerBarShareButton()
+            case .volume:
+                self.volumeButton
+            case .volumeSlider:
+                self.volumeSliderItem
+        #endif
         case .fullView:
             self.fullViewButton
         case .watchLater:
             self.watchLaterButton
-        case .saveToPlaylist:
-            YouTubePlayerBarPlaylistMenu()
-        case .airPlay:
-            self.airPlayButton
+        #if os(macOS)
+            case .saveToPlaylist:
+                YouTubePlayerBarPlaylistMenu()
+            case .airPlay:
+                self.airPlayButton
+        #endif
         case .captions, .quality, .playbackSpeed, .audioTrack:
             YouTubePlayerBarMenu(item: item)
         case .settingsMenu:
             YouTubeVideoSettingsMenu(items: self.layout.items(in: .settingsMenu))
-        case .floatOnTop:
-            self.youtubeFloatOnTopButton
-        case .pictureInPicture:
-            self.pictureInPictureButton
+        #if os(macOS)
+            case .floatOnTop:
+                self.youtubeFloatOnTopButton
+            case .pictureInPicture:
+                self.pictureInPictureButton
+        #endif
         case .closeVideo:
             self.closeVideoButton
         case .queue:
             YouTubePlayerBarQueueButton()
-        case .sleepTimer:
-            SleepTimerBarButton()
+        #if os(macOS)
+            case .sleepTimer:
+                SleepTimerBarButton()
+        #else
+            case .share, .volume, .volumeSlider, .saveToPlaylist, .airPlay, .floatOnTop, .pictureInPicture, .sleepTimer:
+                // Left out on the iPad (`YouTubePlayerBar.leftOutOnIPad`).
+                EmptyView()
+        #endif
         case .space, .flexibleSpace:
             PlayerBarSpace(isFlexible: item == .flexibleSpace)
         }
@@ -520,23 +541,25 @@ struct YouTubePlayerBar: View {
         .disabled(self.youtubePlayer.currentVideo == nil)
     }
 
-    private var volumeButton: some View {
-        PlayerBarIconButton(
-            action: self.toggleYouTubeVolumeOverlay,
-            accessibilityLabel: String(localized: "Volume"),
-            accessibilityValue: "\(Int(self.displayedVolume * 100))%",
-            icon: {
-                Image(systemName: self.volumeIcon)
-                    .font(.system(size: 15, weight: .regular))
-                    .frame(width: 10, height: 15)
-                    .foregroundStyle(.primary)
-                    .contentTransition(.symbolEffect(.replace))
+    #if os(macOS)
+        private var volumeButton: some View {
+            PlayerBarIconButton(
+                action: self.toggleYouTubeVolumeOverlay,
+                accessibilityLabel: String(localized: "Volume"),
+                accessibilityValue: "\(Int(self.displayedVolume * 100))%",
+                icon: {
+                    Image(systemName: self.volumeIcon)
+                        .font(.system(size: 15, weight: .regular))
+                        .frame(width: 10, height: 15)
+                        .foregroundStyle(.primary)
+                        .contentTransition(.symbolEffect(.replace))
+                }
+            )
+            .playerBarVolumeOverlay(isPresented: self.$showsVolumeOverlay) {
+                self.youtubeVolumeOverlay
             }
-        )
-        .playerBarVolumeOverlay(isPresented: self.$showsVolumeOverlay) {
-            self.youtubeVolumeOverlay
         }
-    }
+    #endif
 
     private var fullViewButton: some View {
         PlayerBarIconButton(
@@ -544,7 +567,7 @@ struct YouTubePlayerBar: View {
             accessibilityID: AccessibilityID.YouTubeContent.watchFullView,
             accessibilityLabel: String(localized: "Full view"),
             icon: {
-                Image(systemName: YouTubeFullView.shared.isActive
+                Image(systemName: Self.isInFullView
                     ? "arrow.down.right.and.arrow.up.left"
                     : "arrow.up.left.and.arrow.down.right")
                     .font(.system(size: 15, weight: .regular))
@@ -632,27 +655,29 @@ struct YouTubePlayerBar: View {
         .disabled(self.youtubePlayer.currentVideo == nil)
     }
 
-    private var youtubeVolumeOverlay: some View {
-        PlayerBarVolumePopover(
-            value: self.$volumeValue,
-            accent: Self.brandAccent,
-            accessibilityIdentifier: AccessibilityID.YouTubeContent.watchVolumeSlider,
-            onEditingChanged: self.volumeEditingChanged,
-            onValueChanged: self.volumeValueChanged
-        )
-    }
+    #if os(macOS)
+        private var youtubeVolumeOverlay: some View {
+            PlayerBarVolumePopover(
+                value: self.$volumeValue,
+                accent: Self.brandAccent,
+                accessibilityIdentifier: AccessibilityID.YouTubeContent.watchVolumeSlider,
+                onEditingChanged: self.volumeEditingChanged,
+                onValueChanged: self.volumeValueChanged
+            )
+        }
 
-    /// The Volume Slider item: the same slider, flat on the bar.
-    private var volumeSliderItem: some View {
-        PlayerBarVolumeSlider(
-            value: self.$volumeValue,
-            axis: .horizontal,
-            accent: Self.brandAccent,
-            accessibilityIdentifier: AccessibilityID.YouTubeContent.watchVolumeSliderItem,
-            onEditingChanged: self.volumeEditingChanged,
-            onValueChanged: self.volumeValueChanged
-        )
-    }
+        /// The Volume Slider item: the same slider, flat on the bar.
+        private var volumeSliderItem: some View {
+            PlayerBarVolumeSlider(
+                value: self.$volumeValue,
+                axis: .horizontal,
+                accent: Self.brandAccent,
+                accessibilityIdentifier: AccessibilityID.YouTubeContent.watchVolumeSliderItem,
+                onEditingChanged: self.volumeEditingChanged,
+                onValueChanged: self.volumeValueChanged
+            )
+        }
+    #endif
 
     private func volumeEditingChanged(_ editing: Bool) {
         self.isAdjustingVolume = editing
@@ -737,9 +762,11 @@ struct YouTubePlayerBar: View {
         self.navigationStore?.navigationPath.append(YouTubeRoute.channel(channelId: channelId))
     }
 
-    private var volumeIcon: String {
-        PlayerBarVolumeSlider.symbol(for: self.displayedVolume)
-    }
+    #if os(macOS)
+        private var volumeIcon: String {
+            PlayerBarVolumeSlider.symbol(for: self.displayedVolume)
+        }
+    #endif
 
     private var displayedVolume: Double {
         self.isAdjustingVolume ? self.volumeValue : self.youtubePlayer.volume
@@ -763,16 +790,18 @@ struct YouTubePlayerBar: View {
 }
 
 extension YouTubePlayerBar {
-    static func shouldShowFloatOnTopControl(
-        isDetachedWindow: Bool,
-        surfaceLocation: YouTubePlayerService.SurfaceLocation,
-        isFullscreenOrTransitioning: Bool
-    ) -> Bool {
-        isDetachedWindow && YouTubeVideoWindowLevelPolicy.canToggleFloatOnTop(
-            isFloating: surfaceLocation == .floating,
-            isFullscreenOrTransitioning: isFullscreenOrTransitioning
-        )
-    }
+    #if os(macOS)
+        static func shouldShowFloatOnTopControl(
+            isDetachedWindow: Bool,
+            surfaceLocation: YouTubePlayerService.SurfaceLocation,
+            isFullscreenOrTransitioning: Bool
+        ) -> Bool {
+            isDetachedWindow && YouTubeVideoWindowLevelPolicy.canToggleFloatOnTop(
+                isFloating: surfaceLocation == .floating,
+                isFullscreenOrTransitioning: isFullscreenOrTransitioning
+            )
+        }
+    #endif
 }
 
 private extension YouTubePlayerBar {
@@ -784,39 +813,41 @@ private extension YouTubePlayerBar {
         }
     }
 
-    var youtubeFloatOnTopButton: some View {
-        let help = String(localized: "Keep the video above standard windows on this Space.")
+    #if os(macOS)
+        var youtubeFloatOnTopButton: some View {
+            let help = String(localized: "Keep the video above standard windows on this Space.")
 
-        return PlayerBarIconButton(
-            action: self.toggleYouTubeFloatOnTop,
-            isSelected: self.settings.keepYouTubeVideoOnTop,
-            accessibilityID: AccessibilityID.YouTubeContent.videoWindowFloatOnTop,
-            accessibilityLabel: String(localized: "Float on Top"),
-            accessibilityValue: self.settings.keepYouTubeVideoOnTop
-                ? String(localized: "On")
-                : String(localized: "Off")
-        ) {
-            Image(systemName: self.settings.keepYouTubeVideoOnTop ? "pin.fill" : "pin")
-                .font(.system(size: 15, weight: .regular))
-                .frame(width: 14, height: 16)
-                .foregroundStyle(self.settings.keepYouTubeVideoOnTop ? Self.brandAccent : .primary)
-                .contentTransition(.symbolEffect(.replace))
+            return PlayerBarIconButton(
+                action: self.toggleYouTubeFloatOnTop,
+                isSelected: self.settings.keepYouTubeVideoOnTop,
+                accessibilityID: AccessibilityID.YouTubeContent.videoWindowFloatOnTop,
+                accessibilityLabel: String(localized: "Float on Top"),
+                accessibilityValue: self.settings.keepYouTubeVideoOnTop
+                    ? String(localized: "On")
+                    : String(localized: "Off")
+            ) {
+                Image(systemName: self.settings.keepYouTubeVideoOnTop ? "pin.fill" : "pin")
+                    .font(.system(size: 15, weight: .regular))
+                    .frame(width: 14, height: 16)
+                    .foregroundStyle(self.settings.keepYouTubeVideoOnTop ? Self.brandAccent : .primary)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .accessibilityHint(Text(help))
+            .help(help)
         }
-        .accessibilityHint(Text(help))
-        .help(help)
-    }
 
-    var showsFloatOnTopControl: Bool {
-        Self.shouldShowFloatOnTopControl(
-            isDetachedWindow: self.isDetachedWindow,
-            surfaceLocation: self.youtubePlayer.surfaceLocation,
-            isFullscreenOrTransitioning: self.youtubePlayer.isWindowFullscreen
-        )
-    }
+        var showsFloatOnTopControl: Bool {
+            Self.shouldShowFloatOnTopControl(
+                isDetachedWindow: self.isDetachedWindow,
+                surfaceLocation: self.youtubePlayer.surfaceLocation,
+                isFullscreenOrTransitioning: self.youtubePlayer.isWindowFullscreen
+            )
+        }
 
-    func toggleYouTubeFloatOnTop() {
-        self.settings.keepYouTubeVideoOnTop.toggle()
-    }
+        func toggleYouTubeFloatOnTop() {
+            self.settings.keepYouTubeVideoOnTop.toggle()
+        }
+    #endif
 }
 
 // MARK: - AccessibilityID Additions

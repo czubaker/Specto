@@ -347,6 +347,14 @@ struct PlayerBarProgressLane: View {
     private static let segmentGap: CGFloat = 3
     private static let segmentTooltipHorizontalPadding: CGFloat = 11
 
+    private static var tooltipBackground: Color {
+        #if os(macOS)
+            Color(nsColor: .controlBackgroundColor)
+        #else
+            Color(uiColor: .secondarySystemBackground)
+        #endif
+    }
+
     static func segmentTooltipContentMaxWidth(trackWidth: CGFloat) -> CGFloat {
         max(0, trackWidth - self.segmentTooltipHorizontalPadding * 2)
     }
@@ -494,7 +502,7 @@ struct PlayerBarProgressLane: View {
         .padding(.vertical, 7)
         .background {
             RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .fill(Color(nsColor: .controlBackgroundColor))
+                .fill(Self.tooltipBackground)
                 .overlay {
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
                         .strokeBorder(.primary.opacity(self.colorScheme == .dark ? 0.16 : 0.10), lineWidth: 0.6)

@@ -77,31 +77,35 @@ struct YouTubePlayerBarVideoSkipButton: View {
     }
 }
 
-// MARK: - YouTubePlayerBarShareButton
+#if os(macOS)
+    // The Mac's share picker; the iPad's bar leaves Share out.
 
-/// Shares the video's YouTube link, with Copy Link first.
-struct YouTubePlayerBarShareButton: View {
-    @Environment(YouTubePlayerService.self) private var youtubePlayer
+    // MARK: - YouTubePlayerBarShareButton
 
-    var body: some View {
-        let url = self.youtubePlayer.currentVideo?.shareURL
-        PlayerBarIconButton(
-            action: {
-                guard let url else { return }
-                ShareContextMenu.showSharePicker(for: url)
-            },
-            accessibilityLabel: String(localized: "Share"),
-            icon: {
-                Image(systemName: "square.and.arrow.up")
-                    .font(.system(size: 15, weight: .regular))
-                    .frame(width: 16, height: 16)
-                    .offset(y: -1)
-                    .foregroundStyle(.primary)
-            }
-        )
-        .disabled(url == nil)
+    /// Shares the video's YouTube link, with Copy Link first.
+    struct YouTubePlayerBarShareButton: View {
+        @Environment(YouTubePlayerService.self) private var youtubePlayer
+
+        var body: some View {
+            let url = self.youtubePlayer.currentVideo?.shareURL
+            PlayerBarIconButton(
+                action: {
+                    guard let url else { return }
+                    ShareContextMenu.showSharePicker(for: url)
+                },
+                accessibilityLabel: String(localized: "Share"),
+                icon: {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 15, weight: .regular))
+                        .frame(width: 16, height: 16)
+                        .offset(y: -1)
+                        .foregroundStyle(.primary)
+                }
+            )
+            .disabled(url == nil)
+        }
     }
-}
+#endif
 
 // MARK: - YouTubePlayerBarQueueButton
 

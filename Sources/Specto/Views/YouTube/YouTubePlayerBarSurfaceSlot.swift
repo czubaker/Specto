@@ -32,10 +32,17 @@ struct YouTubePlayerBarSurfaceSlot: View {
         ZStack {
             switch content {
             case .video:
-                YouTubeWatchSurfaceView(location: .playerBar)
-                    // Clicks belong to the slot, not to YouTube's player.
-                    .allowsHitTesting(false)
-                    .transition(.opacity)
+                #if os(iOS)
+                    // At its page's size, shrunk, as the iPhone's mini player shows it.
+                    PlayerBarSlotPicture()
+                        .allowsHitTesting(false)
+                        .transition(.opacity)
+                #else
+                    YouTubeWatchSurfaceView(location: .playerBar)
+                        // Clicks belong to the slot, not to YouTube's player.
+                        .allowsHitTesting(false)
+                        .transition(.opacity)
+                #endif
             case .thumbnail:
                 self.thumbnail
                     .transition(.opacity)
@@ -60,7 +67,12 @@ struct YouTubePlayerBarSurfaceSlot: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Video in Player Bar"))
         .accessibilityIdentifier(AccessibilityID.YouTubeContent.playerBarSurfaceSlot)
-        .tourAnchor(.playerBarVideo, arrowEdge: .top)
+        #if os(macOS)
+            .tourAnchor(.playerBarVideo, arrowEdge: .top)
+        #else
+            // Where the iPad's video page lands its video when it is put away.
+            .background { MiniPlayerPictureMark() }
+        #endif
     }
 
     /// Concentric with the capsule's rounded end.
@@ -128,10 +140,13 @@ struct YouTubePlayerBarSurfaceSlot: View {
         .accessibilityLabel(String(localized: "Return to Video"))
         .accessibilityIdentifier(AccessibilityID.YouTubeContent.playerBarSurfaceReturn)
         .accessibilityActions {
-            if content == .video {
-                Button(String(localized: "Pop Out to a Window"), action: self.popOut)
-                    .disabled(self.youtubePlayer.isWindowFullscreen)
-            }
+            #if os(macOS)
+                // The iPad has no video window: its mini player is only for a narrow window.
+                if content == .video {
+                    Button(String(localized: "Pop Out to a Window"), action: self.popOut)
+                        .disabled(self.youtubePlayer.isWindowFullscreen)
+                }
+            #endif
             Button(String(localized: "Close Video"), action: self.close)
         }
     }
@@ -140,10 +155,12 @@ struct YouTubePlayerBarSurfaceSlot: View {
         self.youtubePlayer.returnToWatchPage()
     }
 
-    private func popOut() {
-        guard !self.youtubePlayer.isWindowFullscreen else { return }
-        self.youtubePlayer.popOutToWindow()
-    }
+    #if os(macOS)
+        private func popOut() {
+            guard !self.youtubePlayer.isWindowFullscreen else { return }
+            self.youtubePlayer.popOutToWindow()
+        }
+    #endif
 
     private func close() {
         self.youtubePlayer.stop()

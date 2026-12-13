@@ -120,7 +120,7 @@ struct MusicNowPlayingScreen: View {
 
     private func takeTheVideo() {
         if self.player.currentVideo?.videoId == self.video.videoId {
-            if self.player.surfaceLocation == .floating {
+            if self.player.isAwayFromPage {
                 self.player.dockInline()
             }
         } else {

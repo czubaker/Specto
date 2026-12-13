@@ -32,7 +32,7 @@ struct CachedAsyncImage<Content: View, Placeholder: View>: View {
 
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
 
-    @State private var image: NSImage?
+    @State private var image: PlatformImage?
     @State private var isLoaded = false
 
     private var request: CachedAsyncImageRequest {
@@ -45,7 +45,7 @@ struct CachedAsyncImage<Content: View, Placeholder: View>: View {
     }
 
     /// A synchronous memory-cache hit for the current request, if the async load hasn't landed yet.
-    private var memoryCachedImage: NSImage? {
+    private var memoryCachedImage: PlatformImage? {
         guard self.image == nil, let url = self.url else { return nil }
         return ImageCache.shared.cachedImage(for: url, targetSize: self.targetSize)
     }
@@ -58,7 +58,7 @@ struct CachedAsyncImage<Content: View, Placeholder: View>: View {
         let isMemoryHit = cached != nil
         ZStack {
             if let image = self.image ?? cached {
-                self.content(Image(nsImage: image))
+                self.content(Image(platformImage: image))
                     .opacity(self.isLoaded || isMemoryHit ? 1 : 0)
                     .animation(self.shouldAnimate ? .easeIn(duration: 0.25) : nil, value: self.isLoaded)
             } else {

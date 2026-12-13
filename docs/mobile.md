@@ -14,7 +14,7 @@ they are; this page is how to work on them.
 | Folder | What is in it |
 |--------|---------------|
 | `Sources/Specto` | The Mac app. The mobile apps compile its `Models`, `Services/API`, `Services/Auth`, `Services/WebKit`, `Services/Lyrics`, `Services/Library` (the Guest's library, which the API clients answer from), `ViewModels/YouTube`, `Utilities` and the YouTube player, apart from the files left out in the script below |
-| `Sources/SpectoMobile` | The iPhone and iPad app: `App` (entry point, services, router), `Views`, `Player` (what the shared player needs around it), `Services` (the link to the Watch) |
+| `Sources/SpectoMobile` | The iPhone and iPad app: `App` (entry point, services, router), `Views`, `Player` (what the shared player needs around it), `Services` (the link to the Watch), `iPad` (what the Mac's views need on an iPad) |
 | `Sources/SpectoWatch` | The Watch app: `Views`, `Session` (the link to the iPhone, services), `Platform` (its `AuthService` and cookie store) |
 | `Sources/SpectoMobileShared` | Both: `Platform` (their `HapticService` and `PackageResourceLookup`, and the Watch's `SettingsManager`), `Link` (what the two apps send each other), `Views` |
 | `SpectoMobile.xcodeproj` | The Xcode project, **generated**; don't edit it by hand |
@@ -195,6 +195,29 @@ bar's places, Home's parts, music or YouTube) are `MobileSettings`, handed on as
 `settings.usesOwnPlayer`. A switch there is read with `SettingsManager.isOn`, which takes a launch
 argument's text. The Watch keeps a small `SettingsManager` of its own
 (`SpectoMobileShared/Platform/SettingsManager.swift`): the content language and the accent.
+
+## The Mac's player bar on iPad
+
+An iPad window of regular width shows the Mac's YouTube player bar at its foot
+(`iPad/IPadPlayerBar.swift`), compiled from the Mac's own files (`YouTubePlayerBar` and the
+`PlayerBar*` views it is built of, listed in the script). A put-away video plays in the bar's
+slot instead of the mini player, and the bar's slot sits under the video's page while it plays,
+so the page's video has a place to shrink into. A compact window and the iPhone keep the mini
+player. `YouTubePlayerBarPlace` is the rule for both, and its tests run with the Mac's.
+
+What the Mac's bar does with AppKit is fenced to the Mac. On iPad the bar leaves out:
+
+- **Volume and Volume Slider**: the iPad's own buttons set the volume.
+- **AirPlay and Picture in Picture**: the video's page has its own; the bar's Picture in Picture
+  is the Mac's pop-out window, which on the iPad would be the mini player a wide window doesn't
+  show.
+- **Float on Top**: a Mac window level.
+- **Share, Save to Playlist and Sleep Timer**: they are built of Mac menus and pickers.
+- **Customize Player Bar…**, in its context menu and the gear menu: the Mac's sheet.
+- **The storyboard frame** over the timeline: it is cut with AppKit.
+
+Long titles don't scroll (`PlayerBarMarqueeText` is a stand-in that cuts the line), and the
+loading highlight rests in the middle of the bar, as the Mac's does with Reduce Motion.
 
 ## Players on iPhone and iPad
 
@@ -883,6 +906,9 @@ Debug builds read these launch arguments (`MobileDebugLaunch`), for runs where n
 | `-SpectoOpenShorts YES` | Opens the Shorts feed, as the Shorts row under You does. |
 | `-SpectoOpenDelay <seconds>` | Opens it that much later, for what only settles a while after launch. |
 | `-SpectoPictureInPicture <seconds>` | Asks for Picture in Picture that long after the video starts. |
+| `-SpectoPutAway <seconds>` | Puts the video's page away that long after the video starts, as its Minimize button does. |
+| `-SpectoPlayPause <seconds>[,<seconds>…]` | Presses the player bar's Play/Pause at each of those times (iPad, wide window). |
+| `-SpectoReturnToPage <seconds>` | Takes the video back to its page, as a tap on the player bar's video does. |
 | `-SpectoTracePlayer YES` | Logs every four seconds what the player and, for the web player, its page are doing. |
 | `-SpectoTraceAdBlocking YES` | Logs every five seconds what the loaded add-ons do to the web player's page (see Ad blocking). |
 | `-SpectoQuality <level>` | Asks for a picture quality (`medium` is 360p). |
