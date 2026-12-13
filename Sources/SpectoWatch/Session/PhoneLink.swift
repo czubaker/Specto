@@ -46,9 +46,19 @@ final class PhoneLink: NSObject {
         }
     }
 
-    /// Asks the iPhone app to play a video. Returns whether the iPhone took the request.
-    func playOnPhone(videoID: String) async -> Bool {
-        guard self.session.activationState == .activated, self.session.isReachable else { return false }
+    /// What came of asking the iPhone to play a video.
+    enum PlayAnswer: Equatable, Sendable {
+        /// The iPhone couldn't be reached, or didn't answer.
+        case unreachable
+        /// The iPhone got the request, from an app that doesn't say what came of it.
+        case delivered
+        case outcome(SpectoLink.PlayOutcome)
+    }
+
+    /// Asks the iPhone app to play a video. The iPhone answers once it knows what came of it,
+    /// which can take it a few seconds (`WatchPlayRequest.startWait` there).
+    func playOnPhone(videoID: String) async -> PlayAnswer {
+        guard self.session.activationState == .activated, self.session.isReachable else { return .unreachable }
         let message: [String: Any] = [
             SpectoLink.Key.version: SpectoLink.protocolVersion,
             SpectoLink.Key.request: SpectoLink.Request.play.rawValue,
@@ -56,7 +66,11 @@ final class PhoneLink: NSObject {
         ]
         return await withCheckedContinuation { continuation in
             self.session.send(message) { reply in
-                continuation.resume(returning: reply != nil)
+                guard let reply else {
+                    continuation.resume(returning: .unreachable)
+                    return
+                }
+                continuation.resume(returning: SpectoLink.playOutcome(from: reply).map(PlayAnswer.outcome) ?? .delivered)
             }
         }
     }

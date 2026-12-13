@@ -1196,3 +1196,8 @@
 "YouTube refused the request (HTTP %lld)." = "YouTube adchiliŭ zapyt (HTTP %lld).";
 "Playback failed: %@" = "Nie ŭdałosia prajhrać: %@";
 "Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "Nie ŭdajecca źviazacca z iPhone. Trymajcie jaho pobač, adkryjcie na im Specto i pasprabujcie znoŭ.";
+"Asking your iPhone…" = "Źviartajemsia da iPhone…";
+"Playing on your iPhone." = "Prajhrajecca na iPhone.";
+"Your iPhone couldn't start it in the background. It will play when you open Specto on your iPhone." = "iPhone nie zmoh zapuścić jaho ŭ fonie. Jano pačnie prajhravacca, kali vy adkryjecie Specto na iPhone.";
+"Your iPhone couldn't play it. Specto on your iPhone shows why." = "iPhone nie zmoh jaho prajhrać. Specto na iPhone pakaža čamu.";
+"Sent to your iPhone." = "Adpraŭlena na iPhone.";

@@ -1194,3 +1194,8 @@
 "YouTube refused the request (HTTP %lld)." = "YouTube 拒绝了请求（HTTP %lld）。";
 "Playback failed: %@" = "播放失败：%@";
 "Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "无法连接 iPhone。请将 iPhone 放在附近，在 iPhone 上打开 Specto，然后重试。";
+"Asking your iPhone…" = "正在询问 iPhone…";
+"Playing on your iPhone." = "正在 iPhone 上播放。";
+"Your iPhone couldn't start it in the background. It will play when you open Specto on your iPhone." = "iPhone 无法在后台开始播放。在 iPhone 上打开 Specto 后即会播放。";
+"Your iPhone couldn't play it. Specto on your iPhone shows why." = "iPhone 无法播放。iPhone 上的 Specto 会显示原因。";
+"Sent to your iPhone." = "已发送到 iPhone。";

@@ -932,6 +932,20 @@ know. The link's tests are `Tests/SpectoLinkTests` and run with `swift test`.
 
 Never log or print a `LinkedSession`: it is the user's Google session.
 
+Play on iPhone is answered once the iPhone knows what came of it (`SpectoLink.PlayOutcome`), and
+the Watch says that:
+
+- `playing`: the video started within `WatchPlayRequest.startWait` (10 s).
+- `waiting`: Specto was off screen and the video didn't start. iOS lets an app that isn't on
+  screen take the sound only sometimes, as a rule when it was the last to play;
+  `PlaybackSession` logs the refusal. When the Watch woke an iPhone app that had no screen yet,
+  nothing that plays a video is set up, and the video always waits. It waits in the defaults
+  (`WaitingVideo`, for 30 minutes) and plays when Specto is next on screen.
+- `failed`: Specto was on screen and the video didn't start; its page says why.
+
+Before 2026-12-13 the iPhone answered at once, whether or not anything played, so the Watch took
+an iPhone in a pocket for one that played.
+
 ## Strings
 
 Mobile strings are in `Sources/Specto/Resources/Localizable.xcstrings` with the Mac's, and follow

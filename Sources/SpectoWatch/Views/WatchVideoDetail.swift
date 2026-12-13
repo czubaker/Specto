@@ -10,14 +10,10 @@ struct WatchVideoDetail: View {
 
     let video: YouTubeVideo
 
-    @State private var phoneAnswer: PhoneAnswer?
+    /// What the iPhone said to Play on iPhone, or `nil` while waiting for it.
+    @State private var phoneAnswer: PhoneLink.PlayAnswer?
+    @State private var asksPhone = false
     @State private var actions = YouTubeVideoActions.shared
-
-    private enum PhoneAnswer {
-        case sending
-        case playing
-        case unreachable
-    }
 
     var body: some View {
         ScrollView {
@@ -127,16 +123,32 @@ struct WatchVideoDetail: View {
         } label: {
             Label(String(localized: "Play on iPhone"), systemImage: "iphone")
         }
-        .disabled(self.phoneAnswer == .sending)
+        .disabled(self.asksPhone)
         if isProminent {
             button.buttonStyle(.glassProminent)
         } else {
             button
         }
-        if self.phoneAnswer == .unreachable {
-            Text(String(localized: "Can't reach your iPhone. Keep it nearby, open Specto on it, and try again."))
+        if let note = self.phoneNote {
+            Text(note)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    /// What became of Play on iPhone, as the iPhone told it.
+    private var phoneNote: String? {
+        if self.asksPhone {
+            return String(localized: "Asking your iPhone…")
+        }
+        return switch self.phoneAnswer {
+        case .outcome(.playing): String(localized: "Playing on your iPhone.")
+        case .outcome(.waiting):
+            String(localized: "Your iPhone couldn't start it in the background. It will play when you open Specto on your iPhone.")
+        case .outcome(.failed): String(localized: "Your iPhone couldn't play it. Specto on your iPhone shows why.")
+        case .delivered: String(localized: "Sent to your iPhone.")
+        case .unreachable: String(localized: "Can't reach your iPhone. Keep it nearby, open Specto on it, and try again.")
+        case nil: nil
         }
     }
 
@@ -150,15 +162,19 @@ struct WatchVideoDetail: View {
     }
 
     private func playOnPhone() {
-        self.phoneAnswer = .sending
+        self.asksPhone = true
+        self.phoneAnswer = nil
         Task {
-            let didPlay = await self.phone.playOnPhone(videoID: self.video.videoId)
-            if didPlay {
+            let answer = await self.phone.playOnPhone(videoID: self.video.videoId)
+            // The wrist is told whether anything plays: the note says the rest.
+            switch answer {
+            case .outcome(.playing), .delivered:
                 HapticService.success()
-            } else {
+            case .outcome(.waiting), .outcome(.failed), .unreachable:
                 HapticService.error()
             }
-            self.phoneAnswer = didPlay ? .playing : .unreachable
+            self.phoneAnswer = answer
+            self.asksPhone = false
         }
     }
 }

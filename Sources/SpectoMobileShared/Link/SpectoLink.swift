@@ -13,6 +13,10 @@ enum SpectoLink {
         /// A request from the Watch; one of `Request`.
         static let request = "request"
         static let videoID = "videoID"
+        /// The iPhone's answer to `Request.play`; one of `PlayOutcome`. An iPhone app from before
+        /// it answered with an empty dictionary, which a Watch app from before still takes as
+        /// "sent": a new key needs no new protocol version.
+        static let outcome = "outcome"
     }
 
     enum Request: String {
@@ -20,6 +24,28 @@ enum SpectoLink {
         case session
         /// "Play `Key.videoID` on the iPhone."
         case play
+    }
+
+    /// What came of the Watch's `Request.play`, as the iPhone knows it when it answers.
+    enum PlayOutcome: String, Sendable {
+        /// The video is playing on the iPhone.
+        case playing
+        /// The iPhone couldn't start it now, Specto being off screen (iOS doesn't let an app that
+        /// isn't on screen start every sound), and keeps it for when Specto is opened.
+        case waiting
+        /// Specto is on screen and the video didn't start; its page there says why.
+        case failed
+    }
+
+    static func playReply(_ outcome: PlayOutcome) -> [String: Any] {
+        [Key.version: self.protocolVersion, Key.outcome: outcome.rawValue]
+    }
+
+    /// What the iPhone's answer to `Request.play` says came of it: nil from an iPhone app that
+    /// doesn't say, or from a different protocol version.
+    static func playOutcome(from reply: [String: Any]) -> PlayOutcome? {
+        guard reply[Key.version] as? Int == self.protocolVersion else { return nil }
+        return (reply[Key.outcome] as? String).flatMap(PlayOutcome.init(rawValue:))
     }
 
     static func encode(_ session: LinkedSession?) -> [String: Any] {

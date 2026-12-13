@@ -153,4 +153,22 @@ struct SpectoLinkTests {
         #expect(!LinkedSession.isSameSignIn(nil, session))
         #expect(LinkedSession.isSameSignIn(nil, nil))
     }
+
+    @Test("The answer to Play on iPhone says what came of it", arguments: [
+        SpectoLink.PlayOutcome.playing, .waiting, .failed,
+    ])
+    func playOutcomeRoundTrip(outcome: SpectoLink.PlayOutcome) {
+        #expect(SpectoLink.playOutcome(from: SpectoLink.playReply(outcome)) == outcome)
+    }
+
+    @Test("An answer that doesn't say what came of it gives no outcome")
+    func playOutcomeMissing() {
+        // What an iPhone app from before the outcome answered.
+        #expect(SpectoLink.playOutcome(from: [:]) == nil)
+        #expect(SpectoLink.playOutcome(from: [SpectoLink.Key.version: SpectoLink.protocolVersion]) == nil)
+        #expect(SpectoLink.playOutcome(from: [
+            SpectoLink.Key.version: SpectoLink.protocolVersion + 1,
+            SpectoLink.Key.outcome: SpectoLink.PlayOutcome.playing.rawValue,
+        ]) == nil)
+    }
 }

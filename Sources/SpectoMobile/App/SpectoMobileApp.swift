@@ -33,8 +33,9 @@ struct SpectoMobileApp: App {
                 }
                 .task {
                     // The Watch's "Play on iPhone".
-                    self.services.watchLink.onPlayRequest = { [router] videoId in
-                        router.open(video: YouTubeVideo(videoId: videoId, title: YouTubePlayerService.linkPlaceholderTitle))
+                    WatchPlayRequest.forgetWaitingVideoOncePlaying(self.services.player)
+                    self.services.watchLink.onPlayRequest = { [router, services] videoId in
+                        await WatchPlayRequest.play(videoId: videoId, router: router, player: services.player, auth: services.auth)
                     }
                     // Picture in Picture's "back to the app" button shows the video's page again.
                     NativeVideoPlayer.shared.onRestoreInterface = { [router, services] in

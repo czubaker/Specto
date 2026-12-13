@@ -1196,3 +1196,8 @@
 "YouTube refused the request (HTTP %lld)." = "YouTube가 요청을 거부했습니다(HTTP %lld).";
 "Playback failed: %@" = "재생 실패: %@";
 "Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "iPhone에 연결할 수 없습니다. iPhone을 가까이에 두고 Specto를 연 다음 다시 시도하세요.";
+"Asking your iPhone…" = "iPhone에 요청하는 중…";
+"Playing on your iPhone." = "iPhone에서 재생 중입니다.";
+"Your iPhone couldn't start it in the background. It will play when you open Specto on your iPhone." = "iPhone이 백그라운드에서 재생을 시작하지 못했습니다. iPhone에서 Specto를 열면 재생됩니다.";
+"Your iPhone couldn't play it. Specto on your iPhone shows why." = "iPhone에서 재생할 수 없습니다. iPhone의 Specto에서 이유를 확인할 수 있습니다.";
+"Sent to your iPhone." = "iPhone으로 보냈습니다.";
