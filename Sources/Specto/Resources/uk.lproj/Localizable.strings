@@ -1196,3 +1196,8 @@
 "YouTube refused the request (HTTP %lld)." = "YouTube відхилив запит (HTTP %lld).";
 "Playback failed: %@" = "Не вдалося відтворити: %@";
 "Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "Не вдається зв’язатися з iPhone. Тримайте його поруч, відкрийте на ньому Specto й спробуйте ще раз.";
+"Asking your iPhone…" = "Звертаємося до iPhone…";
+"Playing on your iPhone." = "Відтворюється на iPhone.";
+"Your iPhone couldn't start it in the background. It will play when you open Specto on your iPhone." = "iPhone не зміг запустити його у фоні. Воно почне відтворюватися, коли ви відкриєте Specto на iPhone.";
+"Your iPhone couldn't play it. Specto on your iPhone shows why." = "iPhone не зміг його відтворити. Specto на iPhone покаже чому.";
+"Sent to your iPhone." = "Надіслано на iPhone.";

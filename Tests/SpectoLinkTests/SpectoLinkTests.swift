@@ -153,4 +153,53 @@ struct SpectoLinkTests {
         #expect(!LinkedSession.isSameSignIn(nil, session))
         #expect(LinkedSession.isSameSignIn(nil, nil))
     }
+
+    @Test("The answer to Play on iPhone says what came of it", arguments: [
+        SpectoLink.PlayOutcome.playing, .waiting, .failed,
+    ])
+    func playOutcomeRoundTrip(outcome: SpectoLink.PlayOutcome) {
+        #expect(SpectoLink.playOutcome(from: SpectoLink.playReply(outcome)) == outcome)
+    }
+
+    @Test("An answer that doesn't say what came of it gives no outcome")
+    func playOutcomeMissing() {
+        // What an iPhone app from before the outcome answered.
+        #expect(SpectoLink.playOutcome(from: [:]) == nil)
+        #expect(SpectoLink.playOutcome(from: [SpectoLink.Key.version: SpectoLink.protocolVersion]) == nil)
+        #expect(SpectoLink.playOutcome(from: [
+            SpectoLink.Key.version: SpectoLink.protocolVersion + 1,
+            SpectoLink.Key.outcome: SpectoLink.PlayOutcome.playing.rawValue,
+        ]) == nil)
+        // An acknowledgement says that the outcome follows, not what it is.
+        #expect(SpectoLink.playOutcome(from: SpectoLink.playAcknowledgement()) == nil)
+    }
+
+    @Test("The iPhone acknowledges Play on iPhone at once, and what came of it follows")
+    func playAcknowledgement() {
+        #expect(SpectoLink.outcomeFollows(in: SpectoLink.playAcknowledgement()))
+        #expect(!SpectoLink.outcomeFollows(in: [:]))
+        #expect(!SpectoLink.outcomeFollows(in: SpectoLink.playReply(.failed)))
+        #expect(!SpectoLink.outcomeFollows(in: [
+            SpectoLink.Key.version: SpectoLink.protocolVersion + 1,
+            SpectoLink.Key.outcomeFollows: true,
+        ]))
+    }
+
+    @Test("What came of Play on iPhone comes with its video", arguments: [
+        SpectoLink.PlayOutcome.playing, .waiting, .failed,
+    ])
+    func playOutcomeMessageRoundTrip(outcome: SpectoLink.PlayOutcome) throws {
+        let message = SpectoLink.playOutcomeMessage(outcome, videoID: "video-id")
+        let received = try #require(SpectoLink.playOutcomeMessage(from: message))
+        #expect(received.videoID == "video-id")
+        #expect(received.outcome == outcome)
+    }
+
+    @Test("Other messages are not what came of Play on iPhone")
+    func playOutcomeMessageOthers() {
+        #expect(SpectoLink.playOutcomeMessage(from: [:]) == nil)
+        #expect(SpectoLink.playOutcomeMessage(from: SpectoLink.playReply(.playing)) == nil)
+        #expect(SpectoLink.playOutcomeMessage(from: SpectoLink.playAcknowledgement()) == nil)
+        #expect(SpectoLink.playOutcomeMessage(from: SpectoLink.encode(nil)) == nil)
+    }
 }

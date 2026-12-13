@@ -976,6 +976,33 @@ know. The link's tests are `Tests/SpectoLinkTests` and run with `swift test`.
 
 Never log or print a `LinkedSession`: it is the user's Google session.
 
+Play on iPhone is answered twice. The iPhone acknowledges the request the moment it arrives
+(`SpectoLink.playAcknowledgement`), and the Watch says "Asking your iPhone…". Once the iPhone
+knows what came of it (`SpectoLink.PlayOutcome`), it sends that as a message of its own, or queues
+it with `transferUserInfo` when the Watch can't be reached, and the Watch says it:
+
+- `playing`: the video started within `WatchPlayRequest.startWait` (10 s).
+- `waiting`: Specto was off screen and the video didn't start. It waits in the defaults
+  (`WaitingVideo`, for 30 minutes) and plays when Specto is next on screen.
+- `failed`: Specto was on screen and the video didn't start; its page says why.
+
+With Specto off screen, the video tries the own player first, even when the setting has it off or
+the video is a song (`MobilePlaybackController.preferringOwnPlayer`): iOS doesn't let the web
+player start a sound off screen. It lets the own player do so only sometimes, as a rule when
+Specto was the last to play, and `PlaybackSession` logs a refusal. A video YouTube has no stream
+for goes to the web player and waits. When the Watch woke an iPhone app that had no screen yet,
+nothing that plays a video is set up, and the video always waits.
+
+The Watch says "Can't reach your iPhone" only when the request didn't go. When the iPhone got it
+but its answer was lost (WatchConnectivity's `messageReplyTimedOut` or `messageReplyFailed`), or
+no outcome came within 25 s of the acknowledgement, the Watch says "Sent to your iPhone.", and an
+outcome that comes later still replaces it.
+
+Before 2026-12-13 the iPhone answered at once, whether or not anything played, so the Watch took
+an iPhone in a pocket for one that played. The first fix held the answer until the iPhone knew the
+outcome. On a locked iPhone that was ten seconds, and the Watch said "Can't reach your iPhone"
+although the request had arrived.
+
 ## Strings
 
 Mobile strings are in `Sources/Specto/Resources/Localizable.xcstrings` with the Mac's, and follow

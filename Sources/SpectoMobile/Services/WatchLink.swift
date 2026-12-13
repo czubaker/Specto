@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import os
+import UIKit
 import WatchConnectivity
 
 // MARK: - WatchLink
@@ -20,8 +21,13 @@ final class WatchLink: NSObject {
     /// When the session last went to the Watch.
     private(set) var lastSentAt: Date?
 
-    /// Called when the Watch asks the iPhone to play a video.
-    @ObservationIgnored var onPlayRequest: ((String) -> Void)?
+    /// Plays a video the Watch asked for, and says what came of it. Set once Specto is on
+    /// screen; a video asked for before that waits for it (`WaitingVideo`).
+    @ObservationIgnored var onPlayRequest: ((String) async -> SpectoLink.PlayOutcome)? {
+        didSet {
+            self.playWaitingVideo()
+        }
+    }
 
     @ObservationIgnored private let webKit: WebKitManager
     @ObservationIgnored private let auth: AuthService
@@ -39,6 +45,20 @@ final class WatchLink: NSObject {
         self.session?.delegate = self
         self.session?.activate()
         self.observeChanges()
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.playWaitingVideo()
+            }
+        }
+    }
+
+    /// Plays the video the Watch asked for while Specto was off screen, now that it is on screen.
+    private func playWaitingVideo() {
+        guard UIApplication.shared.applicationState == .active, let onPlayRequest, let videoID = WaitingVideo.take() else { return }
+        self.logger.info("Playing the video the Watch asked for while Specto was off screen")
+        Task {
+            _ = await onPlayRequest(videoID)
+        }
     }
 
     /// Sends the session again a moment after anything it is made of changes. WebKit rotates
@@ -106,11 +126,83 @@ final class WatchLink: NSObject {
             }
             await reply.send(SpectoLink.encode(self.currentSession()))
         case .play:
-            if let videoID {
-                self.onPlayRequest?(videoID)
+            guard let videoID else {
+                reply.send(SpectoLink.playReply(.failed))
+                return
             }
-            reply.send([:])
+            // The Watch hears at once that the request arrived, and what came of it later.
+            reply.send(SpectoLink.playAcknowledgement())
+            // A new request takes the place of one that waited.
+            WaitingVideo.clear()
+            // Woken by the Watch with Specto not on screen since it last started, nothing has
+            // set up what plays a video: it waits for Specto to be opened.
+            let outcome = await self.onPlayRequest?(videoID) ?? .waiting
+            if outcome == .waiting {
+                WaitingVideo.keep(videoID)
+                // Specto may have come on screen just now, after the request looked.
+                self.playWaitingVideo()
+            }
+            self.logger.info("Play on iPhone for the Watch: \(outcome.rawValue, privacy: .public)")
+            self.send(outcome, for: videoID)
         }
+    }
+
+    /// Tells the Watch what came of its request: at once while it can be reached, and otherwise
+    /// queued, for the Watch app to get when it runs again.
+    private func send(_ outcome: SpectoLink.PlayOutcome, for videoID: String) {
+        guard let session = self.session, session.activationState == .activated else { return }
+        let message = SpectoLink.playOutcomeMessage(outcome, videoID: videoID)
+        if session.isReachable {
+            session.sendOrQueue(message)
+        } else {
+            session.transferUserInfo(message)
+        }
+    }
+}
+
+// MARK: - WCSession
+
+private extension WCSession {
+    /// Sends `message` to the Watch app now, or queues it when that fails.
+    ///
+    /// WatchConnectivity calls `sendMessage`'s handlers on a queue of its own, where a closure
+    /// written in a main-actor method stops the app (Swift 6 checks the actor it belongs to):
+    /// the handler is written here, outside any actor.
+    nonisolated func sendOrQueue(_ message: [String: Any]) {
+        self.sendMessage(message, replyHandler: nil) { error in
+            DiagnosticsLogger.auth.info("The Watch didn't take the message now (\(error.localizedDescription)); queued it")
+            self.transferUserInfo(message)
+        }
+    }
+}
+
+// MARK: - WaitingVideo
+
+/// A video the Watch asked to play while the iPhone couldn't start it, kept until Specto is
+/// opened. It is kept in the defaults because iOS may end an app it woke for the Watch long
+/// before anyone opens it, and only for a while: a video asked for hours ago would start
+/// unbidden.
+enum WaitingVideo {
+    private static let key = "watchWaitingVideo"
+    private static let lifetime: TimeInterval = 30 * 60
+
+    static func keep(_ videoID: String) {
+        UserDefaults.standard.set(["videoID": videoID, "keptAt": Date()], forKey: self.key)
+    }
+
+    /// Forgets the waiting video: something else plays, or a new request came.
+    static func clear() {
+        UserDefaults.standard.removeObject(forKey: self.key)
+    }
+
+    /// The waiting video, taken out so that it plays once; nil if none waits or it waited too long.
+    static func take() -> String? {
+        guard let stored = UserDefaults.standard.dictionary(forKey: self.key) else { return nil }
+        UserDefaults.standard.removeObject(forKey: self.key)
+        guard let videoID = stored["videoID"] as? String, let keptAt = stored["keptAt"] as? Date,
+              Date().timeIntervalSince(keptAt) < self.lifetime
+        else { return nil }
+        return videoID
     }
 }
 

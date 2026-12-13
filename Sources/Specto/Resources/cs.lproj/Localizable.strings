@@ -1196,3 +1196,8 @@
 "YouTube refused the request (HTTP %lld)." = "YouTube požadavek odmítl (HTTP %lld).";
 "Playback failed: %@" = "Přehrávání selhalo: %@";
 "Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "iPhone není dostupný. Mějte ho poblíž, otevřete na něm Specto a zkuste to znovu.";
+"Asking your iPhone…" = "Ptám se iPhonu…";
+"Playing on your iPhone." = "Přehrává se na iPhonu.";
+"Your iPhone couldn't start it in the background. It will play when you open Specto on your iPhone." = "iPhone ho nedokázal spustit na pozadí. Přehraje se, až na iPhonu otevřete Specto.";
+"Your iPhone couldn't play it. Specto on your iPhone shows why." = "iPhone ho nedokázal přehrát. Specto na iPhonu ukáže proč.";
+"Sent to your iPhone." = "Odesláno do iPhonu.";

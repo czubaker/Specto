@@ -1191,3 +1191,8 @@
 "YouTube refused the request (HTTP %lld)." = "YouTube がリクエストを拒否しました（HTTP %lld）。";
 "Playback failed: %@" = "再生に失敗しました：%@";
 "Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "iPhone に接続できません。iPhone を近くに置き、Specto を開いてからもう一度お試しください。";
+"Asking your iPhone…" = "iPhone に問い合わせ中…";
+"Playing on your iPhone." = "iPhone で再生中です。";
+"Your iPhone couldn't start it in the background. It will play when you open Specto on your iPhone." = "iPhone はバックグラウンドで再生を開始できませんでした。iPhone で Specto を開くと再生されます。";
+"Your iPhone couldn't play it. Specto on your iPhone shows why." = "iPhone で再生できませんでした。理由は iPhone の Specto に表示されます。";
+"Sent to your iPhone." = "iPhone に送信しました。";

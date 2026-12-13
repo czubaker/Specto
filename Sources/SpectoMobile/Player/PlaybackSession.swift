@@ -112,7 +112,7 @@ final class PlaybackSession {
 
 /// Time for the app to go on running after it left the screen, asked of iOS.
 @MainActor
-private final class BackgroundTime {
+final class BackgroundTime {
     private var task = UIBackgroundTaskIdentifier.invalid
 
     init(name: String) {

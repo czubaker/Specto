@@ -1196,3 +1196,8 @@
 "YouTube refused the request (HTTP %lld)." = "YouTube isteği reddetti (HTTP %lld).";
 "Playback failed: %@" = "Oynatma başarısız oldu: %@";
 "Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "iPhone’unuza ulaşılamıyor. Yakınınızda tutun, üzerinde Specto’yu açın ve yeniden deneyin.";
+"Asking your iPhone…" = "iPhone’a soruluyor…";
+"Playing on your iPhone." = "iPhone’da oynatılıyor.";
+"Your iPhone couldn't start it in the background. It will play when you open Specto on your iPhone." = "iPhone videoyu arka planda başlatamadı. iPhone’da Specto’yu açtığınızda oynatılacak.";
+"Your iPhone couldn't play it. Specto on your iPhone shows why." = "iPhone videoyu oynatamadı. Nedenini iPhone’daki Specto gösteriyor.";
+"Sent to your iPhone." = "iPhone’a gönderildi.";

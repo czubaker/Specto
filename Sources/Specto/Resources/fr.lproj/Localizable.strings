@@ -1196,3 +1196,8 @@
 "YouTube refused the request (HTTP %lld)." = "YouTube a refusé la requête (HTTP %lld).";
 "Playback failed: %@" = "Échec de la lecture : %@";
 "Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "Impossible de joindre l'iPhone. Gardez-le à proximité, ouvrez Specto dessus et réessayez.";
+"Asking your iPhone…" = "Demande à l'iPhone…";
+"Playing on your iPhone." = "Lecture sur l'iPhone.";
+"Your iPhone couldn't start it in the background. It will play when you open Specto on your iPhone." = "L'iPhone n'a pas pu la lancer en arrière-plan. Elle sera lue lorsque vous ouvrirez Specto sur l'iPhone.";
+"Your iPhone couldn't play it. Specto on your iPhone shows why." = "L'iPhone n'a pas pu la lire. Specto sur l'iPhone indique pourquoi.";
+"Sent to your iPhone." = "Envoyée à l'iPhone.";
