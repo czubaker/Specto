@@ -581,6 +581,13 @@ On real devices, beyond the simulators:
   started, signed out. Its log shows the web player made, uBlock Origin Lite loaded and Home
   asked for its signed-out shelves. Nothing was played and nothing on its screen was seen by
   whoever wrote this.
+- **iPad Air 3, the Mac's player bar** (2026-12-13, over Wi-Fi, signed out, muted, held on its
+  side): a video opened, put away with the Minimize button's path, paused and played from the
+  bar, and taken back to its page (`-SpectoPutAway`, `-SpectoPlayPause`, `-SpectoReturnToPage`),
+  once in Specto's own player and once in the web player. In both the video played on in the
+  bar's slot and back on its page, with its time running, and the bar showed no Volume,
+  AirPlay, Picture in Picture or Float on Top. Not tried: a narrow window (Split View, Slide
+  Over), where the mini player should take over, and the bar held upright.
 
 ## Next
 
