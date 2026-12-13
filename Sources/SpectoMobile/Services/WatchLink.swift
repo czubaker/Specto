@@ -21,13 +21,9 @@ final class WatchLink: NSObject {
     /// When the session last went to the Watch.
     private(set) var lastSentAt: Date?
 
-    /// Plays a video the Watch asked for, and says what came of it. Set once Specto is on
-    /// screen; a video asked for before that waits for it (`WaitingVideo`).
-    @ObservationIgnored var onPlayRequest: ((String) async -> SpectoLink.PlayOutcome)? {
-        didSet {
-            self.playWaitingVideo()
-        }
-    }
+    /// Plays a video the Watch asked for, and says what came of it. Set as the app starts
+    /// (`WatchPlayRequest.connect`), also when iOS launched it in the background for the Watch.
+    @ObservationIgnored var onPlayRequest: ((String) async -> SpectoLink.PlayOutcome)?
 
     @ObservationIgnored private let webKit: WebKitManager
     @ObservationIgnored private let auth: AuthService
@@ -134,8 +130,7 @@ final class WatchLink: NSObject {
             reply.send(SpectoLink.playAcknowledgement())
             // A new request takes the place of one that waited.
             WaitingVideo.clear()
-            // Woken by the Watch with Specto not on screen since it last started, nothing has
-            // set up what plays a video: it waits for Specto to be opened.
+            // A video that can't start now waits for Specto to be opened.
             let outcome = await self.onPlayRequest?(videoID) ?? .waiting
             if outcome == .waiting {
                 WaitingVideo.keep(videoID)
