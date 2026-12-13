@@ -163,6 +163,15 @@ enum WatchDebugLaunch {
         #endif
     }
 
+    /// Asks the iPhone for its session at launch, as Try Again does, even when one is waiting.
+    static var asksPhone: Bool {
+        #if DEBUG
+            UserDefaults.standard.bool(forKey: "SpectoAskPhone")
+        #else
+            false
+        #endif
+    }
+
     static var initialPath: [WatchDestination] {
         if let videoId = self.videoId {
             return [.video(YouTubeVideo(videoId: videoId, title: ""))]

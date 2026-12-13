@@ -50,8 +50,9 @@ Debug builds take a few launch arguments for test runs:
 | `-SpectoOpenSearch "<query>"` | Watch | Starts on Search with the query's results |
 | `-SpectoOpenVideo <videoId>` | Watch | Starts on that video's page |
 | `-SpectoAutoplay YES` | Watch | With `-SpectoOpenVideo`, presses Play |
+| `-SpectoAskPhone YES` | Watch | Asks the iPhone for its session at launch, as Try Again does, even when the iPhone seems out of reach, so that one of the two answers always comes. The log says "The iPhone answered the request for its session" or "The iPhone did not answer: …" |
 
-The Watch has the last three because a script can't tap the simulator's Watch.
+The Watch has the last four because a script can't tap a Watch.
 
 A simulator signs in like a device does: with your own Google account, in the app's sign-in sheet.
 Signed out, Home shows YouTube's public shelves, Search works, and videos and songs play: a
@@ -92,6 +93,30 @@ app need not be running:
 xcrun devicectl device copy from --device <udid> \
   --domain-type appDataContainer --domain-identifier com.czubaker.Specto \
   --source tmp/specto_trace.log --destination trace.log
+```
+
+To read the app's log as it runs, launch it from the Mac with its console attached. The device
+must be unlocked, and `--` goes before the bundle ID, or the app's own arguments are read as
+`devicectl`'s:
+
+```bash
+xcrun devicectl device process launch --device <udid> --terminate-existing --console \
+  --environment-variables '{"OS_ACTIVITY_DT_MODE": "enable"}' -- com.czubaker.Specto -SpectoMuted YES
+```
+
+Stopping that command (Control-C, or killing it) ends the app too: `devicectl` sends it SIGTERM.
+The app then looks as if it had quit by itself, with no crash report (an iPad run on 2026-12-13
+was this). To leave the app running, launch it again without `--console`.
+
+Nor does what `devicectl` says at the end tell a crash from a quit: a Watch app that stopped on
+a trap (`EXC_BREAKPOINT`) was reported as "The app terminated with the exit code 0" (2026-12-13).
+Look for a crash report instead, and copy it at once: that one had left the Watch's folder two
+minutes later.
+
+```bash
+xcrun devicectl device info files --device <udid> --domain-type systemCrashLogs
+xcrun devicectl device copy from --device <udid> --domain-type systemCrashLogs \
+  --source <name>.ips --destination crash.ips
 ```
 
 With a free ("Personal Team") Apple account the app runs for seven days and then refuses to
