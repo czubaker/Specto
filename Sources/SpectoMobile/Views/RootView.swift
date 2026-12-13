@@ -90,7 +90,7 @@ struct RootView: View {
             WatchPage(growsFromMiniPlayer: self.router.pageGrowsFromMiniPlayer)
         }
         .fullScreenCover(isPresented: self.fullScreenBinding) {
-            FullScreenPlayerView()
+            FullScreenVideoView()
         }
         .sheet(isPresented: self.$showLoginSheet) {
             LoginSheet()

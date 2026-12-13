@@ -3,7 +3,7 @@ import UIKit
 
 /// The video over the whole screen, turned to landscape on an iPhone. Also where YouTube's cookie
 /// question is shown (`CookieChoice`), upright, with the page as YouTube made it.
-struct FullScreenPlayerView: View {
+struct FullScreenVideoView: View {
     @Environment(YouTubePlayerService.self) private var player
 
     @State private var cookieChoice = CookieChoice.shared

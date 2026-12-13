@@ -1,4 +1,6 @@
-import AppKit
+#if os(macOS)
+    import AppKit
+#endif
 import SwiftUI
 
 // MARK: - YouTubeDarkTheme
@@ -55,6 +57,10 @@ extension YouTubeDarkTheme {
     /// The color under YouTube's pages: black with True Black in dark mode,
     /// else the window's background.
     static func pageBaseColor(theme: YouTubeDarkTheme, colorScheme: ColorScheme) -> Color {
-        self.usesTrueBlack(theme: theme, colorScheme: colorScheme) ? .black : Color(nsColor: .windowBackgroundColor)
+        #if os(macOS)
+            self.usesTrueBlack(theme: theme, colorScheme: colorScheme) ? .black : Color(nsColor: .windowBackgroundColor)
+        #else
+            self.usesTrueBlack(theme: theme, colorScheme: colorScheme) ? .black : Color(uiColor: .systemBackground)
+        #endif
     }
 }

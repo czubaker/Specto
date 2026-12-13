@@ -1,9 +1,9 @@
 import SwiftUI
 
-// MARK: - VideoCard
+// MARK: - FeedVideoCard
 
 /// A video in a feed: its thumbnail over its title, channel and numbers. Tapping opens its page.
-struct VideoCard: View {
+struct FeedVideoCard: View {
     @Environment(AppRouter.self) private var router
 
     let video: YouTubeVideo
