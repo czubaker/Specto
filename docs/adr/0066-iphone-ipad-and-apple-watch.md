@@ -8,7 +8,8 @@ Picture, a second player for the videos YouTube offers as a plain stream, Sponso
 blocker add-on and YouTube Music. My own checks ran only in the iOS 27.2 and watchOS 27.2
 simulators, **signed out**. The app was installed on a real iPhone (iPhone Air, iOS 27.2.1, over
 the local network) the same day, and its user has run it there signed in since; what is known
-from that is what they reported. The iPad and Watch apps have run only in the simulators. See
+from that is what they reported. The iPad and Watch apps have started on real devices
+(2026-12-12 and 13) and otherwise run only in the simulators. See
 [What has been checked](#what-has-been-checked).
 
 Since 2026-12-04 the mobile apps are published from a repository of their own,
@@ -558,6 +559,17 @@ Not checked, and to be treated as unproven:
 - **The Mac app with the rule file cleanup and the add-on's new address**: their unit tests
   ran, the app itself was not started. The Watch app was built, not run, after the settings
   change it shares.
+
+
+On real devices, beyond the simulators:
+
+- **Apple Watch** (2026-12-12): the Watch app installed on the Watch and started, once its
+  provisioning profile listed the Watch (`Scripts/install-device.sh` sees to it, docs/mobile.md).
+  Nothing in it was used.
+- **iPad Air 3** (iPad11,3, iPadOS 26.7.3, Touch ID, 2026-12-13, over the cable): installed and
+  started, signed out. Its log shows the web player made, uBlock Origin Lite loaded and Home
+  asked for its signed-out shelves. Nothing was played and nothing on its screen was seen by
+  whoever wrote this.
 
 ## Next
 

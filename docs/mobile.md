@@ -5,8 +5,9 @@ player. [ADR-0066](adr/0066-iphone-ipad-and-apple-watch.md) explains why they ar
 they are; this page is how to work on them.
 
 > The mobile apps are at their first milestone. The iPhone app runs on its maintainer's iPhone,
-> signed in. The iPad and Watch apps have run only in the simulators, signed out. The ADR lists
-> what has been checked.
+> signed in. The iPad app has started on a real iPad Air 3 (iPadOS 26.7, 2026-12-13), signed
+> out, and the Watch app on a real Watch (2026-12-12); beyond starting, both have run only in the
+> simulators, signed out. The ADR lists what has been checked.
 
 ## Layout
 
