@@ -53,18 +53,18 @@ enum WatchPlayRequest {
         return isOnScreenNow ? .failed : .waiting
     }
 
-    /// Forgets a video the Watch left waiting once anything plays: the viewer has moved on, and
-    /// the video must not start by itself when Specto is next opened.
-    static func forgetWaitingVideoOncePlaying(_ player: YouTubePlayerService) {
-        // Once for the app, however many windows it opens.
-        guard !self.forgetsWaitingVideo else { return }
-        self.forgetsWaitingVideo = true
-        self.observePlaying(player)
+    /// Lets the Watch's requests play here. Called once, as the app starts: before any window,
+    /// which an app iOS launched in the background for the Watch doesn't have.
+    static func connect(services: AppServices, router: AppRouter) {
+        self.forgetWaitingVideoOncePlaying(services.player)
+        services.watchLink.onPlayRequest = { [router, services] videoId in
+            await self.play(videoId: videoId, router: router, player: services.player, auth: services.auth)
+        }
     }
 
-    private static var forgetsWaitingVideo = false
-
-    private static func observePlaying(_ player: YouTubePlayerService) {
+    /// Forgets a video the Watch left waiting once anything plays: the viewer has moved on, and
+    /// the video must not start by itself when Specto is next opened.
+    private static func forgetWaitingVideoOncePlaying(_ player: YouTubePlayerService) {
         withObservationTracking {
             _ = player.isPlaying
         } onChange: {
@@ -72,7 +72,7 @@ enum WatchPlayRequest {
                 if player.isPlaying {
                     WaitingVideo.clear()
                 }
-                self.observePlaying(player)
+                self.forgetWaitingVideoOncePlaying(player)
             }
         }
     }

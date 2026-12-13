@@ -8,13 +8,20 @@ import WebKit
 struct SpectoMobileApp: App {
     @UIApplicationDelegateAdaptor(OrientationDelegate.self) private var orientationDelegate
     @State private var services: AppServices
-    @State private var router = AppRouter()
+    @State private var router: AppRouter
     @State private var settings = SettingsManager.shared
 
     init() {
         // Lets the language picked in Settings override the system's, as on the Mac.
         Bundle.enableAppLocalizationOverride()
-        self._services = State(initialValue: AppServices())
+        let services = AppServices()
+        let router = AppRouter()
+        self._services = State(initialValue: services)
+        self._router = State(initialValue: router)
+        // The Watch's "Play on iPhone". Set up here and not with the window: a request from the
+        // Watch launches Specto in the background when it isn't running, and then no window is
+        // made until someone opens it.
+        WatchPlayRequest.connect(services: services, router: router)
     }
 
     var body: some Scene {
@@ -32,11 +39,6 @@ struct SpectoMobileApp: App {
                     self.router.open(url: url)
                 }
                 .task {
-                    // The Watch's "Play on iPhone".
-                    WatchPlayRequest.forgetWaitingVideoOncePlaying(self.services.player)
-                    self.services.watchLink.onPlayRequest = { [router, services] videoId in
-                        await WatchPlayRequest.play(videoId: videoId, router: router, player: services.player, auth: services.auth)
-                    }
                     // Picture in Picture's "back to the app" button shows the video's page again.
                     NativeVideoPlayer.shared.onRestoreInterface = { [router, services] in
                         if let video = services.player.currentVideo, !router.isShowing(videoId: video.videoId) {
