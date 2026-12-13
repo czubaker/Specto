@@ -68,7 +68,8 @@ devices = json.load(open(sys.argv[1]))["result"]["devices"]
 wanted = sys.argv[2].lower()
 for device in devices:
     hardware = device.get("hardwareProperties", {})
-    if hardware.get("platform") != "iOS" or hardware.get("reality") != "physical":
+    # A device that was only just plugged in may not say yet that it is a real one.
+    if hardware.get("platform") != "iOS" or hardware.get("reality", "physical") != "physical":
         continue
     if device.get("connectionProperties", {}).get("pairingState") != "paired":
         continue
@@ -184,7 +185,7 @@ import sys
 
 for device in json.load(open(sys.argv[1]))["result"]["devices"]:
     hardware = device.get("hardwareProperties", {})
-    if hardware.get("platform") != "watchOS" or hardware.get("reality") != "physical":
+    if hardware.get("platform") != "watchOS" or hardware.get("reality", "physical") != "physical":
         continue
     if device.get("connectionProperties", {}).get("pairingState") != "paired":
         continue
