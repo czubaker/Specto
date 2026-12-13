@@ -1,4 +1,6 @@
-import AppKit
+#if os(macOS)
+    import AppKit
+#endif
 import SwiftUI
 
 // MARK: - PlayerBarArtworkGlow
@@ -15,7 +17,7 @@ struct PlayerBarArtworkGlow: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var colorScheme
 
-    @State private var image: NSImage?
+    @State private var image: PlatformImage?
     @State private var isVisible = false
 
     var body: some View {
@@ -23,7 +25,7 @@ struct PlayerBarArtworkGlow: View {
             if self.reduceTransparency {
                 Color.clear
             } else if let image {
-                Image(nsImage: image)
+                Image(platformImage: image)
                     .resizable()
                     .scaledToFill()
                     .frame(width: self.width, height: self.height)
@@ -117,7 +119,7 @@ struct PlayerBarArtworkGlow: View {
         try? await Task.sleep(nanoseconds: 160_000_000)
     }
 
-    private static func loadFirstAvailableImage(from sources: [URL], targetSize: CGSize?) async -> NSImage? {
+    private static func loadFirstAvailableImage(from sources: [URL], targetSize: CGSize?) async -> PlatformImage? {
         for source in sources {
             if Task.isCancelled {
                 return nil

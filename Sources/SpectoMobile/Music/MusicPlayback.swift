@@ -33,14 +33,14 @@ enum MusicPlayback {
 
         player.clearQueue()
         player.play(video: videos[start], usesCookieFreeDataStore: auth.shouldUseCookieFreePlaybackDataStore)
-        player.popOutToWindow()
+        player.putAwayFromPage()
         for video in videos[(start + 1)...] {
             player.addToQueue(video)
         }
         // Asked for in Settings: the song's page comes up with it, as from a tap on the mini
-        // player.
+        // player (or the iPad's player bar).
         if SettingsManager.shared.musicOpensPlayer {
-            player.requestPopIn()
+            player.returnToWatchPage()
         }
     }
 

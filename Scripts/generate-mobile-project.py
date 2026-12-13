@@ -261,6 +261,38 @@ LOOSE: list[Loose] = [
     # The rules of a reply's draft: the mention it starts with, and what moves with the field.
     Loose(f"{YOUTUBE_VIEWS}/CommentReplyDraft.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeWatchSurfaceAttachment.swift", (IOS,)),
+    # The Mac's YouTube player bar, which the iPad shows at the foot of a wide window
+    # (Sources/SpectoMobile/iPad/IPadPlayerBar.swift), with the pieces it is built of. What it
+    # has of the Mac alone (the volume capsule, the window's float-on-top, the bar's
+    # customization sheet, the tour) is behind `#if os(macOS)` in its files. Its scrolling title
+    # is AppKit's through and through: the iPad has a title of its own of the same name
+    # (Sources/SpectoMobile/iPad/PlayerBarMarqueeText.swift).
+    Loose(f"{YOUTUBE_VIEWS}/YouTubePlayerBar.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubePlayerBar+Platform.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubePlayerBar+ChapterSegments.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubePlayerBarButtons.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubePlayerBarMenus.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubePlayerBarMetrics.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubePlayerBarSurfaceSlot.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubePlayerBarTimelineLane.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubePlayerBarTitleBlock.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubeChannelPlaybackMenu.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubePlayerBarPlace.swift", (IOS,)),
+    Loose("Sources/Specto/Views/PlayerBarVisibility.swift", (IOS,)),
+    Loose("Sources/Specto/Views/PlayerBarAdIndicator.swift", (IOS,)),
+    Loose("Sources/Specto/Views/PlayerBarArtworkView.swift", (IOS,)),
+    Loose("Sources/Specto/Views/PlayerBarArtworkGlow.swift", (IOS,)),
+    Loose("Sources/Specto/Views/PlayerBarHeatmap.swift", (IOS,)),
+    Loose("Sources/Specto/Views/PlayerBarIconButton.swift", (IOS,)),
+    Loose("Sources/Specto/Views/PlayerBarIconMenu.swift", (IOS,)),
+    Loose("Sources/Specto/Views/PlayerBarItemRow.swift", (IOS,)),
+    Loose("Sources/Specto/Views/PlayerBarMetadataLink.swift", (IOS,)),
+    Loose("Sources/Specto/Views/PlayerBarProgressLane.swift", (IOS,)),
+    Loose("Sources/Specto/Views/PlayerBarSeekHold.swift", (IOS,)),
+    Loose("Sources/Specto/Views/PlayerBarSliderLoadingShimmer.swift", (IOS,)),
+    Loose("Sources/Specto/Views/PlayerBarSliderVisuals.swift", (IOS,)),
+    Loose("Sources/Specto/Views/PlayerBarTimeline.swift", (IOS,)),
+    Loose("Sources/Specto/Views/CachedAsyncImage.swift", (IOS,)),
 ]
 
 # Resources of the Mac app that the mobile apps ship too. The string catalog is compiled by Xcode,
@@ -351,7 +383,6 @@ TARGET_SETTINGS = {
         **APP_SETTINGS,
         "INFOPLIST_FILE": "Sources/SpectoMobile/Info.plist",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.entertainment",
-        "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents": "YES",
         "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
         "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad": (

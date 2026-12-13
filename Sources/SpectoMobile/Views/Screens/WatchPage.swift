@@ -32,10 +32,11 @@ struct WatchPage: View {
         self._drag = State(initialValue: WatchPageDrag(arrives: growsFromMiniPlayer))
     }
 
-    /// The page is up, but the video is still the mini player's: nothing of the page shows
-    /// until its own player has the video, so the picture is never drawn twice or not at all.
+    /// The page is up, but the video is still the mini player's (or the iPad's player bar's):
+    /// nothing of the page shows until its own player has the video, so the picture is never
+    /// drawn twice or not at all.
     private var isStillInMiniPlayer: Bool {
-        self.drag.isAwaitingVideo && self.player.surfaceLocation == .floating
+        self.drag.isAwaitingVideo && self.player.isAwayFromPage
     }
 
     /// What is shown: which video, on which of its two pages.
@@ -84,10 +85,10 @@ struct WatchPage: View {
         .onAppear {
             self.drag.land = { [router, player] in
                 // In one step, so it is one frame on screen: the video's view moves from the
-                // page, shrunk onto the mini player's picture, into the mini player itself,
-                // and the page is gone without a move of its own.
+                // page, shrunk onto the mini player's picture, into the mini player itself (on
+                // a wide iPad, the player bar's), and the page is gone without a move of its own.
                 player.activeInlineVideoId = nil
-                player.popOutToWindow()
+                player.putAwayFromPage()
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
                 withTransaction(transaction) {
@@ -120,10 +121,10 @@ struct WatchPage: View {
         .onDisappear {
             // The full screen player covering this page is not the page going away.
             guard !self.router.isWatchPagePresented else { return }
-            // Put away: the video goes on in the mini player, whether it plays, waits or never
-            // started. Closing it is the mini player's button.
+            // Put away: the video goes on in the mini player (on a wide iPad, the player bar),
+            // whether it plays, waits or never started. Closing it is the mini player's button.
             self.player.activeInlineVideoId = nil
-            self.player.popOutToWindow()
+            self.player.putAwayFromPage()
         }
     }
 }
