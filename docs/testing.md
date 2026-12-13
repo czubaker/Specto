@@ -49,7 +49,7 @@ swift build
 ### Package App
 
 ```bash
-Scripts/build-app.sh
+Scripts/build-app.sh debug
 ```
 
 ### Dev Loop (Build + Run)
