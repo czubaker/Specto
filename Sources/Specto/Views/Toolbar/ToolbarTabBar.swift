@@ -1,4 +1,9 @@
-import AppKit
+#if os(macOS)
+    import AppKit
+#else
+    // The iPad's Customize sheet draws the Tabs page's preview with this bar.
+    import UIKit
+#endif
 import SwiftUI
 
 // MARK: - ToolbarTabBar
@@ -195,9 +200,15 @@ private struct ToolbarTabSeparator: View {
 
 /// The tab bar's measurements, and how many tabs fit in the toolbar.
 enum ToolbarTabBarLayout {
-    static var font: NSFont {
-        NSFont.systemFont(ofSize: 13, weight: .medium)
-    }
+    #if os(macOS)
+        static var font: NSFont {
+            NSFont.systemFont(ofSize: 13, weight: .medium)
+        }
+    #else
+        static var font: UIFont {
+            UIFont.systemFont(ofSize: 13, weight: .medium)
+        }
+    #endif
 
     static let horizontalPadding: CGFloat = 12
     /// The pill's height; the capsule adds `inset` around it, which keeps the
