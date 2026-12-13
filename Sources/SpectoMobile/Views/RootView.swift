@@ -12,12 +12,14 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     /// What sets the Search tab apart from the row of the others, as a circle of its own.
+    /// `.prominent` is new in the iOS 27 SDK (Xcode 27); CI's Xcode 26 builds the iOS 26 one.
     private static var searchTabRole: TabRole {
-        if #available(iOS 27.0, *) {
-            .prominent
-        } else {
-            .search
-        }
+        #if compiler(>=6.4)
+            if #available(iOS 27.0, *) {
+                return .prominent
+            }
+        #endif
+        return .search
     }
 
     @State private var showLoginSheet = false

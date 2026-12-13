@@ -52,13 +52,23 @@ enum WebExtensionHostedWebViewRole: String {
             self.tabsByRole.count
         }
 
+        /// The window is there while a player is (the Mac), or from `presentWindow()` on
+        /// (iPhone and iPad, where it is shown before any player exists).
         var openWindows: [any WKWebExtensionWindow] {
-            guard self.didOpenWindow else { return [] }
+            guard self.hasWindow else { return [] }
             return [self.window]
         }
 
         var focusedWindow: (any WKWebExtensionWindow)? {
-            self.didOpenWindow ? self.window : nil
+            self.hasWindow ? self.window : nil
+        }
+
+        private var hasWindow: Bool {
+            #if os(macOS)
+                !self.tabsByRole.isEmpty
+            #else
+                self.didOpenWindow
+            #endif
         }
 
         /// Shows extensions Specto's window before any player exists, and says it has focus.

@@ -363,14 +363,16 @@ player changed from one to the other, a host that only observed did not always t
     left up to 117 MB. A simulator restarted by tests held fifty such files, 3.3 GB; the Mac's
     debug containers held a few. Files of that name left untouched for an hour are removed
     when the app starts. An hour, because a second copy of a Mac app may be building one now.
-  - **The add-on has an address that stays, under Safari's scheme** (`WebExtensionAddress`,
-    shared with the Mac; ADR-0014 has the measurements). WebKit gave it a new
-    `webkit-extension://` address at every launch. uBlock Origin Lite knows WebKit by Safari's
+  - **The add-on has an address under Safari's scheme** (`WebExtensionAddress`, shared with
+    the Mac; ADR-0014 has the measurements). Until the code came together it was one that
+    stayed; since 2026-12-13 it is the Mac's, new at every launch. Left to itself, WebKit gives
+    it a `webkit-extension://` address at every launch. uBlock Origin Lite knows WebKit by Safari's
     scheme, took the app for Chrome, and added strict blocking rules for the session at every
     launch, which WebKit cannot run and which made it build the rule file three times per
     launch, six minutes in a simulator, with no network rule in force until the first build was
-    done. With `safari-web-extension://<the add-on's ID>/` a launch builds nothing and the
-    rules are there from the start.
+    done. Under `safari-web-extension://` a launch builds nothing and the rules are there from
+    the start: measured with the address that stayed on the iPhone, and with the one new at
+    every launch on the Mac.
 - **YouTube Music**: a switch at the top of every first-level screen swaps the tabs for Home,
   Library and Search of YouTube Music (`Sources/SpectoMobile/Music`), on `YTMusicClient`. A song
   is a YouTube video, so it plays in the same player and the songs after it go into the player's

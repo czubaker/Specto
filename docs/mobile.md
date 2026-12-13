@@ -804,10 +804,14 @@ With the add-on turned off the same video shows `guarded: false`, ad fields, and
 WebKit builds uBlock's network rules into one file of about 91 MB in the app's
 `Library/WebKit/<bundle id>/WebExtensions/Default/<add-on id>/`, and takes that file again at the
 next launch when the rules are the ones it built last. They are, since the add-on has an address
-that stays, under Safari's scheme (`WebExtensionAddress`, ADR-0014): before that uBlock took the
-app for Chrome, added rules for the session at every launch, and WebKit built the file three
-times per launch (2026-12-04: 91 MB, 91 MB, 117 MB, six minutes in a simulator). Now a launch
-builds nothing; the first launch after the add-on or its lists change builds twice. To watch, list
+under Safari's scheme (`WebExtensionAddress`, ADR-0014): before that uBlock took the app for
+Chrome, added rules for the session at every launch, and WebKit built the file three times per
+launch (2026-12-04: 91 MB, 91 MB, 117 MB, six minutes in a simulator). With an address that
+stayed, this app's until the code came together (2026-12-13), a launch built nothing; the first
+launch after the add-on or its lists change built twice. Since then it takes the Mac's address,
+new at every launch (privacy: a lasting one lets a site tell one install from another). On the
+Mac that builds nothing either, since the rebuilds came from the session rules, not from the
+address changing; on an iPhone or iPad it has not been measured yet. To watch, list
 that folder while the app starts: a build is a file named `ContentRuleList` and six characters
 that grows, and `State.plist` holds the hash (`LastLoadedDeclarativeNetRequestHash`) and the
 address (`LastSeenBaseURL`). `simctl install` moves the app's data to a new container, so ask
