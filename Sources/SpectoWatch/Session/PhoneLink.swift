@@ -25,18 +25,24 @@ final class PhoneLink: NSObject {
 
     /// Asks the iPhone for the session now, instead of waiting for its next change.
     func requestSession() {
-        guard self.session.activationState == .activated, self.session.isReachable else { return }
+        // `-SpectoAskPhone` asks even when the iPhone seems out of reach, so that the error
+        // handler runs too (a Watch app started from the Mac at night saw it out of reach).
+        let isReachable = self.session.isReachable || WatchDebugLaunch.asksPhone
+        guard self.session.activationState == .activated, isReachable else {
+            self.logger.info("The iPhone can't be asked for its session now")
+            return
+        }
         let message: [String: Any] = [
             SpectoLink.Key.version: SpectoLink.protocolVersion,
             SpectoLink.Key.request: SpectoLink.Request.session.rawValue,
         ]
-        self.session.sendMessage(message) { reply in
+        self.session.send(message) { reply in
+            guard let reply else { return }
+            DiagnosticsLogger.auth.info("The iPhone answered the request for its session")
             guard let received = SpectoLink.decodeSession(from: reply) else { return }
             Task { @MainActor in
                 self.onSession?(received)
             }
-        } errorHandler: { error in
-            DiagnosticsLogger.auth.error("The iPhone did not answer: \(error.localizedDescription)")
         }
     }
 
@@ -49,10 +55,8 @@ final class PhoneLink: NSObject {
             SpectoLink.Key.videoID: videoID,
         ]
         return await withCheckedContinuation { continuation in
-            self.session.sendMessage(message) { _ in
-                continuation.resume(returning: true)
-            } errorHandler: { _ in
-                continuation.resume(returning: false)
+            self.session.send(message) { reply in
+                continuation.resume(returning: reply != nil)
             }
         }
     }
@@ -73,7 +77,7 @@ extension PhoneLink: WCSessionDelegate {
         Task { @MainActor in
             self.isPhoneReachable = isReachable
             self.received(waiting)
-            if waiting == nil {
+            if waiting == nil || WatchDebugLaunch.asksPhone {
                 self.requestSession()
             }
         }
@@ -90,6 +94,27 @@ extension PhoneLink: WCSessionDelegate {
         let isReachable = session.isReachable
         Task { @MainActor in
             self.isPhoneReachable = isReachable
+        }
+    }
+}
+
+// MARK: - WCSession
+
+private extension WCSession {
+    /// Sends `message` to the iPhone app. `replied` gets the iPhone's answer, or nil when the
+    /// message could not be sent or the answer didn't come.
+    ///
+    /// WatchConnectivity calls `sendMessage`'s handlers on a queue of its own. A closure written
+    /// in a main-actor method belongs to the main actor, and Swift 6 checks that when it starts:
+    /// on that queue the check stops the app ("Incorrect actor executor assumption"). So the
+    /// handlers are written here, outside any actor, and `replied` is `@Sendable`, which keeps
+    /// the closures passed to it from belonging to one either.
+    nonisolated func send(_ message: [String: Any], replied: @escaping @Sendable ([String: Any]?) -> Void) {
+        self.sendMessage(message) { reply in
+            replied(reply)
+        } errorHandler: { error in
+            DiagnosticsLogger.auth.error("The iPhone did not answer: \(error.localizedDescription)")
+            replied(nil)
         }
     }
 }
