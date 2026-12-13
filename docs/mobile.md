@@ -939,6 +939,7 @@ Debug builds read these launch arguments (`MobileDebugLaunch`), for runs where n
 | `-SpectoReturnToPage <seconds>` | Takes the video back to its page, as a tap on the player bar's video does. |
 | `-SpectoCustomizePlayerBar YES` | Opens Customize Player Bar at launch, with no video needed (iPad, wide window). |
 | `-SpectoOpenBarMenu <seconds>:<n>[,…]` | Opens the player bar's `n`th menu from the right (1 is the rightmost) that long after the video starts, as a tap on it does, and closes it six seconds later (iPad, wide window). |
+| `-SpectoScrollToEnd <seconds>` | Scrolls the lists on screen to their ends that long after the video starts, twice, two seconds apart, and logs how far each keeps its content from the bottom (iPad). |
 | `-SpectoFullScreen <seconds>` | Opens full screen that long after the video starts, and leaves it twelve seconds later. |
 | `-SpectoNarrowAt <seconds>` | Makes the window as one too narrow for the player bar that long after the video starts, and wide again twelve seconds later (iPad). |
 | `-SpectoCustomizeAt <seconds>` | Opens Customize Player Bar that long after the video starts, and closes it six seconds later. |

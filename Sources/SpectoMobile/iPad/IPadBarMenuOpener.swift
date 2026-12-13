@@ -34,6 +34,29 @@
             return "asked \(closed) menus to close"
         }
 
+        /// Scrolls each scroll view on top that scrolls up and down to its end, as a finger does
+        /// (`-SpectoScrollToEnd`), and says where it ends and how far its content is kept from the
+        /// bottom: the player bar's height and the home indicator's, when the bar is under it.
+        static func scrollToEnd() -> String {
+            var lines: [String] = []
+            for window in self.windows {
+                for case let scroll as UIScrollView in self.allViews(window) where !scroll.isHidden {
+                    let frame = scroll.convert(scroll.bounds, to: window)
+                    guard frame.height > 200, scroll.contentSize.height > scroll.bounds.height,
+                          window.hitTest(CGPoint(x: frame.midX, y: frame.midY), with: nil)?.isDescendant(of: scroll) == true
+                    else { continue }
+                    let inset = scroll.adjustedContentInset
+                    let end = scroll.contentSize.height - scroll.bounds.height + inset.bottom
+                    scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: max(-inset.top, end)), animated: false)
+                    lines.append("""
+                    from x \(Int(frame.minX)) to \(Int(frame.maxX)), down to \(Int(frame.maxY)) of \
+                    \(Int(window.bounds.height)), content kept \(Int(inset.bottom)) from its bottom
+                    """)
+                }
+            }
+            return lines.isEmpty ? "no scroll view to scroll" : lines.joined(separator: "; ")
+        }
+
         /// The buttons along the bottom of the screen that open a menu, left to right, of the bar on
         /// top.
         private static func barMenuButtons() -> [(UIControl, CGRect)] {

@@ -14,6 +14,8 @@
     /// - `-SpectoOpenBarMenu <seconds>:<n>[,<seconds>:<n>…]` opens the bar's `n`th menu from the
     ///   right (1 is the rightmost) as a tap on it does, and closes it six seconds later.
     /// - `-SpectoCustomizeAt <seconds>` opens Customize Player Bar, and closes it six seconds later.
+    /// - `-SpectoScrollToEnd <seconds>` scrolls the page's lists to their ends, twice, two seconds
+    ///   apart, and logs how far each one keeps its content from the bottom.
     /// - `-SpectoFullScreen <seconds>` opens full screen, and leaves it twelve seconds later.
     /// - `-SpectoNarrowAt <seconds>` makes the window as one too narrow for the bar, and wide
     ///   again twelve seconds later, as a window resized in Split View or Stage Manager is.
@@ -46,6 +48,14 @@
                     player.returnToWatchPage()
                     await Self.watch(player, "return to page")
                 })
+            }
+            if let seconds = Self.times(defaults, "SpectoScrollToEnd").first {
+                // Twice: a lazy list grows as it is scrolled.
+                for (offset, name) in [(0.0, "scroll to end"), (2.0, "scroll to end again")] {
+                    steps.append(Step(seconds: seconds + offset, name: name) {
+                        DiagnosticsLogger.player.info("Test run: \(IPadBarMenuOpener.scrollToEnd(), privacy: .public)")
+                    })
+                }
             }
             if let seconds = Self.times(defaults, "SpectoFullScreen").first {
                 steps.append(Step(seconds: seconds, name: "full screen") {
