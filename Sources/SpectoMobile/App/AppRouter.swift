@@ -121,13 +121,21 @@ extension SettingsManager {
 @Observable
 final class AppRouter {
     /// Starts on the home of whichever of YouTube and YouTube Music the app was left showing.
-    var selectedTab: AppTab = SettingsManager.shared.showsMusic ? .musicHome : .home
+    var selectedTab: AppTab = SettingsManager.shared.showsMusic ? .musicHome : .home {
+        didSet {
+            if self.selectedTab != .search, self.selectedTab != .musicSearch {
+                self.tabBeforeSearch = self.selectedTab
+            }
+        }
+    }
+
     private var paths: [AppTab: [MobileRoute]] = [:]
 
     /// The tabs the tab bar shows now, in order (`RootView`).
     private(set) var tabs: [AppTab] = []
 
-    /// The tab Search was opened over by the Mac's Search button (`toggleSearch`).
+    /// The last tab on screen other than Search, however Search was reached: where the Mac's
+    /// Search button goes back to (`toggleSearch`).
     @ObservationIgnored private var tabBeforeSearch: AppTab?
 
     /// The video whose page is open, or was until it was minimized.
@@ -189,7 +197,6 @@ final class AppRouter {
             }
             return
         }
-        self.tabBeforeSearch = self.selectedTab
         self.selectedTab = search
         // A screen that is only now coming up hears a change after it appears, not with it.
         Task {
