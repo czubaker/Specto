@@ -219,6 +219,11 @@ What the Mac's bar does with AppKit is fenced to the Mac. On iPad the bar leaves
 Long titles don't scroll (`PlayerBarMarqueeText` is a stand-in that cuts the line), and the
 loading highlight rests in the middle of the bar, as the Mac's does with Reduce Motion.
 
+The app has one window, as the Mac has one main window: the player, the router and the bar's
+place belong to the app, so a second window of another width would move the video under the
+first. `Info.plist` sets `UIApplicationSupportsMultipleScenes` to false; Split View and Slide
+Over beside other apps still work.
+
 ## Players on iPhone and iPad
 
 `YouTubePlayerService` is the Mac's. Behind its `YouTubeWatchPlaybackControlling` stands

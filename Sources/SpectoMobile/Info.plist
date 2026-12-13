@@ -19,6 +19,15 @@
 		</dict>
 	</array>
 
+	<!-- One window. The player, the router and the player bar's place belong to the app, not to
+	     a window, as on the Mac with its one main window. Split View and Slide Over beside other
+	     apps still work. -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
+
 	<!-- Sound keeps playing with the screen locked or the app in the background. -->
 	<key>UIBackgroundModes</key>
 	<array>

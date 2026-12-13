@@ -383,7 +383,6 @@ TARGET_SETTINGS = {
         **APP_SETTINGS,
         "INFOPLIST_FILE": "Sources/SpectoMobile/Info.plist",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.entertainment",
-        "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents": "YES",
         "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
         "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad": (
