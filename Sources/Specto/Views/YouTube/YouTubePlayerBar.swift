@@ -90,11 +90,19 @@ struct YouTubePlayerBar: View {
                     PlayerBarCustomization.shared.present(for: .video)
                 }
             }
-            #endif
             .compatGlass(interactive: true, in: .capsule)
             .compatGlassID("youtubePlayerBar", in: self.playerNamespace)
-            #if os(macOS)
-                .tourAnchor(.playerBar, arrowEdge: .top, isEnabled: !self.isDetachedWindow)
+            .tourAnchor(.playerBar, arrowEdge: .top, isEnabled: !self.isDetachedWindow)
+            #else
+            // iPadOS grows a menu out of the glass its button sits in, so with the
+            // bar's items inside the capsule's glass the gear's menu took the whole
+            // bar away while it was open. The glass sits behind the items instead,
+            // as the Mac's queue panel does, and each menu opens from its button.
+            .background {
+                Color.clear
+                    .compatGlass(in: .capsule)
+                    .compatGlassID("youtubePlayerBar", in: self.playerNamespace)
+            }
             #endif
         }
         .padding(.horizontal, 16)
@@ -274,9 +282,9 @@ struct YouTubePlayerBar: View {
             YouTubePlayerBarVideoSkipButton(isForward: item == .nextVideo)
         case .playPause:
             self.playPauseButton
+        case .share:
+            YouTubePlayerBarShareButton()
         #if os(macOS)
-            case .share:
-                YouTubePlayerBarShareButton()
             case .volume:
                 self.volumeButton
             case .volumeSlider:
@@ -286,12 +294,14 @@ struct YouTubePlayerBar: View {
             self.fullViewButton
         case .watchLater:
             self.watchLaterButton
-        #if os(macOS)
-            case .saveToPlaylist:
-                YouTubePlayerBarPlaylistMenu()
-            case .airPlay:
+        case .saveToPlaylist:
+            YouTubePlayerBarPlaylistMenu()
+        case .airPlay:
+            #if os(macOS)
                 self.airPlayButton
-        #endif
+            #else
+                IPadPlayerBarAirPlayButton()
+            #endif
         case .captions, .quality, .playbackSpeed, .audioTrack:
             YouTubePlayerBarMenu(item: item)
         case .settingsMenu:
@@ -299,18 +309,21 @@ struct YouTubePlayerBar: View {
         #if os(macOS)
             case .floatOnTop:
                 self.youtubeFloatOnTopButton
-            case .pictureInPicture:
-                self.pictureInPictureButton
         #endif
+        case .pictureInPicture:
+            #if os(macOS)
+                self.pictureInPictureButton
+            #else
+                IPadPlayerBarPictureInPictureButton()
+            #endif
         case .closeVideo:
             self.closeVideoButton
         case .queue:
             YouTubePlayerBarQueueButton()
-        #if os(macOS)
-            case .sleepTimer:
-                SleepTimerBarButton()
-        #else
-            case .share, .volume, .volumeSlider, .saveToPlaylist, .airPlay, .floatOnTop, .pictureInPicture, .sleepTimer:
+        case .sleepTimer:
+            SleepTimerBarButton()
+        #if os(iOS)
+            case .volume, .volumeSlider, .floatOnTop:
                 // Left out on the iPad (`YouTubePlayerBar.leftOutOnIPad`).
                 EmptyView()
         #endif

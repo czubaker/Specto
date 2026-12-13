@@ -111,23 +111,33 @@ struct PlayerBarCustomizationSheet: View {
                     }
                 }
                 Spacer()
-                Picker(String(localized: "Customize"), selection: self.$customization.page) {
-                    Text(String(localized: "Player Bar")).tag(PlayerBarCustomization.Page.playerBar)
-                    if self.source == .video {
-                        Text("Watch Page", comment: "Customization sheet tab").tag(PlayerBarCustomization.Page.watchPage)
+                #if os(macOS)
+                    Picker(String(localized: "Customize"), selection: self.$customization.page) {
+                        Text(String(localized: "Player Bar")).tag(PlayerBarCustomization.Page.playerBar)
+                        if self.source == .video {
+                            Text("Watch Page", comment: "Customization sheet tab").tag(PlayerBarCustomization.Page.watchPage)
+                        }
+                        Text(String(localized: "Tabs")).tag(PlayerBarCustomization.Page.tabs)
                     }
-                    Text(String(localized: "Tabs")).tag(PlayerBarCustomization.Page.tabs)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .fixedSize()
+                #endif
+                // The iPad's sheet has the player bar's page only: its tabs and video page don't
+                // follow the other two pages' settings yet.
             }
 
             switch (self.source, self.page) {
-            case (.music, .tabs):
-                TabBarCustomizationEditor(layout: self.$settings.musicTabs)
-            case (.video, .tabs):
-                TabBarCustomizationEditor(layout: self.$settings.youtubeTabs)
+            #if os(macOS)
+                case (.music, .tabs):
+                    TabBarCustomizationEditor(layout: self.$settings.musicTabs)
+                case (.video, .tabs):
+                    TabBarCustomizationEditor(layout: self.$settings.youtubeTabs)
+            #else
+                case (_, .tabs):
+                    // The iPad's sheet has no Tabs page yet (see the page picker).
+                    EmptyView()
+            #endif
             case (.music, _):
                 PlayerBarCustomizationEditor(configuration: self.$settings.musicPlayerBar)
             case (.video, .playerBar):
@@ -166,13 +176,24 @@ struct PlayerBarCustomizationSheet: View {
             }
         }
         .padding(24)
-        .frame(width: 980)
-        // As in Finder, a bar item dropped anywhere off the bar comes off it.
-        // The drop zones and the palette inside take their own drops first.
-        .contentShape(.rect)
-        .dropDestination(for: String.self) { payloads, _ in
-            self.removeDroppedItem(payloads.first)
-        }
+        #if os(macOS)
+            .frame(width: 980)
+        #else
+            .frame(maxWidth: 980)
+        #endif
+            // As in Finder, a bar item dropped anywhere off the bar comes off it.
+            // The drop zones and the palette inside take their own drops first.
+            .contentShape(.rect)
+        #if os(macOS)
+            .dropDestination(for: String.self) { payloads, _ in
+                self.removeDroppedItem(payloads.first)
+            }
+        #else
+            // iPadOS 26's drop takes an action with nothing to report back.
+            .dropDestination(for: String.self) { payloads, _ in
+                _ = self.removeDroppedItem(payloads.first)
+            }
+        #endif
     }
 
     /// Takes a bar item dropped outside every zone off the bar. A palette
@@ -472,7 +493,11 @@ private extension PlayerBarPalette {
 
     /// The palette's items by category, in category order.
     var groups: [Group] {
-        let items = self.configuration.paletteItems
+        #if os(iOS)
+            let items = self.configuration.paletteItems.filter { !$0.isLeftOutOnIPad }
+        #else
+            let items = self.configuration.paletteItems
+        #endif
         return PlayerBarItemCategory.allCases.compactMap { category in
             let members = items.filter { $0.category == category }
             return members.isEmpty ? nil : Group(category: category, items: members)
@@ -576,8 +601,12 @@ private struct PlayerBarItemChip<Item: PlayerBarItemKind>: View {
         }
         .contentShape(.rect)
         .help(self.item.title)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(self.item.title)
+        #if os(iOS)
+            // Placed on the bar, but the iPad's bar leaves it out.
+            .opacity(self.item.isLeftOutOnIPad ? 0.35 : 1)
+        #endif
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(self.item.title)
     }
 
     /// The item's symbol; a slider adds a short track after it.
@@ -633,3 +662,17 @@ extension PlayerBarArea {
         }
     }
 }
+
+#if os(iOS)
+
+    // MARK: - Items the iPad Leaves Out
+
+    extension PlayerBarItemKind {
+        /// Whether the iPad's bar leaves the item out (`YouTubePlayerBar.leftOutOnIPad`): the
+        /// palette doesn't offer it, and the preview dims it where it's placed.
+        var isLeftOutOnIPad: Bool {
+            (self as? YouTubePlayerBarItem).map { YouTubePlayerBar.leftOutOnIPad.contains($0) } ?? false
+        }
+    }
+
+#endif

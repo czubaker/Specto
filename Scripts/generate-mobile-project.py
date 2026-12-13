@@ -262,10 +262,10 @@ LOOSE: list[Loose] = [
     Loose(f"{YOUTUBE_VIEWS}/CommentReplyDraft.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeWatchSurfaceAttachment.swift", (IOS,)),
     # The Mac's YouTube player bar, which the iPad shows at the foot of a wide window
-    # (Sources/SpectoMobile/iPad/IPadPlayerBar.swift), with the pieces it is built of. What it
-    # has of the Mac alone (the volume capsule, the window's float-on-top, the bar's
-    # customization sheet, the tour) is behind `#if os(macOS)` in its files. Its scrolling title
-    # is AppKit's through and through: the iPad has a title of its own of the same name
+    # (Sources/SpectoMobile/iPad/IPadPlayerBar.swift), with the pieces it is built of and its
+    # customization sheet. What it has of the Mac alone (the volume capsule, the window's
+    # float-on-top, the tour) is behind `#if os(macOS)` in its files. Its scrolling title is
+    # AppKit's through and through: the iPad has a title of its own of the same name
     # (Sources/SpectoMobile/iPad/PlayerBarMarqueeText.swift).
     Loose(f"{YOUTUBE_VIEWS}/YouTubePlayerBar.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubePlayerBar+Platform.swift", (IOS,)),
@@ -278,6 +278,11 @@ LOOSE: list[Loose] = [
     Loose(f"{YOUTUBE_VIEWS}/YouTubePlayerBarTitleBlock.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeChannelPlaybackMenu.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubePlayerBarPlace.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubeSettingsMenuItems.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubePlaylistMembershipItems.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubeQueuePanel.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubeWatchPageCustomization.swift", (IOS,)),
+    Loose("Sources/Specto/Views/PlayerBarCustomizationSheet.swift", (IOS,)),
     Loose("Sources/Specto/Views/PlayerBarVisibility.swift", (IOS,)),
     Loose("Sources/Specto/Views/PlayerBarAdIndicator.swift", (IOS,)),
     Loose("Sources/Specto/Views/PlayerBarArtworkView.swift", (IOS,)),

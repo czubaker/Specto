@@ -1,4 +1,6 @@
-import AppKit
+#if os(macOS)
+    import AppKit
+#endif
 import SwiftUI
 
 // MARK: - YouTubeSettingsMenuItem
@@ -38,19 +40,32 @@ struct YouTubeSettingsMenuItem: View {
                 Label(String(localized: "Save to Playlist"), systemImage: "text.badge.plus")
             }
         case .share:
-            Button {
-                if let url = player.currentVideo?.shareURL {
-                    ShareContextMenu.showSharePicker(for: url)
+            #if os(macOS)
+                Button {
+                    if let url = player.currentVideo?.shareURL {
+                        ShareContextMenu.showSharePicker(for: url)
+                    }
+                } label: {
+                    Label(String(localized: "Share…"), systemImage: "square.and.arrow.up")
                 }
-            } label: {
-                Label(String(localized: "Share…"), systemImage: "square.and.arrow.up")
-            }
+            #else
+                if let url = player.currentVideo?.shareURL {
+                    ShareLink(item: url) {
+                        Label(String(localized: "Share…"), systemImage: "square.and.arrow.up")
+                    }
+                }
+            #endif
         case .airPlay:
-            Button {
-                player.showAirPlayPicker(at: self.airPlayAnchor.screenPoint)
-            } label: {
-                Label(String(localized: "AirPlay…"), systemImage: "airplayvideo")
-            }
+            #if os(macOS)
+                Button {
+                    player.showAirPlayPicker(at: self.airPlayAnchor.screenPoint)
+                } label: {
+                    Label(String(localized: "AirPlay…"), systemImage: "airplayvideo")
+                }
+            #else
+                // The system's picker is a button of its own; a menu can't open it.
+                EmptyView()
+            #endif
         case .fullView:
             Button {
                 player.openFullView()
@@ -58,23 +73,29 @@ struct YouTubeSettingsMenuItem: View {
                 Label(String(localized: "Full view"), systemImage: "arrow.up.left.and.arrow.down.right")
             }
         case .pictureInPicture:
-            Button {
-                player.togglePictureInPicture()
-            } label: {
-                Label(
-                    player.surfaceLocation == .floating ? String(localized: "Pop video back into Specto") : String(localized: "Picture in Picture"),
-                    systemImage: player.surfaceLocation == .floating ? "pip.exit" : "pip.enter"
-                )
-            }
-            .disabled(player.isWindowFullscreen)
-        case .floatOnTop:
-            Toggle(isOn: self.$settings.keepYouTubeVideoOnTop) {
-                Label(String(localized: "Float on Top"), systemImage: "pin")
-            }
-            .disabled(!YouTubeVideoWindowLevelPolicy.canToggleFloatOnTop(
-                isFloating: player.surfaceLocation == .floating,
-                isFullscreenOrTransitioning: player.isWindowFullscreen
-            ))
+            #if os(macOS)
+                Button {
+                    player.togglePictureInPicture()
+                } label: {
+                    Label(
+                        player.surfaceLocation == .floating ? String(localized: "Pop video back into Specto") : String(localized: "Picture in Picture"),
+                        systemImage: player.surfaceLocation == .floating ? "pip.exit" : "pip.enter"
+                    )
+                }
+                .disabled(player.isWindowFullscreen)
+            #else
+                IPadPictureInPictureMenuItem()
+            #endif
+        #if os(macOS)
+            case .floatOnTop:
+                Toggle(isOn: self.$settings.keepYouTubeVideoOnTop) {
+                    Label(String(localized: "Float on Top"), systemImage: "pin")
+                }
+                .disabled(!YouTubeVideoWindowLevelPolicy.canToggleFloatOnTop(
+                    isFloating: player.surfaceLocation == .floating,
+                    isFullscreenOrTransitioning: player.isWindowFullscreen
+                ))
+        #endif
         case .closeVideo:
             Button {
                 player.stop()

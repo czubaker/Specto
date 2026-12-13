@@ -256,17 +256,15 @@ struct YouTubeVideoSettingsMenu: View {
             accessibilityID: AccessibilityID.YouTubeContent.qualityButton,
             accessibilityLabel: String(localized: "Video settings")
         ) {
-            #if os(macOS)
-                Button {
-                    PlayerBarCustomization.shared.present(for: .video)
-                } label: {
-                    Label(String(localized: "Customize Player Bar…"), systemImage: "slider.horizontal.3")
-                }
+            Button {
+                PlayerBarCustomization.shared.present(for: .video)
+            } label: {
+                Label(String(localized: "Customize Player Bar…"), systemImage: "slider.horizontal.3")
+            }
 
-                if !self.shownItems.isEmpty {
-                    Divider()
-                }
-            #endif
+            if !self.shownItems.isEmpty {
+                Divider()
+            }
 
             // The pickers need a video; Customize Player Bar… doesn't.
             Group {
@@ -282,14 +280,8 @@ struct YouTubeVideoSettingsMenu: View {
                         Section(String(localized: "Video quality")) {
                             YouTubeQualityPicker()
                         }
-                    #if os(macOS)
-                        default:
-                            YouTubeSettingsMenuItem(item: item, airPlayAnchor: self.airPlayAnchor, membership: self.membership)
-                    #else
-                        default:
-                            // Only the pickers: the iPad's bar can't be customized.
-                            EmptyView()
-                    #endif
+                    default:
+                        YouTubeSettingsMenuItem(item: item, airPlayAnchor: self.airPlayAnchor, membership: self.membership)
                     }
                 }
             }
@@ -337,48 +329,44 @@ struct YouTubeVideoSettingsMenu: View {
     }
 }
 
-#if os(macOS)
-    // Built of the Mac's video context menu; the iPad's bar leaves Save to Playlist out.
+// MARK: - YouTubePlayerBarPlaylistMenu
 
-    // MARK: - YouTubePlayerBarPlaylistMenu
+/// Save to Playlist for the video playing: Watch Later, then the user's
+/// playlists, checked where it already is; picking one adds it there or
+/// takes it off.
+struct YouTubePlayerBarPlaylistMenu: View {
+    @Environment(YouTubePlayerService.self) private var player
 
-    /// Save to Playlist for the video playing: Watch Later, then the user's
-    /// playlists, checked where it already is; picking one adds it there or
-    /// takes it off.
-    struct YouTubePlayerBarPlaylistMenu: View {
-        @Environment(YouTubePlayerService.self) private var player
+    @State private var membership = YouTubePlaylistMembership()
 
-        @State private var membership = YouTubePlaylistMembership()
-
-        var body: some View {
-            PlayerBarIconMenu(
-                isSelected: false,
-                accessibilityID: AccessibilityID.YouTubeContent.saveToPlaylistButton,
-                accessibilityLabel: String(localized: "Save to Playlist")
-            ) {
-                if let video = self.player.currentVideo {
-                    YouTubePlaylistMembershipItems(video: video, membership: self.membership, player: self.player)
-                }
-            } icon: {
-                Image(systemName: "text.badge.plus")
-                    .font(.system(size: 16, weight: .regular))
-                    .frame(width: 16, height: 16)
-                    .foregroundStyle(.primary)
+    var body: some View {
+        PlayerBarIconMenu(
+            isSelected: false,
+            accessibilityID: AccessibilityID.YouTubeContent.saveToPlaylistButton,
+            accessibilityLabel: String(localized: "Save to Playlist")
+        ) {
+            if let video = self.player.currentVideo {
+                YouTubePlaylistMembershipItems(video: video, membership: self.membership, player: self.player)
             }
-            .disabled(self.player.currentVideo == nil)
-            // Loaded as each video starts, and again after any playlist edit or
-            // account change, so the menu opens with current checkmarks: a menu
-            // doesn't redraw once it's open, and a checkmark decides add or remove.
-            .task(id: MembershipKey(
-                videoId: self.player.currentVideo?.videoId,
-                generation: YouTubeVideoActions.shared.membershipGeneration
-            )) {
-                guard let video = self.player.currentVideo else { return }
-                await self.membership.load(for: video, player: self.player)
-            }
+        } icon: {
+            Image(systemName: "text.badge.plus")
+                .font(.system(size: 16, weight: .regular))
+                .frame(width: 16, height: 16)
+                .foregroundStyle(.primary)
+        }
+        .disabled(self.player.currentVideo == nil)
+        // Loaded as each video starts, and again after any playlist edit or
+        // account change, so the menu opens with current checkmarks: a menu
+        // doesn't redraw once it's open, and a checkmark decides add or remove.
+        .task(id: MembershipKey(
+            videoId: self.player.currentVideo?.videoId,
+            generation: YouTubeVideoActions.shared.membershipGeneration
+        )) {
+            guard let video = self.player.currentVideo else { return }
+            await self.membership.load(for: video, player: self.player)
         }
     }
-#endif
+}
 
 // MARK: - MembershipKey
 

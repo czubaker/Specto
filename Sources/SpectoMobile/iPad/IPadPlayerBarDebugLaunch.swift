@@ -12,8 +12,15 @@
     ///   video does.
     ///
     /// Each step logs where the video is and whether it plays.
+    ///
+    /// `-SpectoCustomizePlayerBar YES` opens Customize Player Bar at launch, with no video needed.
     @MainActor
     enum IPadPlayerBarDebugLaunch {
+        static func openCustomizationIfAsked() {
+            guard UserDefaults.standard.bool(forKey: "SpectoCustomizePlayerBar") else { return }
+            PlayerBarCustomization.shared.present(for: .video)
+        }
+
         static func run(player: YouTubePlayerService, router: AppRouter) async {
             let defaults = UserDefaults.standard
             var steps: [Step] = []

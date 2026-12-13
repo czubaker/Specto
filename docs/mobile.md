@@ -205,16 +205,24 @@ slot instead of the mini player, and the bar's slot sits under the video's page 
 so the page's video has a place to shrink into. A compact window and the iPhone keep the mini
 player. `YouTubePlayerBarPlace` is the rule for both, and its tests run with the Mac's.
 
-What the Mac's bar does with AppKit is fenced to the Mac. On iPad the bar leaves out:
+Its items are the Mac's, with the iPad's own where the Mac's need a window or a pointer:
 
-- **Volume and Volume Slider**: the iPad's own buttons set the volume.
-- **AirPlay and Picture in Picture**: the video's page has its own; the bar's Picture in Picture
-  is the Mac's pop-out window, which on the iPad would be the mini player a wide window doesn't
-  show.
-- **Float on Top**: a Mac window level.
-- **Share, Save to Playlist and Sleep Timer**: they are built of Mac menus and pickers.
-- **Customize Player Bar…**, in its context menu and the gear menu: the Mac's sheet.
-- **The storyboard frame** over the timeline: it is cut with AppKit.
+- **Share** opens the system share sheet (`ShareLink`) where the Mac opens its share picker.
+- **AirPlay** is the system's route button under the bar's icon, for both players.
+- **Picture in Picture** is the system's, in whichever player plays the video
+  (`MobilePlaybackController`); on the Mac the item pops the video out into a window.
+- **Save to Playlist**, **Sleep Timer** and the gear menu, with the items placed in it, are the
+  Mac's menus. iPadOS grows a menu out of the glass its button sits in, so the bar's glass is a
+  background behind its items on iPad: inside it, the gear's menu took the whole bar with it.
+- **Queue** shows the Mac's queue panel at the window's trailing edge, above the bar.
+- **Customize Player Bar…**, in the gear menu, opens the Mac's sheet (page sized, scrolling when
+  the iPad is held upright). It has the player bar's page only: the iPad's tabs and video page
+  don't follow the other two pages' settings yet.
+
+The bar leaves out **Volume** and **Volume Slider** (the iPad's own buttons set the volume) and
+**Float on Top** (a Mac window level): the sheet doesn't offer them, and dims them where they're
+placed (`YouTubePlayerBar.leftOutOnIPad`). The storyboard frame over the timeline is the Mac's
+alone: it is cut with AppKit.
 
 Long titles don't scroll (`PlayerBarMarqueeText` is a stand-in that cuts the line), and the
 loading highlight rests in the middle of the bar, as the Mac's does with Reduce Motion.
@@ -914,6 +922,7 @@ Debug builds read these launch arguments (`MobileDebugLaunch`), for runs where n
 | `-SpectoPutAway <seconds>` | Puts the video's page away that long after the video starts, as its Minimize button does. |
 | `-SpectoPlayPause <seconds>[,<seconds>…]` | Presses the player bar's Play/Pause at each of those times (iPad, wide window). |
 | `-SpectoReturnToPage <seconds>` | Takes the video back to its page, as a tap on the player bar's video does. |
+| `-SpectoCustomizePlayerBar YES` | Opens Customize Player Bar at launch, with no video needed (iPad, wide window). |
 | `-SpectoTracePlayer YES` | Logs every four seconds what the player and, for the web player, its page are doing. |
 | `-SpectoTraceAdBlocking YES` | Logs every five seconds what the loaded add-ons do to the web player's page (see Ad blocking). |
 | `-SpectoQuality <level>` | Asks for a picture quality (`medium` is 360p). |
