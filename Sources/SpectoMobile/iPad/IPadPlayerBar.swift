@@ -89,9 +89,10 @@ private struct IPadPlayerBarModifier: ViewModifier {
             YouTubePlayerBar(isDetachedWindow: false)
         })
         // The bar's Queue item shows the Mac's queue panel at the window's trailing edge, above
-        // the bar, as the Mac's main window does.
+        // the bar, as the Mac's main window does: only with the bar, which closing the video takes
+        // away while `showsQueue` stays set.
         .overlay(alignment: .trailing) {
-            if self.isShown, self.player.showsQueue {
+            if self.isShown, self.player.showsMainWindowPlayerBar, self.player.showsQueue {
                 YouTubeQueuePanel()
                     .frame(maxHeight: .infinity)
                     .padding(.top, 12)
