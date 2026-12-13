@@ -83,32 +83,46 @@ struct LibraryScreen: View {
 // MARK: - AccountToolbarItem
 
 /// The account picture in a tab's navigation bar; tapping it opens You, where the account, its
-/// library and Settings are, signed in or not.
+/// library and Settings are, signed in or not. In a window with the Mac's player bar, every page
+/// has it at the end of the window's items instead (`iPadWindowToolbar`).
 struct AccountToolbarItem: ToolbarContent {
+    @State private var playerBarPlace = PlayerBarPlace.shared
+
+    var body: some ToolbarContent {
+        if !self.playerBarPlace.hasPlayerBar {
+            ToolbarItem(placement: .topBarTrailing) {
+                AccountBarButton()
+            }
+            .sharedBackgroundVisibility(.hidden)
+        }
+    }
+}
+
+// MARK: - AccountBarButton
+
+/// The account picture itself, or a person where there is no account.
+struct AccountBarButton: View {
     @Environment(AuthService.self) private var authService
     @Environment(AccountService.self) private var accountService
     @Environment(AppRouter.self) private var router
 
-    var body: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                self.router.openYou()
-            } label: {
-                // One circle either way. Left to the bar, a picture gets the bar's own glass
-                // behind it with room at the sides, which makes the round picture an oval.
-                Group {
-                    if self.authService.hasPersonalAccount, let url = self.accountService.currentAccount?.thumbnailURL {
-                        ChannelAvatar(url: url, size: BarControl.height)
-                    } else {
-                        Image(systemName: "person.fill")
-                            .font(.system(size: 17, weight: .semibold))
-                    }
+    var body: some View {
+        Button {
+            self.router.openYou()
+        } label: {
+            // One circle either way. Left to the bar, a picture gets the bar's own glass
+            // behind it with room at the sides, which makes the round picture an oval.
+            Group {
+                if self.authService.hasPersonalAccount, let url = self.accountService.currentAccount?.thumbnailURL {
+                    ChannelAvatar(url: url, size: BarControl.height)
+                } else {
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 17, weight: .semibold))
                 }
-                .barControlGlass(isRound: true)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "You"))
+            .barControlGlass(isRound: true)
         }
-        .sharedBackgroundVisibility(.hidden)
+        .buttonStyle(.plain)
+        .accessibilityLabel(String(localized: "You"))
     }
 }

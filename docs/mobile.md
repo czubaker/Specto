@@ -231,8 +231,9 @@ Its items are the Mac's, with the iPad's own where the Mac's need a window or a 
   2026-12-13).
 - **Queue** shows the Mac's queue panel at the window's trailing edge, above the bar.
 - **Customize Player Bar…**, in the gear menu or the bar's own menu (a long press), opens the Mac's sheet (page sized, scrolling when
-  the iPad is held upright). It has the player bar's page only: the iPad's tabs and video page
-  don't follow the other two pages' settings yet.
+  the iPad is held upright). It has the player bar's page only. The wide window's tabs follow
+  the Tabs page's settings (below), which stay the Mac's standard tabs until the sheet has that
+  page on iPad; the video page doesn't follow its page's settings yet.
 
 The bar leaves out **Volume** and **Volume Slider** (the iPad's own buttons set the volume) and
 **Float on Top** (a Mac window level): the sheet doesn't offer them, and dims them where they're
@@ -241,6 +242,26 @@ alone: it is cut with AppKit.
 
 Long titles don't scroll (`PlayerBarMarqueeText` is a stand-in that cuts the line), and the
 loading highlight rests in the middle of the bar, as the Mac's does with Reduce Motion.
+
+### The Mac's tabs and toolbar items
+
+The same window has the Mac's tabs (`iPad/IPadWindowToolbar.swift`): the ones the Mac's toolbar
+shows for YouTube or YouTube Music, in its order, from the same settings (`youtubeTabs`,
+`musicTabs`; standard for YouTube: Home, Subscriptions, Watch Later, History, Playlists, Shorts).
+Search stays the system's search tab, at the trailing end of the tab bar, where the Mac's toolbar
+has its Search button. A compact window and the iPhone keep the iPad's own tabs: Home, the two
+places Settings fills, and Search.
+
+Every page of the window, pushed ones too, ends its bar with the Mac's trailing items: the
+bell (YouTube with an account), a round button to the other source (the Mac's
+`ToolbarSourceButton`: ♪ on the YouTube side, ▶ on the YouTube Music side) and the account
+picture, which opens You. The pages' own switch, bell and picture step aside there. One inbox
+serves every page's bell, and one task polls it for the window (`IPadNotificationsInbox`).
+
+A selected tab that leaves the tab bar (taken out in Settings, or the window narrowed or
+widened to another set of tabs) gives way to the first tab (`AppRouter.show(tabs:)`). The wide
+YouTube tabs are the places the narrow tab bar can hold, so a tab both sets have stays on
+screen, with its pushed pages.
 
 The app has one window, as the Mac has one main window: the player, the router and the bar's
 place belong to the app, so a second window of another width would move the video under the
@@ -943,6 +964,7 @@ Debug builds read these launch arguments (`MobileDebugLaunch`), for runs where n
 | `-SpectoFullScreen <seconds>` | Opens full screen that long after the video starts, and leaves it twelve seconds later. |
 | `-SpectoNarrowAt <seconds>` | Makes the window as one too narrow for the player bar that long after the video starts, and wide again twelve seconds later (iPad). |
 | `-SpectoCustomizeAt <seconds>` | Opens Customize Player Bar that long after the video starts, and closes it six seconds later. |
+| `-SpectoTabTour <seconds>` | That long after launch, selects each tab of the tab bar in turn, that long apart, then pushes a page onto the first, then narrows the window to the iPad's own tabs and widens it again, logging the tab on screen at each step (iPad, wide window). |
 | `-SpectoTracePlayer YES` | Logs every four seconds what the player and, for the web player, its page are doing. |
 | `-SpectoTraceAdBlocking YES` | Logs every five seconds what the loaded add-ons do to the web player's page (see Ad blocking). |
 | `-SpectoQuality <level>` | Asks for a picture quality (`medium` is 360p). |

@@ -42,13 +42,16 @@ enum MobileRoute: Hashable {
 /// The app's tabs.
 enum AppTab: Hashable {
     case home
-    /// One of the two places between Home and Search that Settings fills (`DockItem`).
+    /// One of the two places between Home and Search that Settings fills (`DockItem`). In a
+    /// window with the Mac's player bar, one of the Mac's YouTube tabs (`IPadWindowTabs`).
     case dock(DockItem)
     case search
     // YouTube Music's own tabs, shown in place of the ones above while the app shows music.
     case musicHome
     case musicLibrary
     case musicSearch
+    /// One of the Mac's other YouTube Music tabs, in a window with the Mac's player bar.
+    case music(NavigationItem)
 }
 
 // MARK: - DockItem
@@ -120,6 +123,9 @@ final class AppRouter {
     /// Starts on the home of whichever of YouTube and YouTube Music the app was left showing.
     var selectedTab: AppTab = SettingsManager.shared.showsMusic ? .musicHome : .home
     private var paths: [AppTab: [MobileRoute]] = [:]
+
+    /// The tabs the tab bar shows now, in order (`RootView`).
+    private(set) var tabs: [AppTab] = []
 
     /// The video whose page is open, or was until it was minimized.
     ///
@@ -233,9 +239,19 @@ final class AppRouter {
         self.paths[tab] = []
     }
 
+    /// The tab bar shows these tabs now. A selected tab that is gone (taken out in Settings, or
+    /// the window narrowed or widened to another set) gives way to the first one, so the window
+    /// never shows a blank tab.
+    func show(tabs: [AppTab]) {
+        self.tabs = tabs
+        if let first = tabs.first, !tabs.contains(self.selectedTab) {
+            self.selectedTab = first
+        }
+    }
+
     /// You, from the account button: its tab when the tab bar has one, a page otherwise.
     func openYou() {
-        if !SettingsManager.shared.showsMusic, SettingsManager.shared.dockItems.contains(.you) {
+        if !SettingsManager.shared.showsMusic, self.tabs.contains(.dock(.you)) {
             self.minimizeWatchPage()
             self.selectedTab = .dock(.you)
         } else if self.paths[self.selectedTab, default: []].last != .you {

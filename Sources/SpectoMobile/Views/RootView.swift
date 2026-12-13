@@ -39,7 +39,18 @@ struct RootView: View {
 
         // Set by hand, so a tap on the tab already on screen is heard too (`AppRouter.select`).
         TabView(selection: Binding(get: { self.router.selectedTab }, set: { self.router.select($0) })) {
-            if self.settings.showsMusic {
+            if self.playerBarPlace.hasPlayerBar {
+                // The Mac's tabs, and Search at the end of the bar, where the Mac's toolbar has
+                // its Search button (`IPadWindowTabs`).
+                ForEach(IPadWindowTabs.items(showsMusic: self.settings.showsMusic)) { item in
+                    Tab(item.title, systemImage: item.systemImage, value: item.tab) {
+                        TabStack(tab: item.tab) { IPadWindowTabScreen(tab: item.tab) }
+                    }
+                }
+                Tab(String(localized: "Search"), systemImage: "magnifyingglass", value: self.searchTab, role: Self.searchTabRole) {
+                    TabStack(tab: self.searchTab) { IPadWindowTabScreen(tab: self.searchTab) }
+                }
+            } else if self.settings.showsMusic {
                 Tab(String(localized: "Home"), systemImage: "music.note.house", value: AppTab.musicHome) {
                     TabStack(tab: .musicHome) { MusicHomeScreen() }
                 }
@@ -143,59 +154,64 @@ struct RootView: View {
                 self.showLoginSheet = true
             }
         }
-        .onChange(of: self.settings.dockItems) { _, items in
-            // The tab the user is on was just taken out of the tab bar.
-            if case let .dock(item) = self.router.selectedTab, !items.contains(item) {
-                self.router.selectedTab = .home
+        // The tab the user is on may just have left the tab bar: taken out in Settings, or the
+        // window narrowed or widened to another set of tabs.
+        .onChange(of: self.shownTabs, initial: true) { _, tabs in
+            self.router.show(tabs: tabs)
+        }
+        .iPadNotificationsPolling()
+        #if DEBUG
+            .task {
+                await IPadTabTour.runIfAsked(router: self.router, player: self.player)
             }
-        }
-        .onChange(of: self.router.isWatchPagePresented, initial: true) { _, isUp in
-            // A short on a video's page is a video like any other (`ShortsFeedPlayback`).
-            ShortsFeedPlayback.shared.isCovered = isUp
-        }
-        .onChange(of: self.player.popInRequest) { _, video in
-            guard let video else { return }
-            // The page comes up without the system's slide, which holds only if nothing else
-            // changes after it in this step: so the request is cleared first.
-            self.player.consumePopInRequest()
-            self.router.open(video: video, fromMiniPlayer: true)
-        }
-        .onChange(of: self.player.skipNavigationRequest) { _, video in
-            // Next or Previous while the watch page is up: the page follows the player. From
-            // short to short in the Shorts feed it is the feed that follows, where it stands.
-            guard let video else { return }
-            let staysInFeed = !self.router.isWatchPagePresented
-                && ShortsFeedPlayback.shared.plays(video.videoId, in: self.player)
-            if self.player.surfaceLocation == .inline, !staysInFeed {
-                self.router.open(video: video, followsPlayer: true)
+        #endif
+            .onChange(of: self.router.isWatchPagePresented, initial: true) { _, isUp in
+                // A short on a video's page is a video like any other (`ShortsFeedPlayback`).
+                ShortsFeedPlayback.shared.isCovered = isUp
             }
-            self.player.consumeSkipNavigationRequest()
-        }
-        .onChange(of: self.scenePhase, initial: true) { _, phase in
-            self.services.playbackSession.scenePhaseChanged(to: phase)
-            // An iPhone app can live for days without a launch, so every return to it is a
-            // chance to ask for a new release of the ad blocker; the asking itself is daily.
-            if phase == .active {
-                AddonInstaller.checkForUpdatesInBackground()
+            .onChange(of: self.player.popInRequest) { _, video in
+                guard let video else { return }
+                // The page comes up without the system's slide, which holds only if nothing else
+                // changes after it in this step: so the request is cleared first.
+                self.player.consumePopInRequest()
+                self.router.open(video: video, fromMiniPlayer: true)
             }
-        }
-        .onChange(of: self.player.currentVideo?.videoId, initial: true) { _, videoId in
-            SponsorBlockController.shared.videoChanged(to: videoId)
-            // The player was closed: what plays next starts with the page of its own kind.
-            if videoId == nil {
-                PlayerPageChoice.shared.forget()
+            .onChange(of: self.player.skipNavigationRequest) { _, video in
+                // Next or Previous while the watch page is up: the page follows the player. From
+                // short to short in the Shorts feed it is the feed that follows, where it stands.
+                guard let video else { return }
+                let staysInFeed = !self.router.isWatchPagePresented
+                    && ShortsFeedPlayback.shared.plays(video.videoId, in: self.player)
+                if self.player.surfaceLocation == .inline, !staysInFeed {
+                    self.router.open(video: video, followsPlayer: true)
+                }
+                self.player.consumeSkipNavigationRequest()
             }
-        }
-        // Signed out in Europe, YouTube's web player holds a video until its cookie question
-        // is answered. Watched from here and not from the video's page, so a video that was
-        // put away into the mini player while it loaded is watched too.
-        .task(id: "\(self.player.currentVideo?.videoId ?? "") \(self.authService.hasPersonalAccount)") {
-            guard !self.authService.hasPersonalAccount, let videoId = self.player.currentVideo?.videoId else { return }
-            await CookieChoice.shared.watch(videoId: videoId, player: self.player)
-        }
-        .onChange(of: self.player.progress) { _, progress in
-            self.skipMarkedPart(at: progress)
-        }
+            .onChange(of: self.scenePhase, initial: true) { _, phase in
+                self.services.playbackSession.scenePhaseChanged(to: phase)
+                // An iPhone app can live for days without a launch, so every return to it is a
+                // chance to ask for a new release of the ad blocker; the asking itself is daily.
+                if phase == .active {
+                    AddonInstaller.checkForUpdatesInBackground()
+                }
+            }
+            .onChange(of: self.player.currentVideo?.videoId, initial: true) { _, videoId in
+                SponsorBlockController.shared.videoChanged(to: videoId)
+                // The player was closed: what plays next starts with the page of its own kind.
+                if videoId == nil {
+                    PlayerPageChoice.shared.forget()
+                }
+            }
+            // Signed out in Europe, YouTube's web player holds a video until its cookie question
+            // is answered. Watched from here and not from the video's page, so a video that was
+            // put away into the mini player while it loaded is watched too.
+            .task(id: "\(self.player.currentVideo?.videoId ?? "") \(self.authService.hasPersonalAccount)") {
+                guard !self.authService.hasPersonalAccount, let videoId = self.player.currentVideo?.videoId else { return }
+                await CookieChoice.shared.watch(videoId: videoId, player: self.player)
+            }
+            .onChange(of: self.player.progress) { _, progress in
+                self.skipMarkedPart(at: progress)
+            }
     }
 
     /// SponsorBlock: jumps over a marked part the moment the video enters it.
@@ -221,6 +237,21 @@ struct RootView: View {
         self.player.currentVideo != nil
             && !self.playerBarPlace.hasPlayerBar
             && (self.player.surfaceLocation == .floating || self.router.isWatchPagePresented)
+    }
+
+    private var searchTab: AppTab {
+        self.settings.showsMusic ? .musicSearch : .search
+    }
+
+    /// The tabs the tab bar shows, in its order.
+    private var shownTabs: [AppTab] {
+        if self.playerBarPlace.hasPlayerBar {
+            return IPadWindowTabs.items(showsMusic: self.settings.showsMusic).map(\.tab) + [self.searchTab]
+        }
+        if self.settings.showsMusic {
+            return [.musicHome, .musicLibrary, .musicSearch]
+        }
+        return [.home] + self.settings.dockItems.map { .dock($0) } + [.search]
     }
 
     /// The window is an iPad's, wide enough for the Mac's player bar (`PlayerBarPlace`).
@@ -280,7 +311,7 @@ struct RootView: View {
 // MARK: - DockItemScreen
 
 /// The first screen of one of the tab bar's two chosen places.
-private struct DockItemScreen: View {
+struct DockItemScreen: View {
     @Environment(AuthService.self) private var authService
 
     let item: DockItem
@@ -359,51 +390,10 @@ struct TabStack<Root: View>: View {
                 // A tab's first screen is the account's own (feed, subscriptions, library), so
                 // it starts over when the signed-in identity changes. Pushed pages stay.
                 .id(self.services.contentGeneration)
+                .iPadWindowToolbar()
                 .navigationDestination(for: MobileRoute.self) { route in
-                    switch route {
-                    case let .channel(id, name):
-                        ChannelScreen(channelId: id, name: name)
-                    case let .playlist(id, title):
-                        PlaylistScreen(playlistId: id, title: title)
-                    case .history:
-                        HistoryScreen()
-                    case .playlists:
-                        PlaylistsScreen()
-                    case .explore:
-                        ExploreScreen()
-                    case .shorts:
-                        ShortsScreen()
-                    case .settings:
-                        SettingsScreen()
-                    case .youtubeSettings:
-                        YouTubeSettingsScreen()
-                    case .musicSettings:
-                        MusicSettingsScreen()
-                    case .homeLayout:
-                        HomeLayoutScreen()
-                    case .you:
-                        LibraryScreen(isTab: false)
-                    case let .musicPlaylist(id, title):
-                        MusicPlaylistScreen(playlistId: id, title: title)
-                    case let .musicArtist(id, name):
-                        MusicArtistScreen(artistId: id, name: name)
-                    case let .musicArtistSongs(destination):
-                        MusicArtistSongsScreen(destination: destination)
-                    case let .musicArtistSeeAll(destination):
-                        MusicArtistSeeAllScreen(destination: destination)
-                    case .musicLikedSongs:
-                        MusicLikedSongsScreen()
-                    case .musicHistory:
-                        MusicHistoryScreen()
-                    case let .musicBrowse(page):
-                        MusicSectionsScreen(page: page)
-                    case let .musicMood(browseId, params, title):
-                        MusicSectionsScreen(mood: MoodCategory(browseId: browseId, params: params, title: title))
-                    case .podcasts:
-                        PodcastsScreen()
-                    case let .podcastShow(show):
-                        PodcastShowScreen(show: show)
-                    }
+                    self.page(for: route)
+                        .iPadWindowToolbar()
                 }
         }
         // An iPhone's tabs slide past each other. An iPad's fade one into the other, and are
@@ -414,6 +404,55 @@ struct TabStack<Root: View>: View {
                     .frame(width: 0, height: 0)
                     .accessibilityHidden(true)
             }
+        }
+    }
+
+    /// A page pushed onto the stack.
+    @ViewBuilder
+    private func page(for route: MobileRoute) -> some View { // swiftlint:disable:this cyclomatic_complexity
+        switch route {
+        case let .channel(id, name):
+            ChannelScreen(channelId: id, name: name)
+        case let .playlist(id, title):
+            PlaylistScreen(playlistId: id, title: title)
+        case .history:
+            HistoryScreen()
+        case .playlists:
+            PlaylistsScreen()
+        case .explore:
+            ExploreScreen()
+        case .shorts:
+            ShortsScreen()
+        case .settings:
+            SettingsScreen()
+        case .youtubeSettings:
+            YouTubeSettingsScreen()
+        case .musicSettings:
+            MusicSettingsScreen()
+        case .homeLayout:
+            HomeLayoutScreen()
+        case .you:
+            LibraryScreen(isTab: false)
+        case let .musicPlaylist(id, title):
+            MusicPlaylistScreen(playlistId: id, title: title)
+        case let .musicArtist(id, name):
+            MusicArtistScreen(artistId: id, name: name)
+        case let .musicArtistSongs(destination):
+            MusicArtistSongsScreen(destination: destination)
+        case let .musicArtistSeeAll(destination):
+            MusicArtistSeeAllScreen(destination: destination)
+        case .musicLikedSongs:
+            MusicLikedSongsScreen()
+        case .musicHistory:
+            MusicHistoryScreen()
+        case let .musicBrowse(page):
+            MusicSectionsScreen(page: page)
+        case let .musicMood(browseId, params, title):
+            MusicSectionsScreen(mood: MoodCategory(browseId: browseId, params: params, title: title))
+        case .podcasts:
+            PodcastsScreen()
+        case let .podcastShow(show):
+            PodcastShowScreen(show: show)
         }
     }
 }

@@ -297,13 +297,21 @@ struct MusicPlayButtons: View {
 // MARK: - ModeToolbarItem
 
 /// The switch between YouTube and YouTube Music, at the top of every first-level screen. It
-/// shows which of the two is on screen; a tap goes to the other.
+/// shows which of the two is on screen; a tap goes to the other. In a window with the Mac's
+/// player bar, every page has the Mac's source button instead (`iPadWindowToolbar`).
 struct ModeToolbarItem: ToolbarContent {
     @Environment(AppRouter.self) private var router
 
     @State private var settings = SettingsManager.shared
+    @State private var playerBarPlace = PlayerBarPlace.shared
 
     var body: some ToolbarContent {
+        if !self.playerBarPlace.hasPlayerBar {
+            self.item
+        }
+    }
+
+    private var item: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button {
                 HapticService.toggle()

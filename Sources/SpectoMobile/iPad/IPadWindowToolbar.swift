@@ -1,0 +1,325 @@
+import SwiftUI
+
+// MARK: - IPadWindowTabs
+
+/// The Mac's tabs, in a window with the Mac's player bar (`PlayerBarPlace`): the ones the Mac's
+/// toolbar shows for the source on screen, in its order, from the same settings (`TabBarLayout`).
+/// Search stays the system's search tab, at the trailing end of the tab bar, where the Mac's
+/// toolbar has its Search button.
+@MainActor
+enum IPadWindowTabs {
+    struct Item: Identifiable {
+        let tab: AppTab
+        let title: String
+        let systemImage: String
+
+        var id: AppTab {
+            self.tab
+        }
+    }
+
+    /// The tabs before Search, for YouTube Music or for YouTube. Never empty: the Mac's layout
+    /// keeps one tab on (`TabBarLayout`).
+    static func items(showsMusic: Bool) -> [Item] {
+        let settings = SettingsManager.shared
+        if showsMusic {
+            return settings.musicTabs.visibleTabs.map { item in
+                Item(tab: AppTab(music: item), title: item.displayName, systemImage: item.icon)
+            }
+        }
+        return settings.youtubeTabs.visibleTabs.map { item in
+            Item(tab: AppTab(youtube: item), title: item.displayName, systemImage: item.icon)
+        }
+    }
+}
+
+extension AppTab {
+    /// The tab for one of the Mac's YouTube Music tabs. Home and Library are the iPad's own two.
+    init(music item: NavigationItem) {
+        switch item {
+        case .home: self = .musicHome
+        case .library: self = .musicLibrary
+        case .search: self = .musicSearch
+        default: self = .music(item)
+        }
+    }
+
+    /// The tab for one of the Mac's YouTube tabs: the places the iPad's tab bar can already hold
+    /// (`DockItem`), so a tab on screen stays when the window narrows to the iPad's own tabs.
+    init(youtube item: YouTubeNavigationItem) {
+        switch item {
+        case .home: self = .home
+        case .search: self = .search
+        case .subscriptions: self = .dock(.subscriptions)
+        case .watchLater: self = .dock(.watchLater)
+        case .likedVideos: self = .dock(.likedVideos)
+        case .playlists: self = .dock(.playlists)
+        case .history: self = .dock(.history)
+        case .explore: self = .dock(.explore)
+        case .shorts: self = .dock(.shorts)
+        }
+    }
+}
+
+// MARK: - IPadWindowTabScreen
+
+/// The first screen of one of the Mac's tabs.
+struct IPadWindowTabScreen: View {
+    let tab: AppTab
+
+    var body: some View {
+        switch self.tab {
+        case .home:
+            HomeScreen()
+        case let .dock(item):
+            DockItemScreen(item: item)
+        case .search:
+            SearchScreen()
+        case .musicHome, .music(.home):
+            MusicHomeScreen()
+        case .musicLibrary, .music(.library):
+            MusicLibraryScreen()
+        case .musicSearch, .music(.search):
+            MusicSearchScreen()
+        case .music(.explore):
+            MusicSectionsScreen(page: .explore)
+        case .music(.charts):
+            MusicSectionsScreen(page: .charts)
+        case .music(.newReleases):
+            MusicSectionsScreen(page: .newReleases)
+        case .music(.moodsAndGenres):
+            MusicSectionsScreen(page: .moodsAndGenres)
+        case .music(.likedMusic):
+            MusicLikedSongsScreen()
+        case .music(.history):
+            MusicHistoryScreen()
+        case .music(.podcasts):
+            PodcastsScreen()
+        }
+    }
+}
+
+// MARK: - The Window's Toolbar
+
+extension View {
+    /// In a window with the Mac's player bar, the Mac's toolbar items at the trailing end of
+    /// this page's bar: the bell, the switch to the other source and the account, on every page,
+    /// pushed ones too. The pages' own switch, bell and account picture step aside there
+    /// (`ModeToolbarItem`, `NotificationsToolbarItem`, `AccountToolbarItem`).
+    func iPadWindowToolbar() -> some View {
+        self.modifier(IPadWindowToolbarModifier())
+    }
+
+    /// Keeps the bell's inbox up to date for the whole window, once, while a window with the
+    /// Mac's player bar shows YouTube with an account (`IPadNotificationsInbox`).
+    func iPadNotificationsPolling() -> some View {
+        self.modifier(IPadNotificationsPolling())
+    }
+}
+
+// MARK: - IPadWindowToolbarModifier
+
+private struct IPadWindowToolbarModifier: ViewModifier {
+    @State private var playerBarPlace = PlayerBarPlace.shared
+
+    func body(content: Content) -> some View {
+        // An iPhone's pages keep their bars as they are.
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            content.toolbar {
+                if self.playerBarPlace.hasPlayerBar {
+                    IPadWindowToolbarItems()
+                }
+            }
+        } else {
+            content
+        }
+    }
+}
+
+// MARK: - IPadWindowToolbarItems
+
+/// As the Mac's toolbar has them: the bell, which only YouTube has, then the other source, then
+/// the account. Search is the tab bar's.
+private struct IPadWindowToolbarItems: ToolbarContent {
+    @Environment(AuthService.self) private var authService
+    @State private var settings = SettingsManager.shared
+
+    var body: some ToolbarContent {
+        if !self.settings.showsMusic, self.authService.hasPersonalAccount {
+            ToolbarItem(placement: .topBarTrailing) {
+                IPadNotificationsBell()
+            }
+            // Drawn here, at the height of the account picture beside it (`BarControl`).
+            .sharedBackgroundVisibility(.hidden)
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            IPadSourceSwitch()
+        }
+        .sharedBackgroundVisibility(.hidden)
+        ToolbarItem(placement: .topBarTrailing) {
+            AccountBarButton()
+        }
+        .sharedBackgroundVisibility(.hidden)
+    }
+}
+
+// MARK: - IPadSourceSwitch
+
+/// The Mac's source button: a round button showing the other source, YouTube Music's ♪ on the
+/// YouTube side and YouTube's ▶ on the YouTube Music side. A tap switches to it, as the iPad's
+/// own switch does (`ModeToolbarItem`).
+private struct IPadSourceSwitch: View {
+    @Environment(AppRouter.self) private var router
+    @State private var settings = SettingsManager.shared
+
+    var body: some View {
+        let target: AppSource = self.settings.showsMusic ? .video : .music
+        let title = target == .music ? String(localized: "Switch to YouTube Music") : String(localized: "Switch to YouTube")
+        Button {
+            let showsMusic = target == .music
+            WindowDissolve.over {
+                self.settings.showsMusic = showsMusic
+                // The other source's first tab, should its Home be taken out (`AppRouter.show`).
+                self.router.selectedTab = showsMusic ? .musicHome : .home
+            }
+        } label: {
+            Image(systemName: target.icon)
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(.primary)
+                .contentTransition(.symbolEffect(.replace))
+                .barControlGlass(isRound: true)
+        }
+        .buttonStyle(.plain)
+        .help(title)
+        .accessibilityLabel(title)
+    }
+}
+
+// MARK: - IPadNotificationsInbox
+
+/// The bell's inbox for the whole window. Every page's bell shows it, and it is asked about from
+/// one place (`iPadNotificationsPolling`), so the bells on many pages don't each poll YouTube.
+@MainActor
+@Observable
+final class IPadNotificationsInbox {
+    static let shared = IPadNotificationsInbox()
+
+    private(set) var viewModel: YouTubeNotificationsViewModel?
+    /// The account the inbox was read for, as `AppServices` counts them.
+    private var generation: Int?
+
+    /// Asks YouTube now and then until the calling task is cancelled. Another account has
+    /// another inbox; the same account's keeps its count.
+    func poll(generation: Int, client: any YouTubeClientProtocol) async {
+        if self.viewModel == nil || self.generation != generation {
+            self.viewModel = YouTubeNotificationsViewModel(client: client)
+            self.generation = generation
+        }
+        await self.viewModel?.poll()
+    }
+}
+
+// MARK: - IPadNotificationsPolling
+
+private struct IPadNotificationsPolling: ViewModifier {
+    @Environment(AppServices.self) private var services
+    @Environment(AuthService.self) private var authService
+    @State private var playerBarPlace = PlayerBarPlace.shared
+    @State private var settings = SettingsManager.shared
+
+    private struct Key: Equatable {
+        let isOn: Bool
+        let generation: Int
+    }
+
+    func body(content: Content) -> some View {
+        let isOn = self.playerBarPlace.hasPlayerBar && !self.settings.showsMusic && self.authService.hasPersonalAccount
+        content.task(id: Key(isOn: isOn, generation: self.services.contentGeneration)) {
+            guard isOn else { return }
+            await IPadNotificationsInbox.shared.poll(
+                generation: self.services.contentGeneration,
+                client: self.services.youtubeClient
+            )
+        }
+    }
+}
+
+// MARK: - IPadNotificationsBell
+
+/// The bell of every page, over the window's one inbox.
+private struct IPadNotificationsBell: View {
+    @Environment(AppRouter.self) private var router
+    @State private var inbox = IPadNotificationsInbox.shared
+    @State private var isPresented = false
+
+    var body: some View {
+        NotificationsBellButton(unseen: self.inbox.viewModel?.unseenCount ?? 0) {
+            self.isPresented = true
+        }
+        .sheet(isPresented: self.$isPresented) {
+            if let viewModel = self.inbox.viewModel {
+                NotificationsSheet(viewModel: viewModel) { video in
+                    self.isPresented = false
+                    self.router.open(video: video)
+                }
+            }
+        }
+    }
+}
+
+#if DEBUG
+
+    // MARK: - IPadTabTour
+
+    /// `-SpectoTabTour <seconds>`, for checking the window's tabs on an iPad nobody taps
+    /// (docs/mobile.md): that long after launch, selects each tab of the tab bar in turn, that long
+    /// apart. Then it pushes a page onto the first tab, as a tap on a list does, and goes back.
+    /// Last, on the last tab before Search, the window narrows to the iPad's own tabs, as Split
+    /// View does, and widens again. Each step logs the tab on screen.
+    @MainActor
+    enum IPadTabTour {
+        static func runIfAsked(router: AppRouter, player: YouTubePlayerService) async {
+            let seconds = UserDefaults.standard.double(forKey: "SpectoTabTour")
+            guard seconds > 0 else { return }
+            let place = PlayerBarPlace.shared
+            // Each wait ends the run if the window's task is cancelled.
+            do {
+                try await Task.sleep(for: .seconds(seconds))
+                guard place.hasPlayerBar else {
+                    DiagnosticsLogger.ui.info("Test run: no tab tour, the window has no player bar")
+                    return
+                }
+                for tab in router.tabs {
+                    router.selectedTab = tab
+                    Self.log("tab", router)
+                    try await Task.sleep(for: .seconds(seconds))
+                }
+                guard let first = router.tabs.first else { return }
+                router.selectedTab = first
+                router.open(SettingsManager.shared.showsMusic ? .musicBrowse(.newReleases) : .playlists)
+                Self.log("pushed a page on", router)
+                try await Task.sleep(for: .seconds(seconds))
+                router.popToRoot(first)
+                guard router.tabs.count > 1 else { return }
+                router.selectedTab = router.tabs[router.tabs.count - 2]
+                Self.log("tab", router)
+                try await Task.sleep(for: .seconds(seconds))
+                place.update(hasPlayerBar: false, player: player)
+                try await Task.sleep(for: .seconds(0.5))
+                Self.log("narrow:", router)
+                try await Task.sleep(for: .seconds(seconds))
+                place.update(hasPlayerBar: true, player: player)
+                try await Task.sleep(for: .seconds(0.5))
+                Self.log("wide again:", router)
+            } catch {
+                return
+            }
+        }
+
+        private static func log(_ step: String, _ router: AppRouter) {
+            let tab = String(describing: router.selectedTab)
+            let tabs = router.tabs.map { String(describing: $0) }.joined(separator: " ")
+            DiagnosticsLogger.ui.info("Test run: \(step, privacy: .public) \(tab, privacy: .public) of \(tabs, privacy: .public)")
+        }
+    }
+#endif
