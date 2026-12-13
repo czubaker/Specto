@@ -53,8 +53,12 @@ struct PlayerOverlay: View {
                 if self.showsControls {
                     LinearGradient(
                         colors: self.controlsOnBar
-                            // Only the top row is left over the video.
-                            ? [.black.opacity(0.5), .clear, .clear]
+                            // Dark only behind the controls left over the video.
+                            ? [
+                                .black.opacity(0.55),
+                                self.hasCenterControls ? .black.opacity(0.2) : .clear,
+                                self.covers(.fullView) ? .clear : .black.opacity(0.6),
+                            ]
                             : [.black.opacity(0.55), .black.opacity(0.2), .black.opacity(0.6)],
                         startPoint: .top,
                         endPoint: .bottom
