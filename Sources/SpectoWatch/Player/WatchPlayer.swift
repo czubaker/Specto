@@ -2,6 +2,9 @@ import AVFoundation
 import MediaPlayer
 import Observation
 import os
+import WatchKit
+
+// MARK: - WatchPlayer
 
 /// Plays a video's sound on the Watch itself.
 ///
@@ -17,8 +20,10 @@ final class WatchPlayer {
         case loading
         case playing
         case paused
-        /// `reason` is YouTube's own sentence when it gave one.
-        case failed(reason: String?)
+        /// `message` says why, for the person holding the Watch (`message(for:isCharging:)`).
+        /// `suggestsPhone` when Play on iPhone is the better way to hear it now
+        /// (`suggestsPhone(after:)`).
+        case failed(message: String, suggestsPhone: Bool)
     }
 
     private(set) var state: State = .idle
@@ -135,14 +140,26 @@ final class WatchPlayer {
 
     // MARK: Playback
 
-    /// Long-form audio is what lets the Watch keep playing with the screen off. Activating asks
-    /// for headphones or a speaker when none is connected.
+    /// Long-form audio is what lets the Watch keep playing with the screen off.
+    ///
+    /// watchOS plays it through Bluetooth headphones or, on the models that allow it (watchOS 11
+    /// and later), through the Watch's own speaker, but never through the speaker while the Watch
+    /// is charging. With neither, activating shows the system's output picker, and fails when
+    /// nothing is picked (Apple's `AVAudioSession.activate(options:completionHandler:)`).
     private func activateAudioSession() async throws {
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playback, mode: .default, policy: .longFormAudio, options: [])
-        guard try await session.activate(options: []) else {
-            throw YTMusicError.playbackError(message: "No audio output was chosen")
+        let activated: Bool
+        do {
+            activated = try await session.activate(options: [])
+        } catch {
+            throw WatchPlaybackError.noAudioOutput(underlying: error)
         }
+        guard activated else {
+            throw WatchPlaybackError.noAudioOutput(underlying: nil)
+        }
+        let outputs = session.currentRoute.outputs.map(\.portType.rawValue).joined(separator: ", ")
+        self.logger.info("Watch player: the sound goes to \(outputs, privacy: .public)")
     }
 
     private func start(_ stream: YouTubeDirectStream) {
@@ -153,7 +170,7 @@ final class WatchPlayer {
             let failure = item.status == .failed ? item.error : nil
             Task { @MainActor in
                 if let failure {
-                    self?.fail(with: failure)
+                    self?.fail(with: WatchPlaybackError.stream(underlying: failure))
                 }
             }
         }
@@ -163,13 +180,54 @@ final class WatchPlayer {
     }
 
     private func fail(with error: any Error) {
-        self.logger.error("Watch playback failed: \(error.localizedDescription)")
+        let message = Self.message(for: error, isCharging: Self.isCharging)
+        self.logger.error("Watch playback failed: \(message)")
         self.player.replaceCurrentItem(with: nil)
-        if case let YouTubeDirectStreamError.notPlayable(reason) = error {
-            self.state = .failed(reason: reason)
-        } else {
-            self.state = .failed(reason: nil)
+        self.state = .failed(message: message, suggestsPhone: Self.suggestsPhone(after: error))
+    }
+
+    /// Whether Play on iPhone is the better way to hear the video after `error`. The iPhone plays
+    /// it in YouTube's own player, signed in, so it can play what the Watch gets no stream for,
+    /// and anything else that failed on the Watch's side. A missing audio output is the exception:
+    /// headphones, or taking the Watch off its charger, fix that on the Watch itself.
+    static func suggestsPhone(after error: any Error) -> Bool {
+        if case WatchPlaybackError.noAudioOutput = error {
+            return false
         }
+        return true
+    }
+
+    /// Why `error` kept a video from playing, said so that the person can tell what went wrong.
+    static func message(for error: any Error, isCharging: Bool) -> String {
+        switch error {
+        case let YouTubeDirectStreamError.notPlayable(reason):
+            return reason ?? String(localized: "This video can't be played on Apple Watch.")
+        case YouTubeDirectStreamError.noStream:
+            return String(localized: "YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead.")
+        case let WatchPlaybackError.noAudioOutput(underlying):
+            let advice = isCharging
+                ? String(localized: "Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger.")
+                : String(localized: "No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks.")
+            guard let underlying else { return advice }
+            return advice + "\n" + underlying.localizedDescription
+        case let WatchPlaybackError.stream(underlying):
+            return String(localized: "The stream couldn't be played: \(underlying.localizedDescription)")
+        case let YTMusicError.networkError(underlying):
+            return String(localized: "Couldn't reach YouTube: \(underlying.localizedDescription)")
+        case let YTMusicError.apiError(_, code?):
+            return String(localized: "YouTube refused the request (HTTP \(code)).")
+        default:
+            return String(localized: "Playback failed: \(error.localizedDescription)")
+        }
+    }
+
+    /// Whether the Watch is on its charger, where watchOS keeps long-form audio off its speaker.
+    private static var isCharging: Bool {
+        let device = WKInterfaceDevice.current()
+        let wasMonitoring = device.isBatteryMonitoringEnabled
+        device.isBatteryMonitoringEnabled = true
+        defer { device.isBatteryMonitoringEnabled = wasMonitoring }
+        return device.batteryState == .charging || device.batteryState == .full
     }
 
     private func playerStateChanged() {
@@ -264,4 +322,16 @@ final class WatchPlayer {
             return .success
         }
     }
+}
+
+// MARK: - WatchPlaybackError
+
+/// What can go wrong on the Watch's own side of starting a video.
+enum WatchPlaybackError: Error {
+    /// The audio session found no output to play to and none was picked: no Bluetooth headphones,
+    /// and the speaker not allowed (an older Watch, or one that is charging). `underlying` is the
+    /// system's error, when it gave one.
+    case noAudioOutput(underlying: (any Error)?)
+    /// `AVPlayer` could not play the stream it was given.
+    case stream(underlying: any Error)
 }

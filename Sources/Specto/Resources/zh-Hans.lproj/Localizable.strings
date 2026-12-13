@@ -1138,7 +1138,6 @@
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "在 iPhone 上播放";
 "Sign in on iPhone" = "在 iPhone 上登录";
-"Open Specto on your iPhone first." = "请先在 iPhone 上打开 Specto。";
 "Open Specto on your iPhone and sign in. This Watch signs in with it." = "请在 iPhone 上打开 Specto 并登录。这块手表会随之登录。";
 "YouTube asked to sign in again. Open Specto on your iPhone." = "YouTube 要求重新登录。请在 iPhone 上打开 Specto。";
 "Send Sign-In to Apple Watch" = "将登录信息发送到 Apple Watch";
@@ -1187,3 +1186,11 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "拖动以更改顺序。关闭某一部分即可将其从首页移除。";
 "Categories as Buttons" = "以按钮显示类别";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "YouTube 推荐的类别会变成一排按钮，轻点即可显示该类别的视频。否则每个类别显示为一排视频。";
+"YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube 未提供此视频可在 Apple Watch 上播放的流。请改为在 iPhone 上播放。";
+"Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch 充电时无法通过扬声器播放。请连接蓝牙耳机，或将其从充电器上取下。";
+"No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "未选择音频输出。请连接蓝牙耳机，或在 Apple Watch 询问时选择一个输出设备。";
+"The stream couldn't be played: %@" = "无法播放该流：%@";
+"Couldn't reach YouTube: %@" = "无法连接 YouTube：%@";
+"YouTube refused the request (HTTP %lld)." = "YouTube 拒绝了请求（HTTP %lld）。";
+"Playback failed: %@" = "播放失败：%@";
+"Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "无法连接 iPhone。请将 iPhone 放在附近，在 iPhone 上打开 Specto，然后重试。";

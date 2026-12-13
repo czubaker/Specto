@@ -905,7 +905,22 @@ HLS stream `AVPlayer` can open, and `WatchPlayer` plays its sound-only playlist.
 before changing either: `swift run api-explorer streams <videoId>`.
 
 YouTube lists the manifest this needs for only some videos (2026-12-03), so most videos answer
-"This video can't be played on Apple Watch." for now.
+"YouTube offers no stream of this video that Apple Watch can play." for now, and Play on iPhone is
+the way to hear them.
+
+On 2026-12-13 the IOS client's answer had `hlsManifestUrl` for 1 of 10 well-known videos and for
+neither of two videos picked from the Watch's own lists, on the Watch and from the Mac alike: the
+others carry only `serverAbrStreamingUrl`, YouTube's own
+streaming protocol (SABR), which `AVPlayer` can't open. Nothing in the request changed that: with
+or without a visitor ID, client versions 20.10.4 to 21.40.3 (19.45.4 gets HTTP 400), `hl` en, de,
+be or uk. The plain files are no way around it: the sound-only files, and the 360p file with
+picture and sound that `android_vr` lists, serve their first megabyte or two and then answer 403,
+as on the iPhone ([ADR-0078](adr/0078-iphone-ipad-and-apple-watch.md)). `streams` takes
+`--no-visitor`, `--hl`, `--client-version` and `--brief` (one request per video) to check again.
+
+`WatchPlayer` shows why a video didn't play: no stream, no audio output (the Watch's speaker can't
+play long-form audio while it charges, and older models can't use it at all), YouTube out of reach
+or refusing, or the stream failing. The log names the output the sound went to.
 
 ## The iPhone–Watch link
 

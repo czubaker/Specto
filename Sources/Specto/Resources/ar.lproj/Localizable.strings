@@ -1140,7 +1140,6 @@
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "تشغيل على iPhone";
 "Sign in on iPhone" = "سجّل الدخول على iPhone";
-"Open Specto on your iPhone first." = "افتح Specto على iPhone أولًا.";
 "Open Specto on your iPhone and sign in. This Watch signs in with it." = "افتح Specto على iPhone وسجّل الدخول. تسجّل هذه الساعة الدخول معه.";
 "YouTube asked to sign in again. Open Specto on your iPhone." = "طلب YouTube تسجيل الدخول من جديد. افتح Specto على iPhone.";
 "Send Sign-In to Apple Watch" = "إرسال تسجيل الدخول إلى Apple Watch";
@@ -1189,3 +1188,11 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "اسحب لتغيير الترتيب. أوقف جزءًا لاستبعاده من الرئيسية.";
 "Categories as Buttons" = "الفئات كأزرار";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "الفئات التي يقترحها YouTube تصبح صفًّا من الأزرار، والنقر على زر يعرض فيديوهات تلك الفئة. وإلا فكل فئة صف من الفيديوهات.";
+"YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "لا يقدّم YouTube بثًا لهذا الفيديو يمكن لـ Apple Watch تشغيله. شغّله على iPhone بدلًا من ذلك.";
+"Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "لا يمكن لـ Apple Watch التشغيل عبر سماعتها المدمجة أثناء الشحن. وصّل سماعات رأس Bluetooth أو أزل الساعة عن الشاحن.";
+"No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "لم يتم اختيار مخرج صوت. وصّل سماعات رأس Bluetooth أو اختر مخرجًا عندما تطلب Apple Watch ذلك.";
+"The stream couldn't be played: %@" = "تعذّر تشغيل البث: %@";
+"Couldn't reach YouTube: %@" = "تعذّر الوصول إلى YouTube: %@";
+"YouTube refused the request (HTTP %lld)." = "رفض YouTube الطلب (HTTP %lld).";
+"Playback failed: %@" = "فشل التشغيل: %@";
+"Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "تعذّر الوصول إلى iPhone. أبقه قريبًا، وافتح Specto عليه، ثم حاول مرة أخرى.";

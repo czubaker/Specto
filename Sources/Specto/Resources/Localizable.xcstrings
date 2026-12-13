@@ -123212,124 +123212,6 @@
         }
       }
     },
-    "Open Specto on your iPhone first.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "افتح Specto على iPhone أولًا."
-          }
-        },
-        "be": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Спачатку адкрыйце Specto на iPhone."
-          }
-        },
-        "be-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spačatku adkryjcie Specto na iPhone."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nejdřív otevřete Specto na iPhonu."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öffne zuerst Specto auf dem iPhone."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abre primero Specto en el iPhone."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrez d'abord Specto sur l'iPhone."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buka Specto di iPhone terlebih dahulu."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apri prima Specto su iPhone."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "先に iPhone で Specto を開いてください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "먼저 iPhone에서 Specto를 여세요."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open eerst Specto op je iPhone."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Najpierw otwórz Specto na iPhonie."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abra primeiro o Specto no iPhone."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öppna Specto på din iPhone först."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Önce iPhone’unuzda Specto’yu açın."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Спершу відкрийте Specto на iPhone."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请先在 iPhone 上打开 Specto。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "請先在 iPhone 上打開 Specto。"
-          }
-        }
-      }
-    },
     "Open Specto on your iPhone and sign in. This Watch signs in with it.": {
       "localizations": {
         "ar": {
@@ -128991,6 +128873,950 @@
           "stringUnit": {
             "state": "translated",
             "value": "YouTube 推薦的類別會變成一排按鈕，點一下即可顯示該類別的影片。否則每個類別會顯示為一排影片。"
+          }
+        }
+      }
+    },
+    "YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يقدّم YouTube بثًا لهذا الفيديو يمكن لـ Apple Watch تشغيله. شغّله على iPhone بدلًا من ذلك."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube не дае такога патоку гэтага відэа, які можа прайграць Apple Watch. Прайграйце яго на iPhone."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube nie daje takoha patoku hetaha videa, jaki moža prajhrać Apple Watch. Prajhrajcie jaho na iPhone."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube nenabízí žádný stream tohoto videa, který by Apple Watch dokázaly přehrát. Přehrajte ho raději na iPhonu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube bietet für dieses Video keinen Stream an, den die Apple Watch abspielen kann. Spiel es stattdessen auf dem iPhone ab."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube no ofrece ninguna transmisión de este vídeo que el Apple Watch pueda reproducir. Reprodúcelo en el iPhone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube ne propose aucun flux de cette vidéo que l'Apple Watch puisse lire. Lisez-la plutôt sur l'iPhone."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube tidak menyediakan stream video ini yang dapat diputar Apple Watch. Putar di iPhone saja."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube non offre alcuno stream di questo video che Apple Watch possa riprodurre. Riproducilo invece su iPhone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube はこの動画を Apple Watch で再生できる形式で提供していません。代わりに iPhone で再生してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube에서 Apple Watch가 재생할 수 있는 이 동영상의 스트림을 제공하지 않습니다. 대신 iPhone에서 재생하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube biedt geen stream van deze video aan die Apple Watch kan afspelen. Speel hem in plaats daarvan af op je iPhone."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube nie udostępnia strumienia tego filmu, który Apple Watch mógłby odtworzyć. Odtwórz go zamiast tego na iPhonie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O YouTube não disponibiliza nenhuma transmissão deste vídeo que o Apple Watch consiga reproduzir. Reproduza-o no iPhone."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube erbjuder ingen ström av den här videon som Apple Watch kan spela upp. Spela upp den på din iPhone i stället."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube bu videonun Apple Watch’ın oynatabileceği bir akışını sunmuyor. Bunun yerine iPhone’da oynatın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube не надає потоку цього відео, який може відтворити Apple Watch. Відтворіть його натомість на iPhone."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube 未提供此视频可在 Apple Watch 上播放的流。请改为在 iPhone 上播放。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube 未提供此影片可在 Apple Watch 上播放的串流。請改為在 iPhone 上播放。"
+          }
+        }
+      }
+    },
+    "Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن لـ Apple Watch التشغيل عبر سماعتها المدمجة أثناء الشحن. وصّل سماعات رأس Bluetooth أو أزل الساعة عن الشاحن."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch не можа прайграваць праз свой дынамік, пакуль зараджаецца. Падключыце навушнікі Bluetooth або зніміце гадзіннік з зарадкі."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch nie moža prajhravać praz svoj dynamik, pakul zaradžajecca. Padklučycie navušniki Bluetooth abo źnimicie hadzińnik z zaradki."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch nemůžou během nabíjení přehrávat přes svůj reproduktor. Připojte sluchátka Bluetooth nebo hodinky sundejte z nabíječky."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Apple Watch kann während des Ladens nicht über ihren Lautsprecher abspielen. Verbinde Bluetooth-Kopfhörer oder nimm sie vom Ladegerät."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Apple Watch no puede reproducir por su altavoz mientras se carga. Conecta unos auriculares Bluetooth o quítalo del cargador."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'Apple Watch ne peut pas lire le son sur son haut-parleur pendant la recharge. Connectez des écouteurs Bluetooth ou retirez-la du chargeur."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch tidak dapat memutar melalui speakernya saat sedang diisi daya. Sambungkan headphone Bluetooth, atau lepaskan dari pengisi daya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch non può riprodurre l'audio dal suo altoparlante mentre è in carica. Collega delle cuffie Bluetooth o toglilo dal caricabatterie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充電中の Apple Watch は内蔵スピーカーで再生できません。Bluetooth ヘッドフォンを接続するか、充電器から外してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch는 충전 중에는 내장 스피커로 재생할 수 없습니다. Bluetooth 헤드폰을 연결하거나 충전기에서 분리하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch kan tijdens het opladen niet via de eigen luidspreker afspelen. Verbind een Bluetooth-koptelefoon of haal hem van de lader."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch nie może odtwarzać dźwięku przez swój głośnik podczas ładowania. Podłącz słuchawki Bluetooth albo zdejmij zegarek z ładowarki."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Apple Watch não consegue reproduzir pelo altifalante enquanto está a carregar. Ligue auscultadores Bluetooth ou retire-o do carregador."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch kan inte spela upp via sin högtalare medan den laddas. Anslut Bluetooth-hörlurar eller ta bort den från laddaren."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch şarj olurken hoparlöründen ses çalamaz. Bluetooth kulaklık bağlayın veya saati şarj aletinden çıkarın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch не може відтворювати звук через свій динамік під час заряджання. Підключіть навушники Bluetooth або зніміть годинник із зарядного пристрою."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch 充电时无法通过扬声器播放。请连接蓝牙耳机，或将其从充电器上取下。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch 充電時無法透過揚聲器播放。請連接藍牙耳機，或將其從充電器上取下。"
+          }
+        }
+      }
+    },
+    "No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يتم اختيار مخرج صوت. وصّل سماعات رأس Bluetooth أو اختر مخرجًا عندما تطلب Apple Watch ذلك."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аўдыявыхад не выбраны. Падключыце навушнікі Bluetooth або выберыце выхад, калі Apple Watch спытае."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aŭdyjavychad nie vybrany. Padklučycie navušniki Bluetooth abo vybierycie vychad, kali Apple Watch spytaje."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nebyl vybrán žádný zvukový výstup. Připojte sluchátka Bluetooth nebo vyberte výstup, až se Apple Watch zeptají."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es wurde keine Audioausgabe gewählt. Verbinde Bluetooth-Kopfhörer oder wähle eine Ausgabe, wenn die Apple Watch danach fragt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha elegido ninguna salida de audio. Conecta unos auriculares Bluetooth o elige una salida cuando el Apple Watch lo pida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune sortie audio n'a été choisie. Connectez des écouteurs Bluetooth ou choisissez une sortie lorsque l'Apple Watch le demande."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada output audio yang dipilih. Sambungkan headphone Bluetooth, atau pilih output saat Apple Watch memintanya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stata scelta alcuna uscita audio. Collega delle cuffie Bluetooth o scegli un'uscita quando Apple Watch lo chiede."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オーディオ出力が選択されていません。Bluetooth ヘッドフォンを接続するか、Apple Watch に尋ねられたときに出力先を選んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오디오 출력이 선택되지 않았습니다. Bluetooth 헤드폰을 연결하거나 Apple Watch에서 물어볼 때 출력을 선택하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is geen audio-uitvoer gekozen. Verbind een Bluetooth-koptelefoon of kies een uitvoer wanneer Apple Watch erom vraagt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie wybrano wyjścia audio. Podłącz słuchawki Bluetooth albo wybierz wyjście, gdy Apple Watch o to zapyta."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi escolhida nenhuma saída de áudio. Ligue auscultadores Bluetooth ou escolha uma saída quando o Apple Watch perguntar."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingen ljudutgång har valts. Anslut Bluetooth-hörlurar eller välj en utgång när Apple Watch frågar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses çıkışı seçilmedi. Bluetooth kulaklık bağlayın veya Apple Watch sorduğunda bir çıkış seçin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аудіовихід не вибрано. Підключіть навушники Bluetooth або виберіть вихід, коли Apple Watch запитає."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未选择音频输出。请连接蓝牙耳机，或在 Apple Watch 询问时选择一个输出设备。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未選擇音訊輸出。請連接藍牙耳機，或在 Apple Watch 詢問時選擇輸出裝置。"
+          }
+        }
+      }
+    },
+    "The stream couldn't be played: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تشغيل البث: %@"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не ўдалося прайграць паток: %@"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie ŭdałosia prajhrać patok: %@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stream se nepodařilo přehrát: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Stream konnte nicht abgespielt werden: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido reproducir la transmisión: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire le flux : %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stream tidak dapat diputar: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile riprodurre lo stream: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ストリームを再生できませんでした：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스트림을 재생할 수 없습니다: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De stream kon niet worden afgespeeld: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się odtworzyć strumienia: %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível reproduzir a transmissão: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strömmen kunde inte spelas upp: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Akış oynatılamadı: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося відтворити потік: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法播放该流：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法播放串流：%@"
+          }
+        }
+      }
+    },
+    "Couldn't reach YouTube: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر الوصول إلى YouTube: %@"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не ўдалося звязацца з YouTube: %@"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie ŭdałosia źviazacca z YouTube: %@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepodařilo se spojit s YouTube: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube ist nicht erreichbar: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha podido conectar con YouTube: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de joindre YouTube : %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat menjangkau YouTube: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile raggiungere YouTube: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube に接続できませんでした：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube에 연결할 수 없습니다: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan YouTube niet bereiken: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się połączyć z YouTube: %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível contactar o YouTube: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det gick inte att nå YouTube: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube’a ulaşılamadı: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося зв’язатися з YouTube: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接 YouTube：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法連線至 YouTube：%@"
+          }
+        }
+      }
+    },
+    "YouTube refused the request (HTTP %lld).": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفض YouTube الطلب (HTTP %lld)."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube адхіліў запыт (HTTP %lld)."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube adchiliŭ zapyt (HTTP %lld)."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube požadavek odmítl (HTTP %lld)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube hat die Anfrage abgelehnt (HTTP %lld)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube ha rechazado la solicitud (HTTP %lld)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube a refusé la requête (HTTP %lld)."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube menolak permintaan (HTTP %lld)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube ha rifiutato la richiesta (HTTP %lld)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube がリクエストを拒否しました（HTTP %lld）。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube가 요청을 거부했습니다(HTTP %lld)."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube heeft het verzoek geweigerd (HTTP %lld)."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube odrzucił żądanie (HTTP %lld)."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O YouTube recusou o pedido (HTTP %lld)."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube avvisade begäran (HTTP %lld)."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube isteği reddetti (HTTP %lld)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube відхилив запит (HTTP %lld)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube 拒绝了请求（HTTP %lld）。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube 拒絕了請求（HTTP %lld）。"
+          }
+        }
+      }
+    },
+    "Playback failed: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فشل التشغيل: %@"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не ўдалося прайграць: %@"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie ŭdałosia prajhrać: %@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přehrávání selhalo: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiedergabe fehlgeschlagen: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error de reproducción: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec de la lecture : %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemutaran gagal: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riproduzione non riuscita: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生に失敗しました：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재생 실패: %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspelen mislukt: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odtwarzanie nie powiodło się: %@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falha na reprodução: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uppspelningen misslyckades: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oynatma başarısız oldu: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося відтворити: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放失败：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放失敗：%@"
+          }
+        }
+      }
+    },
+    "Can't reach your iPhone. Keep it nearby, open Specto on it, and try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر الوصول إلى iPhone. أبقه قريبًا، وافتح Specto عليه، ثم حاول مرة أخرى."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не ўдаецца звязацца з iPhone. Трымайце яго побач, адкрыйце на ім Specto і паспрабуйце зноў."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie ŭdajecca źviazacca z iPhone. Trymajcie jaho pobač, adkryjcie na im Specto i pasprabujcie znoŭ."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone není dostupný. Mějte ho poblíž, otevřete na něm Specto a zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein iPhone ist nicht erreichbar. Halte es in der Nähe, öffne Specto darauf und versuche es erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede contactar con el iPhone. Tenlo cerca, abre Specto en él y vuelve a intentarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de joindre l'iPhone. Gardez-le à proximité, ouvrez Specto dessus et réessayez."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat menjangkau iPhone. Letakkan di dekat Anda, buka Specto di iPhone, lalu coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile raggiungere iPhone. Tienilo vicino, apri Specto su iPhone e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone に接続できません。iPhone を近くに置き、Specto を開いてからもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone에 연결할 수 없습니다. iPhone을 가까이에 두고 Specto를 연 다음 다시 시도하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je iPhone is niet bereikbaar. Houd hem in de buurt, open Specto erop en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można połączyć się z iPhonem. Trzymaj go w pobliżu, otwórz na nim Specto i spróbuj ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é possível contactar o iPhone. Mantenha-o por perto, abra o Specto nele e tente novamente."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det går inte att nå din iPhone. Ha den i närheten, öppna Specto på den och försök igen."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone’unuza ulaşılamıyor. Yakınınızda tutun, üzerinde Specto’yu açın ve yeniden deneyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдається зв’язатися з iPhone. Тримайте його поруч, відкрийте на ньому Specto й спробуйте ще раз."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接 iPhone。请将 iPhone 放在附近，在 iPhone 上打开 Specto，然后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法連線至 iPhone。請將 iPhone 放在附近，在 iPhone 上打開 Specto，然後再試一次。"
           }
         }
       }

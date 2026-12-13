@@ -1140,7 +1140,6 @@
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Speel af op iPhone";
 "Sign in on iPhone" = "Log in op iPhone";
-"Open Specto on your iPhone first." = "Open eerst Specto op je iPhone.";
 "Open Specto on your iPhone and sign in. This Watch signs in with it." = "Open Specto op je iPhone en log in. De Watch logt dan mee in.";
 "YouTube asked to sign in again. Open Specto on your iPhone." = "YouTube vraagt om opnieuw in te loggen. Open Specto op je iPhone.";
 "Send Sign-In to Apple Watch" = "Stuur inloggegevens naar Apple Watch";
@@ -1189,3 +1188,11 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "Sleep om de volgorde te wijzigen. Zet een onderdeel uit om het uit Start weg te laten.";
 "Categories as Buttons" = "Categorieën als knoppen";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "De categorieën die YouTube voorstelt worden een rij knoppen, en een tik toont de video's van die categorie. Anders is elke categorie een rij video's.";
+"YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube biedt geen stream van deze video aan die Apple Watch kan afspelen. Speel hem in plaats daarvan af op je iPhone.";
+"Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch kan tijdens het opladen niet via de eigen luidspreker afspelen. Verbind een Bluetooth-koptelefoon of haal hem van de lader.";
+"No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "Er is geen audio-uitvoer gekozen. Verbind een Bluetooth-koptelefoon of kies een uitvoer wanneer Apple Watch erom vraagt.";
+"The stream couldn't be played: %@" = "De stream kon niet worden afgespeeld: %@";
+"Couldn't reach YouTube: %@" = "Kan YouTube niet bereiken: %@";
+"YouTube refused the request (HTTP %lld)." = "YouTube heeft het verzoek geweigerd (HTTP %lld).";
+"Playback failed: %@" = "Afspelen mislukt: %@";
+"Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "Je iPhone is niet bereikbaar. Houd hem in de buurt, open Specto erop en probeer het opnieuw.";

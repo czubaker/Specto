@@ -1140,7 +1140,6 @@
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Прайграць на iPhone";
 "Sign in on iPhone" = "Увайдзіце на iPhone";
-"Open Specto on your iPhone first." = "Спачатку адкрыйце Specto на iPhone.";
 "Open Specto on your iPhone and sign in. This Watch signs in with it." = "Адкрыйце Specto на iPhone і ўвайдзіце. Гадзіннік увойдзе разам з ім.";
 "YouTube asked to sign in again. Open Specto on your iPhone." = "YouTube просіць увайсці зноў. Адкрыйце Specto на iPhone.";
 "Send Sign-In to Apple Watch" = "Адправіць уваход на Apple Watch";
@@ -1189,3 +1188,11 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "Перацягвайце, каб змяніць парадак. Выключыце частку, каб прыбраць яе з «Галоўнай».";
 "Categories as Buttons" = "Катэгорыі кнопкамі";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "Катэгорыі, якія прапануе YouTube, становяцца радам кнопак, і дотык паказвае відэа гэтай катэгорыі. Інакш кожная катэгорыя — гэта рад відэа.";
+"YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube не дае такога патоку гэтага відэа, які можа прайграць Apple Watch. Прайграйце яго на iPhone.";
+"Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch не можа прайграваць праз свой дынамік, пакуль зараджаецца. Падключыце навушнікі Bluetooth або зніміце гадзіннік з зарадкі.";
+"No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "Аўдыявыхад не выбраны. Падключыце навушнікі Bluetooth або выберыце выхад, калі Apple Watch спытае.";
+"The stream couldn't be played: %@" = "Не ўдалося прайграць паток: %@";
+"Couldn't reach YouTube: %@" = "Не ўдалося звязацца з YouTube: %@";
+"YouTube refused the request (HTTP %lld)." = "YouTube адхіліў запыт (HTTP %lld).";
+"Playback failed: %@" = "Не ўдалося прайграць: %@";
+"Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "Не ўдаецца звязацца з iPhone. Трымайце яго побач, адкрыйце на ім Specto і паспрабуйце зноў.";

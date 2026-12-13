@@ -1135,7 +1135,6 @@
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "iPhone で再生";
 "Sign in on iPhone" = "iPhone でサインイン";
-"Open Specto on your iPhone first." = "先に iPhone で Specto を開いてください。";
 "Open Specto on your iPhone and sign in. This Watch signs in with it." = "iPhone で Specto を開いてサインインしてください。この Apple Watch も一緒にサインインします。";
 "YouTube asked to sign in again. Open Specto on your iPhone." = "YouTube から再度のサインインを求められました。iPhone で Specto を開いてください。";
 "Send Sign-In to Apple Watch" = "サインイン情報を Apple Watch に送信";
@@ -1184,3 +1183,11 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "ドラッグして順序を変更します。オフにした項目はホームに表示されません。";
 "Categories as Buttons" = "カテゴリをボタンで表示";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "YouTubeが提案するカテゴリがボタンの列になり、タップするとそのカテゴリの動画が表示されます。オフの場合、カテゴリごとに動画の列が表示されます。";
+"YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube はこの動画を Apple Watch で再生できる形式で提供していません。代わりに iPhone で再生してください。";
+"Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "充電中の Apple Watch は内蔵スピーカーで再生できません。Bluetooth ヘッドフォンを接続するか、充電器から外してください。";
+"No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "オーディオ出力が選択されていません。Bluetooth ヘッドフォンを接続するか、Apple Watch に尋ねられたときに出力先を選んでください。";
+"The stream couldn't be played: %@" = "ストリームを再生できませんでした：%@";
+"Couldn't reach YouTube: %@" = "YouTube に接続できませんでした：%@";
+"YouTube refused the request (HTTP %lld)." = "YouTube がリクエストを拒否しました（HTTP %lld）。";
+"Playback failed: %@" = "再生に失敗しました：%@";
+"Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "iPhone に接続できません。iPhone を近くに置き、Specto を開いてからもう一度お試しください。";

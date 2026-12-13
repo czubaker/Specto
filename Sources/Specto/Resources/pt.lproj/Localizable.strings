@@ -1140,7 +1140,6 @@
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Reproduzir no iPhone";
 "Sign in on iPhone" = "Inicie sessão no iPhone";
-"Open Specto on your iPhone first." = "Abra primeiro o Specto no iPhone.";
 "Open Specto on your iPhone and sign in. This Watch signs in with it." = "Abra o Specto no iPhone e inicie sessão. O relógio inicia sessão com ele.";
 "YouTube asked to sign in again. Open Specto on your iPhone." = "O YouTube pediu para iniciar sessão novamente. Abra o Specto no iPhone.";
 "Send Sign-In to Apple Watch" = "Enviar início de sessão para o Apple Watch";
@@ -1189,3 +1188,11 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "Arraste para alterar a ordem. Desative uma parte para a retirar de Início.";
 "Categories as Buttons" = "Categorias como botões";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "As categorias que o YouTube sugere passam a ser uma fila de botões, e um toque mostra os vídeos dessa categoria. Caso contrário, cada categoria é uma fila de vídeos.";
+"YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "O YouTube não disponibiliza nenhuma transmissão deste vídeo que o Apple Watch consiga reproduzir. Reproduza-o no iPhone.";
+"Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "O Apple Watch não consegue reproduzir pelo altifalante enquanto está a carregar. Ligue auscultadores Bluetooth ou retire-o do carregador.";
+"No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "Não foi escolhida nenhuma saída de áudio. Ligue auscultadores Bluetooth ou escolha uma saída quando o Apple Watch perguntar.";
+"The stream couldn't be played: %@" = "Não foi possível reproduzir a transmissão: %@";
+"Couldn't reach YouTube: %@" = "Não foi possível contactar o YouTube: %@";
+"YouTube refused the request (HTTP %lld)." = "O YouTube recusou o pedido (HTTP %lld).";
+"Playback failed: %@" = "Falha na reprodução: %@";
+"Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "Não é possível contactar o iPhone. Mantenha-o por perto, abra o Specto nele e tente novamente.";

@@ -1140,7 +1140,6 @@
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Spela upp på iPhone";
 "Sign in on iPhone" = "Logga in på iPhone";
-"Open Specto on your iPhone first." = "Öppna Specto på din iPhone först.";
 "Open Specto on your iPhone and sign in. This Watch signs in with it." = "Öppna Specto på din iPhone och logga in. Klockan loggas in samtidigt.";
 "YouTube asked to sign in again. Open Specto on your iPhone." = "YouTube bad om ny inloggning. Öppna Specto på din iPhone.";
 "Send Sign-In to Apple Watch" = "Skicka inloggning till Apple Watch";
@@ -1189,3 +1188,11 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "Dra för att ändra ordningen. Stäng av en del för att ta bort den från Hem.";
 "Categories as Buttons" = "Kategorier som knappar";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "Kategorierna som YouTube föreslår blir en rad knappar, och ett tryck visar videorna i den kategorin. Annars är varje kategori en rad med videor.";
+"YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube erbjuder ingen ström av den här videon som Apple Watch kan spela upp. Spela upp den på din iPhone i stället.";
+"Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch kan inte spela upp via sin högtalare medan den laddas. Anslut Bluetooth-hörlurar eller ta bort den från laddaren.";
+"No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "Ingen ljudutgång har valts. Anslut Bluetooth-hörlurar eller välj en utgång när Apple Watch frågar.";
+"The stream couldn't be played: %@" = "Strömmen kunde inte spelas upp: %@";
+"Couldn't reach YouTube: %@" = "Det gick inte att nå YouTube: %@";
+"YouTube refused the request (HTTP %lld)." = "YouTube avvisade begäran (HTTP %lld).";
+"Playback failed: %@" = "Uppspelningen misslyckades: %@";
+"Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "Det går inte att nå din iPhone. Ha den i närheten, öppna Specto på den och försök igen.";

@@ -1140,7 +1140,6 @@
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Putar di iPhone";
 "Sign in on iPhone" = "Masuk di iPhone";
-"Open Specto on your iPhone first." = "Buka Specto di iPhone terlebih dahulu.";
 "Open Specto on your iPhone and sign in. This Watch signs in with it." = "Buka Specto di iPhone dan masuk. Apple Watch ini ikut masuk.";
 "YouTube asked to sign in again. Open Specto on your iPhone." = "YouTube meminta masuk lagi. Buka Specto di iPhone.";
 "Send Sign-In to Apple Watch" = "Kirim Info Masuk ke Apple Watch";
@@ -1189,3 +1188,11 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "Seret untuk mengubah urutan. Matikan satu bagian untuk menghilangkannya dari Beranda.";
 "Categories as Buttons" = "Kategori sebagai Tombol";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "Kategori yang disarankan YouTube menjadi sebaris tombol, dan ketukan menampilkan video kategori itu. Jika tidak, setiap kategori adalah sebaris video.";
+"YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube tidak menyediakan stream video ini yang dapat diputar Apple Watch. Putar di iPhone saja.";
+"Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch tidak dapat memutar melalui speakernya saat sedang diisi daya. Sambungkan headphone Bluetooth, atau lepaskan dari pengisi daya.";
+"No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "Tidak ada output audio yang dipilih. Sambungkan headphone Bluetooth, atau pilih output saat Apple Watch memintanya.";
+"The stream couldn't be played: %@" = "Stream tidak dapat diputar: %@";
+"Couldn't reach YouTube: %@" = "Tidak dapat menjangkau YouTube: %@";
+"YouTube refused the request (HTTP %lld)." = "YouTube menolak permintaan (HTTP %lld).";
+"Playback failed: %@" = "Pemutaran gagal: %@";
+"Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "Tidak dapat menjangkau iPhone. Letakkan di dekat Anda, buka Specto di iPhone, lalu coba lagi.";

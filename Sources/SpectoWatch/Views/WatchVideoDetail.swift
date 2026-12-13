@@ -30,19 +30,16 @@ struct WatchVideoDetail: View {
                         .foregroundStyle(.secondary)
                 }
 
-                self.playButton
-                self.playbackNote
-
-                Button {
-                    self.playOnPhone()
-                } label: {
-                    Label(String(localized: "Play on iPhone"), systemImage: "iphone")
-                }
-                .disabled(self.phoneAnswer == .sending)
-                if self.phoneAnswer == .unreachable {
-                    Text(String(localized: "Open Specto on your iPhone first."))
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+                if self.leadsWithPhone {
+                    // Play failed here and the iPhone can still play it: why, then Play on
+                    // iPhone first, with Play behind it for another try.
+                    self.playbackNote
+                    self.phoneButton(isProminent: true)
+                    self.playButton(isProminent: false)
+                } else {
+                    self.playButton(isProminent: true)
+                    self.playbackNote
+                    self.phoneButton(isProminent: false)
                 }
 
                 if self.authService.hasPersonalAccount {
@@ -89,8 +86,16 @@ struct WatchVideoDetail: View {
         self.isCurrent && (self.player.state == .playing || self.player.state == .paused)
     }
 
-    private var playButton: some View {
-        Button {
+    /// Whether the video failed to play here in a way the iPhone can still play it
+    /// (`WatchPlayer.suggestsPhone(after:)`).
+    private var leadsWithPhone: Bool {
+        guard self.isCurrent, case let .failed(_, suggestsPhone) = self.player.state else { return false }
+        return suggestsPhone
+    }
+
+    @ViewBuilder
+    private func playButton(isProminent: Bool) -> some View {
+        let button = Button {
             HapticService.playback()
             if self.isLoadedHere {
                 self.player.resume()
@@ -107,14 +112,38 @@ struct WatchVideoDetail: View {
                 Label(String(localized: "Play"), systemImage: "play.fill")
             }
         }
-        .buttonStyle(.glassProminent)
         .disabled(self.isCurrent && self.player.state == .loading)
+        if isProminent {
+            button.buttonStyle(.glassProminent)
+        } else {
+            button
+        }
+    }
+
+    @ViewBuilder
+    private func phoneButton(isProminent: Bool) -> some View {
+        let button = Button {
+            self.playOnPhone()
+        } label: {
+            Label(String(localized: "Play on iPhone"), systemImage: "iphone")
+        }
+        .disabled(self.phoneAnswer == .sending)
+        if isProminent {
+            button.buttonStyle(.glassProminent)
+        } else {
+            button
+        }
+        if self.phoneAnswer == .unreachable {
+            Text(String(localized: "Can't reach your iPhone. Keep it nearby, open Specto on it, and try again."))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
     }
 
     @ViewBuilder
     private var playbackNote: some View {
-        if self.isCurrent, case let .failed(reason) = self.player.state {
-            Text(reason ?? String(localized: "This video can't be played on Apple Watch."))
+        if self.isCurrent, case let .failed(message, _) = self.player.state {
+            Text(message)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }

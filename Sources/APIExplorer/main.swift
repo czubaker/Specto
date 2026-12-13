@@ -12,7 +12,8 @@
 //  Commands:
 //    browse <browseId> [params]    - Explore a browse endpoint
 //    captions <videoId>            - List caption tracks and read one as json3
-//    streams <videoId> [client]    - Check for a stream AVPlayer can open (ios or android_vr, signed out)
+//    streams <videoId> [client]    - Check for a stream AVPlayer can open (ios or android_vr, signed out;
+//                                    --no-visitor, --hl, --client-version vary the request, --brief stops at the manifest)
 //    watch-report <videoId>        - Show the shape of the addresses a watch is reported to (read-only)
 //    sponsorblock <videoId>        - Ask SponsorBlock for a video's marked parts (by hash prefix)
 //    channel-header <channelId>    - Summarize a channel page's header, About panel and subscription (--youtube)
@@ -3937,7 +3938,9 @@ func showHelp() {
         Commands:
           browse <browseId> [params]     Explore a browse endpoint
           captions <videoId>             List caption tracks and read one as json3
-          streams <videoId> [client]     Check for a stream AVPlayer can open (ios or android_vr, signed out)
+          streams <videoId> [client]     Check for a stream AVPlayer can open (ios or android_vr, signed out);
+                                         --no-visitor sends no visitor ID, --hl and --client-version change
+                                         the request, --brief stops once the manifest is found or missing
           watch-report <videoId>         Show the shape of the addresses a watch is reported to (read-only)
           sponsorblock <videoId>         Ask SponsorBlock for a video's marked parts (by hash prefix)
           channel-header <channelId>     Channel header, About panel and subscription (use --youtube)
@@ -4108,6 +4111,7 @@ func runMain() async {
     var mobileWebKey = false
     var mobileCookieOnly = false
     var mobileTokenFile: String?
+    var streamsOptions = StreamsProbeOptions()
     var filteredArgs: [String] = []
 
     var index = 0
@@ -4237,6 +4241,10 @@ func runMain() async {
             }
             cachedClientVersion = value
             clientVersionWasForced = true
+        case "--no-visitor":
+            streamsOptions.sendsVisitorID = false
+        case "--brief":
+            streamsOptions.isBrief = true
         case "--fresh-chats":
             guard let rawValue = commandLineOptionValue(after: index, in: args),
                   let value = Int(rawValue),
@@ -4343,7 +4351,13 @@ func runMain() async {
             print("❌ Usage: streams <videoId> [ios|android_vr]")
             return
         }
-        await exploreStreams(videoId: filteredArgs[1], client: filteredArgs.count == 3 ? filteredArgs[2] : "ios")
+        streamsOptions.language = globalHl
+        streamsOptions.clientVersion = clientVersionWasForced ? cachedClientVersion : nil
+        await exploreStreams(
+            videoId: filteredArgs[1],
+            client: filteredArgs.count == 3 ? filteredArgs[2] : "ios",
+            options: streamsOptions
+        )
 
     case "watch-report":
         guard filteredArgs.count == 2 else {
