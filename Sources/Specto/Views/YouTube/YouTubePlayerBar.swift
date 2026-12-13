@@ -1,5 +1,11 @@
 import SwiftUI
 
+#if os(macOS)
+    private typealias YouTubePlayerBarGlassContainer = CompatGlassContainer
+#else
+    private typealias YouTubePlayerBarGlassContainer = IPadPlayerBarGlassContainer
+#endif
+
 // MARK: - YouTubePlayerBar
 
 /// The Liquid Glass player bar for inline and detached YouTube playback.
@@ -34,7 +40,7 @@ struct YouTubePlayerBar: View {
     }
 
     var body: some View {
-        CompatGlassContainer(spacing: 0) {
+        YouTubePlayerBarGlassContainer(spacing: 0) {
             // The bar's width only matters where it crosses a breakpoint, so
             // the body reads which side of each it's on, not the width: a
             // sidebar animation or a window resize changes the width on every
@@ -98,10 +104,10 @@ struct YouTubePlayerBar: View {
             // bar's items inside the capsule's glass the gear's menu took the whole
             // bar away while it was open. The glass sits behind the items instead,
             // as the Mac's queue panel does, and each menu opens from its button.
+            // A glass container would draw that glass over the items, so on iPad
+            // the bar has none (`YouTubePlayerBarGlassContainer`).
             .background {
-                Color.clear
-                    .compatGlass(in: .capsule)
-                    .compatGlassID("youtubePlayerBar", in: self.playerNamespace)
+                Color.clear.compatGlass(in: .capsule)
             }
             // As on the Mac, the bar's own menu opens Customize, so taking the gear
             // off the bar never loses the way back to it.

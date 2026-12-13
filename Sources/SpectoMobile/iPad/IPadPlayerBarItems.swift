@@ -95,3 +95,17 @@ struct IPadPictureInPictureMenuItem: View {
         .disabled(self.player.currentVideo == nil || !self.playback.canUsePictureInPicture)
     }
 }
+
+// MARK: - IPadPlayerBarGlassContainer
+
+/// The iPad bar's stand-in for the Mac's glass container: none. The bar's glass sits behind its
+/// items, so that each menu opens from its own button, and a glass container draws that glass over
+/// the items.
+struct IPadPlayerBarGlassContainer<Content: View>: View {
+    var spacing: CGFloat = 0
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        self.content()
+    }
+}

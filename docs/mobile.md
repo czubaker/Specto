@@ -214,8 +214,11 @@ Its items are the Mac's, with the iPad's own where the Mac's need a window or a 
 - **Save to Playlist**, **Sleep Timer** and the gear menu, with the items placed in it, are the
   Mac's menus. iPadOS grows a menu out of the glass its button sits in, so the bar's glass is a
   background behind its items on iPad: inside it, the gear's menu took the whole bar with it.
+  The iPad's bar has no glass container (`IPadPlayerBarGlassContainer`): one draws that
+  background glass over the items, and the bar showed as an empty capsule (seen on the iPad,
+  2026-12-13).
 - **Queue** shows the Mac's queue panel at the window's trailing edge, above the bar.
-- **Customize Player Bar…**, in the gear menu, opens the Mac's sheet (page sized, scrolling when
+- **Customize Player Bar…**, in the gear menu or the bar's own menu (a long press), opens the Mac's sheet (page sized, scrolling when
   the iPad is held upright). It has the player bar's page only: the iPad's tabs and video page
   don't follow the other two pages' settings yet.
 
@@ -923,6 +926,8 @@ Debug builds read these launch arguments (`MobileDebugLaunch`), for runs where n
 | `-SpectoPlayPause <seconds>[,<seconds>…]` | Presses the player bar's Play/Pause at each of those times (iPad, wide window). |
 | `-SpectoReturnToPage <seconds>` | Takes the video back to its page, as a tap on the player bar's video does. |
 | `-SpectoCustomizePlayerBar YES` | Opens Customize Player Bar at launch, with no video needed (iPad, wide window). |
+| `-SpectoOpenBarMenu <seconds>:<n>[,…]` | Opens the player bar's `n`th menu from the right (1 is the rightmost) that long after the video starts, as a tap on it does, and closes it six seconds later (iPad, wide window). |
+| `-SpectoCustomizeAt <seconds>` | Opens Customize Player Bar that long after the video starts, and closes it six seconds later. |
 | `-SpectoTracePlayer YES` | Logs every four seconds what the player and, for the web player, its page are doing. |
 | `-SpectoTraceAdBlocking YES` | Logs every five seconds what the loaded add-ons do to the web player's page (see Ad blocking). |
 | `-SpectoQuality <level>` | Asks for a picture quality (`medium` is 360p). |
