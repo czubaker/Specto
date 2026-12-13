@@ -724,4 +724,30 @@ struct WebPlaybackDocumentGenerationTests {
         #expect(!generation.accepts(rawGeneration: Double(UInt64.max)))
         #expect(!generation.accepts(rawGeneration: nil))
     }
+
+    @Test("The Shorts page of the expected video is told from every other address")
+    func shortsPageRecognition() throws {
+        let host = "www.youtube.com"
+        func isShortsPage(_ address: String) throws -> Bool {
+            try WebPlaybackDocumentGeneration.isShortsPage(
+                #require(URL(string: address)),
+                playbackHost: host,
+                videoID: "short-id-01"
+            )
+        }
+
+        // As YouTube sends it: plain http, with the watch address's other parameters kept.
+        #expect(try isShortsPage("http://www.youtube.com/shorts/short-id-01?spectoDocumentGeneration=3&app=desktop"))
+        #expect(try isShortsPage("https://www.youtube.com/shorts/short-id-01"))
+        #expect(try isShortsPage("https://WWW.YouTube.com/shorts/short-id-01"))
+
+        #expect(try !isShortsPage("https://www.youtube.com/shorts/another-id1"))
+        #expect(try !isShortsPage("https://www.youtube.com/shorts/short-id-01/extra"))
+        #expect(try !isShortsPage("https://www.youtube.com/shorts"))
+        #expect(try !isShortsPage("https://www.youtube.com/watch?v=short-id-01"))
+        #expect(try !isShortsPage("https://m.youtube.com/shorts/short-id-01"))
+        #expect(try !isShortsPage("https://example.com/shorts/short-id-01"))
+        #expect(try !isShortsPage("ftp://www.youtube.com/shorts/short-id-01"))
+        #expect(!WebPlaybackDocumentGeneration.isShortsPage(nil, playbackHost: host, videoID: "short-id-01"))
+    }
 }

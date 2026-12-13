@@ -122,6 +122,28 @@ Specto isn't notarized by Apple yet, so the first launch shows a warning that th
 
 Specto checks for a new version once a day. When there is one, it shows what's new and offers to install it: click **Install Update** and Specto restarts on the new version, with no second security warning. You can also check any time with **Specto → Check for Updates**, or have updates installed automatically from the update window. Every update is signed, and Specto installs only updates signed with its own key.
 
+## iPhone, iPad and Apple Watch
+
+Specto for iPhone and iPad, with an Apple Watch app inside it, lives in this repository too. It compiles the Mac app's YouTube and YouTube Music clients, its sign-in and its player (`Sources/Specto`) next to its own code (`Sources/SpectoMobile`, `Sources/SpectoWatch`, `Sources/SpectoMobileShared`), so a fix to a parser or the player reaches every device.
+
+> [!NOTE]
+> It is an early release: it runs on its maintainer's iPhone, signed in, and the iPad and Apple Watch apps have run only in Apple's simulators so far. It is not on the App Store and can't be, so you build and install it yourself with Xcode 27 or later and your own Apple account (a free one is enough). It needs iOS or iPadOS 26.1 or later, and watchOS 26 or later for the Watch app.
+
+- **YouTube** — a tab bar you fill, a video page over the tabs that you drag down into the mini player, controls made for touch (double-tap a side to jump ten seconds, hold for double speed), Picture in Picture, AirPlay, and playback in the background and on the lock screen. Where YouTube offers a plain stream, Specto's own player takes over from the web player.
+- **YouTube Music** — Home, Library and Search, a queue you arrange, a song's own page or the mini player, and Skip Non-Music Parts.
+- **SponsorBlock built in**, and uBlock Origin Lite when you want it.
+- **iPad** — the tabs become a sidebar.
+- **Apple Watch** — signs in through your iPhone, loads over its own connection, and plays the sound of the videos YouTube offers as a plain stream; Play on iPhone for the rest.
+
+Not there yet: lyrics, Ask, live chat and notifications have no screens on these devices; Specto's own player plays only some videos, and the Watch plays only those.
+
+```bash
+Scripts/install-device.sh    # build, sign, and install on a paired iPhone or iPad
+Scripts/build-mobile.sh      # build the iPhone and iPad app, with the Watch app inside
+```
+
+[docs/mobile.md](docs/mobile.md) has the setup (`Config/Local.xcconfig`, Developer Mode, renewing a free signing profile), releases, and how to work on the apps. [ADR-0078](docs/adr/0078-iphone-ipad-and-apple-watch.md) has why they are built this way and what YouTube refuses.
+
 ## Building from source
 
 You need Xcode 26 or later.

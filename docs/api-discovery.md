@@ -94,6 +94,10 @@ Do **not** rely on `/player` streaming URLs for guest playback. Signed-out
 `playabilityStatus.status = UNPLAYABLE` and no `streamingData`; the browser
 player/WebView remains the correct playback surface.
 
+The `IOS` client is the exception, and the Apple Watch app plays from it because
+watchOS has no WebView: see
+[Streams AVPlayer can open](#streams-avplayer-can-open-ios-client-2026-12-02).
+
 ---
 
 ## Authentication
@@ -898,6 +902,115 @@ _ = try await request("like/removelike", body: body)
 | `get_transcript` | YouTube Transcript | Unverified | Server-issued commands found, but both guest replays returned HTTP 400 on 2026-09-04. Captions are implemented separately |
 
 ---
+
+### Streams AVPlayer can open (`IOS` client, 2026-12-02)
+
+`swift run api-explorer streams <videoId> [ios|android_vr]` asks `player` the way YouTube's
+iPhone app does and checks that the answer really plays. `YouTubeStreamResolver` makes the same
+request for the Apple Watch app, which has no WebView to play in, and for the iPhone and iPad
+app's own player ([ADR-0078](adr/0078-iphone-ipad-and-apple-watch.md)).
+
+**Most videos have no manifest (2026-12-03).** Of eleven videos probed, only `dQw4w9WgXcQ` came
+back with `streamingData.hlsManifestUrl`. A video uploaded minutes earlier, one with dubbed audio
+tracks (`0e3GPea1Tyg`), music videos and official audio, and ordinary older videos
+(`jNQXAC9IVRw`, `HeQX2HjkcNo`, `aircAruvnKk`) had none; the response then holds only
+`adaptiveFormats` (and `serverAbrStreamingUrl`). Those files have plain URLs, `initRange` and
+`indexRange` (a `sidx` box), and serve byte ranges to any user agent, but only near the start: a
+kilobyte at 0.5, 2 and 6 MB came back 206, at 12 MB and deeper 403, with the app's user agent or
+AVPlayer's. A playlist written over them played about fifty seconds and stopped with 403.
+The sound-only files (itag 139 and 140) are cut off the same way, about a minute in, so a song
+can't play in the own player either and goes straight to the web player.
+`ANDROID_VR` (`clientVersion: "1.65.10"`, header ID `28`) answers `LOGIN_REQUIRED` without a
+visitor ID and `OK` with one (from `youtubei/v1/visitor_id`), and its files stop at the same depth.
+A manifest's own segments are not cut off: that video played to its end.
+
+**Request**: `POST https://www.youtube.com/youtubei/v1/player`, signed out (no cookies, no
+`Authorization`), with:
+
+- `context.client`: `clientName: "IOS"`, `clientVersion: "20.10.4"`, `deviceMake: "Apple"`,
+  `deviceModel: "iPhone16,2"`, `osName: "iPhone"`, `osVersion: "18.3.2.22D82"`, `hl`, `gl`
+- headers `X-YouTube-Client-Name: 5`, `X-YouTube-Client-Version`, and the app's user agent
+  `com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)`
+- body `videoId`, `contentCheckOk: true`, `racyCheckOk: true`
+
+**Response**, for a public video (`dQw4w9WgXcQ`):
+
+- `playabilityStatus.status: "OK"`
+- `streamingData.hlsManifestUrl`: an HLS master playlist on `manifest.googlevideo.com`, HTTP 200,
+  17 variants. `AVPlayer` opens it as it is.
+- The manifest lists sound-only playlists as `#EXT-X-MEDIA:TYPE=AUDIO` with `GROUP-ID` `233`
+  (HE-AAC, about 50 kbit/s) and `234` (AAC-LC, about 130 kbit/s). Which group is which is only
+  stated by the variants: `#EXT-X-STREAM-INF` carries `AUDIO="234"` next to
+  `CODECS="…,mp4a.40.2"`. A video with several audio tracks adds a `LANGUAGE` per rendition.
+  Subtitles are listed as `TYPE=SUBTITLES` and point at `youtube.com/api/timedtext`.
+- A sound-only playlist is a plain VOD playlist of `.ts` segments (38 for 3:33), each HTTP 200.
+- `streamingData.adaptiveFormats`: 27 formats, the 5 audio ones with a plain `url` and no
+  `signatureCipher`. A ranged request for the start and the middle of itag 140 returned 206; a
+  request for the whole file was reset, so these need ranges. Specto uses the manifest instead.
+- `videoDetails`: `title`, `author`, `lengthSeconds` (a string), `isLive`.
+
+**What does not work** (same day, same video):
+
+| Client | Result |
+|--------|--------|
+| `ANDROID_VR` 1.65.10 | `OK` and plain audio URLs, but only the first 64 KB serve; a range from the middle is HTTP 403 |
+| `TVHTML5`, `WEB` | `UNPLAYABLE`, "The page needs to be reloaded." |
+
+**Limits**:
+
+- No account rides along, so a video that needs one comes back with `playabilityStatus.status`
+  other than `OK` and a `reason` in the `hl` language (a removed live stream:
+  `UNPLAYABLE`, "This live stream recording is not available."). Nothing played this way is
+  added to watch history.
+- Stream URLs carry the caller's IP address and expire (`expiresInSeconds: 21540`). Never log
+  them or put them in a fixture; the explorer prints none.
+- YouTube has tightened other clients over time. If this one starts returning `UNPLAYABLE` or
+  403s on segments, run the explorer command before changing the parser.
+
+### Watch reports (`playbackTracking`, 2026-12-11)
+
+A `player` answer names the addresses YouTube's own player asks to say that a video is being
+watched. Asking for them is how a video lands in an account's watch history when it does not
+play in a signed-in page: the iPhone app's signed-in shorts
+([ADR-0080](adr/0080-shorts-play-signed-out-on-iphone.md)).
+
+`swift run api-explorer --youtube watch-report <videoId>` prints their shape (host, path,
+parameter names; no values, which are session tokens) and reports nothing.
+
+Seen for a signed-in account with the app's `WEB` client (on an iPhone, through a temporary
+probe in the app: this Mac has no cookies for the explorer):
+
+| Key | Address | Parameters |
+|-----|---------|------------|
+| `videostatsPlaybackUrl.baseUrl` | `https://s.youtube.com/api/stats/playback` | `cl`, `docid`, `ei`, `fexp`, `ns`, `plid`, `el`, `len`, `of`, `uga`, `vm` |
+| `videostatsWatchtimeUrl.baseUrl` | `https://s.youtube.com/api/stats/watchtime` | the same |
+| `videostatsDelayplayUrl.baseUrl` | `https://s.youtube.com/api/stats/delayplay` | the same |
+| `qoeUrl.baseUrl` | `https://s.youtube.com/api/stats/qoe` | `cat`, `cl`, `docid`, `ei`, `el`, `event`, `fexp`, `ns`, `plid` |
+| `atrUrl.baseUrl` | `https://s.youtube.com/api/stats/atr` | `c`, `docid`, `ei`, `len`, `ns`, `plid`, `ver`, `vm` |
+| `ptrackingUrl.baseUrl` | `https://www.youtube.com/ptracking` | `ei`, `oid`, `plid`, `pltype`, `ptchn`, `ptk`, `video_id` |
+
+`el` was `detailpage` for a short, `len` its length in seconds, `docid` the video.
+
+- `GET` of the playback address plus `ver=2`, `cpn=<16 characters>`, `cmt=0`, with the
+  account's `Cookie` header and no `Authorization`: `204`, empty body. The video was not in
+  `FEhistory` before and was four seconds later.
+- `GET` of the watch-time address plus the same `ver` and `cpn`, `st=0`, `et=<seconds>`,
+  `cmt=<seconds>`: `204`. Its effect was not observed.
+- A signed-out `WEB` `player` request answers `UNPLAYABLE` ("The page needs to be reloaded")
+  and names no addresses.
+
+The signed-out `IOS` client's answer (from this Mac, 2026-12-12) names the same addresses on
+the same host and paths, without `uga`, with an `engageUrl` (`/api/stats/engage`) and with a
+`headers` list beside each `baseUrl`.
+
+For a stream that is live (signed-out `IOS` client, 2026-12-12): the same addresses with a
+`live` parameter beside the others, and `len=0`. `YouTubeWatchReport` then has no length and
+does not cut the watch time to one. Four streams that were live that day had no
+`hlsManifestUrl`, so Specto's own player had none of them.
+
+Not measured: a brand account (the app reports nothing for one), whether the signed-out
+`IOS` client's addresses count for an account when asked with its cookies, and a live stream's
+addresses for a signed-in account.
 
 ### Additional action response details
 
@@ -2522,3 +2635,19 @@ for the 2026-09-04 discoveries and their verification limits.
 | `playlist/delete` | HTTP 401 | Needs full auth and user-owned playlist |
 
 > **Note on Library Artists endpoints**: `FEmusic_library_corpus_track_artists` is the sign-in-backed Artists chip browseId and returns `MPLAUC...` library artist pages. Those `MPLAUC...` pages also require authentication when browsed directly. In current authenticated sessions, the library chip also exposes `FEmusic_library_corpus_artists` with `params=ggMCCAU=`; that endpoint returns followed artists with public `UC...` browseIds and is a better source for navigation. By contrast, `FEmusic_library_artists` currently returns HTTP 400 invalid argument even with full SAPISIDHASH authentication.
+
+### SponsorBlock (sponsor.ajay.app, 2026-12-03)
+
+`swift run api-explorer sponsorblock <videoId>` asks which parts of a video SponsorBlock's
+community marked. `SponsorBlockClient` makes the same request for the iPhone and iPad app.
+
+**Request**: `GET https://sponsor.ajay.app/api/skipSegments/<prefix>?categories=[…]&actionTypes=["skip"]`,
+where `<prefix>` is the first four hex characters of the video ID's SHA-256. No account, no
+cookies. The server answers for every video sharing the prefix (167 for `0e3GPea1Tyg`), so it
+doesn't learn which one was meant. HTTP 404 means no video with that prefix has marks.
+
+**Response**: an array of `{ "videoID", "segments": [...] }`. A segment has `UUID`, `category`
+(`sponsor`, `selfpromo`, `interaction`, `intro`, `outro`, `preview`, `music_offtopic`, `filler`),
+`actionType` (`skip`; `mute` and others exist), `segment: [start, end]` in seconds,
+`videoDuration` (the length of the video when it was marked; 0 when unknown), `votes`, `locked`,
+`description`.

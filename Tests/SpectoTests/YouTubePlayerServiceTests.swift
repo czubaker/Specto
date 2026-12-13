@@ -27,6 +27,23 @@ final class MockYouTubeWatchPlaybackController: YouTubeWatchPlaybackControlling 
     var onCancelPendingLoad: (() -> Void)?
     var onLoadVideo: ((String) -> Void)?
     var onSeek: ((Double) -> Void)?
+    /// What `takesOverAfterFinish(of:)` answers, and the videos it was asked about.
+    var takesOverAfterFinishResult = false
+    private(set) var finishedVideoIds: [String] = []
+
+    func takesOverAfterFinish(of videoId: String) -> Bool {
+        self.finishedVideoIds.append(videoId)
+        return self.takesOverAfterFinishResult
+    }
+
+    /// What `takesOverSkipForward()` answers, and how often it was asked.
+    var takesOverSkipForwardResult = false
+    private(set) var skipForwardQuestionCount = 0
+
+    func takesOverSkipForward() -> Bool {
+        self.skipForwardQuestionCount += 1
+        return self.takesOverSkipForwardResult
+    }
 
     private(set) var silentReloadedVideoIds: [String] = []
     private(set) var silentReloadResumeSeconds: [Double?] = []

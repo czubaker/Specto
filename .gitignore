@@ -15,9 +15,13 @@ __pycache__/
 # Xcode (auto-generated from Package.swift)
 *.xcodeproj/
 !SpectoUITests.xcodeproj/
+!SpectoMobile.xcodeproj/
 *.xcworkspace/
 *.xcuserdata/
 xcuserdata/
+
+# Signing team for the iPhone and Watch apps (Config/Mobile.xcconfig)
+Config/Local.xcconfig
 
 # Swift Package Manager
 /.swiftpm

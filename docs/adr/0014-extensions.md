@@ -62,6 +62,15 @@ WebKit extension injection is not driven by `WKWebViewConfiguration.webExtension
 
 The host is intentionally an adapter around existing singleton playback WebViews rather than a new owner of playback lifecycle. Playback services still own loading, teardown, and navigation; the host only supplies WebKit extension tab/window identity and forwards navigation property changes.
 
+### Reaching every player on iPhone and iPad (2026-12-03)
+
+Two things kept a loaded extension from doing its work in the iPhone app (ADR-0078), both without any error. The fixes are for iPhone and iPad only: when the two apps' code came together (2026-12-13), the Mac kept its behaviour.
+
+- **Signed-out playback.** A signed-out viewer's player runs in a store that keeps nothing (`AuthService.shouldUseCookieFreePlaybackDataStore`). WebKit treats a non-persistent store as private browsing and keeps an extension out of it unless its context says `hasAccessToPrivateData`: content scripts are not injected and blocking rules are not attached. On iPhone and iPad `WebKitManager` sets it for every extension it loads. The permission review already tells the user what the extension reads and changes; which of Specto's stores the page happens to live in is not something the user chose.
+- **The window comes with the extensions, not with the first player.** The host used to open its window when the first playback web view registered. uBlock Origin Lite's Safari build reloads all its blocking rules the first time a window gains focus (its workaround for [webkit.org/b/300236](https://bugs.webkit.org/show_bug.cgi?id=300236)), and WebKit needs a while to take a hundred thousand rules in again: about half a minute in a simulator. Until then none of them are in force, so the first video played without the network rules. On iPhone and iPad `SpectoWebExtensionHost.presentWindow()` shows the window, empty, as soon as extensions have loaded, and that window stays when the last player goes. A page created after the reload has the rules from its first request. Under Safari's scheme (below) the reload takes the file WebKit built before, and costs a compilation only when the rules have changed.
+
+The iPhone app first gave an extension an address that stayed, Specto's ID for it, under Safari's scheme. Since the code came together it takes the Mac's, new at every launch (below).
+
 ### Rule files WebKit never finished (2026-12-05)
 
 WebKit compiles an extension's `declarativeNetRequest` rules into one file in the extension's storage, `DeclarativeNetRequestContentRuleList.data`: 94 to 121 MB for uBlock Origin Lite. It writes the new file beside the old one under a temporary name (`ContentRuleList` and six random characters) and renames it when it is done. A process that ends meanwhile leaves the unfinished file there, and WebKit never removes it. The debug container on the Mac this was measured on held three, 264 MB in all.

@@ -351,6 +351,17 @@ struct WebPlaybackDocumentGeneration: Equatable {
         return components.queryItems?.first { $0.name == "v" }?.value == videoID
     }
 
+    /// YouTube's Shorts page for a video (`/shorts/<id>`) on the playback host. YouTube answers a
+    /// signed-in viewer's watch address of a short with a redirect to it (seen 2026-12-11, as
+    /// `http://`); it is not the watch page, and no navigation rule here lets it in.
+    static func isShortsPage(_ url: URL?, playbackHost: String, videoID: String) -> Bool {
+        guard let url,
+              let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http",
+              url.host?.lowercased() == playbackHost.lowercased()
+        else { return false }
+        return url.pathComponents == ["/", "shorts", videoID]
+    }
+
     static func isAllowedPlaybackNavigationURL(_ url: URL?, playbackHost: String) -> Bool {
         guard let url,
               url.scheme?.lowercased() == "https",

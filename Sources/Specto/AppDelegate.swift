@@ -155,6 +155,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_: Notification) {
+        AddonInstaller.checkForUpdatesInBackground()
         // Foreground: the page's requestAnimationFrame loop resumes ownership of the
         // override. Stop the native timer and re-assert once immediately.
         SingletonPlayerWebView.shared.endBackgroundMediaControlReassertion()

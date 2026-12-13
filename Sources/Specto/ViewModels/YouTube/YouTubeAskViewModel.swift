@@ -1,6 +1,10 @@
 import Foundation
 import Observation
-import YouTubeAskCore
+#if canImport(YouTubeAskCore)
+    import YouTubeAskCore
+#endif
+
+// MARK: - YouTubeAskViewModel
 
 /// Owns one watch-scoped Ask Gemini conversation and every task that can mutate it.
 @MainActor

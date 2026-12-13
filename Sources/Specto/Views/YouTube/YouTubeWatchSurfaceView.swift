@@ -84,27 +84,6 @@ struct YouTubeWatchSurfaceView: NSViewRepresentable {
     }
 }
 
-// MARK: - YouTubeWatchSurfaceAttachment
-
-@MainActor
-enum YouTubeWatchSurfaceAttachment {
-    @discardableResult
-    static func claim(
-        surface: NSView,
-        in container: NSView,
-        expectedVideoId: String?,
-        currentVideoId: String?
-    ) -> Bool {
-        if let expectedVideoId, expectedVideoId != currentVideoId {
-            return false
-        }
-        guard surface.superview !== container else { return true }
-        surface.removeFromSuperview()
-        container.addSubview(surface)
-        return true
-    }
-}
-
 // MARK: - YouTubeWatchContainerView
 
 /// Custom NSView that keeps the WebView sized with the container.

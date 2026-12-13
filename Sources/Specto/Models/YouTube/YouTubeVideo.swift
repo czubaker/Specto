@@ -67,6 +67,16 @@ struct YouTubeVideo: Identifiable, Hashable {
     }
 }
 
+// MARK: - Link Placeholder
+
+extension YouTubeVideo {
+    /// The title a video opened from a link has until its watch page loads
+    /// (ADR-0059). Here rather than in the player, which the Watch doesn't compile.
+    nonisolated static var linkPlaceholderTitle: String {
+        String(localized: "YouTube video")
+    }
+}
+
 // MARK: - Sharing
 
 extension YouTubeVideo {

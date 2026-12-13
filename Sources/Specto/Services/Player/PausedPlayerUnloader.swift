@@ -142,29 +142,32 @@ final class PausedPlayerUnloader {
 
 // MARK: - MusicPlayerPage
 
-/// The YouTube Music player's page: ``PlayerService`` with the WebView that
-/// plays for it.
-@MainActor
-final class MusicPlayerPage: UnloadablePlayerPage {
-    private let playerService: PlayerService
-    private let host: SingletonPlayerWebView
+// The YouTube Music player of the Mac; the iPhone and iPad free no page.
+#if os(macOS)
+    /// The YouTube Music player's page: ``PlayerService`` with the WebView that
+    /// plays for it.
+    @MainActor
+    final class MusicPlayerPage: UnloadablePlayerPage {
+        private let playerService: PlayerService
+        private let host: SingletonPlayerWebView
 
-    init(playerService: PlayerService, host: SingletonPlayerWebView = .shared) {
-        self.playerService = playerService
-        self.host = host
-    }
+        init(playerService: PlayerService, host: SingletonPlayerWebView = .shared) {
+            self.playerService = playerService
+            self.host = host
+        }
 
-    var isPlayingForPageUnload: Bool {
-        self.playerService.isPlaying
-    }
+        var isPlayingForPageUnload: Bool {
+            self.playerService.isPlaying
+        }
 
-    var canUnloadPausedPage: Bool {
-        self.playerService.canUnloadPausedPlaybackPage(hasPage: self.host.webView != nil)
-    }
+        var canUnloadPausedPage: Bool {
+            self.playerService.canUnloadPausedPlaybackPage(hasPage: self.host.webView != nil)
+        }
 
-    func unloadPausedPage() {
-        guard self.canUnloadPausedPage else { return }
-        self.playerService.prepareForPlaybackPageUnload()
-        self.host.unloadPage()
+        func unloadPausedPage() {
+            guard self.canUnloadPausedPage else { return }
+            self.playerService.prepareForPlaybackPageUnload()
+            self.host.unloadPage()
+        }
     }
-}
+#endif

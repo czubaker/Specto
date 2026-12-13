@@ -19,6 +19,17 @@ when nothing is broken. Focused `--filter` runs can stay parallel. New tests
 that persist data should use an isolated `UserDefaults(suiteName:)`, such as
 `PlayerService.queuePersistenceDefaults`.
 
+### iPhone, iPad and Apple Watch
+
+```bash
+Scripts/build-mobile.sh                    # compile both apps for the simulator, as CI does
+swift test --filter SpectoLinkTests        # what the iPhone and Watch send each other
+```
+
+The mobile apps have no test target of their own yet. The code they share with the Mac app is
+covered by the Mac's unit tests, and `SpectoLinkTests` covers the iPhone–Watch messages. See
+[mobile.md](mobile.md).
+
 ### Focused YouTube Ask and Localization Tests
 
 ```bash

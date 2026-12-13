@@ -839,9 +839,11 @@ extension YouTubeWatchWebView {
                     }
 
                     /* YouTube raises captions when its (invisible) controls
-                       show on hover — pin them to the bottom instead. */
+                       show on hover — pin them to the bottom instead. The
+                       iPhone's Shorts feed raises them above its own caption
+                       (--specto-caption-bottom). */
                     .caption-window.ytp-caption-window-bottom {
-                        bottom: 4% !important;
+                        bottom: var(--specto-caption-bottom, 4%) !important;
                         top: auto !important;
                         margin-bottom: 0 !important;
                     }

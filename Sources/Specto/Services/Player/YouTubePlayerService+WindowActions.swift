@@ -11,12 +11,14 @@ extension YouTubePlayerService {
     /// (ADR-0073). Ignored while that window's full screen is still opening
     /// or closing.
     func openFullView() {
-        let fullView = YouTubeFullView.shared
-        if self.surfaceLocation == .inline, fullView.isActive || fullView.isAvailable {
-            fullView.toggle()
-        } else {
-            YouTubeVideoWindowController.shared.toggleFullView(for: self)
-        }
+        #if os(macOS)
+            let fullView = YouTubeFullView.shared
+            if self.surfaceLocation == .inline, fullView.isActive || fullView.isAvailable {
+                fullView.toggle()
+                return
+            }
+        #endif
+        YouTubeVideoWindowController.shared.toggleFullView(for: self)
     }
 
     /// Pops the video out to the floating window, or docks it back. A full

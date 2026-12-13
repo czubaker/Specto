@@ -145,9 +145,7 @@ struct YouTubeLyricsPanel: View {
 
     /// "+1.5 s", "−0.5 s", "0 s".
     static func offsetText(_ offset: TimeInterval) -> String {
-        let value = abs(offset).formatted(.number.precision(.fractionLength(0 ... 1)))
-        let sign = offset > 0 ? "+" : offset < 0 ? "−" : ""
-        return String(localized: "\(sign)\(value) s")
+        YouTubeLyricsViewModel.offsetText(offset)
     }
 
     private var searchField: some View {

@@ -2,7 +2,18 @@ import Foundation
 
 // MARK: - WebKitManager Auth Material
 
+/// This file has no WebKit in it, so the Apple Watch app, which has no WebKit and keeps the
+/// cookies the iPhone hands it in a store of its own, compiles it too (ADR-0078).
 extension WebKitManager {
+    /// The YouTube Music origin URL.
+    static let origin = "https://music.youtube.com"
+
+    /// Required cookie name for authentication.
+    nonisolated static let authCookieName = "__Secure-3PAPISID"
+
+    /// Fallback cookie name (non-secure version).
+    nonisolated static let fallbackAuthCookieName = "SAPISID"
+
     nonisolated struct AuthMaterial: Equatable {
         let cookieHeader: String?
         let sapisid: String?

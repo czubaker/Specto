@@ -235,13 +235,23 @@ extension YouTubeWatchWebView {
 
     nonisolated static func watchURL(videoId: String, documentGeneration: UInt64) -> URL? {
         var components = URLComponents(string: "https://www.youtube.com/watch")
-        components?.queryItems = [
+        var queryItems = [
             URLQueryItem(name: "v", value: videoId),
             URLQueryItem(
                 name: WebPlaybackDocumentGeneration.urlQueryKey,
                 value: String(documentGeneration)
             ),
         ]
+        #if os(iOS)
+            // In WebKit's desktop mode an iPhone looks like a Mac with a touch screen, which is
+            // how YouTube tells an iPad from a Mac. Some sessions get a script at the top of
+            // the page that sends such a device to m.youtube.com: the document stops loading
+            // at that script, the move is refused as a foreign page, and the player stays
+            // black. `app=desktop` is YouTube's own "Desktop site" switch, and that script
+            // leaves a page that carries it alone.
+            queryItems.append(URLQueryItem(name: "app", value: "desktop"))
+        #endif
+        components?.queryItems = queryItems
         components?.fragment = "\(WebPlaybackDocumentGeneration.urlQueryKey)=\(documentGeneration)"
         return components?.url
     }

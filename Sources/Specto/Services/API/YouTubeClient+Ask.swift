@@ -1,5 +1,7 @@
 import Foundation
-import YouTubeAskCore
+#if canImport(YouTubeAskCore)
+    import YouTubeAskCore
+#endif
 
 extension YouTubeClient {
     func loadAskConversation(

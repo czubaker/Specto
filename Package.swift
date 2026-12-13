@@ -106,6 +106,23 @@ let package = Package(
                 .swiftLanguageMode(.v6),
             ]
         ),
+        // What the iPhone and Apple Watch apps send each other. Those apps are
+        // Xcode targets (SpectoMobile.xcodeproj, ADR-0078) that compile this
+        // folder themselves; it is a target here only so its tests run with
+        // the rest, on the Mac.
+        .target(
+            name: "SpectoLink",
+            path: "Sources/SpectoMobileShared/Link",
+            swiftSettings: [
+                .swiftLanguageMode(.v6),
+                .enableExperimentalFeature("StrictConcurrency"),
+            ]
+        ),
+        .testTarget(
+            name: "SpectoLinkTests",
+            dependencies: ["SpectoLink"],
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
         // Unit tests
         .testTarget(
             name: "SpectoTests",

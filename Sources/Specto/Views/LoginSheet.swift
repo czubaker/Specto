@@ -44,7 +44,10 @@ struct LoginSheet: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        // A sheet takes its size from the Mac; on iPhone and iPad it fills the sheet it is in.
+        #if os(macOS)
         .frame(width: 500, height: 650)
+        #endif
         .alert(
             String(localized: "Sign Out Incomplete"),
             isPresented: self.$signOutFailurePresented

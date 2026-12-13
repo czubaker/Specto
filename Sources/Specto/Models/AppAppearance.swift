@@ -1,4 +1,9 @@
-import AppKit
+#if os(macOS)
+    import AppKit
+#endif
+import Foundation
+
+// MARK: - AppAppearance
 
 /// A persisted appearance preference, independent of the macOS setting.
 enum AppAppearance: String, CaseIterable, Identifiable {
@@ -23,17 +28,19 @@ enum AppAppearance: String, CaseIterable, Identifiable {
         }
     }
 
-    var nsAppearance: NSAppearance? {
-        switch self {
-        case .system: nil
-        case .light: NSAppearance(named: .aqua)
-        case .dark: NSAppearance(named: .darkAqua)
+    #if os(macOS)
+        var nsAppearance: NSAppearance? {
+            switch self {
+            case .system: nil
+            case .light: NSAppearance(named: .aqua)
+            case .dark: NSAppearance(named: .darkAqua)
+            }
         }
-    }
 
-    /// Applies this preference app-wide. A nil AppKit appearance keeps tracking the system.
-    @MainActor
-    func apply() {
-        NSApplication.shared.appearance = self.nsAppearance
-    }
+        /// Applies this preference app-wide. A nil AppKit appearance keeps tracking the system.
+        @MainActor
+        func apply() {
+            NSApplication.shared.appearance = self.nsAppearance
+        }
+    #endif
 }

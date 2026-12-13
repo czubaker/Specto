@@ -1,5 +1,7 @@
 // swiftlint:disable file_length
-import AppKit
+#if os(macOS)
+    import AppKit
+#endif
 import Foundation
 import Observation
 
@@ -55,6 +57,25 @@ protocol YouTubeWatchPlaybackControlling: AnyObject {
 
     /// Whether the video surface is in a window on screen.
     var isSurfaceOnScreen: Bool { get }
+
+    /// Asked when a video has played to its end, before the queue or Autoplay say what
+    /// follows (`playQueueAfterFinish`); returns whether it has taken that over. The iPhone's
+    /// music player repeats a song or a list with it.
+    func takesOverAfterFinish(of videoId: String) -> Bool
+    /// Asked on Next when nothing is queued, before a related video is looked for
+    /// (`advanceToQueuedVideo`); returns whether it has played something. At the end of a
+    /// list that repeats, the iPhone's music player plays the list's first song.
+    func takesOverSkipForward() -> Bool
+}
+
+extension YouTubeWatchPlaybackControlling {
+    func takesOverAfterFinish(of _: String) -> Bool {
+        false
+    }
+
+    func takesOverSkipForward() -> Bool {
+        false
+    }
 }
 
 // MARK: - YouTubeWatchWebView + YouTubeWatchPlaybackControlling
@@ -73,7 +94,11 @@ extension YouTubeWatchWebView: YouTubeWatchPlaybackControlling {
     }
 
     var isSurfaceOnScreen: Bool {
-        self.webView?.window?.isVisible == true
+        #if os(macOS)
+            self.webView?.window?.isVisible == true
+        #else
+            self.webView?.window?.isHidden == false
+        #endif
     }
 }
 
@@ -253,6 +278,7 @@ final class YouTubePlayerService {
 
     @ObservationIgnored private var playbackLoadingTimeoutTask: Task<Void, Never>?
     @ObservationIgnored private var playbackLoadingGeneration: UInt64 = 0
+    @ObservationIgnored private var playbackLoadingWait = PlaybackLoadingWait()
 
     /// Playback volume (0...1).
     var volume: Double = 1.0 {
@@ -295,6 +321,18 @@ final class YouTubePlayerService {
     /// Videos the user queued, played before anything else when one ends or
     /// Next is pressed; changed through YouTubePlayerService+Queue.
     var videoQueue: [YouTubeVideo] = []
+    /// How long a finished video stays before the queue's next one takes its place: time
+    /// for a page that loads a new document per video to finish its own end of the old one.
+    /// The iPhone app changes videos inside one page and waits for nothing.
+    @ObservationIgnored var queueAdvanceDelay: Duration = .milliseconds(600)
+    /// The videos a page is leaving for the current one without loading a new document (the
+    /// iPhone app's web player changes videos that way; `MobilePlaybackController`). More than
+    /// one when videos are chosen faster than the page changes.
+    ///
+    /// A new document's number tells its news from the old document's. Inside one document
+    /// nothing does, so until the page reports the current video, what it still says about
+    /// these is late news, and not the page moving on by itself (`followPageDriftIfNeeded`).
+    @ObservationIgnored var videoIdsBeingLeftInPage: Set<String> = []
     /// Whether the queue panel shows.
     var showsQueue = false
 
@@ -916,11 +954,6 @@ final class YouTubePlayerService {
         }
     }
 
-    /// Marks the skip navigation request as handled.
-    func consumeSkipNavigationRequest() {
-        self.skipNavigationRequest = nil
-    }
-
     func advance(to video: YouTubeVideo, recordingHistory: Bool = true) {
         self.clearAutoplayCountdown()
         self.autoplayRecoveryRequestGeneration &+= 1
@@ -1250,6 +1283,17 @@ extension YouTubePlayerService {
     }
 }
 
+// MARK: - PlaybackLoadingWait
+
+/// The wait for a video to start.
+private struct PlaybackLoadingWait {
+    /// When the load is given up, unless this is moved on first.
+    var deadline: ContinuousClock.Instant?
+    /// Where the advertisement was when it last moved the wait on: one that stands still
+    /// doesn't move it again.
+    var advertisementProgress: Double?
+}
+
 extension YouTubePlayerService {
     private func beginPlaybackLoading() {
         self.playbackLoadingTimeoutTask?.cancel()
@@ -1257,22 +1301,33 @@ extension YouTubePlayerService {
         let loadingGeneration = self.playbackLoadingGeneration
         self.isPlaybackLoading = true
 
-        let timeout = self.playbackLoadingTimeout
+        let clock = ContinuousClock()
+        self.playbackLoadingWait = PlaybackLoadingWait(
+            deadline: clock.now.advanced(by: self.playbackLoadingTimeout)
+        )
         let videoId = self.currentVideo?.videoId
         self.playbackLoadingTimeoutTask = Task { [weak self] in
-            do {
-                try await Task.sleep(for: timeout)
-            } catch {
+            while true {
+                guard let deadline = self?.playbackLoadingWait.deadline else { return }
+                do {
+                    try await Task.sleep(until: deadline, clock: clock)
+                } catch {
+                    return
+                }
+                guard !Task.isCancelled,
+                      let self,
+                      self.playbackLoadingGeneration == loadingGeneration,
+                      self.isPlaybackLoading,
+                      self.currentVideo?.videoId == videoId
+                else { return }
+                // Moved on while this slept (`extendPlaybackLoading`): wait out the rest.
+                if let moved = self.playbackLoadingWait.deadline, clock.now < moved {
+                    continue
+                }
+                if !self.playbackController.cancelPendingLoad() {
+                    self.deferCurrentVideoReload()
+                }
                 return
-            }
-            guard !Task.isCancelled,
-                  let self,
-                  self.playbackLoadingGeneration == loadingGeneration,
-                  self.isPlaybackLoading,
-                  self.currentVideo?.videoId == videoId
-            else { return }
-            if !self.playbackController.cancelPendingLoad() {
-                self.deferCurrentVideoReload()
             }
         }
     }
@@ -1280,8 +1335,20 @@ extension YouTubePlayerService {
     private func finishPlaybackLoading() {
         self.playbackLoadingGeneration &+= 1
         self.isPlaybackLoading = false
+        self.playbackLoadingWait = PlaybackLoadingWait()
         self.playbackLoadingTimeoutTask?.cancel()
         self.playbackLoadingTimeoutTask = nil
+    }
+
+    /// Gives a load that is still waited for its whole time again.
+    ///
+    /// The wait is for a player that has the video and doesn't start it. A player that only now
+    /// got the video (the iPhone looks for a stream of its own first), or one that is playing an
+    /// advertisement before it, is not that, and giving the load up there leaves the viewer with
+    /// a video that never starts, however often they press Play.
+    func extendPlaybackLoading() {
+        guard self.isPlaybackLoading else { return }
+        self.playbackLoadingWait.deadline = ContinuousClock.now.advanced(by: self.playbackLoadingTimeout)
     }
 
     /// Prepares the surface for a switch to the music source: pause in place,
@@ -1375,6 +1442,13 @@ extension YouTubePlayerService {
 
     /// Applies a `STATE_UPDATE` from the watch page observer script.
     func updatePlaybackState(_ update: PlaybackUpdate) {
+        if !self.videoIdsBeingLeftInPage.isEmpty {
+            if update.videoId == self.currentVideo?.videoId {
+                self.videoIdsBeingLeftInPage = []
+            } else if [update.videoId, update.boundVideoId].contains(where: { $0.map(self.videoIdsBeingLeftInPage.contains) == true }) {
+                return
+            }
+        }
         self.recordPostConclusionAutoplayTransitionIfNeeded(update)
         guard self.acceptsPlaybackOccurrence(update.playbackOccurrence) else { return }
         self.resumeForUserStartedPagePlayback(update)
@@ -1541,8 +1615,30 @@ extension YouTubePlayerService {
     }
 
     private func finishPlaybackLoadingIfReady(_ update: PlaybackUpdate) {
-        guard self.readyMediaBelongsToCurrentPlayback(update) else { return }
+        guard self.readyMediaBelongsToCurrentPlayback(update) else {
+            self.extendPlaybackLoadingForAdvertisement(update)
+            return
+        }
         self.finishPlaybackLoading()
+    }
+
+    /// YouTube's player can report an advertisement under the advertisement's own ID, and one
+    /// before the video then never counts as the video's media. It is the page at work all the
+    /// same: while the player says it plays something else, that this is an advertisement, and
+    /// the advertisement moves, the wait goes on.
+    ///
+    /// Everything else gets no more time, because giving the load up is what lets Play load the
+    /// video afresh: an advertisement that is paused or has stopped moving, and media reported
+    /// under the video's ID that isn't bound to it.
+    private func extendPlaybackLoadingForAdvertisement(_ update: PlaybackUpdate) {
+        guard self.isPlaybackLoading,
+              update.isAd, update.isPlaying, update.hasReadyMedia, !update.hasMediaError,
+              let reportedVideoId = update.videoId,
+              reportedVideoId != self.currentVideo?.videoId,
+              update.progress != self.playbackLoadingWait.advertisementProgress
+        else { return }
+        self.playbackLoadingWait.advertisementProgress = update.progress
+        self.extendPlaybackLoading()
     }
 
     private func readyMediaBelongsToCurrentPlayback(_ update: PlaybackUpdate) -> Bool {
@@ -2180,7 +2276,7 @@ extension YouTubePlayerService {
     /// The title a video opened from a link has until its watch page loads
     /// (ADR-0059).
     nonisolated static var linkPlaceholderTitle: String {
-        String(localized: "YouTube video")
+        YouTubeVideo.linkPlaceholderTitle
     }
 
     /// Gives the current video its watch page's title when it started with
@@ -2414,6 +2510,11 @@ extension YouTubePlayerService {
     /// Marks the pop-in request as handled.
     func consumePopInRequest() {
         self.popInRequest = nil
+    }
+
+    /// Marks the skip navigation request as handled.
+    func consumeSkipNavigationRequest() {
+        self.skipNavigationRequest = nil
     }
 }
 
