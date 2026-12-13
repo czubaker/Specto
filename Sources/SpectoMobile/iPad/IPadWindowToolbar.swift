@@ -228,14 +228,15 @@ private struct IPadMacTabBar: View {
 // MARK: - IPadSearchButton
 
 /// The Mac's Search button: opens Search with the keyboard in its field, tinted while Search is
-/// on screen; on Search, goes back to the tab Search covered (`AppRouter.toggleSearch`).
+/// on screen; over a page opened from Search, shows Search again; on Search, goes back to the tab
+/// Search covered (`AppRouter.toggleSearch`).
 private struct IPadSearchButton: View {
     @Environment(AppRouter.self) private var router
     @State private var settings = SettingsManager.shared
 
     var body: some View {
         let search: AppTab = self.settings.showsMusic ? .musicSearch : .search
-        let isSelected = self.router.selectedTab == search
+        let isSelected = self.router.isShowingSearch(search)
         Button {
             self.router.toggleSearch(search)
         } label: {
@@ -407,6 +408,14 @@ private struct IPadNotificationsBell: View {
                     DiagnosticsLogger.ui.info("Test run: no tab tour, the window has no player bar")
                     return
                 }
+                // The Search button before Search was ever on screen: its page is built now.
+                let search: AppTab = SettingsManager.shared.showsMusic ? .musicSearch : .search
+                router.toggleSearch(search)
+                Self.log("Search button, first time:", router)
+                try await Task.sleep(for: .seconds(seconds))
+                router.toggleSearch(search)
+                Self.log("Search button again:", router)
+                try await Task.sleep(for: .seconds(seconds))
                 let tabs = router.tabs.filter { $0 != .dock(.shorts) }
                 for tab in tabs {
                     router.selectedTab = tab
@@ -414,8 +423,9 @@ private struct IPadNotificationsBell: View {
                     try await Task.sleep(for: .seconds(seconds))
                 }
                 guard let first = tabs.first else { return }
+                let page: MobileRoute = SettingsManager.shared.showsMusic ? .musicBrowse(.newReleases) : .playlists
                 router.selectedTab = first
-                router.open(SettingsManager.shared.showsMusic ? .musicBrowse(.newReleases) : .playlists)
+                router.open(page)
                 Self.log("pushed a page on", router)
                 try await Task.sleep(for: .seconds(seconds))
                 // Another tab and back: the pushed page is still there, as the Mac's tab bar only
@@ -428,10 +438,14 @@ private struct IPadNotificationsBell: View {
                     Self.log("back on the pushed page of", router)
                     try await Task.sleep(for: .seconds(seconds))
                 }
-                // The Mac's Search button, twice: Search, then the tab it covered.
-                let search: AppTab = SettingsManager.shared.showsMusic ? .musicSearch : .search
+                // The Search button over a page opened from Search: Search again, and then the tab
+                // Search covered, with its pushed page.
                 router.toggleSearch(search)
-                Self.log("Search button:", router)
+                router.open(page)
+                Self.log("a page over Search:", router)
+                try await Task.sleep(for: .seconds(seconds))
+                router.toggleSearch(search)
+                Self.log("Search button over it:", router)
                 try await Task.sleep(for: .seconds(seconds))
                 router.toggleSearch(search)
                 Self.log("Search button again:", router)

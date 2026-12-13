@@ -186,19 +186,37 @@ final class AppRouter {
         }
     }
 
-    /// The Mac's Search button, in a window with the Mac's tab bar: opens Search and takes the
-    /// keyboard to its field once its screen is up, as ⌘F does on the Mac; on Search, goes back to
-    /// the tab Search covered.
+    /// The Mac's Search button, in a window with the Mac's tab bar, as the Mac's does
+    /// (`MainWindow.toggleSearch`): opens Search and takes the keyboard to its field, as ⌘F does
+    /// on the Mac; over a page opened from Search, shows Search again; on Search, goes back to the
+    /// tab Search covered.
     func toggleSearch(_ search: AppTab) {
-        guard self.selectedTab != search else {
-            let back = self.tabBeforeSearch.flatMap { self.tabs.contains($0) ? $0 : nil } ?? self.tabs.first
-            if let back {
-                self.selectedTab = back
-            }
+        guard self.selectedTab == search else {
+            self.selectedTab = search
+            self.requestSearchFocus(on: search)
             return
         }
-        self.selectedTab = search
-        // A screen that is only now coming up hears a change after it appears, not with it.
+        guard self.paths[search, default: []].isEmpty else {
+            self.paths[search] = []
+            self.requestSearchFocus(on: search)
+            return
+        }
+        let back = self.tabBeforeSearch.flatMap { self.tabs.contains($0) ? $0 : nil } ?? self.tabs.first
+        if let back {
+            self.selectedTab = back
+        }
+    }
+
+    /// Whether Search itself is on screen, and not a page opened from it: the Mac's Search
+    /// button is tinted then.
+    func isShowingSearch(_ search: AppTab) -> Bool {
+        self.selectedTab == search && self.paths[search, default: []].isEmpty
+    }
+
+    /// Takes the keyboard to Search's field once its screen is up. A screen that is only now
+    /// coming up hears a change after it appears, not with it, so the request waits a moment,
+    /// as the Mac's does (`MainWindow.openSearch`).
+    private func requestSearchFocus(on search: AppTab) {
         Task {
             try? await Task.sleep(for: .milliseconds(300))
             guard self.selectedTab == search else { return }
