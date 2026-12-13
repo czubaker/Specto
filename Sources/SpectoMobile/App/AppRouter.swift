@@ -134,9 +134,9 @@ final class AppRouter {
     /// The tabs the tab bar shows now, in order (`RootView`).
     private(set) var tabs: [AppTab] = []
 
-    /// The last tab on screen other than Search, however Search was reached: where the Mac's
-    /// Search button goes back to (`toggleSearch`).
-    @ObservationIgnored private var tabBeforeSearch: AppTab?
+    /// The last tab on screen other than Search, however Search was reached, from the tab the app
+    /// starts on: where the Mac's Search button goes back to (`toggleSearch`).
+    @ObservationIgnored private var tabBeforeSearch: AppTab? = SettingsManager.shared.showsMusic ? .musicHome : .home
 
     /// The video whose page is open, or was until it was minimized.
     ///
