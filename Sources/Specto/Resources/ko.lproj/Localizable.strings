@@ -1140,7 +1140,6 @@
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "iPhone에서 재생";
 "Sign in on iPhone" = "iPhone에서 로그인";
-"Open Specto on your iPhone first." = "먼저 iPhone에서 Specto를 여세요.";
 "Open Specto on your iPhone and sign in. This Watch signs in with it." = "iPhone에서 Specto를 열고 로그인하세요. 이 Apple Watch도 함께 로그인됩니다.";
 "YouTube asked to sign in again. Open Specto on your iPhone." = "YouTube에서 다시 로그인하라고 요청했습니다. iPhone에서 Specto를 여세요.";
 "Send Sign-In to Apple Watch" = "Apple Watch로 로그인 정보 보내기";
@@ -1196,3 +1195,4 @@
 "Couldn't reach YouTube: %@" = "YouTube에 연결할 수 없습니다: %@";
 "YouTube refused the request (HTTP %lld)." = "YouTube가 요청을 거부했습니다(HTTP %lld).";
 "Playback failed: %@" = "재생 실패: %@";
+"Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "iPhone에 연결할 수 없습니다. iPhone을 가까이에 두고 Specto를 연 다음 다시 시도하세요.";

@@ -123212,124 +123212,6 @@
         }
       }
     },
-    "Open Specto on your iPhone first.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "افتح Specto على iPhone أولًا."
-          }
-        },
-        "be": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Спачатку адкрыйце Specto на iPhone."
-          }
-        },
-        "be-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spačatku adkryjcie Specto na iPhone."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nejdřív otevřete Specto na iPhonu."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öffne zuerst Specto auf dem iPhone."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abre primero Specto en el iPhone."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrez d'abord Specto sur l'iPhone."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buka Specto di iPhone terlebih dahulu."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apri prima Specto su iPhone."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "先に iPhone で Specto を開いてください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "먼저 iPhone에서 Specto를 여세요."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open eerst Specto op je iPhone."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Najpierw otwórz Specto na iPhonie."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abra primeiro o Specto no iPhone."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Öppna Specto på din iPhone först."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Önce iPhone’unuzda Specto’yu açın."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Спершу відкрийте Specto на iPhone."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请先在 iPhone 上打开 Specto。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "請先在 iPhone 上打開 Specto。"
-          }
-        }
-      }
-    },
     "Open Specto on your iPhone and sign in. This Watch signs in with it.": {
       "localizations": {
         "ar": {
@@ -129817,6 +129699,124 @@
           "stringUnit": {
             "state": "translated",
             "value": "播放失敗：%@"
+          }
+        }
+      }
+    },
+    "Can't reach your iPhone. Keep it nearby, open Specto on it, and try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر الوصول إلى iPhone. أبقه قريبًا، وافتح Specto عليه، ثم حاول مرة أخرى."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не ўдаецца звязацца з iPhone. Трымайце яго побач, адкрыйце на ім Specto і паспрабуйце зноў."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie ŭdajecca źviazacca z iPhone. Trymajcie jaho pobač, adkryjcie na im Specto i pasprabujcie znoŭ."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone není dostupný. Mějte ho poblíž, otevřete na něm Specto a zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein iPhone ist nicht erreichbar. Halte es in der Nähe, öffne Specto darauf und versuche es erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede contactar con el iPhone. Tenlo cerca, abre Specto en él y vuelve a intentarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de joindre l'iPhone. Gardez-le à proximité, ouvrez Specto dessus et réessayez."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat menjangkau iPhone. Letakkan di dekat Anda, buka Specto di iPhone, lalu coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile raggiungere iPhone. Tienilo vicino, apri Specto su iPhone e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone に接続できません。iPhone を近くに置き、Specto を開いてからもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone에 연결할 수 없습니다. iPhone을 가까이에 두고 Specto를 연 다음 다시 시도하세요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je iPhone is niet bereikbaar. Houd hem in de buurt, open Specto erop en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można połączyć się z iPhonem. Trzymaj go w pobliżu, otwórz na nim Specto i spróbuj ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é possível contactar o iPhone. Mantenha-o por perto, abra o Specto nele e tente novamente."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det går inte att nå din iPhone. Ha den i närheten, öppna Specto på den och försök igen."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone’unuza ulaşılamıyor. Yakınınızda tutun, üzerinde Specto’yu açın ve yeniden deneyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдається зв’язатися з iPhone. Тримайте його поруч, відкрийте на ньому Specto й спробуйте ще раз."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接 iPhone。请将 iPhone 放在附近，在 iPhone 上打开 Specto，然后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法連線至 iPhone。請將 iPhone 放在附近，在 iPhone 上打開 Specto，然後再試一次。"
           }
         }
       }

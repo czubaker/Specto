@@ -1140,7 +1140,6 @@
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Відтворити на iPhone";
 "Sign in on iPhone" = "Увійдіть на iPhone";
-"Open Specto on your iPhone first." = "Спершу відкрийте Specto на iPhone.";
 "Open Specto on your iPhone and sign in. This Watch signs in with it." = "Відкрийте Specto на iPhone і увійдіть. Годинник увійде разом із ним.";
 "YouTube asked to sign in again. Open Specto on your iPhone." = "YouTube просить увійти знову. Відкрийте Specto на iPhone.";
 "Send Sign-In to Apple Watch" = "Надіслати вхід на Apple Watch";
@@ -1196,3 +1195,4 @@
 "Couldn't reach YouTube: %@" = "Не вдалося зв’язатися з YouTube: %@";
 "YouTube refused the request (HTTP %lld)." = "YouTube відхилив запит (HTTP %lld).";
 "Playback failed: %@" = "Не вдалося відтворити: %@";
+"Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "Не вдається зв’язатися з iPhone. Тримайте його поруч, відкрийте на ньому Specto й спробуйте ще раз.";

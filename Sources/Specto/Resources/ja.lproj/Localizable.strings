@@ -1135,7 +1135,6 @@
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "iPhone で再生";
 "Sign in on iPhone" = "iPhone でサインイン";
-"Open Specto on your iPhone first." = "先に iPhone で Specto を開いてください。";
 "Open Specto on your iPhone and sign in. This Watch signs in with it." = "iPhone で Specto を開いてサインインしてください。この Apple Watch も一緒にサインインします。";
 "YouTube asked to sign in again. Open Specto on your iPhone." = "YouTube から再度のサインインを求められました。iPhone で Specto を開いてください。";
 "Send Sign-In to Apple Watch" = "サインイン情報を Apple Watch に送信";
@@ -1191,3 +1190,4 @@
 "Couldn't reach YouTube: %@" = "YouTube に接続できませんでした：%@";
 "YouTube refused the request (HTTP %lld)." = "YouTube がリクエストを拒否しました（HTTP %lld）。";
 "Playback failed: %@" = "再生に失敗しました：%@";
+"Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "iPhone に接続できません。iPhone を近くに置き、Specto を開いてからもう一度お試しください。";

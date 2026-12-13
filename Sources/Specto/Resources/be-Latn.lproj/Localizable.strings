@@ -1140,7 +1140,6 @@
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Prajhrać na iPhone";
 "Sign in on iPhone" = "Uvajdzicie na iPhone";
-"Open Specto on your iPhone first." = "Spačatku adkryjcie Specto na iPhone.";
 "Open Specto on your iPhone and sign in. This Watch signs in with it." = "Adkryjcie Specto na iPhone i ŭvajdzicie. Hadzińnik uvojdzie razam z im.";
 "YouTube asked to sign in again. Open Specto on your iPhone." = "YouTube prosić uvajści znoŭ. Adkryjcie Specto na iPhone.";
 "Send Sign-In to Apple Watch" = "Adpravić uvachod na Apple Watch";
@@ -1196,3 +1195,4 @@
 "Couldn't reach YouTube: %@" = "Nie ŭdałosia źviazacca z YouTube: %@";
 "YouTube refused the request (HTTP %lld)." = "YouTube adchiliŭ zapyt (HTTP %lld).";
 "Playback failed: %@" = "Nie ŭdałosia prajhrać: %@";
+"Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "Nie ŭdajecca źviazacca z iPhone. Trymajcie jaho pobač, adkryjcie na im Specto i pasprabujcie znoŭ.";

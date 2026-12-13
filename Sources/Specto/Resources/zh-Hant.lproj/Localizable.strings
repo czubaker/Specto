@@ -1138,7 +1138,6 @@
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "在 iPhone 上播放";
 "Sign in on iPhone" = "在 iPhone 上登入";
-"Open Specto on your iPhone first." = "請先在 iPhone 上打開 Specto。";
 "Open Specto on your iPhone and sign in. This Watch signs in with it." = "請在 iPhone 上打開 Specto 並登入。這隻手錶會隨之登入。";
 "YouTube asked to sign in again. Open Specto on your iPhone." = "YouTube 要求重新登入。請在 iPhone 上打開 Specto。";
 "Send Sign-In to Apple Watch" = "將登入資訊傳送到 Apple Watch";
@@ -1194,3 +1193,4 @@
 "Couldn't reach YouTube: %@" = "無法連線至 YouTube：%@";
 "YouTube refused the request (HTTP %lld)." = "YouTube 拒絕了請求（HTTP %lld）。";
 "Playback failed: %@" = "播放失敗：%@";
+"Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "無法連線至 iPhone。請將 iPhone 放在附近，在 iPhone 上打開 Specto，然後再試一次。";

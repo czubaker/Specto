@@ -21,7 +21,9 @@ final class WatchPlayer {
         case playing
         case paused
         /// `message` says why, for the person holding the Watch (`message(for:isCharging:)`).
-        case failed(message: String)
+        /// `suggestsPhone` when Play on iPhone is the better way to hear it now
+        /// (`suggestsPhone(after:)`).
+        case failed(message: String, suggestsPhone: Bool)
     }
 
     private(set) var state: State = .idle
@@ -181,7 +183,18 @@ final class WatchPlayer {
         let message = Self.message(for: error, isCharging: Self.isCharging)
         self.logger.error("Watch playback failed: \(message)")
         self.player.replaceCurrentItem(with: nil)
-        self.state = .failed(message: message)
+        self.state = .failed(message: message, suggestsPhone: Self.suggestsPhone(after: error))
+    }
+
+    /// Whether Play on iPhone is the better way to hear the video after `error`. The iPhone plays
+    /// it in YouTube's own player, signed in, so it can play what the Watch gets no stream for,
+    /// and anything else that failed on the Watch's side. A missing audio output is the exception:
+    /// headphones, or taking the Watch off its charger, fix that on the Watch itself.
+    static func suggestsPhone(after error: any Error) -> Bool {
+        if case WatchPlaybackError.noAudioOutput = error {
+            return false
+        }
+        return true
     }
 
     /// Why `error` kept a video from playing, said so that the person can tell what went wrong.

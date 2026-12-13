@@ -1140,7 +1140,6 @@
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Putar di iPhone";
 "Sign in on iPhone" = "Masuk di iPhone";
-"Open Specto on your iPhone first." = "Buka Specto di iPhone terlebih dahulu.";
 "Open Specto on your iPhone and sign in. This Watch signs in with it." = "Buka Specto di iPhone dan masuk. Apple Watch ini ikut masuk.";
 "YouTube asked to sign in again. Open Specto on your iPhone." = "YouTube meminta masuk lagi. Buka Specto di iPhone.";
 "Send Sign-In to Apple Watch" = "Kirim Info Masuk ke Apple Watch";
@@ -1196,3 +1195,4 @@
 "Couldn't reach YouTube: %@" = "Tidak dapat menjangkau YouTube: %@";
 "YouTube refused the request (HTTP %lld)." = "YouTube menolak permintaan (HTTP %lld).";
 "Playback failed: %@" = "Pemutaran gagal: %@";
+"Can't reach your iPhone. Keep it nearby, open Specto on it, and try again." = "Tidak dapat menjangkau iPhone. Letakkan di dekat Anda, buka Specto di iPhone, lalu coba lagi.";
