@@ -3,12 +3,14 @@ import SwiftUI
 // MARK: - NotificationsToolbarItem
 
 /// The bell on Home: a red dot once something arrived since the inbox was last opened, and the
-/// inbox in a sheet. Signed out there is no inbox, and no bell.
+/// inbox in a sheet. Signed out there is no inbox, and no bell. In a window with the Mac's player
+/// bar, every page has the window's bell instead (`iPadWindowToolbar`).
 struct NotificationsToolbarItem: ToolbarContent {
     @Environment(AuthService.self) private var authService
+    @State private var playerBarPlace = PlayerBarPlace.shared
 
     var body: some ToolbarContent {
-        if self.authService.hasPersonalAccount {
+        if self.authService.hasPersonalAccount, !self.playerBarPlace.hasPlayerBar {
             ToolbarItem(placement: .topBarTrailing) {
                 NotificationsBell()
             }
@@ -30,20 +32,9 @@ private struct NotificationsBell: View {
     @State private var isPresented = false
 
     var body: some View {
-        let unseen = self.viewModel?.unseenCount ?? 0
-        Button {
+        NotificationsBellButton(unseen: self.viewModel?.unseenCount ?? 0) {
             self.isPresented = true
-        } label: {
-            Image(systemName: unseen > 0 ? "bell.badge" : "bell")
-                .font(.system(size: 17, weight: .medium))
-                .symbolRenderingMode(unseen > 0 ? .palette : .monochrome)
-                .foregroundStyle(unseen > 0 ? AnyShapeStyle(.red) : AnyShapeStyle(.primary), .primary)
-                .contentTransition(.symbolEffect(.replace))
-                .barControlGlass(isRound: true)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(String(localized: "Notifications"))
-        .accessibilityValue(unseen > 0 ? String(localized: "\(unseen) new") : "")
         // Another account has another inbox. The same account's stays, with its count, when Home
         // comes back to the screen, and is asked about again from there.
         .task(id: self.services.contentGeneration) {
@@ -65,11 +56,35 @@ private struct NotificationsBell: View {
     }
 }
 
+// MARK: - NotificationsBellButton
+
+/// The bell itself: red, with a badge, while something is new.
+struct NotificationsBellButton: View {
+    let unseen: Int
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            self.action()
+        } label: {
+            Image(systemName: self.unseen > 0 ? "bell.badge" : "bell")
+                .font(.system(size: 17, weight: .medium))
+                .symbolRenderingMode(self.unseen > 0 ? .palette : .monochrome)
+                .foregroundStyle(self.unseen > 0 ? AnyShapeStyle(.red) : AnyShapeStyle(.primary), .primary)
+                .contentTransition(.symbolEffect(.replace))
+                .barControlGlass(isRound: true)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(String(localized: "Notifications"))
+        .accessibilityValue(self.unseen > 0 ? String(localized: "\(self.unseen) new") : "")
+    }
+}
+
 // MARK: - NotificationsSheet
 
 /// YouTube's notifications, newest first. Opening the list marks what it shows as seen on this
 /// device; nothing is marked read on YouTube.
-private struct NotificationsSheet: View {
+struct NotificationsSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     let viewModel: YouTubeNotificationsViewModel
