@@ -1051,9 +1051,9 @@ second after the request. Until then the handler was set there, and such a reque
 
 That day, with Specto swiped away on the iPhone and the iPhone locked, one tap on the Watch
 launched Specto in the background. The own player found the stream in 0.6 s, iOS let it take
-the sound, and the Watch said "Playing on your iPhone." a second after the tap. So iOS wakes an
-app the viewer swiped away for WatchConnectivity, and a cold background launch may start a
-sound.
+the sound (the audio session became active and the player played), and the Watch heard
+`playing` about a second after the tap. So iOS wakes an app the viewer swiped away for
+WatchConnectivity, and a cold background launch may start a sound.
 
 The Watch says "Can't reach your iPhone" only when the request didn't go. When the iPhone got it
 but its answer was lost (WatchConnectivity's `messageReplyTimedOut` or `messageReplyFailed`), or
