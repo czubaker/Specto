@@ -232,7 +232,7 @@ enum LoadTrace {
 }
 ```
 
-Workflow: add traces at each phase boundary → rebuild (`Scripts/build-app.sh`)
+Workflow: add traces at each phase boundary → rebuild (`Scripts/build-app.sh debug`)
 → launch fresh, bring frontmost so the view mounts → read the trace → fix what
 the data points at → **re-measure to confirm** → delete the tracer. This is how
 the ~840ms Home "rows-lag" was localized to 8 uncached topic-rail browses

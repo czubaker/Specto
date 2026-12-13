@@ -3,6 +3,16 @@
 
 set -euo pipefail
 
+# The configuration is named every time: a release package has the installed
+# Specto's bundle ID, so launching one by accident takes over its container and
+# signed-in session.
+if [[ $# -lt 1 ]] || ! [[ "$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')" =~ ^(debug|release)$ ]]; then
+  echo "usage: Scripts/build-app.sh debug|release" >&2
+  echo "  debug    com.czubaker.Specto.debug, with its own container" >&2
+  echo "  release  com.czubaker.Specto, the installed app's bundle ID" >&2
+  exit 2
+fi
+
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 
@@ -10,7 +20,7 @@ cd "$ROOT"
 source "$ROOT/version.env"
 
 # Configuration
-CONF=${1:-release}
+CONF=$1
 SIGNING_MODE=${SPECTO_SIGNING:-dev}
 SKIP_MAIN_ASSETS=${SPECTO_SKIP_MAIN_ASSETS:-0}
 APP_NAME="Specto"
