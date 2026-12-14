@@ -188,9 +188,10 @@ extension View {
     /// In a window with the Mac's player bar, the Mac's toolbar items at the trailing end of
     /// this page's bar: the bell, the switch to the other source and the account, on every page,
     /// pushed ones too. The pages' own switch, bell and account picture step aside there
-    /// (`ModeToolbarItem`, `NotificationsToolbarItem`, `AccountToolbarItem`).
-    func iPadWindowToolbar() -> some View {
-        self.modifier(IPadWindowToolbarModifier())
+    /// (`ModeToolbarItem`, `NotificationsToolbarItem`, `AccountToolbarItem`). `tourTab` names the
+    /// tab whose first page this is: the tour points at that bar's controls (`IPadTour`).
+    func iPadWindowToolbar(tourTab: AppTab? = nil) -> some View {
+        self.modifier(IPadWindowToolbarModifier(tourTab: tourTab))
     }
 
     /// Keeps the bell's inbox up to date for the whole window, once, while a window with the
@@ -213,6 +214,8 @@ extension View {
 // MARK: - IPadWindowToolbarModifier
 
 private struct IPadWindowToolbarModifier: ViewModifier {
+    let tourTab: AppTab?
+
     @State private var playerBarPlace = PlayerBarPlace.shared
 
     func body(content: Content) -> some View {
@@ -220,7 +223,7 @@ private struct IPadWindowToolbarModifier: ViewModifier {
         if UIDevice.current.userInterfaceIdiom == .pad {
             content.toolbar {
                 if self.playerBarPlace.hasPlayerBar {
-                    IPadWindowToolbarItems()
+                    IPadWindowToolbarItems(tourTab: self.tourTab)
                 }
             }
             // The Mac's tab bar takes the system's place (`IPadMacTabBar`).
@@ -276,11 +279,14 @@ private struct IPadWatchPageTopBar: ViewModifier {
 private struct IPadWindowToolbarItems: ToolbarContent {
     /// Over the video's page, the page on its way into the player bar, which the bar fades with.
     var pageMorph: MiniPlayerMorph?
+    /// The tab whose first page this bar is on, for the tour (`IPadTour`).
+    var tourTab: AppTab?
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .principal) {
             IPadMacTabBar()
                 .fadesWithWatchPage(self.pageMorph)
+                .iPadTourAnchor(.tabs, onFirstPageOf: self.tourTab)
         }
         // The bar draws the round buttons' glass itself (`toolbarItemBackground`).
         .sharedBackgroundVisibility(.hidden)
@@ -288,7 +294,7 @@ private struct IPadWindowToolbarItems: ToolbarContent {
         // of their own the toolbar set them 20 points apart, as far as from the tabs, and the
         // two ends read as one row (seen on the iPad, 2026-12-14).
         ToolbarItem(placement: .topBarTrailing) {
-            IPadWindowTrailingButtons()
+            IPadWindowTrailingButtons(tourTab: self.tourTab)
                 .fadesWithWatchPage(self.pageMorph)
         }
         .sharedBackgroundVisibility(.hidden)
@@ -311,6 +317,9 @@ private extension View {
 /// The bell, Search, the other source and the account, each a circle of its own glass, as close
 /// together as the Mac's toolbar sets them (`ToolbarSpacer(.fixed)`).
 private struct IPadWindowTrailingButtons: View {
+    /// The tab whose first page this bar is on, for the tour (`IPadTour`).
+    var tourTab: AppTab?
+
     @Environment(AuthService.self) private var authService
     @State private var settings = SettingsManager.shared
 
@@ -324,8 +333,11 @@ private struct IPadWindowTrailingButtons: View {
                 IPadNotificationsBell()
             }
             IPadSearchButton()
+                .iPadTourAnchor(.search, onFirstPageOf: self.tourTab)
             IPadSourceSwitch()
+                .iPadTourAnchor(.sourceSwitch, onFirstPageOf: self.tourTab)
             IPadAccountMenuButton()
+                .iPadTourAnchor(.accountMenu, onFirstPageOf: self.tourTab)
         }
     }
 }
@@ -497,6 +509,8 @@ final class IPadNotificationsInbox {
     static let shared = IPadNotificationsInbox()
 
     private(set) var viewModel: YouTubeNotificationsViewModel?
+    /// A bell's list is open: the tour waits for it (`IPadTour`).
+    var isListOpen = false
     /// The account the inbox was read for, as `AppServices` counts them.
     private var generation: Int?
 
@@ -556,6 +570,16 @@ private struct IPadNotificationsBell: View {
                 }
             }
         }
+        .onChange(of: self.isPresented) { _, isOpen in
+            self.inbox.isListOpen = isOpen
+        }
+        // A bell that goes with its list open (the window narrowed, the source switched) takes
+        // the list with it, and hears no change of its own to say so.
+        .onDisappear {
+            if self.isPresented {
+                self.inbox.isListOpen = false
+            }
+        }
     }
 }
 
@@ -568,6 +592,9 @@ private struct IPadNotificationsBell: View {
     /// Later`, of the source on screen, comma-separated; `Search` opens Search) in the window's
     /// top bar, as a tap does, seven seconds apart, and then the bar's first tab. Each step logs
     /// the tab on screen.
+    ///
+    /// Shorts plays a short at once, and a short played signed in goes into the account's watch
+    /// history: picking it needs the user's OK, each time.
     @MainActor
     enum IPadTabPick {
         static func runIfAsked(router: AppRouter) async {

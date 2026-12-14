@@ -117,6 +117,9 @@ private struct IPadPlayerBarModifier: ViewModifier {
         content.modifier(PlayerBarInsetModifier(isAvailable: self.isShown && self.player.showsMainWindowPlayerBar) {
             YouTubePlayerBar(isDetachedWindow: false)
                 .environment(\.isIPadPlayerBarOnWatchPage, self.onWatchPage)
+                // The tour's step for the bar, as the Mac's bar has it (`IPadTour`): the window's
+                // own bar, not the video page's copy of it.
+                .tourAnchor(.playerBar, arrowEdge: .top, isEnabled: !self.onWatchPage)
                 .onGeometryChange(for: CGFloat.self) { proxy in
                     proxy.frame(in: .global).minY
                 } action: { top in

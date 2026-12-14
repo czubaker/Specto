@@ -65,3 +65,32 @@ The maintainer asked for:
 - UI tests run without the tour (`UITestConfig.isUITestMode`).
 - Toolbar items in an overflow menu (a very narrow window) have no popover. Their steps wait until
   the window is wide enough to show them.
+
+## iPad (2026-12-14)
+
+The iPad app runs the same tour in a window with the Mac's player bar, where the Mac's controls
+are: the source switch, the tabs, Search, the account menu and the player bar. It compiles the
+Mac's `AppTour`, `TourAnchor+View` and `WhatsNewVersionStore`. The Mac's AppKit parts of `AppTour`
+are left out there, and `AppTour.shared` takes the iPad's steps (`IPadTourCatalog` in
+`Sources/SpectoMobile/iPad/IPadTour.swift`).
+
+- **Its own steps.** They are the Mac's where the control does the same. The account menu and
+  the player bar are described in the iPad's words: the iPad has no Guest, and you touch and hold
+  the bar where the Mac right-clicks it. The welcome card is the iPad's own and lists what the iPad
+  has.
+- **Its own revisions.** The planner compares a step's `revision` with the running app's version,
+  and on the iPad that is the mobile app's (`MARKETING_VERSION` in `Config/Mobile.xcconfig`). The
+  iPad's tour starts in 0.1.1, so its steps have no revision. A later change to one of these
+  controls sets its step's revision to the mobile release it ships in.
+- **Everyone with the app sees it once.** An iPad counts as a first launch until its tour has run
+  once: the tour is new there to everyone.
+- **More holds.** The tour waits for a tab's first page. It also waits while the video's page, full
+  screen, a sheet, or the bell's list is up, while something plays, and while the window is
+  narrow. The window's top bar is drawn on every page, so only the selected tab's first page
+  carries the anchors, and one popover opens at a time.
+- **A second between steps.** iPadOS opens no popover from a toolbar item while the one before it
+  there is still closing, and SwiftUI reports the new one as closed, which counted its step as seen.
+  The iPad's `AppTour.shared` waits a second between steps; the Mac's waits 450 ms.
+- **Help → Specto Tour** is in the iPad's menu bar too. It goes back to the tab's first page and
+  starts the tour again.
+

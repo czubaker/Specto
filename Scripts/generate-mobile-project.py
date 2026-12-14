@@ -209,6 +209,11 @@ LOOSE: list[Loose] = [
     Loose(f"{SERVICES}/AddonInstaller.swift", (IOS,)),
     Loose(f"{SERVICES}/AddonArchive.swift", (IOS,)),
     Loose(f"{SERVICES}/URLHandler.swift", (IOS,)),
+    # The Specto tour (ADR-0067), at the controls of the iPad's wide window: the Mac's planner,
+    # progress and step card, with the iPad's own steps (Sources/SpectoMobile/iPad/IPadTour.swift).
+    Loose(f"{SERVICES}/AppTour.swift", (IOS,)),
+    Loose(f"{SERVICES}/WhatsNewVersionStore.swift", (IOS,)),
+    Loose("Sources/Specto/Views/Tour/TourAnchor+View.swift", (IOS,)),
     # The YouTube player: the Mac's web player and its service, as they are. What they need from
     # the app around them (the full screen player, AirPlay, the web view class) is in
     # Sources/SpectoMobile/Player.

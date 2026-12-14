@@ -22,6 +22,12 @@ struct IPadCommands: Commands {
             CommandGroup(after: .toolbar) {
                 IPadGridZoomCommands(router: self.router)
             }
+            // The tour, again, as the Mac's Help menu has it (ADR-0067).
+            CommandGroup(after: .help) {
+                Button(String(localized: "Specto Tour")) {
+                    IPadTour.restart(router: self.router)
+                }
+            }
         }
     }
 

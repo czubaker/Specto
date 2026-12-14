@@ -102,6 +102,13 @@ private struct SearchContent: View {
                 self.activationCount += 1
             }
         }
+        #if DEBUG
+        .task {
+            await SearchOnceCheck.searchIfAsked(self.viewModel, router: self.router) {
+                self.isFieldFocused = false
+            }
+        }
+        #endif
         .onChange(of: self.viewModel.searchHistoryFailureCount) {
             YouTubeVideoActions.shared.showToast(
                 message: String(localized: "Couldn't update YouTube search history."),
@@ -274,6 +281,81 @@ private struct SearchContent: View {
         LoadingMoreFooter(isLoading: self.viewModel.loadingState == .loadingMore)
     }
 }
+
+#if DEBUG
+
+    // MARK: - SearchOnceCheck
+
+    /// `-SpectoSearchOnce <query>`, for checking Search's results on an iPad nobody taps
+    /// (docs/mobile.md): `-SpectoSearchOnceAt <seconds>` after launch (six unless set) opens
+    /// YouTube's Search, which sends that one search, on All with no filter, with the keyboard
+    /// put away, and logs what came back: how many channels, videos and playlists, and YouTube's
+    /// filter groups with how many options each.
+    ///
+    /// A signed-in search goes into the account's search history, and into Specto's recent
+    /// searches on the device: each run needs the user's OK, for that query.
+    @MainActor
+    enum SearchOnceCheck {
+        private static var hasSearched = false
+
+        private static var query: String? {
+            let query = UserDefaults.standard.string(forKey: "SpectoSearchOnce")?.trimmingCharacters(in: .whitespaces)
+            return query?.isEmpty == false ? query : nil
+        }
+
+        static func openSearchIfAsked(router: AppRouter) async {
+            guard self.query != nil else { return }
+            let delay = UserDefaults.standard.double(forKey: "SpectoSearchOnceAt")
+            do {
+                try await Task.sleep(for: .seconds(delay > 0 ? delay : 6))
+            } catch {
+                return
+            }
+            guard !SettingsManager.shared.showsMusic else {
+                DiagnosticsLogger.ui.info("Test run: no search, YouTube Music is on screen")
+                return
+            }
+            router.openSearch(.search)
+        }
+
+        /// Search on screen: the one search of the launch, once the page is up and has taken the
+        /// keyboard, which `putKeyboardAway` then puts away so the results show.
+        static func searchIfAsked(
+            _ viewModel: YouTubeSearchViewModel,
+            router: AppRouter,
+            putKeyboardAway: () -> Void
+        ) async {
+            guard let query = self.query, !self.hasSearched else { return }
+            do {
+                while !router.isShowingSearch(.search) {
+                    try await Task.sleep(for: .milliseconds(500))
+                }
+                try await Task.sleep(for: .seconds(1))
+            } catch {
+                return
+            }
+            guard !self.hasSearched, viewModel.query.isEmpty, viewModel.selectedFilter == .all else { return }
+            self.hasSearched = true
+            putKeyboardAway()
+            viewModel.query = query
+            await viewModel.search()
+            let results = viewModel.results
+            DiagnosticsLogger.ui.info(
+                "Test run: search results: \(results.channels.count) channels, \(results.videos.count) videos, \(results.playlists.count) playlists"
+            )
+            if viewModel.filterGroups.isEmpty {
+                DiagnosticsLogger.ui.info("Test run: search filter groups: none")
+            }
+            for group in viewModel.filterGroups {
+                let selected = group.options.filter(\.isSelected).map(\.label).joined(separator: ", ")
+                DiagnosticsLogger.ui.info(
+                    "Test run: search filter group \(group.title, privacy: .public): \(group.options.count) options, in effect: \(selected.isEmpty ? "none" : selected, privacy: .public)"
+                )
+            }
+        }
+    }
+
+#endif
 
 // MARK: - AccountHistoryKey
 
