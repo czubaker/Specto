@@ -41,8 +41,11 @@ struct SidewaysFullScreen: ViewModifier {
     private func turned(to orientation: UIDeviceOrientation) {
         let fullScreen = YouTubeVideoWindowController.shared
         if orientation.isLandscape {
+            // Only the turn itself opens the video: left by its button with the phone still
+            // sideways, full screen stays closed until the phone has been upright again.
+            let turnedSideways = !self.wasSideways
             self.wasSideways = true
-            if !fullScreen.isFullScreen, self.isOnVideoPage {
+            if turnedSideways, !fullScreen.isFullScreen, self.isOnVideoPage {
                 fullScreen.setFullScreen(true, for: self.player)
             }
         } else if orientation == .portrait {
