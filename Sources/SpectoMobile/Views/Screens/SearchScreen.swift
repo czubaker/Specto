@@ -144,7 +144,7 @@ private struct SearchContent: View {
                 description: Text(String(localized: "Find videos, channels, and playlists."))
             )
             .padding(.top, 60)
-        } else {
+        } else if !entries.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text(String(localized: "Recent searches"))
@@ -176,10 +176,11 @@ private struct SearchContent: View {
                     }
                 }
             }
-            if !account.isEmpty || isLoadingAccount {
-                self.accountHistory(account, isLoading: isLoadingAccount)
-                    .padding(.top, entries.isEmpty ? 0 : 12)
-            }
+        }
+        // Under Specto's own, or alone: the heading of recent searches shows only with some.
+        if !account.isEmpty || isLoadingAccount {
+            self.accountHistory(account, isLoading: isLoadingAccount)
+                .padding(.top, entries.isEmpty ? 0 : 12)
         }
     }
 
