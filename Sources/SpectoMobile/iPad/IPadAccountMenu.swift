@@ -59,7 +59,6 @@ struct IPadAccountMenuButton: View {
     @State private var settings = SettingsManager.shared
     @State private var isSwitchingAccount = false
     @State private var isSigningOut = false
-    @State private var signOutFailed = false
 
     var body: some View {
         if self.authService.hasPersonalAccount {
@@ -72,14 +71,6 @@ struct IPadAccountMenuButton: View {
             }
             .menuIndicator(.hidden)
             .accessibilityLabel(self.accessibilityLabel)
-            .alert(String(localized: "Sign Out Incomplete"), isPresented: self.$signOutFailed) {
-                Button(String(localized: "OK"), role: .cancel) {}
-            } message: {
-                Text(
-                    "Specto could not remove saved sign-in data. Try signing out again before quitting.",
-                    comment: "Sign-out durable storage failure message"
-                )
-            }
         } else {
             AccountBarButton()
         }
@@ -205,14 +196,15 @@ struct IPadAccountMenuButton: View {
     }
 
     /// As Settings signs out, and as the Mac's menu does: at once, with an alert if the saved
-    /// sign-in couldn't be removed.
+    /// sign-in couldn't be removed. The alert is the window's (`iPadSignOutFailureAlert`): this
+    /// menu goes as the account does, before the sign-out has finished.
     private func signOut() {
         guard !self.isSigningOut else { return }
         self.isSigningOut = true
         Task {
             defer { self.isSigningOut = false }
             if await !self.authService.signOut() {
-                self.signOutFailed = true
+                IPadSignOutFailure.shared.isPresented = true
             }
         }
     }
@@ -225,6 +217,41 @@ struct IPadAccountMenuButton: View {
         } else {
             guard let tab = YouTubeNavigationItem.tab(id: id) else { return }
             self.settings.youtubeTabs.setVisible(!self.settings.youtubeTabs.isVisible(tab), for: tab)
+        }
+    }
+}
+
+// MARK: - IPadSignOutFailure
+
+/// Whether the account menu's Sign Out left the saved sign-in behind, for the window's alert.
+@MainActor
+@Observable
+final class IPadSignOutFailure {
+    static let shared = IPadSignOutFailure()
+
+    var isPresented = false
+}
+
+extension View {
+    /// The account menu's "Sign Out Incomplete", as Settings shows it, on the window.
+    func iPadSignOutFailureAlert() -> some View {
+        self.modifier(IPadSignOutFailureAlert())
+    }
+}
+
+// MARK: - IPadSignOutFailureAlert
+
+private struct IPadSignOutFailureAlert: ViewModifier {
+    @State private var failure = IPadSignOutFailure.shared
+
+    func body(content: Content) -> some View {
+        content.alert(String(localized: "Sign Out Incomplete"), isPresented: self.$failure.isPresented) {
+            Button(String(localized: "OK"), role: .cancel) {}
+        } message: {
+            Text(
+                "Specto could not remove saved sign-in data. Try signing out again before quitting.",
+                comment: "Sign-out durable storage failure message"
+            )
         }
     }
 }

@@ -164,6 +164,7 @@ struct RootView: View {
         .iPadNotificationsPolling()
         .iPadWindowWidthTracking()
         .appAppearance()
+        .iPadSignOutFailureAlert()
         #if DEBUG
             .task {
                 await IPadTabTour.runIfAsked(router: self.router, player: self.player)
