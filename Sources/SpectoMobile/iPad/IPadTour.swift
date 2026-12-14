@@ -86,6 +86,9 @@ enum IPadTour {
     /// Help → Specto Tour: the welcome card and every step again, from the first page of the tab
     /// on screen, where the tour shows.
     static func restart(router: AppRouter) {
+        // Only where it shows: the menu offers it in a wide window, and could still be up as
+        // the window narrows.
+        guard PlayerBarPlace.shared.hasPlayerBar else { return }
         router.popToRoot(router.selectedTab)
         AppTour.shared.restart()
     }

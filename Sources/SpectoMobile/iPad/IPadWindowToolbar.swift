@@ -573,6 +573,13 @@ private struct IPadNotificationsBell: View {
         .onChange(of: self.isPresented) { _, isOpen in
             self.inbox.isListOpen = isOpen
         }
+        // A bell that goes with its list open (the window narrowed, the source switched) takes
+        // the list with it, and hears no change of its own to say so.
+        .onDisappear {
+            if self.isPresented {
+                self.inbox.isListOpen = false
+            }
+        }
     }
 }
 
