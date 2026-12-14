@@ -616,6 +616,7 @@ private struct WatchQueue: View {
 /// live chat's, with a chevron that says which way it goes.
 private struct ExpandableText: View {
     @Environment(YouTubePlayerService.self) private var player
+    @Environment(AppRouter.self) private var router
 
     let title: String
     let text: String
@@ -651,7 +652,9 @@ private struct ExpandableText: View {
                     Text(YouTubeLinkedText.attributed(self.text, duration: linkDuration))
                         .font(.subheadline)
                         .textSelection(.enabled)
-                        .youtubeSeekLinks(self.player)
+                        .environment(\.openURL, OpenURLAction { url in
+                            self.open(url)
+                        })
                 } else {
                     Text(self.text)
                         .font(.subheadline)
@@ -690,5 +693,20 @@ private struct ExpandableText: View {
         withAnimation(.snappy) {
             self.isExpanded.toggle()
         }
+    }
+
+    /// A timestamp seeks the video, in whichever player plays it (`MobilePlaybackController`); a
+    /// link to a YouTube video, channel or playlist opens it in the app, as a link from outside
+    /// does (`AppRouter.open(url:)`); any other link leaves for the browser.
+    private func open(_ url: URL) -> OpenURLAction.Result {
+        if let seconds = YouTubeLinkedText.seekSeconds(from: url) {
+            self.player.seek(to: seconds)
+            return .handled
+        }
+        if URLHandler.parse(url) != nil {
+            self.router.open(url: url)
+            return .handled
+        }
+        return .systemAction
     }
 }
