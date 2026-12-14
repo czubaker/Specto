@@ -130410,6 +130410,360 @@
           }
         }
       }
+    },
+    "YouTube Music and YouTube in one app.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music وYouTube في تطبيق واحد."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music і YouTube у адной праграме."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music i YouTube u adnoj prahramie."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music a YouTube v jedné aplikaci."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music und YouTube in einer App."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music y YouTube en una sola app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music et YouTube dans une seule app."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music dan YouTube dalam satu aplikasi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music e YouTube in un’unica app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music と YouTube がひとつのアプリに。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music과 YouTube를 하나의 앱에서."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music en YouTube in één app."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music i YouTube w jednej aplikacji."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music e YouTube numa só app."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music och YouTube i en app."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music ve YouTube tek bir uygulamada."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music і YouTube в одній програмі."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music 和 YouTube，尽在一个应用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music 與 YouTube，盡在一個 App。"
+          }
+        }
+      }
+    },
+    "Sign in, switch accounts, change the look, and customize the player bar from this menu.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجّل الدخول وبدّل الحسابات وغيّر المظهر وخصّص شريط المشغّل من هذه القائمة."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уваходзьце, змяняйце ўліковыя запісы, змяняйце выгляд і наладжвайце панэль прайгравальніка ў гэтым меню."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uvachodźcie, źmianiajcie ŭlikovyja zapisy, źmianiajcie vyhlad i naładžvajcie panel prajhravalnika ŭ hetym mieniu."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V této nabídce se přihlásíte, přepnete účty, změníte vzhled a přizpůsobíte panel přehrávače."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In diesem Menü meldest du dich an, wechselst Accounts, änderst das Erscheinungsbild und passt die Player-Leiste an."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión, cambia de cuenta, cambia el aspecto y personaliza la barra del reproductor desde este menú."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous, changez de compte, modifiez l’apparence et personnalisez la barre du lecteur depuis ce menu."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masuk, ganti akun, ubah tampilan, dan sesuaikan bilah pemutar dari menu ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accedi, cambia account, modifica l’aspetto e personalizza la barra del player da questo menu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このメニューから、サインイン、アカウントの切り替え、外観の変更、プレーヤーバーのカスタマイズができます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 메뉴에서 로그인, 계정 전환, 모양 변경, 플레이어 막대 사용자화를 할 수 있습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in, wissel van account, verander de weergave en pas de spelerbalk aan vanuit dit menu."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W tym menu zalogujesz się, przełączysz konta, zmienisz wygląd i dostosujesz pasek odtwarzacza."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicie sessão, mude de conta, altere o aspeto e personalize a barra do reprodutor neste menu."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logga in, byt konto, ändra utseendet och anpassa spelarfältet i den här menyn."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu menüden oturum açın, hesap değiştirin, görünümü değiştirin ve oynatıcı çubuğunu özelleştirin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У цьому меню можна увійти, змінити обліковий запис, змінити вигляд і налаштувати панель плеєра."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在此菜单中登录、切换账号、更改外观，以及自定义播放栏。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在此選單中登入、切換帳號、更改外觀，以及自訂播放列。"
+          }
+        }
+      }
+    },
+    "Play, pause, and skip here. Touch and hold the bar to choose its buttons, like Share.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّل وأوقف مؤقتًا وتخطَّ من هنا. المس الشريط مع الاستمرار لاختيار أزراره، مثل «مشاركة»."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прайгравайце, стаўце на паўзу і перамыкайце трэкі тут. Націсніце на панэль і ўтрымлівайце, каб выбраць яе кнопкі, напрыклад «Абагуліць»."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prajhravajcie, staŭcie na paŭzu i pieramykajcie treki tut. Naciśnicie na panel i ŭtrymlivajcie, kab vybrać jaje knopki, naprykład «Abahulić»."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přehrávejte, pozastavujte a přeskakujte zde. Podržte prst na panelu a vyberte jeho tlačítka, třeba Sdílet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier wiedergeben, pausieren und überspringen. Halte die Leiste gedrückt, um ihre Tasten auszuwählen, etwa „Teilen“."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reproduce, pausa y salta aquí. Mantén pulsada la barra para elegir sus botones, como Compartir."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lancez, mettez en pause et passez les morceaux ici. Maintenez le doigt sur la barre pour choisir ses boutons, comme Partager."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Putar, jeda, dan lewati di sini. Sentuh dan tahan bilah untuk memilih tombolnya, seperti Bagikan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riproduci, metti in pausa e salta da qui. Tocca e tieni premuta la barra per sceglierne i pulsanti, come Condividi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここで再生、一時停止、スキップができます。バーを長押しすると、「共有」などの表示するボタンを選べます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기에서 재생, 일시 정지, 건너뛰기를 할 수 있습니다. 막대를 길게 누르면 공유 같은 버튼을 고를 수 있습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspelen, pauzeren en overslaan doe je hier. Houd de balk ingedrukt om de knoppen te kiezen, zoals Deel."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odtwarzaj, wstrzymuj i przewijaj tutaj. Dotknij paska i przytrzymaj, aby wybrać jego przyciski, na przykład Udostępnij."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reproduza, pause e salte faixas aqui. Mantenha o dedo na barra para escolher os seus botões, como Partilhar."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spela, pausa och hoppa över här. Håll fingret på fältet för att välja dess knappar, som Dela."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buradan oynatın, duraklatın ve atlayın. Paylaş gibi düğmelerini seçmek için çubuğa dokunup basılı tutun."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відтворюйте, призупиняйте й перемикайте тут. Торкніться панелі й утримуйте, щоб вибрати її кнопки, як-от «Поділитися»."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在这里播放、暂停和跳过。按住播放栏可选择其按钮（如“分享”）。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在這裡播放、暫停和略過。按住播放列可選擇其按鈕（如「分享」）。"
+          }
+        }
+      }
     }
   },
   "version": "1.1"
