@@ -56,6 +56,9 @@ video out to the floating window and, 250 ms later, made that window full screen
     visibility, once hidden in full screen, didn't bring it back. AppKit puts the toolbar back as it
     was when a full screen transition started, so `YouTubeFullView` sets it again when the
     transition ends.
+  - It changes the toolbar only then, never during a transition. A double click on a playing video
+    used to hide the toolbar as the window started going into full screen. After that, the toolbar
+    came back blurred every time: its tab titles and symbols, not its glass.
 - **Leaving.** `Esc` leaves full screen, unless a text field has focus. So do the full view button,
   `F`, a double click, the green button and the View menu. Picture in Picture and leaving the watch
   page keep the window full screen, with the usual page. `Esc` or the button pressed while the

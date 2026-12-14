@@ -173,8 +173,15 @@ final class YouTubeFullView {
     /// Shows or hides the window's toolbar for full view. AppKit's own
     /// switch: SwiftUI's toolbar visibility, once hidden in a full screen
     /// window, didn't bring the toolbar back.
+    ///
+    /// Not while the window goes into or out of full screen, when AppKit
+    /// moves the toolbar into the window it keeps for it at the top of the
+    /// screen. A toolbar hidden during that move, as when a double click on a
+    /// playing video opened full view, came back blurred every time after:
+    /// its tab titles and symbols, not its glass. `settle(_:)` applies it
+    /// once the window is there.
     private func applyToolbarVisibility() {
-        guard let toolbar = self.window?.toolbar else { return }
+        guard let toolbar = self.window?.toolbar, !self.isInTransition else { return }
         let hides = Self.hidesToolbar(
             isActive: self.isActive,
             isRevealed: self.isToolbarRevealed,
