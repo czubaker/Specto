@@ -3,8 +3,8 @@ import SwiftUI
 // MARK: - IPadAccountMenu
 
 /// The Mac's account menu (`AccountMenuContent`) as a window with the Mac's player bar offers it.
-/// The iPad has no Guest library, one Google account and no Move Library; it has no grid zoom
-/// yet, and doesn't follow Customize Watch Page. Everything else is the Mac's.
+/// The iPad has no Guest library, one Google account and no Move Library, and doesn't follow
+/// Customize Watch Page. Everything else is the Mac's.
 enum IPadAccountMenu {
     /// `entries` without what the iPad leaves out, and without the dividers that leaves at an end
     /// or doubled.
@@ -38,10 +38,11 @@ enum IPadAccountMenu {
 
     private static func isOffered(_ action: AccountMenuAction) -> Bool {
         switch action {
-        case .guestMode, .addProfile, .switchProfile, .moveLibrary, .zoomIn, .zoomOut, .customizeWatchPage:
+        case .guestMode, .addProfile, .switchProfile, .moveLibrary, .customizeWatchPage:
             false
         case .signIn, .retryAccounts, .switchAccount, .signOut, .settings, .toggleTab, .openTab, .customizeTabs,
-             .appearance, .refresh, .commandBar, .newPlaylist, .customizePlayerBar, .findLyrics, .searchLyricsAgain:
+             .appearance, .refresh, .zoomIn, .zoomOut, .commandBar, .newPlaylist, .customizePlayerBar, .findLyrics,
+             .searchLyricsAgain:
             true
         }
     }
@@ -106,6 +107,8 @@ struct IPadAccountMenuButton: View {
             source: self.source,
             tabs: self.tabs,
             appearance: self.settings.appearance,
+            canZoomIn: IPadGridZoom.shared.canZoomIn(router: self.router),
+            canZoomOut: IPadGridZoom.shared.canZoomOut(router: self.router),
             canRefresh: true
         )
     }
@@ -169,15 +172,27 @@ struct IPadAccountMenuButton: View {
             PlayerBarCustomization.shared.present(for: self.source, page: .tabs)
         case let .appearance(appearance):
             self.settings.appearance = appearance
-        case .refresh:
-            PageRefreshRequests.shared.request()
+        case .refresh, .zoomIn, .zoomOut:
+            Self.performPageAction(action)
         case .customizePlayerBar:
             // The iPad's bar is YouTube's (`IPadPlayerBar`).
             PlayerBarCustomization.shared.present(for: .video)
-        case .guestMode, .addProfile, .switchProfile, .moveLibrary, .zoomIn, .zoomOut, .customizeWatchPage,
+        case .guestMode, .addProfile, .switchProfile, .moveLibrary, .customizeWatchPage,
              .commandBar, .newPlaylist, .findLyrics, .searchLyricsAgain:
             // Not offered on the iPad (`IPadAccountMenu`), or off in its state.
             break
+        }
+    }
+
+    /// Refresh and the grid zoom, for the page on screen.
+    private static func performPageAction(_ action: AccountMenuAction) {
+        switch action {
+        case .zoomIn:
+            YouTubeGridZoom.zoomIn()
+        case .zoomOut:
+            YouTubeGridZoom.zoomOut()
+        default:
+            PageRefreshRequests.shared.request()
         }
     }
 

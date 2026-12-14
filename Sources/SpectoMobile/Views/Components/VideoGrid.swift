@@ -3,13 +3,16 @@ import SwiftUI
 // MARK: - VideoGrid
 
 /// Videos in a grid that is one column on an iPhone held upright and more on anything wider.
-/// Asks for the next page when its last videos scroll into view.
+/// Asks for the next page when its last videos scroll into view. In a window with the Mac's
+/// player bar its cards are the Mac's size, zoomed as the Mac's are (`IPadGridZoom`).
 struct VideoGrid: View {
     let videos: [YouTubeVideo]
     var loadMore: (() async -> Void)?
     /// Sends "Not interested" and the like for one of the videos, where the page can take it
     /// away. After `loadMore`, which is the one a trailing closure means.
     var sendFeedback: ((YouTubeFeedbackAction, YouTubeVideo) -> Void)?
+    /// Follows the grid zoom. Search's results don't, as on the Mac.
+    var zooms = true
 
     /// How many videos from the end start loading the next page.
     private static let prefetchDistance = 4
@@ -17,9 +20,26 @@ struct VideoGrid: View {
     /// The list's last video when its next page was asked for: one of the last cards sets it
     /// as it comes into sight, and the grid's task does the asking.
     @State private var askedAfter: String?
+    @State private var playerBarPlace = PlayerBarPlace.shared
+    @State private var settings = SettingsManager.shared
+    /// This grid, among those on screen that zoom.
+    @State private var zoomID = UUID()
+
+    /// The Mac's columns in a window with the Mac's player bar.
+    private var hasMacGrid: Bool {
+        self.playerBarPlace.hasPlayerBar
+    }
+
+    private var zoom: Double {
+        self.zooms ? self.settings.youtubeGridZoom : YouTubeGridZoom.standard
+    }
+
+    private var columns: [GridItem] {
+        self.hasMacGrid ? YouTubeGridZoom.columns(zoom: self.zoom) : Self.columns
+    }
 
     var body: some View {
-        LazyVGrid(columns: Self.columns, alignment: .leading, spacing: 24) {
+        LazyVGrid(columns: self.columns, alignment: .leading, spacing: 24) {
             ForEach(Array(self.videos.enumerated()), id: \.element.id) { index, video in
                 FeedVideoCard(video: video, sendFeedback: self.sendFeedback.map { send in { send($0, video) } })
                     .task {
@@ -30,6 +50,29 @@ struct VideoGrid: View {
             }
         }
         .padding(.horizontal, 16)
+        .modifier(IPadGridPinch(isEnabled: self.zooms && self.hasMacGrid && !self.settings.showsMusic))
+        .onAppear {
+            if self.zooms {
+                IPadGridZoom.shared.gridAppeared(self.zoomID)
+            }
+        }
+        .onDisappear {
+            IPadGridZoom.shared.gridDisappeared(self.zoomID)
+        }
+        #if DEBUG
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { width in
+            guard IPadGridZoomCheck.tracesGrid, self.hasMacGrid else { return }
+            DiagnosticsLogger.ui.info(
+                "Test run: grid \(Int(width), privacy: .public) wide, zoom \(self.zoom, privacy: .public), \(Self.columnCount(width: width - 32, columns: self.columns), privacy: .public) columns"
+            )
+        }
+        .onChange(of: self.zoom) { _, zoom in
+            guard IPadGridZoomCheck.tracesGrid, self.hasMacGrid else { return }
+            DiagnosticsLogger.ui.info("Test run: grid zoom \(zoom, privacy: .public)")
+        }
+        #endif
         // The grid's task, and not the card's. A fast flick takes the card that asked off the
         // screen while the page is still on its way; asked in the card's task, the request went
         // with the card, and the list stood at its end until a card came back into sight. This
@@ -50,6 +93,15 @@ struct VideoGrid: View {
     }
 
     private static let columns = [GridItem(.adaptive(minimum: 300, maximum: 520), spacing: 16, alignment: .top)]
+
+    #if DEBUG
+        /// How many columns an adaptive grid fits in `width`, as SwiftUI counts them.
+        private static func columnCount(width: CGFloat, columns: [GridItem]) -> Int {
+            guard let column = columns.first, case let .adaptive(minimum, _) = column.size else { return columns.count }
+            let spacing = column.spacing ?? 8
+            return max(1, Int((width + spacing) / (minimum + spacing)))
+        }
+    #endif
 }
 
 // MARK: - VideoShelf
@@ -59,6 +111,14 @@ struct VideoShelf: View {
     let title: String
     let videos: [YouTubeVideo]
     var sendFeedback: ((YouTubeFeedbackAction, YouTubeVideo) -> Void)?
+
+    @State private var playerBarPlace = PlayerBarPlace.shared
+    @State private var settings = SettingsManager.shared
+
+    /// The Mac's rail cards, zoomed with its grids, in a window with the Mac's player bar.
+    private var cardWidth: CGFloat {
+        self.playerBarPlace.hasPlayerBar ? YouTubeGridZoom.railCardWidth(zoom: self.settings.youtubeGridZoom) : 250
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -73,7 +133,7 @@ struct VideoShelf: View {
                             sendFeedback: self.sendFeedback.map { send in { send($0, video) } },
                             keepsCaptionHeight: true
                         )
-                        .frame(width: 250)
+                        .frame(width: self.cardWidth)
                     }
                 }
                 .padding(.horizontal, 16)

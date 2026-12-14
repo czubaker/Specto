@@ -148,6 +148,14 @@ struct WatchScreen: View {
         self.viewModel?.data.videoTitle ?? self.video.title
     }
 
+    /// In a window with the Mac's player bar, the description's timestamps seek the video
+    /// (`YouTubeLinkedText`): up to the video's length while it's the one playing, none
+    /// otherwise. Nil elsewhere, where the description is plain text.
+    private var descriptionLinkDuration: TimeInterval? {
+        guard self.playerBarPlace.hasPlayerBar else { return nil }
+        return self.isCurrent ? self.player.duration : 0
+    }
+
     /// Whether the player is on this page's video (and not on one a newer page started).
     private var isCurrent: Bool {
         self.player.currentVideo?.videoId == self.video.videoId
@@ -270,7 +278,11 @@ struct WatchScreen: View {
                     .transition(.opacity)
                 }
                 if let description = viewModel.data.descriptionText, !description.isEmpty {
-                    ExpandableText(title: String(localized: "Description"), text: description)
+                    ExpandableText(
+                        title: String(localized: "Description"),
+                        text: description,
+                        linkDuration: self.descriptionLinkDuration
+                    )
                 }
                 if isWide {
                     WatchComments(viewModel: viewModel)
@@ -603,8 +615,14 @@ private struct WatchQueue: View {
 /// A long text that shows its first lines until it is tapped: a card like the comments' and the
 /// live chat's, with a chevron that says which way it goes.
 private struct ExpandableText: View {
+    @Environment(YouTubePlayerService.self) private var player
+    @Environment(AppRouter.self) private var router
+
     let title: String
     let text: String
+    /// Unfolded, its links open and its timestamps up to this many seconds seek the video. Nil
+    /// shows plain text.
+    var linkDuration: TimeInterval?
 
     @State private var isExpanded = false
 
@@ -630,9 +648,18 @@ private struct ExpandableText: View {
             .buttonStyle(.plain)
             .accessibilityHint(self.isExpanded ? String(localized: "Show Less") : String(localized: "Show More"))
             if self.isExpanded {
-                Text(self.text)
-                    .font(.subheadline)
-                    .textSelection(.enabled)
+                if let linkDuration = self.linkDuration {
+                    Text(YouTubeLinkedText.attributed(self.text, duration: linkDuration))
+                        .font(.subheadline)
+                        .textSelection(.enabled)
+                        .environment(\.openURL, OpenURLAction { url in
+                            self.open(url)
+                        })
+                } else {
+                    Text(self.text)
+                        .font(.subheadline)
+                        .textSelection(.enabled)
+                }
             } else {
                 Text(self.preview)
                     .font(.subheadline)
@@ -666,5 +693,20 @@ private struct ExpandableText: View {
         withAnimation(.snappy) {
             self.isExpanded.toggle()
         }
+    }
+
+    /// A timestamp seeks the video, in whichever player plays it (`MobilePlaybackController`); a
+    /// link to a YouTube video, channel or playlist opens it in the app, as a link from outside
+    /// does (`AppRouter.open(url:)`); any other link leaves for the browser.
+    private func open(_ url: URL) -> OpenURLAction.Result {
+        if let seconds = YouTubeLinkedText.seekSeconds(from: url) {
+            self.player.seek(to: seconds)
+            return .handled
+        }
+        if URLHandler.parse(url) != nil {
+            self.router.open(url: url)
+            return .handled
+        }
+        return .systemAction
     }
 }

@@ -222,28 +222,40 @@ struct VideoCaption: View {
 
 // MARK: - VideoMenuItems
 
-/// What a long press on a video offers.
+/// What a long press on a video offers. In a window with the Mac's player bar it also offers
+/// what the Mac's card menu does (`YouTubeVideoContextMenu`): Play Next and Add to Queue with
+/// nothing playing, where they play the video, as long as it isn't a short; Add to Playlist,
+/// with a checkmark on the playlists that hold it; and Report on YouTube.
 struct VideoMenuItems: View {
     @Environment(AppRouter.self) private var router
     @Environment(YouTubePlayerService.self) private var player
     @Environment(AuthService.self) private var authService
+    @Environment(\.openURL) private var openURL
+    @State private var playerBarPlace = PlayerBarPlace.shared
 
     let video: YouTubeVideo
     var sendFeedback: ((YouTubeFeedbackAction) -> Void)?
     var removal: VideoRemoval?
 
+    private var hasMacMenu: Bool {
+        self.playerBarPlace.hasPlayerBar
+    }
+
     var body: some View {
-        if self.player.currentVideo != nil {
+        if self.hasMacMenu ? !self.video.isShort : self.player.currentVideo != nil {
             Button(String(localized: "Play Next"), systemImage: "text.line.first.and.arrowtriangle.forward") {
-                self.player.playNext(self.video)
+                self.queue(next: true)
             }
             Button(String(localized: "Add to Queue"), systemImage: "text.line.last.and.arrowtriangle.forward") {
-                self.player.addToQueue(self.video)
+                self.queue(next: false)
             }
         }
         if self.authService.hasPersonalAccount {
             Button(String(localized: "Add to Watch Later"), systemImage: "clock") {
                 Task { await YouTubeVideoActions.shared.saveToWatchLater(self.video) }
+            }
+            if self.hasMacMenu {
+                VideoAddToPlaylistMenu(video: self.video, player: self.player)
             }
         }
         if let channelId = self.video.channelId {
@@ -270,12 +282,55 @@ struct VideoMenuItems: View {
                     UIPasteboard.general.url = url
                     HapticService.toggle()
                 }
+                // YouTube's report form needs the signed-in web session, which the API client
+                // doesn't hold, so reports go through the site, as on the Mac.
+                if self.hasMacMenu {
+                    Button(String(localized: "Report on YouTube…"), systemImage: "flag") {
+                        self.openURL(url)
+                    }
+                }
             }
         }
         if let removal = self.removal {
             Section {
                 Button(removal.title, systemImage: "minus.circle", role: .destructive, action: removal.action)
             }
+        }
+    }
+
+    /// Queues the video, or, with nothing playing, plays it, as the Mac's menu does.
+    private func queue(next: Bool) {
+        guard self.player.currentVideo != nil else {
+            self.router.open(video: self.video)
+            return
+        }
+        if next {
+            self.player.playNext(self.video)
+        } else {
+            self.player.addToQueue(self.video)
+        }
+    }
+}
+
+// MARK: - VideoAddToPlaylistMenu
+
+/// Watch Later and the account's playlists, as the Mac's card menu lists them
+/// (`YouTubePlaylistMembershipItems`): those that hold the video are checked, and picking one
+/// takes it out. Loaded as the menu is built: a menu that is open doesn't take a late load.
+private struct VideoAddToPlaylistMenu: View {
+    let video: YouTubeVideo
+    let player: YouTubePlayerService
+
+    @State private var membership = YouTubePlaylistMembership()
+
+    var body: some View {
+        Menu {
+            YouTubePlaylistMembershipItems(video: self.video, membership: self.membership, player: self.player)
+        } label: {
+            Label(String(localized: "Add to Playlist"), systemImage: "text.badge.plus")
+        }
+        .task {
+            await self.membership.load(for: self.video, player: self.player)
         }
     }
 }

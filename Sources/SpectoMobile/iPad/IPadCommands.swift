@@ -19,6 +19,9 @@ struct IPadCommands: Commands {
             CommandGroup(replacing: .sidebar) {
                 self.navigationItems
             }
+            CommandGroup(after: .toolbar) {
+                IPadGridZoomCommands(router: self.router)
+            }
         }
     }
 

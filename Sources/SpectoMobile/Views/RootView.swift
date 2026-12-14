@@ -166,6 +166,8 @@ struct RootView: View {
         .appAppearance()
         .iPadSignOutFailureAlert()
         .iPadYouTubeRefreshShortcut()
+        // ⌘= zooms in too, as on the Mac.
+        .youtubeGridZoomEqualsShortcut(isEnabled: IPadGridZoom.shared.canZoomIn(router: self.router))
         #if DEBUG
             .task {
                 await IPadTabTour.runIfAsked(router: self.router, player: self.player)
@@ -181,6 +183,9 @@ struct RootView: View {
             }
             .task {
                 await IPadTabPick.runIfAsked(router: self.router)
+            }
+            .task {
+                await IPadGridZoomCheck.runIfAsked(router: self.router)
             }
         #endif
             .onChange(of: self.router.isWatchPagePresented, initial: true) { _, isUp in
