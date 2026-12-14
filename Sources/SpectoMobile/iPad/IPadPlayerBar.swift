@@ -19,6 +19,14 @@ final class PlayerBarPlace {
         YouTubePlayerBarPlace.leaveBehavior(hasPlayerBar: self.hasPlayerBar)
     }
 
+    /// Whether this window's player bar has `item`, so a video's page leaves that button to the
+    /// bar. Never without the bar: a window narrowed out of it gets the page's buttons back.
+    func shows(_ item: YouTubePlayerBarItem) -> Bool {
+        self.hasPlayerBar
+            && !YouTubePlayerBar.leftOutOnIPad.contains(item)
+            && SettingsManager.shared.youtubePlayerBar.isOnBar(item)
+    }
+
     static func hasPlayerBar(idiom: UIUserInterfaceIdiom, horizontalSizeClass: UserInterfaceSizeClass?) -> Bool {
         YouTubePlayerBarPlace.hasPlayerBar(isPad: idiom == .pad, isRegularWidth: horizontalSizeClass == .regular)
     }

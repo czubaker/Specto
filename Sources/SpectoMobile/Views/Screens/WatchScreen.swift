@@ -296,9 +296,12 @@ private struct AutoplayToggle: View {
 private struct WatchChannelRow: View {
     @Environment(AppRouter.self) private var router
     @Environment(AuthService.self) private var authService
+    @Environment(YouTubePlayerService.self) private var player
 
     let video: YouTubeVideo
     let viewModel: YouTubeWatchViewModel
+
+    @State private var playerBarPlace = PlayerBarPlace.shared
 
     var body: some View {
         let channel = self.viewModel.data.channel
@@ -341,12 +344,21 @@ private struct WatchChannelRow: View {
             }
             .buttonStyle(.plain)
             Spacer(minLength: 8)
-            if self.authService.hasPersonalAccount, channel != nil {
+            if self.authService.hasPersonalAccount, channel != nil, !self.isSubscribeOnBar {
                 SubscribeButton(isSubscribed: self.viewModel.isSubscribed) {
                     await self.viewModel.toggleSubscribed()
                 }
+                .transition(.opacity)
             }
         }
+        .animation(.snappy(duration: 0.25), value: self.isSubscribeOnBar)
+    }
+
+    /// The window's player bar has Subscribe while it plays this page's video, so the page
+    /// leaves it to the bar (`PlayerBarPlace.shows`).
+    private var isSubscribeOnBar: Bool {
+        self.player.currentVideo?.videoId == self.video.videoId
+            && (self.playerBarPlace.shows(.subscribe) || self.playerBarPlace.shows(.subscribeIcon))
     }
 }
 

@@ -5,7 +5,8 @@ import SwiftUI
 /// What can be done with the video, as symbols without words on two pieces of glass that
 /// together are as wide as the page's cards: Like and Dislike on one, and on the other Share,
 /// Watch Later, Add to Playlist, Lyrics, and the music player's page. A symbol that is on is
-/// filled and takes the app's color.
+/// filled and takes the app's color. In a window with the Mac's player bar, a button the bar has
+/// is left to it (`PlayerBarPlace.shows`).
 ///
 /// A circle of glass for each symbol was tried first (2026-12-10): on the phone they stood as
 /// small dots with wide gaps between them, and the row ended short of the page's edge.
@@ -16,6 +17,7 @@ struct WatchActions: View {
     let video: YouTubeVideo
     let isCurrent: Bool
 
+    @State private var playerBarPlace = PlayerBarPlace.shared
     @State private var showsPlaylists = false
     @State private var showsLyrics = false
 
@@ -32,7 +34,7 @@ struct WatchActions: View {
     var body: some View {
         GlassEffectContainer(spacing: 8) {
             HStack(spacing: 10) {
-                if self.canChangeAccount {
+                if self.showsLike || self.showsDislike {
                     self.rating
                         .transition(.opacity)
                 }
@@ -44,6 +46,7 @@ struct WatchActions: View {
         // Larger text makes the symbols larger, up to where seven of them still fit a small phone.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .animation(.snappy(duration: 0.25), value: self.canChangeAccount)
+        .animation(.snappy(duration: 0.25), value: self.leftToBar)
         .sheet(isPresented: self.$showsPlaylists) {
             AddToPlaylistSheet(video: self.video)
                 .presentationDetents([.medium, .large])
@@ -59,6 +62,33 @@ struct WatchActions: View {
         self.authService.hasPersonalAccount && self.isCurrent
     }
 
+    /// The page's buttons the window's player bar has, while the bar plays this page's video.
+    private var leftToBar: Set<YouTubePlayerBarItem> {
+        guard self.isCurrent else { return [] }
+        let items: [YouTubePlayerBarItem] = [.like, .dislike, .share, .watchLater, .saveToPlaylist]
+        return Set(items.filter { self.playerBarPlace.shows($0) })
+    }
+
+    private var showsLike: Bool {
+        self.canChangeAccount && !self.leftToBar.contains(.like)
+    }
+
+    private var showsDislike: Bool {
+        self.canChangeAccount && !self.leftToBar.contains(.dislike)
+    }
+
+    private var showsShare: Bool {
+        self.video.shareURL != nil && !self.leftToBar.contains(.share)
+    }
+
+    private var showsWatchLater: Bool {
+        self.canChangeAccount && !self.leftToBar.contains(.watchLater)
+    }
+
+    private var showsAddToPlaylist: Bool {
+        self.authService.hasPersonalAccount && !self.leftToBar.contains(.saveToPlaylist)
+    }
+
     private var hasLyrics: Bool {
         // A live video has no lyrics to follow.
         self.isCurrent && !self.video.isLive
@@ -66,7 +96,7 @@ struct WatchActions: View {
 
     /// How many symbols the second piece of glass holds.
     private var otherCount: Int {
-        [self.video.shareURL != nil, self.canChangeAccount, self.authService.hasPersonalAccount, self.hasLyrics, true]
+        [self.showsShare, self.showsWatchLater, self.showsAddToPlaylist, self.hasLyrics, true]
             .count(where: \.self)
     }
 
@@ -74,29 +104,43 @@ struct WatchActions: View {
     private var rating: some View {
         let rating = self.player.currentRating
         return HStack(spacing: 0) {
-            Button {
-                Task { await self.player.toggleLike() }
-            } label: {
-                WatchActionSymbol(systemImage: rating == .like ? "hand.thumbsup.fill" : "hand.thumbsup", isOn: rating == .like)
+            if self.showsLike {
+                self.likeButton(rating: rating)
             }
-            .accessibilityLabel(String(localized: "Like"))
-            .accessibilityAddTraits(rating == .like ? .isSelected : [])
-            Rectangle()
-                .fill(.separator)
-                .frame(width: 1, height: 20)
-                .accessibilityHidden(true)
-            Button {
-                Task { await self.player.toggleDislike() }
-            } label: {
-                WatchActionSymbol(
-                    systemImage: rating == .dislike ? "hand.thumbsdown.fill" : "hand.thumbsdown",
-                    isOn: rating == .dislike
-                )
+            if self.showsLike, self.showsDislike {
+                Rectangle()
+                    .fill(.separator)
+                    .frame(width: 1, height: 20)
+                    .accessibilityHidden(true)
             }
-            .accessibilityLabel(String(localized: "Dislike"))
-            .accessibilityAddTraits(rating == .dislike ? .isSelected : [])
+            if self.showsDislike {
+                self.dislikeButton(rating: rating)
+            }
         }
         .glassEffect(.regular, in: .capsule)
+    }
+
+    private func likeButton(rating: YouTubeRating) -> some View {
+        Button {
+            Task { await self.player.toggleLike() }
+        } label: {
+            WatchActionSymbol(systemImage: rating == .like ? "hand.thumbsup.fill" : "hand.thumbsup", isOn: rating == .like)
+        }
+        .accessibilityLabel(String(localized: "Like"))
+        .accessibilityAddTraits(rating == .like ? .isSelected : [])
+    }
+
+    private func dislikeButton(rating: YouTubeRating) -> some View {
+        Button {
+            Task { await self.player.toggleDislike() }
+        } label: {
+            WatchActionSymbol(
+                systemImage: rating == .dislike ? "hand.thumbsdown.fill" : "hand.thumbsdown",
+                isOn: rating == .dislike
+            )
+        }
+        .accessibilityLabel(String(localized: "Dislike"))
+        .accessibilityAddTraits(rating == .dislike ? .isSelected : [])
     }
 
     /// Everything but the rating, each symbol with the same share of the glass. With four
@@ -105,13 +149,13 @@ struct WatchActions: View {
     private var others: some View {
         let fills = self.otherCount >= Self.fillsFrom
         return HStack(spacing: 0) {
-            if let url = self.video.shareURL {
+            if self.showsShare, let url = self.video.shareURL {
                 ShareLink(item: url) {
                     WatchActionSymbol(systemImage: "square.and.arrow.up", fills: fills)
                 }
                 .accessibilityLabel(String(localized: "Share"))
             }
-            if self.canChangeAccount {
+            if self.showsWatchLater {
                 let isSaved = self.player.isInWatchLater
                 Button {
                     Task { await self.player.toggleWatchLater() }
@@ -125,7 +169,7 @@ struct WatchActions: View {
                 .accessibilityLabel(String(localized: "Watch Later"))
                 .accessibilityAddTraits(isSaved ? .isSelected : [])
             }
-            if self.authService.hasPersonalAccount {
+            if self.showsAddToPlaylist {
                 Button {
                     self.showsPlaylists = true
                 } label: {

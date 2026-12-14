@@ -216,9 +216,18 @@ Picture in Picture, captions, and the gear's choices the bar has. What the bar d
 over the video, and full screen, a compact window and the iPhone keep every control. The
 Minimize button, a swipe down and the taps on the video stay too.
 
+The page's own buttons do the same (`PlayerBarPlace.shows`): Like, Dislike, Share, Watch Later,
+Add to Playlist and Subscribe leave the page while the bar has them and plays the page's video,
+and come back as the bar loses them, whether the user takes them off it or the window narrows out
+of the bar. Lyrics and the music player's page stay, since the bar has neither. A compact window
+and the iPhone keep every button.
+
 Its items are the Mac's, with the iPad's own where the Mac's need a window or a pointer:
 
-- **Share** opens the system share sheet (`ShareLink`) where the Mac opens its share picker.
+- **Share** opens the system share sheet (`ShareLink`) where the Mac opens its share picker. It
+  is on the iPad's standard bar, after Watch Later, where the Mac's leaves it to Customize. A bar
+  saved before then gets it once, at that place, and keeps it off if the user takes it off again
+  (`SettingsManager.addShareToSavedPlayerBarOnce`).
 - **AirPlay** opens what the button over the video opens: WebKit's picker for the web player,
   the system's route button, under the bar's icon, for the own player. The gear can't hold it.
 - **Picture in Picture** is the system's, in whichever player plays the video

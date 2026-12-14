@@ -113,6 +113,17 @@ extension SettingsManager {
     nonisolated static func isOn(_ key: String, in defaults: UserDefaults, unlessStored fallback: Bool) -> Bool {
         defaults.object(forKey: key) == nil ? fallback : defaults.bool(forKey: key)
     }
+
+    /// Share came to the iPad's standard player bar after its bar could be customized, and a
+    /// saved bar doesn't take new standard items: one saved without it gets it once, where the
+    /// standard bar has it (placed as items from the Mac's old toolbar are). Taken off the bar
+    /// again, it stays off.
+    func addShareToSavedPlayerBarOnce(in defaults: UserDefaults = .standard) {
+        guard !defaults.bool(forKey: MobileSettings.Keys.playerBarShareAdded) else { return }
+        defaults.set(true, forKey: MobileSettings.Keys.playerBarShareAdded)
+        guard !self.youtubePlayerBar.contains(.share) else { return }
+        self.youtubePlayerBar.restoreItemsFromToolbar([.share])
+    }
 }
 
 // MARK: - MobileSettings
@@ -137,6 +148,8 @@ final class MobileSettings {
         static let homeParts = "settings.mobile.youtube.home.parts"
         static let hiddenHomeParts = "settings.mobile.youtube.home.hiddenParts"
         static let homeCategoriesAsButtons = "settings.mobile.youtube.home.categoriesAsButtons"
+        /// Share was put on a player bar saved without it (`addShareToSavedPlayerBarOnce`).
+        static let playerBarShareAdded = "settings.mobile.playerBar.youtube.shareAdded"
     }
 
     static let defaultDockItemNames = ["subscriptions", "watchLater"]
