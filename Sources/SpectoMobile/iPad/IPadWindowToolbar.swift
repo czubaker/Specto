@@ -19,15 +19,21 @@ enum IPadWindowTabs {
         }
     }
 
-    /// The tabs before Search, for YouTube Music or for YouTube, shown and hidden. Never empty.
+    /// The tabs before Search, for YouTube Music or for YouTube: the ones the bar shows, in its
+    /// order, then the hidden ones, so the first is the bar's first, where a tab that goes gives
+    /// way to (`AppRouter.show(tabs:)`). Never empty.
     static func items(showsMusic: Bool) -> [Item] {
         let settings = SettingsManager.shared
         if showsMusic {
-            return settings.musicTabs.order.map { item in
+            let layout = settings.musicTabs
+            let tabs = layout.visibleTabs + layout.order.filter { !layout.isVisible($0) }
+            return tabs.map { item in
                 Item(tab: AppTab(music: item), title: item.displayName, systemImage: item.icon)
             }
         }
-        return settings.youtubeTabs.order.map { item in
+        let layout = settings.youtubeTabs
+        let tabs = layout.visibleTabs + layout.order.filter { !layout.isVisible($0) }
+        return tabs.map { item in
             Item(tab: AppTab(youtube: item), title: item.displayName, systemImage: item.icon)
         }
     }

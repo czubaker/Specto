@@ -22,7 +22,7 @@ struct RefreshableScrollView<Content: View>: View {
     @State private var requests = PageRefreshRequests.shared
     /// Between appearing and disappearing: the tab on screen, with no page pushed over it.
     @State private var isOnScreen = false
-    @State private var isRefreshing = false
+    @State private var isPulling = false
 
     init(refresh: @escaping @MainActor () async -> Void, @ViewBuilder content: () -> Content) {
         self.refresh = refresh
@@ -35,15 +35,18 @@ struct RefreshableScrollView<Content: View>: View {
         }
         .refreshable {
             // One refresh at a time: a pull while Refresh runs doesn't start another.
-            guard !self.isRefreshing else { return }
-            self.isRefreshing = true
+            let requests = PageRefreshRequests.shared
+            guard !self.isPulling, !requests.isRequestedRefreshRunning else { return }
+            self.isPulling = true
+            requests.runningPulls += 1
             self.hold.begin()
             // A refresh that changes what the page's owner draws has this view made anew, and
             // that cancels the task the pull runs in, with the requests in it. The refresh has
             // a task of its own.
             await Task { await self.refresh() }.value
             self.hold.end()
-            self.isRefreshing = false
+            requests.runningPulls -= 1
+            self.isPulling = false
         }
         .onAppear {
             self.isOnScreen = true
@@ -52,14 +55,16 @@ struct RefreshableScrollView<Content: View>: View {
             self.isOnScreen = false
         }
         .onChange(of: self.requests.count) {
-            guard self.isOnScreen, !self.isRefreshing else { return }
-            self.isRefreshing = true
+            // A request comes only while no refresh runs (`PageRefreshRequests.request`).
+            let requests = PageRefreshRequests.shared
+            guard self.isOnScreen, !requests.isRequestedRefreshRunning else { return }
+            requests.isRequestedRefreshRunning = true
             #if DEBUG
                 DiagnosticsLogger.ui.info("Test run: the page on screen refreshes")
             #endif
             Task {
                 await self.refresh()
-                self.isRefreshing = false
+                requests.isRequestedRefreshRunning = false
             }
         }
     }
