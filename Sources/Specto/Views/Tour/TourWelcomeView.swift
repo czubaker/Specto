@@ -92,13 +92,13 @@ struct TourWelcomeView: View {
     /// YouTube Music and YouTube side by side, with the switch between them.
     private var sources: some View {
         HStack(spacing: 12) {
-            self.sourceTile(symbol: "music.note", title: String(localized: "YouTube Music"))
-            Image(systemName: "arrow.left.arrow.right")
+            self.sourceTile(symbol: AppSource.music.icon, title: String(localized: "YouTube Music"))
+            Image(systemName: AppSource.switchSymbol)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .symbolEffect(.pulse, options: .repeating, isActive: !self.reduceMotion)
                 .accessibilityHidden(true)
-            self.sourceTile(symbol: "play.rectangle.fill", title: String(localized: "YouTube"))
+            self.sourceTile(symbol: AppSource.video.icon, title: String(localized: "YouTube"))
         }
         .accessibilityElement(children: .combine)
     }

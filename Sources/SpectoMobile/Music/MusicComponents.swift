@@ -296,9 +296,10 @@ struct MusicPlayButtons: View {
 
 // MARK: - ModeToolbarItem
 
-/// The switch between YouTube and YouTube Music, at the top of every first-level screen. It
-/// shows which of the two is on screen; a tap goes to the other. In a window with the Mac's
-/// player bar, every page has the Mac's source button instead (`iPadWindowToolbar`).
+/// The switch between YouTube and YouTube Music, at the top of every first-level screen: the
+/// switch's two arrows (`AppSource.switchSymbol`), as on the Mac and the iPad, beside the name of
+/// the one on screen; a tap goes to the other. In a window with the Mac's player bar, every page
+/// has the Mac's source button instead (`iPadWindowToolbar`).
 struct ModeToolbarItem: ToolbarContent {
     @Environment(AppRouter.self) private var router
 
@@ -325,8 +326,7 @@ struct ModeToolbarItem: ToolbarContent {
                 // as the symbol alone, pushed into a corner of the glass (seen on an iPhone,
                 // 2026-12-10), whatever style it asked for.
                 HStack(spacing: 6) {
-                    Image(systemName: self.settings.showsMusic ? "music.note" : "play.rectangle.fill")
-                        .contentTransition(.symbolEffect(.replace))
+                    Image(systemName: AppSource.switchSymbol)
                     Text(self.settings.showsMusic ? String(localized: "Music") : String(localized: "YouTube"))
                         .lineLimit(1)
                 }

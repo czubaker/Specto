@@ -28,7 +28,9 @@ enum AppSource: String, CaseIterable, Identifiable {
         }
     }
 
-    /// SF Symbol shown on the toolbar's button to this source.
+    /// The symbol that names this source: its Settings pane and its tile on
+    /// the tour's welcome card. The control that switches between the two
+    /// draws ``switchSymbol`` instead, whichever source is on screen.
     var icon: String {
         switch self {
         case .music:
@@ -37,6 +39,11 @@ enum AppSource: String, CaseIterable, Identifiable {
             "play.rectangle.fill"
         }
     }
+
+    /// The symbol of the switch between YouTube Music and YouTube, the same
+    /// from either side: one arrow left and one right, as the tour draws it.
+    /// The Mac's and the iPad's toolbar button and the iPhone's top bar.
+    static let switchSymbol = "arrow.left.arrow.right"
 }
 
 // MARK: - AppMode

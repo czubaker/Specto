@@ -57,12 +57,15 @@ struct AppTourTests {
     }
 
     /// The catalog as 1.8.0 through 1.9.0 shipped it: the player bar's step at
-    /// 1.8.0, before Share in the YouTube Music bar moved it to 1.10.0.
+    /// 1.8.0, before Share in the YouTube Music bar moved it to 1.10.0, and the
+    /// source switch's unchanged, before its two arrows.
     private static var catalogBefore1100: [TourStep] {
         TourCatalog.steps.map { step in
             var step = step
-            if step.anchor == .playerBar {
-                step.revision = "1.8.0"
+            switch step.anchor {
+            case .playerBar: step.revision = "1.8.0"
+            case .sourceSwitch: step.revision = nil
+            default: break
             }
             return step
         }
@@ -239,24 +242,30 @@ struct AppTourTests {
         #expect(later.pending == [TourEntry(anchor: .channelFilters, changedIn: "1.8.1")])
     }
 
-    @Test("An update from 1.9.0 shows the player bar again, for Share in the YouTube Music bar")
-    func updateFrom190ShowsPlayerBarShare() {
+    @Test("An update from 1.9.0 shows the source switch's two arrows, and the player bar again for Share in the YouTube Music bar")
+    func updateFrom190ShowsSourceSwitchAndPlayerBarShare() {
         let plan = TourPlanner.plan(
             current: "1.10.0",
             history: .init(lastVersion: "1.9.0"),
             steps: TourCatalog.steps
         )
         #expect(!plan.showsWelcome)
-        #expect(plan.pending == [TourEntry(anchor: .playerBar, changedIn: "1.10.0")])
+        #expect(plan.pending == [
+            TourEntry(anchor: .sourceSwitch, changedIn: "1.10.0"),
+            TourEntry(anchor: .playerBar, changedIn: "1.10.0"),
+        ])
+        // The step points at the button with the button's own symbol.
+        #expect(TourCatalog.step(for: .sourceSwitch)?.symbol == AppSource.switchSymbol)
         let playerBar = TourCatalog.step(for: .playerBar)
         #expect(playerBar?.message.contains("like Share") == true)
         // It still says what 1.8.0 brought, for someone coming from before it.
         #expect(playerBar?.message.contains("volume slider") == true)
         #expect(playerBar?.message.contains("Save to Playlist starts with Watch Later") == true)
 
-        // Someone on 1.8.0 sees the player bar once, with the channel filters.
+        // Someone on 1.8.0 sees both once, with the channel filters.
         let fromOlder = TourPlanner.plan(current: "1.10.0", history: .init(lastVersion: "1.8.0"), steps: TourCatalog.steps)
         #expect(fromOlder.pending == [
+            TourEntry(anchor: .sourceSwitch, changedIn: "1.10.0"),
             TourEntry(anchor: .playerBar, changedIn: "1.10.0"),
             TourEntry(anchor: .channelFilters, changedIn: "1.8.1"),
         ])
