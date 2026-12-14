@@ -149,6 +149,14 @@ struct WatchScreen: View {
     }
 
     /// Whether the player is on this page's video (and not on one a newer page started).
+    /// In a window with the Mac's player bar, the description's links open and its timestamps
+    /// seek the video, as on the Mac (`YouTubeLinkedText`): up to the video's length while it's
+    /// the one playing, none otherwise. Nil elsewhere, where the description is plain text.
+    private var descriptionLinkDuration: TimeInterval? {
+        guard self.playerBarPlace.hasPlayerBar else { return nil }
+        return self.isCurrent ? self.player.duration : 0
+    }
+
     private var isCurrent: Bool {
         self.player.currentVideo?.videoId == self.video.videoId
     }
@@ -270,7 +278,11 @@ struct WatchScreen: View {
                     .transition(.opacity)
                 }
                 if let description = viewModel.data.descriptionText, !description.isEmpty {
-                    ExpandableText(title: String(localized: "Description"), text: description)
+                    ExpandableText(
+                        title: String(localized: "Description"),
+                        text: description,
+                        linkDuration: self.descriptionLinkDuration
+                    )
                 }
                 if isWide {
                     WatchComments(viewModel: viewModel)
@@ -603,8 +615,13 @@ private struct WatchQueue: View {
 /// A long text that shows its first lines until it is tapped: a card like the comments' and the
 /// live chat's, with a chevron that says which way it goes.
 private struct ExpandableText: View {
+    @Environment(YouTubePlayerService.self) private var player
+
     let title: String
     let text: String
+    /// Unfolded, its links open and its timestamps up to this many seconds seek the video. Nil
+    /// shows plain text.
+    var linkDuration: TimeInterval?
 
     @State private var isExpanded = false
 
@@ -630,9 +647,16 @@ private struct ExpandableText: View {
             .buttonStyle(.plain)
             .accessibilityHint(self.isExpanded ? String(localized: "Show Less") : String(localized: "Show More"))
             if self.isExpanded {
-                Text(self.text)
-                    .font(.subheadline)
-                    .textSelection(.enabled)
+                if let linkDuration = self.linkDuration {
+                    Text(YouTubeLinkedText.attributed(self.text, duration: linkDuration))
+                        .font(.subheadline)
+                        .textSelection(.enabled)
+                        .youtubeSeekLinks(self.player)
+                } else {
+                    Text(self.text)
+                        .font(.subheadline)
+                        .textSelection(.enabled)
+                }
             } else {
                 Text(self.preview)
                     .font(.subheadline)

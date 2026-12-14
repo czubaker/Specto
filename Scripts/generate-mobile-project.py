@@ -183,10 +183,12 @@ LOOSE: list[Loose] = [
     # and shares only the language list.
     Loose(f"{SERVICES}/SettingsManager.swift", (IOS,)),
     Loose(f"{SERVICES}/SettingsManager+ContentLanguage.swift", BOTH),
-    # The types of YouTube settings, and what YouTube's grid zoom asks of the page on screen.
+    # The types of YouTube settings, what YouTube's grid zoom asks of the page on screen, and the
+    # links and seeking timestamps of a description, which the iPad's wide window shows.
     Loose(f"{YOUTUBE_VIEWS}/AmbientBackdropStyle.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeDarkTheme.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeGridZoom.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/YouTubeLinkedText.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubePageRefresh.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeViewModelStore.swift", (IOS,)),
     # The cookie-to-request-header half of the cookie store, which has no WebKit in it. The iPhone

@@ -22,6 +22,7 @@
 		422E2D3B82E39AA933FD265E /* AmbientBackdropStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B8EDDA7887CA41D6B2C407 /* AmbientBackdropStyle.swift */; };
 		AECC531B877149BF6C43C04F /* YouTubeDarkTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DF29FD20481A9A47974A2C1 /* YouTubeDarkTheme.swift */; };
 		01F332FF48C8ED42644386F7 /* YouTubeGridZoom.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F730DC90196E310C61D2C2A /* YouTubeGridZoom.swift */; };
+		C309C3077C5131A67F84ECD5 /* YouTubeLinkedText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A3FD6D2840A4026EEAA97F9 /* YouTubeLinkedText.swift */; };
 		9A85A1533716F1D2CB62B577 /* YouTubePageRefresh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56E00EAB48EAD582A49739CD /* YouTubePageRefresh.swift */; };
 		375C36B9EFE3313042530C8D /* YouTubeViewModelStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00249B54C91340174C10E936 /* YouTubeViewModelStore.swift */; };
 		2A8304AE24D8DCD92834CA83 /* WebKitManager+AuthMaterial.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDB0791AF7EAC6050F84A1A3 /* WebKitManager+AuthMaterial.swift */; };
@@ -156,6 +157,7 @@
 		04B8EDDA7887CA41D6B2C407 /* AmbientBackdropStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AmbientBackdropStyle.swift; path = Sources/Specto/Views/YouTube/AmbientBackdropStyle.swift; sourceTree = SOURCE_ROOT; };
 		7DF29FD20481A9A47974A2C1 /* YouTubeDarkTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeDarkTheme.swift; path = Sources/Specto/Views/YouTube/YouTubeDarkTheme.swift; sourceTree = SOURCE_ROOT; };
 		4F730DC90196E310C61D2C2A /* YouTubeGridZoom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeGridZoom.swift; path = Sources/Specto/Views/YouTube/YouTubeGridZoom.swift; sourceTree = SOURCE_ROOT; };
+		1A3FD6D2840A4026EEAA97F9 /* YouTubeLinkedText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeLinkedText.swift; path = Sources/Specto/Views/YouTube/YouTubeLinkedText.swift; sourceTree = SOURCE_ROOT; };
 		56E00EAB48EAD582A49739CD /* YouTubePageRefresh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubePageRefresh.swift; path = Sources/Specto/Views/YouTube/YouTubePageRefresh.swift; sourceTree = SOURCE_ROOT; };
 		00249B54C91340174C10E936 /* YouTubeViewModelStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeViewModelStore.swift; path = Sources/Specto/Views/YouTube/YouTubeViewModelStore.swift; sourceTree = SOURCE_ROOT; };
 		BDB0791AF7EAC6050F84A1A3 /* WebKitManager+AuthMaterial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "WebKitManager+AuthMaterial.swift"; path = "Sources/Specto/Services/WebKit/WebKitManager+AuthMaterial.swift"; sourceTree = SOURCE_ROOT; };
@@ -512,6 +514,7 @@
 				04B8EDDA7887CA41D6B2C407 /* AmbientBackdropStyle.swift */,
 				7DF29FD20481A9A47974A2C1 /* YouTubeDarkTheme.swift */,
 				4F730DC90196E310C61D2C2A /* YouTubeGridZoom.swift */,
+				1A3FD6D2840A4026EEAA97F9 /* YouTubeLinkedText.swift */,
 				56E00EAB48EAD582A49739CD /* YouTubePageRefresh.swift */,
 				00249B54C91340174C10E936 /* YouTubeViewModelStore.swift */,
 				BDB0791AF7EAC6050F84A1A3 /* WebKitManager+AuthMaterial.swift */,
@@ -759,6 +762,7 @@
 				422E2D3B82E39AA933FD265E /* AmbientBackdropStyle.swift in Sources */,
 				AECC531B877149BF6C43C04F /* YouTubeDarkTheme.swift in Sources */,
 				01F332FF48C8ED42644386F7 /* YouTubeGridZoom.swift in Sources */,
+				C309C3077C5131A67F84ECD5 /* YouTubeLinkedText.swift in Sources */,
 				9A85A1533716F1D2CB62B577 /* YouTubePageRefresh.swift in Sources */,
 				375C36B9EFE3313042530C8D /* YouTubeViewModelStore.swift in Sources */,
 				A91D1EBD4AC270CDC593F8C4 /* Protocols.swift in Sources */,
