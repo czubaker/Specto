@@ -288,8 +288,11 @@ final class AppTour {
     #if os(macOS)
         static let shared = AppTour()
     #else
-        /// The iPad's steps, at its own controls (`IPadTourCatalog`).
-        static let shared = AppTour(steps: { IPadTourCatalog.steps })
+        /// The iPad's steps, at its own controls (`IPadTourCatalog`), a second apart: iPadOS
+        /// opens no popover from a toolbar item while the one before it there is still going,
+        /// and SwiftUI then reports the new one closed, which counted its step as seen (seen on
+        /// the iPad, 2026-12-14, Search then the account).
+        static let shared = AppTour(presentationDelay: .seconds(1), steps: { IPadTourCatalog.steps })
     #endif
 
     /// Whether the welcome card is up.

@@ -363,10 +363,18 @@ private struct IPadTourWelcome: View {
             return seconds > 0 ? seconds : nil
         }
 
-        /// Before the launch's planning: the tour as if it never ran here.
+        /// Before the launch's planning: the tour as if it never ran here, or with
+        /// `-SpectoTourCheckStep <anchor>` only that step to show, with no welcome card.
         static func resetIfAsked() {
             guard self.seconds != nil else { return }
             self.forget()
+            if let name = UserDefaults.standard.string(forKey: "SpectoTourCheckStep"),
+               let anchor = TourAnchor(rawValue: name)
+            {
+                let store = TourProgressStore()
+                store.lastVersion = .current()
+                store.pending = [TourEntry(anchor: anchor)]
+            }
         }
 
         static func runIfAsked() async {

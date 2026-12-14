@@ -88,6 +88,9 @@ are left out there, and `AppTour.shared` takes the iPad's steps (`IPadTourCatalo
   screen, a sheet, or the bell's list is up, while something plays, and while the window is
   narrow. The window's top bar is drawn on every page, so only the selected tab's first page
   carries the anchors, and one popover opens at a time.
+- **A second between steps.** iPadOS opens no popover from a toolbar item while the one before it
+  there is still closing, and SwiftUI reports the new one as closed, which counted its step as seen.
+  The iPad's `AppTour.shared` waits a second between steps; the Mac's waits 450 ms.
 - **Help → Specto Tour** is in the iPad's menu bar too. It goes back to the tab's first page and
   starts the tour again.
 
