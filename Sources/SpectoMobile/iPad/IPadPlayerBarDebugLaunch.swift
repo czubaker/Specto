@@ -22,6 +22,10 @@
     /// - `-SpectoTabFromPage <seconds>` picks Subscriptions in the top bar, as a tap on it over the
     ///   video's page does.
     ///
+    /// - `-SpectoLiveTrace <seconds>` follows a live stream: every second it logs which player has
+    ///   it, the bar's position and length, and the own player's place in the stream; at
+    ///   `seconds` it does what a tap on the bar's Live does, and follows for twenty more.
+    ///
     /// Each step logs where the video is and whether it plays. Putting the page away and taking
     /// the video back also log the next three seconds, every 0.15 s.
     ///
@@ -107,6 +111,11 @@
                     PlayerBarCustomization.shared.isPresented = false
                 })
             }
+            if let seconds = Self.times(defaults, "SpectoLiveTrace").first {
+                steps.append(Step(seconds: 0, name: "live trace") {
+                    Task { await Self.traceLive(player, tapLiveAt: seconds) }
+                })
+            }
             guard !steps.isEmpty else { return }
 
             // Each wait ends the run if the view's task is cancelled: a step must never fire early.
@@ -148,6 +157,36 @@
             Test run: after \(name, privacy: .public), \(String(describing: player.surfaceLocation), privacy: .public): \
             \(samples.joined(separator: ", "), privacy: .public)
             """)
+        }
+
+        /// A line in the log for a run with one of these arguments, and nothing without: where
+        /// the page's way up and down is worth following (`AppRouter`, `WatchPageDrag`).
+        static func note(_ text: @autoclosure () -> String) {
+            let defaults = UserDefaults.standard
+            guard defaults.string(forKey: "SpectoReturnToPage") != nil || defaults.string(forKey: "SpectoPutAway") != nil
+            else { return }
+            let line = text()
+            DiagnosticsLogger.player.info("Test run: \(line, privacy: .public)")
+        }
+
+        /// One line a second about a live stream, with the Live tap at `tapLiveAt`.
+        private static func traceLive(_ player: YouTubePlayerService, tapLiveAt: Double) async {
+            let total = Int(tapLiveAt) + 20
+            for second in 0 ... total {
+                if second == Int(tapLiveAt) {
+                    DiagnosticsLogger.player.info("Test run: live tap, seek to \(player.duration, privacy: .public)")
+                    player.seek(to: player.duration)
+                }
+                let controller = MobilePlaybackController.shared
+                let own = controller.engine == .own ? NativeVideoPlayer.shared.liveTrace : "web"
+                DiagnosticsLogger.player.info("""
+                Test run: live \(second, privacy: .public)s: \(String(describing: controller.engine), privacy: .public), \
+                bar \(player.progress, privacy: .public) of \(player.duration, privacy: .public), \
+                seekable \(player.isLiveSeekable, privacy: .public), playing \(player.isPlaying, privacy: .public), \
+                loading \(player.isPlaybackLoading, privacy: .public); own \(own, privacy: .public)
+                """)
+                guard await (try? Task.sleep(for: .seconds(1))) != nil else { return }
+            }
         }
 
         private struct Step {

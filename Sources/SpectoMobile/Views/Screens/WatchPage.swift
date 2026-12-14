@@ -201,6 +201,9 @@ final class WatchPageDrag {
     func arrive() {
         guard self.isAwaitingVideo else { return }
         self.isAwaitingVideo = false
+        #if DEBUG
+            IPadPlayerBarDebugLaunch.note("page arrives: landing \(self.isLanding), progress \(self.progress)")
+        #endif
         guard !self.isLanding else {
             self.isArriving = false
             return
@@ -210,6 +213,9 @@ final class WatchPageDrag {
             self.progress = 0
         } completion: {
             self.isArriving = false
+            #if DEBUG
+                IPadPlayerBarDebugLaunch.note("page arrived")
+            #endif
         }
     }
 
