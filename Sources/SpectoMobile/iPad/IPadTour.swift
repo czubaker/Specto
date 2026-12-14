@@ -231,7 +231,9 @@ private struct IPadTourWelcome: View {
     private var features: [Feature] {
         [
             Feature(symbol: "quote.bubble", title: String(localized: "Lyrics")),
-            Feature(symbol: "pip", title: String(localized: "Picture in Picture")),
+            // Chapters, not Picture in Picture: three tiles to a row cut that name short
+            // (seen on the iPad, 2026-12-14).
+            Feature(symbol: "list.bullet.rectangle", title: String(localized: "Chapters")),
             Feature(symbol: "airplayaudio", title: String(localized: "AirPlay")),
             Feature(symbol: "list.bullet", title: String(localized: "Queue")),
             Feature(symbol: "text.bubble", title: String(localized: "Comments")),
