@@ -266,6 +266,23 @@ window less the wider of the bar's two ends, on both sides. Tabs that don't fit 
 menu. A compact window and the iPhone keep the system's tab bar and the iPad's own tabs: Home, the
 two places Settings fills, and Search.
 
+A tab the tab bar shows doesn't name its first page again in large type, as the Mac's pages don't:
+the bar already says where the window is (`IPadWindowTabs.leavesTitleToBar`). The page keeps its
+title, shown inline, where the tab bar stands in for it, so the Back button's menu, VoiceOver and
+the app switcher still read it. (`toolbar(removing: .title)` takes the tab bar away instead, as it
+holds the title's place.) The first page pushed on such a tab asks for the large title it had over
+it before (`IPadPushedPageTitle`), since a page that doesn't say otherwise takes the page under
+it's way. A page that asks for an inline title of its own keeps it, and every deeper page is as it
+was. A first page that asks for an inline title itself (Watch Later, Shorts, most of YouTube
+Music's) had no large title to leave, so the page pushed on it is as it was too
+(`IPadWindowTabScreen.asksForInlineTitle`). A tab only the account menu opens, and every page of a
+compact window, keep their large titles. A tab under the bar's More menu leaves its title too, as on
+the Mac: UIKit doesn't draw a large title asked for while its page is on screen (turned to portrait,
+the iPad put History under More and asked for its title, and none came), so the rule can't follow the
+window's width. Both pages always ask for a mode, never none, so a tab moved into or out of the bar
+doesn't make the page anew: with none, UIKit is told "always" for a stack's first page and
+"automatic" for a pushed one, so those are what they ask for when the rule doesn't apply.
+
 Every page of the window, pushed ones too, ends its bar with the Mac's trailing items: the
 bell (YouTube with an account), Search (as the Mac's: it opens Search with the keyboard up, as ⌘F
 does on the Mac, shows Search again over a page opened from it, and on Search goes back to the tab
@@ -1001,6 +1018,7 @@ Debug builds read these launch arguments (`MobileDebugLaunch`), for runs where n
 | `-SpectoReturnToPage <seconds>` | Takes the video back to its page, as a tap on the player bar's video does. |
 | `-SpectoCustomizePlayerBar YES` | Opens Customize Player Bar at launch, with no video needed (iPad, wide window). |
 | `-SpectoCustomizeTabs YES` | Opens it on its Tabs page instead. |
+| `-SpectoTitleCheck <seconds>` | That long after launch, and that long apart, opens Home, pushes Explore on it, pushes Settings on it and Explore over Settings, opens Explore as a tab the bar hides, opens Watch Later and pushes Explore on it, goes back to Home, then narrows the window and widens it again. At each step it logs the titles of the stack on screen, the large-title mode each asks UIKit for, and what the Back button's menu offers (iPad, wide window). In YouTube Music: Home, New Releases and Home again. Nothing plays. |
 | `-SpectoCommandCheck <seconds>` | That long after launch, does what the View menu's Back, Forward, ⌘1–⌘3 and ⌘F do, without a keyboard, that long apart, logging where each leaves the window, and logs each time the menu bar's commands are made, with or without the Mac's menus (iPad, wide window, YouTube). |
 | `-SpectoRefreshCheck <seconds>` | That long after launch, sends the account menu's Refresh on the source's home, on a page pushed over it, and under the Customize sheet, that long apart, logging whether it was sent and each page that refreshed (iPad, wide window). |
 | `-SpectoOpenBarMenu <seconds>:<n>[,…]` | Opens the player bar's `n`th menu from the right (1 is the rightmost) that long after the video starts, as a tap on it does, and closes it six seconds later (iPad, wide window). |
