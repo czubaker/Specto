@@ -55,6 +55,49 @@ struct PlayerBarIconButton<Icon: View>: View {
     }
 }
 
+// MARK: - PlayerBarShareButton
+
+/// Shares a link from the player bar, the song's or the video's: the Mac's share picker, with
+/// Copy Link first, or the iPad's share sheet. Dimmed with nothing to share.
+struct PlayerBarShareButton: View {
+    let url: URL?
+
+    var body: some View {
+        #if os(macOS)
+            PlayerBarIconButton(
+                action: {
+                    guard let url = self.url else { return }
+                    ShareContextMenu.showSharePicker(for: url)
+                },
+                accessibilityLabel: String(localized: "Share"),
+                icon: { self.icon }
+            )
+            .disabled(self.url == nil)
+        #else
+            if let url = self.url {
+                ShareLink(item: url) {
+                    self.icon
+                        .frame(width: 28, height: 28)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "Share"))
+            } else {
+                PlayerBarIconButton(action: {}, accessibilityLabel: String(localized: "Share"), icon: { self.icon })
+                    .disabled(true)
+            }
+        #endif
+    }
+
+    private var icon: some View {
+        Image(systemName: "square.and.arrow.up")
+            .font(.system(size: 15, weight: .regular))
+            .frame(width: 16, height: 16)
+            .offset(y: -1)
+            .foregroundStyle(.primary)
+    }
+}
+
 // MARK: - PlayerBarIconButtonMetrics
 
 private enum PlayerBarIconButtonMetrics {

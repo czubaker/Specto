@@ -15,6 +15,8 @@ enum MusicPlayerBarItem: String, PlayerBarItemKind {
     case songInfo
     case like
     case dislike
+    /// The song's YouTube Music link: the share picker, with Copy Link first.
+    case share
     case mixTracks
     case airPlay
     case shuffle
@@ -39,6 +41,7 @@ enum MusicPlayerBarItem: String, PlayerBarItemKind {
         case .songInfo: String(localized: "Title and Artist")
         case .like: String(localized: "Like")
         case .dislike: String(localized: "Dislike")
+        case .share: String(localized: "Share")
         case .mixTracks: String(localized: "Mix tracks")
         case .airPlay: String(localized: "AirPlay")
         case .shuffle: String(localized: "Shuffle")
@@ -64,6 +67,7 @@ enum MusicPlayerBarItem: String, PlayerBarItemKind {
         case .songInfo: "music.note"
         case .like: "hand.thumbsup"
         case .dislike: "hand.thumbsdown"
+        case .share: "square.and.arrow.up"
         case .mixTracks: "list.number"
         case .airPlay: "airplayaudio"
         case .shuffle: "shuffle"
@@ -105,7 +109,7 @@ enum MusicPlayerBarItem: String, PlayerBarItemKind {
     var category: PlayerBarItemCategory {
         switch self {
         case .artwork, .songInfo: .nowPlaying
-        case .like, .dislike: .library
+        case .like, .dislike, .share: .library
         case .mixTracks, .airPlay, .shuffle, .previous, .playPause, .next, .repeatMode, .volume, .volumeSlider, .sleepTimer:
             .playback
         case .lyrics, .queue, .video, .miniPlayer: .panels

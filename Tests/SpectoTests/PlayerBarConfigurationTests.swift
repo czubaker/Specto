@@ -114,11 +114,11 @@ struct PlayerBarConfigurationTests {
     @Test("The palette offers what's not placed, and spaces always")
     func paletteItems() {
         let layout = Music.standard
-        #expect(layout.paletteItems == [.volumeSlider, .sleepTimer, .space, .flexibleSpace])
+        #expect(layout.paletteItems == [.share, .volumeSlider, .sleepTimer, .space, .flexibleSpace])
 
         var trimmed = layout
         trimmed.remove(from: .trailing, at: 3)
-        #expect(trimmed.paletteItems == [.volumeSlider, .miniPlayer, .sleepTimer, .space, .flexibleSpace])
+        #expect(trimmed.paletteItems == [.share, .volumeSlider, .miniPlayer, .sleepTimer, .space, .flexibleSpace])
     }
 
     @Test("A layout survives encoding, and unknown items from other versions are dropped")
@@ -160,6 +160,24 @@ struct PlayerBarConfigurationTests {
         let addedToYouTubeBar = youTube.add(.volumeSlider, to: .center)
         #expect(addedToYouTubeBar)
         #expect(youTube.items(in: .center) == [.skipBack, .playPause, .skipForward, .volume, .volumeSlider])
+    }
+
+    @Test("The Music bar offers Share like YouTube's, without adding it to anyone's bar")
+    func musicShareInPalette() {
+        let barAreas: Set<PlayerBarArea> = [.leading, .center, .trailing]
+        #expect(Music.standard.paletteItems.contains(.share))
+        #expect(!Music.standard.contains(.share))
+        #expect(MusicPlayerBarItem.share.allowedAreas == barAreas)
+        #expect(!MusicPlayerBarItem.share.isRepeatable)
+        #expect(MusicPlayerBarItem.share.category == YouTubePlayerBarItem.share.category)
+        #expect(MusicPlayerBarItem.share.title == YouTubePlayerBarItem.share.title)
+        #expect(MusicPlayerBarItem.share.systemImage == YouTubePlayerBarItem.share.systemImage)
+
+        var music = Music.standard
+        let added = music.add(.share, to: .trailing, at: 0)
+        #expect(added)
+        #expect(music.items(in: .trailing).first == .share)
+        #expect(!music.paletteItems.contains(.share))
     }
 
     @Test("Only the Volume Slider is a slider, and it's a playback control")
