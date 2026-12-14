@@ -24,8 +24,9 @@ Playback shortcuts are source-aware where both sources implement an equivalent a
 
 On iPad, a window with the Mac's player bar has some of these commands in the menu
 bar, with the same keys: Play/Pause, Next, Previous and, in YouTube Music, Repeat;
-and Back, Forward, Refresh, `⌘1`–`⌘3`, the source switch and Search from Navigation
-below. It has no other shortcuts ([docs/mobile.md](mobile.md)).
+Back, Forward, Refresh, `⌘1`–`⌘3`, the source switch and Search from Navigation
+below; and YouTube's grid zoom, `⌘+` / `⌘=`, `⌘−` and Actual Size, where a pinch on
+a grid zooms too. It has no other shortcuts ([docs/mobile.md](mobile.md)).
 
 ## Navigation
 

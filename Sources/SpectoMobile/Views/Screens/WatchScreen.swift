@@ -148,15 +148,15 @@ struct WatchScreen: View {
         self.viewModel?.data.videoTitle ?? self.video.title
     }
 
-    /// Whether the player is on this page's video (and not on one a newer page started).
-    /// In a window with the Mac's player bar, the description's links open and its timestamps
-    /// seek the video, as on the Mac (`YouTubeLinkedText`): up to the video's length while it's
-    /// the one playing, none otherwise. Nil elsewhere, where the description is plain text.
+    /// In a window with the Mac's player bar, the description's timestamps seek the video
+    /// (`YouTubeLinkedText`): up to the video's length while it's the one playing, none
+    /// otherwise. Nil elsewhere, where the description is plain text.
     private var descriptionLinkDuration: TimeInterval? {
         guard self.playerBarPlace.hasPlayerBar else { return nil }
         return self.isCurrent ? self.player.duration : 0
     }
 
+    /// Whether the player is on this page's video (and not on one a newer page started).
     private var isCurrent: Bool {
         self.player.currentVideo?.videoId == self.video.videoId
     }

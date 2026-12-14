@@ -46,14 +46,21 @@ final class IPadGridZoom {
 struct IPadGridPinch: ViewModifier {
     let isEnabled: Bool
 
-    /// The pinch's size at its last step.
+    /// The pinch's size at its last step, 1 between pinches.
     @State private var lastStep: CGFloat = 1
+    /// A pinch is on. SwiftUI puts it back when the pinch ends and when it's cancelled (the
+    /// system takes the touches, the window narrows), where `onEnded` isn't called: a step
+    /// left from a cancelled pinch made the next one zoom before the fingers moved.
+    @GestureState private var isPinching = false
 
     private static let step: CGFloat = 1.25
 
     func body(content: Content) -> some View {
         content.simultaneousGesture(
             MagnifyGesture()
+                .updating(self.$isPinching) { _, isPinching, _ in
+                    isPinching = true
+                }
                 .onChanged { value in
                     let ratio = value.magnification / self.lastStep
                     if ratio >= Self.step {
@@ -69,6 +76,11 @@ struct IPadGridPinch: ViewModifier {
                 },
             isEnabled: self.isEnabled
         )
+        .onChange(of: self.isPinching) { _, isPinching in
+            if !isPinching {
+                self.lastStep = 1
+            }
+        }
     }
 }
 
