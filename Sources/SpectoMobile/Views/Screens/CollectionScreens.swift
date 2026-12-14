@@ -45,11 +45,14 @@ struct HistoryScreen: View {
 
 // MARK: - PlaylistsScreen
 
-/// The account's playlists.
+/// The account's playlists: a list, and in a window with the Mac's player bar the Mac's card grid,
+/// which zooms as its video grids do.
 struct PlaylistsScreen: View {
     @Environment(AppServices.self) private var services
 
     @State private var viewModel: YouTubePlaylistsViewModel?
+    @State private var playerBarPlace = PlayerBarPlace.shared
+    @State private var settings = SettingsManager.shared
 
     var body: some View {
         RefreshableScrollView {
@@ -67,6 +70,13 @@ struct PlaylistsScreen: View {
                                 description: Text(String(localized: "Playlists you create or save appear here."))
                             )
                         }
+                    } else if self.playerBarPlace.hasPlayerBar {
+                        LazyVGrid(columns: YouTubeGridZoom.columns(zoom: self.settings.youtubeGridZoom), alignment: .leading, spacing: 24) {
+                            ForEach(viewModel.playlists) { playlist in
+                                PlaylistCard(playlist: playlist)
+                            }
+                        }
+                        .iPadZoomingGrid()
                     } else {
                         ForEach(viewModel.playlists) { playlist in
                             PlaylistRow(playlist: playlist)
@@ -90,7 +100,9 @@ struct PlaylistsScreen: View {
 
 // MARK: - PlaylistScreen
 
-/// One playlist: its videos in order.
+/// One playlist: its videos in order. In a window with the Mac's player bar it's the Mac's page:
+/// a header with the title, owner, size and Save to Library, over the videos as a card grid that
+/// zooms. Watch Later and Liked Videos, tabs of that window, have no header: the tab says it.
 struct PlaylistScreen: View {
     @Environment(AppServices.self) private var services
     @Environment(AuthService.self) private var authService
@@ -101,10 +113,22 @@ struct PlaylistScreen: View {
     @State private var viewModel: YouTubePlaylistViewModel?
     /// Whether the account can take videos off this playlist: Watch Later and its own.
     @State private var canRemoveVideos = false
+    @State private var playerBarPlace = PlayerBarPlace.shared
+
+    private var hasMacPage: Bool {
+        self.playerBarPlace.hasPlayerBar
+    }
+
+    /// Watch Later or Liked Videos, which the window's tabs name.
+    private var isTabList: Bool {
+        self.playlistId == "WL" || self.playlistId == "LL"
+    }
 
     var body: some View {
         ScrollView {
-            if let viewModel = self.viewModel {
+            if let viewModel = self.viewModel, self.hasMacPage {
+                self.macPage(viewModel)
+            } else if let viewModel = self.viewModel {
                 LazyVStack(alignment: .leading, spacing: 14) {
                     if let detail = viewModel.detail, !detail.videos.isEmpty {
                         let details = [detail.playlist.channelName, detail.playlist.videoCountText].compactMap(\.self).joined(separator: " · ")
@@ -146,8 +170,12 @@ struct PlaylistScreen: View {
         }
         .navigationTitle(self.viewModel?.detail?.playlist.title ?? self.title ?? String(localized: "Playlist"))
         .navigationBarTitleDisplayMode(.inline)
+        // The Mac's header names the playlist in a wide window.
+        .toolbar(removing: self.hasMacPage && !self.isTabList ? .title : nil)
         .toolbar {
-            if self.authService.hasPersonalAccount, let viewModel = self.viewModel, let isSaved = viewModel.detail?.isSavedToLibrary {
+            if !self.hasMacPage, self.authService.hasPersonalAccount, let viewModel = self.viewModel,
+               let isSaved = viewModel.detail?.isSavedToLibrary
+            {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         Task { await viewModel.toggleSaved() }
@@ -168,6 +196,60 @@ struct PlaylistScreen: View {
             // Coming back from a video keeps what is loaded.
             if self.viewModel?.detail == nil {
                 await self.viewModel?.load()
+            }
+        }
+    }
+
+    // MARK: The Mac's page
+
+    private func macPage(_ viewModel: YouTubePlaylistViewModel) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if let detail = viewModel.detail, !self.isTabList {
+                self.header(detail, viewModel: viewModel)
+                    .padding(.horizontal, 16)
+            }
+            if let detail = viewModel.detail, !detail.videos.isEmpty {
+                VideoGrid(videos: detail.videos, removal: { video in
+                    self.removal(of: video, from: detail, in: viewModel)
+                })
+            } else {
+                PageStateView(state: viewModel.loadingState, isEmpty: true) {
+                    await viewModel.load()
+                } empty: {
+                    ContentUnavailableView(String(localized: "No videos"), systemImage: "list.and.film")
+                }
+            }
+        }
+        .padding(.vertical, 12)
+        .arrives(viewModel.detail?.videos.isEmpty == false)
+        .animation(.smooth(duration: 0.3), value: viewModel.detail?.videos.count)
+    }
+
+    /// The Mac's header (`YouTubePlaylistDetailView.header`): the title, owner and size, and
+    /// Save to Library for a playlist the account can save.
+    private func header(_ detail: YouTubePlaylistDetail, viewModel: YouTubePlaylistViewModel) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(detail.playlist.title)
+                .font(.title.bold())
+                .lineLimit(2)
+            let meta = [detail.playlist.channelName, detail.playlist.videoCountText].compactMap(\.self)
+            if !meta.isEmpty {
+                Text(meta.joined(separator: " · "))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            if self.authService.hasPersonalAccount, let isSaved = detail.isSavedToLibrary {
+                Button {
+                    Task { await viewModel.toggleSaved() }
+                } label: {
+                    Label(
+                        isSaved ? String(localized: "Saved") : String(localized: "Save to Library"),
+                        systemImage: isSaved ? "checkmark" : "plus"
+                    )
+                }
+                .buttonStyle(.glass)
+                .disabled(viewModel.isSaveInFlight)
+                .padding(.top, 6)
             }
         }
     }
@@ -194,5 +276,63 @@ struct PlaylistScreen: View {
                 }
             }
         }
+    }
+}
+
+// MARK: - PlaylistCard
+
+/// A playlist in a grid, as the Mac's cards show one (`YouTubePlaylistCard`): its cover with the
+/// number of videos on it, over its title and owner.
+struct PlaylistCard: View {
+    @Environment(AppRouter.self) private var router
+
+    let playlist: YouTubePlaylist
+
+    var body: some View {
+        Button {
+            self.router.open(.playlist(id: self.playlist.playlistId, title: self.playlist.title))
+        } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                Color.clear
+                    .aspectRatio(16 / 9, contentMode: .fit)
+                    .overlay {
+                        RemoteImage(url: self.playlist.thumbnailURL, targetSize: CGSize(width: 480, height: 270))
+                    }
+                    .overlay(alignment: .bottomTrailing) {
+                        Group {
+                            if let count = self.playlist.videoCountText {
+                                Label(count, systemImage: "list.and.film")
+                                    .labelStyle(.titleAndIcon)
+                            } else {
+                                Image(systemName: "list.and.film")
+                            }
+                        }
+                        .font(.caption2.weight(.semibold).monospacedDigit())
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .foregroundStyle(.white)
+                        .background(.black.opacity(0.75), in: .rect(cornerRadius: 5))
+                        .padding(6)
+                    }
+                    .clipShape(.rect(cornerRadius: 14))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(self.playlist.title)
+                        .font(.body.weight(.medium))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    if let channelName = self.playlist.channelName {
+                        Text(channelName)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+                .padding(.horizontal, 2)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.pressable)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }

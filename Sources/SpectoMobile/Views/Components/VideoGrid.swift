@@ -13,6 +13,8 @@ struct VideoGrid: View {
     var sendFeedback: ((YouTubeFeedbackAction, YouTubeVideo) -> Void)?
     /// Follows the grid zoom. Search's results don't, as on the Mac.
     var zooms = true
+    /// Takes a video off the list it's in, on a playlist the account can edit.
+    var removal: ((YouTubeVideo) -> VideoRemoval?)?
 
     /// How many videos from the end start loading the next page.
     private static let prefetchDistance = 4
@@ -22,8 +24,6 @@ struct VideoGrid: View {
     @State private var askedAfter: String?
     @State private var playerBarPlace = PlayerBarPlace.shared
     @State private var settings = SettingsManager.shared
-    /// This grid, among those on screen that zoom.
-    @State private var zoomID = UUID()
 
     /// The Mac's columns in a window with the Mac's player bar.
     private var hasMacGrid: Bool {
@@ -41,55 +41,51 @@ struct VideoGrid: View {
     var body: some View {
         LazyVGrid(columns: self.columns, alignment: .leading, spacing: 24) {
             ForEach(Array(self.videos.enumerated()), id: \.element.id) { index, video in
-                FeedVideoCard(video: video, sendFeedback: self.sendFeedback.map { send in { send($0, video) } })
-                    .task {
-                        if index >= self.videos.count - Self.prefetchDistance, self.loadMore != nil {
-                            self.askedAfter = self.videos.last?.id
-                        }
+                FeedVideoCard(
+                    video: video,
+                    sendFeedback: self.sendFeedback.map { send in { send($0, video) } },
+                    removal: self.removal?(video)
+                )
+                .task {
+                    if index >= self.videos.count - Self.prefetchDistance, self.loadMore != nil {
+                        self.askedAfter = self.videos.last?.id
                     }
+                }
             }
         }
         .padding(.horizontal, 16)
-        .modifier(IPadGridPinch(isEnabled: self.zooms && self.hasMacGrid && !self.settings.showsMusic))
-        .onAppear {
-            if self.zooms {
-                IPadGridZoom.shared.gridAppeared(self.zoomID)
-            }
-        }
-        .onDisappear {
-            IPadGridZoom.shared.gridDisappeared(self.zoomID)
-        }
+        .iPadZoomingGrid(self.zooms)
         #if DEBUG
-        .onGeometryChange(for: CGFloat.self) { proxy in
-            proxy.size.width
-        } action: { width in
-            guard IPadGridZoomCheck.tracesGrid, self.hasMacGrid else { return }
-            DiagnosticsLogger.ui.info(
-                "Test run: grid \(Int(width), privacy: .public) wide, zoom \(self.zoom, privacy: .public), \(Self.columnCount(width: width - 32, columns: self.columns), privacy: .public) columns"
-            )
-        }
-        .onChange(of: self.zoom) { _, zoom in
-            guard IPadGridZoomCheck.tracesGrid, self.hasMacGrid else { return }
-            DiagnosticsLogger.ui.info("Test run: grid zoom \(zoom, privacy: .public)")
-        }
-        #endif
-        // The grid's task, and not the card's. A fast flick takes the card that asked off the
-        // screen while the page is still on its way; asked in the card's task, the request went
-        // with the card, and the list stood at its end until a card came back into sight. This
-        // one goes only with the grid: a list that is put away takes no late page.
-        .task(id: self.askedAfter) {
-            // Run again as the grid comes back into sight: only a page that never came is
-            // asked for twice.
-            guard let loadMore = self.loadMore, let askedAfter = self.askedAfter,
-                  askedAfter == self.videos.last?.id
-            else { return }
-            await loadMore()
-            // Asked and answered, with a page or without one (the list was busy, or the request
-            // failed): the next card to come into sight near the end asks again.
-            if !Task.isCancelled, self.askedAfter == askedAfter {
-                self.askedAfter = nil
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.width
+            } action: { width in
+                guard IPadGridZoomCheck.tracesGrid, self.hasMacGrid else { return }
+                DiagnosticsLogger.ui.info(
+                    "Test run: grid \(Int(width), privacy: .public) wide, zoom \(self.zoom, privacy: .public), \(Self.columnCount(width: width - 32, columns: self.columns), privacy: .public) columns"
+                )
             }
-        }
+            .onChange(of: self.zoom) { _, zoom in
+                guard IPadGridZoomCheck.tracesGrid, self.hasMacGrid else { return }
+                DiagnosticsLogger.ui.info("Test run: grid zoom \(zoom, privacy: .public)")
+            }
+        #endif
+            // The grid's task, and not the card's. A fast flick takes the card that asked off the
+            // screen while the page is still on its way; asked in the card's task, the request went
+            // with the card, and the list stood at its end until a card came back into sight. This
+            // one goes only with the grid: a list that is put away takes no late page.
+            .task(id: self.askedAfter) {
+                // Run again as the grid comes back into sight: only a page that never came is
+                // asked for twice.
+                guard let loadMore = self.loadMore, let askedAfter = self.askedAfter,
+                      askedAfter == self.videos.last?.id
+                else { return }
+                await loadMore()
+                // Asked and answered, with a page or without one (the list was busy, or the request
+                // failed): the next card to come into sight near the end asks again.
+                if !Task.isCancelled, self.askedAfter == askedAfter {
+                    self.askedAfter = nil
+                }
+            }
     }
 
     private static let columns = [GridItem(.adaptive(minimum: 300, maximum: 520), spacing: 16, alignment: .top)]

@@ -9,6 +9,8 @@ struct FeedVideoCard: View {
     let video: YouTubeVideo
     /// Sends "Not interested" and the like for this card, on the pages that can take it away.
     var sendFeedback: ((YouTubeFeedbackAction) -> Void)?
+    /// Takes the video off the playlist it's in, where the account may.
+    var removal: VideoRemoval?
     /// In a row that scrolls sideways: every card is as high as the next (`VideoCaption`).
     var keepsCaptionHeight = false
 
@@ -25,7 +27,7 @@ struct FeedVideoCard: View {
         }
         .buttonStyle(.pressable)
         .contextMenu {
-            VideoMenuItems(video: self.video, sendFeedback: self.sendFeedback)
+            VideoMenuItems(video: self.video, sendFeedback: self.sendFeedback, removal: self.removal)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
