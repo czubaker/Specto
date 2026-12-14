@@ -336,7 +336,6 @@ final class AppRouter {
         }
     }
 
-    /// Puts the video's page away; the video goes on in the mini player.
     /// Puts the video's page away, as `minimizeWatchPage` does, and returns once it is gone: for
     /// what must not happen under it (a switch of account, signing out).
     func putAwayWatchPage() async {
@@ -349,6 +348,7 @@ final class AppRouter {
         }
     }
 
+    /// Puts the video's page away; the video goes on in the mini player.
     func minimizeWatchPage() {
         guard self.isWatchPagePresented else { return }
         self.minimizeRequests += 1
