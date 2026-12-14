@@ -374,7 +374,8 @@ private struct IPadTourWelcome: View {
             let tour = AppTour.shared
             do {
                 try await Task.sleep(for: .seconds(seconds))
-                let welcome = tour.showsWelcome && !tour.isBlocked ? "up" : "not up"
+                // Whether the card is to show; while it's on screen it holds the tour itself.
+                let welcome = tour.showsWelcome ? "up" : "not up"
                 DiagnosticsLogger.ui.info("Test run: tour welcome card \(welcome, privacy: .public)")
                 tour.beginSteps()
                 for _ in 0 ..< 8 {

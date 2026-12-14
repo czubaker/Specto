@@ -337,7 +337,13 @@ private struct IPadWindowTrailingButtons: View {
             IPadSourceSwitch()
                 .iPadTourAnchor(.sourceSwitch, onFirstPageOf: self.tourTab)
             IPadAccountMenuButton()
-                .iPadTourAnchor(.accountMenu, onFirstPageOf: self.tourTab)
+                // On a view behind the picture: iPadOS opens no popover from a menu's own
+                // button, and SwiftUI then reports it closed, which counted the step as seen
+                // without it showing (seen on the iPad, 2026-12-14).
+                .background {
+                    Color.clear
+                        .iPadTourAnchor(.accountMenu, onFirstPageOf: self.tourTab)
+                }
         }
     }
 }
