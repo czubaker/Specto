@@ -1098,6 +1098,22 @@ outcome. On a locked iPhone that was ten seconds, and the Watch said "Can't reac
 although the request had arrived. Until 2026-12-14 the video always waited when Specto wasn't
 running on the iPhone.
 
+## The icon
+
+The iPhone, iPad and Watch apps take the Mac's `Sources/Specto/Resources/AppIcon.icon`. The Watch
+shows an app's icon as a circle, so the file lists watchOS under `circles` in
+`supported-platforms`, and on watchOS alone both of its groups are scaled by 1.1
+(`position-specializations`): at their own size Icon Composer draws the layers short of the
+circle, which is then cut flat on four sides. The Mac's and the iPhone's icon come out as they
+were. Icon Composer's `ictool` draws the icon as each platform shows it, which is how to check a
+change:
+
+```bash
+"$(xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool" \
+  Sources/Specto/Resources/AppIcon.icon --export-image --output-file watch.png \
+  --platform watchOS --rendition Default --width 1024 --height 1024 --scale 1
+```
+
 ## Strings
 
 Mobile strings are in `Sources/Specto/Resources/Localizable.xcstrings` with the Mac's, and follow
