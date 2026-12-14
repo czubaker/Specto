@@ -431,7 +431,7 @@ private struct WatchChannelRow: View {
             .buttonStyle(.plain)
             Spacer(minLength: 8)
             if self.authService.hasPersonalAccount, channel != nil, !self.isSubscribeOnBar {
-                SubscribeButton(isSubscribed: self.viewModel.isSubscribed) {
+                SubscribeButton(isSubscribed: self.viewModel.isSubscribed, channelName: channel?.name ?? self.video.channelName) {
                     await self.viewModel.toggleSubscribed()
                 }
                 .transition(.opacity)

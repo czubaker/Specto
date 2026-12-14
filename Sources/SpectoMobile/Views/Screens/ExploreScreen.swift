@@ -26,6 +26,7 @@ struct ExploreScreen: View {
         .toolbar {
             if self.isTab {
                 ModeToolbarItem()
+                NotificationsToolbarItem()
                 AccountToolbarItem()
             }
         }

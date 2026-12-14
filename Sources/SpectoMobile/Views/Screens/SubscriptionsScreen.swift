@@ -22,6 +22,7 @@ struct SubscriptionsScreen: View {
         .navigationTitle(String(localized: "Subscriptions"))
         .toolbar {
             ModeToolbarItem()
+            NotificationsToolbarItem()
             AccountToolbarItem()
         }
         .task(id: self.authService.hasPersonalAccount) {

@@ -2,9 +2,10 @@ import SwiftUI
 
 // MARK: - NotificationsToolbarItem
 
-/// The bell on Home: a red dot once something arrived since the inbox was last opened, and the
-/// inbox in a sheet. Signed out there is no inbox, and no bell. In a window with the Mac's player
-/// bar, every page has the window's bell instead (`iPadWindowToolbar`).
+/// The bell on the first page of every YouTube tab, as the Mac has it in every toolbar: a red dot
+/// once something arrived since the inbox was last opened, and the inbox in a sheet. Signed out
+/// there is no inbox, and no bell. In a window with the Mac's player bar, every page has the
+/// window's bell instead (`iPadWindowToolbar`).
 struct NotificationsToolbarItem: ToolbarContent {
     @Environment(AuthService.self) private var authService
     @State private var playerBarPlace = PlayerBarPlace.shared
@@ -22,36 +23,53 @@ struct NotificationsToolbarItem: ToolbarContent {
 
 // MARK: - NotificationsBell
 
+/// A tab's bell, over the app's one inbox (`IPadNotificationsInbox`, which a wide window's bells
+/// show too): every tab has the same count, and opening the list on one clears the dot on all.
 private struct NotificationsBell: View {
-    @Environment(AppServices.self) private var services
     @Environment(AppRouter.self) private var router
 
-    @State private var viewModel: YouTubeNotificationsViewModel?
-    /// The account the inbox was read for, as `AppServices` counts them.
-    @State private var inboxGeneration: Int?
+    @State private var inbox = IPadNotificationsInbox.shared
     @State private var isPresented = false
 
     var body: some View {
-        NotificationsBellButton(unseen: self.viewModel?.unseenCount ?? 0) {
+        NotificationsBellButton(unseen: self.inbox.viewModel?.unseenCount ?? 0) {
             self.isPresented = true
         }
-        // Another account has another inbox. The same account's stays, with its count, when Home
-        // comes back to the screen, and is asked about again from there.
-        .task(id: self.services.contentGeneration) {
-            let generation = self.services.contentGeneration
-            if self.viewModel == nil || self.inboxGeneration != generation {
-                self.viewModel = YouTubeNotificationsViewModel(client: self.services.youtubeClient)
-                self.inboxGeneration = generation
-            }
-            await self.viewModel?.poll()
-        }
         .sheet(isPresented: self.$isPresented) {
-            if let viewModel = self.viewModel {
+            if let viewModel = self.inbox.viewModel {
                 NotificationsSheet(viewModel: viewModel) { video in
                     self.isPresented = false
                     self.router.open(video: video)
                 }
             }
+        }
+    }
+}
+
+// MARK: - NotificationsPolling
+
+/// Asks YouTube about the inbox from one place while the tabs' bells show: in YouTube, signed
+/// in, under the bottom tab bar. A wide window asks from its own (`iPadNotificationsPolling`),
+/// so the two never ask together. Another account has another inbox.
+struct NotificationsPolling: ViewModifier {
+    @Environment(AppServices.self) private var services
+    @Environment(AuthService.self) private var authService
+    @State private var playerBarPlace = PlayerBarPlace.shared
+    @State private var settings = SettingsManager.shared
+
+    private struct Key: Equatable {
+        let isOn: Bool
+        let generation: Int
+    }
+
+    func body(content: Content) -> some View {
+        let isOn = !self.playerBarPlace.hasPlayerBar && !self.settings.showsMusic && self.authService.hasPersonalAccount
+        content.task(id: Key(isOn: isOn, generation: self.services.contentGeneration)) {
+            guard isOn else { return }
+            await IPadNotificationsInbox.shared.poll(
+                generation: self.services.contentGeneration,
+                client: self.services.youtubeClient
+            )
         }
     }
 }

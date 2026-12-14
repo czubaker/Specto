@@ -11,18 +11,22 @@ struct SongMenuItems: View {
     @Environment(AuthService.self) private var authService
 
     let song: Song
+    /// On the music player's page, for the song that plays: without the two that queue it.
+    var isNowPlaying = false
     /// Opens the account's playlists, to add the song to one.
     let addToPlaylist: () -> Void
 
     var body: some View {
         let video = YouTubeVideo(song: self.song)
         if self.song.isPlayable {
-            // Also with nothing playing, where they play the song, as a video card's do.
-            Button(String(localized: "Play Next"), systemImage: "text.line.first.and.arrowtriangle.forward") {
-                self.queue(video, next: true)
-            }
-            Button(String(localized: "Add to Queue"), systemImage: "text.line.last.and.arrowtriangle.forward") {
-                self.queue(video, next: false)
+            if !self.isNowPlaying {
+                // Also with nothing playing, where they play the song, as a video card's do.
+                Button(String(localized: "Play Next"), systemImage: "text.line.first.and.arrowtriangle.forward") {
+                    self.queue(video, next: true)
+                }
+                Button(String(localized: "Add to Queue"), systemImage: "text.line.last.and.arrowtriangle.forward") {
+                    self.queue(video, next: false)
+                }
             }
             Button(String(localized: "Start Radio"), systemImage: "dot.radiowaves.left.and.right") {
                 MusicPlayback.startRadio(
@@ -62,7 +66,7 @@ struct SongMenuItems: View {
             MusicPlayback.play([self.song], at: 0, player: self.player, auth: self.authService)
             return
         }
-        MusicPlayback.noteQueued(video)
+        MusicPlayback.noteQueued(video, song: self.song)
         if next {
             self.player.playNext(video)
         } else {

@@ -50,6 +50,7 @@ struct LibraryScreen: View {
         .toolbar {
             if self.isTab {
                 ModeToolbarItem()
+                NotificationsToolbarItem()
             }
         }
     }

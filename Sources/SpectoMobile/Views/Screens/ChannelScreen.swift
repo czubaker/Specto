@@ -206,7 +206,7 @@ private struct ChannelContent: View {
         if self.authService.hasPersonalAccount, let isSubscribed = self.viewModel.isSubscribed {
             GlassEffectContainer(spacing: 8) {
                 HStack(spacing: 8) {
-                    SubscribeButton(isSubscribed: isSubscribed, isWide: true) {
+                    SubscribeButton(isSubscribed: isSubscribed, channelName: self.detail.channel.name, isWide: true) {
                         await self.viewModel.setSubscribed(!isSubscribed)
                     }
                     if let preference = self.viewModel.notificationPreference {
@@ -658,30 +658,53 @@ private struct ChannelTabBar<Trailing: View>: View {
 // MARK: - SubscribeButton
 
 /// Subscribe, or Subscribed with a way back: a small capsule beside a channel's name, or, on the
-/// channel's own page, the page's one wide button.
+/// channel's own page, the page's one wide button. The way back asks first, as the Mac's does
+/// ("Unsubscribe from X?"): one tap doesn't change the account's subscriptions.
 struct SubscribeButton: View {
     let isSubscribed: Bool
+    /// The channel, for the question asked before unsubscribing from it.
+    var channelName: String?
     /// As wide as it is let be and as high as a bar's control, or as larger text needs: the
     /// channel's own page.
     var isWide = false
     let toggle: () async -> Void
 
     @State private var isWorking = false
+    @State private var isConfirmingUnsubscribe = false
 
     var body: some View {
-        if self.isWide {
-            Button(action: self.run) {
-                self.wideLabel
+        Group {
+            if self.isWide {
+                Button(action: self.tapped) {
+                    self.wideLabel
+                }
+                .buttonStyle(.plain)
+                .disabled(self.isWorking)
+            } else {
+                Button(action: self.tapped) {
+                    Text(self.title)
+                        .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(self.isSubscribed ? SubscribeButtonStyle.subscribed : SubscribeButtonStyle.subscribe)
+                .disabled(self.isWorking)
             }
-            .buttonStyle(.plain)
-            .disabled(self.isWorking)
+        }
+        .confirmationDialog(self.question, isPresented: self.$isConfirmingUnsubscribe, titleVisibility: .visible) {
+            Button(String(localized: "Unsubscribe"), role: .destructive, action: self.run)
+            Button(String(localized: "Cancel"), role: .cancel) {}
+        }
+    }
+
+    private var question: String {
+        guard let channelName, !channelName.isEmpty else { return String(localized: "Unsubscribe") }
+        return String(localized: "Unsubscribe from \(channelName)?")
+    }
+
+    private func tapped() {
+        if self.isSubscribed {
+            self.isConfirmingUnsubscribe = true
         } else {
-            Button(action: self.run) {
-                Text(self.title)
-                    .font(.subheadline.weight(.semibold))
-            }
-            .buttonStyle(self.isSubscribed ? SubscribeButtonStyle.subscribed : SubscribeButtonStyle.subscribe)
-            .disabled(self.isWorking)
+            self.run()
         }
     }
 

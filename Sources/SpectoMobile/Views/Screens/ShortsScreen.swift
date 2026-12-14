@@ -70,6 +70,7 @@ struct ShortsScreen: View {
         .toolbar {
             if self.isTab {
                 ModeToolbarItem()
+                NotificationsToolbarItem()
                 AccountToolbarItem()
             }
         }
@@ -738,7 +739,7 @@ private struct ShortCaption: View {
             if self.authService.hasPersonalAccount, let channelId = self.channelId,
                let isSubscribed = self.subscriptions.isSubscribed(to: channelId)
             {
-                SubscribeButton(isSubscribed: isSubscribed) {
+                SubscribeButton(isSubscribed: isSubscribed, channelName: name) {
                     await self.subscriptions.setSubscribed(!isSubscribed, channelId: channelId, client: self.viewModel.client)
                 }
                 .transition(.opacity)

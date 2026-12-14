@@ -116,6 +116,14 @@ struct MusicSettingsScreen: View {
             }
 
             Section {
+                Toggle(String(localized: "Romanize Lyrics"), isOn: $settings.romanizationEnabled)
+            } header: {
+                Text(String(localized: "Lyrics"))
+            } footer: {
+                Text(String(localized: "Show romanized text (romaji, pinyin, etc.) below non-Latin lyrics"))
+            }
+
+            Section {
                 Toggle(String(localized: "Skip Non-Music Parts"), isOn: $settings.musicSkipsNonMusicParts)
             } footer: {
                 Text(String(

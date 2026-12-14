@@ -107,7 +107,7 @@ struct WatchCollaboratorsRow: View {
             if self.authService.hasPersonalAccount {
                 let isSubscribed = YouTubeChannelSubscriptions.shared.isSubscribed(to: collaborator.channelId)
                     ?? collaborator.isSubscribed
-                SubscribeButton(isSubscribed: isSubscribed) {
+                SubscribeButton(isSubscribed: isSubscribed, channelName: collaborator.name) {
                     await YouTubeChannelSubscriptions.shared.setSubscribed(
                         !isSubscribed,
                         channelId: collaborator.channelId,

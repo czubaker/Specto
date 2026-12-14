@@ -139,8 +139,21 @@ struct MusicSectionShelf: View {
             .padding(.horizontal, 16)
         } else {
             MusicShelf(title: self.section.title) {
-                ForEach(self.section.items) { item in
+                ForEach(Array(self.section.items.enumerated()), id: \.element.id) { index, item in
                     MusicItemCard(item: item, shelfSongs: songs)
+                        // A chart's cards carry their place in it, as on the Mac, wherever the
+                        // chart is a shelf.
+                        .overlay(alignment: .topLeading) {
+                            if self.section.isChart {
+                                Text(verbatim: "\(index + 1)")
+                                    .font(.caption.weight(.bold).monospacedDigit())
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .glassEffect(.regular, in: .capsule)
+                                    .padding(6)
+                                    .allowsHitTesting(false)
+                            }
+                        }
                 }
             }
         }
@@ -206,6 +219,14 @@ struct MusicLibraryScreen: View {
                 self.row(String(localized: "History"), systemImage: "clock.arrow.circlepath", color: .indigo, to: .musicHistory)
             }
 
+            if library.playlists.isEmpty, library.albums.isEmpty, library.artists.isEmpty, library.podcastShows.isEmpty {
+                // Said, as on the Mac, where the page would end under its two rows.
+                Text(String(localized: "Your library is empty"))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 24)
+            }
             if !library.playlists.isEmpty {
                 MusicShelf(title: String(localized: "Playlists")) {
                     ForEach(library.playlists) { playlist in

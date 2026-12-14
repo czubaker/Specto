@@ -21,6 +21,7 @@ struct MusicNowPlayingScreen: View {
     @State private var scrubPosition: Double?
     @State private var showsQueue = false
     @State private var showsLyrics = false
+    @State private var showsPlaylists = false
     /// The cover at its full size, once it is known to exist; the list's small one until then.
     @State private var largeCover: URL?
     /// Where the cover stands on the page: put away, it shrinks from there into the mini player.
@@ -86,6 +87,10 @@ struct MusicNowPlayingScreen: View {
         }
         .sheet(isPresented: self.$showsLyrics) {
             LyricsSheet(video: self.song)
+                .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: self.$showsPlaylists) {
+            AddToPlaylistSheet(video: self.song)
                 .presentationDetents([.medium, .large])
         }
         .task {
@@ -251,6 +256,19 @@ struct MusicNowPlayingScreen: View {
                 .accessibilityLabel(String(localized: "Like"))
                 .accessibilityAddTraits(isLiked ? .isSelected : [])
             }
+            // What the Mac's player has under More, from the song's own menu: Dislike, Add to
+            // Playlist, Go to Album, Share.
+            Menu {
+                SongMenuItems(song: MusicPlayback.song(for: self.song), isNowPlaying: true) {
+                    self.showsPlaylists = true
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.title3)
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+            }
+            .accessibilityLabel(String(localized: "More"))
         }
     }
 

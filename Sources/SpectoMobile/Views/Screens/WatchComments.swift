@@ -305,8 +305,11 @@ private struct CommentThread: View {
     var beforeNavigating: (() -> Void)?
     var reply: ((YouTubeComment, YouTubeComment) -> Void)?
 
+    /// The replies that were loaded are folded away again; a reply just posted still shows.
+    @State private var hidesReplies = false
+
     var body: some View {
-        let replies = (self.viewModel.repliesByComment[self.comment.id] ?? [])
+        let replies = self.hidesReplies ? [] : (self.viewModel.repliesByComment[self.comment.id] ?? [])
         let posted = self.viewModel.postedReplies[self.comment.id] ?? []
         VStack(alignment: .leading, spacing: 10) {
             CommentRow(comment: self.comment, beforeNavigating: self.beforeNavigating) {
@@ -332,12 +335,15 @@ private struct CommentThread: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: posted.count)
+        .animation(.easeOut(duration: 0.2), value: self.hidesReplies)
     }
 
     private var actions: some View {
         HStack(spacing: 16) {
             let isLiked = self.viewModel.likedComments.contains(self.comment.id)
-            if self.authService.hasPersonalAccount, self.comment.likeAction != nil {
+            // Signed out, Like and Dislike are there and disabled, as on the Mac, not missing.
+            let isSignedOut = !self.authService.hasPersonalAccount
+            if isSignedOut || self.comment.likeAction != nil {
                 Button {
                     Task { await self.viewModel.likeComment(self.comment) }
                 } label: {
@@ -347,10 +353,11 @@ private struct CommentThread: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(String(localized: "Like"))
                 .accessibilityAddTraits(isLiked ? .isSelected : [])
+                .disabled(isSignedOut)
             } else if let likes = self.comment.likeCountText, !likes.isEmpty {
                 Label(likes, systemImage: "hand.thumbsup")
             }
-            if self.authService.hasPersonalAccount, self.comment.dislikeAction != nil {
+            if isSignedOut || self.comment.dislikeAction != nil {
                 let isDisliked = self.viewModel.dislikedComments.contains(self.comment.id)
                 Button {
                     Task { await self.viewModel.dislikeComment(self.comment) }
@@ -361,6 +368,19 @@ private struct CommentThread: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(String(localized: "Dislike"))
                 .accessibilityAddTraits(isDisliked ? .isSelected : [])
+                .disabled(isSignedOut)
+            }
+            if self.comment.repliesContinuation != nil, self.viewModel.repliesByComment[self.comment.id] != nil {
+                // Loaded once, the thread folds and unfolds without asking YouTube again.
+                Button {
+                    self.hidesReplies.toggle()
+                } label: {
+                    Label(
+                        self.hidesReplies ? String(localized: "Replies") : String(localized: "Hide replies"),
+                        systemImage: "bubble.left.and.bubble.right"
+                    )
+                }
+                .buttonStyle(.plain)
             }
             if self.comment.repliesContinuation != nil, self.viewModel.repliesByComment[self.comment.id] == nil {
                 if self.viewModel.loadingReplies.contains(self.comment.id) {
