@@ -126,7 +126,9 @@ struct PlaylistScreen: View {
     }
 
     var body: some View {
-        ScrollView {
+        RefreshableScrollView {
+            await self.viewModel?.load()
+        } content: {
             if let viewModel = self.viewModel, self.hasMacPage {
                 self.macPage(viewModel)
             } else if let viewModel = self.viewModel {

@@ -23,7 +23,8 @@ struct MusicHistoryScreen: View {
                 self.days(self.model?.sections ?? [])
             }
         }
-        .navigationTitle(String(localized: "Listening History"))
+        // The name of the Library's row that opens it.
+        .navigationTitle(String(localized: "History"))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: self.authService.hasPersonalAccount) {
             guard self.authService.hasPersonalAccount else {

@@ -58,15 +58,27 @@ private struct SearchContent: View {
         self.viewModel.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    /// Something is typed and no search for it was sent yet: a new query, or a sent one edited.
+    private var isTyping: Bool {
+        !self.isQueryEmpty && self.viewModel.loadingState == .idle
+    }
+
     /// The account's history, read where the Mac reads it: while nothing is searched.
     private var showsAccountHistory: Bool {
         self.hasMacSearch && self.authService.hasPersonalAccount
     }
 
     var body: some View {
-        ScrollView {
+        RefreshableScrollView {
+            // The search that stands, asked again; with none, there is nothing to ask for.
+            if !self.isQueryEmpty, !self.isTyping {
+                await self.viewModel.search()
+            }
+        } content: {
             LazyVStack(alignment: .leading, spacing: 20) {
-                if self.isQueryEmpty {
+                if self.isQueryEmpty || self.isTyping {
+                    // While a search is typed and not yet sent, the searches made before that
+                    // match it, as on the Mac; and not the spinner of a search nobody sent.
                     self.recentSearches
                 } else if self.viewModel.results.isEmpty {
                     PageStateView(state: self.viewModel.loadingState, isEmpty: true) {
@@ -122,7 +134,9 @@ private struct SearchContent: View {
                     self.isFieldFocused = false
                     Task { await self.viewModel.search() }
                 }
-                if !self.viewModel.results.isEmpty {
+                // For as long as a search stands, with results or without: a kind that found
+                // nothing leaves the way back to the others.
+                if !self.isQueryEmpty, !self.isTyping {
                     self.filterBar
                 }
             }
@@ -138,10 +152,8 @@ private struct SearchContent: View {
                     Text(filter.displayName).tag(filter)
                 }
             }
+            // Picking a kind searches again by itself (`YouTubeSearchViewModel.selectedFilter`).
             .pickerStyle(.segmented)
-            .onChange(of: self.viewModel.selectedFilter) {
-                Task { await self.viewModel.search() }
-            }
             if self.hasMacSearch, !self.viewModel.filterGroups.isEmpty {
                 SearchFiltersMenu(viewModel: self.viewModel)
             }
@@ -154,12 +166,9 @@ private struct SearchContent: View {
         let account = self.showsAccountHistory ? self.viewModel.visibleAccountSearchHistory : []
         let isLoadingAccount = self.showsAccountHistory && self.viewModel.isLoadingAccountSearchHistory
         if entries.isEmpty, account.isEmpty, !isLoadingAccount {
-            ContentUnavailableView(
-                String(localized: "Search YouTube"),
-                systemImage: "magnifyingglass",
-                description: Text(String(localized: "Find videos, channels, and playlists."))
-            )
-            .padding(.top, 60)
+            if self.isQueryEmpty {
+                self.searchPrompt
+            }
         } else if !entries.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
@@ -198,6 +207,15 @@ private struct SearchContent: View {
             self.accountHistory(account, isLoading: isLoadingAccount)
                 .padding(.top, entries.isEmpty ? 0 : 12)
         }
+    }
+
+    private var searchPrompt: some View {
+        ContentUnavailableView(
+            String(localized: "Search YouTube"),
+            systemImage: "magnifyingglass",
+            description: Text(String(localized: "Find videos, channels, and playlists."))
+        )
+        .padding(.top, 60)
     }
 
     /// The account's YouTube search history, as the Mac lists it under Specto's own: Manage opens
@@ -278,6 +296,15 @@ private struct SearchContent: View {
         VideoGrid(videos: response.videos.forFeed, loadMore: {
             await self.viewModel.loadMore()
         }, zooms: false)
+        // The grid asks for the next page from its last cards. Results with no videos, Channels
+        // or Playlists alone, ask from here, once for each page that came.
+        if response.videos.forFeed.isEmpty, response.continuation != nil {
+            Color.clear
+                .frame(height: 1)
+                .task(id: response.channels.count + response.playlists.count) {
+                    await self.viewModel.loadMore()
+                }
+        }
         LoadingMoreFooter(isLoading: self.viewModel.loadingState == .loadingMore)
     }
 }

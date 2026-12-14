@@ -39,7 +39,7 @@ struct ChannelAboutSheet: View {
             VStack(alignment: .leading, spacing: 24) {
                 if let description = about.description ?? self.detail.channel.descriptionSnippet, !description.isEmpty {
                     self.section(about.descriptionLabel ?? String(localized: "Description")) {
-                        Text(description)
+                        LinkedText(text: description, beforeNavigating: { self.dismiss() })
                             .font(.subheadline)
                             .textSelection(.enabled)
                     }

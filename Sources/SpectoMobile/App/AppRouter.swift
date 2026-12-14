@@ -403,9 +403,18 @@ final class AppRouter {
     func open(url: URL) {
         guard let content = URLHandler.parse(url) else { return }
         switch content {
-        case let .youtubeVideo(videoId, _), let .song(videoId):
+        case let .youtubeVideo(videoId, _):
             // The link's own title, until the page has loaded the real one (ADR-0059).
             self.open(video: YouTubeVideo(videoId: videoId, title: YouTubePlayerService.linkPlaceholderTitle))
+        case let .song(videoId):
+            let video = YouTubeVideo(videoId: videoId, title: YouTubePlayerService.linkPlaceholderTitle)
+            // In YouTube Music a song's link plays as a song, as on the Mac (`IncomingLinkRouter`):
+            // counted among the songs, it plays as one, on the music player's page. In YouTube it
+            // is a video like any other.
+            if SettingsManager.shared.showsMusic {
+                MusicPlayback.noteQueued(video)
+            }
+            self.open(video: video)
         case let .youtubeChannel(channelId):
             self.open(.channel(id: channelId, name: nil))
         case let .youtubePlaylist(playlistId):

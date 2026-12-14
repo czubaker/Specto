@@ -224,10 +224,10 @@ struct VideoCaption: View {
 
 // MARK: - VideoMenuItems
 
-/// What a long press on a video offers. In a window with the Mac's player bar it also offers
-/// what the Mac's card menu does (`YouTubeVideoContextMenu`): Play Next and Add to Queue with
-/// nothing playing, where they play the video, as long as it isn't a short; Add to Playlist,
-/// with a checkmark on the playlists that hold it; and Report on YouTube.
+/// What a long press on a video offers. As the Mac's card menu (`YouTubeVideoContextMenu`), Play
+/// Next and Add to Queue are there with nothing playing too, where they play the video, as long
+/// as it isn't a short. In a window with the Mac's player bar it also offers the rest of that
+/// menu: Add to Playlist, with a checkmark on the playlists that hold it, and Report on YouTube.
 struct VideoMenuItems: View {
     @Environment(AppRouter.self) private var router
     @Environment(YouTubePlayerService.self) private var player
@@ -244,7 +244,8 @@ struct VideoMenuItems: View {
     }
 
     var body: some View {
-        if self.hasMacMenu ? !self.video.isShort : self.player.currentVideo != nil {
+        // As the Mac decides: also with nothing playing, where they play the video; never a short.
+        if !self.video.isShort {
             Button(String(localized: "Play Next"), systemImage: "text.line.first.and.arrowtriangle.forward") {
                 self.queue(next: true)
             }

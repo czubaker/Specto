@@ -309,20 +309,20 @@ private struct CommentThread: View {
         let replies = (self.viewModel.repliesByComment[self.comment.id] ?? [])
         let posted = self.viewModel.postedReplies[self.comment.id] ?? []
         VStack(alignment: .leading, spacing: 10) {
-            CommentRow(comment: self.comment, beforeNavigating: self.beforeNavigating) {
+            CommentRow(comment: self.comment, videoId: self.viewModel.video.videoId, beforeNavigating: self.beforeNavigating) {
                 self.actions
             }
             if !replies.isEmpty || !posted.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(replies) { reply in
-                        CommentRow(comment: reply, beforeNavigating: self.beforeNavigating) {
+                        CommentRow(comment: reply, videoId: self.viewModel.video.videoId, beforeNavigating: self.beforeNavigating) {
                             self.replyButton(for: reply)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
                     }
                     ForEach(posted) { reply in
-                        CommentRow(comment: reply, beforeNavigating: self.beforeNavigating) {
+                        CommentRow(comment: reply, videoId: self.viewModel.video.videoId, beforeNavigating: self.beforeNavigating) {
                             EmptyView()
                         }
                         .transition(.opacity.combined(with: .move(edge: .top)))
@@ -400,10 +400,18 @@ private struct CommentThread: View {
 
 private struct CommentRow<Actions: View>: View {
     @Environment(AppRouter.self) private var router
+    @Environment(YouTubePlayerService.self) private var player
 
     let comment: YouTubeComment
+    /// The video the comment is under: its times seek that video while it is the one playing.
+    let videoId: String
     var beforeNavigating: (() -> Void)?
     @ViewBuilder let actions: () -> Actions
+
+    /// As the Mac's comments: timestamps up to the video's length while it plays, none otherwise.
+    private var linkDuration: TimeInterval {
+        self.player.currentVideo?.videoId == self.videoId ? self.player.duration : 0
+    }
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -421,7 +429,7 @@ private struct CommentRow<Actions: View>: View {
                 Text([self.comment.author, self.comment.publishedText].compactMap(\.self).joined(separator: " · "))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text(self.comment.text)
+                LinkedText(text: self.comment.text, duration: self.linkDuration, beforeNavigating: self.beforeNavigating)
                     .font(.subheadline)
                     .textSelection(.enabled)
                 self.actions()

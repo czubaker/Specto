@@ -52,14 +52,22 @@ enum MusicPlayback {
 
     /// Plays a song and then songs like it, as YouTube Music's radio picks them. The song starts
     /// at once; the others are queued when YouTube has named them, unless something else plays
-    /// by then.
+    /// by then. On the song that is playing it goes on from where it is, and only what comes
+    /// next is replaced, as on the Mac (`StartRadioContextMenu`).
     static func startRadio(
         from song: Song,
         client: any YTMusicClientProtocol,
         player: YouTubePlayerService,
         auth: AuthService
     ) {
-        self.play([song], at: 0, player: player, auth: auth)
+        if player.currentVideo?.videoId == song.videoId {
+            let video = YouTubeVideo(song: song)
+            self.songIDs = [video.videoId]
+            self.list = [video]
+            player.clearQueue()
+        } else {
+            self.play([song], at: 0, player: player, auth: auth)
+        }
         Task {
             guard let radio = try? await client.getRadioQueue(videoId: song.videoId),
                   player.currentVideo?.videoId == song.videoId
