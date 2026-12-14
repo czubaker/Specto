@@ -30,6 +30,9 @@
     ///   times slower, after a still moment at the start, for screenshots of the way
     ///   (`WatchPageDrag`).
     ///
+    /// - `-SpectoArrivalWait <milliseconds>` is how long the page stands on the bar's picture before
+    ///   it grows (`WatchPageDrag.arrivalWait`); 0 for none, as on the iPhone.
+    ///
     /// Each step logs where the video is and whether it plays. Putting the page away and taking
     /// the video back also log the next three seconds, every 0.15 s.
     ///
