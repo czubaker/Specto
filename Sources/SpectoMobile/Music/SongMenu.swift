@@ -17,15 +17,12 @@ struct SongMenuItems: View {
     var body: some View {
         let video = YouTubeVideo(song: self.song)
         if self.song.isPlayable {
-            if self.player.currentVideo != nil {
-                Button(String(localized: "Play Next"), systemImage: "text.line.first.and.arrowtriangle.forward") {
-                    MusicPlayback.noteQueued(video)
-                    self.player.playNext(video)
-                }
-                Button(String(localized: "Add to Queue"), systemImage: "text.line.last.and.arrowtriangle.forward") {
-                    MusicPlayback.noteQueued(video)
-                    self.player.addToQueue(video)
-                }
+            // Also with nothing playing, where they play the song, as a video card's do.
+            Button(String(localized: "Play Next"), systemImage: "text.line.first.and.arrowtriangle.forward") {
+                self.queue(video, next: true)
+            }
+            Button(String(localized: "Add to Queue"), systemImage: "text.line.last.and.arrowtriangle.forward") {
+                self.queue(video, next: false)
             }
             Button(String(localized: "Start Radio"), systemImage: "dot.radiowaves.left.and.right") {
                 MusicPlayback.startRadio(
@@ -56,6 +53,20 @@ struct SongMenuItems: View {
             Section {
                 MusicLinkItems(url: url)
             }
+        }
+    }
+
+    /// With nothing playing, the song plays, as a video does from its card's menu.
+    private func queue(_ video: YouTubeVideo, next: Bool) {
+        guard self.player.currentVideo != nil else {
+            MusicPlayback.play([self.song], at: 0, player: self.player, auth: self.authService)
+            return
+        }
+        MusicPlayback.noteQueued(video)
+        if next {
+            self.player.playNext(video)
+        } else {
+            self.player.addToQueue(video)
         }
     }
 }

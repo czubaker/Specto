@@ -9,6 +9,7 @@ import SwiftUI
 struct LinkedText: View {
     @Environment(AppRouter.self) private var router
     @Environment(YouTubePlayerService.self) private var player
+    @Environment(AuthService.self) private var authService
 
     let text: String
     /// Timestamps up to this many seconds seek the video; 0 where the text has no video.
@@ -25,7 +26,7 @@ struct LinkedText: View {
                 }
                 if URLHandler.parse(url) != nil {
                     self.beforeNavigating?()
-                    self.router.open(url: url)
+                    self.router.open(url: url, player: self.player, auth: self.authService)
                     return .handled
                 }
                 return .systemAction

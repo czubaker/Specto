@@ -616,6 +616,7 @@ private struct WatchQueue: View {
 private struct ExpandableText: View {
     @Environment(YouTubePlayerService.self) private var player
     @Environment(AppRouter.self) private var router
+    @Environment(AuthService.self) private var authService
 
     let title: String
     let text: String
@@ -703,7 +704,7 @@ private struct ExpandableText: View {
             return .handled
         }
         if URLHandler.parse(url) != nil {
-            self.router.open(url: url)
+            self.router.open(url: url, player: self.player, auth: self.authService)
             return .handled
         }
         return .systemAction
