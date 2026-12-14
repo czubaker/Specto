@@ -178,11 +178,15 @@
             let total = Int(tapLiveAt) + 20
             for second in 0 ... total {
                 if second == Int(tapLiveAt) {
-                    DiagnosticsLogger.player.info("Test run: live tap, seek to \(player.duration, privacy: .public)")
-                    player.seek(to: player.duration)
+                    DiagnosticsLogger.player.info("Test run: live tap, window \(player.duration, privacy: .public)")
+                    player.seekToLiveHead()
                 }
                 let controller = MobilePlaybackController.shared
-                let own = controller.engine == .own ? NativeVideoPlayer.shared.liveTrace : "web"
+                var own = NativeVideoPlayer.shared.liveTrace
+                if controller.engine == .web {
+                    let page = try? await controller.webView?.evaluateJavaScript(Self.livePageScript)
+                    own = page as? String ?? "web, no answer"
+                }
                 DiagnosticsLogger.player.info("""
                 Test run: live \(second, privacy: .public)s: \(String(describing: controller.engine), privacy: .public), \
                 bar \(player.progress, privacy: .public) of \(player.duration, privacy: .public), \
@@ -192,6 +196,33 @@
                 guard await (try? Task.sleep(for: .seconds(1))) != nil else { return }
             }
         }
+
+        /// Every reading of a live stream's place the page has: the media element's, YouTube's
+        /// player's, and what the observer made of them.
+        private static let livePageScript = """
+        (function() {
+            const n = (x) => typeof x === 'number' && isFinite(x) ? x.toFixed(1) : String(x);
+            const video = document.querySelector('#movie_player video') || document.querySelector('video');
+            const player = document.getElementById('movie_player');
+            const call = (name) => {
+                try { return player && typeof player[name] === 'function' ? player[name]() : 'none'; } catch (e) { return 'error'; }
+            };
+            const state = call('getProgressState');
+            const ranges = video && video.seekable ? video.seekable.length : 0;
+            return 'web: element ' + (video ? n(video.currentTime) : 'none')
+                + ' in ' + (ranges ? n(video.seekable.start(0)) + '-' + n(video.seekable.end(ranges - 1)) : 'no range')
+                + '; player ' + (state && typeof state === 'object'
+                    ? n(state.current) + ' in ' + n(state.seekableStart) + '-' + n(state.seekableEnd)
+                        + ', duration ' + n(state.duration) + ', at head ' + String(state.isAtLiveHead)
+                    : String(state))
+                + ', isAtLiveHead() ' + String(call('isAtLiveHead'))
+                + ', getCurrentTime ' + n(call('getCurrentTime')) + ', getDuration ' + n(call('getDuration'))
+                + ', reference ' + n(call('getMediaReferenceTime'))
+                + ', state ' + (state && typeof state === 'object' ? JSON.stringify(state) : 'none')
+                + ', has seekToLiveHead ' + String(!!player && typeof player.seekToLiveHead === 'function')
+                + '; window ' + n(window.__spectoLiveWindowStart) + '-' + n(window.__spectoLiveWindowEnd);
+        })();
+        """
 
         private struct Step {
             let seconds: Double

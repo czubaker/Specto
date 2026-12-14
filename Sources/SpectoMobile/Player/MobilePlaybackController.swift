@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import UIKit
+import WebKit
 
 // MARK: - MobilePlaybackController
 
@@ -50,6 +51,12 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
 
     @ObservationIgnored let own = NativeVideoPlayer.shared
     @ObservationIgnored private let web = YouTubeWatchWebView.shared
+
+    /// The web player's page, for a call to YouTube's own player on it (`seekToLiveHead`).
+    var webView: WKWebView? {
+        self.web.webView
+    }
+
     @ObservationIgnored private let resolver = YouTubeStreamResolver()
     @ObservationIgnored private weak var service: YouTubePlayerService?
     @ObservationIgnored private var webKitManager: WebKitManager?
