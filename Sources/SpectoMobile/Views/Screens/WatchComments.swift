@@ -298,7 +298,7 @@ struct InlineWatchComments: View {
         VStack(alignment: .leading, spacing: 16) {
             Text(String(localized: "Comments"))
                 .font(.headline)
-            if self.viewModel.canComment, !self.isReplyingInList {
+            if self.viewModel.canComment || self.draft.replyTarget != nil, !self.isReplyingInList {
                 CommentComposer(draft: self.draft, viewModel: self.viewModel)
             }
             if self.hasNoComments {
