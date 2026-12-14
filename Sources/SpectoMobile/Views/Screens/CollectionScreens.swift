@@ -114,6 +114,7 @@ struct PlaylistScreen: View {
     /// Whether the account can take videos off this playlist: Watch Later and its own.
     @State private var canRemoveVideos = false
     @State private var playerBarPlace = PlayerBarPlace.shared
+    @Environment(\.leavesTitleToTabBar) private var leavesTitleToTabBar
 
     private var hasMacPage: Bool {
         self.playerBarPlace.hasPlayerBar
@@ -170,8 +171,9 @@ struct PlaylistScreen: View {
         }
         .navigationTitle(self.viewModel?.detail?.playlist.title ?? self.title ?? String(localized: "Playlist"))
         .navigationBarTitleDisplayMode(.inline)
-        // The Mac's header names the playlist in a wide window.
-        .toolbar(removing: self.hasMacPage && !self.isTabList ? .title : nil)
+        // The Mac's header names the playlist in a wide window, and the bottom tab bar names
+        // Watch Later or Liked Videos as a tab's first page.
+        .toolbar(removing: (self.hasMacPage && !self.isTabList) || self.leavesTitleToTabBar ? .title : nil)
         .toolbar {
             if !self.hasMacPage, self.authService.hasPersonalAccount, let viewModel = self.viewModel,
                let isSaved = viewModel.detail?.isSavedToLibrary

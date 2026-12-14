@@ -65,26 +65,31 @@ enum IPadWindowTabs {
 
 // MARK: - IPadPushedPageTitle
 
-/// The title of a page pushed onto a tab's stack, on iPad. A page that doesn't say how to show
-/// its title takes the page under it's way, so the first one pushed on a tab whose first page
-/// leaves its large title to the bar (`IPadWindowTabs.leavesTitleToBar`) asks for the large title
-/// it had over that page before. A page that asks for an inline title keeps it: its own asking
-/// wins over this. Every other page asks for `.automatic`, which is what UIKit is told for a
-/// pushed page that asks for nothing (seen on the iPad, 2026-12-14). Always a mode and never none,
-/// so a tab moved into or out of the bar doesn't make the page anew.
+/// The title of a page pushed onto a tab's stack. A page that doesn't say how to show its title
+/// takes the page under it's way, so the first one pushed on a tab whose first page leaves its
+/// title to the bar asks for the large title it had over that page before: in a wide iPad window
+/// that is a tab the Mac's tab bar shows (`IPadWindowTabs.leavesTitleToBar`), under the bottom tab
+/// bar every tab (`TabFirstPageTitle`) but those whose first page was inline already. A page
+/// that asks for an inline title keeps it: its own asking wins over this. Every other page asks
+/// for `.automatic`, which is what UIKit is told for a pushed page that asks for nothing (seen on
+/// the iPad, 2026-12-14). Always a mode and never none, so a tab moved into or out of the bar
+/// doesn't make the page anew.
 struct IPadPushedPageTitle: ViewModifier {
     let tab: AppTab
     /// The first page pushed onto the tab's stack.
     let isFirst: Bool
 
+    @State private var playerBarPlace = PlayerBarPlace.shared
+
     func body(content: Content) -> some View {
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            content.navigationBarTitleDisplayMode(
-                self.isFirst && IPadWindowTabs.leavesTitleToBar(self.tab) ? .large : .automatic
-            )
-        } else {
-            content
+        content.navigationBarTitleDisplayMode(self.isFirst && self.firstPageLeftItsLargeTitle ? .large : .automatic)
+    }
+
+    private var firstPageLeftItsLargeTitle: Bool {
+        if self.playerBarPlace.hasPlayerBar {
+            return IPadWindowTabs.leavesTitleToBar(self.tab)
         }
+        return !IPadWindowTabScreen.asksForInlineTitle(self.tab)
     }
 }
 
