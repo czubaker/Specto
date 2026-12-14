@@ -148,12 +148,11 @@ struct WatchScreen: View {
         self.viewModel?.data.videoTitle ?? self.video.title
     }
 
-    /// In a window with the Mac's player bar, the description's timestamps seek the video
-    /// (`YouTubeLinkedText`): up to the video's length while it's the one playing, none
-    /// otherwise. Nil elsewhere, where the description is plain text.
+    /// The description's links open and its timestamps seek the video (`YouTubeLinkedText`), on
+    /// the iPhone as on the Mac: up to the video's length while it's the one playing, none
+    /// otherwise.
     private var descriptionLinkDuration: TimeInterval? {
-        guard self.playerBarPlace.hasPlayerBar else { return nil }
-        return self.isCurrent ? self.player.duration : 0
+        self.isCurrent ? self.player.duration : 0
     }
 
     /// Whether the player is on this page's video (and not on one a newer page started).
@@ -617,6 +616,7 @@ private struct WatchQueue: View {
 private struct ExpandableText: View {
     @Environment(YouTubePlayerService.self) private var player
     @Environment(AppRouter.self) private var router
+    @Environment(AuthService.self) private var authService
 
     let title: String
     let text: String
@@ -704,7 +704,7 @@ private struct ExpandableText: View {
             return .handled
         }
         if URLHandler.parse(url) != nil {
-            self.router.open(url: url)
+            self.router.open(url: url, player: self.player, auth: self.authService)
             return .handled
         }
         return .systemAction

@@ -400,6 +400,7 @@ private struct CommentThread: View {
 
 private struct CommentRow<Actions: View>: View {
     @Environment(AppRouter.self) private var router
+    @Environment(YouTubePlayerService.self) private var player
 
     let comment: YouTubeComment
     var beforeNavigating: (() -> Void)?
@@ -421,9 +422,14 @@ private struct CommentRow<Actions: View>: View {
                 Text([self.comment.author, self.comment.publishedText].compactMap(\.self).joined(separator: " · "))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text(self.comment.text)
-                    .font(.subheadline)
-                    .textSelection(.enabled)
+                // Its times seek the video of the page, while that is the one playing, as on the Mac.
+                LinkedText(
+                    text: self.comment.text,
+                    duration: self.player.currentVideo?.videoId == self.router.watchedVideo?.videoId ? self.player.duration : 0,
+                    beforeNavigating: self.beforeNavigating
+                )
+                .font(.subheadline)
+                .textSelection(.enabled)
                 self.actions()
             }
         }

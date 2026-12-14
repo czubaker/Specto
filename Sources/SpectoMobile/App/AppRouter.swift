@@ -399,13 +399,33 @@ final class AppRouter {
         self.selectedTab = .musicHome
     }
 
-    /// A `specto://` or YouTube link from outside the app.
-    func open(url: URL) {
+    /// A `specto://` or YouTube link from outside the app, or one tapped in a text. With the
+    /// player given, a video's link that names a time (`?t=`) starts there, as on the Mac.
+    func open(url: URL, player: YouTubePlayerService? = nil, auth: AuthService? = nil) {
         guard let content = URLHandler.parse(url) else { return }
         switch content {
-        case let .youtubeVideo(videoId, _), let .song(videoId):
+        case let .youtubeVideo(videoId, startTime):
             // The link's own title, until the page has loaded the real one (ADR-0059).
-            self.open(video: YouTubeVideo(videoId: videoId, title: YouTubePlayerService.linkPlaceholderTitle))
+            let video = YouTubeVideo(videoId: videoId, title: YouTubePlayerService.linkPlaceholderTitle)
+            if let startTime, let player {
+                // Started here at the link's time: the page takes up the video that plays and
+                // doesn't start it again from the top.
+                player.play(
+                    video: video,
+                    usesCookieFreeDataStore: auth?.shouldUseCookieFreePlaybackDataStore ?? false,
+                    startAt: startTime
+                )
+            }
+            self.open(video: video)
+        case let .song(videoId):
+            let video = YouTubeVideo(videoId: videoId, title: YouTubePlayerService.linkPlaceholderTitle)
+            // In YouTube Music a song's link plays as a song, as on the Mac (`IncomingLinkRouter`):
+            // counted among the songs, it plays as one, on the music player's page. In YouTube it
+            // is a video like any other.
+            if SettingsManager.shared.showsMusic {
+                MusicPlayback.noteQueued(video)
+            }
+            self.open(video: video)
         case let .youtubeChannel(channelId):
             self.open(.channel(id: channelId, name: nil))
         case let .youtubePlaylist(playlistId):

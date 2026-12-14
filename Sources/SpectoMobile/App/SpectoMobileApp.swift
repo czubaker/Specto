@@ -42,7 +42,7 @@ struct SpectoMobileApp: App {
                 .environment(\.locale, self.settings.contentLanguage.locale)
                 .tint(self.settings.accentColor)
                 .onOpenURL { url in
-                    self.router.open(url: url)
+                    self.router.open(url: url, player: self.services.player, auth: self.services.auth)
                 }
                 .task {
                     // Picture in Picture's "back to the app" button shows the video's page again.

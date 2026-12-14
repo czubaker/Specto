@@ -418,12 +418,25 @@ private struct ChannelContent: View {
                         }
                         .padding(.horizontal, 16)
                     }
-                    let videos = page.videos + page.shorts
-                    if videos.isEmpty, page.playlists.isEmpty {
+                    if page.videos.isEmpty, page.shorts.isEmpty, page.playlists.isEmpty {
                         ContentUnavailableView(String(localized: "No videos"), systemImage: "play.rectangle")
                     } else {
-                        VideoGrid(videos: videos) {
-                            await self.viewModel.loadMore()
+                        if !page.videos.isEmpty {
+                            VideoGrid(videos: page.videos) {
+                                await self.viewModel.loadMore()
+                            }
+                        }
+                        // Shorts as the tall pictures they are, as on the Mac (`YouTubeShortCard`),
+                        // and not cut to a video's 16:9. The next page is the spinner's to ask for.
+                        // In a window with the Mac's player bar they follow the grid's zoom.
+                        if !page.shorts.isEmpty {
+                            let zoom = PlayerBarPlace.shared.hasPlayerBar ? SettingsManager.shared.youtubeGridZoom : YouTubeGridZoom.standard
+                            LazyVGrid(columns: YouTubeGridZoom.shortsColumns(zoom: zoom), alignment: .leading, spacing: 20) {
+                                ForEach(page.shorts) { short in
+                                    ShortCard(video: short)
+                                }
+                            }
+                            .padding(.horizontal, 16)
                         }
                     }
                     self.nextPage(after: page.continuation)
@@ -486,6 +499,49 @@ private extension ChannelContent {
                 }
             }
         }
+    }
+}
+
+// MARK: - ShortCard
+
+/// A short in a channel's grid: its tall picture over its title and views.
+private struct ShortCard: View {
+    @Environment(AppRouter.self) private var router
+
+    let video: YouTubeVideo
+
+    var body: some View {
+        Button {
+            self.router.open(video: self.video)
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                // The 9:16 frame first and the picture filling it, so a wide thumbnail is cut to
+                // it and doesn't spill over its neighbours.
+                Color.clear
+                    .aspectRatio(9 / 16, contentMode: .fit)
+                    .overlay {
+                        RemoteImage(url: self.video.thumbnailURL, targetSize: CGSize(width: 270, height: 480))
+                    }
+                    .clipShape(.rect(cornerRadius: 14))
+                Text(self.video.title)
+                    .font(.subheadline.weight(.medium))
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                if let views = self.video.viewCountText {
+                    Text(views)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.pressable)
+        .contextMenu {
+            VideoMenuItems(video: self.video)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }
 
