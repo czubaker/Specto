@@ -37,6 +37,46 @@ enum IPadWindowTabs {
             Item(tab: AppTab(youtube: item), title: item.displayName, systemImage: item.icon)
         }
     }
+
+    /// The Mac's tab bar shows the tab, in a window with that bar, and the tab's first page has a
+    /// large title: the bar says where the window is, so the page doesn't say it again in large
+    /// type, as the Mac's pages don't (`IPadWindowTabScreen`). A tab only the account menu opens
+    /// keeps its large title. One under the bar's More menu leaves it too, as on the Mac: UIKit
+    /// doesn't draw a large title asked for while the page is on screen, so the rule can't follow
+    /// the window's width past the More menu (seen on the iPad, 2026-12-14, turning it).
+    static func leavesTitleToBar(_ tab: AppTab) -> Bool {
+        guard PlayerBarPlace.shared.hasPlayerBar, !IPadWindowTabScreen.asksForInlineTitle(tab) else { return false }
+        let settings = SettingsManager.shared
+        if settings.showsMusic {
+            return settings.musicTabs.visibleTabs.contains { AppTab(music: $0) == tab }
+        }
+        return settings.youtubeTabs.visibleTabs.contains { AppTab(youtube: $0) == tab }
+    }
+}
+
+// MARK: - IPadPushedPageTitle
+
+/// The title of a page pushed onto a tab's stack, on iPad. A page that doesn't say how to show
+/// its title takes the page under it's way, so the first one pushed on a tab whose first page
+/// leaves its large title to the bar (`IPadWindowTabs.leavesTitleToBar`) asks for the large title
+/// it had over that page before. A page that asks for an inline title keeps it: its own asking
+/// wins over this. Every other page asks for `.automatic`, which is what UIKit is told for a
+/// pushed page that asks for nothing (seen on the iPad, 2026-12-14). Always a mode and never none,
+/// so a tab moved into or out of the bar doesn't make the page anew.
+struct IPadPushedPageTitle: ViewModifier {
+    let tab: AppTab
+    /// The first page pushed onto the tab's stack.
+    let isFirst: Bool
+
+    func body(content: Content) -> some View {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            content.navigationBarTitleDisplayMode(
+                self.isFirst && IPadWindowTabs.leavesTitleToBar(self.tab) ? .large : .automatic
+            )
+        } else {
+            content
+        }
+    }
 }
 
 extension AppTab {
@@ -74,6 +114,34 @@ struct IPadWindowTabScreen: View {
     let tab: AppTab
 
     var body: some View {
+        // A tab the bar shows leaves its large title to the bar (`IPadWindowTabs.leavesTitleToBar`).
+        // The page keeps its title, which the Back button's menu, VoiceOver and the app switcher
+        // read; it is shown inline, where the Mac's tab bar stands in for it (`IPadMacTabBar`).
+        // Not `toolbar(removing: .title)`: that takes the tab bar away and leaves the large title
+        // (seen on the iPad, 2026-12-14). Otherwise `.large`, which is what UIKit is told for a
+        // stack's first page that asks for nothing; a page that asks for inline itself keeps it,
+        // as its own asking wins. Always a mode and never none, so a tab moved into or out of the
+        // bar doesn't make the page anew.
+        self.screen
+            .navigationBarTitleDisplayMode(IPadWindowTabs.leavesTitleToBar(self.tab) ? .inline : .large)
+    }
+
+    /// The tab's first page asks for an inline title itself, so it has no large title to leave to
+    /// the bar, and a page pushed on it takes that way (`IPadPushedPageTitle`). It follows the
+    /// screens below: Search, Shorts, a playlist (Watch Later and Liked Videos, signed in; signed
+    /// out they push nothing), and YouTube Music's pages but Home and Library.
+    static func asksForInlineTitle(_ tab: AppTab) -> Bool {
+        switch tab {
+        case .search, .musicSearch, .music(.search), .dock(.shorts), .dock(.watchLater), .dock(.likedVideos),
+             .music(.explore), .music(.charts), .music(.newReleases), .music(.moodsAndGenres), .music(.likedMusic),
+             .music(.history), .music(.podcasts):
+            true
+        default:
+            false
+        }
+    }
+
+    @ViewBuilder private var screen: some View {
         switch self.tab {
         case .home:
             HomeScreen()
@@ -503,4 +571,105 @@ private struct IPadNotificationsBell: View {
             DiagnosticsLogger.ui.info("Test run: \(step, privacy: .public) \(tab, privacy: .public) of \(tabs, privacy: .public)")
         }
     }
+
+    // MARK: - IPadTitleCheck
+
+    /// `-SpectoTitleCheck <seconds>`, for the tabs' titles on an iPad nobody taps (docs/mobile.md):
+    /// in a wide window, that long apart, on YouTube Home, Explore pushed over it, Settings (a page
+    /// that asks for an inline title) pushed over it and Explore over that, Explore as a tab the
+    /// bar hides, Watch Later (a tab whose page asks for an inline title) and Explore over it, and
+    /// Home in a window too narrow for the bar and wide again; in YouTube Music,
+    /// Home and New Releases, whose page asks for an inline title itself. Each step logs the
+    /// titles of the navigation stack on screen, how each asks for its large title, and the one
+    /// the Back button's menu offers, which the screenshots can't show.
+    @MainActor
+    enum IPadTitleCheck {
+        static func runIfAsked(router: AppRouter, player: YouTubePlayerService) async {
+            let seconds = UserDefaults.standard.double(forKey: "SpectoTitleCheck")
+            guard seconds > 0 else { return }
+            do {
+                try await Task.sleep(for: .seconds(seconds))
+                guard PlayerBarPlace.shared.hasPlayerBar else {
+                    DiagnosticsLogger.ui.info("Test run: no title check, the window has no player bar")
+                    return
+                }
+                let steps: [(String, () -> Void)] = if SettingsManager.shared.showsMusic {
+                    [
+                        ("Music Home, a tab in the bar", { router.go(to: .musicHome) }),
+                        ("New Releases, a tab the bar hides", { router.go(to: AppTab(music: .newReleases)) }),
+                        ("back to Music Home", { router.go(to: .musicHome) }),
+                    ]
+                } else {
+                    [
+                        ("Home, a tab in the bar", {
+                            router.popToRoot(.home)
+                            router.go(to: .home)
+                        }),
+                        ("Explore pushed over Home", { router.open(.explore) }),
+                        ("Settings, which asks for an inline title, pushed over Home", {
+                            router.popToRoot(.home)
+                            router.open(.settings)
+                        }),
+                        ("Explore pushed over Settings", { router.open(.explore) }),
+                        ("Explore, a tab the bar hides", {
+                            router.popToRoot(.home)
+                            router.go(to: AppTab(youtube: .explore))
+                        }),
+                        ("Watch Later, a tab in the bar whose page asks for an inline title", {
+                            router.go(to: AppTab(youtube: .watchLater))
+                        }),
+                        ("Explore pushed over Watch Later", { router.open(.explore) }),
+                        ("back to Home", {
+                            router.popToRoot(AppTab(youtube: .watchLater))
+                            router.go(to: .home)
+                        }),
+                        ("Home in a narrow window", {
+                            PlayerBarPlace.shared.update(hasPlayerBar: false, player: player)
+                        }),
+                        ("Home wide again", { PlayerBarPlace.shared.update(hasPlayerBar: true, player: player) }),
+                    ]
+                }
+                for (step, action) in steps {
+                    action()
+                    try await Task.sleep(for: .seconds(seconds))
+                    Self.log(step)
+                }
+                DiagnosticsLogger.ui.info("Test run: title check done")
+            } catch {
+                return
+            }
+        }
+
+        private static func log(_ step: String) {
+            let navigation = Self.navigationOnScreen()
+            let titles: [String] = navigation?.viewControllers.map { controller in
+                let item = controller.navigationItem
+                return "\(item.title ?? "none") (large title mode \(item.largeTitleDisplayMode.rawValue))"
+            } ?? []
+            let back = navigation?.navigationBar.backItem?.title ?? "none"
+            DiagnosticsLogger.ui.info(
+                "Test run: \(step, privacy: .public): titles \(titles.joined(separator: " > "), privacy: .public), Back menu \(back, privacy: .public)"
+            )
+        }
+
+        /// The navigation controller of the tab on screen: the one whose view is in a window.
+        private static func navigationOnScreen() -> UINavigationController? {
+            let windows = UIApplication.shared.connectedScenes
+                .compactMap { $0 as? UIWindowScene }
+                .flatMap(\.windows)
+            func search(_ controller: UIViewController) -> UINavigationController? {
+                if let navigation = controller as? UINavigationController, navigation.viewIfLoaded?.window != nil {
+                    return navigation
+                }
+                for child in controller.children {
+                    if let found = search(child) {
+                        return found
+                    }
+                }
+                return nil
+            }
+            return windows.lazy.compactMap(\.rootViewController).compactMap(search).first
+        }
+    }
+
 #endif

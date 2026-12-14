@@ -176,6 +176,9 @@ struct RootView: View {
             .task {
                 await IPadCommandCheck.runIfAsked(router: self.router)
             }
+            .task {
+                await IPadTitleCheck.runIfAsked(router: self.router, player: self.player)
+            }
         #endif
             .onChange(of: self.router.isWatchPagePresented, initial: true) { _, isUp in
                 // A short on a video's page is a video like any other (`ShortsFeedPlayback`).
@@ -406,6 +409,10 @@ struct TabStack<Root: View>: View {
                 .navigationDestination(for: MobileRoute.self) { route in
                     self.page(for: route)
                         .iPadWindowToolbar()
+                        .modifier(IPadPushedPageTitle(
+                            tab: self.tab,
+                            isFirst: self.router.path(for: self.tab).wrappedValue.first == route
+                        ))
                 }
         }
         // An iPhone's tabs slide past each other. An iPad's fade one into the other, and are
