@@ -310,9 +310,19 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
         [
             .leading: [.thumbnail, .videoInfo, .like, .dislike],
             .center: [.skipBack, .playPause, .skipForward, .volume],
-            .trailing: [.fullView, .watchLater, .airPlay, .captions, .settingsMenu, .floatOnTop, .pictureInPicture],
+            .trailing: standardTrailing,
             .settingsMenu: [.audioTrack, .playbackSpeed, .quality],
         ]
+    }
+
+    private static var standardTrailing: [Self] {
+        #if os(iOS)
+            // The iPad's bar shares the video too, which its video page leaves to the bar
+            // (`SettingsManager.addShareToSavedPlayerBarOnce`).
+            [.fullView, .watchLater, .share, .airPlay, .captions, .settingsMenu, .floatOnTop, .pictureInPicture]
+        #else
+            [.fullView, .watchLater, .airPlay, .captions, .settingsMenu, .floatOnTop, .pictureInPicture]
+        #endif
     }
 
     #if !os(watchOS)

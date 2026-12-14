@@ -26,6 +26,8 @@ struct SpectoMobileApp: App {
             // For the playback keys of the iPad's menu bar (`IPadCommands`).
             IPadTextInputFocus.shared.startMonitoring()
         }
+        // Share on an iPad's player bar saved before it was standard there.
+        SettingsManager.shared.addShareToSavedPlayerBarOnce()
     }
 
     var body: some Scene {
