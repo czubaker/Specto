@@ -6,6 +6,7 @@ import SwiftUI
 struct HomeScreen: View {
     @Environment(AppServices.self) private var services
     @Environment(AuthService.self) private var authService
+    @Environment(AppRouter.self) private var router
 
     @State private var viewModel: YouTubeHomeViewModel?
     /// What was on screen when a pull to refresh began, shown until the new feed is in.
@@ -32,7 +33,9 @@ struct HomeScreen: View {
         }
         .task(id: self.authService.state.isInitializing) {
             if self.viewModel == nil {
-                self.viewModel = YouTubeHomeViewModel(client: self.services.youtubeClient)
+                self.viewModel = YouTubeHomeViewModel(client: self.services.youtubeClient) {
+                    !SettingsManager.shared.homeOffersCategoryButtons
+                }
             }
             // Asked before the saved sign-in has been read, YouTube answers as to a stranger,
             // with no feed. Continue Watching, asked for a moment later and by then signed in,
@@ -40,6 +43,26 @@ struct HomeScreen: View {
             guard !self.authService.state.isInitializing else { return }
             await self.viewModel?.load()
         }
+        // Back on Home after watching: a finished video leaves Continue Watching and a started
+        // one joins it, as on the Mac (`YouTubeContentView`). The model does nothing unless the
+        // player has had a watch since the rail was last built.
+        .onAppear {
+            self.refreshContinueWatching()
+        }
+        // The video's page covers Home and doesn't make it appear again when it goes.
+        .onChange(of: self.router.isWatchPagePresented) { _, isPresented in
+            if !isPresented {
+                self.refreshContinueWatching()
+            }
+        }
+        // Home can be in sight while a video ends in the bar or the small player.
+        .onChange(of: self.services.player.watchConclusionGeneration) {
+            self.refreshContinueWatching()
+        }
+    }
+
+    private func refreshContinueWatching() {
+        self.viewModel?.refreshContinueWatching(forGeneration: self.services.player.watchActivityGeneration)
     }
 
     private func refresh() async {
@@ -67,10 +90,11 @@ struct HomeSnapshot {
 // MARK: - HomeContent
 
 /// Home's parts, in the order and of the choice Settings holds: Continue Watching, YouTube's
-/// categories and the feed itself.
+/// categories and the feed itself (`HomeLayout`, the Mac's too).
 ///
-/// The categories are a row of buttons or a row of videos each. A button fills the page with
-/// its category's videos, as a chip does on YouTube's own Home, until All is picked again.
+/// The categories are a row of buttons right above the feed, or a row of videos each. A button
+/// puts its category's videos in the feed's place, as a chip does on YouTube's own Home, until
+/// All is picked again; what is above the row, and the row, stay where they are.
 private struct HomeContent: View {
     @Environment(AuthService.self) private var authService
 
@@ -83,7 +107,12 @@ private struct HomeContent: View {
     @State private var pickedCategoryID: String?
 
     var body: some View {
+        // Empty only once nothing more can come: a first page of nothing with more pages
+        // behind it still mounts the feed, whose footer asks for the next page. That holds
+        // while the next page loads too, or the footer would leave and take its load with it.
+        let canStillFill = self.viewModel.loadingState == .loaded || self.viewModel.loadingState == .loadingMore
         let isLoadedEmpty = self.viewModel.videos.isEmpty && self.viewModel.sections.isEmpty
+            && !(canStillFill && (self.viewModel.hasMoreVideos || self.viewModel.hasMoreTopicRails))
         // While a refresh has the feed empty, what was there before stands in for it.
         let standIn = isLoadedEmpty ? self.beforeRefresh.flatMap { $0.isEmpty ? nil : $0 } : nil
         let sections = standIn?.sections ?? self.viewModel.sections
@@ -92,10 +121,10 @@ private struct HomeContent: View {
         // The buttons choose what stands in the feed's place. With no feed to go back to (it is
         // turned off, or YouTube recommends nothing: a guest's Home is rails only), the
         // categories stay rows of videos.
-        let asButtons = self.settings.homeCategoriesAsButtons && parts.contains(.categories)
-            && parts.contains(.recommendations) && !feed.isEmpty
+        let asButtons = self.settings.homeCategoriesAsButtons && HomeLayout.offersButtons(parts: parts) && !feed.isEmpty
         let categories = asButtons ? HomeCategory.all(sections: sections, topics: self.viewModel.topicChips) : []
         let picked = categories.first { $0.id == self.pickedCategoryID }
+        let layout = HomeLayout(parts: parts, categoriesAsButtons: asButtons, hasPickedCategory: picked != nil)
         LazyVStack(alignment: .leading, spacing: 28) {
             if isLoadedEmpty, standIn == nil {
                 PageStateView(state: self.viewModel.loadingState, isEmpty: true) {
@@ -103,26 +132,28 @@ private struct HomeContent: View {
                 } empty: {
                     self.emptyView
                 }
-            } else if let picked {
-                CategoryButtons(categories: categories, pickedID: picked.id, pick: self.pick)
-                self.videos(of: picked, in: sections)
-                    .id(picked.id)
-                    .transition(.opacity)
             } else {
-                ForEach(parts) { part in
-                    switch part {
+                ForEach(layout.blocks, id: \.self) { block in
+                    switch block {
                     case .continueWatching:
                         // The account's own history, so nothing is left out of it.
                         if let rail = sections.first(where: { $0.kind == .continueWatching }) {
                             VideoShelf(title: rail.title, videos: rail.videos, sendFeedback: self.sendFeedback)
                         }
-                    case .categories:
-                        if !asButtons {
-                            ForEach(sections.filter { $0.kind != .continueWatching }) { section in
-                                VideoShelf(title: section.title, videos: section.videos.forFeed, sendFeedback: self.sendFeedback)
-                            }
-                        } else if !categories.isEmpty {
-                            CategoryButtons(categories: categories, pickedID: nil, pick: self.pick)
+                    case .categoryRows:
+                        ForEach(sections.filter { $0.kind != .continueWatching }) { section in
+                            VideoShelf(title: section.title, videos: section.videos.forFeed, sendFeedback: self.sendFeedback)
+                        }
+                        // The topics still to come, asked for as the rows' end comes into sight.
+                        if self.viewModel.hasMoreTopicRails || self.viewModel.isLoadingTopicRails {
+                            LoadingMoreFooter(isLoading: true)
+                                .task(id: sections.count) {
+                                    await self.viewModel.loadMoreTopicRails()
+                                }
+                        }
+                    case .categoryButtons:
+                        if !categories.isEmpty {
+                            CategoryButtons(categories: categories, pickedID: picked?.id, pick: self.pick)
                         }
                     case .recommendations:
                         VideoGrid(videos: feed, loadMore: {
@@ -130,7 +161,21 @@ private struct HomeContent: View {
                                 await self.viewModel.loadMore()
                             }
                         }, sendFeedback: self.sendFeedback)
-                        LoadingMoreFooter(isLoading: self.viewModel.loadingState == .loadingMore)
+                        if feed.isEmpty, self.viewModel.hasMoreVideos {
+                            // No card to ask for the next page: the footer asks.
+                            LoadingMoreFooter(isLoading: true)
+                                .task(id: self.viewModel.paginationCursorGeneration) {
+                                    await self.viewModel.loadMore()
+                                }
+                        } else {
+                            LoadingMoreFooter(isLoading: self.viewModel.loadingState == .loadingMore)
+                        }
+                    case .pickedCategory:
+                        if let picked {
+                            self.videos(of: picked, in: sections)
+                                .id(picked.id)
+                                .transition(.opacity)
+                        }
                     }
                 }
             }
@@ -162,12 +207,14 @@ private struct HomeContent: View {
     @ViewBuilder
     private func videos(of category: HomeCategory, in sections: [YouTubeHomeSection]) -> some View {
         if let videos = sections.first(where: { $0.id == category.id })?.videos ?? self.topics.videos[category.id] {
-            let shown = videos.forFeed
+            // The model's own rails come without the cards sent away; a topic asked for by
+            // name doesn't.
+            let shown = self.viewModel.withoutDismissed(videos).forFeed
             if shown.isEmpty {
                 ContentUnavailableView(String(localized: "Nothing here right now"), systemImage: "square.grid.2x2")
                     .frame(maxWidth: .infinity)
             } else {
-                VideoGrid(videos: shown)
+                VideoGrid(videos: shown, sendFeedback: self.sendFeedback)
             }
         } else {
             PageStateView(state: self.topics.state(for: category), isEmpty: false) {
@@ -188,9 +235,9 @@ private struct HomeContent: View {
     private var emptyView: some View {
         if self.authService.hasPersonalAccount {
             ContentUnavailableView(
-                String(localized: "Nothing to show"),
+                String(localized: "No recommendations yet"),
                 systemImage: "play.rectangle",
-                description: Text(String(localized: "Find videos, channels, and playlists."))
+                description: Text(String(localized: "Watch some videos to build your feed."))
             )
         } else {
             // Signed out, YouTube recommends nothing until there is watch history.
@@ -201,7 +248,7 @@ private struct HomeContent: View {
 
 // MARK: - CategoryButtons
 
-/// YouTube's categories as a row of glass buttons, All first. The picked one takes the accent.
+/// YouTube's categories as a row of glass buttons, All first (`ChoiceChip`).
 private struct CategoryButtons: View {
     let categories: [HomeCategory]
     let pickedID: String?
@@ -209,11 +256,11 @@ private struct CategoryButtons: View {
 
     var body: some View {
         GlassChoiceRow(label: String(localized: "Categories")) {
-            GlassChoiceButton(title: String(localized: "All"), isPicked: self.pickedID == nil) {
+            ChoiceChip(title: String(localized: "All"), isPicked: self.pickedID == nil) {
                 self.pick(nil)
             }
             ForEach(self.categories) { category in
-                GlassChoiceButton(title: category.title, isPicked: category.id == self.pickedID) {
+                ChoiceChip(title: category.title, isPicked: category.id == self.pickedID) {
                     self.pick(category)
                 }
             }

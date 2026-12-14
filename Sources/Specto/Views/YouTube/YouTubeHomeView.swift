@@ -2,11 +2,22 @@ import SwiftUI
 
 // MARK: - YouTubeHomeView
 
-/// The YouTube home (recommended) feed: an adaptive grid of video cards.
+/// YouTube's Home: Continue Watching, YouTube's categories, and the recommended
+/// feed as an adaptive grid of video cards, in the order and of the choice
+/// Settings › YouTube holds (`HomeLayout`, the iPhone's and iPad's too,
+/// ADR-0081).
+///
+/// The categories are a row of buttons right above the grid, or a rail of
+/// videos each. A button puts its category's videos in the grid's place until
+/// All is picked again; what is above the row, and the row, stay where they are.
 struct YouTubeHomeView: View {
     let viewModel: YouTubeHomeViewModel
 
     @State private var settings = SettingsManager.shared
+    @State private var homeSettings = MacHomeSettings.shared
+    @State private var topics = HomeTopics()
+    /// The category picked from the buttons. None is the feed itself.
+    @State private var pickedCategoryID: String?
 
     /// View → Zoom In / Zoom Out scale the cards, not the rest of the app.
     private var columns: [GridItem] {
@@ -76,8 +87,17 @@ struct YouTubeHomeView: View {
         }
     }
 
-    /// Personalized rails (Continue Watching, shelves, topics) stacked above
-    /// the "For you" recommendation grid. The ScrollView track stays
+    /// The buttons choose what stands in the grid's place. With no grid to go
+    /// back to (it is turned off, or YouTube recommends nothing: the Guest's
+    /// Home is rails only), the categories stay rails.
+    private var showsCategoryButtons: Bool {
+        // Read here so a change in Settings redraws Home.
+        self.homeSettings.categoriesAsButtons
+            && HomeLayout.offersButtons(parts: self.settings.shownHomeParts)
+            && !self.viewModel.videos.isEmpty
+    }
+
+    /// Home's parts in Settings' order. The ScrollView track stays
     /// edge-to-edge so rails slide under the floating glass sidebar; each rail
     /// and the grid restore their own resting inset.
     ///
@@ -86,7 +106,15 @@ struct YouTubeHomeView: View {
     /// makes them fade in and the grid ease down, so the late arrival reads as
     /// intentional motion instead of an abrupt snap.
     private var feedContent: some View {
-        ScrollView {
+        let asButtons = self.showsCategoryButtons
+        let categories = asButtons ? HomeCategory.all(sections: self.viewModel.sections, topics: self.viewModel.topicChips) : []
+        let picked = categories.first { $0.id == self.pickedCategoryID }
+        let layout = HomeLayout(
+            parts: self.settings.shownHomeParts,
+            categoriesAsButtons: asButtons,
+            hasPickedCategory: picked != nil
+        )
+        return ScrollView {
             LazyVStack(alignment: .leading, spacing: 32) {
                 YouTubeTabPageTitle(tab: .home)
                     .padding(.horizontal, DetailContentLayout.horizontalInset)
@@ -94,31 +122,39 @@ struct YouTubeHomeView: View {
                     // sits 16 pt above what it names, as on the other pages.
                     .padding(.bottom, -16)
 
-                ForEach(self.viewModel.sections) { section in
-                    self.sectionRail(section)
-                        .transition(.opacity)
-                }
-
-                if self.viewModel.hasMoreTopicRails || self.viewModel.isLoadingTopicRails {
-                    LoadMoreFooter(
-                        isLoading: self.viewModel.isLoadingTopicRails,
-                        title: "Load more topics",
-                        loadingTitle: "Loading topics...",
-                        autoLoad: true,
-                        autoLoadTrigger: self.viewModel.sections.count
-                    ) {
-                        await self.viewModel.loadMoreTopicRails()
+                ForEach(layout.blocks, id: \.self) { block in
+                    switch block {
+                    case .continueWatching:
+                        if let rail = self.viewModel.sections.first(where: { $0.kind == .continueWatching }) {
+                            self.sectionRail(rail)
+                                .transition(.opacity)
+                        }
+                    case .categoryRows:
+                        self.categoryRails
+                    case .categoryButtons:
+                        if !categories.isEmpty {
+                            YouTubeHomeCategoryButtons(categories: categories, pickedID: picked?.id) { category in
+                                self.pickedCategoryID = category?.id
+                            }
+                            // The row belongs to the grid under it.
+                            .padding(.bottom, -16)
+                        }
+                    case .recommendations:
+                        // Render the grid whenever there are flat videos OR more pages
+                        // to fetch. The pagination sentinel lives inside the grid, so
+                        // gating the whole grid on a non-empty `videos` would strand the
+                        // continuation when the first page's flat videos are all shelf
+                        // videos (filtered out) but more pages remain.
+                        if !self.viewModel.videos.isEmpty || self.viewModel.hasMoreVideos {
+                            self.forYouGrid(showsHeading: !asButtons)
+                        }
+                    case .pickedCategory:
+                        if let picked {
+                            self.categoryVideos(picked)
+                                .id(picked.id)
+                                .transition(.opacity)
+                        }
                     }
-                    .transition(.opacity)
-                }
-
-                // Render the grid whenever there are flat videos OR more pages
-                // to fetch. The pagination sentinel lives inside the grid, so
-                // gating the whole grid on a non-empty `videos` would strand the
-                // continuation when the first page's flat videos are all shelf
-                // videos (filtered out) but more pages remain.
-                if !self.viewModel.videos.isEmpty || self.viewModel.hasMoreVideos {
-                    self.forYouGrid
                 }
             }
             .padding(.vertical, 20)
@@ -126,6 +162,76 @@ struct YouTubeHomeView: View {
             // late rails land, this animates their insertion and the grid's
             // downward shift in one smooth move.
             .animation(AppAnimation.smooth, value: self.viewModel.sections.map(\.id))
+            .animation(AppAnimation.smooth, value: picked?.id)
+            .animation(AppAnimation.smooth, value: layout)
+        }
+        .task(id: picked) {
+            if let picked {
+                await self.topics.load(picked, client: self.viewModel.client)
+            }
+        }
+        // A new feed has topics of its own: the old ones' tokens ask for nothing any more.
+        .onChange(of: self.viewModel.topicChips.map(\.continuation)) {
+            self.topics.reset()
+        }
+    }
+
+    /// Every category as a rail of videos, and the topics still to load.
+    @ViewBuilder
+    private var categoryRails: some View {
+        ForEach(self.viewModel.sections.filter { $0.kind != .continueWatching }) { section in
+            self.sectionRail(section)
+                .transition(.opacity)
+        }
+
+        if self.viewModel.hasMoreTopicRails || self.viewModel.isLoadingTopicRails {
+            LoadMoreFooter(
+                isLoading: self.viewModel.isLoadingTopicRails,
+                title: "Load more topics",
+                loadingTitle: "Loading topics...",
+                autoLoad: true,
+                autoLoadTrigger: self.viewModel.sections.count
+            ) {
+                await self.viewModel.loadMoreTopicRails()
+            }
+            .transition(.opacity)
+        }
+    }
+
+    /// A picked category's videos, in the grid's place: its rail's when the
+    /// feed loaded one, or else asked for when it was picked (`HomeTopics`).
+    @ViewBuilder
+    private func categoryVideos(_ category: HomeCategory) -> some View {
+        if let loaded = self.viewModel.sections.first(where: { $0.id == category.id })?.videos ?? self.topics.videos[category.id] {
+            // The model's own rails come filtered; a topic asked for by name doesn't.
+            let videos = self.viewModel.withoutDismissed(loaded)
+            if videos.isEmpty {
+                ContentUnavailableView(String(localized: "Nothing here right now"), systemImage: "square.grid.2x2")
+                    .frame(maxWidth: .infinity)
+            } else {
+                LazyVGrid(columns: self.columns, spacing: 20) {
+                    ForEach(videos) { video in
+                        NavigationLink(value: YouTubeRoute.watch(video)) {
+                            VideoCard(video: video, thumbnailSize: self.thumbnailSize)
+                        }
+                        .buttonStyle(.interactiveCard)
+                        .youtubeVideoContextMenu(for: video) { action in
+                            self.sendFeedback(action, for: video)
+                        }
+                    }
+                }
+                .padding(.horizontal, DetailContentLayout.horizontalInset)
+            }
+        } else if case let .error(error) = self.topics.state(for: category) {
+            ErrorView(title: error.title, message: error.message, isRetryable: error.isRetryable) {
+                Task {
+                    await self.topics.load(category, client: self.viewModel.client)
+                }
+            }
+            .frame(maxWidth: .infinity)
+        } else {
+            self.skeletonGrid
+                .padding(.horizontal, DetailContentLayout.horizontalInset)
         }
     }
 
@@ -155,12 +261,13 @@ struct YouTubeHomeView: View {
     }
 
     /// The flat "For you" recommendation grid with infinite-scroll pagination.
-    private var forYouGrid: some View {
+    private func forYouGrid(showsHeading: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             // Show the heading only when there are rails above it AND grid
             // videos to label; an empty grid (just the pagination sentinel)
-            // should not show a dangling "For you" title.
-            if !self.viewModel.sections.isEmpty, !self.viewModel.videos.isEmpty {
+            // should not show a dangling "For you" title. Under the category
+            // buttons, All names it.
+            if showsHeading, !self.viewModel.sections.isEmpty, !self.viewModel.videos.isEmpty {
                 Text("For you", comment: "YouTube home recommendation grid heading")
                     .font(.title2)
                     .fontWeight(.semibold)
@@ -220,23 +327,63 @@ struct YouTubeHomeView: View {
 
     private var loadingGrid: some View {
         ScrollView {
-            LazyVGrid(columns: self.columns, spacing: 20) {
-                ForEach(0 ..< 12, id: \.self) { _ in
-                    VStack(alignment: .leading, spacing: 8) {
-                        SkeletonView.rectangle(cornerRadius: CornerRadius.medium)
-                            .aspectRatio(16 / 9, contentMode: .fit)
-                            .frame(maxWidth: .infinity)
-                        SkeletonView.rectangle(cornerRadius: CornerRadius.badge)
-                            .frame(width: 220, height: 12)
-                        SkeletonView.rectangle(cornerRadius: CornerRadius.badge)
-                            .frame(width: 140, height: 10)
+            self.skeletonGrid
+                .padding(.vertical, 20)
+                .detailScrollContentInset()
+        }
+        .disabled(true)
+    }
+
+    /// Cards still to come: the feed's, or a picked category's.
+    private var skeletonGrid: some View {
+        LazyVGrid(columns: self.columns, spacing: 20) {
+            ForEach(0 ..< 12, id: \.self) { _ in
+                VStack(alignment: .leading, spacing: 8) {
+                    SkeletonView.rectangle(cornerRadius: CornerRadius.medium)
+                        .aspectRatio(16 / 9, contentMode: .fit)
+                        .frame(maxWidth: .infinity)
+                    SkeletonView.rectangle(cornerRadius: CornerRadius.badge)
+                        .frame(width: 220, height: 12)
+                    SkeletonView.rectangle(cornerRadius: CornerRadius.badge)
+                        .frame(width: 140, height: 10)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - YouTubeHomeCategoryButtons
+
+/// YouTube's categories as a row of glass buttons, All first (`ChoiceChip`,
+/// the iPhone's and iPad's too). A row longer than the window scrolls
+/// sideways, with the rails' arrows for a mouse. To VoiceOver it is one group
+/// named Categories, with the picked button marked selected.
+private struct YouTubeHomeCategoryButtons: View {
+    let categories: [HomeCategory]
+    let pickedID: String?
+    let pick: (HomeCategory?) -> Void
+
+    var body: some View {
+        CarouselShelf(
+            accessibilityLabel: String(localized: "Categories"),
+            contentInset: DetailContentLayout.horizontalInset
+        ) {
+            HStack(spacing: 8) {
+                ChoiceChip(title: String(localized: "All"), isPicked: self.pickedID == nil) {
+                    self.pick(nil)
+                }
+                .accessibilityIdentifier(AccessibilityID.YouTubeContent.homeCategoryAll)
+                ForEach(self.categories) { category in
+                    ChoiceChip(title: category.title, isPicked: category.id == self.pickedID) {
+                        self.pick(category)
                     }
                 }
             }
-            .padding(.vertical, 20)
-            .detailScrollContentInset()
+            // Room for the glass's own shadow, which the scroll view would cut.
+            .padding(.vertical, 6)
         }
-        .disabled(true)
+        .padding(.vertical, -6)
+        .accessibilityIdentifier(AccessibilityID.YouTubeContent.homeCategories)
     }
 }
 
@@ -244,4 +391,6 @@ struct YouTubeHomeView: View {
 
 extension AccessibilityID.YouTubeContent {
     static let homeGrid = "youtubeContent.homeGrid"
+    static let homeCategories = "youtubeContent.homeCategories"
+    static let homeCategoryAll = "youtubeContent.homeCategoryAll"
 }

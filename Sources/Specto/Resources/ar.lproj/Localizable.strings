@@ -1188,6 +1188,7 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "اسحب لتغيير الترتيب. أوقف جزءًا لاستبعاده من الرئيسية.";
 "Categories as Buttons" = "الفئات كأزرار";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "الفئات التي يقترحها YouTube تصبح صفًّا من الأزرار، والنقر على زر يعرض فيديوهات تلك الفئة. وإلا فكل فئة صف من الفيديوهات.";
+"Use the arrows to change the order, and turn a part off to leave it out of Home. As buttons, the categories sit right above the recommendations, and a click shows that category’s videos. Otherwise each category is a row of videos." = "استخدم الأسهم لتغيير الترتيب، وأوقف جزءًا لاستبعاده من الرئيسية. كأزرار، تقع الفئات فوق التوصيات مباشرةً، والنقر على زر يعرض فيديوهات تلك الفئة. وإلا فكل فئة صف من الفيديوهات.";
 "YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "لا يقدّم YouTube بثًا لهذا الفيديو يمكن لـ Apple Watch تشغيله. شغّله على iPhone بدلًا من ذلك.";
 "Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "لا يمكن لـ Apple Watch التشغيل عبر سماعتها المدمجة أثناء الشحن. وصّل سماعات رأس Bluetooth أو أزل الساعة عن الشاحن.";
 "No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "لم يتم اختيار مخرج صوت. وصّل سماعات رأس Bluetooth أو اختر مخرجًا عندما تطلب Apple Watch ذلك.";

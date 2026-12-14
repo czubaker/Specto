@@ -467,16 +467,21 @@ xcrun simctl spawn <device> log show --last 10m --style compact \
 
 ## Home on iPhone and iPad
 
-Home is three parts, `HomePart` (`App/HomeLayout.swift`): Continue Watching, Categories and
-Recommendations. Settings ▸ YouTube ▸ Home (`HomeLayoutScreen`) puts them in order and turns each
-on or off; `SettingsManager.shownHomeParts` is what `HomeScreen` draws, top to bottom.
+Home is three parts, `HomePart`: Continue Watching, Categories and Recommendations, in that
+order unless Settings ▸ YouTube ▸ Home (`HomeLayoutScreen`) says otherwise; each can be turned
+off. The model is the Mac's too (`Sources/Specto/Models/HomeLayout.swift`, ADR-0081):
+`HomeLayout` turns `SettingsManager.shownHomeParts` into the blocks `HomeScreen` draws, top to
+bottom. The order and the switches are stored here (`MobileSettings`), and only once somebody
+changes them.
 
 Categories are the feed's own shelves and its topics. By default they are a row of glass buttons
-(`CategoryButtons`), All first: a button fills the page with its category's videos until All is
-picked again. A category whose rail `YouTubeHomeViewModel` loaded shows that rail; any other
-topic the feed named (`topicChips`) is asked for when its button is tapped (`HomeTopics`). With
-Categories as Buttons off, each category is a row of videos as before. ADR-0079 has the reasons
-and what is not done.
+(`CategoryButtons`, drawn with the shared `ChoiceChip`), All first, right above the
+recommendations wherever Categories is in the order. A button puts its category's videos in the
+recommendations' place, with what is above the row and the row itself left where they are, until
+All is picked again. With buttons the view model loads no topic's rail up front
+(`loadsTopicRailsUpFront`); a topic is asked for when its button is tapped (`HomeTopics`). With
+Categories as Buttons off, each category is a row of videos. ADR-0079 and ADR-0081 have the
+reasons and what is not done.
 
 `[YouTubeVideo].forFeed` is a list as a feed shows it: without the videos only a channel's paying
 members can watch, while Hide Members-Only Videos is on. Use it where a list is YouTube's
@@ -830,7 +835,7 @@ As above: these compile and were installed on the iPhone, and I have not seen th
 | Disliking a comment | A thumb down after a comment's Like (`WatchComments.swift`) | `YouTubeWatchViewModel.dislikeComment` |
 | Clearing the image cache | Storage in Settings: its size and Clear Cache (`ImageCacheSection`) | `ImageCache` |
 
-The buttons are Home's category buttons (`GlassChoiceRow`, `GlassChoiceButton`); they stand under
+The buttons are Home's category buttons (`GlassChoiceRow`, `ChoiceChip`); they stand under
 the field while results or the wait for them are on the screen, and go while suggestions are.
 All is the mixed search drawn as shelves, as before. Any other kind is one list of rows, more of
 it as it is read to its end; a page that brings nothing new ends the list. The kind stays for the

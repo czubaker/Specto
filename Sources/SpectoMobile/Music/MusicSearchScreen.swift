@@ -180,7 +180,7 @@ struct MusicSearchScreen: View {
     private var kinds: some View {
         GlassChoiceRow(label: String(localized: "Filter")) {
             ForEach(MusicSearchKind.allCases) { kind in
-                GlassChoiceButton(title: kind.title, isPicked: kind == self.kind) {
+                ChoiceChip(title: kind.title, isPicked: kind == self.kind) {
                     Task { await self.pick(kind) }
                 }
             }

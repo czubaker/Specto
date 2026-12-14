@@ -62,7 +62,8 @@ private struct IPadZoomingGrid: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .modifier(IPadGridPinch(isEnabled: self.zooms && self.playerBarPlace.hasPlayerBar && !self.settings.showsMusic))
+            // The Mac's pinch (`YouTubeGridZoomPinch`): a step for each quarter the fingers spread or close.
+            .youtubeGridZoomPinch(isEnabled: self.zooms && self.playerBarPlace.hasPlayerBar && !self.settings.showsMusic)
             .onAppear {
                 if self.zooms {
                     IPadGridZoom.shared.gridAppeared(self.id)
@@ -71,51 +72,6 @@ private struct IPadZoomingGrid: ViewModifier {
             .onDisappear {
                 IPadGridZoom.shared.gridDisappeared(self.id)
             }
-    }
-}
-
-// MARK: - IPadGridPinch
-
-/// A pinch on a grid steps its zoom, a step each time the fingers have spread or closed by a
-/// quarter since the last one, as the Mac's ⌘+ and ⌘− do.
-struct IPadGridPinch: ViewModifier {
-    let isEnabled: Bool
-
-    /// The pinch's size at its last step, 1 between pinches.
-    @State private var lastStep: CGFloat = 1
-    /// A pinch is on. SwiftUI puts it back when the pinch ends and when it's cancelled (the
-    /// system takes the touches, the window narrows), where `onEnded` isn't called: a step
-    /// left from a cancelled pinch made the next one zoom before the fingers moved.
-    @GestureState private var isPinching = false
-
-    private static let step: CGFloat = 1.25
-
-    func body(content: Content) -> some View {
-        content.simultaneousGesture(
-            MagnifyGesture()
-                .updating(self.$isPinching) { _, isPinching, _ in
-                    isPinching = true
-                }
-                .onChanged { value in
-                    let ratio = value.magnification / self.lastStep
-                    if ratio >= Self.step {
-                        YouTubeGridZoom.zoomIn()
-                        self.lastStep = value.magnification
-                    } else if ratio <= 1 / Self.step {
-                        YouTubeGridZoom.zoomOut()
-                        self.lastStep = value.magnification
-                    }
-                }
-                .onEnded { _ in
-                    self.lastStep = 1
-                },
-            isEnabled: self.isEnabled
-        )
-        .onChange(of: self.isPinching) { _, isPinching in
-            if !isPinching {
-                self.lastStep = 1
-            }
-        }
     }
 }
 

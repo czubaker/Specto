@@ -38,6 +38,8 @@ struct YouTubeContentView: View {
             YouTubeVideoActionsToast()
         }
         .youtubeGridZoomEqualsShortcut(isEnabled: YouTubeGridZoom.isGridOnScreen(selection: self.selection))
+        // A pinch on the trackpad, on the pages Zoom In and Zoom Out apply to.
+        .youtubeGridZoomPinch(isEnabled: YouTubeGridZoom.isGridOnScreen(selection: self.selection))
         .onAppear {
             // Refresh requests go to the page on top of this store's stack.
             YouTubePageRefresh.shared.store = self.store

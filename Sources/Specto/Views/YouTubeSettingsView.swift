@@ -1,10 +1,14 @@
 import SwiftUI
 
+// MARK: - YouTubeSettingsView
+
 /// Settings for the regular YouTube video experience (distinct from the Music
 /// experience): playback, the video player, the video window, the watch page,
 /// and the layout of the tabs and player bar.
 struct YouTubeSettingsView: View {
     @State private var settings = SettingsManager.shared
+    /// Home's parts: read here so the rows follow a change.
+    @State private var homeSettings = MacHomeSettings.shared
 
     var body: some View {
         Form {
@@ -18,6 +22,8 @@ struct YouTubeSettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+
+            self.homeSection
 
             Section {
                 Toggle(String(localized: "Lighter Video Player (Experimental)"), isOn: self.$settings.youtubeLighterPlayerEnabled)
@@ -110,5 +116,59 @@ struct YouTubeSettingsView: View {
             }
         }
         .formStyle(.grouped)
+    }
+}
+
+// MARK: - Home
+
+private extension YouTubeSettingsView {
+    /// Home's parts, top to bottom: each shown or left out, moved with its
+    /// arrows, and the categories as buttons or as rows (`HomePart`, ADR-0081).
+    var homeSection: some View {
+        Section {
+            let parts = self.settings.homeParts
+            ForEach(parts) { part in
+                HStack(spacing: 8) {
+                    Toggle(isOn: Binding(
+                        get: { self.settings.showsHomePart(part) },
+                        set: { self.settings.setShowsHomePart(part, $0) }
+                    )) {
+                        Label(part.title, systemImage: part.systemImage)
+                    }
+                    // The last part on screen stays on: Home is never empty.
+                    .disabled(self.settings.shownHomeParts == [part])
+
+                    self.moveButton(part, by: -1, in: parts)
+                    self.moveButton(part, by: 1, in: parts)
+                }
+            }
+
+            Toggle(String(localized: "Categories as Buttons"), isOn: self.$homeSettings.categoriesAsButtons)
+        } header: {
+            Text(String(localized: "Home"))
+        } footer: {
+            Text(String(
+                localized: "Use the arrows to change the order, and turn a part off to leave it out of Home. As buttons, the categories sit right above the recommendations, and a click shows that category’s videos. Otherwise each category is a row of videos."
+            ))
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+    }
+
+    func moveButton(_ part: HomePart, by offset: Int, in parts: [HomePart]) -> some View {
+        let index = parts.firstIndex(of: part) ?? 0
+        let destination = index + offset
+        let title = offset < 0 ? String(localized: "Move Up") : String(localized: "Move Down")
+        return Button {
+            var moved = parts
+            moved.swapAt(index, destination)
+            self.settings.homeParts = moved
+        } label: {
+            Image(systemName: offset < 0 ? "chevron.up" : "chevron.down")
+        }
+        .buttonStyle(.borderless)
+        .disabled(!parts.indices.contains(destination))
+        .help(title)
+        .accessibilityLabel(Text(verbatim: "\(title): \(part.title)"))
     }
 }

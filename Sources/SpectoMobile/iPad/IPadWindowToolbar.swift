@@ -478,7 +478,6 @@ struct IPadSourceSwitch: View {
             Image(systemName: AppSource.switchSymbol)
                 .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(.primary)
-                .contentTransition(.symbolEffect(.replace))
                 .barControlGlass(isRound: true)
         }
         .buttonStyle(.plain)

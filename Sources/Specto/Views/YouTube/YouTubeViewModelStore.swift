@@ -60,9 +60,15 @@ final class YouTubeViewModelStore {
         self.watchPages.removeAll { $0.ask === ask }
     }
 
+    /// Home asks for no topic's row up front while it offers the categories as buttons, which
+    /// ask for a category's videos when it is picked (`YouTubeHomeViewModel`).
+    private static let homeLoadsTopicRailsUpFront: @MainActor () -> Bool = {
+        !SettingsManager.shared.homeOffersCategoryButtons
+    }
+
     init(client: any YouTubeClientProtocol) {
         self.client = client
-        self.home = YouTubeHomeViewModel(client: client)
+        self.home = YouTubeHomeViewModel(client: client, loadsTopicRailsUpFront: Self.homeLoadsTopicRailsUpFront)
         self.search = YouTubeSearchViewModel(client: client)
         self.explore = YouTubeExploreViewModel(client: client)
         self.shorts = YouTubeShortsViewModel(client: client)
@@ -89,7 +95,7 @@ final class YouTubeViewModelStore {
         self.history.cancelLoad()
         self.playlists.cancelLoad()
 
-        self.home = YouTubeHomeViewModel(client: self.client)
+        self.home = YouTubeHomeViewModel(client: self.client, loadsTopicRailsUpFront: Self.homeLoadsTopicRailsUpFront)
         self.search = YouTubeSearchViewModel(client: self.client)
         self.explore = YouTubeExploreViewModel(client: self.client)
         self.shorts = YouTubeShortsViewModel(client: self.client)

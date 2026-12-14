@@ -128877,6 +128877,124 @@
         }
       }
     },
+    "Use the arrows to change the order, and turn a part off to leave it out of Home. As buttons, the categories sit right above the recommendations, and a click shows that category’s videos. Otherwise each category is a row of videos.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدم الأسهم لتغيير الترتيب، وأوقف جزءًا لاستبعاده من الرئيسية. كأزرار، تقع الفئات فوق التوصيات مباشرةً، والنقر على زر يعرض فيديوهات تلك الفئة. وإلا فكل فئة صف من الفيديوهات."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мяняйце парадак стрэлкамі і выключыце частку, каб прыбраць яе з «Галоўнай». Як кнопкі, катэгорыі стаяць адразу над рэкамендацыямі, і пстрычка паказвае відэа гэтай катэгорыі. Інакш кожная катэгорыя — гэта рад відэа."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mianiajcie paradak strełkami i vyklučycie častku, kab prybrać jaje z «Hałoŭnaj». Jak knopki, katehoryi stajać adrazu nad rekamiendacyjami, i pstryčka pakazvaje videa hetaj katehoryi. Inakš kožnaja katehoryja — heta rad videa."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pořadí změníte šipkami a vypnutím část z Domů vynecháte. Jako tlačítka jsou kategorie hned nad doporučeními a kliknutí ukáže videa dané kategorie. Jinak je každá kategorie řadou videí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändere die Reihenfolge mit den Pfeilen und schalte einen Teil aus, um ihn von der Startseite zu nehmen. Als Tasten stehen die Kategorien direkt über den Empfehlungen, und ein Klick zeigt die Videos dieser Kategorie. Sonst ist jede Kategorie eine Reihe von Videos."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa las flechas para cambiar el orden y desactiva una parte para quitarla de Inicio. Como botones, las categorías quedan justo encima de las recomendaciones, y un clic muestra los vídeos de esa categoría. Si no, cada categoría es una fila de vídeos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisez les flèches pour changer l’ordre et désactivez une partie pour la retirer de l’Accueil. En boutons, les catégories se placent juste au-dessus des recommandations, et un clic affiche les vidéos de cette catégorie. Sinon, chaque catégorie est une rangée de vidéos."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gunakan panah untuk mengubah urutan, dan matikan satu bagian untuk menghilangkannya dari Beranda. Sebagai tombol, kategori berada tepat di atas rekomendasi, dan klik menampilkan video kategori itu. Jika tidak, setiap kategori adalah sebaris video."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa le frecce per cambiare l’ordine e disattiva una parte per toglierla dalla Home. Come pulsanti, le categorie stanno subito sopra i consigli, e un clic mostra i video di quella categoria. Altrimenti ogni categoria è una fila di video."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "矢印で順序を変更します。オフにした項目はホームに表示されません。ボタンにすると、カテゴリはおすすめのすぐ上に並び、クリックするとそのカテゴリの動画が表示されます。オフの場合、カテゴリごとに動画の列が表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화살표로 순서를 변경하고, 항목을 끄면 홈에서 빠집니다. 버튼으로 표시하면 카테고리가 추천 바로 위에 놓이고, 클릭하면 해당 카테고리의 동영상이 표시됩니다. 끄면 카테고리마다 동영상 줄로 표시됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijzig de volgorde met de pijlen en zet een onderdeel uit om het uit Start weg te laten. Als knoppen staan de categorieën direct boven de aanbevelingen, en een klik toont de video’s van die categorie. Anders is elke categorie een rij video’s."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmieniaj kolejność strzałkami i wyłącz część, aby usunąć ją z ekranu Początek. Jako przyciski kategorie znajdują się tuż nad rekomendacjami, a kliknięcie pokazuje filmy z danej kategorii. W przeciwnym razie każda kategoria jest rzędem filmów."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use as setas para alterar a ordem e desative uma parte para a retirar de Início. Como botões, as categorias ficam logo acima das recomendações, e um clique mostra os vídeos dessa categoria. Caso contrário, cada categoria é uma fila de vídeos."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändra ordningen med pilarna och stäng av en del för att ta bort den från Hem. Som knappar ligger kategorierna precis ovanför rekommendationerna, och ett klick visar videorna i den kategorin. Annars är varje kategori en rad med videor."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sırayı oklarla değiştirin ve bir bölümü Ana Sayfa’dan çıkarmak için kapatın. Düğme olarak kategoriler önerilerin hemen üstünde durur ve tıklamak o kategorinin videolarını gösterir. Aksi halde her kategori bir video sırasıdır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Змінюйте порядок стрілками й вимкніть частину, щоб прибрати її з «Головної». Як кнопки, категорії стоять одразу над рекомендаціями, і клацання показує відео цієї категорії. Інакше кожна категорія — це ряд відео."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用箭头更改顺序，关闭某一部分即可将其从首页移除。作为按钮时，类别位于推荐内容正上方，点按即可显示该类别的视频。否则每个类别显示为一排视频。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用箭頭更改順序，關閉某個部分即可將其從首頁移除。作為按鈕時，類別位於推薦內容正上方，按一下即可顯示該類別的影片。否則每個類別會顯示為一排影片。"
+          }
+        }
+      }
+    },
     "YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead.": {
       "localizations": {
         "ar": {
