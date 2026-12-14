@@ -39,6 +39,41 @@ final class IPadGridZoom {
     }
 }
 
+// MARK: - IPadZoomingGrid
+
+extension View {
+    /// A grid that follows the grid zoom in a window with the Mac's player bar: it tells
+    /// `IPadGridZoom` while it's on screen, so Zoom In and Zoom Out are offered over it, and a
+    /// pinch on it steps the zoom. `zooms` false leaves it out, as Search's results are.
+    func iPadZoomingGrid(_ zooms: Bool = true) -> some View {
+        self.modifier(IPadZoomingGrid(zooms: zooms))
+    }
+}
+
+// MARK: - IPadZoomingGrid
+
+private struct IPadZoomingGrid: ViewModifier {
+    let zooms: Bool
+
+    @State private var playerBarPlace = PlayerBarPlace.shared
+    @State private var settings = SettingsManager.shared
+    /// This grid, among those on screen that zoom.
+    @State private var id = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .modifier(IPadGridPinch(isEnabled: self.zooms && self.playerBarPlace.hasPlayerBar && !self.settings.showsMusic))
+            .onAppear {
+                if self.zooms {
+                    IPadGridZoom.shared.gridAppeared(self.id)
+                }
+            }
+            .onDisappear {
+                IPadGridZoom.shared.gridDisappeared(self.id)
+            }
+    }
+}
+
 // MARK: - IPadGridPinch
 
 /// A pinch on a grid steps its zoom, a step each time the fingers have spread or closed by a
