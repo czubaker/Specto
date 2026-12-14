@@ -22,6 +22,10 @@ struct SpectoMobileApp: App {
         // Watch launches Specto in the background when it isn't running, and then no window is
         // made until someone opens it.
         WatchPlayRequest.connect(services: services, router: router)
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // For the playback keys of the iPad's menu bar (`IPadCommands`).
+            IPadTextInputFocus.shared.startMonitoring()
+        }
     }
 
     var body: some Scene {
@@ -49,6 +53,9 @@ struct SpectoMobileApp: App {
                         await MobileDebugLaunch.run(router: self.router, player: self.services.player, auth: self.services.auth)
                     #endif
                 }
+        }
+        .commands {
+            IPadCommands(router: self.router, player: self.services.player)
         }
     }
 }

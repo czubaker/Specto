@@ -22,6 +22,11 @@ Mute is still available from the Playback menu and AppleScript, but Specto inten
 
 Playback shortcuts are source-aware where both sources implement an equivalent action: play/pause, skip, seek, and volume route to regular YouTube when a YouTube video was the last active playback source. Shuffle, repeat, queue, and lyrics remain YouTube Music concepts.
 
+On iPad, a window with the Mac's player bar has some of these commands in the menu
+bar, with the same keys: Play/Pause, Next, Previous and, in YouTube Music, Repeat;
+and Back, Forward, Refresh, `⌘1`–`⌘3`, the source switch and Search from Navigation
+below. It has no other shortcuts ([docs/mobile.md](mobile.md)).
+
 ## Navigation
 
 | Shortcut | Action           |

@@ -289,20 +289,15 @@ private struct IPadWindowWidthTracking: ViewModifier {
 /// The Mac's source button: a round button showing the other source, YouTube Music's ♪ on the
 /// YouTube side and YouTube's ▶ on the YouTube Music side. A tap switches to it, as the iPad's
 /// own switch does (`ModeToolbarItem`).
-private struct IPadSourceSwitch: View {
+struct IPadSourceSwitch: View {
     @Environment(AppRouter.self) private var router
     @State private var settings = SettingsManager.shared
 
     var body: some View {
         let target: AppSource = self.settings.showsMusic ? .video : .music
-        let title = target == .music ? String(localized: "Switch to YouTube Music") : String(localized: "Switch to YouTube")
+        let title = Self.title(switchingTo: target)
         Button {
-            let showsMusic = target == .music
-            WindowDissolve.over {
-                self.settings.showsMusic = showsMusic
-                // The other source's first tab, should its Home be taken out (`AppRouter.show`).
-                self.router.selectedTab = showsMusic ? .musicHome : .home
-            }
+            Self.switchSource(router: self.router)
         } label: {
             Image(systemName: target.icon)
                 .font(.system(size: 17, weight: .medium))
@@ -313,6 +308,23 @@ private struct IPadSourceSwitch: View {
         .buttonStyle(.plain)
         .help(title)
         .accessibilityLabel(title)
+    }
+
+    static func title(switchingTo target: AppSource) -> String {
+        target == .music ? String(localized: "Switch to YouTube Music") : String(localized: "Switch to YouTube")
+    }
+
+    /// Switches to the other source, as the iPad's own switch does (`ModeToolbarItem`): this
+    /// button, and View → Switch to … (⇧⌘Y).
+    static func switchSource(router: AppRouter) {
+        let settings = SettingsManager.shared
+        let showsMusic = !settings.showsMusic
+        router.minimizeWatchPage()
+        WindowDissolve.over {
+            settings.showsMusic = showsMusic
+            // The other source's first tab, should its Home be taken out (`AppRouter.show`).
+            router.selectedTab = showsMusic ? .musicHome : .home
+        }
     }
 }
 
