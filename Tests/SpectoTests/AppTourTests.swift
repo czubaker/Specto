@@ -56,6 +56,18 @@ struct AppTourTests {
         }
     }
 
+    /// The catalog as 1.8.0 through 1.9.0 shipped it: the player bar's step at
+    /// 1.8.0, before Share in the YouTube Music bar moved it to 1.10.0.
+    private static var catalogBefore1100: [TourStep] {
+        TourCatalog.steps.map { step in
+            var step = step
+            if step.anchor == .playerBar {
+                step.revision = "1.8.0"
+            }
+            return step
+        }
+    }
+
     /// Waits for the tour's deferred presentation to settle.
     private func settle() async {
         for _ in 0 ..< 20 {
@@ -177,7 +189,7 @@ struct AppTourTests {
         let plan = TourPlanner.plan(
             current: "1.8.0",
             history: .init(lastVersion: "1.7.0"),
-            steps: TourCatalog.steps
+            steps: Self.catalogBefore1100
         )
         #expect(!plan.showsWelcome)
         #expect(plan.pending == [
@@ -195,14 +207,14 @@ struct AppTourTests {
         #expect(accountMenu?.message.contains("Settings › YouTube also has a lighter video player") == true)
         // The player bar's step points at the Volume Slider item and says
         // Save to Playlist now starts with Watch Later.
-        let playerBar = TourCatalog.step(for: .playerBar)
+        let playerBar = TourCatalog.step(for: .playerBar, in: Self.catalogBefore1100)
         #expect(playerBar?.revision == "1.8.0")
         #expect(playerBar?.message.contains("volume slider") == true)
         #expect(playerBar?.message.contains("Save to Playlist starts with Watch Later") == true)
 
         // Someone coming from 1.6.0 sees the video slot's step once, as it
         // is now.
-        let fromOlder = TourPlanner.plan(current: "1.8.0", history: .init(lastVersion: "1.6.0"), steps: TourCatalog.steps)
+        let fromOlder = TourPlanner.plan(current: "1.8.0", history: .init(lastVersion: "1.6.0"), steps: Self.catalogBefore1100)
         #expect(fromOlder.pending == [
             TourEntry(anchor: .accountMenu, changedIn: "1.8.0"),
             TourEntry(anchor: .playerBar, changedIn: "1.8.0"),
@@ -225,6 +237,29 @@ struct AppTourTests {
         // A later minor release still owes it to someone on 1.8.0.
         let later = TourPlanner.plan(current: "1.9.0", history: .init(lastVersion: "1.8.0"), steps: TourCatalog.steps)
         #expect(later.pending == [TourEntry(anchor: .channelFilters, changedIn: "1.8.1")])
+    }
+
+    @Test("An update from 1.9.0 shows the player bar again, for Share in the YouTube Music bar")
+    func updateFrom190ShowsPlayerBarShare() {
+        let plan = TourPlanner.plan(
+            current: "1.10.0",
+            history: .init(lastVersion: "1.9.0"),
+            steps: TourCatalog.steps
+        )
+        #expect(!plan.showsWelcome)
+        #expect(plan.pending == [TourEntry(anchor: .playerBar, changedIn: "1.10.0")])
+        let playerBar = TourCatalog.step(for: .playerBar)
+        #expect(playerBar?.message.contains("like Share") == true)
+        // It still says what 1.8.0 brought, for someone coming from before it.
+        #expect(playerBar?.message.contains("volume slider") == true)
+        #expect(playerBar?.message.contains("Save to Playlist starts with Watch Later") == true)
+
+        // Someone on 1.8.0 sees the player bar once, with the channel filters.
+        let fromOlder = TourPlanner.plan(current: "1.10.0", history: .init(lastVersion: "1.8.0"), steps: TourCatalog.steps)
+        #expect(fromOlder.pending == [
+            TourEntry(anchor: .playerBar, changedIn: "1.10.0"),
+            TourEntry(anchor: .channelFilters, changedIn: "1.8.1"),
+        ])
     }
 
     @Test("An update from 1.3.2 shows the new account menu and the Guest's History")

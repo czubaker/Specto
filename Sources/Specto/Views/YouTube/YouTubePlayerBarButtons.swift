@@ -79,45 +79,12 @@ struct YouTubePlayerBarVideoSkipButton: View {
 
 // MARK: - YouTubePlayerBarShareButton
 
-/// Shares the video's YouTube link: the Mac's share picker, with Copy Link first, or the iPad's
-/// share sheet.
+/// Shares the video's YouTube link (`PlayerBarShareButton`).
 struct YouTubePlayerBarShareButton: View {
     @Environment(YouTubePlayerService.self) private var youtubePlayer
 
     var body: some View {
-        let url = self.youtubePlayer.currentVideo?.shareURL
-        #if os(macOS)
-            PlayerBarIconButton(
-                action: {
-                    guard let url else { return }
-                    ShareContextMenu.showSharePicker(for: url)
-                },
-                accessibilityLabel: String(localized: "Share"),
-                icon: { self.icon }
-            )
-            .disabled(url == nil)
-        #else
-            if let url {
-                ShareLink(item: url) {
-                    self.icon
-                        .frame(width: 28, height: 28)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "Share"))
-            } else {
-                PlayerBarIconButton(action: {}, accessibilityLabel: String(localized: "Share"), icon: { self.icon })
-                    .disabled(true)
-            }
-        #endif
-    }
-
-    private var icon: some View {
-        Image(systemName: "square.and.arrow.up")
-            .font(.system(size: 15, weight: .regular))
-            .frame(width: 16, height: 16)
-            .offset(y: -1)
-            .foregroundStyle(.primary)
+        PlayerBarShareButton(url: self.youtubePlayer.currentVideo?.shareURL)
     }
 }
 

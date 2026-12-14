@@ -192,6 +192,8 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
             self.likeButton
         case .dislike:
             self.dislikeButton
+        case .share:
+            PlayerBarShareButton(url: self.playerService.currentTrack?.shareURL)
         case .mixTracks:
             PlayerBarMixTracksMenu(seekController: self.seekController, segments: self.progressSegments)
         case .airPlay:
