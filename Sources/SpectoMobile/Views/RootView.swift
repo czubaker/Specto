@@ -419,6 +419,7 @@ struct TabStack<Root: View>: View {
                 // it starts over when the signed-in identity changes. Pushed pages stay.
                 .id(self.services.contentGeneration)
                 .iPadWindowToolbar(tourTab: self.tab)
+                .modifier(TabFirstPageTitle())
                 .navigationDestination(for: MobileRoute.self) { route in
                     self.page(for: route)
                         .iPadWindowToolbar()
@@ -487,6 +488,33 @@ struct TabStack<Root: View>: View {
             PodcastShowScreen(show: show)
         }
     }
+}
+
+// MARK: - TabFirstPageTitle
+
+/// A tab's first page under the bottom tab bar (the iPhone, a narrow iPad window) draws no title:
+/// the tab bar already names the page, as the Mac's tab bar does for its tabs' pages
+/// (`YouTubeTabPageTitle`) and a wide iPad window's (`IPadWindowTabs.leavesTitleToBar`). The page
+/// keeps its title, which the Back button of a page pushed on it and VoiceOver read; it is asked
+/// for inline, so no large title's band is left, and taken off the bar. A page pushed on the tab
+/// keeps its own (`IPadPushedPageTitle`). In a window with the Mac's player bar this asks for
+/// nothing: the page's own asking stands (`IPadWindowTabScreen`).
+private struct TabFirstPageTitle: ViewModifier {
+    @State private var playerBarPlace = PlayerBarPlace.shared
+
+    func body(content: Content) -> some View {
+        let leavesTitleToTabBar = !self.playerBarPlace.hasPlayerBar
+        content
+            .navigationBarTitleDisplayMode(leavesTitleToTabBar ? .inline : .automatic)
+            .toolbar(removing: leavesTitleToTabBar ? .title : nil)
+            .environment(\.leavesTitleToTabBar, leavesTitleToTabBar)
+    }
+}
+
+extension EnvironmentValues {
+    /// The page is a tab's first under the bottom tab bar, which names it (`TabFirstPageTitle`).
+    /// For a page that says itself whether its title is drawn, whose saying wins.
+    @Entry var leavesTitleToTabBar = false
 }
 
 // MARK: - ToastBanner
