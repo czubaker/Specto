@@ -155,6 +155,8 @@ struct IPadAccountMenuButton: View {
             self.toggleTab(id: id)
         case let .openTab(id):
             // Every tab is the tab view's in a wide window, the hidden ones too (`IPadWindowTabs`).
+            // From the video's page, as the tab bar does: the page goes into the player bar.
+            self.router.minimizeWatchPage()
             if self.settings.showsMusic {
                 if let tab = NavigationItem.tab(id: id) {
                     self.router.select(AppTab(music: tab))
@@ -187,6 +189,8 @@ struct IPadAccountMenuButton: View {
         self.isSwitchingAccount = true
         Task {
             defer { self.isSwitchingAccount = false }
+            // From the video's page, the page goes first, as a tab tapped there takes it away.
+            await self.router.putAwayWatchPage()
             do {
                 try await self.accountService.switchAccount(to: account)
                 self.services.player.reloadCurrentVideoForIdentitySwitch()
@@ -208,6 +212,7 @@ struct IPadAccountMenuButton: View {
         self.isSigningOut = true
         Task {
             defer { self.isSigningOut = false }
+            await self.router.putAwayWatchPage()
             if await !self.authService.signOut() {
                 IPadSignOutFailure.shared.isPresented = true
             }

@@ -27,10 +27,19 @@ struct WatchPage: View {
     /// How many pages this one has shown, so that each new one lies over the one it replaces.
     @State private var pageNumber = 0.0
 
+    /// The page fades in under the top bar, which stands where the tabs have it (`hasEntered`).
+    private let fadesIn: Bool
+    @State private var hasEntered: Bool
+
     /// `growsFromMiniPlayer`: the page was opened from the mini player, and is there at once,
     /// with its video on the mini player's picture.
     init(growsFromMiniPlayer: Bool) {
         self._drag = State(initialValue: WatchPageDrag(arrives: growsFromMiniPlayer))
+        // In a wide iPad window the page doesn't slide up from below: the window's top bar and
+        // its player bar are on it, in their places (`AppRouter.open(video:)`).
+        let fadesIn = !growsFromMiniPlayer && PlayerBarPlace.shared.hasPlayerBar
+        self.fadesIn = fadesIn
+        self._hasEntered = State(initialValue: !fadesIn)
     }
 
     /// The page is up, but the video is still the mini player's (or the iPad's player bar's):
@@ -68,6 +77,15 @@ struct WatchPage: View {
         .animation(.smooth(duration: PageOverPage.duration), value: self.pageKey)
         .onChange(of: self.pageKey) {
             self.pageNumber += 1
+        }
+        .opacity(self.hasEntered ? 1 : 0)
+        // On an iPad wide enough, the window's top bar is over the page, as the Mac's toolbar is.
+        .iPadWatchPageTopBar()
+        .onAppear {
+            guard self.fadesIn else { return }
+            withAnimation(.smooth(duration: PageOverPage.duration)) {
+                self.hasEntered = true
+            }
         }
         // On an iPad wide enough, the Mac's player bar stays at the foot of the video's page, as in
         // the Mac's main window: the tabs' bar is under this page.
@@ -316,6 +334,17 @@ struct MiniPlayerMorph {
 
     private let endScale: CGFloat
     private let endOffset: CGSize
+
+    /// For what stays in its place while the page goes (the iPad's top bar): it fades as the
+    /// page's text does, and stays while the page slides down whole. `target` in the screen's
+    /// coordinates.
+    init(progress: CGFloat, target: CGRect) {
+        self.progress = progress
+        self.endScale = 1
+        self.endOffset = .zero
+        self.travel = 1
+        self.slidesWhole = target.width <= 1 || target.height <= 1
+    }
 
     /// `source` and `target` in the screen's coordinates; `screenHeight` for the slide.
     init(progress: CGFloat, source: CGRect, target: CGRect, screenHeight: CGFloat) {

@@ -21,6 +21,7 @@ struct ShortsScreen: View {
     var isTab = false
 
     @State private var viewModel: YouTubeShortsViewModel?
+    @State private var playerBarPlace = PlayerBarPlace.shared
     /// The short whose comments are open, as its page would load them.
     @State private var comments: YouTubeWatchViewModel?
     /// The short whose own page was asked for beside its open comments. A page does not go up
@@ -62,7 +63,8 @@ struct ShortsScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(self.isTab ? .visible : .hidden, for: .navigationBar)
         .keepsBackSwipe(!self.isTab)
-        .toolbar(removing: self.isTab ? .title : nil)
+        // Not in a wide iPad window, where the title's place is the Mac's tab bar (`IPadMacTabBar`).
+        .toolbar(removing: self.isTab && !self.playerBarPlace.hasPlayerBar ? .title : nil)
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {

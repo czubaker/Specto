@@ -21,6 +21,7 @@ struct WatchScreen: View {
     @State private var showsComments = false
     @State private var showsLiveChat = false
     @State private var miniPlayer = MiniPlayerGeometry.shared
+    @State private var playerBarPlace = PlayerBarPlace.shared
 
     var body: some View {
         GeometryReader { proxy in
@@ -146,9 +147,10 @@ struct WatchScreen: View {
     private func playerArea(width: CGFloat, height: CGFloat, morph: MiniPlayerMorph) -> some View {
         ZStack(alignment: .topLeading) {
             // Where the video stands: black up to the top edge, behind the clock, like the
-            // video itself. It stays behind when the video goes.
+            // video itself. It stays behind when the video goes. In a wide iPad window it stops
+            // at the window's top bar, which stands on the page as on every tab's.
             Color.black
-                .ignoresSafeArea(edges: .top)
+                .ignoresSafeArea(edges: self.playerBarPlace.hasPlayerBar ? [] : .top)
                 .standsUnderVideo(morph)
             VideoPlayerView(video: self.video, isFullScreen: false) {
                 self.router.minimizeWatchPage()
