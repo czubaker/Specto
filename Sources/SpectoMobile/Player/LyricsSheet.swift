@@ -45,6 +45,7 @@ struct LyricsSheet: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .animation(.easeOut(duration: 0.2), value: self.model?.videoId)
             .animation(.easeOut(duration: 0.2), value: self.music?.isSettled)
+            .animation(.easeOut(duration: 0.2), value: self.music?.searchesLRCLib)
             .task(id: playing.videoId) {
                 self.model = LyricsModels.shared.model(for: playing)
                 guard MusicPlayback.isSong(playing.videoId) else {
@@ -75,7 +76,7 @@ extension LyricsSheet {
         if case .synced = music.service.currentLyrics {
             return true
         }
-        guard music.hasLyrics else { return false }
+        guard music.hasLyrics, !music.searchesLRCLib else { return false }
         return self.model?.state == .notFound || self.model?.state == .failed
     }
 }
@@ -123,6 +124,9 @@ final class MusicLyrics {
     let service: SyncedLyricsService
     /// YouTube Music has answered, with lyrics or without.
     private(set) var isSettled = false
+    /// The viewer went from YouTube Music's plain text back to LRCLib's search, for timed lines
+    /// under words of their own: the plain text stays away while this song plays.
+    var searchesLRCLib = false
 
     private let video: YouTubeVideo
     private let client: any YTMusicClientProtocol
@@ -195,14 +199,31 @@ private struct MusicLyricsPage: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             Divider()
-            // Whose words these are: YouTube Music's line of credit, or its name.
-            Text(verbatim: self.credit)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 44)
+            HStack(spacing: 10) {
+                // Whose words these are: YouTube Music's line of credit, or its name.
+                Text(verbatim: self.credit)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                Spacer(minLength: 4)
+                // Plain text stands in where LRCLib found nothing: the way back to its search.
+                if case .plain = self.music.service.currentLyrics {
+                    Menu {
+                        Button(String(localized: "Search Again…"), systemImage: "magnifyingglass") {
+                            self.music.searchesLRCLib = true
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                            .font(.title3)
+                            .frame(width: 44, height: 44)
+                            .contentShape(.rect)
+                    }
+                    .accessibilityLabel(String(localized: "Lyrics Options"))
+                }
+            }
+            .padding(.leading, 16)
+            .padding(.trailing, 4)
+            .frame(minHeight: 44)
         }
     }
 
