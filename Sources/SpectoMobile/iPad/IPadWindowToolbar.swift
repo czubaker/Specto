@@ -154,34 +154,43 @@ private struct IPadWindowToolbarModifier: ViewModifier {
 /// As the Mac's toolbar has them: its tab bar in the middle, then at the end the bell, which only
 /// YouTube has, Search, the other source and the account.
 private struct IPadWindowToolbarItems: ToolbarContent {
-    @Environment(AuthService.self) private var authService
-    @State private var settings = SettingsManager.shared
-
     var body: some ToolbarContent {
         ToolbarItem(placement: .principal) {
             IPadMacTabBar()
         }
         // The bar draws the round buttons' glass itself (`toolbarItemBackground`).
         .sharedBackgroundVisibility(.hidden)
-        if !self.settings.showsMusic, self.authService.hasPersonalAccount {
-            ToolbarItem(placement: .topBarTrailing) {
+        // One item, so the buttons stand as close as the Mac's and apart from the tabs: as items
+        // of their own the toolbar set them 20 points apart, as far as from the tabs, and the
+        // two ends read as one row (seen on the iPad, 2026-12-14).
+        ToolbarItem(placement: .topBarTrailing) {
+            IPadWindowTrailingButtons()
+        }
+        .sharedBackgroundVisibility(.hidden)
+    }
+}
+
+// MARK: - IPadWindowTrailingButtons
+
+/// The bell, Search, the other source and the account, each a circle of its own glass, as close
+/// together as the Mac's toolbar sets them (`ToolbarSpacer(.fixed)`).
+private struct IPadWindowTrailingButtons: View {
+    @Environment(AuthService.self) private var authService
+    @State private var settings = SettingsManager.shared
+
+    /// Between two of the buttons: the Mac's 8 points.
+    static let spacing: CGFloat = 8
+
+    var body: some View {
+        HStack(spacing: Self.spacing) {
+            if !self.settings.showsMusic, self.authService.hasPersonalAccount {
+                // At the height of the account picture beside it (`BarControl`).
                 IPadNotificationsBell()
             }
-            // Drawn here, at the height of the account picture beside it (`BarControl`).
-            .sharedBackgroundVisibility(.hidden)
-        }
-        ToolbarItem(placement: .topBarTrailing) {
             IPadSearchButton()
-        }
-        .sharedBackgroundVisibility(.hidden)
-        ToolbarItem(placement: .topBarTrailing) {
             IPadSourceSwitch()
-        }
-        .sharedBackgroundVisibility(.hidden)
-        ToolbarItem(placement: .topBarTrailing) {
             IPadAccountMenuButton()
         }
-        .sharedBackgroundVisibility(.hidden)
     }
 }
 
@@ -197,13 +206,17 @@ private struct IPadMacTabBar: View {
     @State private var window = IPadWindowWidth.shared
 
     private var maxWidth: CGFloat {
-        // Measured on the iPad (2026-12-13): the bar's 44-point buttons stand 20 points apart, the
-        // last 14 from the window's edge. Back leads; the bell, Search, the source and the account end.
+        // Measured on the iPad (2026-12-13): the last of the bar's 44-point buttons stands 14
+        // points from the window's edge, and the toolbar leaves 20 between its items. Back leads;
+        // the bell, Search, the source and the account end, in one item (`IPadWindowTrailingButtons`).
         let edge: CGFloat = 14
-        let gap: CGFloat = 20
+        let itemGap: CGFloat = 20
         let trailingButtons: CGFloat = !self.settings.showsMusic && self.authService.hasPersonalAccount ? 4 : 3
         let leading = edge + BarControl.height
-        let trailing = edge + trailingButtons * BarControl.height + (trailingButtons - 1) * gap
+        let buttons = trailingButtons * BarControl.height + (trailingButtons - 1) * IPadWindowTrailingButtons.spacing
+        // The toolbar's gap kept between the tabs and the buttons, so the two stay two blocks at
+        // any width, as on the Mac.
+        let trailing = edge + buttons + itemGap
         return ToolbarTabBarLayout.maxWidth(windowWidth: self.window.width, leadingExtent: leading, trailingExtent: trailing)
     }
 

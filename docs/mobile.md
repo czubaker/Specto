@@ -271,7 +271,10 @@ bell (YouTube with an account), Search (as the Mac's: it opens Search with the k
 does on the Mac, shows Search again over a page opened from it, and on Search goes back to the tab
 it covered), a round button to the other source (the Mac's
 `ToolbarSourceButton`: ♪ on the YouTube side, ▶ on the YouTube Music side) and the account
-picture. The pages' own switch, bell and picture step aside there. One inbox
+picture. They are one toolbar item, 8 points apart as the Mac's toolbar sets its buttons
+(`IPadWindowTrailingButtons`), and the tabs keep the toolbar's 20 points clear of them at any
+width: as four items the toolbar set them 20 points apart, as far as from the tabs, and the two
+ends read as one row. The pages' own switch, bell and picture step aside there. One inbox
 serves every page's bell, and one task polls it for the window (`IPadNotificationsInbox`).
 
 With a personal account the picture opens the Mac's account menu (`AccountMenuContent`, in

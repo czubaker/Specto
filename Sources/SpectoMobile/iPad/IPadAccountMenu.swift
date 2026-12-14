@@ -70,6 +70,11 @@ struct IPadAccountMenuButton: View {
                     .barControlGlass(isRound: true)
             }
             .menuIndicator(.hidden)
+            // A plain button, as the bar's other round buttons are: in the toolbar a menu pads
+            // its label, which stood the picture 18 points off Search's 8 and 24 from the
+            // window's edge (seen on the iPad, 2026-12-14).
+            .menuStyle(.button)
+            .buttonStyle(.plain)
             .accessibilityLabel(self.accessibilityLabel)
         } else {
             AccountBarButton()
