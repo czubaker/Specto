@@ -55,6 +55,12 @@ struct WatchActions: View {
             LyricsSheet(video: self.video)
                 .presentationDetents([.medium, .large])
         }
+        // The account menu's Find Lyrics, in a wide iPad window.
+        .onChange(of: IPadLyricsRequests.shared.count) {
+            if self.hasLyrics {
+                self.showsLyrics = true
+            }
+        }
     }
 
     /// The rating and Watch Later are the player's to change, and it holds this page's video.

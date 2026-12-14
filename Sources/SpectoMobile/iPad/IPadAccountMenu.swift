@@ -16,7 +16,12 @@ enum IPadAccountMenu {
             case let .submenu(id, title, systemImage, children):
                 let offered = Self.offered(children)
                 return offered.isEmpty ? nil : .submenu(id: id, title: title, systemImage: systemImage, entries: offered)
-            case .header, .divider:
+            case let .header(title, subtitle):
+                // Signed out, the Mac's menu is headed by its Guest and "Library on this Mac":
+                // the iPad has neither, and its menu starts at Sign In.
+                let isGuestHeader = title == String(localized: "Guest") && subtitle == String(localized: "Library on this Mac")
+                return isGuestHeader ? nil : entry
+            case .divider:
                 return entry
             }
         }
@@ -50,8 +55,9 @@ enum IPadAccountMenu {
 
 // MARK: - IPadAccountMenuButton
 
-/// The account picture of a window with the Mac's player bar. With a personal account it opens
-/// the Mac's account menu, as the Mac's toolbar does; without one it opens You, as before.
+/// The account picture of a window with the Mac's player bar: it opens the Mac's account menu,
+/// as the Mac's toolbar does. Signed out, the menu has Sign In and what needs no account
+/// (Settings, Tabs in Bar, Appearance, Zoom, Customize), under a person in place of the picture.
 struct IPadAccountMenuButton: View {
     @Environment(AppServices.self) private var services
     @Environment(AuthService.self) private var authService
@@ -63,28 +69,32 @@ struct IPadAccountMenuButton: View {
     @State private var activity = IPadAccountActivity.shared
 
     var body: some View {
-        if self.authService.hasPersonalAccount {
-            Menu {
-                AccountMenuItems(state: self.state, perform: self.perform)
-            } label: {
-                // The picture as the bar's other round buttons have it (`AccountBarButton`).
-                ChannelAvatar(url: self.accountService.currentAccount?.thumbnailURL, size: BarControl.height)
-                    .barControlGlass(isRound: true)
+        Menu {
+            AccountMenuItems(state: self.state, perform: self.perform)
+        } label: {
+            // The picture as the bar's other round buttons have it (`AccountBarButton`).
+            Group {
+                if self.authService.hasPersonalAccount {
+                    ChannelAvatar(url: self.accountService.currentAccount?.thumbnailURL, size: BarControl.height)
+                } else {
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 17, weight: .semibold))
+                }
             }
-            .menuIndicator(.hidden)
-            // A plain button, as the bar's other round buttons are: in the toolbar a menu pads
-            // its label, which stood the picture 18 points off Search's 8 and 24 from the
-            // window's edge (seen on the iPad, 2026-12-14).
-            .menuStyle(.button)
-            .buttonStyle(.plain)
-            .accessibilityLabel(self.accessibilityLabel)
-        } else {
-            AccountBarButton()
+            .barControlGlass(isRound: true)
         }
+        .menuIndicator(.hidden)
+        // A plain button, as the bar's other round buttons are: in the toolbar a menu pads
+        // its label, which stood the picture 18 points off Search's 8 and 24 from the
+        // window's edge (seen on the iPad, 2026-12-14).
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .accessibilityLabel(self.accessibilityLabel)
     }
 
     /// The account's name and handle, as the Mac's account button reads them.
     private var accessibilityLabel: String {
+        guard self.authService.hasPersonalAccount else { return String(localized: "Account") }
         guard let current = self.accountService.currentAccount else { return String(localized: "Loading account") }
         return [current.name, current.handle].compactMap(\.self).joined(separator: ", ")
     }
@@ -96,11 +106,13 @@ struct IPadAccountMenuButton: View {
     /// What the menu shows, as the Mac's main window works it out (`MainWindow.accountMenuState`).
     private var state: AccountMenuState {
         AccountMenuState(
-            account: .personal(
-                current: self.accountService.currentAccount,
-                isLoading: self.accountService.isLoading,
-                failedToLoad: self.accountService.lastError != nil
-            ),
+            account: self.authService.hasPersonalAccount
+                ? .personal(
+                    current: self.accountService.currentAccount,
+                    isLoading: self.accountService.isLoading,
+                    failedToLoad: self.accountService.lastError != nil
+                )
+                : .signedOut,
             accounts: self.accountService.accounts,
             isSwitchingAccounts: self.accountService.isLoading || self.activity.isSwitchingAccount,
             isSigningOut: self.activity.isSigningOut,
@@ -109,8 +121,21 @@ struct IPadAccountMenuButton: View {
             appearance: self.settings.appearance,
             canZoomIn: IPadGridZoom.shared.canZoomIn(router: self.router),
             canZoomOut: IPadGridZoom.shared.canZoomOut(router: self.router),
-            canRefresh: true
+            // Only where a page that refreshes is on screen, as the Mac's menu has it.
+            canRefresh: PageRefreshRequests.shared.pagesOnScreen > 0,
+            lyrics: self.lyrics
         )
+    }
+
+    /// Find Lyrics, over the page of a video that can have them: the page's own Lyrics, which
+    /// looks them up as it opens (`WatchActions`).
+    private var lyrics: AccountMenuState.Lyrics? {
+        guard !self.settings.showsMusic, self.router.isWatchPagePresented,
+              let video = self.router.watchedVideo, !video.isLive,
+              self.services.player.currentVideo?.videoId == video.videoId,
+              PlayerPageChoice.shared.page(for: video.videoId) == .video
+        else { return nil }
+        return .canFind
     }
 
     /// The source's tabs for Tabs in Bar, in the user's order; the last one shown stays.
@@ -172,25 +197,27 @@ struct IPadAccountMenuButton: View {
             PlayerBarCustomization.shared.present(for: self.source, page: .tabs)
         case let .appearance(appearance):
             self.settings.appearance = appearance
-        case .refresh, .zoomIn, .zoomOut:
+        case .refresh, .zoomIn, .zoomOut, .findLyrics, .searchLyricsAgain:
             Self.performPageAction(action)
         case .customizePlayerBar:
             // The iPad's bar is YouTube's (`IPadPlayerBar`).
             PlayerBarCustomization.shared.present(for: .video)
         case .guestMode, .addProfile, .switchProfile, .moveLibrary, .customizeWatchPage,
-             .commandBar, .newPlaylist, .findLyrics, .searchLyricsAgain:
+             .commandBar, .newPlaylist:
             // Not offered on the iPad (`IPadAccountMenu`), or off in its state.
             break
         }
     }
 
-    /// Refresh and the grid zoom, for the page on screen.
+    /// Refresh, the grid zoom and Find Lyrics, for the page on screen.
     private static func performPageAction(_ action: AccountMenuAction) {
         switch action {
         case .zoomIn:
             YouTubeGridZoom.zoomIn()
         case .zoomOut:
             YouTubeGridZoom.zoomOut()
+        case .findLyrics, .searchLyricsAgain:
+            IPadLyricsRequests.shared.count += 1
         default:
             PageRefreshRequests.shared.request()
         }
@@ -247,6 +274,18 @@ struct IPadAccountMenuButton: View {
             self.settings.youtubeTabs.setVisible(!self.settings.youtubeTabs.isVisible(tab), for: tab)
         }
     }
+}
+
+// MARK: - IPadLyricsRequests
+
+/// The account menu's Find Lyrics, for the video's page to answer by opening its Lyrics
+/// (`WatchActions`).
+@MainActor
+@Observable
+final class IPadLyricsRequests {
+    static let shared = IPadLyricsRequests()
+
+    var count = 0
 }
 
 // MARK: - IPadAccountActivity

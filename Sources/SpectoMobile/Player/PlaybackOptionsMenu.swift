@@ -133,7 +133,8 @@ private enum PlaybackOptions {
                 String(localized: "Video quality"),
                 systemImage: "sparkles.tv",
                 choices: player.qualityLevels.map { level in
-                    Choice(title: YouTubeQuality.displayName(for: level), isOn: level == player.currentQuality) {
+                    // The picked quality, or Auto, as the bar's menu ticks it (`YouTubePlayerBarMenus`).
+                    Choice(title: YouTubeQuality.displayName(for: level), isOn: level == Self.tickedQuality(player)) {
                         player.selectQuality(level)
                     }
                 }
@@ -172,6 +173,15 @@ private enum PlaybackOptions {
 
     /// A submenu of choices of which one is in force, named under the submenu's title: what a
     /// SwiftUI picker is in a menu.
+    /// The quality that is ticked: the one picked, or Auto while none is, whatever the player
+    /// plays at the moment. Without an Auto row, the one it plays.
+    private static func tickedQuality(_ player: YouTubePlayerService) -> String? {
+        if let pinned = player.userPinnedQuality {
+            return pinned
+        }
+        return player.qualityLevels.contains("auto") ? "auto" : player.currentQuality
+    }
+
     private static func submenu(_ title: String, systemImage: String, choices: [Choice]) -> UIMenu {
         let menu = UIMenu(
             title: title,

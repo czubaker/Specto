@@ -686,8 +686,8 @@ private struct IPadNotificationsBell: View {
                 router.open(page)
                 Self.log("pushed a page on", router)
                 try await Task.sleep(for: .seconds(seconds))
-                // Another tab and back: the pushed page is still there, as the Mac's tab bar only
-                // selects (`IPadMacTabBar`).
+                // Another tab and back: the pushed page is still there. Each of the iPad's tabs
+                // keeps its own pages, where the Mac's tab bar drops them (`YouTubeContentView`).
                 if tabs.count > 1 {
                     router.selectedTab = tabs[1]
                     Self.log("tab", router)

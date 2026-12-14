@@ -284,7 +284,7 @@ struct WatchScreen: View {
                     )
                 }
                 if isWide {
-                    WatchComments(viewModel: viewModel)
+                    InlineWatchComments(viewModel: viewModel)
                 } else {
                     CommentsTeaser(viewModel: viewModel) {
                         self.showsComments = true
@@ -392,8 +392,9 @@ private struct WatchChannelRow: View {
     var body: some View {
         let channel = self.viewModel.data.channel
         let collaborators = self.viewModel.data.collaborators
-        if collaborators.count > 1 {
-            // Several channels uploaded it together: each has its own page and Subscribe.
+        if !collaborators.isEmpty {
+            // Channels uploaded it together (the Mac's page lists even one, `YouTubeWatchView`):
+            // each has its own page and Subscribe.
             WatchCollaboratorsRow(
                 title: channel?.name ?? self.video.channelName ?? "",
                 collaborators: collaborators,

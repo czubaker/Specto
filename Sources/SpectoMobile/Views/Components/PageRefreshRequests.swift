@@ -15,6 +15,10 @@ final class PageRefreshRequests {
     /// Bumped by each request a page is to answer.
     private(set) var count = 0
 
+    /// How many pages that refresh are on screen (`RefreshableScrollView`): with none, the
+    /// account menu's Refresh is off, as the Mac's is on a page that can't refresh.
+    var pagesOnScreen = 0
+
     /// Whether a refresh a request started is still running. Kept here, not in the page: a
     /// refresh can have the page made anew before it ends (`RefreshableScrollView`).
     @ObservationIgnored var isRequestedRefreshRunning = false
