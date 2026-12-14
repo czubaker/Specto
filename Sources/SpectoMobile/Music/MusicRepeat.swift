@@ -53,7 +53,6 @@ struct MusicRepeatButton: View {
     var body: some View {
         let mode = self.repeats.mode
         Button {
-            HapticService.toggle()
             self.repeats.advance()
         } label: {
             Image(systemName: mode == .one ? "repeat.1" : "repeat")

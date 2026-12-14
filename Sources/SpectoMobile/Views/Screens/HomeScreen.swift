@@ -199,7 +199,6 @@ private struct HomeContent: View {
 
     private func pick(_ category: HomeCategory?) {
         guard category?.id != self.pickedCategoryID else { return }
-        HapticService.toggle()
         self.pickedCategoryID = category?.id
     }
 
@@ -328,7 +327,6 @@ private struct FeedbackToastOverlay: View {
             Spacer(minLength: 0)
             if dismissal.canUndo {
                 Button(dismissal.action.undoTitle ?? String(localized: "Undo")) {
-                    HapticService.toggle()
                     Task { await self.viewModel.undoLastDismissal(id: dismissal.id) }
                 }
                 .font(.subheadline.weight(.semibold))

@@ -96,7 +96,6 @@ struct MiniPlayerView: View {
             .accessibilityHint(String(localized: "Now Playing"))
 
             Button {
-                HapticService.playback()
                 if self.cookieChoice.isWaiting {
                     // YouTube holds the video until its cookie question is answered, and the
                     // way to the question is on the video's page.

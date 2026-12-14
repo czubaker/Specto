@@ -835,7 +835,6 @@ private struct ShortButtons: View {
                     if let url = self.short.shareURL {
                         Button(String(localized: "Copy Link"), systemImage: "link") {
                             UIPasteboard.general.url = url
-                            HapticService.toggle()
                         }
                     }
                 } label: {

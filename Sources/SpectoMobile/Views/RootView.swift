@@ -95,6 +95,7 @@ struct RootView: View {
         }
         .iPadPlayerBar(isShown: self.playerBarPlace.hasPlayerBar)
         .modifier(NotificationsPolling())
+        .modifier(SidewaysFullScreen())
         .onChange(of: self.hasPlayerBar, initial: true) { _, hasPlayerBar in
             self.playerBarPlace.update(hasPlayerBar: hasPlayerBar, player: self.player)
         }

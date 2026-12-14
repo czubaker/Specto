@@ -54,3 +54,21 @@ taps the trackpad on clicks at all.
   has no detent, or the point where a swipe commits.
 - Feedback that a click worked now comes only from what's on screen (the filled heart, the toast,
   the popover), as in other Mac apps.
+
+## On iPhone and iPad (2026-12-14)
+
+The rule holds there too, by the maintainer's word ("Убрать"): no haptic on a plain button tap.
+A phone has no click of its own, so this is not the trackpad's double tick; the reason is one
+rule on every platform, and taps that ticked only on some buttons (play/pause and Copy Link did,
+most menu items did not).
+
+- **Gone:** the tick on play/pause (the player's controls, the mini player, Now Playing, a double
+  tap in the middle of the video), Like, repeat, Shuffle, the source switch and the switch between
+  a song's two pages, Copy Link, a category or a channel's bell option picked, Reply, a lyrics
+  line tapped and the lyrics' timing buttons, Undo, and the tick after subscribing to an artist or
+  adding a podcast.
+- **Stays:** the tick when holding the video starts double speed. It is a gesture with nothing
+  else to feel, and the controls are hidden while it lasts.
+- A slider's end and the swipe back have no haptic of the app's on iOS; the system gives its own.
+- AGENTS.md's rule ("`HapticService` on a click, menu item or completion") now reads for the
+  mobile apps as it does for the Mac.

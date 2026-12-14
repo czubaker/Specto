@@ -228,7 +228,6 @@ struct PlayerOverlay: View {
                 } else if value.location.x > width * 0.6 {
                     self.jump(forward: true)
                 } else {
-                    HapticService.playback()
                     self.player.playPause()
                 }
             }
@@ -445,7 +444,6 @@ struct PlayerOverlay: View {
 
     private var playPauseButton: some View {
         Button {
-            HapticService.playback()
             self.player.playPause()
             self.scheduleHide()
         } label: {

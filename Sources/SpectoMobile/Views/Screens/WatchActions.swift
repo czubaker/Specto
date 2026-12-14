@@ -193,7 +193,6 @@ struct WatchActions: View {
             }
             // The same thing on the music player's page: its cover and the big buttons.
             Button {
-                HapticService.toggle()
                 PlayerPageChoice.shared.pick(.music)
             } label: {
                 WatchActionSymbol(systemImage: "music.note", fills: fills)

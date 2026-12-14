@@ -378,7 +378,6 @@ struct MusicArtistScreen: View {
             } else {
                 try await self.services.musicClient.unsubscribeFromArtist(channelId: channelId)
             }
-            HapticService.toggle()
             self.subscribedOverride = subscribe
             MusicLibraryChanges.shared.note()
         } catch is CancellationError {
