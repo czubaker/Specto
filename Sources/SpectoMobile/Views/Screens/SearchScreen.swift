@@ -37,11 +37,15 @@ private struct SearchContent: View {
     @Environment(AppRouter.self) private var router
     @Environment(AuthService.self) private var authService
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
 
     @Bindable var viewModel: YouTubeSearchViewModel
 
     @FocusState private var isFieldFocused: Bool
     @State private var playerBarPlace = PlayerBarPlace.shared
+    /// Counts the app's returns to the front, as the Mac's Search counts its activations: the
+    /// history is read again then, after Manage on Google's page.
+    @State private var activationCount = 0
 
     /// Google's page for reviewing and deleting YouTube search history, as the Mac's Manage opens.
     private static let manageHistoryURL = URL(string: "https://myactivity.google.com/product/youtube")
@@ -89,9 +93,14 @@ private struct SearchContent: View {
         }
         // The account's search history, loaded while nothing is searched, as on the Mac. A read
         // only: it changes nothing in the account.
-        .task(id: self.showsAccountHistory && self.isQueryEmpty) {
+        .task(id: AccountHistoryKey(isShown: self.showsAccountHistory && self.isQueryEmpty, activationCount: self.activationCount)) {
             guard self.showsAccountHistory, self.isQueryEmpty else { return }
             await self.viewModel.loadAccountSearchHistory()
+        }
+        .onChange(of: self.scenePhase) { _, phase in
+            if phase == .active {
+                self.activationCount += 1
+            }
         }
         .onChange(of: self.viewModel.searchHistoryFailureCount) {
             YouTubeVideoActions.shared.showToast(
@@ -264,6 +273,14 @@ private struct SearchContent: View {
         }, zooms: false)
         LoadingMoreFooter(isLoading: self.viewModel.loadingState == .loadingMore)
     }
+}
+
+// MARK: - AccountHistoryKey
+
+/// When Search reads the account's history: while it's shown, and again on each return to the app.
+private struct AccountHistoryKey: Equatable {
+    let isShown: Bool
+    let activationCount: Int
 }
 
 // MARK: - Headings
