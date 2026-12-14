@@ -298,7 +298,7 @@ struct InlineWatchComments: View {
         VStack(alignment: .leading, spacing: 16) {
             Text(String(localized: "Comments"))
                 .font(.headline)
-            if self.viewModel.canComment, self.draft.replyTarget == nil {
+            if self.viewModel.canComment, !self.isReplyingInList {
                 CommentComposer(draft: self.draft, viewModel: self.viewModel)
             }
             if self.hasNoComments {
@@ -313,6 +313,13 @@ struct InlineWatchComments: View {
                 replyDraft: self.draft
             )
         }
+    }
+
+    /// A reply is being written under its thread. While the thread isn't in the list (the list
+    /// was loaded anew), the field on top has the reply and its Cancel, so there is always one.
+    private var isReplyingInList: Bool {
+        guard let thread = self.draft.replyTarget?.thread else { return false }
+        return self.viewModel.comments.contains { $0.id == thread.id }
     }
 
     /// The video's page is loaded and nobody wrote a comment (`CommentsSheet.standIn`).

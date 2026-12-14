@@ -1592,7 +1592,15 @@ extension YouTubeWatchWebView {
                                     const state = player && typeof player.getProgressState === 'function'
                                         ? player.getProgressState() : null;
                                     const now = video.currentTime || 0;
-                                    if (state && isFinite(state.current) && isFinite(state.seekableStart)
+                                    // In the middle of a jump to the live head the player has no
+                                    // numbers for a moment: the window it gave last stays.
+                                    if (state && !isFinite(state.current)
+                                        && typeof window.__spectoLiveWindowEnd === 'number'
+                                        && typeof window.__spectoLiveWindowStart === 'number') {
+                                        liveWindowFromPlayer = true;
+                                        liveWindowStart = window.__spectoLiveWindowStart;
+                                        liveWindowEnd = Math.max(window.__spectoLiveWindowEnd, now);
+                                    } else if (state && isFinite(state.current) && isFinite(state.seekableStart)
                                         && isFinite(state.seekableEnd) && state.seekableEnd > state.seekableStart) {
                                         const response = typeof player.getPlayerResponse === 'function'
                                             ? player.getPlayerResponse() : null;

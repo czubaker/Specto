@@ -171,8 +171,6 @@ private enum PlaybackOptions {
         return elements
     }
 
-    /// A submenu of choices of which one is in force, named under the submenu's title: what a
-    /// SwiftUI picker is in a menu.
     /// The quality that is ticked: the one picked, or Auto while none is, whatever the player
     /// plays at the moment. Without an Auto row, the one it plays.
     private static func tickedQuality(_ player: YouTubePlayerService) -> String? {
@@ -182,6 +180,8 @@ private enum PlaybackOptions {
         return player.qualityLevels.contains("auto") ? "auto" : player.currentQuality
     }
 
+    /// A submenu of choices of which one is in force, named under the submenu's title: what a
+    /// SwiftUI picker is in a menu.
     private static func submenu(_ title: String, systemImage: String, choices: [Choice]) -> UIMenu {
         let menu = UIMenu(
             title: title,
