@@ -297,11 +297,11 @@ private struct SearchContent: View {
             await self.viewModel.loadMore()
         }, zooms: false)
         // The grid asks for the next page from its last cards. Results with no videos, Channels
-        // or Playlists alone, ask from here, once for each page that came.
-        if response.videos.forFeed.isEmpty, response.continuation != nil {
+        // or Playlists alone, ask from here, once for each page that came: each has its own token.
+        if response.videos.forFeed.isEmpty, let continuation = response.continuation {
             Color.clear
                 .frame(height: 1)
-                .task(id: response.channels.count + response.playlists.count) {
+                .task(id: continuation) {
                     await self.viewModel.loadMore()
                 }
         }
