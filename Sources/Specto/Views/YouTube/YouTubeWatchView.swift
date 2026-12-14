@@ -15,7 +15,8 @@ struct YouTubeWatchView: View {
         PackageResourceLookup.brandAccent
     }
 
-    /// The video's gap to the window's left and right edges.
+    /// The page's gap to the window's left and right edges, below the video,
+    /// which runs from edge to edge (`videoBand`).
     private static let pageInset: CGFloat = 16
     /// The related rail's width beside the metadata.
     private static let sideColumnWidth: CGFloat = 360
@@ -58,6 +59,10 @@ struct YouTubeWatchView: View {
     @State private var relatedReveal = ScrollRowReveal(initial: 8, step: 12)
     /// Whether the related rail goes below the metadata, in a narrow window.
     @State private var stacksSideColumn = false
+    /// The page's height from the toolbar's bottom edge to the window's,
+    /// what the player bar covers included, for the video's height
+    /// (`YouTubeWatchVideoBand`); 0 until the page is laid out.
+    @State private var pageHeight: CGFloat = 0
 
     /// The ambient backdrop style to render: the user's chosen style, or `.off`
     /// when they've disabled the feature in Settings → YouTube.
@@ -197,9 +202,8 @@ struct YouTubeWatchView: View {
                 }
                 .padding(.horizontal, Self.pageInset)
             }
-            // As far below the toolbar's buttons as from the window's sides;
-            // in full view the video starts at the top of the screen.
-            .padding(.top, self.isFullView ? 0 : DetailContentLayout.topPadding(belowToolbarButtons: Self.pageInset))
+            // The video starts at the toolbar's bottom edge, as on the iPad
+            // under its top bar, and in full view at the top of the screen.
             // In full view the end of the page scrolls up above the bar.
             .padding(.bottom, self.isFullView ? 20 + YouTubeInlineControlsVisibility.controlsRegionHeight : 20)
         }
@@ -208,6 +212,15 @@ struct YouTubeWatchView: View {
         // scroller beside it.
         .ignoresSafeArea(.container, edges: self.isFullView ? .top : [])
         .scrollIndicators(self.isFullView ? .never : .automatic)
+        // Below the toolbar, down to the window's bottom edge: the bar there
+        // is a safe area inset, which shrinks the page's size while it shows,
+        // so the inset is added back and the video keeps its size whichever
+        // bar shows (measured: 708 pt either way in a 760 pt window).
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.height + proxy.safeAreaInsets.bottom
+        } action: { height in
+            self.pageHeight = height
+        }
         .disabled(self.viewModel.ask.isExpanded)
         // PROTOTYPE: full-bleed ambient color behind the page. `.ignoresSafeArea`
         // (inside the modifier) lets it bleed under the bottom player-bar inset,
@@ -399,69 +412,82 @@ struct YouTubeWatchView: View {
             .containerRelativeFrame(.vertical)
         } else if self.presentsLiveSurface {
             // Clean video surface — playback is controlled from the Liquid
-            // Glass player bar, at the bottom of the window or on the video.
-            self.liveSurface
-                .youtubeInlineVideoControls(isEnabled: self.showsControlsOnVideo)
-                .clipShape(.rounded(CornerRadius.large))
-                .padding(.horizontal, Self.pageInset)
+            // Glass player bar, at the bottom of the window or on the video,
+            // which shows it wherever the pointer moves over the band.
+            self.videoBand {
+                self.liveSurface
+            }
+            .youtubeInlineVideoControls(isEnabled: self.showsControlsOnVideo)
         } else if self.playsInFloatingWindow {
             // Native PiP-style placeholder while the video plays in the
             // pop-out window.
-            Rectangle()
-                .fill(.black)
-                .aspectRatio(16 / 9, contentMode: .fit)
-                .overlay {
-                    VStack(spacing: 12) {
-                        Image(systemName: "pip.exit")
-                            .font(.system(size: 40))
-                            .foregroundStyle(.white.opacity(0.7))
-                        Text("This video is playing in the pop-out player.", comment: "Watch view placeholder while popped out")
-                            .font(.callout)
-                            .foregroundStyle(.white.opacity(0.7))
-                        Button {
-                            self.youtubePlayer.dockInline()
-                        } label: {
-                            Text("Move Video Here", comment: "Button that docks the popped-out video back inline")
-                                .font(.system(size: 12, weight: .semibold))
+            self.videoBand {
+                Color.black
+                    .overlay {
+                        VStack(spacing: 12) {
+                            Image(systemName: "pip.exit")
+                                .font(.system(size: 40))
+                                .foregroundStyle(.white.opacity(0.7))
+                            Text("This video is playing in the pop-out player.", comment: "Watch view placeholder while popped out")
+                                .font(.callout)
+                                .foregroundStyle(.white.opacity(0.7))
+                            Button {
+                                self.youtubePlayer.dockInline()
+                            } label: {
+                                Text("Move Video Here", comment: "Button that docks the popped-out video back inline")
+                                    .font(.system(size: 12, weight: .semibold))
+                            }
+                            .compatGlassButton()
+                            .tint(.white)
+                            .accessibilityIdentifier(AccessibilityID.YouTubeContent.watchMoveHere)
                         }
-                        .compatGlassButton()
-                        .tint(.white)
-                        .accessibilityIdentifier(AccessibilityID.YouTubeContent.watchMoveHere)
+                        // Over the black plate, in either appearance.
+                        .environment(\.colorScheme, .dark)
                     }
-                    // Over the black plate, in either appearance.
-                    .environment(\.colorScheme, .dark)
-                }
-                .clipShape(.rounded(CornerRadius.large))
-                .accessibilityIdentifier(AccessibilityID.YouTubeContent.watchSurface)
-                .padding(.horizontal, Self.pageInset)
+            }
+            .accessibilityIdentifier(AccessibilityID.YouTubeContent.watchSurface)
         } else {
             Button {
                 self.startOrAdoptPlayback()
             } label: {
-                CachedAsyncImage(
-                    url: self.video.thumbnailURL,
-                    targetSize: CGSize(width: 1280, height: 720)
-                ) { image in
-                    image
-                        .resizable()
-                        .scaledToFill()
-                } placeholder: {
-                    Rectangle().fill(.black)
+                self.videoBand {
+                    CachedAsyncImage(
+                        url: self.video.thumbnailURL,
+                        targetSize: CGSize(width: 1280, height: 720)
+                    ) { image in
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    } placeholder: {
+                        Rectangle().fill(.black)
+                    }
+                    .overlay {
+                        Image(systemName: "play.circle.fill")
+                            .font(.system(size: 56))
+                            .foregroundStyle(.white.opacity(0.9))
+                            .shadow(radius: 8)
+                    }
                 }
-                .aspectRatio(16 / 9, contentMode: .fit)
-                .overlay {
-                    Image(systemName: "play.circle.fill")
-                        .font(.system(size: 56))
-                        .foregroundStyle(.white.opacity(0.9))
-                        .shadow(radius: 8)
-                }
-                .clipShape(.rounded(CornerRadius.large))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "Play video"))
             .accessibilityIdentifier(AccessibilityID.YouTubeContent.watchSurface)
-            .padding(.horizontal, Self.pageInset)
+        }
+    }
+
+    /// The video across the page, from the window's left edge to its right,
+    /// with square corners, as on the iPad (`WatchScreen.theater`): 16:9 and
+    /// no taller than the page above the player bar, with black beside it in
+    /// a window too wide for that (`YouTubeWatchVideoBand`).
+    private func videoBand(@ViewBuilder _ content: () -> some View) -> some View {
+        YouTubeWatchVideoBand(pageHeight: self.pageHeight) {
+            ZStack {
+                Color.black
+                content()
+                    .aspectRatio(16 / 9, contentMode: .fit)
+                    .clipped()
+            }
         }
     }
 
@@ -1599,5 +1625,38 @@ private struct FullViewHost: Equatable {
 
     static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.window === rhs.window && lhs.presentsLiveSurface == rhs.presentsLiveSurface
+    }
+}
+
+// MARK: - YouTubeWatchVideoBand
+
+/// The band the watch page's video sits in: as wide as the page, and 16:9
+/// tall, but never taller than the page leaves above the player bar, so the
+/// whole video stays in sight in a wide, short window and the title is a
+/// scroll away. What it holds is laid out across the whole band.
+struct YouTubeWatchVideoBand: Layout {
+    /// The page's height below the toolbar, what the player bar covers
+    /// included; 0 while unknown, which leaves the video 16:9.
+    let pageHeight: CGFloat
+
+    /// The shortest band, in a window at its smallest.
+    static let minimumHeight: CGFloat = 180
+
+    static func height(width: CGFloat, pageHeight: CGFloat) -> CGFloat {
+        let height = width * 9 / 16
+        guard pageHeight > 0 else { return height }
+        let room = max(pageHeight - YouTubeInlineControlsVisibility.controlsRegionHeight, self.minimumHeight)
+        return min(height, room)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews _: Subviews, cache _: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions().width
+        return CGSize(width: width, height: Self.height(width: width, pageHeight: self.pageHeight))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
+        for subview in subviews {
+            subview.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+        }
     }
 }
