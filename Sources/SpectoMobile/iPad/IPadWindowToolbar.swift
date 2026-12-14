@@ -4,8 +4,9 @@ import SwiftUI
 
 /// The Mac's tabs, in a window with the Mac's player bar (`PlayerBarPlace`): the ones the Mac's
 /// toolbar shows for the source on screen, in its order, from the same settings (`TabBarLayout`).
-/// Search stays the system's search tab, at the trailing end of the tab bar, where the Mac's
-/// toolbar has its Search button.
+/// They are the tab view's tabs, with the system's tab bar hidden: the Mac's tab bar in the
+/// middle of every page's bar picks them (`IPadMacTabBar`), and the Mac's Search button opens
+/// Search, a tab without a place in it.
 @MainActor
 enum IPadWindowTabs {
     struct Item: Identifiable {
@@ -115,6 +116,11 @@ extension View {
     func iPadNotificationsPolling() -> some View {
         self.modifier(IPadNotificationsPolling())
     }
+
+    /// Tells the Mac's tab bar the window's width, on an iPad (`IPadWindowWidth`).
+    func iPadWindowWidthTracking() -> some View {
+        self.modifier(IPadWindowWidthTracking())
+    }
 }
 
 // MARK: - IPadWindowToolbarModifier
@@ -130,6 +136,8 @@ private struct IPadWindowToolbarModifier: ViewModifier {
                     IPadWindowToolbarItems()
                 }
             }
+            // The Mac's tab bar takes the system's place (`IPadMacTabBar`).
+            .toolbarVisibility(self.playerBarPlace.hasPlayerBar ? .hidden : .automatic, for: .tabBar)
         } else {
             content
         }
@@ -138,13 +146,18 @@ private struct IPadWindowToolbarModifier: ViewModifier {
 
 // MARK: - IPadWindowToolbarItems
 
-/// As the Mac's toolbar has them: the bell, which only YouTube has, then the other source, then
-/// the account. Search is the tab bar's.
+/// As the Mac's toolbar has them: its tab bar in the middle, then at the end the bell, which only
+/// YouTube has, Search, the other source and the account.
 private struct IPadWindowToolbarItems: ToolbarContent {
     @Environment(AuthService.self) private var authService
     @State private var settings = SettingsManager.shared
 
     var body: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            IPadMacTabBar()
+        }
+        // The bar draws the round buttons' glass itself (`toolbarItemBackground`).
+        .sharedBackgroundVisibility(.hidden)
         if !self.settings.showsMusic, self.authService.hasPersonalAccount {
             ToolbarItem(placement: .topBarTrailing) {
                 IPadNotificationsBell()
@@ -153,6 +166,10 @@ private struct IPadWindowToolbarItems: ToolbarContent {
             .sharedBackgroundVisibility(.hidden)
         }
         ToolbarItem(placement: .topBarTrailing) {
+            IPadSearchButton()
+        }
+        .sharedBackgroundVisibility(.hidden)
+        ToolbarItem(placement: .topBarTrailing) {
             IPadSourceSwitch()
         }
         .sharedBackgroundVisibility(.hidden)
@@ -160,6 +177,105 @@ private struct IPadWindowToolbarItems: ToolbarContent {
             AccountBarButton()
         }
         .sharedBackgroundVisibility(.hidden)
+    }
+}
+
+// MARK: - IPadMacTabBar
+
+/// The Mac's toolbar tab bar, as tall as the round buttons beside it, and as wide as the Mac lets
+/// it be: the window's width less the wider of the bar's two ends, on both sides. Tabs that don't
+/// fit go into its More menu, as on the Mac.
+private struct IPadMacTabBar: View {
+    @Environment(AppRouter.self) private var router
+    @Environment(AuthService.self) private var authService
+    @State private var settings = SettingsManager.shared
+    @State private var window = IPadWindowWidth.shared
+
+    private var maxWidth: CGFloat {
+        // Measured on the iPad (2026-12-13): the bar's 44-point buttons stand 20 points apart, the
+        // last 14 from the window's edge. Back leads; the bell, Search, the source and the account end.
+        let edge: CGFloat = 14
+        let gap: CGFloat = 20
+        let trailingButtons: CGFloat = !self.settings.showsMusic && self.authService.hasPersonalAccount ? 4 : 3
+        let leading = edge + BarControl.height
+        let trailing = edge + trailingButtons * BarControl.height + (trailingButtons - 1) * gap
+        return ToolbarTabBarLayout.maxWidth(windowWidth: self.window.width, leadingExtent: leading, trailingExtent: trailing)
+    }
+
+    var body: some View {
+        if self.settings.showsMusic {
+            let tabs = self.settings.musicTabs.visibleTabs
+            ToolbarTabBar(
+                tabs: tabs,
+                selection: tabs.first { AppTab(music: $0) == self.router.selectedTab },
+                maxWidth: self.maxWidth,
+                accessibilityIdentifier: { "tab.\($0.id)" },
+                select: { self.router.select(AppTab(music: $0)) }
+            )
+        } else {
+            let tabs = self.settings.youtubeTabs.visibleTabs
+            ToolbarTabBar(
+                tabs: tabs,
+                selection: tabs.first { AppTab(youtube: $0) == self.router.selectedTab },
+                maxWidth: self.maxWidth,
+                accessibilityIdentifier: { "tab.\($0.id)" },
+                select: { self.router.select(AppTab(youtube: $0)) }
+            )
+        }
+    }
+}
+
+// MARK: - IPadSearchButton
+
+/// The Mac's Search button: opens Search with the keyboard in its field, tinted while Search is
+/// on screen; over a page opened from Search, shows Search again; on Search, goes back to the tab
+/// Search covered (`AppRouter.toggleSearch`).
+private struct IPadSearchButton: View {
+    @Environment(AppRouter.self) private var router
+    @State private var settings = SettingsManager.shared
+
+    var body: some View {
+        let search: AppTab = self.settings.showsMusic ? .musicSearch : .search
+        let isSelected = self.router.isShowingSearch(search)
+        Button {
+            self.router.toggleSearch(search)
+        } label: {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                .barControlGlass(isRound: true)
+        }
+        .buttonStyle(.plain)
+        .help(String(localized: "Search"))
+        .accessibilityLabel(String(localized: "Search"))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+// MARK: - IPadWindowWidth
+
+/// The window's width, which the Mac's tab bar is sized by (`IPadMacTabBar`).
+@MainActor
+@Observable
+final class IPadWindowWidth {
+    static let shared = IPadWindowWidth()
+
+    var width: CGFloat = 0
+}
+
+// MARK: - IPadWindowWidthTracking
+
+private struct IPadWindowWidthTracking: ViewModifier {
+    func body(content: Content) -> some View {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            content.onGeometryChange(for: CGFloat.self) { geometry in
+                geometry.size.width
+            } action: { width in
+                IPadWindowWidth.shared.width = width
+            }
+        } else {
+            content
+        }
     }
 }
 
@@ -292,6 +408,14 @@ private struct IPadNotificationsBell: View {
                     DiagnosticsLogger.ui.info("Test run: no tab tour, the window has no player bar")
                     return
                 }
+                // The Search button before Search was ever on screen: its page is built now.
+                let search: AppTab = SettingsManager.shared.showsMusic ? .musicSearch : .search
+                router.toggleSearch(search)
+                Self.log("Search button, first time:", router)
+                try await Task.sleep(for: .seconds(seconds))
+                router.toggleSearch(search)
+                Self.log("Search button again:", router)
+                try await Task.sleep(for: .seconds(seconds))
                 let tabs = router.tabs.filter { $0 != .dock(.shorts) }
                 for tab in tabs {
                     router.selectedTab = tab
@@ -299,9 +423,32 @@ private struct IPadNotificationsBell: View {
                     try await Task.sleep(for: .seconds(seconds))
                 }
                 guard let first = tabs.first else { return }
+                let page: MobileRoute = SettingsManager.shared.showsMusic ? .musicBrowse(.newReleases) : .playlists
                 router.selectedTab = first
-                router.open(SettingsManager.shared.showsMusic ? .musicBrowse(.newReleases) : .playlists)
+                router.open(page)
                 Self.log("pushed a page on", router)
+                try await Task.sleep(for: .seconds(seconds))
+                // Another tab and back: the pushed page is still there, as the Mac's tab bar only
+                // selects (`IPadMacTabBar`).
+                if tabs.count > 1 {
+                    router.selectedTab = tabs[1]
+                    Self.log("tab", router)
+                    try await Task.sleep(for: .seconds(seconds))
+                    router.selectedTab = first
+                    Self.log("back on the pushed page of", router)
+                    try await Task.sleep(for: .seconds(seconds))
+                }
+                // The Search button over a page opened from Search: Search again, and then the tab
+                // Search covered, with its pushed page.
+                router.toggleSearch(search)
+                router.open(page)
+                Self.log("a page over Search:", router)
+                try await Task.sleep(for: .seconds(seconds))
+                router.toggleSearch(search)
+                Self.log("Search button over it:", router)
+                try await Task.sleep(for: .seconds(seconds))
+                router.toggleSearch(search)
+                Self.log("Search button again:", router)
                 try await Task.sleep(for: .seconds(seconds))
                 router.popToRoot(first)
                 guard tabs.count > 1 else { return }

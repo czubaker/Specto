@@ -250,12 +250,17 @@ loading highlight rests in the middle of the bar, as the Mac's does with Reduce 
 The same window has the Mac's tabs (`iPad/IPadWindowToolbar.swift`): the ones the Mac's toolbar
 shows for YouTube or YouTube Music, in its order, from the same settings (`youtubeTabs`,
 `musicTabs`; standard for YouTube: Home, Subscriptions, Watch Later, History, Playlists, Shorts).
-Search stays the system's search tab, at the trailing end of the tab bar, where the Mac's toolbar
-has its Search button. A compact window and the iPhone keep the iPad's own tabs: Home, the two
-places Settings fills, and Search.
+They are picked with the Mac's own tab bar (`ToolbarTabBar`) in the middle of every page's bar, in
+place of the system's tab bar, which a wide window hides. It is as tall as the round buttons beside
+it (44 points, with 15-point titles) and has their glass. It is as wide as the Mac lets it be: the
+window less the wider of the bar's two ends, on both sides. Tabs that don't fit go into its More
+menu. A compact window and the iPhone keep the system's tab bar and the iPad's own tabs: Home, the
+two places Settings fills, and Search.
 
 Every page of the window, pushed ones too, ends its bar with the Mac's trailing items: the
-bell (YouTube with an account), a round button to the other source (the Mac's
+bell (YouTube with an account), Search (as the Mac's: it opens Search with the keyboard up, as ⌘F
+does on the Mac, shows Search again over a page opened from it, and on Search goes back to the tab
+it covered), a round button to the other source (the Mac's
 `ToolbarSourceButton`: ♪ on the YouTube side, ▶ on the YouTube Music side) and the account
 picture, which opens You. The pages' own switch, bell and picture step aside there. One inbox
 serves every page's bell, and one task polls it for the window (`IPadNotificationsInbox`).
@@ -967,7 +972,7 @@ Debug builds read these launch arguments (`MobileDebugLaunch`), for runs where n
 | `-SpectoFullScreen <seconds>` | Opens full screen that long after the video starts, and leaves it twelve seconds later. |
 | `-SpectoNarrowAt <seconds>` | Makes the window as one too narrow for the player bar that long after the video starts, and wide again twelve seconds later (iPad). |
 | `-SpectoCustomizeAt <seconds>` | Opens Customize Player Bar that long after the video starts, and closes it six seconds later. |
-| `-SpectoTabTour <seconds>` | That long after launch, selects each tab of the tab bar in turn, that long apart, then pushes a page onto the first, then narrows the window to the iPad's own tabs and widens it again, logging the tab on screen at each step (iPad, wide window). It leaves out Shorts: that tab plays a short at once, and signed in the short goes into the account's watch history. |
+| `-SpectoTabTour <seconds>` | That long after launch, presses the Search button twice before Search was ever opened, selects each tab of the tab bar in turn, that long apart, then pushes a page onto the first, selects another tab and the first again, opens a page over Search and presses the Search button twice (Search again, then back), then narrows the window to the iPad's own tabs and widens it again, logging the tab on screen at each step (iPad, wide window). It leaves out Shorts: that tab plays a short at once, and signed in the short goes into the account's watch history. |
 | `-SpectoTracePlayer YES` | Logs every four seconds what the player and, for the web player, its page are doing. |
 | `-SpectoTraceAdBlocking YES` | Logs every five seconds what the loaded add-ons do to the web player's page (see Ad blocking). |
 | `-SpectoQuality <level>` | Asks for a picture quality (`medium` is 360p). |

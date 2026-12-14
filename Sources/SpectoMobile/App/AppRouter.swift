@@ -121,11 +121,22 @@ extension SettingsManager {
 @Observable
 final class AppRouter {
     /// Starts on the home of whichever of YouTube and YouTube Music the app was left showing.
-    var selectedTab: AppTab = SettingsManager.shared.showsMusic ? .musicHome : .home
+    var selectedTab: AppTab = SettingsManager.shared.showsMusic ? .musicHome : .home {
+        didSet {
+            if self.selectedTab != .search, self.selectedTab != .musicSearch {
+                self.tabBeforeSearch = self.selectedTab
+            }
+        }
+    }
+
     private var paths: [AppTab: [MobileRoute]] = [:]
 
     /// The tabs the tab bar shows now, in order (`RootView`).
     private(set) var tabs: [AppTab] = []
+
+    /// The last tab on screen other than Search, however Search was reached, from the tab the app
+    /// starts on: where the Mac's Search button goes back to (`toggleSearch`).
+    @ObservationIgnored private var tabBeforeSearch: AppTab? = SettingsManager.shared.showsMusic ? .musicHome : .home
 
     /// The video whose page is open, or was until it was minimized.
     ///
@@ -171,6 +182,47 @@ final class AppRouter {
             self.paths[tab] = []
         }
         if tab == .search || tab == .musicSearch {
+            self.searchFocusRequests += 1
+        }
+    }
+
+    /// The Mac's Search button, in a window with the Mac's tab bar, as the Mac's does
+    /// (`MainWindow.toggleSearch`): opens Search and takes the keyboard to its field, as ⌘F does
+    /// on the Mac; over a page opened from Search, shows Search again; on Search, goes back to the
+    /// tab Search covered.
+    func toggleSearch(_ search: AppTab) {
+        guard self.selectedTab == search else {
+            // Search itself, as ⌘F opens it on the Mac, and not a page left open over it.
+            self.paths[search] = []
+            self.selectedTab = search
+            self.requestSearchFocus(on: search)
+            return
+        }
+        guard self.paths[search, default: []].isEmpty else {
+            self.paths[search] = []
+            self.requestSearchFocus(on: search)
+            return
+        }
+        let back = self.tabBeforeSearch.flatMap { self.tabs.contains($0) ? $0 : nil } ?? self.tabs.first
+        if let back {
+            self.selectedTab = back
+        }
+    }
+
+    /// Whether Search itself is on screen, and not a page opened from it: the Mac's Search
+    /// button is tinted then.
+    func isShowingSearch(_ search: AppTab) -> Bool {
+        self.selectedTab == search && self.paths[search, default: []].isEmpty
+    }
+
+    /// Takes the keyboard to Search's field once its screen is up. A screen that is only now
+    /// coming up hears a change after it appears, not with it, so the request waits a moment,
+    /// as the Mac's does (`MainWindow.openSearch`).
+    private func requestSearchFocus(on search: AppTab) {
+        Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            // Not into a field a page now covers.
+            guard self.isShowingSearch(search) else { return }
             self.searchFocusRequests += 1
         }
     }
