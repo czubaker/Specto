@@ -3,6 +3,8 @@ import SwiftUI
 // MARK: - SearchScreen
 
 /// Search: videos, channels and playlists, with the searches made before while the field is empty.
+/// In a window with the Mac's player bar it also has what the Mac's Search has (`YouTubeSearchView`):
+/// YouTube's own filters, the account's YouTube search history, and headings over the results.
 struct SearchScreen: View {
     @Environment(AppServices.self) private var services
 
@@ -33,15 +35,34 @@ struct SearchScreen: View {
 
 private struct SearchContent: View {
     @Environment(AppRouter.self) private var router
+    @Environment(AuthService.self) private var authService
+    @Environment(\.openURL) private var openURL
 
     @Bindable var viewModel: YouTubeSearchViewModel
 
     @FocusState private var isFieldFocused: Bool
+    @State private var playerBarPlace = PlayerBarPlace.shared
+
+    /// Google's page for reviewing and deleting YouTube search history, as the Mac's Manage opens.
+    private static let manageHistoryURL = URL(string: "https://myactivity.google.com/product/youtube")
+
+    private var hasMacSearch: Bool {
+        self.playerBarPlace.hasPlayerBar
+    }
+
+    private var isQueryEmpty: Bool {
+        self.viewModel.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// The account's history, read where the Mac reads it: while nothing is searched.
+    private var showsAccountHistory: Bool {
+        self.hasMacSearch && self.authService.hasPersonalAccount
+    }
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 20) {
-                if self.viewModel.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                if self.isQueryEmpty {
                     self.recentSearches
                 } else if self.viewModel.results.isEmpty {
                     PageStateView(state: self.viewModel.loadingState, isEmpty: true) {
@@ -66,6 +87,18 @@ private struct SearchContent: View {
         .onChange(of: self.router.searchFocusRequests) {
             self.isFieldFocused = true
         }
+        // The account's search history, loaded while nothing is searched, as on the Mac. A read
+        // only: it changes nothing in the account.
+        .task(id: self.showsAccountHistory && self.isQueryEmpty) {
+            guard self.showsAccountHistory, self.isQueryEmpty else { return }
+            await self.viewModel.loadAccountSearchHistory()
+        }
+        .onChange(of: self.viewModel.searchHistoryFailureCount) {
+            YouTubeVideoActions.shared.showToast(
+                message: String(localized: "Couldn't update YouTube search history."),
+                isError: true
+            )
+        }
         // A bar, and not an inset: the results fade out under the whole of it.
         .safeAreaBar(edge: .top, spacing: 0) {
             VStack(spacing: 8) {
@@ -83,21 +116,28 @@ private struct SearchContent: View {
     }
 
     private var filterBar: some View {
-        Picker(String(localized: "Search"), selection: self.$viewModel.selectedFilter) {
-            ForEach(YouTubeSearchFilter.allCases) { filter in
-                Text(filter.displayName).tag(filter)
+        HStack(spacing: 10) {
+            Picker(String(localized: "Search"), selection: self.$viewModel.selectedFilter) {
+                ForEach(YouTubeSearchFilter.allCases) { filter in
+                    Text(filter.displayName).tag(filter)
+                }
             }
-        }
-        .pickerStyle(.segmented)
-        .onChange(of: self.viewModel.selectedFilter) {
-            Task { await self.viewModel.search() }
+            .pickerStyle(.segmented)
+            .onChange(of: self.viewModel.selectedFilter) {
+                Task { await self.viewModel.search() }
+            }
+            if self.hasMacSearch, !self.viewModel.filterGroups.isEmpty {
+                SearchFiltersMenu(viewModel: self.viewModel)
+            }
         }
     }
 
     @ViewBuilder
     private var recentSearches: some View {
         let entries = self.viewModel.visibleRecentSearches
-        if entries.isEmpty {
+        let account = self.showsAccountHistory ? self.viewModel.visibleAccountSearchHistory : []
+        let isLoadingAccount = self.showsAccountHistory && self.viewModel.isLoadingAccountSearchHistory
+        if entries.isEmpty, account.isEmpty, !isLoadingAccount {
             ContentUnavailableView(
                 String(localized: "Search YouTube"),
                 systemImage: "magnifyingglass",
@@ -136,32 +176,148 @@ private struct SearchContent: View {
                     }
                 }
             }
+            if !account.isEmpty || isLoadingAccount {
+                self.accountHistory(account, isLoading: isLoadingAccount)
+                    .padding(.top, entries.isEmpty ? 0 : 12)
+            }
+        }
+    }
+
+    /// The account's YouTube search history, as the Mac lists it under Specto's own: Manage opens
+    /// Google's page for it, and an entry's menu removes it from the account.
+    private func accountHistory(_ entries: [String], isLoading: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(String(localized: "YouTube search history"))
+                    .font(.headline)
+                Spacer()
+                if isLoading {
+                    ProgressView()
+                } else if let url = Self.manageHistoryURL {
+                    Button(String(localized: "Manage")) {
+                        // What is deleted there is read again on coming back.
+                        self.viewModel.markAccountSearchHistoryStale()
+                        self.openURL(url)
+                    }
+                    .font(.subheadline)
+                    .accessibilityHint(String(localized: "Review and delete YouTube search history in your Google Account"))
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 6)
+            ForEach(entries, id: \.self) { entry in
+                Button {
+                    self.isFieldFocused = false
+                    Task { await self.viewModel.search(historyEntry: entry) }
+                } label: {
+                    Label(entry, systemImage: "magnifyingglass")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 11)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .contextMenu {
+                    Button(String(localized: "Remove from search history"), systemImage: "trash", role: .destructive) {
+                        Task { await self.viewModel.removeAccountSearchHistoryEntry(entry) }
+                    }
+                }
+            }
         }
     }
 
     @ViewBuilder
     private var results: some View {
         let response = self.viewModel.results
+        // The Mac's headings, in a wide window: Channels always, Videos and Playlists when All
+        // shows them among the others.
+        let headsKinds = self.hasMacSearch && self.viewModel.selectedFilter == .all
         if !response.channels.isEmpty {
-            VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                if self.hasMacSearch {
+                    self.heading(String(localized: "Channels"))
+                }
                 ForEach(response.channels) { channel in
                     ChannelResultRow(channel: channel)
                 }
             }
         }
         if !response.playlists.isEmpty {
-            VStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 14) {
+                if headsKinds {
+                    self.heading(String(localized: "Playlists"))
+                        .padding(.horizontal, -16)
+                }
                 ForEach(response.playlists) { playlist in
                     PlaylistRow(playlist: playlist)
                 }
             }
             .padding(.horizontal, 16)
         }
+        if headsKinds, !response.videos.isEmpty {
+            self.heading(String(localized: "Videos"))
+        }
         // Search's results don't zoom, as on the Mac.
         VideoGrid(videos: response.videos.forFeed, loadMore: {
             await self.viewModel.loadMore()
         }, zooms: false)
         LoadingMoreFooter(isLoading: self.viewModel.loadingState == .loadingMore)
+    }
+}
+
+// MARK: - Headings
+
+private extension SearchContent {
+    func heading(_ title: String) -> some View {
+        Text(title)
+            .font(.title3.bold())
+            .padding(.horizontal, 16)
+            .padding(.bottom, 4)
+    }
+}
+
+// MARK: - SearchFiltersMenu
+
+/// YouTube's own search filters, as the Mac's `YouTubeSearchFiltersMenu` offers them: Upload
+/// date, Duration, Features and the sort, the ones in effect checked, and Clear Filters. Through
+/// the same view model, so a filter picked here asks YouTube what the Mac's asks.
+private struct SearchFiltersMenu: View {
+    let viewModel: YouTubeSearchViewModel
+
+    var body: some View {
+        Menu {
+            ForEach(self.viewModel.filterGroups) { group in
+                Section(group.title) {
+                    ForEach(group.options) { option in
+                        Button {
+                            self.viewModel.applySearchFilter(option)
+                        } label: {
+                            if option.isSelected {
+                                Label(option.label, systemImage: "checkmark")
+                            } else {
+                                Text(option.label)
+                            }
+                        }
+                        .disabled(option.params == nil)
+                    }
+                }
+            }
+            if self.viewModel.hasSearchFilters {
+                Divider()
+                Button(String(localized: "Clear Filters")) {
+                    self.viewModel.clearSearchFilters()
+                }
+            }
+        } label: {
+            Label(String(localized: "Filters"), systemImage: "line.3.horizontal.decrease")
+                .labelStyle(.titleAndIcon)
+                .font(.subheadline.weight(.medium))
+                .padding(.horizontal, 12)
+                .frame(height: 32)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(self.viewModel.hasSearchFilters ? .regular.tint(.accentColor).interactive() : .regular.interactive(), in: .capsule)
+        .accessibilityAddTraits(self.viewModel.hasSearchFilters ? .isSelected : [])
     }
 }
 
