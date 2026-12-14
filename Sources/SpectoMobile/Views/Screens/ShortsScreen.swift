@@ -142,6 +142,7 @@ private struct ShortsFeed: View {
     /// The short the player moved on to by itself, until the feed stands on it.
     @State private var followedShortId: String?
     @State private var fullScreen = YouTubeVideoWindowController.shared
+    @State private var playerBarPlace = PlayerBarPlace.shared
 
     /// The page after the last short.
     private static let endPage = "shorts.end"
@@ -185,9 +186,24 @@ private struct ShortsFeed: View {
 
     // MARK: Pager
 
+    /// The page's layout, clear of the bars, the iPad's player bar too, which isn't in its safe area
+    /// (seen on the Shorts tab, 2026-12-14). A page stays the scroll view's height, so none drifts.
+    private static func layout(_ proxy: GeometryProxy, playerBarTop: CGFloat?) -> ShortPageLayout {
+        var size = proxy.size
+        var insets = proxy.safeAreaInsets
+        if let playerBarTop {
+            let overlap = proxy.frame(in: .global).maxY - playerBarTop
+            if overlap > 0 {
+                size.height = max(1, size.height - overlap)
+                insets.bottom += overlap
+            }
+        }
+        return ShortPageLayout(safeSize: size, insets: insets)
+    }
+
     private var pager: some View {
         GeometryReader { proxy in
-            let layout = ShortPageLayout(safeSize: proxy.size, insets: proxy.safeAreaInsets)
+            let layout = Self.layout(proxy, playerBarTop: self.playerBarPlace.barTop)
             ScrollView(.vertical) {
                 LazyVStack(spacing: 0) {
                     ForEach(self.viewModel.shorts) { short in
