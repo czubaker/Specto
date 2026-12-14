@@ -472,9 +472,10 @@ extension View {
         self.modifier(AlongTheWay(morph: morph, part: .stand))
     }
 
-    /// Lets this part of the video's page be dragged down to put the page away.
-    func dragsWatchPageDown(travel: CGFloat) -> some View {
-        self.modifier(WatchPageDragGesture(travel: travel))
+    /// Lets this part of the video's page be dragged down to put the page away. Not while
+    /// `isEnabled` is false: on a page that scrolls, away from its top, the drag scrolls.
+    func dragsWatchPageDown(travel: CGFloat, isEnabled: Bool = true) -> some View {
+        self.modifier(WatchPageDragGesture(travel: travel, isEnabled: isEnabled))
     }
 }
 
@@ -484,13 +485,15 @@ private struct WatchPageDragGesture: ViewModifier {
     @Environment(WatchPageDrag.self) private var drag
 
     let travel: CGFloat
+    let isEnabled: Bool
 
     func body(content: Content) -> some View {
         content.simultaneousGesture(
             // Measured against the screen: the picture moves under the finger.
             DragGesture(minimumDistance: 12, coordinateSpace: .global)
                 .onChanged { self.drag.changed($0, travel: self.travel) }
-                .onEnded { self.drag.ended($0, travel: self.travel) }
+                .onEnded { self.drag.ended($0, travel: self.travel) },
+            including: self.isEnabled ? .all : .subviews
         )
     }
 }

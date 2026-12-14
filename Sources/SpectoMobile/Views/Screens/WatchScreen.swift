@@ -5,8 +5,10 @@ import SwiftUI
 /// A video's page: the player at the top edge of the screen, and under it the title, channel,
 /// actions, chapters, description, comments and what plays next.
 ///
-/// The page lies over the tabs (`WatchPage`) and has no navigation bar. The player's own Minimize
-/// button and a drag down on the video put it away, and the video goes on in the mini player.
+/// The page lies over the tabs (`WatchPage`) and has no navigation bar of its own; in a wide iPad
+/// window the window's top bar is over it (`iPadWatchPageTopBar`), and the page is the Mac's
+/// (`theater`). The player's own Minimize button and a drag down on the video put it away, and the
+/// video goes on in the mini player.
 struct WatchScreen: View {
     @Environment(AppServices.self) private var services
     @Environment(AuthService.self) private var authService
@@ -22,23 +24,35 @@ struct WatchScreen: View {
     @State private var showsLiveChat = false
     @State private var miniPlayer = MiniPlayerGeometry.shared
     @State private var playerBarPlace = PlayerBarPlace.shared
+    /// Where the video is on the theater page, which scrolls (`TheaterVideoFrame`).
+    @State private var theaterVideo = TheaterVideoFrame()
+    /// The theater page is scrolled to its top, where a drag down on the video puts the page away.
+    @State private var isTheaterAtTop = true
 
     var body: some View {
         GeometryReader { proxy in
+            // In a wide iPad window, the Mac's page (`theater`).
+            let isTheater = self.playerBarPlace.hasPlayerBar
             let isWide = self.horizontalSizeClass == .regular && proxy.size.width >= 900
-            let sideWidth = isWide ? min(420, proxy.size.width * 0.34) : 0
+            let sideWidth = isWide && !isTheater ? min(420, proxy.size.width * 0.34) : 0
             let videoWidth = proxy.size.width - sideWidth
-            let videoHeight = min(videoWidth * 9 / 16, proxy.size.height * (isWide ? 0.7 : 0.55))
+            let videoHeight = isTheater
+                ? min(videoWidth * 9 / 16, proxy.size.height)
+                : min(videoWidth * 9 / 16, proxy.size.height * (isWide ? 0.7 : 0.55))
             // The video on its way into the mini player. Its place on the page is known
-            // without measuring: the top left corner of the page.
+            // without measuring, the top left corner of the page, but on the theater page,
+            // which scrolls it away from there.
+            let pageCorner = CGRect(origin: proxy.frame(in: .global).origin, size: CGSize(width: videoWidth, height: videoHeight))
             let morph = MiniPlayerMorph(
                 progress: self.drag.progress,
-                source: CGRect(origin: proxy.frame(in: .global).origin, size: CGSize(width: videoWidth, height: videoHeight)),
+                source: isTheater && self.theaterVideo.frame.width > 1 ? self.theaterVideo.frame : pageCorner,
                 target: self.miniPlayer.pictureFrame,
                 screenHeight: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
             )
             Group {
-                if isWide {
+                if isTheater {
+                    self.theater(width: videoWidth, videoHeight: videoHeight, morph: morph)
+                } else if isWide {
                     HStack(alignment: .top, spacing: 0) {
                         VStack(spacing: 0) {
                             self.playerArea(width: videoWidth, height: videoHeight, morph: morph)
@@ -144,7 +158,7 @@ struct WatchScreen: View {
     /// The video across `width`, at 16:9 or shorter (with black beside it) where that would be
     /// too tall: a phone held sideways. Put away, it shrinks towards the mini player's picture
     /// and what it leaves behind fades.
-    private func playerArea(width: CGFloat, height: CGFloat, morph: MiniPlayerMorph) -> some View {
+    private func playerArea(width: CGFloat, height: CGFloat, morph: MiniPlayerMorph, dragsPage: Bool = true) -> some View {
         ZStack(alignment: .topLeading) {
             // Where the video stands: black up to the top edge, behind the clock, like the
             // video itself. It stays behind when the video goes. In a wide iPad window it stops
@@ -172,7 +186,57 @@ struct WatchScreen: View {
         .zIndex(1)
         // Anywhere on the video, whatever is drawn over it.
         .contentShape(.rect)
-        .dragsWatchPageDown(travel: morph.travel)
+        .dragsWatchPageDown(travel: morph.travel, isEnabled: dragsPage)
+    }
+
+    // MARK: Theater
+
+    /// The column beside the details on the theater page, as wide as the Mac's.
+    private static let theaterSideWidth: CGFloat = 360
+
+    /// In a wide iPad window, the page as the Mac's: one page that scrolls, below the window's top
+    /// bar, with the video across its whole width at the top, with square corners, and under it
+    /// the title, channel, description and comments beside the queue and Up Next. Where the two
+    /// don't fit side by side (the Mac's 400 points for the details), Up Next goes under them.
+    ///
+    /// The same in both orientations, so turning the iPad only resizes it. Dragged down, the
+    /// video goes into the player bar from where it is, and only from the page's top: further
+    /// down, the drag scrolls.
+    private func theater(width: CGFloat, videoHeight: CGFloat, morph: MiniPlayerMorph) -> some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                self.playerArea(width: width, height: videoHeight, morph: morph, dragsPage: self.isTheaterAtTop)
+                    .onGeometryChange(for: CGRect.self) { proxy in
+                        proxy.frame(in: .global)
+                    } action: { [theaterVideo = self.theaterVideo] frame in
+                        theaterVideo.frame = frame
+                    }
+                Group {
+                    if width >= 400 + 24 + Self.theaterSideWidth + 32 {
+                        HStack(alignment: .top, spacing: 0) {
+                            self.details(isWide: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            VStack(alignment: .leading, spacing: 22) {
+                                WatchQueue()
+                                self.upNext
+                            }
+                            .padding(16)
+                            .frame(width: Self.theaterSideWidth)
+                        }
+                    } else {
+                        self.details(isWide: false)
+                    }
+                }
+                .staysBehind(morph)
+            }
+        }
+        // The page's own drag has the finger: the page stays where it is under it.
+        .scrollDisabled(self.drag.progress > 0)
+        .onScrollGeometryChange(for: Bool.self) { geometry in
+            geometry.contentOffset.y + geometry.contentInsets.top <= 1
+        } action: { _, isAtTop in
+            self.isTheaterAtTop = isAtTop
+        }
     }
 
     // MARK: Details
@@ -255,6 +319,15 @@ struct WatchScreen: View {
             }
         }
     }
+}
+
+// MARK: - TheaterVideoFrame
+
+/// The video's place on the screen on the iPad's theater page, kept out of the page's state: it
+/// changes with every step of a scroll, and a state would draw the page anew for each. Read when
+/// the page is drawn for its drag, which nothing scrolls during.
+private final class TheaterVideoFrame {
+    var frame: CGRect = .zero
 }
 
 // MARK: - AmbientGlow
