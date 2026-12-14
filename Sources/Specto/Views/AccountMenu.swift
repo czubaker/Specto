@@ -180,6 +180,10 @@ enum AccountMenuContent {
                 systemImage: "rectangle.and.text.magnifyingglass"
             ))
         }
+        #if os(iOS)
+            // What the iPad can do of it (`IPadAccountMenu`).
+            entries = IPadAccountMenu.offered(entries)
+        #endif
         return entries
     }
 
