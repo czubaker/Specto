@@ -126,10 +126,26 @@ final class AppRouter {
             if self.selectedTab != .search, self.selectedTab != .musicSearch {
                 self.tabBeforeSearch = self.selectedTab
             }
+            // Another tab picked: what Forward would open belongs to the one left.
+            if self.selectedTab != oldValue {
+                self.forwardPages = []
+            }
         }
     }
 
-    private var paths: [AppTab: [MobileRoute]] = [:]
+    private var paths: [AppTab: [MobileRoute]] = [:] {
+        didSet {
+            // A page opened, or a stack popped to its first page: Forward is stale, as in a browser.
+            if !self.isMovingThroughHistory {
+                self.forwardPages = []
+            }
+        }
+    }
+
+    /// What Forward opens again on the selected tab: the pages Back closed, the next one last
+    /// (`goForward`), as the Mac's `NavigationHistory` keeps them.
+    private var forwardPages: [MobileRoute] = []
+    @ObservationIgnored private var isMovingThroughHistory = false
 
     /// The tabs the tab bar shows now, in order (`RootView`).
     private(set) var tabs: [AppTab] = []
@@ -166,8 +182,51 @@ final class AppRouter {
     func path(for tab: AppTab) -> Binding<[MobileRoute]> {
         Binding(
             get: { self.paths[tab, default: []] },
-            set: { self.paths[tab] = $0 }
+            set: { path in
+                let old = self.paths[tab, default: []]
+                guard path != old else { return }
+                // The system's Back (the bar's button, the swipe, its menu) closes pages, and
+                // Forward opens them again, as after the Mac's Back.
+                if path.count < old.count, Array(old.prefix(path.count)) == path {
+                    self.closePages(Array(old[path.count...]), on: tab)
+                } else {
+                    self.paths[tab] = path
+                }
+            }
         )
+    }
+
+    /// Whether Back has a page to close: one pushed on the selected tab, with no video's page
+    /// over it. On a tab's first page Back does nothing, as the Mac's dims there.
+    var canGoBack: Bool {
+        !self.isWatchPagePresented && !self.paths[self.selectedTab, default: []].isEmpty
+    }
+
+    /// Whether Forward has a page Back closed on this tab to open again.
+    var canGoForward: Bool {
+        !self.isWatchPagePresented && !self.forwardPages.isEmpty
+    }
+
+    /// ⌘[: closes the page on top of the selected tab, as the Mac's Back does.
+    func goBack() {
+        guard self.canGoBack, let page = self.paths[self.selectedTab]?.last else { return }
+        self.closePages([page], on: self.selectedTab)
+    }
+
+    /// ⌘]: opens again the page Back last closed.
+    func goForward() {
+        guard self.canGoForward, let page = self.forwardPages.popLast() else { return }
+        self.isMovingThroughHistory = true
+        self.paths[self.selectedTab, default: []].append(page)
+        self.isMovingThroughHistory = false
+    }
+
+    /// Closes the last `pages` of a tab's stack, keeping them for Forward.
+    private func closePages(_ pages: [MobileRoute], on tab: AppTab) {
+        self.isMovingThroughHistory = true
+        self.paths[tab, default: []].removeLast(pages.count)
+        self.isMovingThroughHistory = false
+        self.forwardPages += pages.reversed()
     }
 
     /// A tap on the tab bar. A tap on the tab that is already on screen is a request of its
@@ -191,22 +250,30 @@ final class AppRouter {
     /// on the Mac; over a page opened from Search, shows Search again; on Search, goes back to the
     /// tab Search covered.
     func toggleSearch(_ search: AppTab) {
-        guard self.selectedTab == search else {
-            // Search itself, as ⌘F opens it on the Mac, and not a page left open over it.
-            self.paths[search] = []
-            self.selectedTab = search
-            self.requestSearchFocus(on: search)
-            return
-        }
-        guard self.paths[search, default: []].isEmpty else {
-            self.paths[search] = []
-            self.requestSearchFocus(on: search)
+        guard self.isShowingSearch(search) else {
+            self.openSearch(search)
             return
         }
         let back = self.tabBeforeSearch.flatMap { self.tabs.contains($0) ? $0 : nil } ?? self.tabs.first
         if let back {
             self.selectedTab = back
         }
+    }
+
+    /// ⌘F, as on the Mac: Search itself, and not a page left open over it, with the keyboard
+    /// taken to its field. It never leaves Search.
+    func openSearch(_ search: AppTab) {
+        self.minimizeWatchPage()
+        self.paths[search] = []
+        self.selectedTab = search
+        self.requestSearchFocus(on: search)
+    }
+
+    /// ⌘1, ⌘2 and ⌘3, as on the Mac: the tab, whether or not the bar shows it, as it was left.
+    func go(to tab: AppTab) {
+        guard self.tabs.contains(tab) else { return }
+        self.minimizeWatchPage()
+        self.selectedTab = tab
     }
 
     /// Whether Search itself is on screen, and not a page opened from it: the Mac's Search

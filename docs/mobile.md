@@ -277,7 +277,18 @@ bar selected. Appearance is the Mac's setting (`SettingsManager.appearance`), se
 windows, so sheets and covers follow it; the iPhone has no control for it and stays System.
 
 A selected tab that leaves the tab view (the window narrowed or widened to another set of tabs)
-gives way to the first tab (`AppRouter.show(tabs:)`). The wide
+gives way to the first tab (`AppRouter.show(tabs:)`).
+
+The same window has the Mac's keyboard commands in the iPad's menu bar (`iPad/IPadCommands.swift`),
+with the Mac's keys (`docs/keyboard-shortcuts.md`): the Playback menu (Play/Pause on Space, Next
+⌘→, Previous ⌘←, and in YouTube Music Repeat on ⌘R), and in the View menu Back ⌘[, Forward ⌘],
+Refresh (⌘R in YouTube, ⇧⌘R in both), Home ⌘1, Explore ⌘2, Library ⌘3 (Playlists in YouTube), the
+source switch ⇧⌘Y and Search ⌘F. While text is being typed, Space, ⌘← and ⌘→ are the text's, as
+on the Mac (`IPadTextInputFocus`). Back closes the page on top of the tab and does nothing on its
+first page; Forward opens again what Back closed, the system's Back button and swipe included,
+until another page is opened or another tab picked (`AppRouter.goBack`, `goForward`). ⌘F opens
+Search with the keyboard in its field and never leaves it. A compact window and the iPhone have
+none of these: their tabs aren't the Mac's. The wide
 YouTube tabs are the places the narrow tab bar can hold, so a tab both sets have stays on
 screen, with its pushed pages.
 
@@ -978,6 +989,7 @@ Debug builds read these launch arguments (`MobileDebugLaunch`), for runs where n
 | `-SpectoReturnToPage <seconds>` | Takes the video back to its page, as a tap on the player bar's video does. |
 | `-SpectoCustomizePlayerBar YES` | Opens Customize Player Bar at launch, with no video needed (iPad, wide window). |
 | `-SpectoCustomizeTabs YES` | Opens it on its Tabs page instead. |
+| `-SpectoCommandCheck <seconds>` | That long after launch, does what the View menu's Back, Forward, ⌘1–⌘3 and ⌘F do, without a keyboard, that long apart, logging where each leaves the window, and logs each time the menu bar's commands are made, with or without the Mac's menus (iPad, wide window, YouTube). |
 | `-SpectoRefreshCheck <seconds>` | That long after launch, sends the account menu's Refresh on the source's home, on a page pushed over it, and under the Customize sheet, that long apart, logging whether it was sent and each page that refreshed (iPad, wide window). |
 | `-SpectoOpenBarMenu <seconds>:<n>[,…]` | Opens the player bar's `n`th menu from the right (1 is the rightmost) that long after the video starts, as a tap on it does, and closes it six seconds later (iPad, wide window). |
 | `-SpectoScrollToEnd <seconds>` | Scrolls the lists on screen to their ends that long after the video starts, twice, two seconds apart, and logs how far each keeps its content from the bottom (iPad). |
