@@ -126,7 +126,7 @@ final class MusicLyrics {
 
     private let video: YouTubeVideo
     private let client: any YTMusicClientProtocol
-    private var isLoading = false
+    private var loadTask: Task<Void, Never>?
 
     init(video: YouTubeVideo, client: any YTMusicClientProtocol) {
         self.videoId = video.videoId
@@ -139,25 +139,33 @@ final class MusicLyrics {
         self.service.currentLyrics.isAvailable
     }
 
+    /// One load, whoever asks and however often: a sheet closed and opened again waits for the
+    /// load the first opening began, which is a task of its own and isn't cancelled with a sheet
+    /// (the single-flight pattern of docs/common-bug-patterns.md).
     func load() async {
-        guard !self.isSettled, !self.isLoading else { return }
-        self.isLoading = true
-        defer { self.isLoading = false }
-        if SettingsManager.shared.syncedLyricsEnabled {
-            await self.service.fetchLyrics(for: LyricsSearchInfo(
-                title: self.video.title,
-                artist: self.video.channelName ?? "",
-                album: nil,
-                duration: nil,
-                videoId: self.videoId
-            ))
+        guard !self.isSettled else { return }
+        if let loadTask = self.loadTask {
+            await loadTask.value
+            return
         }
-        if !self.hasLyrics, let plain = try? await self.client.getLyrics(videoId: self.videoId) {
-            self.service.fallbackToPlainLyrics(plain, videoId: self.videoId)
+        let task = Task {
+            if SettingsManager.shared.syncedLyricsEnabled {
+                await self.service.fetchLyrics(for: LyricsSearchInfo(
+                    title: self.video.title,
+                    artist: self.video.channelName ?? "",
+                    album: nil,
+                    duration: nil,
+                    videoId: self.videoId
+                ))
+            }
+            if !self.hasLyrics, let plain = try? await self.client.getLyrics(videoId: self.videoId) {
+                self.service.fallbackToPlainLyrics(plain, videoId: self.videoId)
+            }
+            self.isSettled = true
+            self.loadTask = nil
         }
-        // A sheet closed meanwhile asks again when it is next opened.
-        guard !Task.isCancelled else { return }
-        self.isSettled = true
+        self.loadTask = task
+        await task.value
     }
 }
 
