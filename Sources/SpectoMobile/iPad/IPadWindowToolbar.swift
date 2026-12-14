@@ -585,6 +585,9 @@ private struct IPadNotificationsBell: View {
     /// Later`, of the source on screen, comma-separated; `Search` opens Search) in the window's
     /// top bar, as a tap does, seven seconds apart, and then the bar's first tab. Each step logs
     /// the tab on screen.
+    ///
+    /// Shorts plays a short at once, and a short played signed in goes into the account's watch
+    /// history: picking it needs the user's OK, each time.
     @MainActor
     enum IPadTabPick {
         static func runIfAsked(router: AppRouter) async {

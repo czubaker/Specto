@@ -189,6 +189,9 @@ struct RootView: View {
             .task {
                 await IPadGridZoomCheck.runIfAsked(router: self.router)
             }
+            .task {
+                await SearchOnceCheck.openSearchIfAsked(router: self.router)
+            }
         #endif
             .onChange(of: self.router.isWatchPagePresented, initial: true) { _, isUp in
                 // A short on a video's page is a video like any other (`ShortsFeedPlayback`).
