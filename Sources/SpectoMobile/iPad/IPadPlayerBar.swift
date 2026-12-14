@@ -14,6 +14,10 @@ final class PlayerBarPlace {
     /// The window shows the bar, and a video put away goes into it.
     private(set) var hasPlayerBar = false
 
+    /// The top edge of the window's bar on the screen while it is shown, nil without it: for a
+    /// page that lays itself out to the screen's edges and has to end above the bar (`ShortsFeed`).
+    var barTop: CGFloat?
+
     /// What leaving a playing video's page does in this window, for the bar's slot.
     var leaveBehavior: YouTubeLeaveVideoBehavior {
         YouTubePlayerBarPlace.leaveBehavior(hasPlayerBar: self.hasPlayerBar)
@@ -113,6 +117,16 @@ private struct IPadPlayerBarModifier: ViewModifier {
         content.modifier(PlayerBarInsetModifier(isAvailable: self.isShown && self.player.showsMainWindowPlayerBar) {
             YouTubePlayerBar(isDetachedWindow: false)
                 .environment(\.isIPadPlayerBarOnWatchPage, self.onWatchPage)
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.frame(in: .global).minY
+                } action: { top in
+                    guard !self.onWatchPage else { return }
+                    PlayerBarPlace.shared.barTop = top
+                }
+                .onDisappear {
+                    guard !self.onWatchPage else { return }
+                    PlayerBarPlace.shared.barTop = nil
+                }
         })
         // The bar's Queue item shows the Mac's queue panel at the window's trailing edge, above
         // the bar, as the Mac's main window does: only with the bar, which closing the video takes

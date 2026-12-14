@@ -322,7 +322,9 @@ final class AppRouter {
         self.openings += 1
         guard !self.isWatchPagePresented else { return }
         self.pageGrowsFromMiniPlayer = fromMiniPlayer && MiniPlayerGeometry.shared.pictureFrame.width > 1
-        guard self.pageGrowsFromMiniPlayer else {
+        // In a wide iPad window the page has the window's top bar and player bar in their places,
+        // which a slide from below would carry up the screen: it fades in under them (`WatchPage`).
+        guard self.pageGrowsFromMiniPlayer || PlayerBarPlace.shared.hasPlayerBar else {
             self.isWatchPagePresented = true
             return
         }
@@ -331,6 +333,18 @@ final class AppRouter {
         transaction.disablesAnimations = true
         withTransaction(transaction) {
             self.isWatchPagePresented = true
+        }
+    }
+
+    /// Puts the video's page away, as `minimizeWatchPage` does, and returns once it is gone: for
+    /// what must not happen under it (a switch of account, signing out).
+    func putAwayWatchPage() async {
+        guard self.isWatchPagePresented else { return }
+        self.minimizeWatchPage()
+        // The page goes within a second, by its own move or by `minimizeWatchPage`'s own wait.
+        let deadline = ContinuousClock.now + .seconds(2)
+        while self.isWatchPagePresented, ContinuousClock.now < deadline {
+            try? await Task.sleep(for: .milliseconds(50))
         }
     }
 

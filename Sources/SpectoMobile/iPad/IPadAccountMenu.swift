@@ -57,8 +57,9 @@ struct IPadAccountMenuButton: View {
     @Environment(AccountService.self) private var accountService
     @Environment(AppRouter.self) private var router
     @State private var settings = SettingsManager.shared
-    @State private var isSwitchingAccount = false
-    @State private var isSigningOut = false
+    /// Shared by the menu over the tabs and the one over the video's page, which goes away while
+    /// the switch or the sign-out it started runs (`IPadAccountActivity`).
+    @State private var activity = IPadAccountActivity.shared
 
     var body: some View {
         if self.authService.hasPersonalAccount {
@@ -100,8 +101,8 @@ struct IPadAccountMenuButton: View {
                 failedToLoad: self.accountService.lastError != nil
             ),
             accounts: self.accountService.accounts,
-            isSwitchingAccounts: self.accountService.isLoading || self.isSwitchingAccount,
-            isSigningOut: self.isSigningOut,
+            isSwitchingAccounts: self.accountService.isLoading || self.activity.isSwitchingAccount,
+            isSigningOut: self.activity.isSigningOut,
             source: self.source,
             tabs: self.tabs,
             appearance: self.settings.appearance,
@@ -155,6 +156,8 @@ struct IPadAccountMenuButton: View {
             self.toggleTab(id: id)
         case let .openTab(id):
             // Every tab is the tab view's in a wide window, the hidden ones too (`IPadWindowTabs`).
+            // From the video's page, as the tab bar does: the page goes into the player bar.
+            self.router.minimizeWatchPage()
             if self.settings.showsMusic {
                 if let tab = NavigationItem.tab(id: id) {
                     self.router.select(AppTab(music: tab))
@@ -182,11 +185,14 @@ struct IPadAccountMenuButton: View {
     private func switchAccount(id: String) {
         guard let account = self.accountService.accounts.first(where: { $0.id == id }),
               account.id != self.accountService.currentAccount?.id,
-              !self.isSwitchingAccount
+              !self.activity.isSwitchingAccount
         else { return }
-        self.isSwitchingAccount = true
+        let activity = self.activity
+        activity.isSwitchingAccount = true
         Task {
-            defer { self.isSwitchingAccount = false }
+            defer { activity.isSwitchingAccount = false }
+            // From the video's page, the page goes first, as a tab tapped there takes it away.
+            await self.router.putAwayWatchPage()
             do {
                 try await self.accountService.switchAccount(to: account)
                 self.services.player.reloadCurrentVideoForIdentitySwitch()
@@ -204,10 +210,12 @@ struct IPadAccountMenuButton: View {
     /// sign-in couldn't be removed. The alert is the window's (`iPadSignOutFailureAlert`): this
     /// menu goes as the account does, before the sign-out has finished.
     private func signOut() {
-        guard !self.isSigningOut else { return }
-        self.isSigningOut = true
+        guard !self.activity.isSigningOut else { return }
+        let activity = self.activity
+        activity.isSigningOut = true
         Task {
-            defer { self.isSigningOut = false }
+            defer { activity.isSigningOut = false }
+            await self.router.putAwayWatchPage()
             if await !self.authService.signOut() {
                 IPadSignOutFailure.shared.isPresented = true
             }
@@ -224,6 +232,19 @@ struct IPadAccountMenuButton: View {
             self.settings.youtubeTabs.setVisible(!self.settings.youtubeTabs.isVisible(tab), for: tab)
         }
     }
+}
+
+// MARK: - IPadAccountActivity
+
+/// A switch of account or a sign-out the account menu started and that is still running, which
+/// every account menu shows and waits for: the one over the video's page goes before it ends.
+@MainActor
+@Observable
+final class IPadAccountActivity {
+    static let shared = IPadAccountActivity()
+
+    var isSwitchingAccount = false
+    var isSigningOut = false
 }
 
 // MARK: - IPadSignOutFailure

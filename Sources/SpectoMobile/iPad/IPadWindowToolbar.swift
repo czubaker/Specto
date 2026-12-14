@@ -9,6 +9,15 @@ import SwiftUI
 /// (`IPadAccountMenuButton`); and the Mac's Search button opens Search.
 @MainActor
 enum IPadWindowTabs {
+    /// A tab picked in the Mac's tab bar. Over the video's page, as the Mac's tab bar takes its
+    /// video page away: the page goes into the player bar and the tab comes up, at its first page
+    /// when it is the tab under the page.
+    @MainActor
+    static func select(_ tab: AppTab, router: AppRouter) {
+        router.minimizeWatchPage()
+        router.select(tab)
+    }
+
     struct Item: Identifiable {
         let tab: AppTab
         let title: String
@@ -194,6 +203,11 @@ extension View {
     func iPadWindowWidthTracking() -> some View {
         self.modifier(IPadWindowWidthTracking())
     }
+
+    /// The window's top bar over the video's page, in a wide window (`IPadWatchPageTopBar`).
+    func iPadWatchPageTopBar() -> some View {
+        self.modifier(IPadWatchPageTopBar())
+    }
 }
 
 // MARK: - IPadWindowToolbarModifier
@@ -217,14 +231,56 @@ private struct IPadWindowToolbarModifier: ViewModifier {
     }
 }
 
+// MARK: - IPadWatchPageTopBar
+
+/// The window's top bar over the video's page, as the Mac's toolbar stays over its video page.
+///
+/// The page is a cover over the tabs, whose own bar is underneath it: this is the same bar in the
+/// same place, so it stands still while the page comes and goes. On its way into the player bar
+/// the page fades, and this bar with it, so the one underneath takes over without a change.
+///
+/// The stack is there on every iPad, in a narrow window too with its bar hidden: a window that
+/// grows or shrinks past the width that brings the bar never rebuilds the page or its video.
+private struct IPadWatchPageTopBar: ViewModifier {
+    @Environment(WatchPageDrag.self) private var drag
+    @State private var playerBarPlace = PlayerBarPlace.shared
+
+    func body(content: Content) -> some View {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            NavigationStack {
+                content
+                    .toolbar {
+                        if self.playerBarPlace.hasPlayerBar {
+                            IPadWindowToolbarItems(pageMorph: MiniPlayerMorph(
+                                progress: self.drag.progress,
+                                target: MiniPlayerGeometry.shared.pictureFrame
+                            ))
+                        }
+                    }
+                    .toolbarVisibility(self.playerBarPlace.hasPlayerBar ? .visible : .hidden, for: .navigationBar)
+                    // No title of its own: the middle is the tabs', as on every tab's page.
+                    .navigationBarTitleDisplayMode(.inline)
+                    // See-through, as the cover is, for the tabs to show while the page goes.
+                    .containerBackground(.clear, for: .navigation)
+            }
+        } else {
+            content
+        }
+    }
+}
+
 // MARK: - IPadWindowToolbarItems
 
 /// As the Mac's toolbar has them: its tab bar in the middle, then at the end the bell, which only
 /// YouTube has, Search, the other source and the account.
 private struct IPadWindowToolbarItems: ToolbarContent {
+    /// Over the video's page, the page on its way into the player bar, which the bar fades with.
+    var pageMorph: MiniPlayerMorph?
+
     var body: some ToolbarContent {
         ToolbarItem(placement: .principal) {
             IPadMacTabBar()
+                .fadesWithWatchPage(self.pageMorph)
         }
         // The bar draws the round buttons' glass itself (`toolbarItemBackground`).
         .sharedBackgroundVisibility(.hidden)
@@ -233,8 +289,20 @@ private struct IPadWindowToolbarItems: ToolbarContent {
         // two ends read as one row (seen on the iPad, 2026-12-14).
         ToolbarItem(placement: .topBarTrailing) {
             IPadWindowTrailingButtons()
+                .fadesWithWatchPage(self.pageMorph)
         }
         .sharedBackgroundVisibility(.hidden)
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func fadesWithWatchPage(_ morph: MiniPlayerMorph?) -> some View {
+        if let morph {
+            self.staysBehind(morph)
+        } else {
+            self
+        }
     }
 }
 
@@ -296,7 +364,7 @@ private struct IPadMacTabBar: View {
                 selection: tabs.first { AppTab(music: $0) == self.router.selectedTab },
                 maxWidth: self.maxWidth,
                 accessibilityIdentifier: { "tab.\($0.id)" },
-                select: { self.router.select(AppTab(music: $0)) }
+                select: { self.select(AppTab(music: $0)) }
             )
         } else {
             let tabs = self.settings.youtubeTabs.visibleTabs
@@ -305,9 +373,13 @@ private struct IPadMacTabBar: View {
                 selection: tabs.first { AppTab(youtube: $0) == self.router.selectedTab },
                 maxWidth: self.maxWidth,
                 accessibilityIdentifier: { "tab.\($0.id)" },
-                select: { self.router.select(AppTab(youtube: $0)) }
+                select: { self.select(AppTab(youtube: $0)) }
             )
         }
+    }
+
+    private func select(_ tab: AppTab) {
+        IPadWindowTabs.select(tab, router: self.router)
     }
 }
 
@@ -324,7 +396,13 @@ private struct IPadSearchButton: View {
         let search: AppTab = self.settings.showsMusic ? .musicSearch : .search
         let isSelected = self.router.isShowingSearch(search)
         Button {
-            self.router.toggleSearch(search)
+            // Over the video's page, Search is opened, whatever the tab under the page:
+            // `openSearch` puts the page away first, as a tab picked there does.
+            if self.router.isWatchPagePresented {
+                self.router.openSearch(search)
+            } else {
+                self.router.toggleSearch(search)
+            }
         } label: {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 17, weight: .medium))
@@ -482,6 +560,51 @@ private struct IPadNotificationsBell: View {
 }
 
 #if DEBUG
+
+    // MARK: - IPadTabPick
+
+    /// `-SpectoSelectTab <tab>`, for checking one tab on an iPad nobody taps (docs/mobile.md): six
+    /// seconds after launch, picks the tab with that ID (`TabBarTab.id`: `Shorts`, `Subscriptions`,
+    /// of the source on screen) in the window's top bar, as a tap on it does, and seven seconds
+    /// later the bar's first tab. Each step logs the tab on screen.
+    ///
+    /// Shorts plays a short at once, and a short played signed in goes into the account's watch
+    /// history: picking it needs the user's OK, each time.
+    @MainActor
+    enum IPadTabPick {
+        static func runIfAsked(router: AppRouter) async {
+            guard let id = UserDefaults.standard.string(forKey: "SpectoSelectTab") else { return }
+            let settings = SettingsManager.shared
+            let tab: AppTab?
+            let first: AppTab?
+            if settings.showsMusic {
+                tab = NavigationItem.tab(id: id).map { AppTab(music: $0) }
+                first = settings.musicTabs.visibleTabs.first.map { AppTab(music: $0) }
+            } else {
+                tab = YouTubeNavigationItem.tab(id: id).map { AppTab(youtube: $0) }
+                first = settings.youtubeTabs.visibleTabs.first.map { AppTab(youtube: $0) }
+            }
+            guard let tab, let first else {
+                DiagnosticsLogger.ui.info("Test run: no tab \(id, privacy: .public) to pick")
+                return
+            }
+            // Each wait ends the run if the window's task is cancelled.
+            do {
+                try await Task.sleep(for: .seconds(6))
+                guard PlayerBarPlace.shared.hasPlayerBar else {
+                    DiagnosticsLogger.ui.info("Test run: no tab pick, the window has no player bar")
+                    return
+                }
+                IPadWindowTabs.select(tab, router: router)
+                DiagnosticsLogger.ui.info("Test run: picked \(String(describing: router.selectedTab), privacy: .public)")
+                try await Task.sleep(for: .seconds(7))
+                IPadWindowTabs.select(first, router: router)
+                DiagnosticsLogger.ui.info("Test run: back on \(String(describing: router.selectedTab), privacy: .public)")
+            } catch {
+                return
+            }
+        }
+    }
 
     // MARK: - IPadTabTour
 

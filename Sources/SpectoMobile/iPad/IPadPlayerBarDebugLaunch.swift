@@ -19,6 +19,8 @@
     /// - `-SpectoFullScreen <seconds>` opens full screen, and leaves it twelve seconds later.
     /// - `-SpectoNarrowAt <seconds>` makes the window as one too narrow for the bar, and wide
     ///   again twelve seconds later, as a window resized in Split View or Stage Manager is.
+    /// - `-SpectoTabFromPage <seconds>` picks Subscriptions in the top bar, as a tap on it over the
+    ///   video's page does.
     ///
     /// Each step logs where the video is and whether it plays. Putting the page away and taking
     /// the video back also log the next three seconds, every 0.15 s.
@@ -76,6 +78,16 @@
                 })
                 steps.append(Step(seconds: seconds + 12, name: "wide") {
                     PlayerBarPlace.shared.update(hasPlayerBar: true, player: player)
+                })
+            }
+            if let seconds = Self.times(defaults, "SpectoTabFromPage").first {
+                steps.append(Step(seconds: seconds, name: "tab from page") {
+                    IPadWindowTabs.select(AppTab(youtube: .subscriptions), router: router)
+                    await Self.watch(player, "tab from page")
+                    DiagnosticsLogger.player.info("""
+                    Test run: page \(router.isWatchPagePresented, privacy: .public), \
+                    tab \(String(describing: router.selectedTab), privacy: .public)
+                    """)
                 })
             }
             for (seconds, place) in Self.menus(defaults, "SpectoOpenBarMenu") {
