@@ -26,6 +26,10 @@
     ///   it, the bar's position and length, and the own player's place in the stream; at
     ///   `seconds` it does what a tap on the bar's Live does, and follows for twenty more.
     ///
+    /// - `-SpectoSlowPage <times>` runs the page's way up from the bar and its way down that many
+    ///   times slower, after a still moment at the start, for screenshots of the way
+    ///   (`WatchPageDrag`).
+    ///
     /// Each step logs where the video is and whether it plays. Putting the page away and taking
     /// the video back also log the next three seconds, every 0.15 s.
     ///

@@ -197,24 +197,42 @@ final class WatchPageDrag {
         self.isArriving = arrives
     }
 
+    /// `-SpectoSlowPage <times>` (DEBUG): the way up and the way down run that many times slower,
+    /// after standing still at their start for a fifth of a second for each time, so that a
+    /// screenshot catches the first frame and the frames on the way. 1 without the argument.
+    private static var checkSlowdown: Double {
+        #if DEBUG
+            max(1, UserDefaults.standard.double(forKey: "SpectoSlowPage"))
+        #else
+            1
+        #endif
+    }
+
+    private static func slowedForCheck(_ animation: Animation) -> Animation {
+        let times = Self.checkSlowdown
+        return times > 1 ? animation.delay(0.2 * times) : animation
+    }
+
     /// The way up out of the mini player. Does nothing for a page that did not start there.
     func arrive() {
         guard self.isAwaitingVideo else { return }
         self.isAwaitingVideo = false
         #if DEBUG
-            IPadPlayerBarDebugLaunch.note("page arrives: landing \(self.isLanding), progress \(self.progress)")
+            IPadPlayerBarDebugLaunch.note(
+                "page arrives: landing \(self.isLanding), progress \(self.progress), picture \(MiniPlayerGeometry.shared.pictureFrame)"
+            )
         #endif
         guard !self.isLanding else {
             self.isArriving = false
             return
         }
         // No bounce: past its place the video would be wider than the screen.
-        withAnimation(.smooth(duration: 0.38)) {
+        withAnimation(Self.slowedForCheck(.smooth(duration: 0.38 * Self.checkSlowdown))) {
             self.progress = 0
         } completion: {
             self.isArriving = false
             #if DEBUG
-                IPadPlayerBarDebugLaunch.note("page arrived")
+                IPadPlayerBarDebugLaunch.note("page arrived: picture \(MiniPlayerGeometry.shared.pictureFrame)")
             #endif
         }
     }
@@ -251,9 +269,15 @@ final class WatchPageDrag {
 
     private func finish() {
         self.isLanding = true
-        withAnimation(.spring(duration: 0.4, bounce: 0.12)) {
+        #if DEBUG
+            IPadPlayerBarDebugLaunch.note("page goes away: progress \(self.progress)")
+        #endif
+        withAnimation(Self.slowedForCheck(.spring(duration: 0.4 * Self.checkSlowdown, bounce: 0.12))) {
             self.progress = 1
         } completion: {
+            #if DEBUG
+                IPadPlayerBarDebugLaunch.note("page went away")
+            #endif
             self.hasLanded = true
             self.land()
         }
