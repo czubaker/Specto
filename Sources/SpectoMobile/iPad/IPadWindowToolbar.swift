@@ -563,31 +563,21 @@ private struct IPadNotificationsBell: View {
 
     // MARK: - IPadTabPick
 
-    /// `-SpectoSelectTab <tab>`, for checking one tab on an iPad nobody taps (docs/mobile.md): six
-    /// seconds after launch, picks the tab with that ID (`TabBarTab.id`: `Shorts`, `Subscriptions`,
-    /// of the source on screen) in the window's top bar, as a tap on it does, and seven seconds
-    /// later the bar's first tab. Each step logs the tab on screen.
-    ///
-    /// Shorts plays a short at once, and a short played signed in goes into the account's watch
-    /// history: picking it needs the user's OK, each time.
+    /// `-SpectoSelectTab <tabs>`, for checking tabs on an iPad nobody taps (docs/mobile.md): six
+    /// seconds after launch picks each tab named (`TabBarTab.id`s such as `Shorts` or `Watch
+    /// Later`, of the source on screen, comma-separated; `Search` opens Search) in the window's
+    /// top bar, as a tap does, seven seconds apart, and then the bar's first tab. Each step logs
+    /// the tab on screen.
     @MainActor
     enum IPadTabPick {
         static func runIfAsked(router: AppRouter) async {
-            guard let id = UserDefaults.standard.string(forKey: "SpectoSelectTab") else { return }
+            guard let ids = UserDefaults.standard.string(forKey: "SpectoSelectTab") else { return }
             let settings = SettingsManager.shared
-            let tab: AppTab?
-            let first: AppTab?
-            if settings.showsMusic {
-                tab = NavigationItem.tab(id: id).map { AppTab(music: $0) }
-                first = settings.musicTabs.visibleTabs.first.map { AppTab(music: $0) }
-            } else {
-                tab = YouTubeNavigationItem.tab(id: id).map { AppTab(youtube: $0) }
-                first = settings.youtubeTabs.visibleTabs.first.map { AppTab(youtube: $0) }
-            }
-            guard let tab, let first else {
-                DiagnosticsLogger.ui.info("Test run: no tab \(id, privacy: .public) to pick")
-                return
-            }
+            let first: AppTab? = settings.showsMusic
+                ? settings.musicTabs.visibleTabs.first.map { AppTab(music: $0) }
+                : settings.youtubeTabs.visibleTabs.first.map { AppTab(youtube: $0) }
+            let names = ids.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+            guard let first, !names.isEmpty else { return }
             // Each wait ends the run if the window's task is cancelled.
             do {
                 try await Task.sleep(for: .seconds(6))
@@ -595,14 +585,29 @@ private struct IPadNotificationsBell: View {
                     DiagnosticsLogger.ui.info("Test run: no tab pick, the window has no player bar")
                     return
                 }
-                IPadWindowTabs.select(tab, router: router)
-                DiagnosticsLogger.ui.info("Test run: picked \(String(describing: router.selectedTab), privacy: .public)")
-                try await Task.sleep(for: .seconds(7))
+                for name in names {
+                    if name == "Search" {
+                        router.openSearch(settings.showsMusic ? .musicSearch : .search)
+                    } else if let tab = Self.tab(id: name, showsMusic: settings.showsMusic) {
+                        IPadWindowTabs.select(tab, router: router)
+                    } else {
+                        DiagnosticsLogger.ui.info("Test run: no tab \(name, privacy: .public) to pick")
+                        continue
+                    }
+                    DiagnosticsLogger.ui.info("Test run: picked \(String(describing: router.selectedTab), privacy: .public)")
+                    try await Task.sleep(for: .seconds(7))
+                }
                 IPadWindowTabs.select(first, router: router)
                 DiagnosticsLogger.ui.info("Test run: back on \(String(describing: router.selectedTab), privacy: .public)")
             } catch {
                 return
             }
+        }
+
+        private static func tab(id: String, showsMusic: Bool) -> AppTab? {
+            showsMusic
+                ? NavigationItem.tab(id: id).map { AppTab(music: $0) }
+                : YouTubeNavigationItem.tab(id: id).map { AppTab(youtube: $0) }
         }
     }
 
