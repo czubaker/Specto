@@ -157,9 +157,10 @@ private struct SearchContent: View {
             }
             .padding(.horizontal, 16)
         }
-        VideoGrid(videos: response.videos.forFeed) {
+        // Search's results don't zoom, as on the Mac.
+        VideoGrid(videos: response.videos.forFeed, loadMore: {
             await self.viewModel.loadMore()
-        }
+        }, zooms: false)
         LoadingMoreFooter(isLoading: self.viewModel.loadingState == .loadingMore)
     }
 }
