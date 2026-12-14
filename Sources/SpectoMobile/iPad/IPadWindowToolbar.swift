@@ -462,9 +462,9 @@ private struct IPadWindowWidthTracking: ViewModifier {
 
 // MARK: - IPadSourceSwitch
 
-/// The Mac's source button: a round button showing the other source, YouTube Music's ♪ on the
-/// YouTube side and YouTube's ▶ on the YouTube Music side. A tap switches to it, as the iPad's
-/// own switch does (`ModeToolbarItem`).
+/// The Mac's source button: a round button with two arrows, one left and one right, on either
+/// side (`AppSource.switchSymbol`). A tap switches to the other source, as the iPad's own switch
+/// does (`ModeToolbarItem`).
 struct IPadSourceSwitch: View {
     @Environment(AppRouter.self) private var router
     @State private var settings = SettingsManager.shared
@@ -475,7 +475,7 @@ struct IPadSourceSwitch: View {
         Button {
             Self.switchSource(router: self.router)
         } label: {
-            Image(systemName: target.icon)
+            Image(systemName: AppSource.switchSymbol)
                 .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(.primary)
                 .contentTransition(.symbolEffect(.replace))

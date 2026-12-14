@@ -57,11 +57,14 @@ enum TourCatalog {
         [
             TourStep(
                 anchor: .sourceSwitch,
-                symbol: "arrow.left.arrow.right",
+                symbol: AppSource.switchSymbol,
                 title: String(localized: "Two Apps in One"),
                 message: String(localized: "This button switches between YouTube Music and YouTube. Each keeps its own pages and player."),
                 shortcutTitle: String(localized: "Shortcut"),
-                shortcut: ["⇧", "⌘", "Y"]
+                shortcut: ["⇧", "⌘", "Y"],
+                // 1.10.0: the button shows two arrows, the same from either
+                // side, instead of the other source's symbol.
+                revision: "1.10.0"
             ),
             TourStep(
                 anchor: .tabs,

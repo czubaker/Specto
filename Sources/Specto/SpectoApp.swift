@@ -1014,8 +1014,8 @@ enum SettingsPane: String, CaseIterable, Identifiable, ToolbarTab {
     var icon: String {
         switch self {
         case .general: "gearshape"
-        case .music: "music.note"
-        case .youtube: "play.rectangle.fill"
+        case .music: AppSource.music.icon
+        case .youtube: AppSource.video.icon
         case .equalizer: "slider.vertical.3"
         case .integrations: "point.3.connected.trianglepath.dotted"
         case .intelligence: "sparkles"

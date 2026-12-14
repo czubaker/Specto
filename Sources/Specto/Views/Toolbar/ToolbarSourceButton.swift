@@ -2,10 +2,11 @@ import SwiftUI
 
 // MARK: - ToolbarSourceButton
 
-/// A round toolbar button showing the other source, beside Search: YouTube's
-/// ▶ on the YouTube Music side, YouTube Music's ♪ on the YouTube side. A click
-/// switches to it. Shown only when the app shows both experiences; the
-/// account menu, View → Switch to…, and ⇧⌘Y switch too.
+/// A round toolbar button beside Search with two arrows, one left and one
+/// right, on either side (`AppSource.switchSymbol`), as the tour draws it. A
+/// click switches to the other source, which its title and tooltip name.
+/// Shown only when the app shows both experiences; View → Switch to… and ⇧⌘Y
+/// switch too.
 ///
 /// It carries the old switcher's identifier for the segment that did the
 /// same: `sidebar.sourceToggle.video` while it opens YouTube.
@@ -22,7 +23,7 @@ struct ToolbarSourceButton: View {
         Button {
             AppSourceSwitch.select(target, youtubePlayer: self.youtubePlayer)
         } label: {
-            Label(AppSourceSwitch.title(switchingTo: target), systemImage: target.icon)
+            Label(AppSourceSwitch.title(switchingTo: target), systemImage: AppSource.switchSymbol)
                 // As dark as Search and the bell beside it.
                 .foregroundStyle(.primary)
         }

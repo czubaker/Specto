@@ -160,3 +160,33 @@ struct YouTubeChannelSubscriptionsTests {
         #expect(subscriptions.isSubscribed(to: "UCtest") == nil)
     }
 }
+
+// MARK: - YouTubeWatchVideoBandTests
+
+@Suite("YouTubeWatchVideoBand", .tags(.model))
+struct YouTubeWatchVideoBandTests {
+    private let bar = YouTubeInlineControlsVisibility.controlsRegionHeight
+
+    @Test("The video is 16:9 across the page while the page has room for it above the player bar")
+    func fullWidthWhereItFits() {
+        // A 1022 × 760 window: 708 pt under the toolbar.
+        #expect(YouTubeWatchVideoBand.height(width: 1022, pageHeight: 708) == 574.875)
+        // Before the page is measured, 16:9 too.
+        #expect(YouTubeWatchVideoBand.height(width: 1280, pageHeight: 0) == 720)
+    }
+
+    @Test("In a wide, short window the whole video stays in sight above the player bar")
+    func cappedInAWideShortWindow() {
+        // A 1022 × 520 window: 468 pt under the toolbar, 408 above the bar.
+        #expect(YouTubeWatchVideoBand.height(width: 1022, pageHeight: 468) == 468 - self.bar)
+        #expect(YouTubeWatchVideoBand.height(width: 2400, pageHeight: 900) == 900 - self.bar)
+    }
+
+    @Test("A window at its smallest keeps a video worth watching")
+    func keepsAMinimum() {
+        let height = YouTubeWatchVideoBand.height(width: 640, pageHeight: 200)
+        #expect(height == YouTubeWatchVideoBand.minimumHeight)
+        // A narrow page is never stretched past 16:9 to reach it.
+        #expect(YouTubeWatchVideoBand.height(width: 240, pageHeight: 200) == 135)
+    }
+}
