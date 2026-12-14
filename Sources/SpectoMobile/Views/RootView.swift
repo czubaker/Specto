@@ -163,6 +163,8 @@ struct RootView: View {
         }
         .iPadNotificationsPolling()
         .iPadWindowWidthTracking()
+        // The Specto tour, in a wide window (`IPadTour`).
+        .iPadTour(isSheetUp: self.showLoginSheet || self.adBlockingOffer.isPresented)
         .appAppearance()
         .iPadSignOutFailureAlert()
         .iPadYouTubeRefreshShortcut()
@@ -413,7 +415,7 @@ struct TabStack<Root: View>: View {
                 // A tab's first screen is the account's own (feed, subscriptions, library), so
                 // it starts over when the signed-in identity changes. Pushed pages stay.
                 .id(self.services.contentGeneration)
-                .iPadWindowToolbar()
+                .iPadWindowToolbar(tourTab: self.tab)
                 .navigationDestination(for: MobileRoute.self) { route in
                     self.page(for: route)
                         .iPadWindowToolbar()

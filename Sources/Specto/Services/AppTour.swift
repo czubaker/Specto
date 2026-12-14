@@ -1,4 +1,6 @@
-import AppKit
+#if os(macOS)
+    import AppKit
+#endif
 import Foundation
 import Observation
 
@@ -283,7 +285,12 @@ enum TourPlanner {
 @MainActor
 @Observable
 final class AppTour {
-    static let shared = AppTour()
+    #if os(macOS)
+        static let shared = AppTour()
+    #else
+        /// The iPad's steps, at its own controls (`IPadTourCatalog`).
+        static let shared = AppTour(steps: { IPadTourCatalog.steps })
+    #endif
 
     /// Whether the welcome card is up.
     private(set) var showsWelcome = false
@@ -339,41 +346,43 @@ final class AppTour {
 
     // MARK: Launch and restart
 
-    /// Decides what this launch shows, from the app's first moments; UI
-    /// tests run without the tour.
-    static func prepareAtLaunch() {
-        guard !UITestConfig.isUITestMode else { return }
-        self.shared.followAppActivation()
-        self.shared.prepareForLaunch(isFreshInstall: LaunchHistory.isFreshInstall)
-    }
+    #if os(macOS)
+        /// Decides what this launch shows, from the app's first moments; UI
+        /// tests run without the tour.
+        static func prepareAtLaunch() {
+            guard !UITestConfig.isUITestMode else { return }
+            self.shared.followAppActivation()
+            self.shared.prepareForLaunch(isFreshInstall: LaunchHistory.isFreshInstall)
+        }
 
-    /// Keeps `isAppActive` up to date. Specto hears that it's no longer active
-    /// before a popover closes for it, so the step isn't counted as seen.
-    ///
-    /// Called while the app is still starting, so it doesn't read
-    /// `NSApplication` yet: once Specto finishes launching, `isActiveNow` says
-    /// where it starts, for a launch that never comes to the front (a login
-    /// item, `open -g`).
-    func followAppActivation(
-        notificationCenter: NotificationCenter = .default,
-        isActiveNow: @escaping @MainActor @Sendable () -> Bool = { NSApp?.isActive ?? true }
-    ) {
-        guard self.activationObservers.isEmpty else { return }
-        let changes: [(Notification.Name, @MainActor @Sendable () -> Bool)] = [
-            (NSApplication.didFinishLaunchingNotification, isActiveNow),
-            (NSApplication.didResignActiveNotification, { false }),
-            (NSApplication.didBecomeActiveNotification, { true }),
-        ]
-        self.activationObservers = changes.map { name, isActive in
-            // A nil queue runs the block as the notification is posted, on
-            // the main thread, before the popover hears of the switch.
-            notificationCenter.addObserver(forName: name, object: nil, queue: nil) { [weak self] _ in
-                MainActor.assumeIsolated {
-                    self?.isAppActive = isActive()
+        /// Keeps `isAppActive` up to date. Specto hears that it's no longer active
+        /// before a popover closes for it, so the step isn't counted as seen.
+        ///
+        /// Called while the app is still starting, so it doesn't read
+        /// `NSApplication` yet: once Specto finishes launching, `isActiveNow` says
+        /// where it starts, for a launch that never comes to the front (a login
+        /// item, `open -g`).
+        func followAppActivation(
+            notificationCenter: NotificationCenter = .default,
+            isActiveNow: @escaping @MainActor @Sendable () -> Bool = { NSApp?.isActive ?? true }
+        ) {
+            guard self.activationObservers.isEmpty else { return }
+            let changes: [(Notification.Name, @MainActor @Sendable () -> Bool)] = [
+                (NSApplication.didFinishLaunchingNotification, isActiveNow),
+                (NSApplication.didResignActiveNotification, { false }),
+                (NSApplication.didBecomeActiveNotification, { true }),
+            ]
+            self.activationObservers = changes.map { name, isActive in
+                // A nil queue runs the block as the notification is posted, on
+                // the main thread, before the popover hears of the switch.
+                notificationCenter.addObserver(forName: name, object: nil, queue: nil) { [weak self] _ in
+                    MainActor.assumeIsolated {
+                        self?.isAppActive = isActive()
+                    }
                 }
             }
         }
-    }
+    #endif
 
     /// Decides what this launch shows. A new person's first launch also counts
     /// this release's What's New as seen: there is nothing new to them yet.

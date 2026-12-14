@@ -38,6 +38,9 @@
 		7C04E228B61FC3969B64DDC1 /* AddonInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0323D12AA8C586B3D53FD9B6 /* AddonInstaller.swift */; };
 		EC1497C4AC37207B4B3311AE /* AddonArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9ABECB671FA86D39DE29CF7 /* AddonArchive.swift */; };
 		2C49FF7D086778DCF3296127 /* URLHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C27D11F51BAE10545CFFB4 /* URLHandler.swift */; };
+		0550CD8CAAA16844F05D7027 /* AppTour.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A8F1A41F9E2C48529FE4FD3 /* AppTour.swift */; };
+		0A664E41D32E4B303BB40075 /* WhatsNewVersionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2C0963D5CE3D0C2F56C3930 /* WhatsNewVersionStore.swift */; };
+		7A53C749A9C1F39F0A08F734 /* TourAnchor+View.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1E228CE23D1DCE0B8EF0C70 /* TourAnchor+View.swift */; };
 		29F341E3F56298D9E252CD25 /* YouTubePlayerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B345BBCBCD81FFDBA004425 /* YouTubePlayerService.swift */; };
 		849BCA0F74549B9A3CD4B723 /* YouTubePlayerService+Autoplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 129EA16F86576752B374BA4E /* YouTubePlayerService+Autoplay.swift */; };
 		6E61C38EDB775864C96E937B /* YouTubePlayerService+Captions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCA0A81D94A7C0477830B4A8 /* YouTubePlayerService+Captions.swift */; };
@@ -170,6 +173,9 @@
 		0323D12AA8C586B3D53FD9B6 /* AddonInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AddonInstaller.swift; path = Sources/Specto/Services/AddonInstaller.swift; sourceTree = SOURCE_ROOT; };
 		A9ABECB671FA86D39DE29CF7 /* AddonArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AddonArchive.swift; path = Sources/Specto/Services/AddonArchive.swift; sourceTree = SOURCE_ROOT; };
 		89C27D11F51BAE10545CFFB4 /* URLHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = URLHandler.swift; path = Sources/Specto/Services/URLHandler.swift; sourceTree = SOURCE_ROOT; };
+		0A8F1A41F9E2C48529FE4FD3 /* AppTour.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppTour.swift; path = Sources/Specto/Services/AppTour.swift; sourceTree = SOURCE_ROOT; };
+		D2C0963D5CE3D0C2F56C3930 /* WhatsNewVersionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WhatsNewVersionStore.swift; path = Sources/Specto/Services/WhatsNewVersionStore.swift; sourceTree = SOURCE_ROOT; };
+		E1E228CE23D1DCE0B8EF0C70 /* TourAnchor+View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "TourAnchor+View.swift"; path = "Sources/Specto/Views/Tour/TourAnchor+View.swift"; sourceTree = SOURCE_ROOT; };
 		2B345BBCBCD81FFDBA004425 /* YouTubePlayerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubePlayerService.swift; path = Sources/Specto/Services/Player/YouTubePlayerService.swift; sourceTree = SOURCE_ROOT; };
 		129EA16F86576752B374BA4E /* YouTubePlayerService+Autoplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubePlayerService+Autoplay.swift"; path = "Sources/Specto/Services/Player/YouTubePlayerService+Autoplay.swift"; sourceTree = SOURCE_ROOT; };
 		CCA0A81D94A7C0477830B4A8 /* YouTubePlayerService+Captions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubePlayerService+Captions.swift"; path = "Sources/Specto/Services/Player/YouTubePlayerService+Captions.swift"; sourceTree = SOURCE_ROOT; };
@@ -527,6 +533,9 @@
 				0323D12AA8C586B3D53FD9B6 /* AddonInstaller.swift */,
 				A9ABECB671FA86D39DE29CF7 /* AddonArchive.swift */,
 				89C27D11F51BAE10545CFFB4 /* URLHandler.swift */,
+				0A8F1A41F9E2C48529FE4FD3 /* AppTour.swift */,
+				D2C0963D5CE3D0C2F56C3930 /* WhatsNewVersionStore.swift */,
+				E1E228CE23D1DCE0B8EF0C70 /* TourAnchor+View.swift */,
 				2B345BBCBCD81FFDBA004425 /* YouTubePlayerService.swift */,
 				129EA16F86576752B374BA4E /* YouTubePlayerService+Autoplay.swift */,
 				CCA0A81D94A7C0477830B4A8 /* YouTubePlayerService+Captions.swift */,
@@ -774,6 +783,9 @@
 				7C04E228B61FC3969B64DDC1 /* AddonInstaller.swift in Sources */,
 				EC1497C4AC37207B4B3311AE /* AddonArchive.swift in Sources */,
 				2C49FF7D086778DCF3296127 /* URLHandler.swift in Sources */,
+				0550CD8CAAA16844F05D7027 /* AppTour.swift in Sources */,
+				0A664E41D32E4B303BB40075 /* WhatsNewVersionStore.swift in Sources */,
+				7A53C749A9C1F39F0A08F734 /* TourAnchor+View.swift in Sources */,
 				29F341E3F56298D9E252CD25 /* YouTubePlayerService.swift in Sources */,
 				849BCA0F74549B9A3CD4B723 /* YouTubePlayerService+Autoplay.swift in Sources */,
 				6E61C38EDB775864C96E937B /* YouTubePlayerService+Captions.swift in Sources */,
