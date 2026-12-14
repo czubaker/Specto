@@ -11,11 +11,18 @@ import SwiftUI
 /// The page then stayed a spinner's height lower than it began, with an empty band on top.
 ///
 /// So the content keeps the height it had when the pull began until the page is back in place.
+///
+/// The page also refreshes when the iPad's account menu asks the page on screen to
+/// (`PageRefreshRequests`), once at a time with the pull.
 struct RefreshableScrollView<Content: View>: View {
     private let refresh: @MainActor () async -> Void
     private let content: Content
 
     @State private var hold = HeightHold()
+    @State private var requests = PageRefreshRequests.shared
+    /// Between appearing and disappearing: the tab on screen, with no page pushed over it.
+    @State private var isOnScreen = false
+    @State private var isRefreshing = false
 
     init(refresh: @escaping @MainActor () async -> Void, @ViewBuilder content: () -> Content) {
         self.refresh = refresh
@@ -27,12 +34,33 @@ struct RefreshableScrollView<Content: View>: View {
             HeldHeight(hold: self.hold, content: self.content)
         }
         .refreshable {
+            // One refresh at a time: a pull while Refresh runs doesn't start another.
+            guard !self.isRefreshing else { return }
+            self.isRefreshing = true
             self.hold.begin()
             // A refresh that changes what the page's owner draws has this view made anew, and
             // that cancels the task the pull runs in, with the requests in it. The refresh has
             // a task of its own.
             await Task { await self.refresh() }.value
             self.hold.end()
+            self.isRefreshing = false
+        }
+        .onAppear {
+            self.isOnScreen = true
+        }
+        .onDisappear {
+            self.isOnScreen = false
+        }
+        .onChange(of: self.requests.count) {
+            guard self.isOnScreen, !self.isRefreshing else { return }
+            self.isRefreshing = true
+            #if DEBUG
+                DiagnosticsLogger.ui.info("Test run: the page on screen refreshes")
+            #endif
+            Task {
+                await self.refresh()
+                self.isRefreshing = false
+            }
         }
     }
 }

@@ -2,11 +2,11 @@ import SwiftUI
 
 // MARK: - IPadWindowTabs
 
-/// The Mac's tabs, in a window with the Mac's player bar (`PlayerBarPlace`): the ones the Mac's
-/// toolbar shows for the source on screen, in its order, from the same settings (`TabBarLayout`).
-/// They are the tab view's tabs, with the system's tab bar hidden: the Mac's tab bar in the
-/// middle of every page's bar picks them (`IPadMacTabBar`), and the Mac's Search button opens
-/// Search, a tab without a place in it.
+/// The Mac's tabs, in a window with the Mac's player bar (`PlayerBarPlace`): the source's tabs in
+/// the Mac's order, from the same settings (`TabBarLayout`). They are the tab view's tabs, with
+/// the system's tab bar hidden. The Mac's tab bar in the middle of every page's bar picks the ones
+/// it shows (`IPadMacTabBar`); the account menu opens the ones it hides, as on the Mac
+/// (`IPadAccountMenuButton`); and the Mac's Search button opens Search.
 @MainActor
 enum IPadWindowTabs {
     struct Item: Identifiable {
@@ -19,16 +19,15 @@ enum IPadWindowTabs {
         }
     }
 
-    /// The tabs before Search, for YouTube Music or for YouTube. Never empty: the Mac's layout
-    /// keeps one tab on (`TabBarLayout`).
+    /// The tabs before Search, for YouTube Music or for YouTube, shown and hidden. Never empty.
     static func items(showsMusic: Bool) -> [Item] {
         let settings = SettingsManager.shared
         if showsMusic {
-            return settings.musicTabs.visibleTabs.map { item in
+            return settings.musicTabs.order.map { item in
                 Item(tab: AppTab(music: item), title: item.displayName, systemImage: item.icon)
             }
         }
-        return settings.youtubeTabs.visibleTabs.map { item in
+        return settings.youtubeTabs.order.map { item in
             Item(tab: AppTab(youtube: item), title: item.displayName, systemImage: item.icon)
         }
     }
@@ -174,7 +173,7 @@ private struct IPadWindowToolbarItems: ToolbarContent {
         }
         .sharedBackgroundVisibility(.hidden)
         ToolbarItem(placement: .topBarTrailing) {
-            AccountBarButton()
+            IPadAccountMenuButton()
         }
         .sharedBackgroundVisibility(.hidden)
     }

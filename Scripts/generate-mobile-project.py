@@ -286,6 +286,8 @@ LOOSE: list[Loose] = [
     # The sheet's Tabs page, and the toolbar's tab bar it previews the tabs in.
     Loose("Sources/Specto/Views/TabBarCustomizationEditor.swift", (IOS,)),
     Loose("Sources/Specto/Views/Toolbar/ToolbarTabBar.swift", (IOS,)),
+    # The account menu on the account picture of a wide iPad window (`IPadAccountMenu`).
+    Loose("Sources/Specto/Views/AccountMenu.swift", (IOS,)),
     Loose("Sources/Specto/Views/PlayerBarVisibility.swift", (IOS,)),
     Loose("Sources/Specto/Views/PlayerBarAdIndicator.swift", (IOS,)),
     Loose("Sources/Specto/Views/PlayerBarArtworkView.swift", (IOS,)),

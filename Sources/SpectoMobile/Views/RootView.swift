@@ -163,9 +163,13 @@ struct RootView: View {
         }
         .iPadNotificationsPolling()
         .iPadWindowWidthTracking()
+        .appAppearance()
         #if DEBUG
             .task {
                 await IPadTabTour.runIfAsked(router: self.router, player: self.player)
+            }
+            .task {
+                await IPadRefreshCheck.runIfAsked(router: self.router)
             }
         #endif
             .onChange(of: self.router.isWatchPagePresented, initial: true) { _, isUp in

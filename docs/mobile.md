@@ -262,11 +262,22 @@ bell (YouTube with an account), Search (as the Mac's: it opens Search with the k
 does on the Mac, shows Search again over a page opened from it, and on Search goes back to the tab
 it covered), a round button to the other source (the Mac's
 `ToolbarSourceButton`: ♪ on the YouTube side, ▶ on the YouTube Music side) and the account
-picture, which opens You. The pages' own switch, bell and picture step aside there. One inbox
+picture. The pages' own switch, bell and picture step aside there. One inbox
 serves every page's bell, and one task polls it for the window (`IPadNotificationsInbox`).
 
-A selected tab that leaves the tab bar (taken out in Settings, or the window narrowed or
-widened to another set of tabs) gives way to the first tab (`AppRouter.show(tabs:)`). The wide
+With a personal account the picture opens the Mac's account menu (`AccountMenuContent`, in
+`iPad/IPadAccountMenu.swift`): the account and Switch Account (brand accounts, switched as
+Settings switches them), Sign Out (as Settings: at once, with an alert if the saved sign-in
+couldn't be removed), Settings…, the tabs the bar hides, Tabs in Bar with Customize Tabs…,
+Appearance, Refresh and Customize Player Bar…. The iPad leaves out what it can't do yet: Guest
+and a second Google account, Move Library, the grid zoom and Customize Watch Page. Without a
+personal account the picture opens You, as on the iPhone. Every tab of the source is the tab
+view's, the hidden ones too, so the menu opens a hidden one as the Mac does, with no tab of the
+bar selected. Appearance is the Mac's setting (`SettingsManager.appearance`), set on the app's
+windows, so sheets and covers follow it; the iPhone has no control for it and stays System.
+
+A selected tab that leaves the tab view (the window narrowed or widened to another set of tabs)
+gives way to the first tab (`AppRouter.show(tabs:)`). The wide
 YouTube tabs are the places the narrow tab bar can hold, so a tab both sets have stays on
 screen, with its pushed pages.
 
@@ -967,6 +978,7 @@ Debug builds read these launch arguments (`MobileDebugLaunch`), for runs where n
 | `-SpectoReturnToPage <seconds>` | Takes the video back to its page, as a tap on the player bar's video does. |
 | `-SpectoCustomizePlayerBar YES` | Opens Customize Player Bar at launch, with no video needed (iPad, wide window). |
 | `-SpectoCustomizeTabs YES` | Opens it on its Tabs page instead. |
+| `-SpectoRefreshCheck <seconds>` | That long after launch, sends the account menu's Refresh on the source's home, on a page pushed over it, and under the Customize sheet, that long apart, logging whether it was sent and each page that refreshed (iPad, wide window). |
 | `-SpectoOpenBarMenu <seconds>:<n>[,…]` | Opens the player bar's `n`th menu from the right (1 is the rightmost) that long after the video starts, as a tap on it does, and closes it six seconds later (iPad, wide window). |
 | `-SpectoScrollToEnd <seconds>` | Scrolls the lists on screen to their ends that long after the video starts, twice, two seconds apart, and logs how far each keeps its content from the bottom (iPad). |
 | `-SpectoFullScreen <seconds>` | Opens full screen that long after the video starts, and leaves it twelve seconds later. |
