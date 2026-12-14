@@ -283,6 +283,26 @@ window's width. Both pages always ask for a mode, never none, so a tab moved int
 doesn't make the page anew: with none, UIKit is told "always" for a stack's first page and
 "automatic" for a pushed one, so those are what they ask for when the rule doesn't apply.
 
+The video's page has the same top bar, as the Mac's toolbar stays over its video page
+(`iPadWatchPageTopBar`). The page is a cover over the tabs, whose own bar is under it in the same
+place, so the bar stands still while the page comes and goes: in a wide window the page fades in
+under it rather than sliding up from below, and on its way into the player bar the page's bar fades
+with the page. A tab picked there puts the page away into the player bar and opens the tab, the tab
+under the page at its first page, as the Mac's tab bar takes its video page away
+(`IPadWindowTabs.select`); Search opens Search, and the account menu's Switch Account and Sign Out
+wait until the page is gone (`AppRouter.putAwayWatchPage`). The stack that carries the bar is on
+every iPad, with the bar hidden in a compact window, so a window changing width never makes it anew.
+
+In a wide window the page itself is the Mac's (`WatchScreen.theater`), YouTube's theater page: one
+page that scrolls, the video across the whole width at the top with square corners, and under it the
+title, channel, description and comments beside the queue and Up Next, in the Mac's 360-point column,
+which goes under the details where the Mac's would (less than 400 points for them). It is the same
+in both orientations, so turning the iPad only resizes it. The video is measured where the page has
+scrolled it, and goes into the player bar from there; a drag down on it puts the page away from the
+page's top, and scrolls further down. A window that crosses the width of the player bar (Split View,
+Stage Manager) gives the page the other layout, which hosts the video anew: the player's own view
+and its place in the video carry over, as when the video goes into the mini player.
+
 Every page of the window, pushed ones too, ends its bar with the Mac's trailing items: the
 bell (YouTube with an account), Search (as the Mac's: it opens Search with the keyboard up, as ⌘F
 does on the Mac, shows Search again over a page opened from it, and on Search goes back to the tab
@@ -1026,6 +1046,7 @@ Debug builds read these launch arguments (`MobileDebugLaunch`), for runs where n
 | `-SpectoFullScreen <seconds>` | Opens full screen that long after the video starts, and leaves it twelve seconds later. |
 | `-SpectoNarrowAt <seconds>` | Makes the window as one too narrow for the player bar that long after the video starts, and wide again twelve seconds later (iPad). |
 | `-SpectoTabFromPage <seconds>` | Picks Subscriptions in the top bar that long after the video starts, as a tap on it over the video's page does (iPad, wide window). |
+| `-SpectoSelectTab <tab>` | Six seconds after launch picks that tab (`Shorts`, `Subscriptions`, … as `TabBarTab.id` names them) in the top bar, as a tap on it does, and seven seconds later the bar's first tab (iPad, wide window). Shorts plays a short at once, which goes into the signed-in account's watch history: picking it needs the user's OK each time. |
 | `-SpectoCustomizeAt <seconds>` | Opens Customize Player Bar that long after the video starts, and closes it six seconds later. |
 | `-SpectoTabTour <seconds>` | That long after launch, presses the Search button twice before Search was ever opened, selects each tab of the tab bar in turn, that long apart, then pushes a page onto the first, selects another tab and the first again, opens a page over Search and presses the Search button twice (Search again, then back), then narrows the window to the iPad's own tabs and widens it again, logging the tab on screen at each step (iPad, wide window). It leaves out Shorts: that tab plays a short at once, and signed in the short goes into the account's watch history. |
 | `-SpectoTracePlayer YES` | Logs every four seconds what the player and, for the web player, its page are doing. |

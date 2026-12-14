@@ -396,7 +396,8 @@ private struct IPadSearchButton: View {
         let search: AppTab = self.settings.showsMusic ? .musicSearch : .search
         let isSelected = self.router.isShowingSearch(search)
         Button {
-            // Over the video's page, Search is opened, whatever the tab under the page.
+            // Over the video's page, Search is opened, whatever the tab under the page:
+            // `openSearch` puts the page away first, as a tab picked there does.
             if self.router.isWatchPagePresented {
                 self.router.openSearch(search)
             } else {
@@ -559,6 +560,51 @@ private struct IPadNotificationsBell: View {
 }
 
 #if DEBUG
+
+    // MARK: - IPadTabPick
+
+    /// `-SpectoSelectTab <tab>`, for checking one tab on an iPad nobody taps (docs/mobile.md): six
+    /// seconds after launch, picks the tab with that ID (`TabBarTab.id`: `Shorts`, `Subscriptions`,
+    /// of the source on screen) in the window's top bar, as a tap on it does, and seven seconds
+    /// later the bar's first tab. Each step logs the tab on screen.
+    ///
+    /// Shorts plays a short at once, and a short played signed in goes into the account's watch
+    /// history: picking it needs the user's OK, each time.
+    @MainActor
+    enum IPadTabPick {
+        static func runIfAsked(router: AppRouter) async {
+            guard let id = UserDefaults.standard.string(forKey: "SpectoSelectTab") else { return }
+            let settings = SettingsManager.shared
+            let tab: AppTab?
+            let first: AppTab?
+            if settings.showsMusic {
+                tab = NavigationItem.tab(id: id).map { AppTab(music: $0) }
+                first = settings.musicTabs.visibleTabs.first.map { AppTab(music: $0) }
+            } else {
+                tab = YouTubeNavigationItem.tab(id: id).map { AppTab(youtube: $0) }
+                first = settings.youtubeTabs.visibleTabs.first.map { AppTab(youtube: $0) }
+            }
+            guard let tab, let first else {
+                DiagnosticsLogger.ui.info("Test run: no tab \(id, privacy: .public) to pick")
+                return
+            }
+            // Each wait ends the run if the window's task is cancelled.
+            do {
+                try await Task.sleep(for: .seconds(6))
+                guard PlayerBarPlace.shared.hasPlayerBar else {
+                    DiagnosticsLogger.ui.info("Test run: no tab pick, the window has no player bar")
+                    return
+                }
+                IPadWindowTabs.select(tab, router: router)
+                DiagnosticsLogger.ui.info("Test run: picked \(String(describing: router.selectedTab), privacy: .public)")
+                try await Task.sleep(for: .seconds(7))
+                IPadWindowTabs.select(first, router: router)
+                DiagnosticsLogger.ui.info("Test run: back on \(String(describing: router.selectedTab), privacy: .public)")
+            } catch {
+                return
+            }
+        }
+    }
 
     // MARK: - IPadTabTour
 
