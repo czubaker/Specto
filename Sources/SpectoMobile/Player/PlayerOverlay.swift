@@ -536,7 +536,39 @@ struct PlayerOverlay: View {
                 self.player.seek(to: target)
                 self.scheduleHide()
             }
+            .overlay { self.framePreview }
             .padding(.horizontal, self.showsControls ? 12 : 0)
+        }
+    }
+
+    /// The Mac's frame preview at a phone's size: a third of an upright phone's video, so the
+    /// frame can be read and the video around it still seen. An iPad has the Mac's.
+    private static let framePreviewWidth: CGFloat =
+        UIDevice.current.userInterfaceIdiom == .phone ? 128 : StoryboardHoverPreview.previewWidth
+
+    /// The video's frame at the place the finger has dragged to, over the time line and held
+    /// inside its ends, as the Mac's bar shows it under the pointer. Only while dragging, where
+    /// YouTube gave the video a storyboard, and not on a live stream, whose frames are not there
+    /// yet.
+    @ViewBuilder
+    private var framePreview: some View {
+        if let scrubPosition = self.scrubPosition, !self.isLive, self.player.duration > 0,
+           let spec = self.player.storyboardSpec
+        {
+            GeometryReader { proxy in
+                let width = Self.framePreviewWidth
+                let fraction = min(max(0, scrubPosition / self.player.duration), 1)
+                // The frame, the gap and the time under it (`StoryboardHoverPreview`), and
+                // room for the finger.
+                let height = width * 9 / 16 + 26
+                StoryboardHoverPreview(spec: spec, fraction: fraction, duration: self.player.duration, width: width)
+                    .position(
+                        x: min(max(width / 2, proxy.size.width * fraction), max(width / 2, proxy.size.width - width / 2)),
+                        y: -height / 2 - 14
+                    )
+            }
+            .allowsHitTesting(false)
+            .transition(.opacity)
         }
     }
 
