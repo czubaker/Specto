@@ -115,7 +115,7 @@ struct YouTubeHomeView: View {
             hasPickedCategory: picked != nil
         )
         return ScrollView {
-            LazyVStack(alignment: .leading, spacing: 32) {
+            LazyVStack(alignment: .leading, spacing: Self.feedSpacing) {
                 YouTubeTabPageTitle(tab: .home)
                     .padding(.horizontal, DetailContentLayout.horizontalInset)
                     // The rails' 32 pt spacing is for rail to rail; a title
@@ -127,6 +127,9 @@ struct YouTubeHomeView: View {
                     case .continueWatching:
                         if let rail = self.viewModel.sections.first(where: { $0.kind == .continueWatching }) {
                             self.sectionRail(rail)
+                                // Its last line of text as far above the buttons as they are
+                                // above the grid (`HomeLayout.categoryButtonsGap`).
+                                .padding(.bottom, layout.hasRailAboveButtons && !categories.isEmpty ? -Self.railPullUp(rail.videos) : 0)
                                 .transition(.opacity)
                         }
                     case .categoryRows:
@@ -137,7 +140,7 @@ struct YouTubeHomeView: View {
                                 self.pickedCategoryID = category?.id
                             }
                             // The row belongs to the grid under it.
-                            .padding(.bottom, -16)
+                            .padding(.bottom, HomeLayout.categoryButtonsGap - Self.feedSpacing)
                         }
                     case .recommendations:
                         // Render the grid whenever there are flat videos OR more pages
@@ -259,6 +262,23 @@ struct YouTubeHomeView: View {
             }
         }
     }
+
+    /// How far Continue Watching is pulled up toward the category buttons under it. A rail card's
+    /// details are 11 pt lines 3 pt apart (`VideoCard`), and the room it keeps for the views and
+    /// the date is one of them.
+    private static func railPullUp(_ videos: [YouTubeVideo]) -> CGFloat {
+        let font = NSFont.systemFont(ofSize: 11)
+        let lineHeight = font.ascender - font.descender + font.leading
+        return HomeLayout.pullUpOfRailAboveButtons(
+            videos: videos,
+            stackSpacing: Self.feedSpacing,
+            emptyLine: 3 + lineHeight,
+            descent: -font.descender
+        )
+    }
+
+    /// Between Home's rows.
+    private static let feedSpacing: CGFloat = 32
 
     /// The flat "For you" recommendation grid with infinite-scroll pagination.
     private func forYouGrid(showsHeading: Bool) -> some View {

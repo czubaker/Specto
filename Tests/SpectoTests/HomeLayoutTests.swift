@@ -82,6 +82,39 @@ struct HomeLayoutTests {
         // A loaded rail needs no request; a topic's button asks when picked.
         #expect(categories.map(\.continuation) == [nil, "tok-music"])
     }
+
+    @Test("Continue Watching is pulled up to the buttons only where it is right above them")
+    func railAboveButtons() {
+        let standard = HomeLayout(parts: HomePart.standardOrder, categoriesAsButtons: true, hasPickedCategory: false)
+        #expect(standard.hasRailAboveButtons)
+        let rows = HomeLayout(parts: HomePart.standardOrder, categoriesAsButtons: false, hasPickedCategory: false)
+        #expect(!rows.hasRailAboveButtons)
+        let railLast = HomeLayout(
+            parts: [.categories, .recommendations, .continueWatching],
+            categoriesAsButtons: true,
+            hasPickedCategory: false
+        )
+        #expect(!railLast.hasRailAboveButtons)
+    }
+
+    @Test("The rail gives up its spacing beyond the gap, the descent, and the room of details its cards lack")
+    func railPullUp() {
+        let channelOnly = [YouTubeVideo(videoId: "a", title: "A", channelName: "Channel")]
+        let withViews = [
+            YouTubeVideo(videoId: "a", title: "A", channelName: "Channel"),
+            YouTubeVideo(videoId: "b", title: "B", channelName: "Channel", viewCountText: "1K views"),
+        ]
+        let spacing = HomeLayout.categoryButtonsGap + 10
+        #expect(HomeLayout.pullUpOfRailAboveButtons(videos: channelOnly, stackSpacing: spacing, emptyLine: 16, descent: 3) == 29)
+        #expect(HomeLayout.pullUpOfRailAboveButtons(videos: withViews, stackSpacing: spacing, emptyLine: 16, descent: 3) == 13)
+        // A stack tighter than the gap is not pushed apart.
+        #expect(HomeLayout.pullUpOfRailAboveButtons(
+            videos: withViews,
+            stackSpacing: HomeLayout.categoryButtonsGap - 4,
+            emptyLine: 16,
+            descent: 3
+        ) == 3)
+    }
 }
 
 // MARK: - HomeCategoryButtonsLoadingTests

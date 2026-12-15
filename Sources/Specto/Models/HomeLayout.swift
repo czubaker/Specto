@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 // MARK: - HomePart
@@ -96,6 +97,53 @@ struct HomeLayout: Equatable {
     /// Buttons choose what stands in the feed's place, so both parts have to be on screen.
     static func offersButtons(parts: [HomePart]) -> Bool {
         parts.contains(.categories) && parts.contains(.recommendations)
+    }
+}
+
+// MARK: - The gap around the category buttons
+
+extension HomeLayout {
+    /// What stands between the category buttons and Home's rows on either side: from the last
+    /// line of text in Continue Watching above them to the buttons, and from the buttons to the
+    /// first video under them, one gap (asked for on 2026-12-15). Under the buttons it is what each
+    /// app had; above them the rail is pulled up to match (`pullUpOfRailAboveButtons`).
+    static var categoryButtonsGap: CGFloat {
+        #if os(macOS)
+            16
+        #else
+            28
+        #endif
+    }
+
+    /// Whether the rail right above the buttons, rather than another block or none, is
+    /// Continue Watching.
+    var hasRailAboveButtons: Bool {
+        guard let buttons = self.blocks.firstIndex(of: .categoryButtons), buttons > 0 else { return false }
+        return self.blocks[buttons - 1] == .continueWatching
+    }
+
+    /// How far Continue Watching is pulled up toward the buttons under it, so that its last line
+    /// of text stands `categoryButtonsGap` above them.
+    ///
+    /// Its cards keep room for every line a card can have, so a row of cards of one height
+    /// lines up; Continue Watching's have the title and the channel and seldom the views or the
+    /// date, and the room for those stays empty under the channel. That room goes, with the
+    /// stack's spacing beyond the gap and the text's descent below its last baseline. Where any
+    /// card has the views or the date, only the spacing and the descent go: the details may then
+    /// fill their room, and a gap a little wider is better than text against the buttons.
+    /// - Parameters:
+    ///   - videos: the rail's videos.
+    ///   - stackSpacing: the spacing of the stack the rail and the buttons are in.
+    ///   - emptyLine: the room a card keeps for the details it doesn't have, in points.
+    ///   - descent: how far the details' font reaches below its baseline.
+    static func pullUpOfRailAboveButtons(
+        videos: [YouTubeVideo],
+        stackSpacing: CGFloat,
+        emptyLine: CGFloat,
+        descent: CGFloat
+    ) -> CGFloat {
+        let hasOnlyChannel = videos.allSatisfy { $0.viewCountText == nil && $0.publishedText == nil }
+        return max(0, stackSpacing - Self.categoryButtonsGap) + descent + (hasOnlyChannel ? emptyLine : 0)
     }
 }
 
