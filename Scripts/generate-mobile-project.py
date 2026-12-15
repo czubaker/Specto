@@ -292,6 +292,10 @@ LOOSE: list[Loose] = [
     Loose(f"{YOUTUBE_VIEWS}/YouTubePlayerBarSurfaceSlot.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubePlayerBarTimelineLane.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubePlayerBarTitleBlock.swift", (IOS,)),
+    # The video's frame over the time line while it is dragged: the Mac's preview and the
+    # storyboard it cuts the frame from.
+    Loose(f"{YOUTUBE_VIEWS}/StoryboardHoverPreview.swift", (IOS,)),
+    Loose(f"{YOUTUBE_VIEWS}/StoryboardSheet.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeChannelPlaybackMenu.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubePlayerBarPlace.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeSettingsMenuItems.swift", (IOS,)),

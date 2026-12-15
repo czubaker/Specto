@@ -93,6 +93,8 @@
 		A8B3C374D8583D8C591FB917 /* YouTubePlayerBarSurfaceSlot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82B29B9040473BCB109BB22D /* YouTubePlayerBarSurfaceSlot.swift */; };
 		470F4AB1D6AB9D4A218414D4 /* YouTubePlayerBarTimelineLane.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBD958E83206B10A628B56A6 /* YouTubePlayerBarTimelineLane.swift */; };
 		BA44E13F3FBC76B115912D71 /* YouTubePlayerBarTitleBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1756BA789A5623AFC5937C87 /* YouTubePlayerBarTitleBlock.swift */; };
+		ACF5C5F53382E098F9C21D34 /* StoryboardHoverPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = A80DA64E90D54F6BED2AACBB /* StoryboardHoverPreview.swift */; };
+		573F359A54E2CFA1DE55D517 /* StoryboardSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 424FB308B6C09C3B247ED24D /* StoryboardSheet.swift */; };
 		3E7AD051EAC416220410808E /* YouTubeChannelPlaybackMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25C11D93BEE5721225C52509 /* YouTubeChannelPlaybackMenu.swift */; };
 		6F4C510B37FA74D3C66D21E0 /* YouTubePlayerBarPlace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70C1F5C90A1B9C94B33AAD5D /* YouTubePlayerBarPlace.swift */; };
 		5E919B744FA076010FDCF903 /* YouTubeSettingsMenuItems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97CB0BD347473E1F18B853C2 /* YouTubeSettingsMenuItems.swift */; };
@@ -232,6 +234,8 @@
 		82B29B9040473BCB109BB22D /* YouTubePlayerBarSurfaceSlot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubePlayerBarSurfaceSlot.swift; path = Sources/Specto/Views/YouTube/YouTubePlayerBarSurfaceSlot.swift; sourceTree = SOURCE_ROOT; };
 		DBD958E83206B10A628B56A6 /* YouTubePlayerBarTimelineLane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubePlayerBarTimelineLane.swift; path = Sources/Specto/Views/YouTube/YouTubePlayerBarTimelineLane.swift; sourceTree = SOURCE_ROOT; };
 		1756BA789A5623AFC5937C87 /* YouTubePlayerBarTitleBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubePlayerBarTitleBlock.swift; path = Sources/Specto/Views/YouTube/YouTubePlayerBarTitleBlock.swift; sourceTree = SOURCE_ROOT; };
+		A80DA64E90D54F6BED2AACBB /* StoryboardHoverPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StoryboardHoverPreview.swift; path = Sources/Specto/Views/YouTube/StoryboardHoverPreview.swift; sourceTree = SOURCE_ROOT; };
+		424FB308B6C09C3B247ED24D /* StoryboardSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StoryboardSheet.swift; path = Sources/Specto/Views/YouTube/StoryboardSheet.swift; sourceTree = SOURCE_ROOT; };
 		25C11D93BEE5721225C52509 /* YouTubeChannelPlaybackMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeChannelPlaybackMenu.swift; path = Sources/Specto/Views/YouTube/YouTubeChannelPlaybackMenu.swift; sourceTree = SOURCE_ROOT; };
 		70C1F5C90A1B9C94B33AAD5D /* YouTubePlayerBarPlace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubePlayerBarPlace.swift; path = Sources/Specto/Views/YouTube/YouTubePlayerBarPlace.swift; sourceTree = SOURCE_ROOT; };
 		97CB0BD347473E1F18B853C2 /* YouTubeSettingsMenuItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeSettingsMenuItems.swift; path = Sources/Specto/Views/YouTube/YouTubeSettingsMenuItems.swift; sourceTree = SOURCE_ROOT; };
@@ -596,6 +600,8 @@
 				82B29B9040473BCB109BB22D /* YouTubePlayerBarSurfaceSlot.swift */,
 				DBD958E83206B10A628B56A6 /* YouTubePlayerBarTimelineLane.swift */,
 				1756BA789A5623AFC5937C87 /* YouTubePlayerBarTitleBlock.swift */,
+				A80DA64E90D54F6BED2AACBB /* StoryboardHoverPreview.swift */,
+				424FB308B6C09C3B247ED24D /* StoryboardSheet.swift */,
 				25C11D93BEE5721225C52509 /* YouTubeChannelPlaybackMenu.swift */,
 				70C1F5C90A1B9C94B33AAD5D /* YouTubePlayerBarPlace.swift */,
 				97CB0BD347473E1F18B853C2 /* YouTubeSettingsMenuItems.swift */,
@@ -850,6 +856,8 @@
 				A8B3C374D8583D8C591FB917 /* YouTubePlayerBarSurfaceSlot.swift in Sources */,
 				470F4AB1D6AB9D4A218414D4 /* YouTubePlayerBarTimelineLane.swift in Sources */,
 				BA44E13F3FBC76B115912D71 /* YouTubePlayerBarTitleBlock.swift in Sources */,
+				ACF5C5F53382E098F9C21D34 /* StoryboardHoverPreview.swift in Sources */,
+				573F359A54E2CFA1DE55D517 /* StoryboardSheet.swift in Sources */,
 				3E7AD051EAC416220410808E /* YouTubeChannelPlaybackMenu.swift in Sources */,
 				6F4C510B37FA74D3C66D21E0 /* YouTubePlayerBarPlace.swift in Sources */,
 				5E919B744FA076010FDCF903 /* YouTubeSettingsMenuItems.swift in Sources */,

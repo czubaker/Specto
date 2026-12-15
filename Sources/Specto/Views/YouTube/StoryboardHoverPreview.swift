@@ -80,7 +80,9 @@ struct StoryboardHoverPreview: View {
         return cgImage.cropping(to: rects[location.cell])
     }
 
-    private nonisolated static func cgImage(of image: PlatformImage) -> CGImage? {
+    // SwiftLint and SwiftFormat order these two modifiers differently (`AmbientVideoBackdrop`).
+    // swiftformat:disable:next modifierOrder
+    nonisolated private static func cgImage(of image: PlatformImage) -> CGImage? {
         #if os(macOS)
             image.cgImage(forProposedRect: nil, context: nil, hints: nil)
         #else
