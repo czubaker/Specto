@@ -161,6 +161,10 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
 
     var body: some View {
         self.accountLifecycleContent
+            // Above the pages and the player bar: where the video moves between them.
+            .overlay {
+                YouTubeWatchSurfaceFlightOverlay()
+            }
             .task {
                 NowPlayingManager.shared.configure(playerService: self.playerService)
             }

@@ -29,6 +29,10 @@ final class YouTubeWatchWebView {
     private(set) var webView: WKWebView?
     weak var webKitManager: WebKitManager?
     private weak var currentContainer: PlatformView?
+    #if os(macOS)
+        /// The video on its way between the watch page and the player bar's slot.
+        private var flight: YouTubeWatchSurfaceFlight?
+    #endif
     private var usesCookieFreeDataStore: Bool?
     var currentVideoId: String?
     var coordinator: Coordinator?
@@ -139,8 +143,39 @@ final class YouTubeWatchWebView {
     ) {
         guard let webView else { return }
         #if os(macOS)
+            // The video is on its way here already; it lands when the move ends.
+            if let flight, flight.destination === container {
+                return
+            }
+            // Another container asks for it mid-move: it goes there now.
+            let abandonedFlight = self.flight
+            self.flight = nil
             let previousSize = webView.frame.size
             let isMoving = webView.superview !== container
+            let departure = (webView.superview as? YouTubeWatchContainerView).flatMap(\.departure)
+            if isMoving, abandonedFlight == nil, let departure,
+               let destination = container as? YouTubeWatchContainerView,
+               expectedVideoId == nil || expectedVideoId == selectedVideoId,
+               let flight = YouTubeWatchSurfaceFlight.start(
+                   surface: webView,
+                   from: departure,
+                   to: destination,
+                   landed: { [weak self, weak destination] in
+                       guard let self, let destination, self.flight?.destination === destination else { return }
+                       let flight = self.flight
+                       self.flight = nil
+                       self.ensureInHierarchy(container: destination)
+                       flight?.finish()
+                   }
+               )
+            {
+                // Between the page and the player bar's slot, the video moves across
+                // instead of appearing in the other place (ADR-0073).
+                self.flight = flight
+                self.currentContainer = container
+                return
+            }
+            defer { abandonedFlight?.finish() }
         #endif
         guard YouTubeWatchSurfaceAttachment.claim(
             surface: webView,
