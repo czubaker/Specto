@@ -530,7 +530,7 @@ struct PlayerOverlay: View {
                 buffered: self.controller.engine == .own ? self.own.bufferedUntil : 0,
                 chapters: self.player.chapters,
                 segments: self.sponsorBlock.segments,
-                isExpanded: self.showsControls,
+                isExpanded: true,
                 scrubPosition: self.$scrubPosition
             ) { target in
                 self.player.seek(to: target)
