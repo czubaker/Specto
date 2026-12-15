@@ -1133,7 +1133,9 @@
 "Takes effect with the next video you open." = "从你打开的下一个视频开始生效。";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "使用 YouTube 的嵌入式播放器，占用内存更少，启动更快。部分视频会改用完整的 YouTube 页面播放。";
 "Channel Filters" = "频道过滤条件";
+"Categories on Home" = "首页的类别";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "在提供会员资格的频道上，可以只显示会员视频，或只显示公开视频。再次选择该过滤条件即可查看全部视频。";
+"Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "点按某个类别，即可在推荐内容的位置查看该类别的视频；点按“全部”可恢复推荐内容。可在“设置” › “YouTube” › “首页”中更改顺序，或将每个类别显示为一排视频。在触控板上双指开合可更改卡片大小。";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "在 iPhone 上播放";
@@ -1186,6 +1188,7 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "拖动以更改顺序。关闭某一部分即可将其从首页移除。";
 "Categories as Buttons" = "以按钮显示类别";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "YouTube 推荐的类别会变成一排按钮，轻点即可显示该类别的视频。否则每个类别显示为一排视频。";
+"Use the arrows to change the order, and turn a part off to leave it out of Home. As buttons, the categories sit right above the recommendations, and a click shows that category’s videos. Otherwise each category is a row of videos." = "使用箭头更改顺序，关闭某一部分即可将其从首页移除。作为按钮时，类别位于推荐内容正上方，点按即可显示该类别的视频。否则每个类别显示为一排视频。";
 "YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube 未提供此视频可在 Apple Watch 上播放的流。请改为在 iPhone 上播放。";
 "Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch 充电时无法通过扬声器播放。请连接蓝牙耳机，或将其从充电器上取下。";
 "No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "未选择音频输出。请连接蓝牙耳机，或在 Apple Watch 询问时选择一个输出设备。";

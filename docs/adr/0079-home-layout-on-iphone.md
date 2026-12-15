@@ -6,6 +6,10 @@ Accepted on 2026-12-10. Built for a real iPhone and installed there; the screens
 seen by me, in a simulator or on the device. The number follows the Mac repository's ADRs (which
 reach 0072) so the two sets cannot collide.
 
+[ADR-0081](0081-one-home-and-the-edge-to-edge-video.md) changes the default order, where the buttons
+sit, what a picked category replaces and how the picked button looks, and brings this Home to the
+Mac.
+
 ## Context
 
 Home on the phone drew what the shared `YouTubeHomeViewModel` publishes in the Mac's order:

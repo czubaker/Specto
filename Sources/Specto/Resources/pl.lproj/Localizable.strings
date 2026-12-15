@@ -1135,7 +1135,9 @@
 "Takes effect with the next video you open." = "Działa od następnego filmu, który otworzysz.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Używa osadzonego odtwarzacza YouTube, który potrzebuje mniej pamięci i szybciej startuje. Niektóre filmy wracają do pełnej strony YouTube.";
 "Channel Filters" = "Filtry kanału";
+"Categories on Home" = "Kategorie na ekranie Początek";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Na kanale, który oferuje wspieranie, pokaż tylko wideo dla wspierających albo tylko publiczne. Wybierz filtr ponownie, aby zobaczyć wszystkie.";
+"Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Kliknij kategorię, aby zobaczyć jej filmy w miejscu rekomendacji, a Wszystkie, aby je przywrócić. W Ustawieniach › YouTube › Początek zmienisz kolejność lub pokażesz każdą kategorię jako rząd filmów. Zsuń lub rozsuń palce na gładziku, aby zmienić rozmiar kart.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Odtwórz na iPhonie";
@@ -1188,6 +1190,7 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "Przeciągnij, aby zmienić kolejność. Wyłącz część, aby usunąć ją z ekranu Początek.";
 "Categories as Buttons" = "Kategorie jako przyciski";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "Kategorie proponowane przez YouTube stają się rzędem przycisków, a stuknięcie pokazuje filmy z danej kategorii. W przeciwnym razie każda kategoria jest rzędem filmów.";
+"Use the arrows to change the order, and turn a part off to leave it out of Home. As buttons, the categories sit right above the recommendations, and a click shows that category’s videos. Otherwise each category is a row of videos." = "Zmieniaj kolejność strzałkami i wyłącz część, aby usunąć ją z ekranu Początek. Jako przyciski kategorie znajdują się tuż nad rekomendacjami, a kliknięcie pokazuje filmy z danej kategorii. W przeciwnym razie każda kategoria jest rzędem filmów.";
 "YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube nie udostępnia strumienia tego filmu, który Apple Watch mógłby odtworzyć. Odtwórz go zamiast tego na iPhonie.";
 "Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch nie może odtwarzać dźwięku przez swój głośnik podczas ładowania. Podłącz słuchawki Bluetooth albo zdejmij zegarek z ładowarki.";
 "No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "Nie wybrano wyjścia audio. Podłącz słuchawki Bluetooth albo wybierz wyjście, gdy Apple Watch o to zapyta.";

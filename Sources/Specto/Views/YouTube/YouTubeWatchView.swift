@@ -1603,11 +1603,33 @@ private extension YouTubeWatchView {
         }
     }
 
+    /// The player's page has not shown this video's media yet.
+    private var coversLoadingPage: Bool {
+        self.youtubePlayer.isPlaybackLoading
+            && self.youtubePlayer.duration == 0
+            && !self.youtubePlayer.isShowingAd
+    }
+
     /// The playing video, 16:9.
     var liveSurface: some View {
         YouTubeWatchSurfaceView()
             .accessibilityIdentifier(AccessibilityID.YouTubeContent.watchSurface)
             .aspectRatio(16 / 9, contentMode: .fit)
+            .overlay {
+                // The page is white until YouTube's own has drawn: about two
+                // seconds of white across the window when a video opens. Black
+                // stands over it until the player first reports its media.
+                // Never over an advertisement, and the player's own wait ends
+                // (`playbackLoadingTimeout`) if the page never gets there, so
+                // a message from YouTube in its place is not hidden for good.
+                if self.coversLoadingPage {
+                    Color.black
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                        .transition(.opacity)
+                }
+            }
+            .animation(.easeOut(duration: 0.2), value: self.coversLoadingPage)
             .overlay {
                 YouTubeAutoplayCountdownOverlay()
             }

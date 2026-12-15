@@ -297,6 +297,8 @@ final class AppRouter {
     /// Pushes a page onto the selected tab. From a video's page (its channel, a commenter)
     /// the video is put away first, as the page would otherwise open underneath it.
     func open(_ route: MobileRoute) {
+        // A finger resting on a card through a pinch that zooms the grid ends as a tap.
+        guard !YouTubeGridZoomPinchTaps.shared.swallowsTap else { return }
         self.minimizeWatchPage()
         self.paths[self.selectedTab, default: []].append(route)
     }
@@ -309,6 +311,9 @@ final class AppRouter {
     /// the app they picked it in: the music player's in YouTube Music, the video's in YouTube.
     func open(video: YouTubeVideo, fromMiniPlayer: Bool = false, followsPlayer: Bool = false) {
         if !fromMiniPlayer, !followsPlayer {
+            // A finger resting on a card through a pinch that zooms the grid ends as a tap:
+            // the pinch's own, which opens nothing (`YouTubeGridZoomPinchTaps`).
+            guard !YouTubeGridZoomPinchTaps.shared.swallowsTap else { return }
             let choice = PlayerPageChoice.shared
             if self.isWatchPagePresented, let shown = self.watchedVideo {
                 // Picked on the page of another video (its Up Next): the page stays the kind

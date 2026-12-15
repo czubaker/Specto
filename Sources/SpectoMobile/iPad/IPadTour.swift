@@ -17,7 +17,7 @@ enum IPadTourCatalog {
         [
             TourStep(
                 anchor: .sourceSwitch,
-                symbol: "arrow.left.arrow.right",
+                symbol: AppSource.switchSymbol,
                 title: String(localized: "Two Apps in One"),
                 message: String(localized: "This button switches between YouTube Music and YouTube. Each keeps its own pages and player."),
                 shortcutTitle: String(localized: "Shortcut"),
@@ -303,7 +303,7 @@ private struct IPadTourWelcome: View {
     private var sources: some View {
         HStack(spacing: 12) {
             self.sourceTile(symbol: "music.note", title: String(localized: "YouTube Music"))
-            Image(systemName: "arrow.left.arrow.right")
+            Image(systemName: AppSource.switchSymbol)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .symbolEffect(.pulse, options: .repeating, isActive: !self.reduceMotion)

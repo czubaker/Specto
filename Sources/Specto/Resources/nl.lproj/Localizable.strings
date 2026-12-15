@@ -1135,7 +1135,9 @@
 "Takes effect with the next video you open." = "Geldt vanaf de volgende video die je opent.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Gebruikt de ingesloten speler van YouTube, die minder geheugen nodig heeft en sneller start. Sommige video’s vallen terug op de volledige YouTube-pagina.";
 "Channel Filters" = "Kanaalfilters";
+"Categories on Home" = "Categorieën op Start";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Op een kanaal met lidmaatschappen toon je alleen de video’s voor leden, of alleen de openbare. Kies het filter opnieuw om ze allemaal te zien.";
+"Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Klik op een categorie om de video’s ervan te zien in plaats van de aanbevelingen, en op Alle om ze terug te halen. In Instellingen › YouTube › Start wijzig je de volgorde of toon je elke categorie als een rij video’s. Knijp op het trackpad om de grootte van de kaarten te wijzigen.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Speel af op iPhone";
@@ -1188,6 +1190,7 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "Sleep om de volgorde te wijzigen. Zet een onderdeel uit om het uit Start weg te laten.";
 "Categories as Buttons" = "Categorieën als knoppen";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "De categorieën die YouTube voorstelt worden een rij knoppen, en een tik toont de video's van die categorie. Anders is elke categorie een rij video's.";
+"Use the arrows to change the order, and turn a part off to leave it out of Home. As buttons, the categories sit right above the recommendations, and a click shows that category’s videos. Otherwise each category is a row of videos." = "Wijzig de volgorde met de pijlen en zet een onderdeel uit om het uit Start weg te laten. Als knoppen staan de categorieën direct boven de aanbevelingen, en een klik toont de video’s van die categorie. Anders is elke categorie een rij video’s.";
 "YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube biedt geen stream van deze video aan die Apple Watch kan afspelen. Speel hem in plaats daarvan af op je iPhone.";
 "Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch kan tijdens het opladen niet via de eigen luidspreker afspelen. Verbind een Bluetooth-koptelefoon of haal hem van de lader.";
 "No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "Er is geen audio-uitvoer gekozen. Verbind een Bluetooth-koptelefoon of kies een uitvoer wanneer Apple Watch erom vraagt.";

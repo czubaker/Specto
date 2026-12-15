@@ -1135,7 +1135,9 @@
 "Takes effect with the next video you open." = "Dziejničaje z nastupnaha videa, jakoje vy adkryjecie.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Vykarystoŭvaje ŭbudavany prajhravalnik YouTube, jakomu patrebna mienš pamiaci i jaki zapuskajecca chutčej. Niekatoryja videa adkryvajucca na poŭnaj staroncy YouTube.";
 "Channel Filters" = "Filtry kanała";
+"Categories on Home" = "Katehoryi na «Hałoŭnaj»";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Na kanale sa sponsarstvam pakazvajcie tolki videa dla sponsaraŭ abo tolki ahulnadastupnyja. Kab ubačyć usie, vybierycie filtr jašče raz.";
+"Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Pstryknicie katehoryju, kab ubačyć jaje videa na miescy rekamiendacyj, i «Usie», kab viarnuć ich. U naładach › YouTube › Hałoŭnaja možna źmianić paradak abo pakazać kožnuju katehoryju radam videa. Źviadzicie abo raźviadzicie palcy na trekpadzie, kab źmianić pamier kartak.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Prajhrać na iPhone";
@@ -1188,6 +1190,7 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "Pieraciahvajcie, kab źmianić paradak. Vyklučycie častku, kab prybrać jaje z «Hałoŭnaj».";
 "Categories as Buttons" = "Katehoryi knopkami";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "Katehoryi, jakija prapanuje YouTube, stanoviacca radam knopak, i dotyk pakazvaje videa hetaj katehoryi. Inakš kožnaja katehoryja — heta rad videa.";
+"Use the arrows to change the order, and turn a part off to leave it out of Home. As buttons, the categories sit right above the recommendations, and a click shows that category’s videos. Otherwise each category is a row of videos." = "Mianiajcie paradak strełkami i vyklučycie častku, kab prybrać jaje z «Hałoŭnaj». Jak knopki, katehoryi stajać adrazu nad rekamiendacyjami, i pstryčka pakazvaje videa hetaj katehoryi. Inakš kožnaja katehoryja — heta rad videa.";
 "YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube nie daje takoha patoku hetaha videa, jaki moža prajhrać Apple Watch. Prajhrajcie jaho na iPhone.";
 "Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch nie moža prajhravać praz svoj dynamik, pakul zaradžajecca. Padklučycie navušniki Bluetooth abo źnimicie hadzińnik z zaradki.";
 "No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "Aŭdyjavychad nie vybrany. Padklučycie navušniki Bluetooth abo vybierycie vychad, kali Apple Watch spytaje.";

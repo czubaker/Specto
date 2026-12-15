@@ -122740,6 +122740,124 @@
         }
       }
     },
+    "Categories on Home": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفئات في الرئيسية"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катэгорыі на «Галоўнай»"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katehoryi na «Hałoŭnaj»"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorie na Domů"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorien auf der Startseite"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categorías en Inicio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catégories de l’Accueil"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategori di Beranda"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categorie nella Home"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームのカテゴリ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈의 카테고리"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categorieën op Start"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorie na ekranie Początek"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categorias em Início"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorier på Hem"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana Sayfa’daki Kategoriler"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Категорії на «Головній»"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首页的类别"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首頁的類別"
+          }
+        }
+      }
+    },
     "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all.": {
       "localizations": {
         "ar": {
@@ -122854,6 +122972,124 @@
           "stringUnit": {
             "state": "translated",
             "value": "在提供會員資格的頻道上，可以只顯示會員影片，或只顯示公開影片。再次選擇該篩選條件即可查看所有影片。"
+          }
+        }
+      }
+    },
+    "Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انقر على فئة لعرض فيديوهاتها مكان التوصيات، وعلى «الكل» لإعادتها. من الإعدادات › YouTube › الرئيسية يمكنك تغيير الترتيب أو عرض كل فئة كصف من الفيديوهات. قرّب إصبعين أو باعدهما على لوحة التعقب لتغيير حجم البطاقات."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пстрыкніце катэгорыю, каб убачыць яе відэа на месцы рэкамендацый, і «Усе», каб вярнуць іх. У наладах › YouTube › Галоўная можна змяніць парадак або паказаць кожную катэгорыю радам відэа. Звядзіце або развядзіце пальцы на трэкпадзе, каб змяніць памер картак."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pstryknicie katehoryju, kab ubačyć jaje videa na miescy rekamiendacyj, i «Usie», kab viarnuć ich. U naładach › YouTube › Hałoŭnaja možna źmianić paradak abo pakazać kožnuju katehoryju radam videa. Źviadzicie abo raźviadzicie palcy na trekpadzie, kab źmianić pamier kartak."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kliknutím na kategorii zobrazíte její videa místo doporučení, tlačítkem Vše je vrátíte. V Nastavení › YouTube › Domů změníte pořadí nebo zobrazíte každou kategorii jako řadu videí. Velikost karet změníte sevřením nebo roztažením prstů na trackpadu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicke auf eine Kategorie, um ihre Videos anstelle der Empfehlungen zu sehen, und auf „Alle“, um sie zurückzuholen. Unter Einstellungen › YouTube › Startseite änderst du die Reihenfolge oder zeigst jede Kategorie als Reihe von Videos. Ziehe auf dem Trackpad zwei Finger zusammen oder auseinander, um die Größe der Karten zu ändern."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz clic en una categoría para ver sus vídeos en lugar de las recomendaciones, y en Todo para recuperarlas. En Ajustes › YouTube › Inicio cambias el orden o muestras cada categoría como una fila de vídeos. Pellizca en el trackpad para cambiar el tamaño de las tarjetas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur une catégorie pour voir ses vidéos à la place des recommandations, et sur Tout pour les retrouver. Dans Réglages › YouTube › Accueil, changez l’ordre ou affichez chaque catégorie comme une rangée de vidéos. Pincez sur le trackpad pour changer la taille des cartes."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klik kategori untuk melihat videonya di tempat rekomendasi, dan Semua untuk mengembalikannya. Di Pengaturan › YouTube › Beranda, ubah urutan atau tampilkan setiap kategori sebagai sebaris video. Cubit di trackpad untuk mengubah ukuran kartu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai clic su una categoria per vederne i video al posto dei consigli, e su Tutti per riaverli. In Impostazioni › YouTube › Home cambi l’ordine o mostri ogni categoria come una fila di video. Pizzica sul trackpad per cambiare la dimensione delle schede."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カテゴリをクリックすると、おすすめの代わりにそのカテゴリの動画が表示されます。「すべて」で元に戻ります。「設定」›「YouTube」›「ホーム」で順序を変更したり、カテゴリごとに動画の列として表示したりできます。トラックパッドでピンチすると、カードの大きさが変わります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카테고리를 클릭하면 추천 대신 해당 카테고리의 동영상이 표시되고, 전체를 클릭하면 추천으로 돌아갑니다. 설정 › YouTube › 홈에서 순서를 바꾸거나 카테고리마다 동영상 줄로 표시할 수 있습니다. 트랙패드에서 두 손가락을 오므리거나 펼쳐 카드 크기를 바꿉니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klik op een categorie om de video’s ervan te zien in plaats van de aanbevelingen, en op Alle om ze terug te halen. In Instellingen › YouTube › Start wijzig je de volgorde of toon je elke categorie als een rij video’s. Knijp op het trackpad om de grootte van de kaarten te wijzigen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kliknij kategorię, aby zobaczyć jej filmy w miejscu rekomendacji, a Wszystkie, aby je przywrócić. W Ustawieniach › YouTube › Początek zmienisz kolejność lub pokażesz każdą kategorię jako rząd filmów. Zsuń lub rozsuń palce na gładziku, aby zmienić rozmiar kart."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clique numa categoria para ver os vídeos dela no lugar das recomendações, e em Tudo para as recuperar. Em Ajustes › YouTube › Início, altere a ordem ou mostre cada categoria como uma fila de vídeos. Junte ou afaste dois dedos no trackpad para alterar o tamanho dos cartões."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicka på en kategori för att se dess videor i stället för rekommendationerna, och på Alla för att få tillbaka dem. Under Inställningar › YouTube › Hem ändrar du ordningen eller visar varje kategori som en rad med videor. Nyp på styrplattan för att ändra kortens storlek."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir kategoriye tıklayarak videolarını önerilerin yerinde görün; Tümü önerileri geri getirir. Ayarlar › YouTube › Ana Sayfa’da sırayı değiştirebilir veya her kategoriyi bir video sırası olarak gösterebilirsiniz. Kartların boyutunu değiştirmek için izleme dörtgeninde iki parmağınızı kıstırın veya açın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Клацніть категорію, щоб побачити її відео на місці рекомендацій, і «Усі», щоб повернути їх. У параметрах › YouTube › Головна можна змінити порядок або показати кожну категорію рядом відео. Зведіть або розведіть пальці на трекпеді, щоб змінити розмір карток."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点按某个类别，即可在推荐内容的位置查看该类别的视频；点按“全部”可恢复推荐内容。可在“设置” › “YouTube” › “首页”中更改顺序，或将每个类别显示为一排视频。在触控板上双指开合可更改卡片大小。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按一下某個類別，即可在推薦內容的位置查看該類別的影片；按一下「全部」可恢復推薦內容。可在「設定」›「YouTube」›「首頁」中更改順序，或將每個類別顯示為一排影片。在觸控式軌跡板上兩指撥動可更改卡片大小。"
           }
         }
       }
@@ -128873,6 +129109,124 @@
           "stringUnit": {
             "state": "translated",
             "value": "YouTube 推薦的類別會變成一排按鈕，點一下即可顯示該類別的影片。否則每個類別會顯示為一排影片。"
+          }
+        }
+      }
+    },
+    "Use the arrows to change the order, and turn a part off to leave it out of Home. As buttons, the categories sit right above the recommendations, and a click shows that category’s videos. Otherwise each category is a row of videos.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدم الأسهم لتغيير الترتيب، وأوقف جزءًا لاستبعاده من الرئيسية. كأزرار، تقع الفئات فوق التوصيات مباشرةً، والنقر على زر يعرض فيديوهات تلك الفئة. وإلا فكل فئة صف من الفيديوهات."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мяняйце парадак стрэлкамі і выключыце частку, каб прыбраць яе з «Галоўнай». Як кнопкі, катэгорыі стаяць адразу над рэкамендацыямі, і пстрычка паказвае відэа гэтай катэгорыі. Інакш кожная катэгорыя — гэта рад відэа."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mianiajcie paradak strełkami i vyklučycie častku, kab prybrać jaje z «Hałoŭnaj». Jak knopki, katehoryi stajać adrazu nad rekamiendacyjami, i pstryčka pakazvaje videa hetaj katehoryi. Inakš kožnaja katehoryja — heta rad videa."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pořadí změníte šipkami a vypnutím část z Domů vynecháte. Jako tlačítka jsou kategorie hned nad doporučeními a kliknutí ukáže videa dané kategorie. Jinak je každá kategorie řadou videí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändere die Reihenfolge mit den Pfeilen und schalte einen Teil aus, um ihn von der Startseite zu nehmen. Als Tasten stehen die Kategorien direkt über den Empfehlungen, und ein Klick zeigt die Videos dieser Kategorie. Sonst ist jede Kategorie eine Reihe von Videos."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa las flechas para cambiar el orden y desactiva una parte para quitarla de Inicio. Como botones, las categorías quedan justo encima de las recomendaciones, y un clic muestra los vídeos de esa categoría. Si no, cada categoría es una fila de vídeos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilisez les flèches pour changer l’ordre et désactivez une partie pour la retirer de l’Accueil. En boutons, les catégories se placent juste au-dessus des recommandations, et un clic affiche les vidéos de cette catégorie. Sinon, chaque catégorie est une rangée de vidéos."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gunakan panah untuk mengubah urutan, dan matikan satu bagian untuk menghilangkannya dari Beranda. Sebagai tombol, kategori berada tepat di atas rekomendasi, dan klik menampilkan video kategori itu. Jika tidak, setiap kategori adalah sebaris video."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa le frecce per cambiare l’ordine e disattiva una parte per toglierla dalla Home. Come pulsanti, le categorie stanno subito sopra i consigli, e un clic mostra i video di quella categoria. Altrimenti ogni categoria è una fila di video."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "矢印で順序を変更します。オフにした項目はホームに表示されません。ボタンにすると、カテゴリはおすすめのすぐ上に並び、クリックするとそのカテゴリの動画が表示されます。オフの場合、カテゴリごとに動画の列が表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화살표로 순서를 변경하고, 항목을 끄면 홈에서 빠집니다. 버튼으로 표시하면 카테고리가 추천 바로 위에 놓이고, 클릭하면 해당 카테고리의 동영상이 표시됩니다. 끄면 카테고리마다 동영상 줄로 표시됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijzig de volgorde met de pijlen en zet een onderdeel uit om het uit Start weg te laten. Als knoppen staan de categorieën direct boven de aanbevelingen, en een klik toont de video’s van die categorie. Anders is elke categorie een rij video’s."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmieniaj kolejność strzałkami i wyłącz część, aby usunąć ją z ekranu Początek. Jako przyciski kategorie znajdują się tuż nad rekomendacjami, a kliknięcie pokazuje filmy z danej kategorii. W przeciwnym razie każda kategoria jest rzędem filmów."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use as setas para alterar a ordem e desative uma parte para a retirar de Início. Como botões, as categorias ficam logo acima das recomendações, e um clique mostra os vídeos dessa categoria. Caso contrário, cada categoria é uma fila de vídeos."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändra ordningen med pilarna och stäng av en del för att ta bort den från Hem. Som knappar ligger kategorierna precis ovanför rekommendationerna, och ett klick visar videorna i den kategorin. Annars är varje kategori en rad med videor."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sırayı oklarla değiştirin ve bir bölümü Ana Sayfa’dan çıkarmak için kapatın. Düğme olarak kategoriler önerilerin hemen üstünde durur ve tıklamak o kategorinin videolarını gösterir. Aksi halde her kategori bir video sırasıdır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Змінюйте порядок стрілками й вимкніть частину, щоб прибрати її з «Головної». Як кнопки, категорії стоять одразу над рекомендаціями, і клацання показує відео цієї категорії. Інакше кожна категорія — це ряд відео."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用箭头更改顺序，关闭某一部分即可将其从首页移除。作为按钮时，类别位于推荐内容正上方，点按即可显示该类别的视频。否则每个类别显示为一排视频。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用箭頭更改順序，關閉某個部分即可將其從首頁移除。作為按鈕時，類別位於推薦內容正上方，按一下即可顯示該類別的影片。否則每個類別會顯示為一排影片。"
           }
         }
       }

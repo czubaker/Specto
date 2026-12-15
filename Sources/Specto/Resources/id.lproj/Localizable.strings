@@ -1135,7 +1135,9 @@
 "Takes effect with the next video you open." = "Berlaku untuk video berikutnya yang Anda buka.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Menggunakan pemutar sematan YouTube, yang memerlukan lebih sedikit memori dan mulai lebih cepat. Beberapa video kembali ke halaman YouTube lengkap.";
 "Channel Filters" = "Filter Saluran";
+"Categories on Home" = "Kategori di Beranda";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Di saluran dengan keanggotaan, tampilkan hanya videonya untuk anggota, atau hanya yang publik. Pilih filter itu lagi untuk melihat semuanya.";
+"Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Klik kategori untuk melihat videonya di tempat rekomendasi, dan Semua untuk mengembalikannya. Di Pengaturan › YouTube › Beranda, ubah urutan atau tampilkan setiap kategori sebagai sebaris video. Cubit di trackpad untuk mengubah ukuran kartu.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Putar di iPhone";
@@ -1188,6 +1190,7 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "Seret untuk mengubah urutan. Matikan satu bagian untuk menghilangkannya dari Beranda.";
 "Categories as Buttons" = "Kategori sebagai Tombol";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "Kategori yang disarankan YouTube menjadi sebaris tombol, dan ketukan menampilkan video kategori itu. Jika tidak, setiap kategori adalah sebaris video.";
+"Use the arrows to change the order, and turn a part off to leave it out of Home. As buttons, the categories sit right above the recommendations, and a click shows that category’s videos. Otherwise each category is a row of videos." = "Gunakan panah untuk mengubah urutan, dan matikan satu bagian untuk menghilangkannya dari Beranda. Sebagai tombol, kategori berada tepat di atas rekomendasi, dan klik menampilkan video kategori itu. Jika tidak, setiap kategori adalah sebaris video.";
 "YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube tidak menyediakan stream video ini yang dapat diputar Apple Watch. Putar di iPhone saja.";
 "Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch tidak dapat memutar melalui speakernya saat sedang diisi daya. Sambungkan headphone Bluetooth, atau lepaskan dari pengisi daya.";
 "No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "Tidak ada output audio yang dipilih. Sambungkan headphone Bluetooth, atau pilih output saat Apple Watch memintanya.";

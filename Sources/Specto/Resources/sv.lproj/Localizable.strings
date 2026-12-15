@@ -1135,7 +1135,9 @@
 "Takes effect with the next video you open." = "Gäller från nästa video du öppnar.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Använder YouTubes inbäddade spelare, som behöver mindre minne och startar snabbare. Vissa videor faller tillbaka på den fullständiga YouTube-sidan.";
 "Channel Filters" = "Kanalfilter";
+"Categories on Home" = "Kategorier på Hem";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "På en kanal med medlemskap visar du bara dess videor för medlemmar, eller bara de offentliga. Välj filtret igen för att se alla.";
+"Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Klicka på en kategori för att se dess videor i stället för rekommendationerna, och på Alla för att få tillbaka dem. Under Inställningar › YouTube › Hem ändrar du ordningen eller visar varje kategori som en rad med videor. Nyp på styrplattan för att ändra kortens storlek.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Spela upp på iPhone";
@@ -1188,6 +1190,7 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "Dra för att ändra ordningen. Stäng av en del för att ta bort den från Hem.";
 "Categories as Buttons" = "Kategorier som knappar";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "Kategorierna som YouTube föreslår blir en rad knappar, och ett tryck visar videorna i den kategorin. Annars är varje kategori en rad med videor.";
+"Use the arrows to change the order, and turn a part off to leave it out of Home. As buttons, the categories sit right above the recommendations, and a click shows that category’s videos. Otherwise each category is a row of videos." = "Ändra ordningen med pilarna och stäng av en del för att ta bort den från Hem. Som knappar ligger kategorierna precis ovanför rekommendationerna, och ett klick visar videorna i den kategorin. Annars är varje kategori en rad med videor.";
 "YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube erbjuder ingen ström av den här videon som Apple Watch kan spela upp. Spela upp den på din iPhone i stället.";
 "Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch kan inte spela upp via sin högtalare medan den laddas. Anslut Bluetooth-hörlurar eller ta bort den från laddaren.";
 "No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "Ingen ljudutgång har valts. Anslut Bluetooth-hörlurar eller välj en utgång när Apple Watch frågar.";

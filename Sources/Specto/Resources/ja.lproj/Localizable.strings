@@ -1130,7 +1130,9 @@
 "Takes effect with the next video you open." = "次に開く動画から適用されます。";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "YouTubeの埋め込みプレーヤーを使います。メモリの使用量が少なく、再生の開始も速くなります。一部の動画は通常のYouTubeページで再生されます。";
 "Channel Filters" = "チャンネルのフィルタ";
+"Categories on Home" = "ホームのカテゴリ";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "メンバーシップのあるチャンネルでは、メンバー限定のビデオだけ、または公開ビデオだけを表示できます。すべて表示するには、もう一度フィルタを選びます。";
+"Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "カテゴリをクリックすると、おすすめの代わりにそのカテゴリの動画が表示されます。「すべて」で元に戻ります。「設定」›「YouTube」›「ホーム」で順序を変更したり、カテゴリごとに動画の列として表示したりできます。トラックパッドでピンチすると、カードの大きさが変わります。";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "iPhone で再生";
@@ -1183,6 +1185,7 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "ドラッグして順序を変更します。オフにした項目はホームに表示されません。";
 "Categories as Buttons" = "カテゴリをボタンで表示";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "YouTubeが提案するカテゴリがボタンの列になり、タップするとそのカテゴリの動画が表示されます。オフの場合、カテゴリごとに動画の列が表示されます。";
+"Use the arrows to change the order, and turn a part off to leave it out of Home. As buttons, the categories sit right above the recommendations, and a click shows that category’s videos. Otherwise each category is a row of videos." = "矢印で順序を変更します。オフにした項目はホームに表示されません。ボタンにすると、カテゴリはおすすめのすぐ上に並び、クリックするとそのカテゴリの動画が表示されます。オフの場合、カテゴリごとに動画の列が表示されます。";
 "YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube はこの動画を Apple Watch で再生できる形式で提供していません。代わりに iPhone で再生してください。";
 "Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "充電中の Apple Watch は内蔵スピーカーで再生できません。Bluetooth ヘッドフォンを接続するか、充電器から外してください。";
 "No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "オーディオ出力が選択されていません。Bluetooth ヘッドフォンを接続するか、Apple Watch に尋ねられたときに出力先を選んでください。";

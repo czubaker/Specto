@@ -153,7 +153,11 @@ final class MobileSettings {
     }
 
     static let defaultDockItemNames = ["subscriptions", "watchLater"]
-    static let defaultHomePartNames = ["categories", "continueWatching", "recommendations"]
+    /// Continue Watching, the categories, the recommendations (`HomePart.standardOrder`). Until
+    /// 1.10.0 the categories came first. Only an order somebody chose is stored (nothing is
+    /// written until Settings changes it), so a device that never stored one takes the new
+    /// order, and a stored one stays as it is.
+    static let defaultHomePartNames = HomePart.standardOrder.map(\.rawValue)
 
     /// Paid reads, the channel's own plugs, and "like and subscribe" reminders.
     static let defaultSponsorBlockCategories: Set<SponsorBlockSegment.Category> = [.sponsor, .selfPromotion, .interaction]

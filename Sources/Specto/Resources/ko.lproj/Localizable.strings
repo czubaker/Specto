@@ -1135,7 +1135,9 @@
 "Takes effect with the next video you open." = "다음에 여는 비디오부터 적용됩니다.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "YouTube의 임베드 플레이어를 사용하여 메모리를 덜 쓰고 더 빨리 시작합니다. 일부 비디오는 전체 YouTube 페이지에서 재생됩니다.";
 "Channel Filters" = "채널 필터";
+"Categories on Home" = "홈의 카테고리";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "멤버십이 있는 채널에서는 회원 전용 동영상만 또는 공개 동영상만 표시할 수 있습니다. 모두 보려면 필터를 다시 선택하세요.";
+"Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "카테고리를 클릭하면 추천 대신 해당 카테고리의 동영상이 표시되고, 전체를 클릭하면 추천으로 돌아갑니다. 설정 › YouTube › 홈에서 순서를 바꾸거나 카테고리마다 동영상 줄로 표시할 수 있습니다. 트랙패드에서 두 손가락을 오므리거나 펼쳐 카드 크기를 바꿉니다.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "iPhone에서 재생";
@@ -1188,6 +1190,7 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "드래그하여 순서를 변경하세요. 항목을 끄면 홈에서 빠집니다.";
 "Categories as Buttons" = "카테고리를 버튼으로 표시";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "YouTube가 제안하는 카테고리가 버튼 줄로 표시되고, 탭하면 해당 카테고리의 동영상이 표시됩니다. 끄면 카테고리마다 동영상 줄로 표시됩니다.";
+"Use the arrows to change the order, and turn a part off to leave it out of Home. As buttons, the categories sit right above the recommendations, and a click shows that category’s videos. Otherwise each category is a row of videos." = "화살표로 순서를 변경하고, 항목을 끄면 홈에서 빠집니다. 버튼으로 표시하면 카테고리가 추천 바로 위에 놓이고, 클릭하면 해당 카테고리의 동영상이 표시됩니다. 끄면 카테고리마다 동영상 줄로 표시됩니다.";
 "YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube에서 Apple Watch가 재생할 수 있는 이 동영상의 스트림을 제공하지 않습니다. 대신 iPhone에서 재생하세요.";
 "Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch는 충전 중에는 내장 스피커로 재생할 수 없습니다. Bluetooth 헤드폰을 연결하거나 충전기에서 분리하세요.";
 "No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "오디오 출력이 선택되지 않았습니다. Bluetooth 헤드폰을 연결하거나 Apple Watch에서 물어볼 때 출력을 선택하세요.";

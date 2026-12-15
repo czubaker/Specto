@@ -1135,7 +1135,9 @@
 "Takes effect with the next video you open." = "Дзейнічае з наступнага відэа, якое вы адкрыеце.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Выкарыстоўвае ўбудаваны прайгравальнік YouTube, якому патрэбна менш памяці і які запускаецца хутчэй. Некаторыя відэа адкрываюцца на поўнай старонцы YouTube.";
 "Channel Filters" = "Фільтры канала";
+"Categories on Home" = "Катэгорыі на «Галоўнай»";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "На канале са спонсарствам паказвайце толькі відэа для спонсараў або толькі агульнадаступныя. Каб убачыць усе, выберыце фільтр яшчэ раз.";
+"Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Пстрыкніце катэгорыю, каб убачыць яе відэа на месцы рэкамендацый, і «Усе», каб вярнуць іх. У наладах › YouTube › Галоўная можна змяніць парадак або паказаць кожную катэгорыю радам відэа. Звядзіце або развядзіце пальцы на трэкпадзе, каб змяніць памер картак.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Прайграць на iPhone";
@@ -1188,6 +1190,7 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "Перацягвайце, каб змяніць парадак. Выключыце частку, каб прыбраць яе з «Галоўнай».";
 "Categories as Buttons" = "Катэгорыі кнопкамі";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "Катэгорыі, якія прапануе YouTube, становяцца радам кнопак, і дотык паказвае відэа гэтай катэгорыі. Інакш кожная катэгорыя — гэта рад відэа.";
+"Use the arrows to change the order, and turn a part off to leave it out of Home. As buttons, the categories sit right above the recommendations, and a click shows that category’s videos. Otherwise each category is a row of videos." = "Мяняйце парадак стрэлкамі і выключыце частку, каб прыбраць яе з «Галоўнай». Як кнопкі, катэгорыі стаяць адразу над рэкамендацыямі, і пстрычка паказвае відэа гэтай катэгорыі. Інакш кожная катэгорыя — гэта рад відэа.";
 "YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube не дае такога патоку гэтага відэа, які можа прайграць Apple Watch. Прайграйце яго на iPhone.";
 "Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch не можа прайграваць праз свой дынамік, пакуль зараджаецца. Падключыце навушнікі Bluetooth або зніміце гадзіннік з зарадкі.";
 "No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "Аўдыявыхад не выбраны. Падключыце навушнікі Bluetooth або выберыце выхад, калі Apple Watch спытае.";

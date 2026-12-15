@@ -239,6 +239,8 @@ LOOSE: list[Loose] = [
     Loose(f"{SERVICES}/ShareService.swift", (IOS,)),
     # The sleep timer's choices and the lines of a song's lyrics, drawn as on the Mac.
     Loose("Sources/Specto/Views/SharedViews/SleepTimerMenu.swift", (IOS,)),
+    # The chip of a row to pick one thing from: Home's categories, a music search's kinds.
+    Loose("Sources/Specto/Views/SharedViews/ChoiceChip.swift", (IOS,)),
     Loose("Sources/Specto/Views/SyncedLyricsDisplayView.swift", (IOS,)),
     Loose(f"{SERVICES}/YouTubeChannelPlaybackPreferences.swift", (IOS,)),
     # YouTube Music's pages of shelves, on the Mac's own models (Sources/SpectoMobile/Music/

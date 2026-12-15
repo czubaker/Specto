@@ -163,8 +163,16 @@ final class YouTubeHomeViewModel {
     let client: any YouTubeClientProtocol
     private let logger = DiagnosticsLogger.api
 
-    init(client: any YouTubeClientProtocol) {
+    /// Whether a load fetches the first topics' rails with the feed. A Home that offers the
+    /// categories as buttons says no: a category's videos are asked for when it is picked
+    /// (`HomeTopics`), which saves the launch two requests, and the six more the rows would
+    /// ask for as they scroll in. The topics all stay queued, so rows turned on later in
+    /// Settings load them on demand, and a Home with nothing else still falls back to them.
+    private let loadsTopicRailsUpFront: @MainActor () -> Bool
+
+    init(client: any YouTubeClientProtocol, loadsTopicRailsUpFront: @escaping @MainActor () -> Bool = { true }) {
         self.client = client
+        self.loadsTopicRailsUpFront = loadsTopicRailsUpFront
     }
 
     /// Loads the home feed once and keeps it. Safe to call repeatedly: SwiftUI
@@ -269,7 +277,7 @@ final class YouTubeHomeViewModel {
 
             let cappedChips = Array(bundle.chips.prefix(Self.topicRailCap))
             self.topicChips = cappedChips
-            let initialChips = Array(cappedChips.prefix(Self.initialTopicRailBatchSize))
+            let initialChips = self.loadsTopicRailsUpFront() ? Array(cappedChips.prefix(Self.initialTopicRailBatchSize)) : []
             self.pendingTopicChips = Array(cappedChips.dropFirst(initialChips.count))
             self.pendingTopicChipsForceRefresh = forceRefresh && !self.pendingTopicChips.isEmpty
 
@@ -964,6 +972,13 @@ final class YouTubeHomeViewModel {
         self.lastDismissal = self.dismissals.dismiss(action, for: video, videos: &videos, sections: &sections)
         self.videos = videos
         self.sections = sections
+    }
+
+    /// A list the model doesn't hold (a picked category's videos, `HomeTopics`)
+    /// without the cards sent away here, so "Not interested" works there too
+    /// and a dismissed card can't come back through a category.
+    func withoutDismissed(_ videos: [YouTubeVideo]) -> [YouTubeVideo] {
+        videos.filter { !self.dismissals.isDismissed($0) }
     }
 
     /// Reverses the most recent dismissal and puts its cards back where they

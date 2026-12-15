@@ -26,6 +26,10 @@ enum TourAnchor: String, CaseIterable, Sendable {
     /// The filter chip beside a channel tab's sorts (Members only, Public),
     /// there only on a channel with memberships.
     case channelFilters
+    /// The category buttons right above Home's recommendations in YouTube,
+    /// there only while Home has recommendations and the categories are
+    /// buttons (ADR-0081).
+    case homeCategories
 }
 
 // MARK: - TourStep
@@ -116,6 +120,18 @@ enum TourCatalog {
                 // 1.7.0: the video shrinks into the bar (ADR-0073). 1.8.0: no
                 // buttons over it; Close Video is a player bar item.
                 revision: "1.8.0"
+            ),
+            // Shows on a YouTube Home that has the category buttons: one with
+            // recommendations, so not the Guest's, and not with the categories
+            // set to rows in Settings.
+            TourStep(
+                anchor: .homeCategories,
+                symbol: "square.grid.2x2",
+                title: String(localized: "Categories on Home"),
+                message: String(localized: "Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards."),
+                // 1.10.0: Home opens on the recommendations, with the
+                // categories as a row of buttons above them (ADR-0081).
+                revision: "1.10.0"
             ),
             // Shows only to the Guest, the first time History has something
             // in it; for a Google account it stays waiting for the control.

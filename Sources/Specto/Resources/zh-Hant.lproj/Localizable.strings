@@ -1133,7 +1133,9 @@
 "Takes effect with the next video you open." = "從你打開的下一部影片開始生效。";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "使用 YouTube 的嵌入式播放器，佔用記憶體更少，啟動更快。部分影片會改用完整的 YouTube 頁面播放。";
 "Channel Filters" = "頻道篩選條件";
+"Categories on Home" = "首頁的類別";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "在提供會員資格的頻道上，可以只顯示會員影片，或只顯示公開影片。再次選擇該篩選條件即可查看所有影片。";
+"Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "按一下某個類別，即可在推薦內容的位置查看該類別的影片；按一下「全部」可恢復推薦內容。可在「設定」›「YouTube」›「首頁」中更改順序，或將每個類別顯示為一排影片。在觸控式軌跡板上兩指撥動可更改卡片大小。";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "在 iPhone 上播放";
@@ -1186,6 +1188,7 @@
 "Drag to change the order. Turn a part off to leave it out of Home." = "拖移以更改順序。關閉某個部分即可將其從首頁移除。";
 "Categories as Buttons" = "以按鈕顯示類別";
 "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "YouTube 推薦的類別會變成一排按鈕，點一下即可顯示該類別的影片。否則每個類別會顯示為一排影片。";
+"Use the arrows to change the order, and turn a part off to leave it out of Home. As buttons, the categories sit right above the recommendations, and a click shows that category’s videos. Otherwise each category is a row of videos." = "使用箭頭更改順序，關閉某個部分即可將其從首頁移除。作為按鈕時，類別位於推薦內容正上方，按一下即可顯示該類別的影片。否則每個類別會顯示為一排影片。";
 "YouTube offers no stream of this video that Apple Watch can play. Play it on your iPhone instead." = "YouTube 未提供此影片可在 Apple Watch 上播放的串流。請改為在 iPhone 上播放。";
 "Apple Watch can't play through its speaker while it's charging. Connect Bluetooth headphones, or take it off the charger." = "Apple Watch 充電時無法透過揚聲器播放。請連接藍牙耳機，或將其從充電器上取下。";
 "No audio output was chosen. Connect Bluetooth headphones, or pick an output when Apple Watch asks." = "未選擇音訊輸出。請連接藍牙耳機，或在 Apple Watch 詢問時選擇輸出裝置。";

@@ -253,7 +253,13 @@ struct AppTourTests {
         #expect(plan.pending == [
             TourEntry(anchor: .sourceSwitch, changedIn: "1.10.0"),
             TourEntry(anchor: .playerBar, changedIn: "1.10.0"),
+            TourEntry(anchor: .homeCategories, changedIn: "1.10.0"),
         ])
+        // Home's category buttons say how to get the recommendations back,
+        // and where the old rows are.
+        let categories = TourCatalog.step(for: .homeCategories)
+        #expect(categories?.message.contains("All to bring them back") == true)
+        #expect(categories?.message.contains("Settings › YouTube › Home") == true)
         // The step points at the button with the button's own symbol.
         #expect(TourCatalog.step(for: .sourceSwitch)?.symbol == AppSource.switchSymbol)
         let playerBar = TourCatalog.step(for: .playerBar)
@@ -267,6 +273,7 @@ struct AppTourTests {
         #expect(fromOlder.pending == [
             TourEntry(anchor: .sourceSwitch, changedIn: "1.10.0"),
             TourEntry(anchor: .playerBar, changedIn: "1.10.0"),
+            TourEntry(anchor: .homeCategories, changedIn: "1.10.0"),
             TourEntry(anchor: .channelFilters, changedIn: "1.8.1"),
         ])
     }
@@ -354,6 +361,7 @@ struct AppTourTests {
         let stored = TourProgressStore(defaults: self.defaults).pending.map(\.anchor)
         #expect(Set(stored) == [
             .sourceSwitch, .accountMenu, .playerBar, .playerBarVideo, .guestHistory, .guestNotifications, .channelFilters,
+            .homeCategories,
         ])
 
         tour.mount(.playerBar)
