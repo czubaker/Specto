@@ -92,3 +92,13 @@ new **Close Video** item (`YouTubePlayerBarItem.closeVideo`, in Panels and Windo
 standard layout) stops it. Close Video shows wherever the video plays except its own watch page,
 where leaving the page is how a video stops or shrinks. It can also sit in the video settings
 menu. The slot's tour step gained a line about adding it, with revision 1.8.0.
+
+## Update (1.11.0): the move between the page and the bar
+
+The video now moves between the watch page and the bar's slot, both ways, instead of appearing in the other place: one short move of 0.38 s, the iPad's length, the video playing as it goes (the user's answer, "Да, страница и бар", 2026-12-14). The pop-out window and full view are unchanged.
+
+- **It flies in an overlay at the root of the main window** (`YouTubeWatchSurfaceFlightOverlay`, on `MainWindow`'s body), which SwiftUI draws above the pages and the bar. Three things that don't work were tried first, on 2026-12-15: scaling the arriving slot (the bar's glass clips it), an AppKit view added on the window's content view (it draws under SwiftUI's own layers), and a Core Animation transform on that view's layer (dropped at once on a layer AppKit manages).
+- **The web view keeps its size on the way.** Its host in the overlay (`YouTubeWatchSurfaceFlightHost`) keeps its bounds at the size the video left with, so AppKit scales the video to each frame and WebKit lays nothing out until it lands; then the container takes it at its own size, with the redraw cover as before. Coming out of the bar, the small picture is scaled up for the move and is soft until it lands.
+- **The display link drives it**, one step a frame, and stops the frame it lands; nothing runs with no move in flight. Measured in a debug build on a 60 Hz display: the step itself takes under 0.1 ms, frames 16.7 ms apart, at most one dropped frame per move.
+- **Only between the page and the bar, in the main window** (`YouTubeWatchContainerView.movesBetween`): one page's bar to the next page's, or one watch page to another, still shows the video in place, and a window without the overlay (the pop-out) never moves it. With Reduce Motion the video shows in its new place at once.
+- **A claim for another container mid-move wins**: the video goes there at once and the overlay is cleared. If the overlay's host hasn't shown within 250 ms, the video lands without moving.

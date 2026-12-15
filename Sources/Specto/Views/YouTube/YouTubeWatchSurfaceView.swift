@@ -200,6 +200,32 @@ final class YouTubeWatchContainerView: NSView {
         }
     }
 
+    // MARK: Page and Bar Move
+
+    /// Where the video was, in the window, as it leaves this container.
+    struct Departure {
+        let frameInWindow: CGRect
+        let window: NSWindow
+        let isPlayerBarSlot: Bool
+    }
+
+    /// This container on screen, for the container the video moves to next.
+    var departure: Departure? {
+        guard let window = self.window, self.bounds.width > 1, self.bounds.height > 1 else { return nil }
+        return Departure(
+            frameInWindow: self.convert(self.bounds, to: nil),
+            window: window,
+            isPlayerBarSlot: self.isPlayerBarSlot
+        )
+    }
+
+    /// Whether the video moves across from one container to the other: between the watch page
+    /// and the bar's slot, either way. One page's bar to the next page's, or one watch page to
+    /// another, shows it in place, as before.
+    static func movesBetween(fromPlayerBarSlot: Bool, toPlayerBarSlot: Bool) -> Bool {
+        fromPlayerBarSlot != toPlayerBarSlot
+    }
+
     // MARK: Redraw Cover
 
     /// Covers the video when it moves in from a container of a very different
