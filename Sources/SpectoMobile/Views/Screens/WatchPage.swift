@@ -226,6 +226,39 @@ final class WatchPageDrag {
             self.isArriving = false
             return
         }
+        let wait = Self.arrivalWait
+        guard wait > .zero else {
+            self.rise()
+            return
+        }
+        Task {
+            try? await Task.sleep(for: wait)
+            guard !self.isLanding else {
+                self.isArriving = false
+                return
+            }
+            self.rise()
+        }
+    }
+
+    /// How long the page stands on the mini player's picture, drawn, before it grows. In a wide
+    /// iPad window the page's content is first drawn in the update that shows it, and growing
+    /// begun in that same update left it nothing to grow from: the page was there whole at once
+    /// (seen slowed on an iPad, 2026-12-14). Two frames there; none elsewhere, as before.
+    /// `-SpectoArrivalWait <milliseconds>` (DEBUG) sets it, 0 for none.
+    private static var arrivalWait: Duration {
+        #if DEBUG
+            if let asked = UserDefaults.standard.string(forKey: "SpectoArrivalWait"), let milliseconds = Double(asked) {
+                return .milliseconds(max(0, milliseconds))
+            }
+        #endif
+        return PlayerBarPlace.shared.hasPlayerBar ? .milliseconds(34) : .zero
+    }
+
+    private func rise() {
+        #if DEBUG
+            IPadPlayerBarDebugLaunch.note("page rises: progress \(self.progress)")
+        #endif
         // No bounce: past its place the video would be wider than the screen.
         withAnimation(Self.slowedForCheck(.smooth(duration: 0.38 * Self.checkSlowdown))) {
             self.progress = 0

@@ -1042,6 +1042,7 @@ Debug builds read these launch arguments (`MobileDebugLaunch`), for runs where n
 | `-SpectoPlayPause <seconds>[,<seconds>…]` | Presses the player bar's Play/Pause at each of those times (iPad, wide window). |
 | `-SpectoLiveTrace <seconds>` | Follows a live stream in the log, a line a second: the player that has it, the bar's position and length, the own player's place in the stream. That long after the video starts it does what a tap on the bar's Live does, and follows for twenty seconds more. A live stream plays at once and goes into the account's watch history: it needs the user's OK. |
 | `-SpectoSlowPage <times>` | Runs the video page's way up from the player bar, and its way down into it, that many times slower, after a still moment at the start (a fifth of a second for each time). For screenshots of the way, with `-SpectoPutAway` and `-SpectoReturnToPage`. |
+| `-SpectoArrivalWait <milliseconds>` | How long the video's page stands on the player bar's picture, drawn, before it grows from it. 0 is none, as on the iPhone; a wide iPad window waits two frames without the argument. |
 | `-SpectoReturnToPage <seconds>` | Takes the video back to its page, as a tap on the player bar's video does. |
 | `-SpectoCustomizePlayerBar YES` | Opens Customize Player Bar at launch, with no video needed (iPad, wide window). |
 | `-SpectoCustomizeTabs YES` | Opens it on its Tabs page instead. |
