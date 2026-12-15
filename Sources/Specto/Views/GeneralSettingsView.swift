@@ -12,6 +12,12 @@ struct GeneralSettingsView: View {
     /// The updater service for managing app updates.
     var updaterService: UpdaterService
 
+    /// One setting does both: Specto's own language, and the language YouTube and YouTube
+    /// Music answer in.
+    private static var contentLanguageDescription: String {
+        String(localized: "The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results.")
+    }
+
     var body: some View {
         @Bindable var updater = self.updaterService
 
@@ -110,9 +116,13 @@ struct GeneralSettingsView: View {
                         Text(language.displayName).tag(language)
                     }
                 }
-                .help(String(localized: "Choose the language for content and search results from YouTube Music"))
+                .help(Self.contentLanguageDescription)
             } header: {
                 Text(String(localized: "Language"))
+            } footer: {
+                Text(Self.contentLanguageDescription)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
 
             // MARK: - Storage Section

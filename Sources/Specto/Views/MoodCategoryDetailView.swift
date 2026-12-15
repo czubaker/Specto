@@ -14,7 +14,7 @@ struct MoodCategoryDetailView: View {
         Group {
             switch self.viewModel.loadingState {
             case .idle, .loading:
-                LoadingView("Loading \(self.viewModel.category.title)...")
+                LoadingView(String(localized: "Loading \(self.viewModel.category.title)..."))
             case .loaded, .loadingMore:
                 self.contentView
             case let .error(error):

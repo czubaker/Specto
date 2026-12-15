@@ -227,7 +227,7 @@ final class NotificationService {
 
         let content = UNMutableNotificationContent()
         content.title = track.title
-        content.body = track.artistsDisplay.isEmpty ? "Unknown Artist" : track.artistsDisplay
+        content.body = track.artistsDisplay.isEmpty ? String(localized: "Unknown Artist") : track.artistsDisplay
         content.sound = nil // Silent notification
 
         let request = UNNotificationRequest(

@@ -1113,7 +1113,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         let owner = self.playerService.currentAccountMutationOwner
 
         SongActionsHelper.presentCreatePlaylistDialog(
-            informativeText: "Create a new playlist.",
+            informativeText: String(localized: "Create a new playlist."),
             request: SongActionsHelper.PlaylistCreationRequest(
                 client: self.client,
                 videoIds: [],
