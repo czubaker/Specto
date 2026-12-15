@@ -3,6 +3,7 @@ import SwiftUI
 /// Settings view for general app preferences.
 struct GeneralSettingsView: View {
     @Environment(AuthService.self) private var authService
+    @Environment(GoogleProfileManager.self) private var profileManager: GoogleProfileManager?
     @State private var settings = SettingsManager.shared
     @State private var cacheSize: String = .init(localized: "Calculating...")
     @State private var isClearing = false
@@ -30,12 +31,9 @@ struct GeneralSettingsView: View {
                     Spacer()
                     if self.authService.state.isLoggedIn {
                         Button(String(localized: "Sign Out")) {
-                            Task {
-                                if await self.authService.signOut() == false {
-                                    self.signOutFailurePresented = true
-                                }
-                            }
+                            self.startSignOut()
                         }
+                        .disabled(self.profileManager?.isBusy == true)
                     }
                 }
                 .padding(.vertical, 4)
@@ -214,9 +212,7 @@ struct GeneralSettingsView: View {
             isPresented: self.$signOutFailurePresented
         ) {
             Button(String(localized: "Retry")) {
-                Task {
-                    self.signOutFailurePresented = await self.authService.signOut() == false
-                }
+                self.startSignOut()
             }
             Button(String(localized: "OK"), role: .cancel) {}
         } message: {
@@ -241,6 +237,25 @@ struct GeneralSettingsView: View {
             self.settings.defaultLaunchPage == .lastUsed ? .lastUsed : .home
         } set: { page in
             self.settings.defaultLaunchPage = page
+        }
+    }
+
+    /// Signs out as the account menu's Sign Out does: the account leaves this Mac, and another
+    /// one saved here signs in afterwards (ADR-0070). A failure to remove the saved sign-in
+    /// offers Retry.
+    private func startSignOut() {
+        Task { @MainActor in
+            let didSignOut: Bool
+            if let profileManager = self.profileManager {
+                // Busy with another switch: its own end says how it went.
+                guard !profileManager.isBusy else { return }
+                didSignOut = await profileManager.signOutActiveProfile()
+            } else {
+                didSignOut = await self.authService.signOut()
+            }
+            if !didSignOut {
+                self.signOutFailurePresented = true
+            }
         }
     }
 

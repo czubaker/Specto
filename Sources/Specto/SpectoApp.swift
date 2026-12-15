@@ -53,6 +53,9 @@ struct SpectoApp: App {
     /// Current navigation selection for the YouTube (video) experience.
     @State private var youtubeNavigationSelection: YouTubeNavigationItem? = SettingsManager.shared.launchYouTubeNavigationItem
 
+    /// The video's volume before the Playback menu's Mute silenced it.
+    @State private var videoVolumeBeforeMute: Double?
+
     /// Monotonic command request consumed by `MainWindow` to refresh the page on screen.
     @State private var homeRefreshRequestID = 0
 
@@ -409,6 +412,8 @@ struct SpectoApp: App {
                 .environment(\.locale, self.settings.contentLanguage.locale)
                 .environment(self.authService)
                 .environment(self.accountService)
+                // Sign Out in Settings hands over to the next saved account.
+                .environment(self.profileManager)
                 .environment(self.updaterService)
                 .environment(self.scrobblingCoordinator)
                 .environment(self.equalizerService)
@@ -473,26 +478,39 @@ struct SpectoApp: App {
 
                 Divider()
 
-                // Volume Up - ⌘↑
+                // Volume Up - ⌘↑. Like Play/Pause, Next and Previous, the volume
+                // commands go to the video while a video is what plays.
                 Button(String(localized: "Volume Up")) {
-                    Task {
-                        await self.playerService.setVolume(min(1.0, self.playerService.volume + 0.1))
+                    if self.playbackArbiter.routesMediaKeysToVideo {
+                        self.changeVideoVolume(by: 0.1)
+                    } else {
+                        Task {
+                            await self.playerService.setVolume(min(1.0, self.playerService.volume + 0.1))
+                        }
                     }
                 }
                 .keyboardShortcut(self.playbackShortcut(.upArrow, modifiers: .command))
 
                 // Volume Down - ⌘↓
                 Button(String(localized: "Volume Down")) {
-                    Task {
-                        await self.playerService.setVolume(max(0.0, self.playerService.volume - 0.1))
+                    if self.playbackArbiter.routesMediaKeysToVideo {
+                        self.changeVideoVolume(by: -0.1)
+                    } else {
+                        Task {
+                            await self.playerService.setVolume(max(0.0, self.playerService.volume - 0.1))
+                        }
                     }
                 }
                 .keyboardShortcut(self.playbackShortcut(.downArrow, modifiers: .command))
 
                 // Mute
-                Button(self.playerService.isMuted ? "Unmute" : "Mute") {
-                    Task {
-                        await self.playerService.toggleMute()
+                Button(self.activePlayerIsMuted ? "Unmute" : "Mute") {
+                    if self.playbackArbiter.routesMediaKeysToVideo {
+                        self.toggleVideoMute()
+                    } else {
+                        Task {
+                            await self.playerService.toggleMute()
+                        }
                     }
                 }
 
@@ -599,6 +617,11 @@ struct SpectoApp: App {
                 // Search - ⌘F
                 Button(String(localized: "Search")) {
                     if self.settings.appSource == .video {
+                        // On Search already: back to its field from a page opened
+                        // from the results, as in YouTube Music.
+                        if self.youtubeNavigationSelection == .search {
+                            YouTubePageRefresh.shared.store?.navigationPath = []
+                        }
                         self.youtubeNavigationSelection = .search
                         Task { @MainActor in
                             try? await Task.sleep(for: .milliseconds(100))
@@ -616,6 +639,9 @@ struct SpectoApp: App {
                         self.showCommandBar = true
                     }
                     .keyboardShortcut("k", modifiers: .command)
+                    // It answers about YouTube Music, for an account: the main
+                    // window opens it nowhere else (`supportsCommandBarUI`).
+                    .disabled(self.settings.appSource != .music || !self.authService.hasPersonalAccount)
                 }
 
                 Divider()
@@ -708,6 +734,32 @@ struct SpectoApp: App {
             if self.playerService.consumeMiniPlayerMainWindowRestoreRequest() {
                 self.showMainWindow()
             }
+        }
+    }
+
+    /// Whether the player the volume commands go to is silent.
+    private var activePlayerIsMuted: Bool {
+        self.playbackArbiter.routesMediaKeysToVideo ? self.youtubePlayerService.volume == 0 : self.playerService.isMuted
+    }
+
+    private func changeVideoVolume(by step: Double) {
+        let level = VideoVolumeCommand.level(self.youtubePlayerService.volume, changedBy: step)
+        if level > 0 {
+            self.videoVolumeBeforeMute = nil
+        }
+        self.youtubePlayerService.volume = level
+    }
+
+    /// Mute for the video: silent, and back to the level it had. The video player has no mute
+    /// of its own; its bar's slider at zero reads as muted here too.
+    private func toggleVideoMute() {
+        let player = self.youtubePlayerService
+        if player.volume > 0 {
+            self.videoVolumeBeforeMute = player.volume
+            player.volume = 0
+        } else {
+            player.volume = VideoVolumeCommand.levelAfterUnmute(before: self.videoVolumeBeforeMute)
+            self.videoVolumeBeforeMute = nil
         }
     }
 
