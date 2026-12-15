@@ -24,10 +24,21 @@ struct AppTourTests {
         TourStep(anchor: anchor, symbol: "circle", title: "Title", message: "Message", revision: revision)
     }
 
+    /// The catalog before 1.11.0, when the channel filters' chips took the glass look.
+    private static var catalogBefore1110: [TourStep] {
+        TourCatalog.steps.map { step in
+            var step = step
+            if step.anchor == .channelFilters {
+                step.revision = "1.8.1"
+            }
+            return step
+        }
+    }
+
     /// The catalog as 1.4.0 and 1.5.0 shipped it: the account menu's step at
     /// 1.4.0, before Move Library moved it to 1.6.0.
     private static var catalogBefore160: [TourStep] {
-        TourCatalog.steps.map { step in
+        catalogBefore1110.map { step in
             var step = step
             if step.anchor == .accountMenu {
                 step.revision = "1.4.0"
@@ -42,7 +53,7 @@ struct AppTourTests {
     /// Save to Playlist, and its video slot at 1.7.0, before Close Video
     /// moved it to 1.8.0.
     private static var catalogBefore180: [TourStep] {
-        TourCatalog.steps.map { step in
+        catalogBefore1110.map { step in
             var step = step
             switch step.anchor {
             case .accountMenu: step.revision = "1.6.0"
@@ -61,7 +72,7 @@ struct AppTourTests {
     /// source switch's and the tabs' unchanged, before the two arrows and the
     /// pages YouTube's tabs keep.
     private static var catalogBefore1100: [TourStep] {
-        TourCatalog.steps.map { step in
+        catalogBefore1110.map { step in
             var step = step
             switch step.anchor {
             case .playerBar: step.revision = "1.8.0"
@@ -231,7 +242,7 @@ struct AppTourTests {
         let plan = TourPlanner.plan(
             current: "1.8.1",
             history: .init(lastVersion: "1.8.0"),
-            steps: TourCatalog.steps
+            steps: Self.catalogBefore1110
         )
         #expect(!plan.showsWelcome)
         #expect(plan.pending == [TourEntry(anchor: .channelFilters, changedIn: "1.8.1")])
@@ -239,7 +250,7 @@ struct AppTourTests {
         #expect(TourCatalog.step(for: .channelFilters)?.message.contains("Pick the filter again") == true)
 
         // A later minor release still owes it to someone on 1.8.0.
-        let later = TourPlanner.plan(current: "1.9.0", history: .init(lastVersion: "1.8.0"), steps: TourCatalog.steps)
+        let later = TourPlanner.plan(current: "1.9.0", history: .init(lastVersion: "1.8.0"), steps: Self.catalogBefore1110)
         #expect(later.pending == [TourEntry(anchor: .channelFilters, changedIn: "1.8.1")])
     }
 
@@ -248,7 +259,7 @@ struct AppTourTests {
         let plan = TourPlanner.plan(
             current: "1.10.0",
             history: .init(lastVersion: "1.9.0"),
-            steps: TourCatalog.steps
+            steps: Self.catalogBefore1110
         )
         #expect(!plan.showsWelcome)
         #expect(plan.pending == [
@@ -276,7 +287,7 @@ struct AppTourTests {
         #expect(playerBar?.message.contains("Save to Playlist starts with Watch Later") == true)
 
         // Someone on 1.8.0 sees both once, with the channel filters.
-        let fromOlder = TourPlanner.plan(current: "1.10.0", history: .init(lastVersion: "1.8.0"), steps: TourCatalog.steps)
+        let fromOlder = TourPlanner.plan(current: "1.10.0", history: .init(lastVersion: "1.8.0"), steps: Self.catalogBefore1110)
         #expect(fromOlder.pending == [
             TourEntry(anchor: .sourceSwitch, changedIn: "1.10.0"),
             TourEntry(anchor: .tabs, changedIn: "1.10.0"),
@@ -284,6 +295,17 @@ struct AppTourTests {
             TourEntry(anchor: .homeCategories, changedIn: "1.10.0"),
             TourEntry(anchor: .channelFilters, changedIn: "1.8.1"),
         ])
+    }
+
+    @Test("An update from 1.10.0 shows the channel filters' chips again, in their glass look")
+    func updateFrom1100ShowsChannelFilters() {
+        let plan = TourPlanner.plan(
+            current: "1.11.0",
+            history: .init(lastVersion: "1.10.0"),
+            steps: TourCatalog.steps
+        )
+        #expect(!plan.showsWelcome)
+        #expect(plan.pending == [TourEntry(anchor: .channelFilters, changedIn: "1.11.0")])
     }
 
     @Test("An update from 1.3.2 shows the new account menu and the Guest's History")

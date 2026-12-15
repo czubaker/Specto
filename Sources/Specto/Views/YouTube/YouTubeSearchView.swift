@@ -150,8 +150,9 @@ struct YouTubeSearchView: View {
                 }
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 16)
+        .padding(.horizontal, DetailContentLayout.horizontalInset)
+        // The gap under the toolbar of Home, Subscriptions and History.
+        .padding(.top, 20)
         .padding(.bottom, 12)
     }
 
@@ -206,7 +207,7 @@ struct YouTubeSearchView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, DetailContentLayout.horizontalInset)
                 .padding(.bottom, 20)
             }
             .accessibilityIdentifier(AccessibilityID.YouTubeContent.searchHistory)
@@ -328,15 +329,16 @@ struct YouTubeSearchView: View {
                         }
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, DetailContentLayout.horizontalInset)
             .padding(.bottom, 20)
         }
         .accessibilityIdentifier(AccessibilityID.YouTubeContent.searchResults)
     }
 
+    /// A section of the results, headed as Home's and Subscriptions' sections are.
     private func sectionHeader(_ title: String) -> some View {
         Text(title)
-            .font(.title3.bold())
+            .font(.title2.weight(.semibold))
             .padding(.top, 8)
     }
 }

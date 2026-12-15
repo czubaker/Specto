@@ -130,8 +130,8 @@ final class SettingsManager {
 
         var displayName: String {
             switch self {
-            case .skipForwardBackward: "Skip Forward/Backward"
-            case .nextPreviousTrack: "Next/Previous Track"
+            case .skipForwardBackward: String(localized: "Skip Forward/Backward")
+            case .nextPreviousTrack: String(localized: "Next/Previous Track")
             }
         }
     }
@@ -151,10 +151,10 @@ final class SettingsManager {
 
         var displayName: String {
             switch self {
-            case .auto: "Auto"
-            case .low: "Low"
-            case .normal: "Normal"
-            case .high: "High"
+            case .auto: String(localized: "Auto")
+            case .low: String(localized: "Low")
+            case .normal: String(localized: "Normal")
+            case .high: String(localized: "High")
             }
         }
     }

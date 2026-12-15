@@ -123,21 +123,21 @@ struct QueueFooterActions: View {
         let owner = self.playerService.currentAccountMutationOwner
 
         let alert = NSAlert()
-        alert.messageText = "Save Queue to Playlist"
-        alert.informativeText = "Create a private playlist with all \(songs.count) songs from your queue."
+        alert.messageText = String(localized: "Save Queue to Playlist")
+        alert.informativeText = String(localized: "Create a private playlist with every song in your queue.")
         alert.alertStyle = .informational
-        alert.addButton(withTitle: "Save")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: String(localized: "Save"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
 
         let titleField = NSTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
-        titleField.placeholderString = "Playlist name"
+        titleField.placeholderString = String(localized: "Playlist name")
         alert.accessoryView = titleField
 
         let handleResponse: (NSApplication.ModalResponse) -> Void = { response in
             guard response == .alertFirstButtonReturn else { return }
             let title = titleField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !title.isEmpty else {
-                self.presentSaveQueueErrorAlert(message: "Playlist name is required.")
+                self.presentSaveQueueErrorAlert(message: String(localized: "Playlist name is required."))
                 return
             }
             Task {
@@ -177,25 +177,25 @@ struct QueueFooterActions: View {
             self.presentSaveQueueSuccessAlert(title: title, songCount: songs.count)
         } catch {
             DiagnosticsLogger.ui.error("Failed to save queue as playlist: \(error.localizedDescription)")
-            self.presentSaveQueueErrorAlert(message: "Unable to save queue as playlist. Please try again.")
+            self.presentSaveQueueErrorAlert(message: String(localized: "Unable to save queue as playlist. Please try again."))
         }
     }
 
-    private func presentSaveQueueSuccessAlert(title: String, songCount: Int) {
+    private func presentSaveQueueSuccessAlert(title: String, songCount _: Int) {
         let alert = NSAlert()
-        alert.messageText = "Playlist Saved"
-        alert.informativeText = "\"\(title)\" was created with \(songCount) songs."
+        alert.messageText = String(localized: "Playlist Saved")
+        alert.informativeText = String(localized: "“\(title)” was created.")
         alert.alertStyle = .informational
-        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: String(localized: "OK"))
         alert.runModal()
     }
 
     private func presentSaveQueueErrorAlert(message: String) {
         let alert = NSAlert()
-        alert.messageText = "Save Failed"
+        alert.messageText = String(localized: "Save Failed")
         alert.informativeText = message
         alert.alertStyle = .warning
-        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: String(localized: "OK"))
         alert.runModal()
     }
 }

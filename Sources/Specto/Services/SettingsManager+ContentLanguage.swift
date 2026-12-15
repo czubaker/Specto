@@ -3,7 +3,8 @@ import Foundation
 // MARK: - Content Language
 
 extension SettingsManager {
-    /// Available language options for app UI localization.
+    /// The languages of the Content Language setting. One choice sets both Specto's own
+    /// language and the language YouTube and YouTube Music answer in (`hl`).
     enum ContentLanguage: String, CaseIterable, Identifiable {
         case system
         case arabic

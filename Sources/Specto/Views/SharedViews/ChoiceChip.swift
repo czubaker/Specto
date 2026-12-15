@@ -24,7 +24,7 @@ struct ChoiceChip: View {
         #endif
     }
 
-    private static var horizontalPadding: CGFloat {
+    static var horizontalPadding: CGFloat {
         #if os(macOS)
             14
         #else
@@ -40,23 +40,45 @@ struct ChoiceChip: View {
     }
 
     var body: some View {
-        Button(action: self.action) {
-            Text(self.title)
-                .font(.subheadline.weight(.semibold))
-                .lineLimit(1)
-                .foregroundStyle(self.isPicked ? AnyShapeStyle(.primary) : AnyShapeStyle(.primary.opacity(0.82)))
-                .padding(.horizontal, Self.horizontalPadding)
-                .frame(minHeight: Self.height)
-                .background {
-                    if self.isPicked {
-                        Capsule().fill(Self.pickedWash(self.colorScheme))
-                    }
+        Button(self.title, action: self.action)
+            .buttonStyle(.glassChip(isPicked: self.isPicked))
+            .accessibilityAddTraits(self.isPicked ? .isSelected : [])
+    }
+}
+
+// MARK: - GlassChipStyle
+
+/// The chip's look as a button style: `ChoiceChip`, the chips of a `ChipBar`, and the menus
+/// drawn as chips beside them (`chipMenuStyle`), so every chip row on the Mac and the iPad is
+/// the same glass capsule.
+struct GlassChipStyle: ButtonStyle {
+    var isPicked: Bool
+
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.semibold))
+            .lineLimit(1)
+            .foregroundStyle(self.isPicked ? AnyShapeStyle(.primary) : AnyShapeStyle(.primary.opacity(0.82)))
+            .padding(.horizontal, ChoiceChip.horizontalPadding)
+            .frame(minHeight: ChoiceChip.height)
+            .background {
+                if self.isPicked {
+                    Capsule().fill(ChoiceChip.pickedWash(self.colorScheme))
                 }
-                .compatGlass(interactive: true, in: .capsule)
-                .contentShape(.capsule)
-                .animation(.snappy(duration: 0.25), value: self.isPicked)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(self.isPicked ? .isSelected : [])
+            }
+            .compatGlass(interactive: true, in: .capsule)
+            .contentShape(.capsule)
+            .opacity(self.isEnabled ? 1 : 0.5)
+            .animation(.snappy(duration: 0.25), value: self.isPicked)
+    }
+}
+
+extension ButtonStyle where Self == GlassChipStyle {
+    /// The glass chip; `isPicked` gives it the picked chip's wash.
+    static func glassChip(isPicked: Bool) -> GlassChipStyle {
+        GlassChipStyle(isPicked: isPicked)
     }
 }

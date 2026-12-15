@@ -186,7 +186,7 @@ class QueueTableCellView: NSView {
         self.explicitBadge.layer?.cornerCurve = .continuous
         self.explicitBadge.layer?.masksToBounds = true
         self.explicitBadge.translatesAutoresizingMaskIntoConstraints = false
-        self.explicitBadge.setAccessibilityLabel("Explicit")
+        self.explicitBadge.setAccessibilityLabel(String(localized: "Explicit"))
         self.explicitBadge.alphaValue = 0
     }
 
@@ -196,7 +196,7 @@ class QueueTableCellView: NSView {
         self.likeButton.isBordered = false
         self.likeButton.setButtonType(.momentaryChange)
         self.likeButton.imagePosition = .imageOnly
-        self.likeButton.image = NSImage(systemSymbolName: "hand.thumbsup", accessibilityDescription: "Like")
+        self.likeButton.image = NSImage(systemSymbolName: "hand.thumbsup", accessibilityDescription: String(localized: "Like"))
         self.likeButton.target = self
         self.likeButton.action = #selector(self.handleLikeClick)
         self.likeButton.translatesAutoresizingMaskIntoConstraints = false

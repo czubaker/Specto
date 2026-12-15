@@ -162,8 +162,8 @@ enum TourCatalog {
                 title: String(localized: "Channel Filters"),
                 message: String(localized: "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all."),
                 // 1.8.1: the filters have their own chip; they were offered
-                // as sorts before.
-                revision: "1.8.1"
+                // as sorts before. 1.11.0: the chips take Home's glass look.
+                revision: "1.11.0"
             ),
         ]
     }

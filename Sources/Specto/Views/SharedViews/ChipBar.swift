@@ -2,10 +2,9 @@ import SwiftUI
 
 // MARK: - ChipBar
 
-/// A row of capsule chips that picks one of `options`: soft grey capsules,
-/// the selected one darker, as the pages' filter rows look (in place of a
-/// segmented control). The row scrolls sideways when the chips don't fit, and
-/// keeps the selected chip in view.
+/// A row of chips that picks one of `options`: the glass chips of Home's categories
+/// (`GlassChipStyle`), the selected one under a grey wash, in place of a segmented control.
+/// The row scrolls sideways when the chips don't fit, and keeps the selected chip in view.
 ///
 /// Each chip is a button carrying the selected trait, inside a container
 /// named `title`, so VoiceOver reads the row like a set of tabs. With
@@ -51,7 +50,7 @@ struct ChipBar<Value: Hashable>: View {
                 HStack(spacing: 8) {
                     if let leadingLabel = self.leadingLabel {
                         Text(leadingLabel)
-                            .font(.system(size: 12))
+                            .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .accessibilityHidden(true)
                     }
@@ -59,8 +58,9 @@ struct ChipBar<Value: Hashable>: View {
                         self.chip(option)
                     }
                 }
-                // Room for the keyboard focus ring around a chip.
-                .padding(.vertical, 2)
+                // Room for the glass's own shadow and the keyboard focus ring, which the
+                // scroll view would cut.
+                .padding(.vertical, 6)
             }
             .scrollIndicators(.never)
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
@@ -85,7 +85,7 @@ struct ChipBar<Value: Hashable>: View {
         return Button(self.label(option)) {
             self.select(option)
         }
-        .buttonStyle(.chip(isSelected: isSelected))
+        .buttonStyle(.glassChip(isPicked: isSelected))
         .focused(self.$focusedOption, equals: option)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .modifier(ChipIdentifier(identifier: self.chipIdentifier?(option)))
@@ -160,7 +160,7 @@ extension View {
     func chipMenuStyle(isActive: Bool = false) -> some View {
         self
             .menuStyle(.button)
-            .buttonStyle(.chip(isSelected: isActive))
+            .buttonStyle(.glassChip(isPicked: isActive))
             .menuIndicator(.hidden)
             .fixedSize()
     }

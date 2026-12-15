@@ -107,46 +107,6 @@ struct InteractiveRowStyle: ButtonStyle {
     }
 #endif
 
-// MARK: - ChipButtonStyle
-
-/// A button style for filter chips: a capsule with a light grey fill, a
-/// darker grey (not the accent) when selected, a touch darker under the
-/// pointer, and a slight shrink when pressed. ``ChipBar`` lays a row of them
-/// out; the label is plain text.
-struct ChipButtonStyle: ButtonStyle {
-    var isSelected: Bool
-
-    @State private var isHovering = false
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 12))
-            .lineLimit(1)
-            .foregroundStyle(.primary)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 5)
-            .background(Color.primary.opacity(self.fillOpacity(isPressed: configuration.isPressed)), in: .capsule)
-            .contentShape(.capsule)
-            .opacity(self.isEnabled ? 1 : 0.5)
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .animation(AppAnimation.quick, value: self.isSelected)
-            .animation(AppAnimation.quick, value: self.isHovering)
-            .animation(AppAnimation.spring, value: configuration.isPressed)
-            .onHover { hovering in
-                self.isHovering = hovering
-            }
-    }
-
-    private func fillOpacity(isPressed: Bool) -> Double {
-        let highlighted = isPressed || (self.isHovering && self.isEnabled)
-        if self.isSelected {
-            return highlighted ? 0.2 : 0.16
-        }
-        return highlighted ? 0.1 : 0.06
-    }
-}
-
 // MARK: - ThumbnailHoverLift
 
 /// Lifts a card's artwork on hover: a slight scale over a soft shadow, as
@@ -278,13 +238,6 @@ extension ButtonStyle where Self == InteractiveRowStyle {
         }
     }
 #endif
-
-extension ButtonStyle where Self == ChipButtonStyle {
-    /// Chip button style for filter chips.
-    static func chip(isSelected: Bool) -> ChipButtonStyle {
-        ChipButtonStyle(isSelected: isSelected)
-    }
-}
 
 // MARK: - Preview
 

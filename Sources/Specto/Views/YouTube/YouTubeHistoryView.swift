@@ -67,7 +67,7 @@ struct YouTubeHistoryView: View {
                         Task { await self.viewModel.refresh() }
                     }
                 }
-                .padding(.horizontal, 24)
+                .padding(.horizontal, DetailContentLayout.horizontalInset)
                 .padding(.top, 12)
             }
             LazyVGrid(columns: self.columns, spacing: 20) {

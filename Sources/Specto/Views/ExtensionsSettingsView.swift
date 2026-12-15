@@ -96,7 +96,7 @@ struct ExtensionsSettingsView: View {
             }
             .keyboardShortcut(.defaultAction)
         } message: {
-            Text("\(self.pendingChangeDescription) will take effect after restarting Specto.")
+            Text(verbatim: self.pendingChangeDescription)
         }
         .sheet(item: self.$configuringExtensionPage) { extensionPage in
             NavigationStack {
@@ -125,7 +125,7 @@ struct ExtensionsSettingsView: View {
                             try await self.manager.approveExtension(review)
                         }
                         self.permissionReview = nil
-                        self.pendingChangeDescription = "\"\(review.name)\""
+                        self.pendingChangeDescription = String(localized: "“\(review.name)” takes effect after restarting Specto.")
                         self.showRestartAlert = true
                     } catch {
                         self.permissionReview = nil
@@ -231,7 +231,7 @@ struct ExtensionsSettingsView: View {
                         await self.installer.remove(addon)
                         // One that never loaded is gone already.
                         if wasLoaded {
-                            self.pendingChangeDescription = "Removing \"\(addon.name)\""
+                            self.pendingChangeDescription = String(localized: "“\(addon.name)” is removed after restarting Specto.")
                             self.showRestartAlert = true
                         }
                     }
@@ -289,7 +289,7 @@ struct ExtensionsSettingsView: View {
                 set: { _ in
                     if ext.isEnabled {
                         self.manager.disableExtension(id: ext.id)
-                        self.pendingChangeDescription = "\"\(ext.name)\""
+                        self.pendingChangeDescription = String(localized: "“\(ext.name)” takes effect after restarting Specto.")
                         self.showRestartAlert = true
                     } else {
                         Task { @MainActor in
@@ -309,7 +309,7 @@ struct ExtensionsSettingsView: View {
 
             Button(role: .destructive) {
                 self.manager.removeExtension(id: ext.id)
-                self.pendingChangeDescription = "Removing \"\(ext.name)\""
+                self.pendingChangeDescription = String(localized: "“\(ext.name)” is removed after restarting Specto.")
                 self.showRestartAlert = true
             } label: {
                 Image(systemName: "trash")
@@ -331,8 +331,8 @@ struct ExtensionsSettingsView: View {
         DiagnosticsLogger.extensions.info("presentOpenPanel() called")
 
         let panel = NSOpenPanel()
-        panel.title = "Select Extension Folder"
-        panel.message = "Select the folder containing the extension's 'manifest.json' file."
+        panel.title = String(localized: "Select Extension Folder")
+        panel.message = String(localized: "Select the folder containing the extension’s manifest.json file.")
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false

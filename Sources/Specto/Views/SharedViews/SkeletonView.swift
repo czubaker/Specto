@@ -131,7 +131,7 @@ struct SkeletonRowView: View {
                 .frame(width: 45, height: 12)
         }
         .padding(.vertical, 8)
-        .padding(.horizontal, 24)
+        .padding(.horizontal, DetailContentLayout.horizontalInset)
     }
 }
 
