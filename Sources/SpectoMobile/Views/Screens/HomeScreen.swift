@@ -97,7 +97,7 @@ struct HomeSnapshot {
 /// All is picked again; what is above the row, and the row, stay where they are.
 private struct HomeContent: View {
     @Environment(AuthService.self) private var authService
-    /// Read so a change of text size redraws the gap above the buttons, which follows it.
+    /// The text size the captions are drawn at, which the gap above the buttons follows.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let viewModel: YouTubeHomeViewModel
@@ -209,8 +209,9 @@ private struct HomeContent: View {
     /// keeps two lines of footnote for the details (`VideoCaption`), and a card that has only its
     /// channel leaves the second one empty.
     private func railPullUp(_ videos: [YouTubeVideo]) -> CGFloat {
-        _ = self.dynamicTypeSize
-        let font = UIFont.preferredFont(forTextStyle: .footnote)
+        // At the text size the captions are drawn at, which a view above may have capped.
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(self.dynamicTypeSize))
+        let font = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits)
         return HomeLayout.pullUpOfRailAboveButtons(
             videos: videos,
             stackSpacing: Self.feedSpacing,
