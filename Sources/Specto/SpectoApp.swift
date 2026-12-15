@@ -440,7 +440,7 @@ struct SpectoApp: App {
             // (the YouTube video player when it played last, music otherwise).
             CommandMenu("Playback") {
                 // Play/Pause - Space
-                Button(self.activePlayerIsPlaying ? "Pause" : "Play") {
+                Button(self.activePlayerIsPlaying ? String(localized: "Pause") : String(localized: "Play")) {
                     self.performPlayPause()
                 }
                 .keyboardShortcut(self.playbackShortcut(.space, modifiers: []))
@@ -492,7 +492,7 @@ struct SpectoApp: App {
                 .keyboardShortcut(self.playbackShortcut(.downArrow, modifiers: .command))
 
                 // Mute
-                Button(self.activePlayerIsMuted ? "Unmute" : "Mute") {
+                Button(self.activePlayerIsMuted ? String(localized: "Unmute") : String(localized: "Mute")) {
                     if self.playbackArbiter.routesMediaKeysToVideo {
                         self.toggleVideoMute()
                     } else {
@@ -505,7 +505,7 @@ struct SpectoApp: App {
                 Divider()
 
                 // Shuffle - ⌘S
-                Button(self.playerService.shuffleEnabled ? "Shuffle Off" : "Shuffle On") {
+                Button(self.playerService.shuffleEnabled ? String(localized: "Shuffle Off") : String(localized: "Shuffle On")) {
                     self.playerService.toggleShuffle()
                 }
                 .keyboardShortcut("s", modifiers: .command)
@@ -519,7 +519,7 @@ struct SpectoApp: App {
                 Divider()
 
                 // Lyrics - ⌘L
-                Button(self.playerService.showLyrics ? "Hide Lyrics" : "Show Lyrics") {
+                Button(self.playerService.showLyrics ? String(localized: "Hide Lyrics") : String(localized: "Show Lyrics")) {
                     guard self.settings.appSource == .music else { return }
                     withAnimation(.easeInOut(duration: 0.2)) {
                         self.playerService.showLyrics.toggle()
