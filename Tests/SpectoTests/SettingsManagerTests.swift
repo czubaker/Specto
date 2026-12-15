@@ -460,35 +460,52 @@ struct SettingsManagerTests {
         #expect(AppLocalization.bundle.localizedString(forKey: "Home", value: nil, table: nil) == "홈")
     }
 
-    // MARK: - launchPage Computed Property Tests
+    // MARK: - Launch Page Tests
 
-    @Test("launchPage returns defaultLaunchPage for non-lastUsed")
-    func launchPageReturnsDefault() {
+    @Test("The app opens on the page picked in Settings, and YouTube on its Home")
+    func launchTabsFollowThePickedPage() {
         let manager = SettingsManager.shared
         let originalPage = manager.defaultLaunchPage
+        let originalMusicTab = manager.lastUsedMusicTab
+        let originalYouTubeTab = manager.lastUsedYouTubeTab
+        defer {
+            manager.defaultLaunchPage = originalPage
+            manager.lastUsedMusicTab = originalMusicTab
+            manager.lastUsedYouTubeTab = originalYouTubeTab
+        }
 
         manager.defaultLaunchPage = .explore
+        manager.lastUsedMusicTab = .charts
+        manager.lastUsedYouTubeTab = .subscriptions
 
-        #expect(manager.launchPage == .explore)
-
-        // Restore
-        manager.defaultLaunchPage = originalPage
+        #expect(manager.launchNavigationItem == .explore)
+        #expect(manager.launchYouTubeNavigationItem == .home)
     }
 
-    @Test("launchPage returns lastUsedPage when set to lastUsed")
-    func launchPageReturnsLastUsed() {
+    @Test("Last Used opens each source on the tab last on screen")
+    func lastUsedOpensTheLastTabs() {
         let manager = SettingsManager.shared
         let originalPage = manager.defaultLaunchPage
-        let originalLastUsed = manager.lastUsedPage
+        let originalMusicTab = manager.lastUsedMusicTab
+        let originalYouTubeTab = manager.lastUsedYouTubeTab
+        defer {
+            manager.defaultLaunchPage = originalPage
+            manager.lastUsedMusicTab = originalMusicTab
+            manager.lastUsedYouTubeTab = originalYouTubeTab
+        }
 
         manager.defaultLaunchPage = .lastUsed
-        manager.lastUsedPage = .charts
+        manager.lastUsedMusicTab = .history
+        manager.lastUsedYouTubeTab = .subscriptions
 
-        #expect(manager.launchPage == .charts)
+        #expect(manager.launchNavigationItem == .history)
+        #expect(manager.launchYouTubeNavigationItem == .subscriptions)
 
-        // Restore
-        manager.defaultLaunchPage = originalPage
-        manager.lastUsedPage = originalLastUsed
+        // Nothing kept yet, or Search, which is not a tab: Home.
+        manager.lastUsedMusicTab = nil
+        manager.lastUsedYouTubeTab = .search
+        #expect(manager.launchNavigationItem == .home)
+        #expect(manager.launchYouTubeNavigationItem == .home)
     }
 
     // MARK: - launchNavigationItem Tests

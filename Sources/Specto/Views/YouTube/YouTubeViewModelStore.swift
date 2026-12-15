@@ -21,6 +21,21 @@ final class YouTubeViewModelStore {
         }
     }
 
+    /// The pages left open on the tabs that aren't on screen.
+    @ObservationIgnored private(set) var tabPages = YouTubeTabPages()
+
+    /// The tab changed: keeps the pages of the one left, and shows the ones kept for the one
+    /// picked, or `restoredPath` where Search puts back the page it covered.
+    func changeTab(
+        from oldTab: YouTubeNavigationItem,
+        to newTab: YouTubeNavigationItem,
+        restoredPath: [YouTubeRoute]?,
+        playingVideoID: String?
+    ) {
+        self.tabPages.remember(self.navigationPath, for: oldTab)
+        self.navigationPath = restoredPath ?? self.tabPages.path(for: newTab, playingVideoID: playingVideoID)
+    }
+
     private(set) var home: YouTubeHomeViewModel
     private(set) var search: YouTubeSearchViewModel
     private(set) var explore: YouTubeExploreViewModel
@@ -81,6 +96,7 @@ final class YouTubeViewModelStore {
     /// Resets account-scoped state after an account switch.
     func resetForAccountChange() {
         self.navigationPath = []
+        self.tabPages.removeAll()
         YouTubeChannelSubscriptions.shared.reset()
         YouTubeVideoActions.shared.invalidateMembership()
         // Cancel outgoing in-flight work before discarding the models: their

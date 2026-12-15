@@ -1,0 +1,108 @@
+import Testing
+@testable import Specto
+
+@Suite("YouTube tab pages", .tags(.viewModel))
+@MainActor
+struct YouTubeTabPagesTests {
+    private static func watch(_ videoId: String) -> YouTubeRoute {
+        .watch(MockYouTubeClient.makeVideo(videoId: videoId))
+    }
+
+    @Test("A tab comes back with the pages it was left on")
+    func tabKeepsItsPages() {
+        var sut = YouTubeTabPages()
+        let path: [YouTubeRoute] = [.channel(channelId: "UCtest"), .playlist(playlistId: "PLtest")]
+
+        sut.remember(path, for: .subscriptions)
+
+        #expect(sut.path(for: .subscriptions, playingVideoID: nil) == path)
+        #expect(sut.path(for: .home, playingVideoID: nil).isEmpty)
+    }
+
+    @Test("A tab left on its first page comes back on it")
+    func emptyPathReplacesTheKeptOne() {
+        var sut = YouTubeTabPages()
+        sut.remember([.channel(channelId: "UCtest")], for: .home)
+
+        sut.remember([], for: .home)
+
+        #expect(sut.path(for: .home, playingVideoID: nil).isEmpty)
+    }
+
+    @Test("A video's page comes back only while its video is the one playing")
+    func videoPageNeedsItsVideoPlaying() {
+        var sut = YouTubeTabPages()
+        let path = [Self.watch("first"), .channel(channelId: "UCtest"), Self.watch("second")]
+        sut.remember(path, for: .home)
+
+        #expect(sut.path(for: .home, playingVideoID: "second") == [.channel(channelId: "UCtest"), Self.watch("second")])
+        #expect(sut.path(for: .home, playingVideoID: "first") == [Self.watch("first"), .channel(channelId: "UCtest")])
+        // Stopped, or another video since: no page that would start one.
+        #expect(sut.path(for: .home, playingVideoID: nil) == [.channel(channelId: "UCtest")])
+        #expect(sut.path(for: .home, playingVideoID: "other") == [.channel(channelId: "UCtest")])
+    }
+
+    @Test("Search keeps no page")
+    func searchKeepsNothing() {
+        var sut = YouTubeTabPages()
+
+        sut.remember([.channel(channelId: "UCtest")], for: .search)
+
+        #expect(sut.path(for: .search, playingVideoID: nil).isEmpty)
+    }
+
+    @Test("Another account starts with no pages kept")
+    func removeAllForgetsEveryTab() {
+        var sut = YouTubeTabPages()
+        sut.remember([.channel(channelId: "UCtest")], for: .home)
+        sut.remember([.playlist(playlistId: "PLtest")], for: .playlists)
+
+        sut.removeAll()
+
+        #expect(sut == YouTubeTabPages())
+    }
+
+    @Test("The store swaps the path as the tab changes")
+    func storeSwapsThePath() {
+        let sut = YouTubeViewModelStore(client: MockYouTubeClient())
+        let homePath: [YouTubeRoute] = [.channel(channelId: "UChome")]
+        let subscriptionsPath: [YouTubeRoute] = [.playlist(playlistId: "PLsubs")]
+
+        sut.navigationPath = homePath
+        sut.changeTab(from: .home, to: .subscriptions, restoredPath: nil, playingVideoID: nil)
+        #expect(sut.navigationPath.isEmpty)
+
+        sut.navigationPath = subscriptionsPath
+        sut.changeTab(from: .subscriptions, to: .home, restoredPath: nil, playingVideoID: nil)
+        #expect(sut.navigationPath == homePath)
+
+        sut.changeTab(from: .home, to: .subscriptions, restoredPath: nil, playingVideoID: nil)
+        #expect(sut.navigationPath == subscriptionsPath)
+    }
+
+    @Test("The page Search covered wins over the pages kept for its tab")
+    func storeTakesSearchsRestoredPath() {
+        let sut = YouTubeViewModelStore(client: MockYouTubeClient())
+        let restored: [YouTubeRoute] = [.channel(channelId: "UCcovered")]
+
+        sut.navigationPath = [.playlist(playlistId: "PLresult")]
+        sut.changeTab(from: .search, to: .home, restoredPath: restored, playingVideoID: nil)
+
+        #expect(sut.navigationPath == restored)
+        // What was open over Search's results is not kept.
+        sut.changeTab(from: .home, to: .search, restoredPath: nil, playingVideoID: nil)
+        #expect(sut.navigationPath.isEmpty)
+    }
+
+    @Test("Another account's store starts every tab on its first page")
+    func accountChangeForgetsThePages() {
+        let sut = YouTubeViewModelStore(client: MockYouTubeClient())
+        sut.navigationPath = [.channel(channelId: "UChome")]
+        sut.changeTab(from: .home, to: .subscriptions, restoredPath: nil, playingVideoID: nil)
+
+        sut.resetForAccountChange()
+        sut.changeTab(from: .subscriptions, to: .home, restoredPath: nil, playingVideoID: nil)
+
+        #expect(sut.navigationPath.isEmpty)
+    }
+}

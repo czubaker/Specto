@@ -51,7 +51,7 @@ struct SpectoApp: App {
     @State private var navigationSelection: NavigationItem? = SettingsManager.shared.launchNavigationItem
 
     /// Current navigation selection for the YouTube (video) experience.
-    @State private var youtubeNavigationSelection: YouTubeNavigationItem? = .home
+    @State private var youtubeNavigationSelection: YouTubeNavigationItem? = SettingsManager.shared.launchYouTubeNavigationItem
 
     /// Monotonic command request consumed by `MainWindow` to refresh the page on screen.
     @State private var homeRefreshRequestID = 0

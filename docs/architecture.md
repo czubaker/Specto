@@ -395,7 +395,7 @@ Manages user preferences persisted via `UserDefaults`:
 | `youtubeLighterPlayerEnabled` | `Bool` | `false` | Play YouTube videos in YouTube's embed page instead of the full watch page, falling back to the watch page for refused videos (ADR-0075); experimental |
 | `showYouTubeControlsOnVideo` | `Bool` | `false` | Overlay the YouTube player bar on the docked watch-page video (auto-hiding while playing) instead of the bottom bar; other YouTube pages except Shorts drop the bottom bar |
 
-**Music LaunchPage Options**: Home, Explore, Charts, Moods & Genres, New Releases, Liked Music, Playlists, Last Used
+**Music LaunchPage Options**: Home, Explore, Charts, Moods & Genres, New Releases, Liked Music, Playlists, Last Used. Last Used opens each source on the tab last on screen (`lastUsedMusicTab`, `lastUsedYouTubeTab`, written by the main window as the tab changes); every other choice opens YouTube on its Home. With YouTube alone, Settings offers Home and Last Used.
 
 ### EqualizerService
 

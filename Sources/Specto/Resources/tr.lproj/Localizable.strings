@@ -1056,6 +1056,7 @@
 "Shortcut" = "Kısayol";
 "Your Sections" = "Bölümleriniz";
 "Home, Explore, Library, and more. Tabs in Bar, in the account menu, picks which ones show here." = "Ana Sayfa, Keşfet, Kitaplık ve daha fazlası. Burada hangilerinin görüneceğini hesap menüsündeki Çubuktaki Sekmeler'den seçin.";
+"Home, Explore, Library, and more. Tabs in Bar, in the account menu, picks which ones show here. In YouTube, a tab keeps the page you left it on; click it again for its first page." = "Ana Sayfa, Keşfet, Kitaplık ve daha fazlası. Burada hangilerinin görüneceğini hesap menüsündeki Çubuktaki Sekmeler'den seçin. YouTube'da her sekme, bıraktığınız sayfayı hatırlar; ilk sayfasına dönmek için sekmeye yeniden tıklayın.";
 "Search Everything" = "Her Şeyi Arayın";
 "Songs, artists, albums, videos, and channels, from any page." = "Şarkılar, sanatçılar, albümler, videolar ve kanallar; her sayfadan.";
 "Account and Settings" = "Hesap ve Ayarlar";

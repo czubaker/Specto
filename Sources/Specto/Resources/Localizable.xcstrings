@@ -114586,6 +114586,124 @@
         }
       }
     },
+    "Home, Explore, Library, and more. Tabs in Bar, in the account menu, picks which ones show here. In YouTube, a tab keeps the page you left it on; click it again for its first page.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرئيسية واستكشاف والمكتبة وغيرها. اختر ما يظهر هنا من «علامات التبويب في الشريط» في قائمة الحساب. في YouTube تحتفظ كل علامة تبويب بالصفحة التي تركتها عليها؛ انقر عليها مرة أخرى للعودة إلى صفحتها الأولى."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Галоўная, Агляд, Бібліятэка і іншае. Што паказваць тут, выбірайце ва «Укладках на панэлі» ў меню ўліковага запісу. У YouTube укладка памятае старонку, на якой вы яе пакінулі; пстрыкніце па ёй яшчэ раз, каб вярнуцца на першую."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hałoŭnaja, Ahlad, Biblijateka i inšaje. Što pakazvać tut, vybirajcie va «Układkach na paneli» ŭ mieniu ŭlikovaha zapisu. U YouTube układka pamiataje staronku, na jakoj vy jaje pakinuli; pstryknicie pa joj jašče raz, kab viarnucca na pieršuju."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domů, Prozkoumat, Knihovna a další. Které se tu zobrazí, vyberete v nabídce účtu v části Karty na liště. Na YouTube si karta pamatuje stránku, na které jste ji opustili; dalším kliknutím přejdete na její první stránku."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startseite, Entdecken, Mediathek und mehr. Welche hier zu sehen sind, wählst du im Account-Menü unter „Tabs in der Leiste“. In YouTube merkt sich ein Tab die Seite, auf der du ihn verlassen hast; ein weiterer Klick darauf öffnet seine erste Seite."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio, Explorar, Biblioteca y más. En el menú de la cuenta, Pestañas en la barra elige cuáles se muestran aquí. En YouTube, cada pestaña recuerda la página en la que la dejaste; haz clic en ella de nuevo para ir a su primera página."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accueil, Explorer, Bibliothèque et plus. Choisissez ceux affichés ici avec Onglets dans la barre, dans le menu du compte. Dans YouTube, un onglet garde la page où vous l’avez quitté ; cliquez à nouveau dessus pour revenir à sa première page."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beranda, Jelajah, Pustaka, dan lainnya. Pilih yang tampil di sini lewat Tab di Bilah, di menu akun. Di YouTube, tab mengingat halaman yang terakhir Anda buka; klik lagi untuk kembali ke halaman pertamanya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home, Esplora, Libreria e altro. Scegli quali mostrare qui con Schede nella barra, nel menu dell’account. In YouTube ogni scheda ricorda la pagina su cui l’hai lasciata; fai di nuovo clic per tornare alla sua prima pagina."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホーム、探索、ライブラリなど。ここに表示するタブは、アカウントメニューの「バーのタブ」で選べます。YouTubeでは、タブは最後に開いていたページを覚えています。もう一度クリックすると最初のページに戻ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈, 둘러보기, 보관함 등. 여기에 표시할 탭은 계정 메뉴의 '막대의 탭'에서 고를 수 있습니다. YouTube에서는 탭이 마지막으로 보던 페이지를 기억합니다. 탭을 다시 클릭하면 첫 페이지로 돌아갑니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start, Verkennen, Bibliotheek en meer. Kies in het accountmenu bij Tabbladen in balk welke je hier ziet. In YouTube onthoudt een tabblad de pagina waarop je het verliet; klik er nogmaals op voor de eerste pagina."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Początek, Eksploruj, Biblioteka i nie tylko. To, które są tu widoczne, wybierzesz w menu konta, w opcji Karty na pasku. W YouTube karta pamięta stronę, na której ją zostawiono; kliknij ją ponownie, aby wrócić do jej pierwszej strony."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Início, Explorar, Biblioteca e mais. Escolha quais aparecem aqui em Abas na barra, no menu da conta. No YouTube, cada aba lembra a página em que você a deixou; clique nela de novo para voltar à primeira página."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hem, Utforska, Bibliotek med mera. Välj vilka som visas här under Flikar i fältet i kontomenyn. I YouTube minns en flik sidan du lämnade den på; klicka på den igen för att gå till dess första sida."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana Sayfa, Keşfet, Kitaplık ve daha fazlası. Burada hangilerinin görüneceğini hesap menüsündeki Çubuktaki Sekmeler'den seçin. YouTube'da her sekme, bıraktığınız sayfayı hatırlar; ilk sayfasına dönmek için sekmeye yeniden tıklayın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Головна, Дослідити, Бібліотека та інше. Що показувати тут, виберіть у «Вкладках на панелі» в меню облікового запису. У YouTube вкладка пам’ятає сторінку, на якій ви її залишили; клацніть її ще раз, щоб повернутися на першу."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首页、探索、音乐库等。在账号菜单的“栏中的标签页”中选择这里显示哪些。在 YouTube 中，标签页会记住你离开时所在的页面；再次点按可回到它的第一页。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首頁、探索、音樂庫等。在帳號選單的「列中的標籤頁」中選擇這裡顯示哪些。在 YouTube 中，標籤頁會記住你離開時所在的頁面；再按一下可回到它的第一頁。"
+          }
+        }
+      }
+    },
     "Search Everything": {
       "localizations": {
         "ar": {

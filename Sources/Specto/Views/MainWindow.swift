@@ -861,6 +861,10 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     /// Another section clears Forward; opening Search, however it's opened
     /// (the button, ⌘F, the command bar), notes the section it covers.
     private func musicSelectionDidChange(from oldSelection: NavigationItem?, to newSelection: NavigationItem?) {
+        // For Default Page on Launch's Last Used.
+        if let newSelection, newSelection != .search {
+            self.settings.lastUsedMusicTab = newSelection
+        }
         let history = NavigationHistory.shared
         history.clearForward()
         history.discardPendingRestore(unlessFor: .music(newSelection ?? .home))
@@ -877,6 +881,9 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     }
 
     private func youtubeSelectionDidChange(from oldSelection: YouTubeNavigationItem?, to newSelection: YouTubeNavigationItem?) {
+        if let newSelection, newSelection != .search {
+            self.settings.lastUsedYouTubeTab = newSelection
+        }
         let history = NavigationHistory.shared
         history.clearForward()
         history.discardPendingRestore(unlessFor: .youtube(newSelection ?? .home))

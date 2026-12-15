@@ -116,3 +116,4 @@ What becomes easier or more difficult because of this change?
 | [0079](0079-home-layout-on-iphone.md) | Home on iPhone and iPad is laid out by its user | Accepted; installed on a device, not seen |
 | [0080](0080-shorts-play-signed-out-on-iphone.md) | A signed-in viewer's shorts play without the account on iPhone and iPad | Accepted; the first short seen playing on a device |
 | [0081](0081-one-home-and-the-edge-to-edge-video.md) | One Home on Mac, iPad and iPhone, and the video from edge to edge on the Mac | Accepted; the Mac seen in a debug build, iPhone and iPad built, not seen |
+| [0082](0082-youtube-tabs-keep-their-pages.md) | YouTube's tabs keep their pages, and Last Used opens the tab last on screen | Accepted; written without a build, see the pull request for what was checked |

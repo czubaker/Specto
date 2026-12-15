@@ -28,7 +28,8 @@ struct YouTubeContentView: View {
                 .youtubeNavigationDestinations(client: self.store.client)
         }
         .navigationSwipeBack(path: self.$store.navigationPath)
-        // Reset the drill-in stack when another section is picked.
+        // Each section has a stack of its own; the pages it had open come back
+        // with it (`YouTubeTabPages`).
         .id(self.section)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .environment(self.store)
@@ -66,15 +67,21 @@ struct YouTubeContentView: View {
         .onChange(of: self.youtubePlayer.skipNavigationRequest) { _, request in
             self.handleSkipNavigationRequest(request)
         }
-        .onChange(of: self.selection) { _, newSelection in
-            // Leaving Search puts back the page it covered (NavigationHistory).
-            self.store.navigationPath = NavigationHistory.shared.takePendingRestore(
-                for: .youtube(newSelection ?? .home),
-                as: [YouTubeRoute].self
-            ) ?? []
+        .onChange(of: self.selection) { oldSelection, newSelection in
+            // A tab comes back with the pages it was left on; leaving Search
+            // puts back the page it covered (NavigationHistory).
+            self.store.changeTab(
+                from: oldSelection ?? .home,
+                to: newSelection ?? .home,
+                restoredPath: NavigationHistory.shared.takePendingRestore(
+                    for: .youtube(newSelection ?? .home),
+                    as: [YouTubeRoute].self
+                ),
+                playingVideoID: self.youtubePlayer.currentVideo?.videoId
+            )
             // Returning to Home with its tab is one way back after watching
-            // (watch from any section, then pick Home). The path is already — or
-            // just reset to — empty, so the depth trigger below won't fire; drive
+            // (watch from any section, then pick Home). Where the path comes back
+            // empty, the depth trigger below won't fire; drive
             // the same gated refresh here. The view-model watermark makes it a
             // no-op when no newer watch activity occurred, so the three observers
             // coalesce safely.

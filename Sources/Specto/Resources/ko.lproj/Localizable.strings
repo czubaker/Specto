@@ -1056,6 +1056,7 @@
 "Shortcut" = "단축키";
 "Your Sections" = "섹션";
 "Home, Explore, Library, and more. Tabs in Bar, in the account menu, picks which ones show here." = "홈, 둘러보기, 보관함 등. 여기에 표시할 탭은 계정 메뉴의 '막대의 탭'에서 고를 수 있습니다.";
+"Home, Explore, Library, and more. Tabs in Bar, in the account menu, picks which ones show here. In YouTube, a tab keeps the page you left it on; click it again for its first page." = "홈, 둘러보기, 보관함 등. 여기에 표시할 탭은 계정 메뉴의 '막대의 탭'에서 고를 수 있습니다. YouTube에서는 탭이 마지막으로 보던 페이지를 기억합니다. 탭을 다시 클릭하면 첫 페이지로 돌아갑니다.";
 "Search Everything" = "무엇이든 검색";
 "Songs, artists, albums, videos, and channels, from any page." = "노래, 아티스트, 앨범, 동영상, 채널을 어느 페이지에서나 검색하세요.";
 "Account and Settings" = "계정 및 설정";

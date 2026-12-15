@@ -83,10 +83,18 @@ struct GeneralSettingsView: View {
                 Toggle(String(localized: "Swipe to Go Back"), isOn: self.$settings.swipeToGoBackEnabled)
                     .help(String(localized: "Swipe right on the trackpad to return to the previous page, using the Swipe between pages gesture from System Settings"))
 
-                // Default Launch Page (YouTube Music's pages)
+                // Default Launch Page: one of YouTube Music's pages, or the tab last
+                // on screen, which goes for YouTube too. With YouTube alone the choice
+                // is its Home or Last Used.
                 if self.settings.appMode.showsMusic {
                     Picker(String(localized: "Default Page on Launch"), selection: self.$settings.defaultLaunchPage) {
                         ForEach(SettingsManager.LaunchPage.allCases) { page in
+                            Text(page.displayName).tag(page)
+                        }
+                    }
+                } else {
+                    Picker(String(localized: "Default Page on Launch"), selection: self.youtubeOnlyLaunchPage) {
+                        ForEach([SettingsManager.LaunchPage.home, .lastUsed]) { page in
                             Text(page.displayName).tag(page)
                         }
                     }
@@ -225,6 +233,16 @@ struct GeneralSettingsView: View {
     }
 
     // MARK: - Computed Properties
+
+    /// The launch page with YouTube alone: a YouTube Music page picked earlier reads as Home,
+    /// which is what YouTube then opens on, and stays picked for when YouTube Music is back.
+    private var youtubeOnlyLaunchPage: Binding<SettingsManager.LaunchPage> {
+        Binding {
+            self.settings.defaultLaunchPage == .lastUsed ? .lastUsed : .home
+        } set: { page in
+            self.settings.defaultLaunchPage = page
+        }
+    }
 
     private var accountStatusText: String {
         self.authService.state.isLoggedIn ? String(localized: "Signed in to YouTube") : String(localized: "Not signed in")

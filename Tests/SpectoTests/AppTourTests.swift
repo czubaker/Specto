@@ -58,13 +58,14 @@ struct AppTourTests {
 
     /// The catalog as 1.8.0 through 1.9.0 shipped it: the player bar's step at
     /// 1.8.0, before Share in the YouTube Music bar moved it to 1.10.0, and the
-    /// source switch's unchanged, before its two arrows.
+    /// source switch's and the tabs' unchanged, before the two arrows and the
+    /// pages YouTube's tabs keep.
     private static var catalogBefore1100: [TourStep] {
         TourCatalog.steps.map { step in
             var step = step
             switch step.anchor {
             case .playerBar: step.revision = "1.8.0"
-            case .sourceSwitch: step.revision = nil
+            case .sourceSwitch, .tabs: step.revision = nil
             default: break
             }
             return step
@@ -242,7 +243,7 @@ struct AppTourTests {
         #expect(later.pending == [TourEntry(anchor: .channelFilters, changedIn: "1.8.1")])
     }
 
-    @Test("An update from 1.9.0 shows the source switch's two arrows, and the player bar again for Share in the YouTube Music bar")
+    @Test("An update from 1.9.0 shows the source switch's two arrows, the tabs that keep their pages, and the player bar again for Share")
     func updateFrom190ShowsSourceSwitchAndPlayerBarShare() {
         let plan = TourPlanner.plan(
             current: "1.10.0",
@@ -252,9 +253,15 @@ struct AppTourTests {
         #expect(!plan.showsWelcome)
         #expect(plan.pending == [
             TourEntry(anchor: .sourceSwitch, changedIn: "1.10.0"),
+            TourEntry(anchor: .tabs, changedIn: "1.10.0"),
             TourEntry(anchor: .playerBar, changedIn: "1.10.0"),
             TourEntry(anchor: .homeCategories, changedIn: "1.10.0"),
         ])
+        // The tabs' step says YouTube's keep their pages, and how to get a
+        // tab's first page.
+        let tabs = TourCatalog.step(for: .tabs)
+        #expect(tabs?.message.contains("a tab keeps the page you left it on") == true)
+        #expect(tabs?.message.contains("click it again for its first page") == true)
         // Home's category buttons say how to get the recommendations back,
         // and where the old rows are.
         let categories = TourCatalog.step(for: .homeCategories)
@@ -272,6 +279,7 @@ struct AppTourTests {
         let fromOlder = TourPlanner.plan(current: "1.10.0", history: .init(lastVersion: "1.8.0"), steps: TourCatalog.steps)
         #expect(fromOlder.pending == [
             TourEntry(anchor: .sourceSwitch, changedIn: "1.10.0"),
+            TourEntry(anchor: .tabs, changedIn: "1.10.0"),
             TourEntry(anchor: .playerBar, changedIn: "1.10.0"),
             TourEntry(anchor: .homeCategories, changedIn: "1.10.0"),
             TourEntry(anchor: .channelFilters, changedIn: "1.8.1"),
