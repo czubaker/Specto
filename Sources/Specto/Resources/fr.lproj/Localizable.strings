@@ -1131,7 +1131,6 @@
 "Close Video" = "Fermer la vidéo";
 "Video in Player Bar" = "Vidéo dans la barre du lecteur";
 "Keep Watching Anywhere" = "Continuez à regarder partout";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video." = "Quittez une vidéo en cours de lecture et elle continue ici, dans la barre du lecteur. Cliquez dessus pour revenir à la vidéo. Dans Réglages › YouTube, choisissez si elle se réduit ici, se détache dans une fenêtre ou s'arrête. Faites un clic droit sur la barre pour ajouter « Fermer la vidéo ».";
 "Lighter Video Player (Experimental)" = "Lecteur vidéo plus léger (expérimental)";
 "Takes effect with the next video you open." = "S’applique à la prochaine vidéo que vous ouvrez.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Utilise le lecteur intégré de YouTube, qui demande moins de mémoire et démarre plus vite. Certaines vidéos reviennent à la page YouTube complète.";
@@ -1235,3 +1234,5 @@
 "Select Extension Folder" = "Choisir le dossier de l’extension";
 "Select the folder containing the extension’s manifest.json file." = "Choisissez le dossier qui contient le fichier manifest.json de l’extension.";
 "The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "La langue de Specto et de ce qu’affichent YouTube et YouTube Music : dates, nombres, titres des rubriques et résultats de recherche.";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which." = "Quittez une vidéo en cours de lecture et elle continue ici, dans la barre du lecteur. Cliquez dessus pour revenir à la vidéo. Dans Réglages › YouTube, choisissez si elle se réduit ici, se détache dans une fenêtre ou s'arrête. Faites un clic droit sur la barre pour ajouter « Fermer la vidéo ». Les passages sponsorisés et les autres parties marquées par la communauté SponsorBlock sont sautés et affichés en couleur sur la barre de lecture ; choisissez lesquels dans Réglages › YouTube.";
+"Built into Specto now, in Settings › YouTube. You can remove this addon." = "Désormais intégré à Specto, dans Réglages › YouTube. Vous pouvez supprimer ce module.";

@@ -1129,7 +1129,6 @@
 "Close Video" = "關閉影片";
 "Video in Player Bar" = "播放列中的影片";
 "Keep Watching Anywhere" = "隨處繼續觀看";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video." = "離開正在播放的影片後，它會在這裡的播放列中繼續播放。按一下即可回到影片。可在「設定」›「YouTube」中選擇縮小到這裡、彈出到視窗或停止。右鍵點按播放列可加入「關閉影片」。";
 "Lighter Video Player (Experimental)" = "更輕量的影片播放器（實驗性）";
 "Takes effect with the next video you open." = "從你打開的下一部影片開始生效。";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "使用 YouTube 的嵌入式播放器，佔用記憶體更少，啟動更快。部分影片會改用完整的 YouTube 頁面播放。";
@@ -1233,3 +1232,5 @@
 "Select Extension Folder" = "選擇延伸功能檔案夾";
 "Select the folder containing the extension’s manifest.json file." = "選擇包含延伸功能 manifest.json 檔案的檔案夾。";
 "The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "Specto 以及 YouTube 和 YouTube Music 所顯示內容的語言：日期、次數、欄目標題和搜尋結果。";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which." = "離開正在播放的影片後，它會在這裡的播放列中繼續播放。按一下即可回到影片。可在「設定」›「YouTube」中選擇縮小到這裡、彈出到視窗或停止。右鍵點按播放列可加入「關閉影片」。贊助口播等由 SponsorBlock 社群標記的片段會被略過，並在時間軸上以顏色顯示；可在「設定」›「YouTube」中選擇略過哪些。";
+"Built into Specto now, in Settings › YouTube. You can remove this addon." = "現已內建於 Specto，位於「設定」›「YouTube」。你可以移除此附加元件。";

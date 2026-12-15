@@ -64,4 +64,34 @@ struct SponsorBlockTests {
         #expect(segment.fits(videoDuration: 0))
         #expect(SponsorBlockSegment(id: "s", category: .sponsor, start: 10, end: 20).fits(videoDuration: 540))
     }
+
+    @Test("A video without marks puts nothing on the player bar's timeline")
+    @MainActor
+    func noMarksNoHighlights() {
+        #expect(PlayerBarProgressHighlight.sponsorBlock([], duration: 600).isEmpty)
+        let segment = SponsorBlockSegment(id: "s", category: .sponsor, start: 60, end: 90, videoDuration: 600)
+        // Before the duration is known, nothing either.
+        #expect(PlayerBarProgressHighlight.sponsorBlock([segment], duration: 0).isEmpty)
+    }
+
+    @Test("A marked part shows on the timeline at its place, and marks made for another length don't")
+    @MainActor
+    func highlightsAtTheirPlace() {
+        let sponsor = SponsorBlockSegment(id: "s", category: .sponsor, start: 60, end: 90, videoDuration: 600)
+        let past = SponsorBlockSegment(id: "p", category: .outro, start: 590, end: 700, videoDuration: 600)
+
+        let highlights = PlayerBarProgressHighlight.sponsorBlock([sponsor, past], duration: 600)
+
+        #expect(highlights.map(\.id) == ["s", "p"])
+        #expect(highlights[0].start == 0.1)
+        #expect(highlights[0].end == 0.15)
+        // Held inside the timeline.
+        #expect(highlights[1].end == 1)
+        #expect(PlayerBarProgressHighlight.sponsorBlock([sponsor], duration: 540).isEmpty)
+    }
+
+    @Test("By default sponsor reads, self-promotion and reminders to subscribe are skipped")
+    func defaultCategories() {
+        #expect(SponsorBlockSegment.Category.skippedByDefault == [.sponsor, .selfPromotion, .interaction])
+    }
 }

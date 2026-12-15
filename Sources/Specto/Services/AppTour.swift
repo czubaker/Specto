@@ -119,10 +119,11 @@ enum TourCatalog {
                 anchor: .playerBarVideo,
                 symbol: "rectangle.bottomhalf.inset.filled",
                 title: String(localized: "Keep Watching Anywhere"),
-                message: String(localized: "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video."),
+                message: String(localized: "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which."),
                 // 1.7.0: the video shrinks into the bar (ADR-0073). 1.8.0: no
-                // buttons over it; Close Video is a player bar item.
-                revision: "1.8.0"
+                // buttons over it; Close Video is a player bar item. 1.12.0:
+                // SponsorBlock is built in (ADR-0083).
+                revision: "1.12.0"
             ),
             // Shows on a YouTube Home that has the category buttons: one with
             // recommendations, so not the Guest's, and not with the categories

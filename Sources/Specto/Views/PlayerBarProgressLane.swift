@@ -21,6 +21,8 @@ struct PlayerBarProgressLane: View {
     /// YouTube's "most replayed" samples, drawn above the bar while it's
     /// hovered or scrubbed.
     let heatmap: [YouTubeHeatmapMarker]
+    /// Spans drawn over the track in their own colors: the parts SponsorBlock skips.
+    let highlights: [PlayerBarProgressHighlight]
     /// Set for a live stream that can be rewound.
     let liveEdge: PlayerBarLiveEdge?
     let isLive: Bool
@@ -61,6 +63,7 @@ struct PlayerBarProgressLane: View {
         markers: [PlayerBarProgressMarker] = [],
         segments: [PlayerBarProgressSegment] = [],
         heatmap: [YouTubeHeatmapMarker] = [],
+        highlights: [PlayerBarProgressHighlight] = [],
         liveEdge: PlayerBarLiveEdge? = nil,
         isLive: Bool,
         canSeek: Bool,
@@ -78,6 +81,7 @@ struct PlayerBarProgressLane: View {
         self.markers = markers
         self.segments = segments
         self.heatmap = heatmap
+        self.highlights = highlights
         self.liveEdge = liveEdge
         self.isLive = isLive
         self.canSeek = canSeek
@@ -209,6 +213,19 @@ struct PlayerBarProgressLane: View {
                     .frame(width: fillWidth, height: PlayerBarSliderVisuals.trackThickness)
                 } else {
                     self.segmentedTrack(width: width, fillColor: fillColor)
+                }
+
+                ForEach(self.highlights) { highlight in
+                    Rectangle()
+                        .fill(highlight.color)
+                        .frame(
+                            width: max(2, width * (highlight.end - highlight.start)),
+                            height: PlayerBarSliderVisuals.trackThickness
+                        )
+                        .offset(x: width * highlight.start)
+                        .opacity(self.isLoading ? 0 : 0.9)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
 
                 if self.isLoading {
@@ -705,5 +722,27 @@ struct PlayerBarProgressSegment: Identifiable, Hashable {
             components.append(self.rangeText)
         }
         return components.joined(separator: ", ")
+    }
+}
+
+// MARK: - PlayerBarProgressHighlight
+
+/// A span of the timeline drawn in its own color, as fractions of the whole (0…1).
+struct PlayerBarProgressHighlight: Identifiable, Equatable {
+    let id: String
+    let start: Double
+    let end: Double
+    let color: Color
+
+    /// The parts of a video of `duration` seconds that SponsorBlock skips, in its colors.
+    static func sponsorBlock(_ segments: [SponsorBlockSegment], duration: Double) -> [Self] {
+        guard duration > 0 else { return [] }
+        return segments.compactMap { segment in
+            guard segment.fits(videoDuration: duration) else { return nil }
+            let start = min(max(0, segment.start / duration), 1)
+            let end = min(max(start, segment.end / duration), 1)
+            guard end > start else { return nil }
+            return Self(id: segment.id, start: start, end: end, color: segment.category.color)
+        }
     }
 }

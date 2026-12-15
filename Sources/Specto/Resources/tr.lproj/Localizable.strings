@@ -1131,7 +1131,6 @@
 "Close Video" = "Videoyu Kapat";
 "Video in Player Bar" = "Oynatıcı Çubuğundaki Video";
 "Keep Watching Anywhere" = "Her Yerde İzlemeye Devam Edin";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video." = "Oynatılan bir videodan ayrıldığınızda video burada, oynatıcı çubuğunda oynamaya devam eder. Videoya dönmek için üzerine tıklayın. Buraya küçülmesini, bir pencerede açılmasını veya durmasını Ayarlar › YouTube'dan seçebilirsiniz. “Videoyu Kapat” düğmesini eklemek için çubuğa sağ tıklayın.";
 "Lighter Video Player (Experimental)" = "Daha Hafif Video Oynatıcı (Deneysel)";
 "Takes effect with the next video you open." = "Açtığınız sonraki videodan itibaren geçerli olur.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "YouTube’un gömülü oynatıcısını kullanır; bu oynatıcı daha az bellek gerektirir ve daha hızlı başlar. Bazı videolar tam YouTube sayfasında oynatılır.";
@@ -1235,3 +1234,5 @@
 "Select Extension Folder" = "Uzantı klasörünü seçin";
 "Select the folder containing the extension’s manifest.json file." = "Uzantının manifest.json dosyasını içeren klasörü seçin.";
 "The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "Specto'nun ve YouTube ile YouTube Music'in gösterdiklerinin dili: tarihler, sayılar, raf başlıkları ve arama sonuçları.";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which." = "Oynatılan bir videodan ayrıldığınızda video burada, oynatıcı çubuğunda oynamaya devam eder. Videoya dönmek için üzerine tıklayın. Buraya küçülmesini, bir pencerede açılmasını veya durmasını Ayarlar › YouTube'dan seçebilirsiniz. “Videoyu Kapat” düğmesini eklemek için çubuğa sağ tıklayın. Sponsor tanıtımları ve SponsorBlock topluluğunun işaretlediği diğer bölümler atlanır ve zaman çizelgesinde renkli gösterilir; hangilerinin atlanacağını Ayarlar › YouTube'dan seçin.";
+"Built into Specto now, in Settings › YouTube. You can remove this addon." = "Artık Specto'ya yerleşik, Ayarlar › YouTube'da. Bu eklentiyi kaldırabilirsiniz.";
