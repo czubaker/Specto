@@ -1135,7 +1135,9 @@
 "Takes effect with the next video you open." = "Berlaku untuk video berikutnya yang Anda buka.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Menggunakan pemutar sematan YouTube, yang memerlukan lebih sedikit memori dan mulai lebih cepat. Beberapa video kembali ke halaman YouTube lengkap.";
 "Channel Filters" = "Filter Saluran";
+"Categories on Home" = "Kategori di Beranda";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Di saluran dengan keanggotaan, tampilkan hanya videonya untuk anggota, atau hanya yang publik. Pilih filter itu lagi untuk melihat semuanya.";
+"Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Klik kategori untuk melihat videonya di tempat rekomendasi, dan Semua untuk mengembalikannya. Di Pengaturan › YouTube › Beranda, ubah urutan atau tampilkan setiap kategori sebagai sebaris video. Cubit di trackpad untuk mengubah ukuran kartu.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Putar di iPhone";

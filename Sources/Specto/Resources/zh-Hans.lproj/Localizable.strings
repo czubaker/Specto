@@ -1133,7 +1133,9 @@
 "Takes effect with the next video you open." = "从你打开的下一个视频开始生效。";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "使用 YouTube 的嵌入式播放器，占用内存更少，启动更快。部分视频会改用完整的 YouTube 页面播放。";
 "Channel Filters" = "频道过滤条件";
+"Categories on Home" = "首页的类别";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "在提供会员资格的频道上，可以只显示会员视频，或只显示公开视频。再次选择该过滤条件即可查看全部视频。";
+"Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "点按某个类别，即可在推荐内容的位置查看该类别的视频；点按“全部”可恢复推荐内容。可在“设置” › “YouTube” › “首页”中更改顺序，或将每个类别显示为一排视频。在触控板上双指开合可更改卡片大小。";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "在 iPhone 上播放";

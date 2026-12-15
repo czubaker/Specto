@@ -1135,7 +1135,9 @@
 "Takes effect with the next video you open." = "Aplica-se ao próximo vídeo que abrir.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Usa o reprodutor incorporado do YouTube, que precisa de menos memória e começa mais depressa. Alguns vídeos voltam à página completa do YouTube.";
 "Channel Filters" = "Filtros do canal";
+"Categories on Home" = "Categorias em Início";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Num canal com membros, mostre só os vídeos para membros ou só os públicos. Escolha o filtro de novo para ver todos.";
+"Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Clique numa categoria para ver os vídeos dela no lugar das recomendações, e em Tudo para as recuperar. Em Ajustes › YouTube › Início, altere a ordem ou mostre cada categoria como uma fila de vídeos. Junte ou afaste dois dedos no trackpad para alterar o tamanho dos cartões.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Reproduzir no iPhone";

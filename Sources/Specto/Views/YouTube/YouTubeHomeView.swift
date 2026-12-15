@@ -384,6 +384,7 @@ private struct YouTubeHomeCategoryButtons: View {
         }
         .padding(.vertical, -6)
         .accessibilityIdentifier(AccessibilityID.YouTubeContent.homeCategories)
+        .tourAnchor(.homeCategories)
     }
 }
 

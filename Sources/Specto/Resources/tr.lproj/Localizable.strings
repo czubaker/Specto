@@ -1135,7 +1135,9 @@
 "Takes effect with the next video you open." = "Açtığınız sonraki videodan itibaren geçerli olur.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "YouTube’un gömülü oynatıcısını kullanır; bu oynatıcı daha az bellek gerektirir ve daha hızlı başlar. Bazı videolar tam YouTube sayfasında oynatılır.";
 "Channel Filters" = "Kanal Filtreleri";
+"Categories on Home" = "Ana Sayfa’daki Kategoriler";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Kanal üyeliği olan bir kanalda yalnızca üyelere özel videoları ya da yalnızca herkese açık olanları gösterin. Hepsini görmek için filtreyi yeniden seçin.";
+"Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Bir kategoriye tıklayarak videolarını önerilerin yerinde görün; Tümü önerileri geri getirir. Ayarlar › YouTube › Ana Sayfa’da sırayı değiştirebilir veya her kategoriyi bir video sırası olarak gösterebilirsiniz. Kartların boyutunu değiştirmek için izleme dörtgeninde iki parmağınızı kıstırın veya açın.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "iPhone’da Oynat";

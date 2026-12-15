@@ -60,8 +60,10 @@ the Mac, and then for the result to be the same everywhere.
   with nothing else still falls back to the topics.
 - **Settings › YouTube › Home on the Mac** has each part's switch, arrows to move it, and
   Categories as Buttons, as the mobile Settings has had.
-- **No tour step.** The buttons are a filter on one page, not one of the main controls; the
-  release notes say what changed.
+- **A tour step at the buttons**, `homeCategories`, revision 1.10.0: Home is the first page
+  people see and it now opens differently, so people updating are shown the row once, as
+  `channelFilters` shows a channel's filter chip. It waits for a Home that has the row; the
+  Guest's Home has none. The Mac's catalog only; the iPad's tour gets its own step.
 
 ### A pinch zooms the grids
 

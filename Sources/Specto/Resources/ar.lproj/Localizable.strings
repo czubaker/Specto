@@ -1135,7 +1135,9 @@
 "Takes effect with the next video you open." = "يسري مع الفيديو التالي الذي تفتحه.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "يستخدم مشغّل YouTube المضمَّن، الذي يحتاج إلى ذاكرة أقل ويبدأ أسرع. تعود بعض الفيديوهات إلى صفحة YouTube الكاملة.";
 "Channel Filters" = "عوامل تصفية القناة";
+"Categories on Home" = "الفئات في الرئيسية";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "في قناة لديها عضويات، اعرض فيديوهاتها المخصصة للأعضاء فقط، أو فيديوهاتها العامة فقط. اختر عامل التصفية مرة أخرى لعرضها كلها.";
+"Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "انقر على فئة لعرض فيديوهاتها مكان التوصيات، وعلى «الكل» لإعادتها. من الإعدادات › YouTube › الرئيسية يمكنك تغيير الترتيب أو عرض كل فئة كصف من الفيديوهات. قرّب إصبعين أو باعدهما على لوحة التعقب لتغيير حجم البطاقات.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "تشغيل على iPhone";
