@@ -248,6 +248,10 @@ LOOSE: list[Loose] = [
     # skeleton is drawn by ShimmerSweep, an NSView.)
     Loose("Sources/Specto/Views/SharedViews/ErrorView.swift", (IOS,)),
     Loose("Sources/Specto/Views/SharedViews/DetailContentLayout.swift", (IOS,)),
+    # The Mac's video card and its rail, drawn in every grid of the wide iPad window
+    # (Sources/SpectoMobile/Views/Components/FeedVideoCard.swift, VideoGrid.swift).
+    Loose("Sources/Specto/Views/YouTube/VideoCard.swift", (IOS,)),
+    Loose("Sources/Specto/Views/SharedViews/CarouselShelf.swift", (IOS,)),
     Loose("Sources/Specto/Views/SyncedLyricsDisplayView.swift", (IOS,)),
     Loose(f"{SERVICES}/YouTubeChannelPlaybackPreferences.swift", (IOS,)),
     # YouTube Music's pages of shelves, on the Mac's own models (Sources/SpectoMobile/Music/
