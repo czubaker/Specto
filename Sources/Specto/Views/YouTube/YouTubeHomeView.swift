@@ -379,12 +379,13 @@ private struct YouTubeHomeCategoryButtons: View {
                     }
                 }
             }
+            // The tour points at the buttons, not at the middle of a row as wide as the page.
+            .tourAnchor(.homeCategories)
             // Room for the glass's own shadow, which the scroll view would cut.
             .padding(.vertical, 6)
         }
         .padding(.vertical, -6)
         .accessibilityIdentifier(AccessibilityID.YouTubeContent.homeCategories)
-        .tourAnchor(.homeCategories)
     }
 }
 
