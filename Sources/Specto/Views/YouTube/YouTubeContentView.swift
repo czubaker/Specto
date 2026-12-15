@@ -18,8 +18,16 @@ struct YouTubeContentView: View {
         self.selection ?? .home
     }
 
+    /// The stack's pages, which are the tab's only once the tab change has handed them over.
+    private var path: Binding<[YouTubeRoute]> {
+        Binding(
+            get: { self.store.path(for: self.section) },
+            set: { self.store.setPath($0, for: self.section) }
+        )
+    }
+
     var body: some View {
-        NavigationStack(path: self.$store.navigationPath) {
+        NavigationStack(path: self.path) {
             // Each navigable view carries its own bar inset
             // (pushed views don't inherit a parent's safeAreaInset).
             self.rootView(for: self.section)
@@ -27,7 +35,7 @@ struct YouTubeContentView: View {
                 .youtubePagePlayerBarInset(keepsBar: self.section == .shorts)
                 .youtubeNavigationDestinations(client: self.store.client)
         }
-        .navigationSwipeBack(path: self.$store.navigationPath)
+        .navigationSwipeBack(path: self.path)
         // Each section has a stack of its own; the pages it had open come back
         // with it (`YouTubeTabPages`).
         .id(self.section)
@@ -42,6 +50,7 @@ struct YouTubeContentView: View {
         // A pinch on the trackpad, on the pages Zoom In and Zoom Out apply to.
         .youtubeGridZoomPinch(isEnabled: YouTubeGridZoom.isGridOnScreen(selection: self.selection))
         .onAppear {
+            self.store.showsTab(self.section)
             // Refresh requests go to the page on top of this store's stack.
             YouTubePageRefresh.shared.store = self.store
             // Video context menus save through the pages' client.

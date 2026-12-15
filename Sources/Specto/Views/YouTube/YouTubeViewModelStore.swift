@@ -26,6 +26,31 @@ final class YouTubeViewModelStore {
     /// The pages left open on the tabs that aren't on screen.
     @ObservationIgnored private(set) var tabPages = YouTubeTabPages()
 
+    /// The tab whose pages `navigationPath` holds. A picked tab's stack is built a moment
+    /// before `changeTab` hands it its pages; it reads none of the old tab's meanwhile
+    /// (`path(for:)`). A video page built there, in the wrong stack, would take the playing
+    /// video and give it up again as it goes: back into the pop-out window, or stopped.
+    private(set) var pathTab: YouTubeNavigationItem = .home
+
+    /// The pages for `tab`'s stack: the path while it is that tab's, else none.
+    func path(for tab: YouTubeNavigationItem) -> [YouTubeRoute] {
+        tab == self.pathTab ? self.navigationPath : []
+    }
+
+    /// What `tab`'s stack did to its pages (Back, a push). A stack whose tab no longer
+    /// holds the path changes nothing.
+    func setPath(_ path: [YouTubeRoute], for tab: YouTubeNavigationItem) {
+        guard tab == self.pathTab else { return }
+        self.navigationPath = path
+    }
+
+    /// The stack came up on `tab` with no tab change: at launch, or back from YouTube Music.
+    /// The path stays as it is.
+    func showsTab(_ tab: YouTubeNavigationItem) {
+        guard self.pathTab != tab else { return }
+        self.pathTab = tab
+    }
+
     /// The tab changed: keeps the pages of the one left, and shows the ones kept for the one
     /// picked, or `restoredPath` where Search puts back the page it covered.
     func changeTab(
@@ -36,6 +61,7 @@ final class YouTubeViewModelStore {
     ) {
         self.tabPages.remember(self.navigationPath, for: oldTab)
         self.navigationPath = restoredPath ?? self.tabPages.path(for: newTab, playingVideoID: playingVideoID)
+        self.pathTab = newTab
     }
 
     private(set) var home: YouTubeHomeViewModel

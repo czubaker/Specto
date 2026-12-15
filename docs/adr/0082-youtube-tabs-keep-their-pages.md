@@ -23,6 +23,12 @@ seen on screen before it merged.
 - `YouTubeTabPages` keeps the path of each tab that isn't on screen. `YouTubeViewModelStore.changeTab`
   keeps the path of the tab left and shows the one kept for the tab picked;
   `YouTubeContentView` calls it when the selection changes.
+- **The stack of the tab picked sees none of the old tab's pages.** SwiftUI builds it a moment
+  before the selection's change handler runs, with the path as it stands; a video page built
+  there took the playing video and gave it up again as the path moved on, so a video in the
+  pop-out window popped out a second time, and a live stream whose page was covered stopped.
+  The store keeps the tab its path belongs to (`pathTab`) and gives a stack its pages only when
+  they are that tab's (`path(for:)`).
 - **A click on the tab already open goes to its first page**, as before.
 - **Search keeps nothing.** It is not a tab: it opens on its field, and puts back the page it
   covered when it closes (`NavigationHistory`'s pending path, which wins over the kept pages).

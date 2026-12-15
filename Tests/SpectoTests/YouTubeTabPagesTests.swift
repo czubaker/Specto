@@ -114,4 +114,39 @@ struct YouTubeTabPagesTests {
 
         #expect(sut.navigationPath.isEmpty)
     }
+
+    @Test("A picked tab's stack sees none of the old tab's pages until the tab change hands them over")
+    func newStackStartsEmptyUntilTheTabChange() {
+        let sut = YouTubeViewModelStore(client: MockYouTubeClient())
+        let homePath = [Self.watch("playing")]
+        sut.navigationPath = homePath
+
+        // Subscriptions' stack is built before the tab change runs: no video page of Home's
+        // there to take the playing video and give it up again.
+        #expect(sut.path(for: .subscriptions).isEmpty)
+        #expect(sut.path(for: .home) == homePath)
+        sut.setPath([.channel(channelId: "UCstray")], for: .subscriptions)
+        #expect(sut.navigationPath == homePath)
+
+        sut.changeTab(from: .home, to: .subscriptions, restoredPath: nil, playingVideoID: "playing")
+        #expect(sut.path(for: .home).isEmpty)
+        #expect(sut.path(for: .subscriptions).isEmpty)
+
+        // Back on Home its kept page reaches Home's stack only, once the change ran.
+        sut.changeTab(from: .subscriptions, to: .home, restoredPath: nil, playingVideoID: "playing")
+        #expect(sut.path(for: .home) == homePath)
+        #expect(sut.path(for: .subscriptions).isEmpty)
+    }
+
+    @Test("A stack that comes up on a tab with no tab change keeps the path")
+    func showingATabKeepsThePath() {
+        let sut = YouTubeViewModelStore(client: MockYouTubeClient())
+        let path: [YouTubeRoute] = [.channel(channelId: "UClaunch")]
+        sut.navigationPath = path
+
+        sut.showsTab(.history)
+
+        #expect(sut.path(for: .history) == path)
+        #expect(sut.navigationPath == path)
+    }
 }
