@@ -97,6 +97,8 @@ struct HomeSnapshot {
 /// All is picked again; what is above the row, and the row, stay where they are.
 private struct HomeContent: View {
     @Environment(AuthService.self) private var authService
+    /// The text size the captions are drawn at, which the gap above the buttons follows.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let viewModel: YouTubeHomeViewModel
     let beforeRefresh: HomeSnapshot?
@@ -125,7 +127,7 @@ private struct HomeContent: View {
         let categories = asButtons ? HomeCategory.all(sections: sections, topics: self.viewModel.topicChips) : []
         let picked = categories.first { $0.id == self.pickedCategoryID }
         let layout = HomeLayout(parts: parts, categoriesAsButtons: asButtons, hasPickedCategory: picked != nil)
-        LazyVStack(alignment: .leading, spacing: 28) {
+        LazyVStack(alignment: .leading, spacing: Self.feedSpacing) {
             if isLoadedEmpty, standIn == nil {
                 PageStateView(state: self.viewModel.loadingState, isEmpty: true) {
                     await self.viewModel.refresh()
@@ -139,6 +141,9 @@ private struct HomeContent: View {
                         // The account's own history, so nothing is left out of it.
                         if let rail = sections.first(where: { $0.kind == .continueWatching }) {
                             VideoShelf(title: rail.title, videos: rail.videos, sendFeedback: self.sendFeedback)
+                                // Its last line of text as far above the buttons as they are
+                                // above the feed (`HomeLayout.categoryButtonsGap`).
+                                .padding(.bottom, layout.hasRailAboveButtons && !categories.isEmpty ? -self.railPullUp(rail.videos) : 0)
                         }
                     case .categoryRows:
                         ForEach(sections.filter { $0.kind != .continueWatching }) { section in
@@ -195,6 +200,24 @@ private struct HomeContent: View {
         .onChange(of: self.viewModel.topicChips.map(\.continuation)) {
             self.topics.reset()
         }
+    }
+
+    /// Between Home's rows.
+    private static let feedSpacing: CGFloat = 28
+
+    /// How far Continue Watching is pulled up toward the category buttons under it. A rail card
+    /// keeps two lines of footnote for the details (`VideoCaption`), and a card that has only its
+    /// channel leaves the second one empty.
+    private func railPullUp(_ videos: [YouTubeVideo]) -> CGFloat {
+        // At the text size the captions are drawn at, which a view above may have capped.
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(self.dynamicTypeSize))
+        let font = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits)
+        return HomeLayout.pullUpOfRailAboveButtons(
+            videos: videos,
+            stackSpacing: Self.feedSpacing,
+            emptyLine: font.lineHeight,
+            descent: -font.descender
+        )
     }
 
     private func pick(_ category: HomeCategory?) {
