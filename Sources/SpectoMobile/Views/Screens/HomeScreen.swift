@@ -208,7 +208,20 @@ private struct HomeContent: View {
     /// How far Continue Watching is pulled up toward the category buttons under it. A rail card
     /// keeps two lines of footnote for the details (`VideoCaption`), and a card that has only its
     /// channel leaves the second one empty.
+    ///
+    /// In a window with the Mac's player bar the rail's cards are the Mac's (`VideoCard`), whose
+    /// details are 11 pt lines 3 pt apart, at any text size: the Mac's own Home reckons it so
+    /// (`YouTubeHomeView.railPullUp`).
     private func railPullUp(_ videos: [YouTubeVideo]) -> CGFloat {
+        if PlayerBarPlace.shared.hasPlayerBar {
+            let font = UIFont.systemFont(ofSize: 11)
+            return HomeLayout.pullUpOfRailAboveButtons(
+                videos: videos,
+                stackSpacing: Self.feedSpacing,
+                emptyLine: 3 + font.lineHeight,
+                descent: -font.descender
+            )
+        }
         // At the text size the captions are drawn at, which a view above may have capped.
         let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(self.dynamicTypeSize))
         let font = UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits)

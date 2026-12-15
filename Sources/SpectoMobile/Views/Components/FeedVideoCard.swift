@@ -3,8 +3,15 @@ import SwiftUI
 // MARK: - FeedVideoCard
 
 /// A video in a feed: its thumbnail over its title, channel and numbers. Tapping opens its page.
+///
+/// In a window with the Mac's player bar the card drawn is the Mac's own (`VideoCard`), in this
+/// button and with this menu: its sizes, badges and corners. Its text is the Mac's 13 and 11
+/// points and doesn't follow the text size setting there.
 struct FeedVideoCard: View {
     @Environment(AppRouter.self) private var router
+
+    @State private var playerBarPlace = PlayerBarPlace.shared
+    @State private var settings = SettingsManager.shared
 
     let video: YouTubeVideo
     /// Sends "Not interested" and the like for this card, on the pages that can take it away.
@@ -18,12 +25,20 @@ struct FeedVideoCard: View {
         Button {
             self.router.open(video: self.video)
         } label: {
-            VStack(alignment: .leading, spacing: 10) {
-                VideoThumbnail(video: self.video)
-                VideoCaption(video: self.video, keepsHeight: self.keepsCaptionHeight)
-                    .padding(.horizontal, 2)
+            if self.playerBarPlace.hasPlayerBar {
+                VideoCard(
+                    video: self.video,
+                    thumbnailSize: YouTubeGridZoom.thumbnailSize(zoom: self.settings.youtubeGridZoom),
+                    isInShelf: self.keepsCaptionHeight
+                )
+            } else {
+                VStack(alignment: .leading, spacing: 10) {
+                    VideoThumbnail(video: self.video)
+                    VideoCaption(video: self.video, keepsHeight: self.keepsCaptionHeight)
+                        .padding(.horizontal, 2)
+                }
+                .contentShape(.rect)
             }
-            .contentShape(.rect)
         }
         .buttonStyle(.pressable)
         .contextMenu {

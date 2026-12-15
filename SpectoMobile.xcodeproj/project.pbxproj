@@ -63,6 +63,8 @@
 		5EA8ECDEBDDEEFE384BC1B0C /* ChoiceChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CBA6EBDCDE82BEA636525D8 /* ChoiceChip.swift */; };
 		91835F1DDC01A5FFE35C825A /* ErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00BF8000D069DCCE4E9C93D6 /* ErrorView.swift */; };
 		F0CCE593E149A8F4BD467A22 /* DetailContentLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 644B407444E5757AE6C8D3DA /* DetailContentLayout.swift */; };
+		FF06BCB7646B1A3C910397AC /* VideoCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 949745FE06213705D5B06223 /* VideoCard.swift */; };
+		9F29E2DEC7C489229230624A /* CarouselShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EA590F289022588CE01F7AD /* CarouselShelf.swift */; };
 		B017222EB9A78C30F014D9E4 /* SyncedLyricsDisplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40C08C1FE99FA4B0D52BC5E6 /* SyncedLyricsDisplayView.swift */; };
 		CCCC6DAEF2AA22A8D67A1616 /* YouTubeChannelPlaybackPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411FB8650145569E1A9EEB21 /* YouTubeChannelPlaybackPreferences.swift */; };
 		178319BD469CB2DF19366B93 /* ExploreViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD5BE4A5A3382A10C876DDB5 /* ExploreViewModel.swift */; };
@@ -204,6 +206,8 @@
 		3CBA6EBDCDE82BEA636525D8 /* ChoiceChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChoiceChip.swift; path = Sources/Specto/Views/SharedViews/ChoiceChip.swift; sourceTree = SOURCE_ROOT; };
 		00BF8000D069DCCE4E9C93D6 /* ErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ErrorView.swift; path = Sources/Specto/Views/SharedViews/ErrorView.swift; sourceTree = SOURCE_ROOT; };
 		644B407444E5757AE6C8D3DA /* DetailContentLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DetailContentLayout.swift; path = Sources/Specto/Views/SharedViews/DetailContentLayout.swift; sourceTree = SOURCE_ROOT; };
+		949745FE06213705D5B06223 /* VideoCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VideoCard.swift; path = Sources/Specto/Views/YouTube/VideoCard.swift; sourceTree = SOURCE_ROOT; };
+		1EA590F289022588CE01F7AD /* CarouselShelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CarouselShelf.swift; path = Sources/Specto/Views/SharedViews/CarouselShelf.swift; sourceTree = SOURCE_ROOT; };
 		40C08C1FE99FA4B0D52BC5E6 /* SyncedLyricsDisplayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SyncedLyricsDisplayView.swift; path = Sources/Specto/Views/SyncedLyricsDisplayView.swift; sourceTree = SOURCE_ROOT; };
 		411FB8650145569E1A9EEB21 /* YouTubeChannelPlaybackPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeChannelPlaybackPreferences.swift; path = Sources/Specto/Services/YouTubeChannelPlaybackPreferences.swift; sourceTree = SOURCE_ROOT; };
 		DD5BE4A5A3382A10C876DDB5 /* ExploreViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ExploreViewModel.swift; path = Sources/Specto/ViewModels/ExploreViewModel.swift; sourceTree = SOURCE_ROOT; };
@@ -570,6 +574,8 @@
 				3CBA6EBDCDE82BEA636525D8 /* ChoiceChip.swift */,
 				00BF8000D069DCCE4E9C93D6 /* ErrorView.swift */,
 				644B407444E5757AE6C8D3DA /* DetailContentLayout.swift */,
+				949745FE06213705D5B06223 /* VideoCard.swift */,
+				1EA590F289022588CE01F7AD /* CarouselShelf.swift */,
 				40C08C1FE99FA4B0D52BC5E6 /* SyncedLyricsDisplayView.swift */,
 				411FB8650145569E1A9EEB21 /* YouTubeChannelPlaybackPreferences.swift */,
 				DD5BE4A5A3382A10C876DDB5 /* ExploreViewModel.swift */,
@@ -826,6 +832,8 @@
 				5EA8ECDEBDDEEFE384BC1B0C /* ChoiceChip.swift in Sources */,
 				91835F1DDC01A5FFE35C825A /* ErrorView.swift in Sources */,
 				F0CCE593E149A8F4BD467A22 /* DetailContentLayout.swift in Sources */,
+				FF06BCB7646B1A3C910397AC /* VideoCard.swift in Sources */,
+				9F29E2DEC7C489229230624A /* CarouselShelf.swift in Sources */,
 				B017222EB9A78C30F014D9E4 /* SyncedLyricsDisplayView.swift in Sources */,
 				CCCC6DAEF2AA22A8D67A1616 /* YouTubeChannelPlaybackPreferences.swift in Sources */,
 				178319BD469CB2DF19366B93 /* ExploreViewModel.swift in Sources */,
