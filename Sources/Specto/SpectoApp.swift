@@ -481,25 +481,13 @@ struct SpectoApp: App {
                 // Volume Up - ⌘↑. Like Play/Pause, Next and Previous, the volume
                 // commands go to the video while a video is what plays.
                 Button(String(localized: "Volume Up")) {
-                    if self.playbackArbiter.routesMediaKeysToVideo {
-                        self.changeVideoVolume(by: 0.1)
-                    } else {
-                        Task {
-                            await self.playerService.setVolume(min(1.0, self.playerService.volume + 0.1))
-                        }
-                    }
+                    self.changeVolume(by: 0.1)
                 }
                 .keyboardShortcut(self.playbackShortcut(.upArrow, modifiers: .command))
 
                 // Volume Down - ⌘↓
                 Button(String(localized: "Volume Down")) {
-                    if self.playbackArbiter.routesMediaKeysToVideo {
-                        self.changeVideoVolume(by: -0.1)
-                    } else {
-                        Task {
-                            await self.playerService.setVolume(max(0.0, self.playerService.volume - 0.1))
-                        }
-                    }
+                    self.changeVolume(by: -0.1)
                 }
                 .keyboardShortcut(self.playbackShortcut(.downArrow, modifiers: .command))
 
@@ -734,32 +722,6 @@ struct SpectoApp: App {
             if self.playerService.consumeMiniPlayerMainWindowRestoreRequest() {
                 self.showMainWindow()
             }
-        }
-    }
-
-    /// Whether the player the volume commands go to is silent.
-    private var activePlayerIsMuted: Bool {
-        self.playbackArbiter.routesMediaKeysToVideo ? self.youtubePlayerService.volume == 0 : self.playerService.isMuted
-    }
-
-    private func changeVideoVolume(by step: Double) {
-        let level = VideoVolumeCommand.level(self.youtubePlayerService.volume, changedBy: step)
-        if level > 0 {
-            self.videoVolumeBeforeMute = nil
-        }
-        self.youtubePlayerService.volume = level
-    }
-
-    /// Mute for the video: silent, and back to the level it had. The video player has no mute
-    /// of its own; its bar's slider at zero reads as muted here too.
-    private func toggleVideoMute() {
-        let player = self.youtubePlayerService
-        if player.volume > 0 {
-            self.videoVolumeBeforeMute = player.volume
-            player.volume = 0
-        } else {
-            player.volume = VideoVolumeCommand.levelAfterUnmute(before: self.videoVolumeBeforeMute)
-            self.videoVolumeBeforeMute = nil
         }
     }
 
@@ -1213,6 +1175,48 @@ extension AccessibilityID {
 
         static func tab(for pane: SettingsPane) -> String {
             "settings.\(pane.rawValue)"
+        }
+    }
+}
+
+// MARK: - Video Volume Commands
+
+extension SpectoApp {
+    /// Whether the player the volume commands go to is silent.
+    private var activePlayerIsMuted: Bool {
+        self.playbackArbiter.routesMediaKeysToVideo ? self.youtubePlayerService.volume == 0 : self.playerService.isMuted
+    }
+
+    /// Volume Up and Volume Down: the video's volume while a video is what plays, else
+    /// YouTube Music's.
+    private func changeVolume(by step: Double) {
+        guard self.playbackArbiter.routesMediaKeysToVideo else {
+            Task {
+                await self.playerService.setVolume(min(1.0, max(0.0, self.playerService.volume + step)))
+            }
+            return
+        }
+        self.changeVideoVolume(by: step)
+    }
+
+    private func changeVideoVolume(by step: Double) {
+        let level = VideoVolumeCommand.level(self.youtubePlayerService.volume, changedBy: step)
+        if level > 0 {
+            self.videoVolumeBeforeMute = nil
+        }
+        self.youtubePlayerService.volume = level
+    }
+
+    /// Mute for the video: silent, and back to the level it had. The video player has no mute
+    /// of its own; its bar's slider at zero reads as muted here too.
+    private func toggleVideoMute() {
+        let player = self.youtubePlayerService
+        if player.volume > 0 {
+            self.videoVolumeBeforeMute = player.volume
+            player.volume = 0
+        } else {
+            player.volume = VideoVolumeCommand.levelAfterUnmute(before: self.videoVolumeBeforeMute)
+            self.videoVolumeBeforeMute = nil
         }
     }
 }
