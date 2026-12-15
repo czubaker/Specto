@@ -39,7 +39,8 @@ struct VideoGrid: View {
     }
 
     var body: some View {
-        LazyVGrid(columns: self.columns, alignment: .leading, spacing: 24) {
+        // The Mac's rows are 20 points apart.
+        LazyVGrid(columns: self.columns, alignment: .leading, spacing: self.hasMacGrid ? 20 : 24) {
             ForEach(Array(self.videos.enumerated()), id: \.element.id) { index, video in
                 FeedVideoCard(
                     video: video,
@@ -117,6 +118,37 @@ struct VideoShelf: View {
     }
 
     var body: some View {
+        if self.playerBarPlace.hasPlayerBar {
+            self.macShelf
+        } else {
+            self.shelf
+        }
+    }
+
+    /// The Mac's rail (`CarouselShelfSection`, as its Home draws one), with the Mac's cards.
+    /// Without its paging arrows: they show under a pointer, and a finger swipes the rail.
+    private var macShelf: some View {
+        CarouselShelfSection(
+            accessibilityLabel: self.title,
+            items: self.videos,
+            itemAlignment: .top,
+            showsControls: false,
+            contentInset: DetailContentLayout.horizontalInset
+        ) {
+            Text(self.title)
+                .font(.title2)
+                .fontWeight(.semibold)
+        } itemContent: { video in
+            FeedVideoCard(
+                video: video,
+                sendFeedback: self.sendFeedback.map { send in { send($0, video) } },
+                keepsCaptionHeight: true
+            )
+            .frame(width: self.cardWidth)
+        }
+    }
+
+    private var shelf: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(self.title)
                 .font(.title3.weight(.semibold))
