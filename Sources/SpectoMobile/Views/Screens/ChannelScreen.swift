@@ -196,7 +196,7 @@ private struct ChannelContent: View {
             self.linksLine
             self.subscription
         }
-        .padding(.horizontal, 16)
+        .pageSideInset()
         .padding(.top, 8)
     }
 
@@ -346,7 +346,7 @@ private struct ChannelContent: View {
                     }
                 }
             }
-            .padding(.horizontal, 16)
+            .pageSideInset()
         }
         .scrollIndicators(.hidden)
         // The chips reach to 44 points for the finger; the row keeps the height of what shows.
@@ -415,7 +415,7 @@ private struct ChannelContent: View {
                                 PlaylistRow(playlist: playlist)
                             }
                         }
-                        .padding(.horizontal, 16)
+                        .pageSideInset()
                     }
                     if page.videos.isEmpty, page.shorts.isEmpty, page.playlists.isEmpty {
                         ContentUnavailableView(String(localized: "No videos"), systemImage: "play.rectangle")
@@ -435,7 +435,7 @@ private struct ChannelContent: View {
                                     ShortCard(video: short)
                                 }
                             }
-                            .padding(.horizontal, 16)
+                            .pageSideInset()
                         }
                     }
                     self.nextPage(after: page.continuation)
@@ -611,7 +611,7 @@ private struct ChannelTabBar<Trailing: View>: View {
                         self.button(for: tab)
                     }
                 }
-                .padding(.horizontal, 16)
+                .pageSideInset()
                 .animation(.snappy(duration: 0.3), value: self.selectedID)
             }
             .scrollIndicators(.hidden)

@@ -1074,6 +1074,7 @@
 "Show Me Around" = "Hacer el recorrido";
 "YouTube Music and YouTube in one Mac app." = "YouTube Music y YouTube en una sola app para Mac.";
 "The tour takes under a minute. Find it again in the Help menu." = "El recorrido dura menos de un minuto. Puedes volver a verlo desde el menú Ayuda.";
+"The tour takes under a minute. Find it again in the Help menu, in the menu bar at the top of the screen." = "El recorrido dura menos de un minuto. Puedes volver a verlo desde el menú Ayuda, en la barra de menús de la parte superior de la pantalla.";
 "Specto Tour" = "Recorrido por Specto";
 "Clear History" = "Borrar historial";
 "Remove from History" = "Quitar del historial";
@@ -1138,6 +1139,7 @@
 "Categories on Home" = "Categorías en Inicio";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "En un canal con membresías, muestra solo sus vídeos para miembros o solo los públicos. Vuelve a elegir el filtro para verlos todos.";
 "Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Haz clic en una categoría para ver sus vídeos en lugar de las recomendaciones, y en Todo para recuperarlas. En Ajustes › YouTube › Inicio cambias el orden o muestras cada categoría como una fila de vídeos. Pellizca en el trackpad para cambiar el tamaño de las tarjetas.";
+"Tap a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch to change the size of the cards." = "Toca una categoría para ver sus vídeos en lugar de las recomendaciones, y Todo para recuperarlas. En Ajustes › YouTube › Inicio cambias el orden o muestras cada categoría como una fila de vídeos. Pellizca para cambiar el tamaño de las tarjetas.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Reproducir en el iPhone";

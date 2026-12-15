@@ -1074,6 +1074,7 @@
 "Show Me Around" = "Pačać tur";
 "YouTube Music and YouTube in one Mac app." = "YouTube Music i YouTube u adnoj prahramie dla Mac.";
 "The tour takes under a minute. Find it again in the Help menu." = "Tur zajmaje mienš za chvilinu. Jaho možna znajści ŭ mieniu dapamohi.";
+"The tour takes under a minute. Find it again in the Help menu, in the menu bar at the top of the screen." = "Tur zajmaje mienš za chvilinu. Jaho možna znajści ŭ mieniu dapamohi, u radku mieniu ŭviersie ekrana.";
 "Specto Tour" = "Tur pa Specto";
 "Clear History" = "Ačyścić historyju";
 "Remove from History" = "Vydalić z historyi";
@@ -1138,6 +1139,7 @@
 "Categories on Home" = "Katehoryi na «Hałoŭnaj»";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Na kanale sa sponsarstvam pakazvajcie tolki videa dla sponsaraŭ abo tolki ahulnadastupnyja. Kab ubačyć usie, vybierycie filtr jašče raz.";
 "Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Pstryknicie katehoryju, kab ubačyć jaje videa na miescy rekamiendacyj, i «Usie», kab viarnuć ich. U naładach › YouTube › Hałoŭnaja možna źmianić paradak abo pakazać kožnuju katehoryju radam videa. Źviadzicie abo raźviadzicie palcy na trekpadzie, kab źmianić pamier kartak.";
+"Tap a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch to change the size of the cards." = "Dakraniciesia da katehoryi, kab ubačyć jaje videa na miescy rekamiendacyj, i da «Usie», kab viarnuć ich. U naładach › YouTube › Hałoŭnaja možna źmianić paradak abo pakazać kožnuju katehoryju radam videa. Źviadzicie abo raźviadzicie palcy, kab źmianić pamier kartak.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Prajhrać na iPhone";

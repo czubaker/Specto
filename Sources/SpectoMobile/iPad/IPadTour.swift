@@ -1,3 +1,4 @@
+import GameController
 import SwiftUI
 import UIKit
 
@@ -7,13 +8,29 @@ import UIKit
 /// player bar: the Mac's steps where the iPad's control does what the Mac's does, and in the
 /// iPad's words where it doesn't (no right-click, no Guest). One step per main control.
 ///
-/// The iPad's tour starts with this release, so no step has a `revision` yet: everyone who has
-/// the app sees every step once. A release that changes one of these controls sets its step's
+/// The iPad's tour started with 0.1.1, whose steps have no `revision`: everyone who has the app
+/// sees them once. A release that changes one of these controls sets its step's
 /// `revision` to the iPad app's own version (`MARKETING_VERSION` in `Config/Mobile.xcconfig`),
 /// which is what `WhatsNew.Version.current()` reads on the iPad; the Mac's release numbers mean
 /// nothing here.
 enum IPadTourCatalog {
+    /// The steps as the tour reads them: when it plans a launch or starts again, and each time
+    /// a step's card is drawn (`AppTour.step(for:)`). A step's shortcut is named only while a
+    /// keyboard is connected: without one there are no keys to press.
+    ///
+    /// GameController finds keyboards a moment after it is first asked. The read at the plan
+    /// is that first ask; a card comes up a second or more later, and reads again.
     static var steps: [TourStep] {
+        guard GCKeyboard.coalesced == nil else { return self.allSteps }
+        return self.allSteps.map { step in
+            var step = step
+            step.shortcutTitle = nil
+            step.shortcut = []
+            return step
+        }
+    }
+
+    private static var allSteps: [TourStep] {
         [
             TourStep(
                 anchor: .sourceSwitch,
@@ -42,6 +59,17 @@ enum IPadTourCatalog {
                 symbol: "person.crop.circle",
                 title: String(localized: "Account and Settings"),
                 message: String(localized: "Sign in, switch accounts, change the look, and customize the player bar from this menu.")
+            ),
+            // Shows on a Home that has the category buttons: one with recommendations, and not
+            // with the categories set to rows in Settings. The Mac's step, in a touch screen's words.
+            TourStep(
+                anchor: .homeCategories,
+                symbol: "square.grid.2x2",
+                title: String(localized: "Categories on Home"),
+                message: String(localized: "Tap a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch to change the size of the cards."),
+                // 0.1.2: Home opens on the recommendations, with the categories as a row of
+                // buttons above them (ADR-0081).
+                revision: "0.1.2"
             ),
             // Shows once a video is in the bar and paused: the bar is there only with a video.
             TourStep(
@@ -161,7 +189,7 @@ private struct IPadTourModifier: ViewModifier {
         if UIDevice.current.userInterfaceIdiom == .pad {
             content
                 .sheet(isPresented: self.showsWelcome) {
-                    IPadTourWelcome(showMeAround: self.tour.beginSteps, skip: self.tour.skip)
+                    TourWelcomeView(showMeAround: self.tour.beginSteps, skip: self.tour.skip)
                         .presentationSizing(.fitted)
                         .onAppear { self.isWelcomeUp = true }
                         .onDisappear { self.isWelcomeUp = false }
@@ -208,148 +236,6 @@ private struct IPadTourModifier: ViewModifier {
             || self.customization.isPresented
             || self.signOutFailure.isPresented
             || self.inbox.isListOpen
-    }
-}
-
-// MARK: - IPadTourWelcome
-
-/// The tour's first card on iPad, as the Mac's (`TourWelcomeView`) is on the Mac: what Specto
-/// is at a glance, then Show Me Around to have each control pointed out, or Skip Tour. It lists
-/// what the iPad has.
-private struct IPadTourWelcome: View {
-    let showMeAround: () -> Void
-    let skip: () -> Void
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var appeared = false
-
-    private struct Feature: Identifiable {
-        let symbol: String
-        let title: String
-        var id: String {
-            self.symbol
-        }
-    }
-
-    private var features: [Feature] {
-        [
-            Feature(symbol: "quote.bubble", title: String(localized: "Lyrics")),
-            // Chapters, not Picture in Picture: three tiles to a row cut that name short
-            // (seen on the iPad, 2026-12-14).
-            Feature(symbol: "list.bullet.rectangle", title: String(localized: "Chapters")),
-            Feature(symbol: "airplayaudio", title: String(localized: "AirPlay")),
-            Feature(symbol: "list.bullet", title: String(localized: "Queue")),
-            Feature(symbol: "text.bubble", title: String(localized: "Comments")),
-            Feature(symbol: "bubble.left.and.bubble.right", title: String(localized: "Live Chat")),
-        ]
-    }
-
-    var body: some View {
-        VStack(spacing: 24) {
-            VStack(spacing: 10) {
-                Text(String(localized: "Welcome to Specto"))
-                    .font(.largeTitle.weight(.bold))
-                Text(String(localized: "YouTube Music and YouTube in one app."))
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-            }
-
-            self.sources
-                .opacity(self.appeared ? 1 : 0)
-                .offset(y: self.appeared ? 0 : 8)
-
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
-                ForEach(Array(self.features.enumerated()), id: \.element.id) { index, feature in
-                    self.featureTile(feature)
-                        .opacity(self.appeared ? 1 : 0)
-                        .scaleEffect(self.appeared ? 1 : 0.9)
-                        .animation(self.tileAnimation(index: index), value: self.appeared)
-                }
-            }
-
-            VStack(spacing: 10) {
-                Button(action: self.showMeAround) {
-                    Text(String(localized: "Show Me Around"))
-                        .frame(maxWidth: .infinity)
-                }
-                .controlSize(.large)
-                .buttonStyle(.glassProminent)
-                .keyboardShortcut(.defaultAction)
-
-                Button(String(localized: "Skip Tour"), action: self.skip)
-                    .buttonStyle(.borderless)
-                    .foregroundStyle(.secondary)
-                    .keyboardShortcut(.cancelAction)
-
-                Text(String(localized: "The tour takes under a minute. Find it again in the Help menu."))
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-                    .multilineTextAlignment(.center)
-            }
-        }
-        .padding(.horizontal, 36)
-        .padding(.top, 32)
-        .padding(.bottom, 24)
-        .frame(width: 480)
-        .task {
-            withAnimation(self.reduceMotion ? nil : .spring(duration: 0.6, bounce: 0.3)) {
-                self.appeared = true
-            }
-        }
-    }
-
-    /// YouTube Music and YouTube side by side, with the switch between them.
-    private var sources: some View {
-        HStack(spacing: 12) {
-            self.sourceTile(symbol: "music.note", title: String(localized: "YouTube Music"))
-            Image(systemName: AppSource.switchSymbol)
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .symbolEffect(.pulse, options: .repeating, isActive: !self.reduceMotion)
-                .accessibilityHidden(true)
-            self.sourceTile(symbol: "play.rectangle.fill", title: String(localized: "YouTube"))
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func sourceTile(symbol: String, title: String) -> some View {
-        VStack(spacing: 6) {
-            Image(systemName: symbol)
-                .font(.system(size: 24, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 48, height: 48)
-                .background(
-                    LinearGradient(colors: [.red, .red.opacity(0.75)], startPoint: .top, endPoint: .bottom),
-                    in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-                )
-            Text(title)
-                .font(.callout.weight(.medium))
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private func featureTile(_ feature: Feature) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: feature.symbol)
-                .font(.body.weight(.medium))
-                .foregroundStyle(.tint)
-                .frame(width: 20)
-                .accessibilityHidden(true)
-            Text(feature.title)
-                .font(.callout)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-    }
-
-    private func tileAnimation(index: Int) -> Animation? {
-        guard !self.reduceMotion else { return nil }
-        return .spring(duration: 0.5, bounce: 0.3).delay(0.15 + Double(index) * 0.05)
     }
 }
 

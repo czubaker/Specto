@@ -1069,6 +1069,7 @@
 "Show Me Around" = "案内を見る";
 "YouTube Music and YouTube in one Mac app." = "YouTube Music と YouTube がひとつの Mac アプリに。";
 "The tour takes under a minute. Find it again in the Help menu." = "ツアーは1分もかかりません。「ヘルプ」メニューからいつでも見られます。";
+"The tour takes under a minute. Find it again in the Help menu, in the menu bar at the top of the screen." = "ツアーは1分もかかりません。画面上部のメニューバーにある「ヘルプ」メニューからいつでも見られます。";
 "Specto Tour" = "Specto ツアー";
 "Clear History" = "履歴をクリア";
 "Remove from History" = "履歴から削除";
@@ -1133,6 +1134,7 @@
 "Categories on Home" = "ホームのカテゴリ";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "メンバーシップのあるチャンネルでは、メンバー限定のビデオだけ、または公開ビデオだけを表示できます。すべて表示するには、もう一度フィルタを選びます。";
 "Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "カテゴリをクリックすると、おすすめの代わりにそのカテゴリの動画が表示されます。「すべて」で元に戻ります。「設定」›「YouTube」›「ホーム」で順序を変更したり、カテゴリごとに動画の列として表示したりできます。トラックパッドでピンチすると、カードの大きさが変わります。";
+"Tap a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch to change the size of the cards." = "カテゴリをタップすると、おすすめの代わりにそのカテゴリの動画が表示されます。「すべて」で元に戻ります。「設定」›「YouTube」›「ホーム」で順序を変更したり、カテゴリごとに動画の列として表示したりできます。ピンチすると、カードの大きさが変わります。";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "iPhone で再生";

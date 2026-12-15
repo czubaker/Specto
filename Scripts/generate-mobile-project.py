@@ -214,6 +214,8 @@ LOOSE: list[Loose] = [
     Loose(f"{SERVICES}/AppTour.swift", (IOS,)),
     Loose(f"{SERVICES}/WhatsNewVersionStore.swift", (IOS,)),
     Loose("Sources/Specto/Views/Tour/TourAnchor+View.swift", (IOS,)),
+    # Its first card, the Mac's own, listing what the iPad has.
+    Loose("Sources/Specto/Views/Tour/TourWelcomeView.swift", (IOS,)),
     # The YouTube player: the Mac's web player and its service, as they are. What they need from
     # the app around them (the full screen player, AirPlay, the web view class) is in
     # Sources/SpectoMobile/Player.
@@ -241,6 +243,11 @@ LOOSE: list[Loose] = [
     Loose("Sources/Specto/Views/SharedViews/SleepTimerMenu.swift", (IOS,)),
     # The chip of a row to pick one thing from: Home's categories, a music search's kinds.
     Loose("Sources/Specto/Views/SharedViews/ChoiceChip.swift", (IOS,)),
+    # What a page of the wide iPad window shows when it failed to load, and how far its content
+    # stands from the window's sides: the Mac's. (The Mac's LoadingView is not here: its
+    # skeleton is drawn by ShimmerSweep, an NSView.)
+    Loose("Sources/Specto/Views/SharedViews/ErrorView.swift", (IOS,)),
+    Loose("Sources/Specto/Views/SharedViews/DetailContentLayout.swift", (IOS,)),
     Loose("Sources/Specto/Views/SyncedLyricsDisplayView.swift", (IOS,)),
     Loose(f"{SERVICES}/YouTubeChannelPlaybackPreferences.swift", (IOS,)),
     # YouTube Music's pages of shelves, on the Mac's own models (Sources/SpectoMobile/Music/

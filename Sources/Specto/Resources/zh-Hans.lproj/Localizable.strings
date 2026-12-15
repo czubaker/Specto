@@ -1072,6 +1072,7 @@
 "Show Me Around" = "开始导览";
 "YouTube Music and YouTube in one Mac app." = "YouTube Music 和 YouTube，尽在一个 Mac 应用。";
 "The tour takes under a minute. Find it again in the Help menu." = "导览不到一分钟。随时可在“帮助”菜单中再次打开。";
+"The tour takes under a minute. Find it again in the Help menu, in the menu bar at the top of the screen." = "导览不到一分钟。随时可在屏幕顶部菜单栏的“帮助”菜单中再次打开。";
 "Specto Tour" = "Specto 导览";
 "Clear History" = "清除历史记录";
 "Remove from History" = "从历史记录中移除";
@@ -1136,6 +1137,7 @@
 "Categories on Home" = "首页的类别";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "在提供会员资格的频道上，可以只显示会员视频，或只显示公开视频。再次选择该过滤条件即可查看全部视频。";
 "Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "点按某个类别，即可在推荐内容的位置查看该类别的视频；点按“全部”可恢复推荐内容。可在“设置” › “YouTube” › “首页”中更改顺序，或将每个类别显示为一排视频。在触控板上双指开合可更改卡片大小。";
+"Tap a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch to change the size of the cards." = "轻点某个类别，即可在推荐内容的位置查看该类别的视频；轻点“全部”可恢复推荐内容。可在“设置” › “YouTube” › “首页”中更改顺序，或将每个类别显示为一排视频。双指开合可更改卡片大小。";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "在 iPhone 上播放";

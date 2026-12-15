@@ -1074,6 +1074,7 @@
 "Show Me Around" = "Começar a visita";
 "YouTube Music and YouTube in one Mac app." = "YouTube Music e YouTube numa só app para Mac.";
 "The tour takes under a minute. Find it again in the Help menu." = "A visita guiada demora menos de um minuto. Volte a encontrá-la no menu Ajuda.";
+"The tour takes under a minute. Find it again in the Help menu, in the menu bar at the top of the screen." = "A visita guiada demora menos de um minuto. Volte a encontrá-la no menu Ajuda, na barra de menus na parte superior do ecrã.";
 "Specto Tour" = "Visita guiada do Specto";
 "Clear History" = "Limpar histórico";
 "Remove from History" = "Remover do histórico";
@@ -1138,6 +1139,7 @@
 "Categories on Home" = "Categorias em Início";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Num canal com membros, mostre só os vídeos para membros ou só os públicos. Escolha o filtro de novo para ver todos.";
 "Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Clique numa categoria para ver os vídeos dela no lugar das recomendações, e em Tudo para as recuperar. Em Ajustes › YouTube › Início, altere a ordem ou mostre cada categoria como uma fila de vídeos. Junte ou afaste dois dedos no trackpad para alterar o tamanho dos cartões.";
+"Tap a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch to change the size of the cards." = "Toque numa categoria para ver os vídeos dela no lugar das recomendações, e em Tudo para as recuperar. Em Ajustes › YouTube › Início, altere a ordem ou mostre cada categoria como uma fila de vídeos. Junte ou afaste dois dedos para alterar o tamanho dos cartões.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Reproduzir no iPhone";

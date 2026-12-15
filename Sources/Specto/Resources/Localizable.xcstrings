@@ -116710,6 +116710,124 @@
         }
       }
     },
+    "The tour takes under a minute. Find it again in the Help menu, in the menu bar at the top of the screen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تستغرق الجولة أقل من دقيقة. يمكنك العثور عليها مجددًا في قائمة المساعدة، في شريط القوائم أعلى الشاشة."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тур займае менш за хвіліну. Яго можна знайсці ў меню дапамогі, у радку меню ўверсе экрана."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tur zajmaje mienš za chvilinu. Jaho možna znajści ŭ mieniu dapamohi, u radku mieniu ŭviersie ekrana."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prohlídka zabere méně než minutu. Najdete ji znovu v nabídce Nápověda, v řádku nabídek v horní části obrazovky."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Rundgang dauert keine Minute. Du findest ihn jederzeit im Menü „Hilfe“, in der Menüleiste oben auf dem Bildschirm."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El recorrido dura menos de un minuto. Puedes volver a verlo desde el menú Ayuda, en la barra de menús de la parte superior de la pantalla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La visite prend moins d’une minute. Retrouvez-la dans le menu Aide, dans la barre des menus en haut de l’écran."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tur ini kurang dari satu menit. Temukan lagi di menu Bantuan, di bar menu di bagian atas layar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tour dura meno di un minuto. Lo ritrovi nel menu Aiuto, nella barra dei menu in alto sullo schermo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ツアーは1分もかかりません。画面上部のメニューバーにある「ヘルプ」メニューからいつでも見られます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "투어는 1분도 걸리지 않습니다. 언제든 화면 상단 메뉴 막대의 도움말 메뉴에서 다시 볼 수 있습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De rondleiding duurt minder dan een minuut. Je vindt hem terug in het menu Help, in de menubalk boven in het scherm."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przewodnik zajmuje mniej niż minutę. Znajdziesz go ponownie w menu Pomoc, na pasku menu u góry ekranu."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A visita guiada demora menos de um minuto. Volte a encontrá-la no menu Ajuda, na barra de menus na parte superior do ecrã."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rundturen tar mindre än en minut. Du hittar den igen i Hjälp-menyn, i menyraden högst upp på skärmen."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tur bir dakikadan kısa sürer. Ekranın üst kısmındaki menü çubuğunda, Yardım menüsünden yeniden açabilirsiniz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тур триває менше хвилини. Його можна знайти в меню довідки, у смузі меню вгорі екрана."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导览不到一分钟。随时可在屏幕顶部菜单栏的“帮助”菜单中再次打开。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "導覽不到一分鐘。隨時可在螢幕最上方選單列的「輔助說明」選單中再次開啟。"
+          }
+        }
+      }
+    },
     "Specto Tour": {
       "localizations": {
         "ar": {
@@ -123090,6 +123208,124 @@
           "stringUnit": {
             "state": "translated",
             "value": "按一下某個類別，即可在推薦內容的位置查看該類別的影片；按一下「全部」可恢復推薦內容。可在「設定」›「YouTube」›「首頁」中更改順序，或將每個類別顯示為一排影片。在觸控式軌跡板上兩指撥動可更改卡片大小。"
+          }
+        }
+      }
+    },
+    "Tap a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch to change the size of the cards.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط على فئة لعرض فيديوهاتها مكان التوصيات، وعلى «الكل» لإعادتها. من الإعدادات › YouTube › الرئيسية يمكنك تغيير الترتيب أو عرض كل فئة كصف من الفيديوهات. قرّب إصبعين أو باعدهما لتغيير حجم البطاقات."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дакраніцеся да катэгорыі, каб убачыць яе відэа на месцы рэкамендацый, і да «Усе», каб вярнуць іх. У наладах › YouTube › Галоўная можна змяніць парадак або паказаць кожную катэгорыю радам відэа. Звядзіце або развядзіце пальцы, каб змяніць памер картак."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dakraniciesia da katehoryi, kab ubačyć jaje videa na miescy rekamiendacyj, i da «Usie», kab viarnuć ich. U naładach › YouTube › Hałoŭnaja možna źmianić paradak abo pakazać kožnuju katehoryju radam videa. Źviadzicie abo raźviadzicie palcy, kab źmianić pamier kartak."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klepnutím na kategorii zobrazíte její videa místo doporučení, tlačítkem Vše je vrátíte. V Nastavení › YouTube › Domů změníte pořadí nebo zobrazíte každou kategorii jako řadu videí. Velikost karet změníte sevřením nebo roztažením prstů."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf eine Kategorie, um ihre Videos anstelle der Empfehlungen zu sehen, und auf „Alle“, um sie zurückzuholen. Unter Einstellungen › YouTube › Startseite änderst du die Reihenfolge oder zeigst jede Kategorie als Reihe von Videos. Ziehe zwei Finger zusammen oder auseinander, um die Größe der Karten zu ändern."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca una categoría para ver sus vídeos en lugar de las recomendaciones, y Todo para recuperarlas. En Ajustes › YouTube › Inicio cambias el orden o muestras cada categoría como una fila de vídeos. Pellizca para cambiar el tamaño de las tarjetas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez une catégorie pour voir ses vidéos à la place des recommandations, et Tout pour les retrouver. Dans Réglages › YouTube › Accueil, changez l’ordre ou affichez chaque catégorie comme une rangée de vidéos. Pincez pour changer la taille des cartes."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ketuk kategori untuk melihat videonya di tempat rekomendasi, dan Semua untuk mengembalikannya. Di Pengaturan › YouTube › Beranda, ubah urutan atau tampilkan setiap kategori sebagai sebaris video. Cubit untuk mengubah ukuran kartu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tocca una categoria per vederne i video al posto dei consigli, e Tutti per riaverli. In Impostazioni › YouTube › Home cambi l’ordine o mostri ogni categoria come una fila di video. Pizzica per cambiare la dimensione delle schede."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カテゴリをタップすると、おすすめの代わりにそのカテゴリの動画が表示されます。「すべて」で元に戻ります。「設定」›「YouTube」›「ホーム」で順序を変更したり、カテゴリごとに動画の列として表示したりできます。ピンチすると、カードの大きさが変わります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카테고리를 탭하면 추천 대신 해당 카테고리의 동영상이 표시되고, 전체를 탭하면 추천으로 돌아갑니다. 설정 › YouTube › 홈에서 순서를 바꾸거나 카테고리마다 동영상 줄로 표시할 수 있습니다. 두 손가락을 오므리거나 펼쳐 카드 크기를 바꿉니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tik op een categorie om de video’s ervan te zien in plaats van de aanbevelingen, en op Alle om ze terug te halen. In Instellingen › YouTube › Start wijzig je de volgorde of toon je elke categorie als een rij video’s. Knijp om de grootte van de kaarten te wijzigen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stuknij kategorię, aby zobaczyć jej filmy w miejscu rekomendacji, a Wszystkie, aby je przywrócić. W Ustawieniach › YouTube › Początek zmienisz kolejność lub pokażesz każdą kategorię jako rząd filmów. Zsuń lub rozsuń palce, aby zmienić rozmiar kart."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque numa categoria para ver os vídeos dela no lugar das recomendações, e em Tudo para as recuperar. Em Ajustes › YouTube › Início, altere a ordem ou mostre cada categoria como uma fila de vídeos. Junte ou afaste dois dedos para alterar o tamanho dos cartões."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tryck på en kategori för att se dess videor i stället för rekommendationerna, och på Alla för att få tillbaka dem. Under Inställningar › YouTube › Hem ändrar du ordningen eller visar varje kategori som en rad med videor. Nyp för att ändra kortens storlek."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir kategoriye dokunarak videolarını önerilerin yerinde görün; Tümü önerileri geri getirir. Ayarlar › YouTube › Ana Sayfa’da sırayı değiştirebilir veya her kategoriyi bir video sırası olarak gösterebilirsiniz. Kartların boyutunu değiştirmek için iki parmağınızı kıstırın veya açın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Торкніть категорію, щоб побачити її відео на місці рекомендацій, і «Усі», щоб повернути їх. У параметрах › YouTube › Головна можна змінити порядок або показати кожну категорію рядом відео. Зведіть або розведіть пальці, щоб змінити розмір карток."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点某个类别，即可在推荐内容的位置查看该类别的视频；轻点“全部”可恢复推荐内容。可在“设置” › “YouTube” › “首页”中更改顺序，或将每个类别显示为一排视频。双指开合可更改卡片大小。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "點一下某個類別，即可在推薦內容的位置查看該類別的影片；點一下「全部」可恢復推薦內容。可在「設定」›「YouTube」›「首頁」中更改順序，或將每個類別顯示為一排影片。兩指撥動可更改卡片大小。"
           }
         }
       }

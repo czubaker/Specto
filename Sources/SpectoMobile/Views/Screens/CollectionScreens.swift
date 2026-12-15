@@ -83,7 +83,7 @@ struct PlaylistsScreen: View {
                         }
                     }
                 }
-                .padding(.horizontal, 16)
+                .pageSideInset()
                 .padding(.vertical, 12)
                 .arrives(!viewModel.playlists.isEmpty)
             }
@@ -151,7 +151,7 @@ struct PlaylistScreen: View {
                         }
                     }
                 }
-                .padding(.horizontal, 16)
+                .pageSideInset()
                 .padding(.vertical, 12)
                 .arrives(viewModel.detail?.videos.isEmpty == false)
                 // A video taken off the list makes room in a move.
@@ -210,7 +210,7 @@ struct PlaylistScreen: View {
         VStack(alignment: .leading, spacing: 16) {
             if let detail = viewModel.detail, !self.isTabList {
                 self.header(detail, viewModel: viewModel)
-                    .padding(.horizontal, 16)
+                    .pageSideInset()
             }
             if let detail = viewModel.detail, !detail.videos.isEmpty {
                 VideoGrid(videos: detail.videos, removal: { video in

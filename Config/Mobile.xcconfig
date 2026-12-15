@@ -9,8 +9,8 @@ SPECTO_IOS_DEPLOYMENT_TARGET = 26.1
 SPECTO_WATCHOS_DEPLOYMENT_TARGET = 26.0
 
 // The mobile apps have their own version line; the Mac's is in version.env.
-MARKETING_VERSION = 0.1.1
-CURRENT_PROJECT_VERSION = 2
+MARKETING_VERSION = 0.1.2
+CURRENT_PROJECT_VERSION = 3
 
 // Signing for a real iPhone or Watch needs an Apple developer team. Put yours in
 // Config/Local.xcconfig, which git ignores:

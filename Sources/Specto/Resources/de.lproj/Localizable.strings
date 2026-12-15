@@ -1074,6 +1074,7 @@
 "Show Me Around" = "Rundgang starten";
 "YouTube Music and YouTube in one Mac app." = "YouTube Music und YouTube in einer Mac-App.";
 "The tour takes under a minute. Find it again in the Help menu." = "Der Rundgang dauert keine Minute. Du findest ihn jederzeit im Menü „Hilfe“.";
+"The tour takes under a minute. Find it again in the Help menu, in the menu bar at the top of the screen." = "Der Rundgang dauert keine Minute. Du findest ihn jederzeit im Menü „Hilfe“, in der Menüleiste oben auf dem Bildschirm.";
 "Specto Tour" = "Specto-Rundgang";
 "Clear History" = "Verlauf löschen";
 "Remove from History" = "Aus dem Verlauf entfernen";
@@ -1138,6 +1139,7 @@
 "Categories on Home" = "Kategorien auf der Startseite";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Auf einem Kanal mit Mitgliedschaften zeigst du nur seine Videos für Mitglieder oder nur die öffentlichen. Wähle den Filter erneut, um alle zu sehen.";
 "Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Klicke auf eine Kategorie, um ihre Videos anstelle der Empfehlungen zu sehen, und auf „Alle“, um sie zurückzuholen. Unter Einstellungen › YouTube › Startseite änderst du die Reihenfolge oder zeigst jede Kategorie als Reihe von Videos. Ziehe auf dem Trackpad zwei Finger zusammen oder auseinander, um die Größe der Karten zu ändern.";
+"Tap a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch to change the size of the cards." = "Tippe auf eine Kategorie, um ihre Videos anstelle der Empfehlungen zu sehen, und auf „Alle“, um sie zurückzuholen. Unter Einstellungen › YouTube › Startseite änderst du die Reihenfolge oder zeigst jede Kategorie als Reihe von Videos. Ziehe zwei Finger zusammen oder auseinander, um die Größe der Karten zu ändern.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Auf dem iPhone abspielen";

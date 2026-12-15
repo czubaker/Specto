@@ -4,7 +4,8 @@ import SwiftUI
 
 /// The Specto tour's first card, on the first launch and from Help → Specto
 /// Tour: what Specto is at a glance, then Show Me Around to have each control
-/// pointed out, or Skip Tour (ADR-0067).
+/// pointed out, or Skip Tour (ADR-0067). The iPad's wide window shows it too,
+/// listing what the iPad has.
 struct TourWelcomeView: View {
     let showMeAround: () -> Void
     let skip: () -> Void
@@ -21,25 +22,59 @@ struct TourWelcomeView: View {
     }
 
     private var features: [Feature] {
-        [
-            Feature(symbol: "quote.bubble", title: String(localized: "Lyrics")),
-            Feature(symbol: "pip", title: String(localized: "Mini Player")),
-            Feature(symbol: "slider.vertical.3", title: String(localized: "Equalizer")),
-            Feature(symbol: "airplayaudio", title: String(localized: "AirPlay")),
-            Feature(symbol: "puzzlepiece.extension", title: String(localized: "Extensions")),
-            Feature(symbol: "dot.radiowaves.left.and.right", title: String(localized: "Scrobbling")),
-        ]
+        #if os(iOS)
+            // What the iPad has.
+            [
+                Feature(symbol: "quote.bubble", title: String(localized: "Lyrics")),
+                // Chapters, not Picture in Picture: three tiles to a row cut that name short
+                // (seen on the iPad, 2026-12-14).
+                Feature(symbol: "list.bullet.rectangle", title: String(localized: "Chapters")),
+                Feature(symbol: "airplayaudio", title: String(localized: "AirPlay")),
+                Feature(symbol: "list.bullet", title: String(localized: "Queue")),
+                Feature(symbol: "text.bubble", title: String(localized: "Comments")),
+                Feature(symbol: "bubble.left.and.bubble.right", title: String(localized: "Live Chat")),
+            ]
+        #else
+            [
+                Feature(symbol: "quote.bubble", title: String(localized: "Lyrics")),
+                Feature(symbol: "pip", title: String(localized: "Mini Player")),
+                Feature(symbol: "slider.vertical.3", title: String(localized: "Equalizer")),
+                Feature(symbol: "airplayaudio", title: String(localized: "AirPlay")),
+                Feature(symbol: "puzzlepiece.extension", title: String(localized: "Extensions")),
+                Feature(symbol: "dot.radiowaves.left.and.right", title: String(localized: "Scrobbling")),
+            ]
+        #endif
+    }
+
+    private static var subtitle: String {
+        #if os(iOS)
+            String(localized: "YouTube Music and YouTube in one app.")
+        #else
+            String(localized: "YouTube Music and YouTube in one Mac app.")
+        #endif
+    }
+
+    /// The iPad's Help menu is in a menu bar that shows only when asked for.
+    private static var whereToFindIt: String {
+        #if os(iOS)
+            String(localized: "The tour takes under a minute. Find it again in the Help menu, in the menu bar at the top of the screen.")
+        #else
+            String(localized: "The tour takes under a minute. Find it again in the Help menu.")
+        #endif
     }
 
     var body: some View {
         VStack(spacing: 24) {
             VStack(spacing: 10) {
-                SpectoAppIcon(size: 88)
-                    .scaleEffect(self.appeared ? 1 : 0.8)
-                    .opacity(self.appeared ? 1 : 0)
+                // The icon as the system draws it is AppKit's to give.
+                #if os(macOS)
+                    SpectoAppIcon(size: 88)
+                        .scaleEffect(self.appeared ? 1 : 0.8)
+                        .opacity(self.appeared ? 1 : 0)
+                #endif
                 Text(String(localized: "Welcome to Specto"))
                     .font(.largeTitle.weight(.bold))
-                Text(String(localized: "YouTube Music and YouTube in one Mac app."))
+                Text(Self.subtitle)
                     .font(.title3)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -72,7 +107,7 @@ struct TourWelcomeView: View {
                     .foregroundStyle(.secondary)
                     .keyboardShortcut(.cancelAction)
 
-                Text(String(localized: "The tour takes under a minute. Find it again in the Help menu."))
+                Text(Self.whereToFindIt)
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                     .multilineTextAlignment(.center)

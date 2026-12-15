@@ -1074,6 +1074,7 @@
 "Show Me Around" = "Faire la visite";
 "YouTube Music and YouTube in one Mac app." = "YouTube Music et YouTube dans une seule app Mac.";
 "The tour takes under a minute. Find it again in the Help menu." = "La visite prend moins d’une minute. Retrouvez-la dans le menu Aide.";
+"The tour takes under a minute. Find it again in the Help menu, in the menu bar at the top of the screen." = "La visite prend moins d’une minute. Retrouvez-la dans le menu Aide, dans la barre des menus en haut de l’écran.";
 "Specto Tour" = "Visite de Specto";
 "Clear History" = "Effacer l’historique";
 "Remove from History" = "Retirer de l’historique";
@@ -1138,6 +1139,7 @@
 "Categories on Home" = "Catégories de l’Accueil";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Sur une chaîne qui propose des adhésions, affichez seulement ses vidéos réservées aux membres, ou seulement les publiques. Choisissez de nouveau le filtre pour toutes les voir.";
 "Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Cliquez sur une catégorie pour voir ses vidéos à la place des recommandations, et sur Tout pour les retrouver. Dans Réglages › YouTube › Accueil, changez l’ordre ou affichez chaque catégorie comme une rangée de vidéos. Pincez sur le trackpad pour changer la taille des cartes.";
+"Tap a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch to change the size of the cards." = "Touchez une catégorie pour voir ses vidéos à la place des recommandations, et Tout pour les retrouver. Dans Réglages › YouTube › Accueil, changez l’ordre ou affichez chaque catégorie comme une rangée de vidéos. Pincez pour changer la taille des cartes.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Lire sur l'iPhone";

@@ -16,7 +16,7 @@ struct GlassChoiceRow<Content: View>: View {
                 HStack(spacing: 8) {
                     self.content()
                 }
-                .padding(.horizontal, 16)
+                .pageSideInset()
                 // Room for the glass's own shadow, which the scroll view would cut.
                 .padding(.vertical, 6)
             }

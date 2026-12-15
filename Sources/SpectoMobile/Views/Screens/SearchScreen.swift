@@ -141,7 +141,7 @@ private struct SearchContent: View {
                     self.filterBar
                 }
             }
-            .padding(.horizontal, 16)
+            .pageSideInset()
             .padding(.vertical, 8)
         }
     }
@@ -181,7 +181,7 @@ private struct SearchContent: View {
                     }
                     .font(.subheadline)
                 }
-                .padding(.horizontal, 16)
+                .pageSideInset()
                 .padding(.bottom, 6)
                 ForEach(entries, id: \.self) { entry in
                     Button {
@@ -190,7 +190,7 @@ private struct SearchContent: View {
                     } label: {
                         Label(entry, systemImage: "clock.arrow.circlepath")
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 16)
+                            .pageSideInset()
                             .padding(.vertical, 11)
                             .contentShape(.rect)
                     }
@@ -239,7 +239,7 @@ private struct SearchContent: View {
                     .accessibilityHint(String(localized: "Review and delete YouTube search history in your Google Account"))
                 }
             }
-            .padding(.horizontal, 16)
+            .pageSideInset()
             .padding(.bottom, 6)
             ForEach(entries, id: \.self) { entry in
                 Button {
@@ -248,7 +248,7 @@ private struct SearchContent: View {
                 } label: {
                     Label(entry, systemImage: "magnifyingglass")
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 16)
+                        .pageSideInset()
                         .padding(.vertical, 11)
                         .contentShape(.rect)
                 }
@@ -282,13 +282,13 @@ private struct SearchContent: View {
             VStack(alignment: .leading, spacing: 14) {
                 if headsKinds {
                     self.heading(String(localized: "Playlists"))
-                        .padding(.horizontal, -16)
+                        .padding(.horizontal, -PageInset.side)
                 }
                 ForEach(response.playlists) { playlist in
                     PlaylistRow(playlist: playlist)
                 }
             }
-            .padding(.horizontal, 16)
+            .pageSideInset()
         }
         if headsKinds, !response.videos.isEmpty {
             self.heading(String(localized: "Videos"))
@@ -399,7 +399,7 @@ private extension SearchContent {
     func heading(_ title: String) -> some View {
         Text(title)
             .font(.title3.bold())
-            .padding(.horizontal, 16)
+            .pageSideInset()
             .padding(.bottom, 4)
     }
 }
@@ -512,7 +512,7 @@ struct ChannelResultRow: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 16)
+            .pageSideInset()
             .padding(.vertical, 8)
             .contentShape(.rect)
         }
