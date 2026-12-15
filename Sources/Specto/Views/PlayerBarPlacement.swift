@@ -32,10 +32,36 @@ extension View {
     /// the page already on screen stay inert. Every page pushed onto a music
     /// stack declares itself, so a covered page's IDs don't outlive it.
     func playerBarPage(albumIDs: Set<String> = [], artistID: String? = nil) -> some View {
-        self.preference(
+        self.modifier(PlayerBarPageModifier(page: PlayerBarPageContext.Page(albumIDs: albumIDs, artistID: artistID)))
+    }
+}
+
+// MARK: - PlayerBarPageModifier
+
+private struct PlayerBarPageModifier: ViewModifier {
+    let page: PlayerBarPageContext.Page
+    /// When this page was made, among the pages that declare themselves. The
+    /// top of a stack is the newest page still on it.
+    @State private var order = PlayerBarPageOrder.next()
+
+    func body(content: Content) -> some View {
+        content.preference(
             key: PlayerBarPageContextKey.self,
-            value: PlayerBarPageContext(page: PlayerBarPageContext.Page(albumIDs: albumIDs, artistID: artistID))
+            value: PlayerBarPageContext(page: self.page, pageOrder: self.order)
         )
+    }
+}
+
+// MARK: - PlayerBarPageOrder
+
+/// Numbers the pages that declare themselves, in the order they are made.
+@MainActor
+private enum PlayerBarPageOrder {
+    private static var last = 0
+
+    static func next() -> Int {
+        self.last += 1
+        return self.last
     }
 }
 
@@ -89,6 +115,8 @@ struct PlayerBarPageContext: Equatable, Sendable {
     var navigation: PlayerBarNavigationAction = .disabled
     /// The page on top of the stack; nil when no page declared itself.
     var page: Page?
+    /// When `page` was made: a later page has a higher number.
+    var pageOrder = 0
 }
 
 // MARK: - PlayerBarPageContextKey
@@ -96,12 +124,16 @@ struct PlayerBarPageContext: Equatable, Sendable {
 struct PlayerBarPageContextKey: PreferenceKey {
     static let defaultValue = PlayerBarPageContext()
 
-    /// A stack reports every page on it, covered ones included, from the
-    /// root up, so the last page that declares itself is the one on top.
+    /// A stack reports every page on it, covered ones included. The page on
+    /// top is the newest of them, whatever order the stack reports them in:
+    /// usually from the root up, but nothing promises that while one push
+    /// overtakes another's transition. Between pages of one age, the last
+    /// to declare itself wins.
     static func reduce(value: inout PlayerBarPageContext, nextValue: () -> PlayerBarPageContext) {
         let next = nextValue()
-        if let page = next.page {
+        if let page = next.page, value.page == nil || next.pageOrder >= value.pageOrder {
             value.page = page
+            value.pageOrder = next.pageOrder
         }
         if next.navigation != .disabled {
             value.navigation = next.navigation

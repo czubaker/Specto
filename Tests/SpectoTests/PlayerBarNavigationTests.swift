@@ -61,7 +61,12 @@ struct PlayerBarNavigationTests {
         probe.context.navigation.openArtist?(Self.artist)
         Self.wait { probe.context.page?.artistID == Self.artist.id }
         #expect(probe.pathCount() == 3)
-        #expect(probe.context.page == PlayerBarPageContext.Page(albumIDs: [], artistID: Self.artist.id))
+        // On a failure, the pages the stack reported, in the order it reported them.
+        let reported = probe.changes.map { "\($0.page?.artistID ?? $0.page?.albumIDs.sorted().joined() ?? "none")#\($0.pageOrder)" }
+        #expect(
+            probe.context.page == PlayerBarPageContext.Page(albumIDs: [], artistID: Self.artist.id),
+            "reported: \(reported.joined(separator: ", "))"
+        )
 
         // Back to the root.
         probe.popToRoot()
@@ -95,6 +100,34 @@ struct PlayerBarNavigationTests {
         }
         #expect(value.page == .init(albumIDs: [], artistID: "UC_B"))
         #expect(value.navigation == navigation)
+    }
+
+    @Test("The newest page wins in whatever order a stack reports its pages")
+    func contextReduceTakesTheNewestPage() {
+        let album = PlayerBarPageContext(page: .init(albumIDs: ["A"]), pageOrder: 1)
+        let secondAlbum = PlayerBarPageContext(page: .init(albumIDs: ["B"]), pageOrder: 2)
+        let artist = PlayerBarPageContext(page: .init(artistID: "UC_C"), pageOrder: 3)
+        let orders = [
+            [album, secondAlbum, artist],
+            // The page being covered reported after the one covering it.
+            [album, artist, secondAlbum],
+            [artist, secondAlbum, album],
+            [secondAlbum, artist, album],
+        ]
+        for order in orders {
+            var value = PlayerBarPageContextKey.defaultValue
+            for context in order {
+                PlayerBarPageContextKey.reduce(value: &value) { context }
+            }
+            #expect(value.page == .init(albumIDs: [], artistID: "UC_C"))
+        }
+
+        // With the artist gone, the album under it is on top again.
+        var value = PlayerBarPageContextKey.defaultValue
+        for context in [secondAlbum, album] {
+            PlayerBarPageContextKey.reduce(value: &value) { context }
+        }
+        #expect(value.page?.albumIDs == ["B"])
     }
 
     // MARK: - Current Route
