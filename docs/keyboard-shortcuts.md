@@ -16,7 +16,7 @@ Specto provides keyboard control for playback and navigation while preserving st
 | `⇧⌘M`    | Switch to Mini Player               |
 | `Esc`    | Close the full screen Now Playing view |
 
-Mute is still available from the Playback menu and AppleScript, but Specto intentionally does not assign a default mute shortcut so the native macOS minimize shortcut (`⌘M`) continues to work.
+Mute is still available from the Playback menu and AppleScript, but Specto intentionally does not assign a default mute shortcut so the native macOS minimize shortcut (`⌘M`) continues to work. While a YouTube video is what plays, the Playback menu's Volume Up, Volume Down and Mute change the video's volume; Mute silences it and Unmute brings back the level it had.
 
 `Space` also toggles playback while the sidebar or the queue panel has focus in the main window. It still types a space in text fields, and a focused button or card keeps `Space` for activation.
 
@@ -38,7 +38,7 @@ a grid zooms too. It has no other shortcuts ([docs/mobile.md](mobile.md)).
 | `⌘2`     | Go to Explore    |
 | `⌘3`     | Go to Library    |
 | `⌘F`     | Go to Search     |
-| `⌘K`     | Open Command Bar |
+| `⌘K`     | Open Command Bar (YouTube Music, signed in to an account; dimmed elsewhere) |
 | `⌘R`     | Refresh the current page (YouTube) |
 | `⇧⌘R`    | Refresh the current page (both)  |
 | `⇧⌘Y`    | Switch source (YouTube Music ⟷ YouTube) |
@@ -49,7 +49,8 @@ Navigation shortcuts route to the active source's equivalent destination:
 in YouTube mode, `⌘1`/`⌘2`/`⌘F` go to the YouTube Home/Explore/Search
 surfaces and `⌘3` goes to Playlists. They work whether or not the section is
 one of the toolbar's tabs. `⌘F` opens Search and puts the cursor in its field,
-or, on Search, goes back to its first page; it never closes Search. The
+or, on Search, goes back to its first page, in YouTube as in YouTube Music;
+it never closes Search. The
 toolbar's Search button opens it the same way, and a second click leaves it
 the way it came: back to the tab, and the page on it, that Search covered.
 

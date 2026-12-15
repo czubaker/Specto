@@ -54,7 +54,9 @@ private struct PlayerBarPageModifier: ViewModifier {
 
 // MARK: - PlayerBarPageOrder
 
-/// Numbers the pages that declare themselves, in the order they are made.
+/// Numbers the pages that declare themselves, in the order they are made. Not a count of
+/// pages: the modifier's initial value is evaluated each time a page's body is, so the number
+/// moves on at every redraw, while a page keeps the one it got when it was made.
 @MainActor
 private enum PlayerBarPageOrder {
     private static var last = 0

@@ -50,7 +50,7 @@ final class MockUITestYouTubeClient: YouTubeClientProtocol {
             YouTubeHomeSection(
                 id: "shelf-1-Breaking news",
                 title: "Breaking news",
-                videos: Self.sampleVideos,
+                videos: Self.shelfVideos,
                 kind: .shelf
             ),
         ]
@@ -306,6 +306,29 @@ final class MockUITestYouTubeClient: YouTubeClientProtocol {
     func removeSearchHistoryEntry(query _: String) async throws {}
 
     // MARK: - Sample Data
+
+    /// A shelf's videos are not the feed's: Home takes a shelf's videos out of the
+    /// recommendations, and a feed left with nothing turns the category buttons into rows.
+    private static let shelfVideos = [
+        YouTubeVideo(
+            videoId: "mock-shelf-video-1",
+            title: "Mock Shelf Video One",
+            channelName: "Mock Channel",
+            channelId: "UCmockchannel",
+            lengthText: "4:00",
+            viewCountText: "4K views",
+            publishedText: "4 hours ago"
+        ),
+        YouTubeVideo(
+            videoId: "mock-shelf-video-2",
+            title: "Mock Shelf Video Two",
+            channelName: "Another Channel",
+            channelId: "UCanotherchannel",
+            lengthText: "7:15",
+            viewCountText: "7K views",
+            publishedText: "7 hours ago"
+        ),
+    ]
 
     private static let sampleVideos = [
         YouTubeVideo(

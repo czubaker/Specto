@@ -1051,6 +1051,7 @@
 "Shortcut" = "ショートカット";
 "Your Sections" = "セクション";
 "Home, Explore, Library, and more. Tabs in Bar, in the account menu, picks which ones show here." = "ホーム、探索、ライブラリなど。ここに表示するタブは、アカウントメニューの「バーのタブ」で選べます。";
+"Home, Explore, Library, and more. Tabs in Bar, in the account menu, picks which ones show here. In YouTube, a tab keeps the page you left it on; click it again for its first page." = "ホーム、探索、ライブラリなど。ここに表示するタブは、アカウントメニューの「バーのタブ」で選べます。YouTubeでは、タブは最後に開いていたページを覚えています。もう一度クリックすると最初のページに戻ります。";
 "Search Everything" = "なんでも検索";
 "Songs, artists, albums, videos, and channels, from any page." = "曲、アーティスト、アルバム、ビデオ、チャンネルを、どのページからでも検索できます。";
 "Account and Settings" = "アカウントと設定";

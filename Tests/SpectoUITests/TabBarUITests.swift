@@ -267,6 +267,17 @@ final class TabBarUITests: SpectoUITestCase {
             self.app.buttons[TestAccessibilityID.YouTubeTabBar.searchButton].firstMatch.exists,
             "Search should be a toolbar button in YouTube too"
         )
+
+        // Home, as it is by default: the categories are a row of buttons, All first.
+        XCTAssertTrue(
+            self.app.buttons[TestAccessibilityID.YouTubeContent.homeCategoryAll].firstMatch
+                .waitForExistence(timeout: 15),
+            "Home should show its categories as buttons, All first"
+        )
+        XCTAssertTrue(
+            self.app.descendants(matching: .any)[TestAccessibilityID.YouTubeContent.homeCategories].firstMatch.exists,
+            "Home's category buttons should be one row"
+        )
         XCTAssertFalse(
             self.app.buttons[TestAccessibilityID.TabBar.chartsTab].firstMatch.exists,
             "YouTube Music's tabs should leave the bar in YouTube"

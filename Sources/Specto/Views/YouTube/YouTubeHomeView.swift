@@ -373,6 +373,9 @@ private struct YouTubeHomeCategoryButtons: View {
                     self.pick(nil)
                 }
                 .accessibilityIdentifier(AccessibilityID.YouTubeContent.homeCategoryAll)
+                // The tour points at the first button: the row runs past the window's edge
+                // with a real feed, so its middle is some button or none.
+                .tourAnchor(.homeCategories)
                 ForEach(self.categories) { category in
                     ChoiceChip(title: category.title, isPicked: category.id == self.pickedID) {
                         self.pick(category)
@@ -384,7 +387,6 @@ private struct YouTubeHomeCategoryButtons: View {
         }
         .padding(.vertical, -6)
         .accessibilityIdentifier(AccessibilityID.YouTubeContent.homeCategories)
-        .tourAnchor(.homeCategories)
     }
 }
 

@@ -180,7 +180,58 @@ extension YouTubeWatchWebView {
                             liveWindowStart = start;
                             liveWindowEnd = end;
                         }
-                    }\(liveWindowFromPlayerScript)
+                    }
+                    // That range is not always the stream's: measured on an iPad
+                    // and on the Mac (2026-12-14), its end stood about an hour past
+                    // what played and never moved, so the bar never filled, Live
+                    // stayed dim, and a seek to the end stopped the player. So the
+                    // window, and whether playback is at the live head, come from
+                    // YouTube's own player, in the element's time so that every seek
+                    // stays a write to `currentTime`; the element's range above is
+                    // the fallback where the player doesn't answer. At the live head
+                    // the window ends where playback is, which is what fills the bar
+                    // and lights Live.
+                    let liveWindowFromPlayer = false;
+                    // Not during an ad: the player then describes the ad.
+                    if (isLive && !isAdShowing()) {
+                        try {
+                            const player = moviePlayer();
+                            const state = player && typeof player.getProgressState === 'function'
+                                ? player.getProgressState() : null;
+                            const now = video.currentTime || 0;
+                            // In the middle of a jump to the live head the player has no
+                            // numbers for a moment: the window it gave last stays.
+                            if (state && !isFinite(state.current)
+                                && typeof window.__spectoLiveWindowEnd === 'number'
+                                && typeof window.__spectoLiveWindowStart === 'number') {
+                                liveWindowFromPlayer = true;
+                                liveWindowStart = window.__spectoLiveWindowStart;
+                                liveWindowEnd = Math.max(window.__spectoLiveWindowEnd, now);
+                            } else if (state && isFinite(state.current) && isFinite(state.seekableStart)
+                                && isFinite(state.seekableEnd) && state.seekableEnd > state.seekableStart) {
+                                const response = typeof player.getPlayerResponse === 'function'
+                                    ? player.getPlayerResponse() : null;
+                                const dvrFlag = response && response.videoDetails
+                                    ? response.videoDetails.isLiveDvrEnabled : undefined;
+                                const length = state.seekableEnd - state.seekableStart;
+                                const isDvr = dvrFlag === true || (dvrFlag !== false && length > 120);
+                                const atHead = state.isAtLiveHead === true
+                                    || (typeof player.isAtLiveHead === 'function' && player.isAtLiveHead() === true);
+                                const shift = now - state.current;
+                                liveWindowFromPlayer = true;
+                                if (isDvr) {
+                                    liveWindowStart = state.seekableStart + shift;
+                                    liveWindowEnd = atHead
+                                        ? Math.max(now, liveWindowStart + 1)
+                                        : Math.max(state.seekableEnd + shift, now);
+                                } else {
+                                    liveWindowStart = null;
+                                    liveWindowEnd = null;
+                                }
+                            }
+                        } catch (e) {}
+                    }
+                    window.__spectoLiveWindowEnd = liveWindowFromPlayer ? liveWindowEnd : null;
                     const isLiveDvr = liveWindowStart !== null;
                     window.__spectoLiveWindowStart = liveWindowStart;
                     const pendingSeekApplied = window.__spectoPendingSeekApplied === true;
@@ -1571,72 +1622,37 @@ extension YouTubeWatchWebView {
 
 // MARK: - Live window
 
-/// Pieces of the scripts above that read a live stream's window. The Mac's are the scripts' own
-/// text: the media element's seekable range. On iPhone and iPad that range is not the stream's
-/// (measured on an iPad, 2026-12-14: its end stood a fixed hour past what played and never
-/// moved, and a seek to it started the window over), so there the window, and whether playback
-/// is at the live head, come from YouTube's own player, with the element's range as the
-/// fallback where the player doesn't answer.
+/// The ends of a live stream's window for a seek: the ones the observer took from YouTube's
+/// own player, where it has them, and the media element's seekable range where it doesn't
+/// (see the observer's reading of the window in `observerScript`).
 extension YouTubeWatchWebView {
-    #if os(iOS)
-        /// After the element's reading: the window as the player reports it, in the element's
-        /// time, so that every seek stays a write to `currentTime`. At the live head the window
-        /// ends where playback is, which is what fills the bar and lights Live.
-        nonisolated static let liveWindowFromPlayerScript = #"""
+    nonisolated static let firstSeekableScript =
+        "(typeof window.__spectoLiveWindowEnd === 'number' && typeof window.__spectoLiveWindowStart === 'number'"
+            + " ? window.__spectoLiveWindowStart : video.seekable.start(0))"
+    nonisolated static let lastSeekableScript =
+        "(typeof window.__spectoLiveWindowEnd === 'number' && typeof window.__spectoLiveWindowStart === 'number'"
+            + " ? window.__spectoLiveWindowEnd : video.seekable.end(video.seekable.length - 1))"
 
-                            let liveWindowFromPlayer = false;
-                            // Not during an ad: the player then describes the ad.
-                            if (isLive && !isAdShowing()) {
-                                try {
-                                    const player = moviePlayer();
-                                    const state = player && typeof player.getProgressState === 'function'
-                                        ? player.getProgressState() : null;
-                                    const now = video.currentTime || 0;
-                                    // In the middle of a jump to the live head the player has no
-                                    // numbers for a moment: the window it gave last stays.
-                                    if (state && !isFinite(state.current)
-                                        && typeof window.__spectoLiveWindowEnd === 'number'
-                                        && typeof window.__spectoLiveWindowStart === 'number') {
-                                        liveWindowFromPlayer = true;
-                                        liveWindowStart = window.__spectoLiveWindowStart;
-                                        liveWindowEnd = Math.max(window.__spectoLiveWindowEnd, now);
-                                    } else if (state && isFinite(state.current) && isFinite(state.seekableStart)
-                                        && isFinite(state.seekableEnd) && state.seekableEnd > state.seekableStart) {
-                                        const response = typeof player.getPlayerResponse === 'function'
-                                            ? player.getPlayerResponse() : null;
-                                        const dvrFlag = response && response.videoDetails
-                                            ? response.videoDetails.isLiveDvrEnabled : undefined;
-                                        const length = state.seekableEnd - state.seekableStart;
-                                        const isDvr = dvrFlag === true || (dvrFlag !== false && length > 120);
-                                        const atHead = state.isAtLiveHead === true
-                                            || (typeof player.isAtLiveHead === 'function' && player.isAtLiveHead() === true);
-                                        const shift = now - state.current;
-                                        liveWindowFromPlayer = true;
-                                        if (isDvr) {
-                                            liveWindowStart = state.seekableStart + shift;
-                                            liveWindowEnd = atHead
-                                                ? Math.max(now, liveWindowStart + 1)
-                                                : Math.max(state.seekableEnd + shift, now);
-                                        } else {
-                                            liveWindowStart = null;
-                                            liveWindowEnd = null;
-                                        }
-                                    }
-                                } catch (e) {}
-                            }
-                            window.__spectoLiveWindowEnd = liveWindowFromPlayer ? liveWindowEnd : null;
-        """#
+    /// The bar's Live: YouTube's own jump to the broadcast's head, which lands where the stream
+    /// can play. Returns false where the player has no such call, for the caller to seek to the
+    /// window's end instead.
+    nonisolated static let seekToLiveHeadScript = """
+    (function() {
+        const player = document.getElementById('movie_player');
+        if (!player || typeof player.seekToLiveHead !== 'function') { return false; }
+        player.seekToLiveHead();
+        if (typeof player.playVideo === 'function') { player.playVideo(); }
+        return true;
+    })();
+    """
 
-        /// The window's ends for a seek: the player's, where the observer has them.
-        nonisolated static let firstSeekableScript =
-            "(typeof window.__spectoLiveWindowEnd === 'number' && typeof window.__spectoLiveWindowStart === 'number'"
-                + " ? window.__spectoLiveWindowStart : video.seekable.start(0))"
-        nonisolated static let lastSeekableScript =
-            "(typeof window.__spectoLiveWindowEnd === 'number' && typeof window.__spectoLiveWindowStart === 'number'"
-                + " ? window.__spectoLiveWindowEnd : video.seekable.end(video.seekable.length - 1))"
-    #else
-        nonisolated static let liveWindowFromPlayerScript = ""
-        nonisolated static let firstSeekableScript = "video.seekable.start(0)"
-        nonisolated static let lastSeekableScript = "video.seekable.end(video.seekable.length - 1)"
-    #endif
+    /// Jumps to the live head by YouTube's own call; false where the page has none.
+    func seekToLiveHead() async -> Bool {
+        guard let webView else { return false }
+        return await withCheckedContinuation { continuation in
+            webView.evaluateJavaScript(Self.seekToLiveHeadScript) { result, _ in
+                continuation.resume(returning: result as? Bool == true)
+            }
+        }
+    }
 }

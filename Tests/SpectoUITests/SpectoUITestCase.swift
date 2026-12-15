@@ -35,6 +35,12 @@ enum TestAccessibilityID {
         }
     }
 
+    /// YouTube's Home.
+    enum YouTubeContent {
+        static let homeCategories = "youtubeContent.homeCategories"
+        static let homeCategoryAll = "youtubeContent.homeCategoryAll"
+    }
+
     /// The toolbar's button to the other source, beside Search. It kept the
     /// sidebar toggle's identifiers: the one for the source it opens.
     enum SourceSwitcher {

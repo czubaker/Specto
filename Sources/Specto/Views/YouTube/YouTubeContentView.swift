@@ -18,8 +18,16 @@ struct YouTubeContentView: View {
         self.selection ?? .home
     }
 
+    /// The stack's pages, which are the tab's only once the tab change has handed them over.
+    private var path: Binding<[YouTubeRoute]> {
+        Binding(
+            get: { self.store.path(for: self.section) },
+            set: { self.store.setPath($0, for: self.section) }
+        )
+    }
+
     var body: some View {
-        NavigationStack(path: self.$store.navigationPath) {
+        NavigationStack(path: self.path) {
             // Each navigable view carries its own bar inset
             // (pushed views don't inherit a parent's safeAreaInset).
             self.rootView(for: self.section)
@@ -27,8 +35,9 @@ struct YouTubeContentView: View {
                 .youtubePagePlayerBarInset(keepsBar: self.section == .shorts)
                 .youtubeNavigationDestinations(client: self.store.client)
         }
-        .navigationSwipeBack(path: self.$store.navigationPath)
-        // Reset the drill-in stack when another section is picked.
+        .navigationSwipeBack(path: self.path)
+        // Each section has a stack of its own; the pages it had open come back
+        // with it (`YouTubeTabPages`).
         .id(self.section)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .environment(self.store)
@@ -41,6 +50,7 @@ struct YouTubeContentView: View {
         // A pinch on the trackpad, on the pages Zoom In and Zoom Out apply to.
         .youtubeGridZoomPinch(isEnabled: YouTubeGridZoom.isGridOnScreen(selection: self.selection))
         .onAppear {
+            self.store.showsTab(self.section)
             // Refresh requests go to the page on top of this store's stack.
             YouTubePageRefresh.shared.store = self.store
             // Video context menus save through the pages' client.
@@ -66,15 +76,21 @@ struct YouTubeContentView: View {
         .onChange(of: self.youtubePlayer.skipNavigationRequest) { _, request in
             self.handleSkipNavigationRequest(request)
         }
-        .onChange(of: self.selection) { _, newSelection in
-            // Leaving Search puts back the page it covered (NavigationHistory).
-            self.store.navigationPath = NavigationHistory.shared.takePendingRestore(
-                for: .youtube(newSelection ?? .home),
-                as: [YouTubeRoute].self
-            ) ?? []
+        .onChange(of: self.selection) { oldSelection, newSelection in
+            // A tab comes back with the pages it was left on; leaving Search
+            // puts back the page it covered (NavigationHistory).
+            self.store.changeTab(
+                from: oldSelection ?? .home,
+                to: newSelection ?? .home,
+                restoredPath: NavigationHistory.shared.takePendingRestore(
+                    for: .youtube(newSelection ?? .home),
+                    as: [YouTubeRoute].self
+                ),
+                playingVideoID: self.youtubePlayer.currentVideo?.videoId
+            )
             // Returning to Home with its tab is one way back after watching
-            // (watch from any section, then pick Home). The path is already — or
-            // just reset to — empty, so the depth trigger below won't fire; drive
+            // (watch from any section, then pick Home). Where the path comes back
+            // empty, the depth trigger below won't fire; drive
             // the same gated refresh here. The view-model watermark makes it a
             // no-op when no newer watch activity occurred, so the three observers
             // coalesce safely.

@@ -91,6 +91,10 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
         self.homeContinuation != nil
     }
 
+    func forgetCachedResponses() {
+        self.cache.invalidate(matching: Self.cachePrefix)
+    }
+
     func resetSessionStateForAccountSwitch() {
         self.homePaginationEpoch &+= 1
         self.homeContinuation = nil

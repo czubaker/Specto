@@ -74,7 +74,10 @@ enum TourCatalog {
                 anchor: .tabs,
                 symbol: "square.grid.2x2",
                 title: String(localized: "Your Sections"),
-                message: String(localized: "Home, Explore, Library, and more. Tabs in Bar, in the account menu, picks which ones show here.")
+                message: String(localized: "Home, Explore, Library, and more. Tabs in Bar, in the account menu, picks which ones show here. In YouTube, a tab keeps the page you left it on; click it again for its first page."),
+                // 1.10.0: YouTube's tabs keep the pages left open on them
+                // (ADR-0082).
+                revision: "1.10.0"
             ),
             TourStep(
                 anchor: .search,

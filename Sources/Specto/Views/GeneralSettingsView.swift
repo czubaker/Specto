@@ -3,6 +3,7 @@ import SwiftUI
 /// Settings view for general app preferences.
 struct GeneralSettingsView: View {
     @Environment(AuthService.self) private var authService
+    @Environment(GoogleProfileManager.self) private var profileManager: GoogleProfileManager?
     @State private var settings = SettingsManager.shared
     @State private var cacheSize: String = .init(localized: "Calculating...")
     @State private var isClearing = false
@@ -30,12 +31,9 @@ struct GeneralSettingsView: View {
                     Spacer()
                     if self.authService.state.isLoggedIn {
                         Button(String(localized: "Sign Out")) {
-                            Task {
-                                if await self.authService.signOut() == false {
-                                    self.signOutFailurePresented = true
-                                }
-                            }
+                            self.startSignOut()
                         }
+                        .disabled(self.profileManager?.isBusy == true)
                     }
                 }
                 .padding(.vertical, 4)
@@ -83,10 +81,18 @@ struct GeneralSettingsView: View {
                 Toggle(String(localized: "Swipe to Go Back"), isOn: self.$settings.swipeToGoBackEnabled)
                     .help(String(localized: "Swipe right on the trackpad to return to the previous page, using the Swipe between pages gesture from System Settings"))
 
-                // Default Launch Page (YouTube Music's pages)
+                // Default Launch Page: one of YouTube Music's pages, or the tab last
+                // on screen, which goes for YouTube too. With YouTube alone the choice
+                // is its Home or Last Used.
                 if self.settings.appMode.showsMusic {
                     Picker(String(localized: "Default Page on Launch"), selection: self.$settings.defaultLaunchPage) {
                         ForEach(SettingsManager.LaunchPage.allCases) { page in
+                            Text(page.displayName).tag(page)
+                        }
+                    }
+                } else {
+                    Picker(String(localized: "Default Page on Launch"), selection: self.youtubeOnlyLaunchPage) {
+                        ForEach([SettingsManager.LaunchPage.home, .lastUsed]) { page in
                             Text(page.displayName).tag(page)
                         }
                     }
@@ -206,9 +212,7 @@ struct GeneralSettingsView: View {
             isPresented: self.$signOutFailurePresented
         ) {
             Button(String(localized: "Retry")) {
-                Task {
-                    self.signOutFailurePresented = await self.authService.signOut() == false
-                }
+                self.startSignOut()
             }
             Button(String(localized: "OK"), role: .cancel) {}
         } message: {
@@ -225,6 +229,35 @@ struct GeneralSettingsView: View {
     }
 
     // MARK: - Computed Properties
+
+    /// The launch page with YouTube alone: a YouTube Music page picked earlier reads as Home,
+    /// which is what YouTube then opens on, and stays picked for when YouTube Music is back.
+    private var youtubeOnlyLaunchPage: Binding<SettingsManager.LaunchPage> {
+        Binding {
+            self.settings.defaultLaunchPage == .lastUsed ? .lastUsed : .home
+        } set: { page in
+            self.settings.defaultLaunchPage = page
+        }
+    }
+
+    /// Signs out as the account menu's Sign Out does: the account leaves this Mac, and another
+    /// one saved here signs in afterwards (ADR-0070). A failure to remove the saved sign-in
+    /// offers Retry.
+    private func startSignOut() {
+        Task { @MainActor in
+            let didSignOut: Bool
+            if let profileManager = self.profileManager {
+                // Busy with another switch: its own end says how it went.
+                guard !profileManager.isBusy else { return }
+                didSignOut = await profileManager.signOutActiveProfile()
+            } else {
+                didSignOut = await self.authService.signOut()
+            }
+            if !didSignOut {
+                self.signOutFailurePresented = true
+            }
+        }
+    }
 
     private var accountStatusText: String {
         self.authService.state.isLoggedIn ? String(localized: "Signed in to YouTube") : String(localized: "Not signed in")

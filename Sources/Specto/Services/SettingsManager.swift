@@ -23,6 +23,8 @@ final class SettingsManager {
         static let appSource = "settings.appSource"
         static let showNowPlayingNotifications = "settings.showNowPlayingNotifications"
         static let defaultLaunchPage = "settings.defaultLaunchPage"
+        static let lastUsedMusicTab = "settings.lastUsedMusicTab"
+        static let lastUsedYouTubeTab = "settings.lastUsedYouTubeTab"
         static let hapticFeedbackEnabled = "settings.hapticFeedbackEnabled"
         static let rememberPlaybackSettings = "settings.rememberPlaybackSettings"
         static let lastFMEnabled = "settings.lastFMEnabled"
@@ -110,7 +112,7 @@ final class SettingsManager {
             case .newReleases: .newReleases
             case .likedMusic: .likedMusic
             case .playlists: .library
-            case .lastUsed: .home // Fallback, actual value comes from lastUsedPage
+            case .lastUsed: .home // Fallback: the tab comes from lastUsedMusicTab
             }
         }
     }
@@ -358,8 +360,18 @@ final class SettingsManager {
         }
     }
 
-    /// The last page the user was on (for "Last Used" option).
-    var lastUsedPage: LaunchPage = .home
+    /// The YouTube Music tab last on screen, for Last Used. The main window writes it as the
+    /// tab changes; Search is not a tab and is not kept.
+    var lastUsedMusicTab: NavigationItem? {
+        get { UserDefaults.standard.string(forKey: Keys.lastUsedMusicTab).flatMap(NavigationItem.tab(id:)) }
+        set { UserDefaults.standard.set(newValue?.id, forKey: Keys.lastUsedMusicTab) }
+    }
+
+    /// The YouTube tab last on screen, for Last Used.
+    var lastUsedYouTubeTab: YouTubeNavigationItem? {
+        get { UserDefaults.standard.string(forKey: Keys.lastUsedYouTubeTab).flatMap(YouTubeNavigationItem.tab(id:)) }
+        set { UserDefaults.standard.set(newValue?.id, forKey: Keys.lastUsedYouTubeTab) }
+    }
 
     /// Whether synced lyrics are preferred.
     var syncedLyricsEnabled: Bool {
@@ -829,18 +841,17 @@ final class SettingsManager {
 
     // MARK: - Computed Properties
 
-    /// Returns the page to navigate to on launch based on settings.
-    var launchPage: LaunchPage {
-        switch self.defaultLaunchPage {
-        case .lastUsed:
-            self.lastUsedPage
-        default:
-            self.defaultLaunchPage
+    /// The YouTube Music tab the app opens on: the one picked in Settings, or with Last Used
+    /// the one last on screen.
+    var launchNavigationItem: NavigationItem {
+        if self.defaultLaunchPage == .lastUsed {
+            return self.lastUsedMusicTab ?? .home
         }
+        return self.defaultLaunchPage.navigationItem
     }
 
-    /// Returns the NavigationItem to use on app launch.
-    var launchNavigationItem: NavigationItem {
-        self.launchPage.navigationItem
+    /// The YouTube tab the app opens on: Home, or with Last Used the one last on screen.
+    var launchYouTubeNavigationItem: YouTubeNavigationItem {
+        self.defaultLaunchPage == .lastUsed ? self.lastUsedYouTubeTab ?? .home : .home
     }
 }
