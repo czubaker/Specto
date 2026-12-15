@@ -175,7 +175,10 @@ struct WatchScreen: View {
             )
             return
         }
-        guard self.player.duration > 0, !self.player.isPlaybackLoading, !self.player.isShowingAd else { return }
+        // Only the web player says an ad is on, and nothing clears what it said when the app's
+        // own player takes the video over: the ad holds a tap back in the web player alone.
+        let isAdOn = MobilePlaybackController.shared.engine == .web && self.player.isShowingAd
+        guard self.player.duration > 0, !self.player.isPlaybackLoading, !isAdOn else { return }
         self.player.seek(to: chapter.startTime)
     }
 
