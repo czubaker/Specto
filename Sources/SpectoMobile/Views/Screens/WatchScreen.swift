@@ -36,9 +36,7 @@ struct WatchScreen: View {
             let isWide = self.horizontalSizeClass == .regular && proxy.size.width >= 900
             let sideWidth = isWide && !isTheater ? min(420, proxy.size.width * 0.34) : 0
             let videoWidth = proxy.size.width - sideWidth
-            let videoHeight = isTheater
-                ? min(videoWidth * 9 / 16, proxy.size.height)
-                : min(videoWidth * 9 / 16, proxy.size.height * (isWide ? 0.7 : 0.55))
+            let videoHeight = Self.videoHeight(width: videoWidth, pageHeight: proxy.size.height, isTheater: isTheater, isWide: isWide)
             // The video on its way into the mini player. Its place on the page is known
             // without measuring, the top left corner of the page, but on the theater page,
             // which scrolls it away from there.
@@ -216,6 +214,24 @@ struct WatchScreen: View {
         // Anywhere on the video, whatever is drawn over it.
         .contentShape(.rect)
         .dragsWatchPageDown(travel: morph.travel, isEnabled: dragsPage)
+    }
+
+    /// The video's height on the page. Kept at 16:9 of the page's width, the video takes that
+    /// whole width: a height cut shorter leaves the video narrower than the page, with black on
+    /// either side.
+    ///
+    /// On iPad the video is always the page's full width: the theater page scrolls under it,
+    /// and the other pages cut it only where it would be taller than the page itself. On
+    /// iPhone the page keeps more than half of its height for the details, as before.
+    private static func videoHeight(width: CGFloat, pageHeight: CGFloat, isTheater: Bool, isWide: Bool) -> CGFloat {
+        let fullWidth = width * 9 / 16
+        if isTheater {
+            return fullWidth
+        }
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            return min(fullWidth, pageHeight)
+        }
+        return min(fullWidth, pageHeight * (isWide ? 0.7 : 0.55))
     }
 
     // MARK: Theater
