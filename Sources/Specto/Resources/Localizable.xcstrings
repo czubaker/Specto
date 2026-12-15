@@ -132476,7 +132476,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "「%@」を削除しますか?"
+            "value": "「%@」を削除しますか？"
           }
         },
         "ko": {
@@ -132524,13 +132524,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "删除“%@”?"
+            "value": "删除“%@”？"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "要刪除「%@」嗎?"
+            "value": "要刪除「%@」嗎？"
           }
         }
       }
@@ -133232,13 +133232,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请确认这是你创建的播放列表,然后重试。"
+            "value": "请确认这是你创建的播放列表，然后重试。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "請確認這是你建立的播放清單,然後再試一次。"
+            "value": "請確認這是你建立的播放清單，然後再試一次。"
           }
         }
       }
@@ -134364,7 +134364,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Specto の言語と、YouTube および YouTube Music に表示される内容(日付、回数、棚のタイトル、検索結果)の言語です。"
+            "value": "Specto の言語と、YouTube および YouTube Music に表示される内容（日付、回数、棚のタイトル、検索結果）の言語です。"
           }
         },
         "ko": {
@@ -134412,13 +134412,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Specto 以及 YouTube 和 YouTube Music 所显示内容的语言:日期、计数、栏目标题和搜索结果。"
+            "value": "Specto 以及 YouTube 和 YouTube Music 所显示内容的语言：日期、计数、栏目标题和搜索结果。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Specto 以及 YouTube 和 YouTube Music 所顯示內容的語言:日期、次數、欄目標題和搜尋結果。"
+            "value": "Specto 以及 YouTube 和 YouTube Music 所顯示內容的語言：日期、次數、欄目標題和搜尋結果。"
           }
         }
       }

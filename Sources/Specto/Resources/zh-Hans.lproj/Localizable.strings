@@ -1216,13 +1216,13 @@
 "Save Failed" = "存储失败";
 "Playlist name is required." = "请输入播放列表名称。";
 "Unable to save queue as playlist. Please try again." = "无法将队列存储为播放列表。请重试。";
-"Delete “%@”?" = "删除“%@”?";
+"Delete “%@”?" = "删除“%@”？";
 "This permanently deletes the playlist from YouTube Music. You can only delete playlists you created." = "这会从 YouTube Music 中永久删除该播放列表。你只能删除自己创建的播放列表。";
 "Delete Playlist" = "删除播放列表";
 "Create Playlist" = "创建播放列表";
 "Create" = "创建";
 "Unable to Delete Playlist" = "无法删除播放列表";
-"Make sure this is a playlist you created, then try again." = "请确认这是你创建的播放列表,然后重试。";
+"Make sure this is a playlist you created, then try again." = "请确认这是你创建的播放列表，然后重试。";
 "Create a new playlist." = "创建新的播放列表。";
 "Create a private playlist and add “%@” to it." = "创建一个私人播放列表并将“%@”添加进去。";
 "Low" = "低";
@@ -1232,4 +1232,4 @@
 "“%@” is removed after restarting Specto." = "“%@”将在重启 Specto 后移除。";
 "Select Extension Folder" = "选择扩展文件夹";
 "Select the folder containing the extension’s manifest.json file." = "选择包含扩展 manifest.json 文件的文件夹。";
-"The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "Specto 以及 YouTube 和 YouTube Music 所显示内容的语言:日期、计数、栏目标题和搜索结果。";
+"The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "Specto 以及 YouTube 和 YouTube Music 所显示内容的语言：日期、计数、栏目标题和搜索结果。";

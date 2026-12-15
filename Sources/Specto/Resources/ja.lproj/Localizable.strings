@@ -1213,7 +1213,7 @@
 "Save Failed" = "保存できませんでした";
 "Playlist name is required." = "プレイリスト名を入力してください。";
 "Unable to save queue as playlist. Please try again." = "キューをプレイリストとして保存できませんでした。もう一度お試しください。";
-"Delete “%@”?" = "「%@」を削除しますか?";
+"Delete “%@”?" = "「%@」を削除しますか？";
 "This permanently deletes the playlist from YouTube Music. You can only delete playlists you created." = "プレイリストは YouTube Music から完全に削除されます。削除できるのは自分で作成したプレイリストだけです。";
 "Delete Playlist" = "プレイリストを削除";
 "Create Playlist" = "プレイリストを作成";
@@ -1229,4 +1229,4 @@
 "“%@” is removed after restarting Specto." = "「%@」は Specto の再起動後に削除されます。";
 "Select Extension Folder" = "拡張機能のフォルダを選択";
 "Select the folder containing the extension’s manifest.json file." = "拡張機能の manifest.json ファイルがあるフォルダを選択してください。";
-"The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "Specto の言語と、YouTube および YouTube Music に表示される内容(日付、回数、棚のタイトル、検索結果)の言語です。";
+"The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "Specto の言語と、YouTube および YouTube Music に表示される内容（日付、回数、棚のタイトル、検索結果）の言語です。";
