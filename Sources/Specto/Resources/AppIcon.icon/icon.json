@@ -68,20 +68,6 @@
               "value" : true
             }
           ]
-        },
-        {
-          "glass" : false,
-          "image-name" : "background-dark.png",
-          "name" : "Blueprint Dark",
-          "hidden-specializations" : [
-            {
-              "value" : true
-            },
-            {
-              "appearance" : "dark",
-              "value" : false
-            }
-          ]
         }
       ],
       "position-specializations" : [
