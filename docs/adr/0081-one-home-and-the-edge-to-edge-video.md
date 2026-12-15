@@ -84,12 +84,11 @@ the Mac, and then for the result to be the same everywhere.
 
 - **The video fills the page's width, with square corners, from the toolbar's bottom edge.**
   The title, description, comments and the side column keep their 16 pt inset.
-- **Its height is 16:9 up to what the page leaves above the player bar**
-  (`YouTubeWatchVideoBand`), with black beside the video in a wide, short window, as the iPad's
-  page and full view do. Without the cap a 16:9 video across a wide window ran off the window's
-  bottom. The page's height is its size plus the bottom safe area inset: the player bar is that
-  inset, and adding it back gives the same number whichever bar shows (708 pt both ways in a
-  760 pt window, measured), so the video doesn't resize when the controls move onto it.
+- **Its height is 16:9 of the page's width, in any window** (`YouTubeWatchVideoBand`), so the
+  video never has black beside it. In a wide, short window it runs past the window's bottom and
+  the title is a scroll away. (A first version capped the height at what the page leaves above
+  the player bar, with black beside the video in such a window; the user asked for the video
+  across the full width instead, 2026-12-15.)
 - **No setting.** Nothing found asks for the old inset back.
 
 While the player's page loads, black stands over it. WebKit draws the page white until YouTube's own has painted, about two seconds, and with the video from edge to edge that was a white band across the window. The cover is a view in the Mac's `YouTubeWatchView`, over the surface, and lifts when the player first reports the video's media (`isPlaybackLoading` with no duration yet, and never during an advertisement). The player's loading wait ends by itself after fifteen seconds, so a page that never gets to its media, and shows a message of YouTube's instead, is uncovered then. Making the web view draw no background was tried first and dropped: the picture stayed black while the video played.

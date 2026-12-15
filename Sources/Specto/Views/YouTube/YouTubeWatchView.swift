@@ -59,10 +59,6 @@ struct YouTubeWatchView: View {
     @State private var relatedReveal = ScrollRowReveal(initial: 8, step: 12)
     /// Whether the related rail goes below the metadata, in a narrow window.
     @State private var stacksSideColumn = false
-    /// The page's height from the toolbar's bottom edge to the window's,
-    /// what the player bar covers included, for the video's height
-    /// (`YouTubeWatchVideoBand`); 0 until the page is laid out.
-    @State private var pageHeight: CGFloat = 0
 
     /// The ambient backdrop style to render: the user's chosen style, or `.off`
     /// when they've disabled the feature in Settings → YouTube.
@@ -212,15 +208,6 @@ struct YouTubeWatchView: View {
         // scroller beside it.
         .ignoresSafeArea(.container, edges: self.isFullView ? .top : [])
         .scrollIndicators(self.isFullView ? .never : .automatic)
-        // Below the toolbar, down to the window's bottom edge: the bar there
-        // is a safe area inset, which shrinks the page's size while it shows,
-        // so the inset is added back and the video keeps its size whichever
-        // bar shows (measured: 708 pt either way in a 760 pt window).
-        .onGeometryChange(for: CGFloat.self) { proxy in
-            proxy.size.height + proxy.safeAreaInsets.bottom
-        } action: { height in
-            self.pageHeight = height
-        }
         .disabled(self.viewModel.ask.isExpanded)
         // PROTOTYPE: full-bleed ambient color behind the page. `.ignoresSafeArea`
         // (inside the modifier) lets it bleed under the bottom player-bar inset,
@@ -477,11 +464,10 @@ struct YouTubeWatchView: View {
     }
 
     /// The video across the page, from the window's left edge to its right,
-    /// with square corners, as on the iPad (`WatchScreen.theater`): 16:9 and
-    /// no taller than the page above the player bar, with black beside it in
-    /// a window too wide for that (`YouTubeWatchVideoBand`).
+    /// with square corners, as on the iPad (`WatchScreen.theater`): 16:9 at
+    /// the page's full width, in any window (`YouTubeWatchVideoBand`).
     private func videoBand(@ViewBuilder _ content: () -> some View) -> some View {
-        YouTubeWatchVideoBand(pageHeight: self.pageHeight) {
+        YouTubeWatchVideoBand {
             ZStack {
                 Color.black
                 content()
@@ -1652,28 +1638,18 @@ private struct FullViewHost: Equatable {
 
 // MARK: - YouTubeWatchVideoBand
 
-/// The band the watch page's video sits in: as wide as the page, and 16:9
-/// tall, but never taller than the page leaves above the player bar, so the
-/// whole video stays in sight in a wide, short window and the title is a
-/// scroll away. What it holds is laid out across the whole band.
+/// The band the watch page's video sits in: as wide as the page and 16:9
+/// tall, in any window, so the video has no black beside it. In a wide,
+/// short window it runs past the window's bottom and the title is a scroll
+/// away. What it holds is laid out across the whole band.
 struct YouTubeWatchVideoBand: Layout {
-    /// The page's height below the toolbar, what the player bar covers
-    /// included; 0 while unknown, which leaves the video 16:9.
-    let pageHeight: CGFloat
-
-    /// The shortest band, in a window at its smallest.
-    static let minimumHeight: CGFloat = 180
-
-    static func height(width: CGFloat, pageHeight: CGFloat) -> CGFloat {
-        let height = width * 9 / 16
-        guard pageHeight > 0 else { return height }
-        let room = max(pageHeight - YouTubeInlineControlsVisibility.controlsRegionHeight, self.minimumHeight)
-        return min(height, room)
+    static func height(width: CGFloat) -> CGFloat {
+        width * 9 / 16
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews _: Subviews, cache _: inout ()) -> CGSize {
         let width = proposal.replacingUnspecifiedDimensions().width
-        return CGSize(width: width, height: Self.height(width: width, pageHeight: self.pageHeight))
+        return CGSize(width: width, height: Self.height(width: width))
     }
 
     func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
