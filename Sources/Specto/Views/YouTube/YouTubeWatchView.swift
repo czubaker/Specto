@@ -17,7 +17,7 @@ struct YouTubeWatchView: View {
 
     /// The page's gap to the window's left and right edges, below the video,
     /// which runs from edge to edge (`videoBand`).
-    private static let pageInset: CGFloat = 16
+    private static let pageInset: CGFloat = DetailContentLayout.horizontalInset
     /// The related rail's width beside the metadata.
     private static let sideColumnWidth: CGFloat = 360
     /// Narrower than this, the rail would squeeze the title, description and
@@ -617,7 +617,8 @@ struct YouTubeWatchView: View {
                     ? String(localized: "Subscribed")
                     : String(localized: "Subscribe")
             )
-            .font(.system(size: 12, weight: .semibold))
+            // The channel page's Subscribe is the same: 13 pt, 16 to the sides, 36 high.
+            .font(.system(size: 13, weight: .semibold))
             .foregroundStyle(self.viewModel.isSubscribed ? AnyShapeStyle(.primary) : AnyShapeStyle(.white))
             .padding(.horizontal, 16)
             // Same height as the avatar / name + subscriber-count block.
@@ -1168,7 +1169,8 @@ private struct CommentReplyField: View {
                             .foregroundStyle(.tertiary)
                     }
             }
-            .frame(width: 24, height: 24)
+            // As big as the avatars of the comments it answers.
+            .frame(width: 28, height: 28)
             .clipShape(.circle)
             .padding(.bottom, 3)
 
@@ -1519,18 +1521,19 @@ private struct ChapterCard: View {
 
 // MARK: - RelatedVideoRow
 
-/// Compact related-rail row sized for the right column.
+/// Compact related-rail row sized for the right column: a smaller thumbnail than Search's
+/// rows, with their text (`VideoRowView`).
 private struct RelatedVideoRow: View {
     let video: YouTubeVideo
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: 12) {
             VideoThumbnailView(video: self.video)
                 .frame(width: 140)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(self.video.title)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)

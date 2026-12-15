@@ -565,7 +565,8 @@ struct YouTubeChannelHeaderView: View {
             Text(isSubscribed == true ? String(localized: "Subscribed") : String(localized: "Subscribe"))
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(isSubscribed == true ? AnyShapeStyle(.primary) : AnyShapeStyle(.white))
-                .padding(.horizontal, 18)
+                // The video page's Subscribe is the same: 13 pt, 16 to the sides, 36 high.
+                .padding(.horizontal, 16)
                 .frame(height: 36)
                 .compatGlass(
                     interactive: true,

@@ -87,7 +87,7 @@ struct LoadingView: View {
                     SkeletonSectionView()
                 }
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, DetailContentLayout.horizontalInset)
             .padding(.vertical, 20)
         }
     }
@@ -105,7 +105,7 @@ struct HomeLoadingView: View {
                         .fadeIn(delay: Double(index) * 0.1)
                 }
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, DetailContentLayout.horizontalInset)
             .padding(.vertical, 20)
         }
     }
