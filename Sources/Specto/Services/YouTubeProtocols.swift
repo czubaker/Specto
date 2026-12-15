@@ -12,6 +12,10 @@ protocol YouTubeClientProtocol: Sendable {
     /// Clears client-held pagination/session state when auth/account mode changes.
     func resetSessionStateForAccountSwitch()
 
+    /// Forgets the responses kept for reuse, so the next request for a page asks YouTube
+    /// again. Refresh calls it: a page reloaded from a kept response shows the same list.
+    func forgetCachedResponses()
+
     // MARK: Home feed
 
     /// Fetches the recommended home feed (`FEwhat_to_watch`).
@@ -237,6 +241,9 @@ protocol YouTubeClientProtocol: Sendable {
 // MARK: - YouTubeClientProtocol Convenience
 
 extension YouTubeClientProtocol {
+    /// A client that keeps no responses has none to forget.
+    func forgetCachedResponses() {}
+
     func search(query: String, filter: YouTubeSearchFilter) async throws -> YouTubeSearchResponse {
         try await self.search(query: query, filter: filter, filterParams: nil)
     }

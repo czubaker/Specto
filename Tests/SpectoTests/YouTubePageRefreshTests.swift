@@ -16,6 +16,19 @@ struct YouTubePageRefreshTests {
         #expect(refresh.requestID == 2)
     }
 
+    @Test("A request has the client forget its kept responses before pages reload")
+    func requestForgetsCachedResponses() {
+        let refresh = YouTubePageRefresh()
+        let client = MockYouTubeClient()
+        let store = YouTubeViewModelStore(client: client)
+        refresh.store = store
+
+        refresh.request()
+
+        #expect(client.forgetCachedResponsesCallCount == 1)
+        #expect(refresh.requestID == 1)
+    }
+
     @Test("The page on top is the root while nothing is pushed, then the last one pushed")
     func pageOnTopFollowsPath() {
         let refresh = YouTubePageRefresh()

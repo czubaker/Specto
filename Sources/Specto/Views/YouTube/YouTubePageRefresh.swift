@@ -46,7 +46,11 @@ final class YouTubePageRefresh {
         return position == path.count - 1
     }
 
+    /// Refreshes the page on screen. The client first forgets the responses it kept: every
+    /// page but Home reloads through the cache, which would hand back the list already shown
+    /// for minutes to an hour.
     func request() {
+        self.store?.client.forgetCachedResponses()
         self.requestID += 1
     }
 }

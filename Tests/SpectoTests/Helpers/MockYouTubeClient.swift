@@ -83,6 +83,12 @@ final class MockYouTubeClient: YouTubeClientProtocol {
         return self.homeFeedContinuation != nil
     }
 
+    private(set) var forgetCachedResponsesCallCount = 0
+
+    func forgetCachedResponses() {
+        self.forgetCachedResponsesCallCount += 1
+    }
+
     func resetSessionStateForAccountSwitch() {
         self.homeFeed = YouTubeFeed(videos: self.homeFeed.videos, continuation: nil)
         self.homeFeedContinuation = nil
