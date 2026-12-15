@@ -327,6 +327,12 @@ final class AppRouter {
         self.openings += 1
         guard !self.isWatchPagePresented else { return }
         self.pageGrowsFromMiniPlayer = fromMiniPlayer && MiniPlayerGeometry.shared.pictureFrame.width > 1
+        #if DEBUG
+            IPadPlayerBarDebugLaunch.note(
+                "open page: from mini player \(fromMiniPlayer), picture \(MiniPlayerGeometry.shared.pictureFrame), "
+                    + "grows \(self.pageGrowsFromMiniPlayer)"
+            )
+        #endif
         // In a wide iPad window the page has the window's top bar and player bar in their places,
         // which a slide from below would carry up the screen: it fades in under them (`WatchPage`).
         guard self.pageGrowsFromMiniPlayer || PlayerBarPlace.shared.hasPlayerBar else {

@@ -245,6 +245,25 @@ final class NativeVideoPlayer: NSObject {
         return snapshot
     }
 
+    #if DEBUG
+        /// For `-SpectoLiveTrace`: where the player is in the stream's own time, and what of it
+        /// can be sought.
+        var liveTrace: String {
+            guard let item = self.player.currentItem else { return "no item" }
+            let ranges = item.seekableTimeRanges.map(\.timeRangeValue).map {
+                String(format: "%.1f–%.1f", $0.start.seconds, $0.end.seconds)
+            }
+            return String(
+                format: "at %.1f, seekable [%@], status %d, rate %.1f, buffering %@",
+                self.player.currentTime().seconds,
+                ranges.joined(separator: ", "),
+                self.player.timeControlStatus.rawValue,
+                self.player.rate,
+                self.isBuffering ? "yes" : "no"
+            )
+        }
+    #endif
+
     /// The part of a live stream that can be wound back.
     private func liveWindow(of item: AVPlayerItem) -> CMTimeRange? {
         guard self.stream?.isLive == true || item.duration.isIndefinite,

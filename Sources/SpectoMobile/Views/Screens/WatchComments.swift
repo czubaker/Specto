@@ -62,14 +62,11 @@ struct CommentReplyTarget: Equatable {
 struct CommentsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(AuthService.self) private var authService
-    @Environment(AccountService.self) private var accountService
 
     let viewModel: YouTubeWatchViewModel
 
-    @State private var draft = ""
-    /// The comment the field replies to. None: the field writes a comment of its own.
-    @State private var replyTarget: CommentReplyTarget?
-    @FocusState private var isFocused: Bool
+    /// What is being written, and to whom.
+    @State private var draft = CommentDraft()
 
     var body: some View {
         NavigationStack {
@@ -97,8 +94,10 @@ struct CommentsSheet: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                if self.viewModel.canComment || self.replyTarget != nil {
-                    self.composer
+                if self.viewModel.canComment || self.draft.replyTarget != nil {
+                    CommentComposer(draft: self.draft, viewModel: self.viewModel)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
                 }
             }
         }
@@ -127,20 +126,103 @@ struct CommentsSheet: View {
     private var reply: ((YouTubeComment, YouTubeComment) -> Void)? {
         guard self.authService.hasPersonalAccount else { return nil }
         return { comment, thread in
-            self.startReply(to: comment, in: thread)
+            self.draft.startReply(to: comment, in: thread, viewModel: self.viewModel)
         }
     }
+}
 
-    private var composer: some View {
+// MARK: - CommentDraft
+
+/// A comment or a reply being written: the text, and the comment it replies to. The sheet's field
+/// and the wide page's fields (`InlineWatchComments`) write with the same one.
+@MainActor
+@Observable
+final class CommentDraft {
+    var text = ""
+    /// The comment the field replies to. None: the field writes a comment of its own.
+    private(set) var replyTarget: CommentReplyTarget?
+    /// Counts the times the field was asked to take the keyboard (`CommentComposer`).
+    private(set) var focusRequests = 0
+
+    /// Whether the reply the field holds is on its way to YouTube.
+    func isPostingReply(_ viewModel: YouTubeWatchViewModel) -> Bool {
+        self.replyTarget.map { viewModel.postingReplyThreads.contains($0.thread.id) } ?? false
+    }
+
+    func canPost(_ viewModel: YouTubeWatchViewModel) -> Bool {
+        if let target = self.replyTarget {
+            return CommentReplyDraft.canPost(self.text, replyingTo: target.comment) && !self.isPostingReply(viewModel)
+        }
+        return !self.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !viewModel.isPostingComment
+    }
+
+    /// Turns the field to a reply to `comment`. What was typed is kept, behind YouTube's mention
+    /// of the one replied to where the comment is itself a reply.
+    func startReply(to comment: YouTubeComment, in thread: YouTubeComment, viewModel: YouTubeWatchViewModel) {
+        // The field stays as it is while what it holds is on its way.
+        guard !self.isPostingReply(viewModel), !viewModel.isPostingComment else { return }
+        HapticService.toggle()
+        self.text = CommentReplyDraft.moving(self.text, from: self.replyTarget?.comment, to: comment)
+        self.replyTarget = CommentReplyTarget(comment: comment, thread: thread)
+        self.focusRequests += 1
+    }
+
+    func cancelReply(_ viewModel: YouTubeWatchViewModel) {
+        guard !self.isPostingReply(viewModel) else { return }
+        // A mention nothing was typed after goes with the reply it was for.
+        if CommentReplyDraft.isUntouched(self.text, replyingTo: self.replyTarget?.comment) {
+            self.text = ""
+        }
+        self.replyTarget = nil
+    }
+
+    func post(_ viewModel: YouTubeWatchViewModel, account: UserAccount?) {
+        let text = self.text
+        guard let target = self.replyTarget else {
+            Task {
+                // The field is left alone if it changed while the comment was posted.
+                if await viewModel.postComment(text: text), self.replyTarget == nil, self.text == text {
+                    self.text = ""
+                }
+            }
+            return
+        }
+        let author = account.map { account in
+            (name: account.handle ?? account.name, avatarURL: account.thumbnailURL)
+        }
+        Task {
+            let posted = await viewModel.postReply(text: text, to: target.comment, inThread: target.thread, author: author)
+            // The field is left alone if it moved on or changed while the reply was posted.
+            if posted, self.replyTarget == target, self.text == text {
+                self.text = ""
+                self.replyTarget = nil
+            }
+        }
+    }
+}
+
+// MARK: - CommentComposer
+
+/// The field a comment or a reply is written in, with its Send button, and over it whom a reply
+/// is to.
+struct CommentComposer: View {
+    @Environment(AccountService.self) private var accountService
+
+    @Bindable var draft: CommentDraft
+    let viewModel: YouTubeWatchViewModel
+
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if let target = self.replyTarget {
+            if let target = self.draft.replyTarget {
                 self.replyNote(target)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
             HStack(spacing: 10) {
                 TextField(
-                    self.replyTarget == nil ? String(localized: "Add a comment…") : String(localized: "Add a reply…"),
-                    text: self.$draft,
+                    self.draft.replyTarget == nil ? String(localized: "Add a comment…") : String(localized: "Add a reply…"),
+                    text: self.$draft.text,
                     axis: .vertical
                 )
                 .lineLimit(1 ... 4)
@@ -149,7 +231,7 @@ struct CommentsSheet: View {
                 .padding(.vertical, 10)
                 .glassEffect(.regular, in: .rect(cornerRadius: 20))
                 Button {
-                    self.post()
+                    self.draft.post(self.viewModel, account: self.accountService.currentAccount)
                 } label: {
                     Image(systemName: "arrow.up")
                         .font(.headline)
@@ -157,13 +239,20 @@ struct CommentsSheet: View {
                 }
                 .buttonStyle(.glassProminent)
                 .buttonBorderShape(.circle)
-                .disabled(!self.canPost)
-                .accessibilityLabel(self.replyTarget == nil ? String(localized: "Comment") : String(localized: "Post reply"))
+                .disabled(!self.draft.canPost(self.viewModel))
+                .accessibilityLabel(
+                    self.draft.replyTarget == nil ? String(localized: "Comment") : String(localized: "Post reply")
+                )
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .animation(.snappy(duration: 0.25), value: self.replyTarget)
+        .animation(.snappy(duration: 0.25), value: self.draft.replyTarget)
+        .onChange(of: self.draft.focusRequests, initial: true) { _, requests in
+            // A field that comes up for a reply (the wide page's, under its thread) takes the
+            // keyboard as it appears.
+            if requests > 0, self.draft.replyTarget != nil {
+                self.isFocused = true
+            }
+        }
     }
 
     /// Whom the field replies to, with the way back to a comment of one's own.
@@ -175,7 +264,7 @@ struct CommentsSheet: View {
                 .lineLimit(1)
             Spacer(minLength: 8)
             Button {
-                self.cancelReply()
+                self.draft.cancelReply(self.viewModel)
             } label: {
                 Image(systemName: "xmark.circle.fill")
                     .font(.body)
@@ -185,67 +274,69 @@ struct CommentsSheet: View {
             .buttonStyle(.plain)
             // A reply on its way stays a reply: turned into a comment of one's own now, its
             // text could be sent a second time.
-            .disabled(self.isPostingReply)
+            .disabled(self.draft.isPostingReply(self.viewModel))
             .accessibilityLabel(String(localized: "Cancel"))
         }
         .font(.caption.weight(.medium))
         .foregroundStyle(.secondary)
         .padding(.leading, 14)
     }
+}
 
-    /// Whether the reply the field holds is on its way to YouTube.
-    private var isPostingReply: Bool {
-        self.replyTarget.map { self.viewModel.postingReplyThreads.contains($0.thread.id) } ?? false
-    }
+// MARK: - InlineWatchComments
 
-    private var canPost: Bool {
-        if let target = self.replyTarget {
-            return CommentReplyDraft.canPost(self.draft, replyingTo: target.comment) && !self.isPostingReply
-        }
-        return !self.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !self.viewModel.isPostingComment
-    }
+/// The comments on the wide video page, as the Mac's page has them: a field for a comment of
+/// one's own over the list, and a reply's field under the thread it is written in.
+struct InlineWatchComments: View {
+    @Environment(AuthService.self) private var authService
 
-    /// Turns the field to a reply to `comment`. What was typed is kept, behind YouTube's mention
-    /// of the one replied to where the comment is itself a reply.
-    private func startReply(to comment: YouTubeComment, in thread: YouTubeComment) {
-        // The field stays as it is while what it holds is on its way.
-        guard !self.isPostingReply, !self.viewModel.isPostingComment else { return }
-        HapticService.toggle()
-        self.draft = CommentReplyDraft.moving(self.draft, from: self.replyTarget?.comment, to: comment)
-        self.replyTarget = CommentReplyTarget(comment: comment, thread: thread)
-        self.isFocused = true
-    }
+    let viewModel: YouTubeWatchViewModel
 
-    private func cancelReply() {
-        guard !self.isPostingReply else { return }
-        // A mention nothing was typed after goes with the reply it was for.
-        if CommentReplyDraft.isUntouched(self.draft, replyingTo: self.replyTarget?.comment) {
-            self.draft = ""
-        }
-        self.replyTarget = nil
-    }
+    @State private var draft = CommentDraft()
 
-    private func post() {
-        let text = self.draft
-        guard let target = self.replyTarget else {
-            Task {
-                // The field is left alone if it changed while the comment was posted.
-                if await self.viewModel.postComment(text: text), self.replyTarget == nil, self.draft == text {
-                    self.draft = ""
-                }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(String(localized: "Comments"))
+                .font(.headline)
+            if self.viewModel.canComment || self.draft.replyTarget != nil, !self.isReplyingInList {
+                CommentComposer(draft: self.draft, viewModel: self.viewModel)
             }
-            return
-        }
-        let author = self.accountService.currentAccount.map { account in
-            (name: account.handle ?? account.name, avatarURL: account.thumbnailURL)
-        }
-        Task {
-            let posted = await self.viewModel.postReply(text: text, to: target.comment, inThread: target.thread, author: author)
-            // The field is left alone if it moved on or changed while the reply was posted.
-            if posted, self.replyTarget == target, self.draft == text {
-                self.draft = ""
-                self.replyTarget = nil
+            if self.hasNoComments {
+                Text(String(localized: "No comments yet."))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
             }
+            WatchComments(
+                viewModel: self.viewModel,
+                showsTitle: false,
+                reply: self.reply,
+                replyDraft: self.draft
+            )
+        }
+    }
+
+    /// A reply is being written under its thread. While the thread isn't in the list (the list
+    /// was loaded anew), the field on top has the reply and its Cancel, so there is always one.
+    private var isReplyingInList: Bool {
+        guard let thread = self.draft.replyTarget?.thread else { return false }
+        return self.viewModel.comments.contains { $0.id == thread.id }
+    }
+
+    /// The video's page is loaded and nobody wrote a comment (`CommentsSheet.standIn`).
+    private var hasNoComments: Bool {
+        guard self.viewModel.comments.isEmpty, !self.viewModel.isLoadingComments, !self.viewModel.canLoadMoreComments
+        else { return false }
+        switch self.viewModel.loadingState {
+        case .loaded, .loadingMore: return true
+        case .idle, .loading, .error: return false
+        }
+    }
+
+    /// Reply, for an account: a guest has nothing to write with.
+    private var reply: ((YouTubeComment, YouTubeComment) -> Void)? {
+        guard self.authService.hasPersonalAccount else { return nil }
+        return { comment, thread in
+            self.draft.startReply(to: comment, in: thread, viewModel: self.viewModel)
         }
     }
 }
@@ -259,6 +350,8 @@ struct WatchComments: View {
     var beforeNavigating: (() -> Void)?
     /// Starts a reply to a comment in a thread, where there is a field to write it in.
     var reply: ((YouTubeComment, YouTubeComment) -> Void)?
+    /// On the wide page, the reply being written: its field stands under its thread.
+    var replyDraft: CommentDraft?
 
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 16) {
@@ -271,7 +364,8 @@ struct WatchComments: View {
                     comment: comment,
                     viewModel: self.viewModel,
                     beforeNavigating: self.beforeNavigating,
-                    reply: self.reply
+                    reply: self.reply,
+                    replyDraft: self.replyDraft
                 )
             }
             if self.viewModel.isLoadingComments {
@@ -304,6 +398,7 @@ private struct CommentThread: View {
     let viewModel: YouTubeWatchViewModel
     var beforeNavigating: (() -> Void)?
     var reply: ((YouTubeComment, YouTubeComment) -> Void)?
+    var replyDraft: CommentDraft?
 
     /// The replies that were loaded are folded away again; a reply just posted still shows.
     @State private var hidesReplies = false
@@ -333,9 +428,15 @@ private struct CommentThread: View {
                 }
                 .padding(.leading, 42)
             }
+            if let draft = self.replyDraft, draft.replyTarget?.thread.id == self.comment.id {
+                CommentComposer(draft: draft, viewModel: self.viewModel)
+                    .padding(.leading, 42)
+                    .transition(.opacity)
+            }
         }
         .animation(.easeOut(duration: 0.2), value: posted.count)
         .animation(.easeOut(duration: 0.2), value: self.hidesReplies)
+        .animation(.snappy(duration: 0.25), value: self.replyDraft?.replyTarget)
     }
 
     private var actions: some View {

@@ -73,7 +73,8 @@ struct VideoPlayerView: View {
                 .controlSize(.large)
                 .tint(.white)
             // The way out while the video hasn't started, or never does.
-            if let onBack = self.onBack, !self.isFullScreen {
+            // With the iPad's player bar under the page, the bar's picture is the way out.
+            if let onBack = self.onBack, !self.isFullScreen, !self.controlsOnBar {
                 MinimizeButton(action: onBack)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .padding(.horizontal, 4)

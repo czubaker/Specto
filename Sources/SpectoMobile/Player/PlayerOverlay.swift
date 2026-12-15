@@ -6,12 +6,15 @@ import SwiftUI
 /// or YouTube's web player, whose page then never sees a touch and so never shows its own.
 ///
 /// A tap shows or hides them. Two taps on a side move ten seconds that way. Holding the video
-/// plays it at double speed. A swipe up opens full screen and a swipe down leaves it, or, on the
+/// plays it at double speed. With the controls on the bar (below), a tap plays or pauses instead,
+/// as a click on the Mac's video does (`barTaps`). A swipe up opens full screen and a swipe down leaves it, or, on the
 /// video's page, sends the video to the mini player. In full screen a pinch fills the screen.
 ///
 /// On a wide iPad the video's page has the Mac's player bar at its foot (`controlsOnBar`), and
 /// the controls over the video leave out what the bar has, as the Mac's video has none: the bar
-/// plays, skips, seeks and holds the video's settings. What the bar doesn't show stays.
+/// plays, skips, seeks and holds the video's settings. What the bar doesn't show stays. The
+/// video has no Minimize arrow there and no shade: the bar's picture, the drag down and the top
+/// bar's tabs put the page away.
 struct PlayerOverlay: View {
     @Environment(YouTubePlayerService.self) private var player
 
@@ -32,6 +35,15 @@ struct PlayerOverlay: View {
     @State private var isChoosingOptions = false
     @State private var seekFlash: SeekFlash?
     @State private var isBoosting = false
+    /// With the controls on the bar: the last tap on a side, and the play or pause it waits to do
+    /// unless a second tap makes the two a skip (`barTaps`).
+    @State private var sideTap: SideTap?
+    @State private var sideTapTask: Task<Void, Never>?
+
+    private struct SideTap {
+        var forward: Bool
+        var time: ContinuousClock.Instant
+    }
 
     /// What a double tap just did: which way, and how many seconds so far.
     private struct SeekFlash: Equatable {
@@ -45,21 +57,17 @@ struct PlayerOverlay: View {
             ZStack {
                 Color.clear
                     .contentShape(.rect)
-                    .gesture(self.taps(width: proxy.size.width))
+                    .gesture(self.controlsOnBar ? nil : self.taps(width: proxy.size.width))
+                    .gesture(self.controlsOnBar ? self.barTaps(width: proxy.size.width) : nil)
                     .simultaneousGesture(self.hold)
                     .simultaneousGesture(self.swipe)
                     .simultaneousGesture(self.isFullScreen && self.controller.engine == .own ? self.pinch : nil)
 
-                if self.showsControls {
+                // No shade with the controls on the bar: what is left over the video are single
+                // symbols with a shadow of their own.
+                if self.showsControls, !self.controlsOnBar {
                     LinearGradient(
-                        colors: self.controlsOnBar
-                            // Dark only behind the controls left over the video.
-                            ? [
-                                .black.opacity(0.55),
-                                self.hasCenterControls ? .black.opacity(0.2) : .clear,
-                                self.covers(.fullView) ? .clear : .black.opacity(0.6),
-                            ]
-                            : [.black.opacity(0.55), .black.opacity(0.2), .black.opacity(0.6)],
+                        colors: [.black.opacity(0.55), .black.opacity(0.2), .black.opacity(0.6)],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -234,6 +242,46 @@ struct PlayerOverlay: View {
             })
     }
 
+    /// The taps with the controls on the bar: one plays or pauses, as a click on the Mac's video
+    /// does, and two on a side still move ten seconds that way.
+    ///
+    /// A system double tap would hold every single tap back until it is sure no second follows.
+    /// Here the middle of the video answers at once, and a side waits only `sideTapWait` for its
+    /// second tap, less than the system's wait.
+    private func barTaps(width: CGFloat) -> some Gesture {
+        SpatialTapGesture(count: 1).onEnded { value in
+            let x = value.location.x
+            guard x < width * 0.4 || x > width * 0.6 else {
+                self.sideTapTask?.cancel()
+                self.sideTap = nil
+                self.player.playPause()
+                return
+            }
+            let forward = x > width * 0.6
+            let now = ContinuousClock.now
+            if let last = self.sideTap, last.forward == forward, now - last.time < Self.sideTapRun {
+                // The second tap, or one more in a row: 10, 20, 30.
+                self.sideTapTask?.cancel()
+                self.sideTap = SideTap(forward: forward, time: now)
+                self.jump(forward: forward)
+                return
+            }
+            self.sideTap = SideTap(forward: forward, time: now)
+            self.sideTapTask?.cancel()
+            self.sideTapTask = Task {
+                try? await Task.sleep(for: Self.sideTapWait)
+                guard !Task.isCancelled else { return }
+                self.sideTap = nil
+                self.player.playPause()
+            }
+        }
+    }
+
+    /// How long a tap on a side waits for a second one before it plays or pauses.
+    private static let sideTapWait: Duration = .milliseconds(230)
+    /// How long after a tap on a side the next one there still counts with it.
+    private static let sideTapRun: Duration = .milliseconds(350)
+
     private func jump(forward: Bool) {
         guard !self.isLive || self.player.isLiveSeekable else { return }
         if forward {
@@ -302,14 +350,17 @@ struct PlayerOverlay: View {
 
     private var topBar: some View {
         HStack(spacing: 4) {
-            OverlayButton(
-                systemImage: "chevron.down",
-                label: self.isFullScreen ? String(localized: "Close") : String(localized: "Minimize")
-            ) {
-                if self.isFullScreen {
-                    YouTubeVideoWindowController.shared.setFullScreen(false, for: self.player)
-                } else {
-                    self.onBack?()
+            // No arrow with the controls on the bar: the bar's picture puts the page away.
+            if !self.controlsOnBar {
+                OverlayButton(
+                    systemImage: "chevron.down",
+                    label: self.isFullScreen ? String(localized: "Close") : String(localized: "Minimize")
+                ) {
+                    if self.isFullScreen {
+                        YouTubeVideoWindowController.shared.setFullScreen(false, for: self.player)
+                    } else {
+                        self.onBack?()
+                    }
                 }
             }
             if self.isFullScreen {

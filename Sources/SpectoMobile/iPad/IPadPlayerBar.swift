@@ -117,6 +117,26 @@ private struct IPadPlayerBarModifier: ViewModifier {
         content.modifier(PlayerBarInsetModifier(isAvailable: self.isShown && self.player.showsMainWindowPlayerBar) {
             YouTubePlayerBar(isDetachedWindow: false)
                 .environment(\.isIPadPlayerBarOnWatchPage, self.onWatchPage)
+                // The whole bar takes touches, the gaps between its controls too, as the Mac's
+                // glass does: a tap that misses a control must not reach the page under the bar.
+                .background(alignment: .top) {
+                    Capsule()
+                        .fill(.clear)
+                        .contentShape(.capsule)
+                        .onTapGesture {}
+                        .frame(height: YouTubePlayerBarMetrics.barHeight)
+                        .padding(.horizontal, IPadPlayerBarSlotTap.barInset)
+                        .accessibilityHidden(true)
+                }
+                // On the video's page the bar's picture puts the page away, as the drag down
+                // does: the video goes into the picture that was tapped.
+                .overlay(alignment: .topLeading) {
+                    if self.onWatchPage, self.player.currentVideo != nil {
+                        IPadPlayerBarSlotTap {
+                            self.router.minimizeWatchPage()
+                        }
+                    }
+                }
                 // The tour's step for the bar, as the Mac's bar has it (`IPadTour`): the window's
                 // own bar, not the video page's copy of it.
                 .tourAnchor(.playerBar, arrowEdge: .top, isEnabled: !self.onWatchPage)
@@ -165,6 +185,30 @@ private struct IPadPlayerBarModifier: ViewModifier {
             await IPadPlayerBarDebugLaunch.run(player: self.player, router: self.router)
         }
         #endif
+    }
+}
+
+// MARK: - IPadPlayerBarSlotTap
+
+/// The tap on the bar's picture while the video is on its page, where the Mac's slot does nothing
+/// (`YouTubePlayerBarSurfaceSlot.canReturnToWatchPage`): it lies over the slot, at the place the
+/// bar gives it (`YouTubePlayerBar.leadingSide`).
+private struct IPadPlayerBarSlotTap: View {
+    /// The bar's capsule from the window's sides (`YouTubePlayerBar`'s own padding).
+    static let barInset: CGFloat = 16
+
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: self.action) {
+            Color.clear
+                .contentShape(YouTubePlayerBarSurfaceSlot.shape)
+        }
+        .buttonStyle(.plain)
+        .frame(width: YouTubePlayerBarMetrics.surfaceSlotWidth, height: YouTubePlayerBarMetrics.surfaceSlotHeight)
+        .padding(.leading, Self.barInset + YouTubePlayerBarMetrics.surfaceSlotInset)
+        .padding(.top, (YouTubePlayerBarMetrics.barHeight - YouTubePlayerBarMetrics.surfaceSlotHeight) / 2)
+        .accessibilityLabel(String(localized: "Minimize"))
     }
 }
 

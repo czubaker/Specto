@@ -49,10 +49,14 @@ struct RefreshableScrollView<Content: View>: View {
             self.isPulling = false
         }
         .onAppear {
+            guard !self.isOnScreen else { return }
             self.isOnScreen = true
+            PageRefreshRequests.shared.pagesOnScreen += 1
         }
         .onDisappear {
+            guard self.isOnScreen else { return }
             self.isOnScreen = false
+            PageRefreshRequests.shared.pagesOnScreen -= 1
         }
         .onChange(of: self.requests.count) {
             // A request comes only while no refresh runs (`PageRefreshRequests.request`).

@@ -22,6 +22,14 @@
     /// - `-SpectoTabFromPage <seconds>` picks Subscriptions in the top bar, as a tap on it over the
     ///   video's page does.
     ///
+    /// - `-SpectoLiveTrace <seconds>` follows a live stream: every second it logs which player has
+    ///   it, the bar's position and length, and the own player's place in the stream; at
+    ///   `seconds` it does what a tap on the bar's Live does, and follows for twenty more.
+    ///
+    /// - `-SpectoSlowPage <times>` runs the page's way up from the bar and its way down that many
+    ///   times slower, after a still moment at the start, for screenshots of the way
+    ///   (`WatchPageDrag`).
+    ///
     /// Each step logs where the video is and whether it plays. Putting the page away and taking
     /// the video back also log the next three seconds, every 0.15 s.
     ///
@@ -107,6 +115,11 @@
                     PlayerBarCustomization.shared.isPresented = false
                 })
             }
+            if let seconds = Self.times(defaults, "SpectoLiveTrace").first {
+                steps.append(Step(seconds: 0, name: "live trace") {
+                    Task { await Self.traceLive(player, tapLiveAt: seconds) }
+                })
+            }
             guard !steps.isEmpty else { return }
 
             // Each wait ends the run if the view's task is cancelled: a step must never fire early.
@@ -149,6 +162,67 @@
             \(samples.joined(separator: ", "), privacy: .public)
             """)
         }
+
+        /// A line in the log for a run with one of these arguments, and nothing without: where
+        /// the page's way up and down is worth following (`AppRouter`, `WatchPageDrag`).
+        static func note(_ text: @autoclosure () -> String) {
+            let defaults = UserDefaults.standard
+            guard defaults.string(forKey: "SpectoReturnToPage") != nil || defaults.string(forKey: "SpectoPutAway") != nil
+            else { return }
+            let line = text()
+            DiagnosticsLogger.player.info("Test run: \(line, privacy: .public)")
+        }
+
+        /// One line a second about a live stream, with the Live tap at `tapLiveAt`.
+        private static func traceLive(_ player: YouTubePlayerService, tapLiveAt: Double) async {
+            let total = Int(tapLiveAt) + 20
+            for second in 0 ... total {
+                if second == Int(tapLiveAt) {
+                    DiagnosticsLogger.player.info("Test run: live tap, window \(player.duration, privacy: .public)")
+                    player.seekToLiveHead()
+                }
+                let controller = MobilePlaybackController.shared
+                var own = NativeVideoPlayer.shared.liveTrace
+                if controller.engine == .web {
+                    let page = try? await controller.webView?.evaluateJavaScript(Self.livePageScript)
+                    own = page as? String ?? "web, no answer"
+                }
+                DiagnosticsLogger.player.info("""
+                Test run: live \(second, privacy: .public)s: \(String(describing: controller.engine), privacy: .public), \
+                bar \(player.progress, privacy: .public) of \(player.duration, privacy: .public), \
+                seekable \(player.isLiveSeekable, privacy: .public), playing \(player.isPlaying, privacy: .public), \
+                loading \(player.isPlaybackLoading, privacy: .public); own \(own, privacy: .public)
+                """)
+                guard await (try? Task.sleep(for: .seconds(1))) != nil else { return }
+            }
+        }
+
+        /// Every reading of a live stream's place the page has: the media element's, YouTube's
+        /// player's, and what the observer made of them.
+        private static let livePageScript = """
+        (function() {
+            const n = (x) => typeof x === 'number' && isFinite(x) ? x.toFixed(1) : String(x);
+            const video = document.querySelector('#movie_player video') || document.querySelector('video');
+            const player = document.getElementById('movie_player');
+            const call = (name) => {
+                try { return player && typeof player[name] === 'function' ? player[name]() : 'none'; } catch (e) { return 'error'; }
+            };
+            const state = call('getProgressState');
+            const ranges = video && video.seekable ? video.seekable.length : 0;
+            return 'web: element ' + (video ? n(video.currentTime) : 'none')
+                + ' in ' + (ranges ? n(video.seekable.start(0)) + '-' + n(video.seekable.end(ranges - 1)) : 'no range')
+                + '; player ' + (state && typeof state === 'object'
+                    ? n(state.current) + ' in ' + n(state.seekableStart) + '-' + n(state.seekableEnd)
+                        + ', duration ' + n(state.duration) + ', at head ' + String(state.isAtLiveHead)
+                    : String(state))
+                + ', isAtLiveHead() ' + String(call('isAtLiveHead'))
+                + ', getCurrentTime ' + n(call('getCurrentTime')) + ', getDuration ' + n(call('getDuration'))
+                + ', reference ' + n(call('getMediaReferenceTime'))
+                + ', state ' + (state && typeof state === 'object' ? JSON.stringify(state) : 'none')
+                + ', has seekToLiveHead ' + String(!!player && typeof player.seekToLiveHead === 'function')
+                + '; window ' + n(window.__spectoLiveWindowStart) + '-' + n(window.__spectoLiveWindowEnd);
+        })();
+        """
 
         private struct Step {
             let seconds: Double

@@ -154,7 +154,7 @@ extension YouTubeWatchWebView {
             // A rewindable live stream reports positions within its seekable
             // window; a video's are absolute.
             const liveOffset = typeof window.__spectoLiveWindowStart === 'number'
-                ? video.seekable.start(0) : 0;
+                ? \(firstSeekableScript) : 0;
             video.currentTime = liveOffset + \(target);
             return 'seeked';
         })();
