@@ -15,6 +15,7 @@ struct YouTubePlayerBarTimelineLane: View {
     let onMarkerPreviewChange: (PlayerBarProgressMarker?) -> Void
 
     @Environment(YouTubePlayerService.self) private var youtubePlayer
+    @State private var sponsorBlock = SponsorBlockController.shared
 
     @State private var seekValue: Double = 0
     @State private var isSeeking = false
@@ -34,6 +35,10 @@ struct YouTubePlayerBarTimelineLane: View {
             markers: self.markers,
             segments: self.segments,
             heatmap: self.isLive ? [] : self.youtubePlayer.heatmap,
+            highlights: self.isLive ? [] : PlayerBarProgressHighlight.sponsorBlock(
+                self.sponsorBlock.segments,
+                duration: self.youtubePlayer.duration
+            ),
             liveEdge: self.liveEdge,
             isLive: self.isLive,
             canSeek: self.canSeek,

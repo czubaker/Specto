@@ -49,6 +49,8 @@ final class SettingsManager {
         /// carry the choice over to `youtubeLeaveVideoBehavior`.
         static let popOutVideoOnNavigateAway = "settings.popOutVideoOnNavigateAway"
         static let youtubeLeaveVideoBehavior = "settings.youtube.leaveVideoBehavior"
+        static let sponsorBlockEnabled = "settings.youtube.sponsorBlock.enabled"
+        static let sponsorBlockCategories = "settings.youtube.sponsorBlock.categories"
         static let youtubeLighterPlayer = "settings.youtube.lighterPlayer"
         static let showYouTubeControlsOnVideo = "settings.showYouTubeControlsOnVideo"
         static let swipeToGoBackEnabled = "settings.swipeToGoBackEnabled"
@@ -500,6 +502,27 @@ final class SettingsManager {
         }
     }
 
+    #if os(macOS)
+        /// Whether the parts of a YouTube video that SponsorBlock's community marked are skipped
+        /// (ADR-0083). On by default. The iPhone and iPad app has the same setting of its own
+        /// (`SettingsManager+Mobile`).
+        var sponsorBlockEnabled: Bool {
+            didSet {
+                UserDefaults.standard.set(self.sponsorBlockEnabled, forKey: Keys.sponsorBlockEnabled)
+            }
+        }
+
+        /// The kinds of marked parts skipped while SponsorBlock is on.
+        var sponsorBlockCategories: Set<SponsorBlockSegment.Category> {
+            didSet {
+                UserDefaults.standard.set(
+                    self.sponsorBlockCategories.map(\.rawValue).sorted(),
+                    forKey: Keys.sponsorBlockCategories
+                )
+            }
+        }
+    #endif
+
     /// Whether YouTube videos play in YouTube's embedded player instead of the
     /// full watch page: less memory and a faster start, with the watch page as
     /// the fallback for videos the embed refuses (ADR-0075). Off by default,
@@ -760,6 +783,12 @@ final class SettingsManager {
         self.ambientBackdropEnabled = UserDefaults.standard.object(forKey: Keys.ambientBackdropEnabled) as? Bool ?? true
         self.youtubeDarkTheme = UserDefaults.standard.string(forKey: Keys.youtubeDarkTheme).flatMap(YouTubeDarkTheme.init(rawValue:)) ?? .standard
         self.youtubeLeaveVideoBehavior = Self.loadYouTubeLeaveVideoBehavior(from: UserDefaults.standard)
+        #if os(macOS)
+            self.sponsorBlockEnabled = UserDefaults.standard.object(forKey: Keys.sponsorBlockEnabled) as? Bool ?? true
+            self.sponsorBlockCategories = UserDefaults.standard.stringArray(forKey: Keys.sponsorBlockCategories)
+                .map { Set($0.compactMap(SponsorBlockSegment.Category.init(rawValue:))) }
+                ?? SponsorBlockSegment.Category.skippedByDefault
+        #endif
         self.youtubeLighterPlayerEnabled = Self.loadYouTubeLighterPlayerEnabled(from: UserDefaults.standard)
         self.showYouTubeControlsOnVideo = Self.loadShowYouTubeControlsOnVideo(from: UserDefaults.standard)
         self.swipeToGoBackEnabled = Self.loadSwipeToGoBackEnabled(from: UserDefaults.standard)

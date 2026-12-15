@@ -14,6 +14,10 @@ struct SponsorBlockSegment: Identifiable, Hashable {
         case preview
         case offTopicMusic = "music_offtopic"
         case filler
+
+        /// What is skipped until the viewer chooses: sponsor reads, self-promotion, and
+        /// "like and subscribe" reminders.
+        static let skippedByDefault: Set<Category> = [.sponsor, .selfPromotion, .interaction]
     }
 
     /// SponsorBlock's own identifier of the submission.

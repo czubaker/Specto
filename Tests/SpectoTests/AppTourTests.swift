@@ -24,9 +24,20 @@ struct AppTourTests {
         TourStep(anchor: anchor, symbol: "circle", title: "Title", message: "Message", revision: revision)
     }
 
+    /// The catalog before 1.12.0, when the player bar video's step told of SponsorBlock.
+    private static var catalogBefore1120: [TourStep] {
+        TourCatalog.steps.map { step in
+            var step = step
+            if step.anchor == .playerBarVideo {
+                step.revision = "1.8.0"
+            }
+            return step
+        }
+    }
+
     /// The catalog before 1.11.0, when the channel filters' chips took the glass look.
     private static var catalogBefore1110: [TourStep] {
-        TourCatalog.steps.map { step in
+        catalogBefore1120.map { step in
             var step = step
             if step.anchor == .channelFilters {
                 step.revision = "1.8.1"
@@ -213,7 +224,7 @@ struct AppTourTests {
             TourEntry(anchor: .playerBarVideo, changedIn: "1.8.0"),
         ])
         // The video slot's step says where Close Video went.
-        let videoSlot = TourCatalog.step(for: .playerBarVideo)
+        let videoSlot = TourCatalog.step(for: .playerBarVideo, in: Self.catalogBefore1120)
         #expect(videoSlot?.revision == "1.8.0")
         #expect(videoSlot?.message.contains("Close Video") == true)
         // The account menu's step names the new setting and where it is.
@@ -297,12 +308,27 @@ struct AppTourTests {
         ])
     }
 
+    @Test("An update from 1.11.0 shows the player bar video's step again, for SponsorBlock")
+    func updateFrom1110ShowsSponsorBlock() {
+        let plan = TourPlanner.plan(
+            current: "1.12.0",
+            history: .init(lastVersion: "1.11.0"),
+            steps: TourCatalog.steps
+        )
+        #expect(!plan.showsWelcome)
+        #expect(plan.pending == [TourEntry(anchor: .playerBarVideo, changedIn: "1.12.0")])
+        let step = TourCatalog.step(for: .playerBarVideo)
+        #expect(step?.message.contains("SponsorBlock") == true)
+        // It still says what 1.8.0 brought.
+        #expect(step?.message.contains("Close Video") == true)
+    }
+
     @Test("An update from 1.10.0 shows the channel filters' chips again, in their glass look")
     func updateFrom1100ShowsChannelFilters() {
         let plan = TourPlanner.plan(
             current: "1.11.0",
             history: .init(lastVersion: "1.10.0"),
-            steps: TourCatalog.steps
+            steps: Self.catalogBefore1120
         )
         #expect(!plan.showsWelcome)
         #expect(plan.pending == [TourEntry(anchor: .channelFilters, changedIn: "1.11.0")])

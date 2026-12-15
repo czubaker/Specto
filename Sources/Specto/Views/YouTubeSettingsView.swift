@@ -23,6 +23,8 @@ struct YouTubeSettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
+            self.sponsorBlockSection
+
             self.homeSection
 
             Section {
@@ -170,5 +172,52 @@ private extension YouTubeSettingsView {
         .disabled(!parts.indices.contains(destination))
         .help(title)
         .accessibilityLabel(Text(verbatim: "\(title): \(part.title)"))
+    }
+}
+
+// MARK: - SponsorBlock
+
+extension YouTubeSettingsView {
+    /// Which parts of a video SponsorBlock's community marked are skipped (ADR-0083): the switch,
+    /// and under it one switch per kind, in SponsorBlock's own colors, as in the iPhone app.
+    var sponsorBlockSection: some View {
+        Section {
+            // The kinds come in under the switch and leave the same way, not at once.
+            Toggle(isOn: self.$settings.sponsorBlockEnabled.animation(.smooth(duration: 0.3))) {
+                Text(verbatim: "SponsorBlock")
+            }
+            if self.settings.sponsorBlockEnabled {
+                ForEach(SponsorBlockSegment.Category.allCases, id: \.self) { category in
+                    Toggle(isOn: self.sponsorBlockBinding(for: category)) {
+                        Label {
+                            Text(category.title)
+                        } icon: {
+                            Circle()
+                                .fill(category.color)
+                                .frame(width: 10, height: 10)
+                        }
+                    }
+                }
+            }
+        } header: {
+            Text(String(localized: "Skipped Parts of Videos"))
+        } footer: {
+            Text(String(localized: "The parts are marked by SponsorBlock's community. Specto asks for them in a way that doesn't tell SponsorBlock which video you are watching."))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func sponsorBlockBinding(for category: SponsorBlockSegment.Category) -> Binding<Bool> {
+        Binding(
+            get: { self.settings.sponsorBlockCategories.contains(category) },
+            set: { isOn in
+                if isOn {
+                    self.settings.sponsorBlockCategories.insert(category)
+                } else {
+                    self.settings.sponsorBlockCategories.remove(category)
+                }
+            }
+        )
     }
 }

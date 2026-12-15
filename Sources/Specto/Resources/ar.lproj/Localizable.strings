@@ -1131,7 +1131,6 @@
 "Close Video" = "إغلاق الفيديو";
 "Video in Player Bar" = "الفيديو في شريط المشغل";
 "Keep Watching Anywhere" = "تابع المشاهدة في أي مكان";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video." = "غادر فيديو قيد التشغيل وسيستمر هنا، في شريط المشغل. انقر عليه للعودة إلى الفيديو. من الإعدادات › YouTube تختار ما إذا كان يُصغَّر هنا أو يُخرَج إلى نافذة أو يتوقف. انقر على الشريط بزر الماوس الأيمن لإضافة «إغلاق الفيديو».";
 "Lighter Video Player (Experimental)" = "مشغّل فيديو أخف (تجريبي)";
 "Takes effect with the next video you open." = "يسري مع الفيديو التالي الذي تفتحه.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "يستخدم مشغّل YouTube المضمَّن، الذي يحتاج إلى ذاكرة أقل ويبدأ أسرع. تعود بعض الفيديوهات إلى صفحة YouTube الكاملة.";
@@ -1235,3 +1234,5 @@
 "Select Extension Folder" = "اختر مجلد الإضافة";
 "Select the folder containing the extension’s manifest.json file." = "اختر المجلد الذي يحتوي على ملف manifest.json الخاص بالإضافة.";
 "The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "لغة Specto ولغة ما يعرضه YouTube وYouTube Music: التواريخ والأعداد وعناوين الأقسام ونتائج البحث.";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which." = "غادر فيديو قيد التشغيل وسيستمر هنا، في شريط المشغل. انقر عليه للعودة إلى الفيديو. من الإعدادات › YouTube تختار ما إذا كان يُصغَّر هنا أو يُخرَج إلى نافذة أو يتوقف. انقر على الشريط بزر الماوس الأيمن لإضافة «إغلاق الفيديو». تُتخطّى إعلانات الرعاة والأجزاء الأخرى التي حدّدها مجتمع SponsorBlock وتظهر ملوّنة على الشريط الزمني؛ ومن الإعدادات › YouTube تختار أيها.";
+"Built into Specto now, in Settings › YouTube. You can remove this addon." = "مدمج في Specto الآن، في الإعدادات › YouTube. يمكنك إزالة هذه الإضافة.";

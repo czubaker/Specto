@@ -145,7 +145,7 @@ struct ExtensionsSettingsView: View {
 
     private var addonsSection: some View {
         Section {
-            ForEach(Addon.allCases) { addon in
+            ForEach(self.offeredAddons) { addon in
                 self.addonRow(addon)
             }
             Toggle(String(localized: "Update Automatically"), isOn: self.$updatesAddonsAutomatically)
@@ -158,6 +158,14 @@ struct ExtensionsSettingsView: View {
             }
             .font(.caption)
             .foregroundStyle(.secondary)
+        }
+    }
+
+    /// SponsorBlock is built in (Settings › YouTube, ADR-0083), so only the ad blocker is
+    /// offered; a SponsorBlock addon already installed still shows, to be removed.
+    private var offeredAddons: [Addon] {
+        Addon.allCases.filter { addon in
+            addon != .sponsorBlock || self.installer.installedExtension(for: addon) != nil
         }
     }
 
@@ -181,7 +189,9 @@ struct ExtensionsSettingsView: View {
                         .accessibilityLabel(addon.repository)
                     }
                 }
-                Text(addon.summary)
+                Text(addon == .sponsorBlock
+                    ? String(localized: "Built into Specto now, in Settings › YouTube. You can remove this addon.")
+                    : addon.summary)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -845,124 +845,6 @@
         }
       }
     },
-    "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "غادر فيديو قيد التشغيل وسيستمر هنا، في شريط المشغل. انقر عليه للعودة إلى الفيديو. من الإعدادات › YouTube تختار ما إذا كان يُصغَّر هنا أو يُخرَج إلى نافذة أو يتوقف. انقر على الشريط بزر الماوس الأيمن لإضافة «إغلاق الفيديو»."
-          }
-        },
-        "be": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сыдзіце з відэа, якое грае, і яно будзе ісці далей тут, у панэлі прайгравальніка. Націсніце на яго, каб вярнуцца да відэа. У наладах › YouTube можна выбраць, ці згортваецца яно сюды, ці адкрываецца ў асобным акне, ці спыняецца. Націсніце на панэль правай кнопкай, каб дадаць «Закрыць відэа»."
-          }
-        },
-        "be-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sydzicie z videa, jakoje hraje, i jano budzie iści dalej tut, u paneli prajhravalnika. Naciśnicie na jaho, kab viarnucca da videa. U naładach › YouTube možna vybrać, ci zhortvajecca jano siudy, ci adkryvajecca ŭ asobnym aknie, ci spyniajecca. Naciśnicie na panel pravaj knopkaj, kab dadać «Zakryć videa»."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opusťte přehrávané video a bude pokračovat tady, v panelu přehrávače. Kliknutím se na video vrátíte. V Nastavení › YouTube zvolíte, jestli se zmenší sem, otevře v samostatném okně, nebo zastaví. Kliknutím pravým tlačítkem na panel přidáte „Zavřít video“."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verlässt du ein laufendes Video, läuft es hier in der Player-Leiste weiter. Klicke darauf, um zum Video zurückzukehren. Unter Einstellungen › YouTube wählst du, ob es hierher verkleinert wird, in einem Fenster weiterläuft oder stoppt. Mit einem Rechtsklick auf die Leiste fügst du „Video schließen“ hinzu."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sal de un video en reproducción y seguirá aquí, en la barra del reproductor. Haz clic en él para volver al video. En Ajustes › YouTube eliges si se reduce aquí, se abre en una ventana o se detiene. Haz clic derecho en la barra para añadir «Cerrar video»."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quittez une vidéo en cours de lecture et elle continue ici, dans la barre du lecteur. Cliquez dessus pour revenir à la vidéo. Dans Réglages › YouTube, choisissez si elle se réduit ici, se détache dans une fenêtre ou s'arrête. Faites un clic droit sur la barre pour ajouter « Fermer la vidéo »."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tinggalkan video yang sedang diputar dan video akan terus berjalan di sini, di bilah pemutar. Klik untuk kembali ke video. Di Pengaturan › YouTube, pilih apakah video dikecilkan di sini, dipindah ke jendela, atau dihentikan. Klik kanan bilah untuk menambahkan Tutup Video."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lascia un video in riproduzione e continuerà qui, nella barra del player. Fai clic per tornare al video. In Impostazioni › YouTube scegli se si riduce qui, si apre in una finestra o si interrompe. Fai clic destro sulla barra per aggiungere «Chiudi video»."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "再生中の動画から移動すると、ここプレーヤーバーで再生が続きます。クリックすると動画に戻ります。ここに縮小するか、ウィンドウにポップアウトするか、停止するかは「設定」›「YouTube」で選べます。バーを右クリックすると、「動画を閉じる」を追加できます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "재생 중인 비디오에서 나가도 여기 플레이어 막대에서 계속 재생됩니다. 클릭하면 비디오로 돌아갑니다. 설정 › YouTube에서 여기로 축소할지, 윈도우로 팝아웃할지, 중지할지 선택할 수 있습니다. 막대를 오른쪽 클릭하면 ‘비디오 닫기’를 추가할 수 있습니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verlaat je een afspelende video, dan speelt hij hier verder, in de spelerbalk. Klik erop om terug te gaan naar de video. In Instellingen › YouTube kies je of hij hierheen verkleint, naar een venster gaat of stopt. Klik met de rechtermuisknop op de balk om ‘Video sluiten’ toe te voegen."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opuść odtwarzany film, a będzie grał dalej tutaj, na pasku odtwarzacza. Kliknij go, aby wrócić do filmu. W Ustawieniach › YouTube wybierzesz, czy zmniejsza się tutaj, wysuwa do okna, czy zatrzymuje. Kliknij pasek prawym przyciskiem, aby dodać „Zamknij film”."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saia de um vídeo em reprodução e ele continua aqui, na barra do reprodutor. Clique nele para voltar ao vídeo. Em Ajustes › YouTube escolhe se ele se reduz aqui, se destaca para uma janela ou para. Clique com o botão direito na barra para adicionar «Fechar vídeo»."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lämna en spelande video så fortsätter den här, i spelarfältet. Klicka på den för att gå tillbaka till videon. Under Inställningar › YouTube väljer du om den krymper hit, flyttas till ett fönster eller stoppas. Högerklicka på fältet för att lägga till ”Stäng video”."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oynatılan bir videodan ayrıldığınızda video burada, oynatıcı çubuğunda oynamaya devam eder. Videoya dönmek için üzerine tıklayın. Buraya küçülmesini, bir pencerede açılmasını veya durmasını Ayarlar › YouTube'dan seçebilirsiniz. “Videoyu Kapat” düğmesini eklemek için çubuğa sağ tıklayın."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Залиште відео, що відтворюється, і воно гратиме далі тут, у панелі плеєра. Клацніть його, щоб повернутися до відео. У параметрах › YouTube можна вибрати, чи згортається воно сюди, чи відкривається в окремому вікні, чи зупиняється. Клацніть панель правою кнопкою, щоб додати «Закрити відео»."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "离开正在播放的视频后，它会在这里的播放栏中继续播放。点按它即可返回视频。可在“设置” › “YouTube”中选择缩小到这里、弹出到窗口或停止。右键点按播放栏可添加“关闭视频”。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "離開正在播放的影片後，它會在這裡的播放列中繼續播放。按一下即可回到影片。可在「設定」›「YouTube」中選擇縮小到這裡、彈出到視窗或停止。右鍵點按播放列可加入「關閉影片」。"
-          }
-        }
-      }
-    },
     "Match System": {
       "comment": "Appearance option that follows the macOS light or dark setting",
       "localizations": {
@@ -134419,6 +134301,242 @@
           "stringUnit": {
             "state": "translated",
             "value": "Specto 以及 YouTube 和 YouTube Music 所顯示內容的語言：日期、次數、欄目標題和搜尋結果。"
+          }
+        }
+      }
+    },
+    "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غادر فيديو قيد التشغيل وسيستمر هنا، في شريط المشغل. انقر عليه للعودة إلى الفيديو. من الإعدادات › YouTube تختار ما إذا كان يُصغَّر هنا أو يُخرَج إلى نافذة أو يتوقف. انقر على الشريط بزر الماوس الأيمن لإضافة «إغلاق الفيديو». تُتخطّى إعلانات الرعاة والأجزاء الأخرى التي حدّدها مجتمع SponsorBlock وتظهر ملوّنة على الشريط الزمني؛ ومن الإعدادات › YouTube تختار أيها."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сыдзіце з відэа, якое грае, і яно будзе ісці далей тут, у панэлі прайгравальніка. Націсніце на яго, каб вярнуцца да відэа. У наладах › YouTube можна выбраць, ці згортваецца яно сюды, ці адкрываецца ў асобным акне, ці спыняецца. Націсніце на панэль правай кнопкай, каб дадаць «Закрыць відэа». Рэкламу спонсараў і іншыя часткі, адзначаныя супольнасцю SponsorBlock, Specto прапускае і паказвае колерам на шкале часу; якія менавіта — можна выбраць у наладах › YouTube."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sydzicie z videa, jakoje hraje, i jano budzie iści dalej tut, u paneli prajhravalnika. Naciśnicie na jaho, kab viarnucca da videa. U naładach › YouTube možna vybrać, ci zhortvajecca jano siudy, ci adkryvajecca ŭ asobnym aknie, ci spyniajecca. Naciśnicie na panel pravaj knopkaj, kab dadać «Zakryć videa». Rekłamu sponsaraŭ i inšyja častki, adznačanyja supolnaściu SponsorBlock, Specto prapuskaje i pakazvaje koleram na škale času; jakija mienavita — možna vybrać u naładach › YouTube."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opusťte přehrávané video a bude pokračovat tady, v panelu přehrávače. Kliknutím se na video vrátíte. V Nastavení › YouTube zvolíte, jestli se zmenší sem, otevře v samostatném okně, nebo zastaví. Kliknutím pravým tlačítkem na panel přidáte „Zavřít video“. Sponzorské vstupy a další části, které označila komunita SponsorBlock, se přeskakují a na časové ose jsou barevně vyznačené; které to budou, zvolíte v Nastavení › YouTube."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlässt du ein laufendes Video, läuft es hier in der Player-Leiste weiter. Klicke darauf, um zum Video zurückzukehren. Unter Einstellungen › YouTube wählst du, ob es hierher verkleinert wird, in einem Fenster weiterläuft oder stoppt. Mit einem Rechtsklick auf die Leiste fügst du „Video schließen“ hinzu. Sponsorenteile und andere von der SponsorBlock-Community markierte Abschnitte werden übersprungen und farbig auf der Zeitleiste angezeigt; welche, legst du unter Einstellungen › YouTube fest."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sal de un video en reproducción y seguirá aquí, en la barra del reproductor. Haz clic en él para volver al video. En Ajustes › YouTube eliges si se reduce aquí, se abre en una ventana o se detiene. Haz clic derecho en la barra para añadir «Cerrar video». Las menciones de patrocinadores y otras partes que la comunidad de SponsorBlock marcó se saltan y se muestran en color en la línea de tiempo; en Ajustes › YouTube eliges cuáles."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quittez une vidéo en cours de lecture et elle continue ici, dans la barre du lecteur. Cliquez dessus pour revenir à la vidéo. Dans Réglages › YouTube, choisissez si elle se réduit ici, se détache dans une fenêtre ou s'arrête. Faites un clic droit sur la barre pour ajouter « Fermer la vidéo ». Les passages sponsorisés et les autres parties marquées par la communauté SponsorBlock sont sautés et affichés en couleur sur la barre de lecture ; choisissez lesquels dans Réglages › YouTube."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinggalkan video yang sedang diputar dan video akan terus berjalan di sini, di bilah pemutar. Klik untuk kembali ke video. Di Pengaturan › YouTube, pilih apakah video dikecilkan di sini, dipindah ke jendela, atau dihentikan. Klik kanan bilah untuk menambahkan Tutup Video. Bagian sponsor dan bagian lain yang ditandai komunitas SponsorBlock dilewati dan ditampilkan berwarna di garis waktu; pilih yang mana di Pengaturan › YouTube."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lascia un video in riproduzione e continuerà qui, nella barra del player. Fai clic per tornare al video. In Impostazioni › YouTube scegli se si riduce qui, si apre in una finestra o si interrompe. Fai clic destro sulla barra per aggiungere «Chiudi video». Le parti sponsorizzate e le altre parti segnalate dalla community di SponsorBlock vengono saltate e mostrate a colori sulla linea temporale; scegli quali in Impostazioni › YouTube."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生中の動画から移動すると、ここプレーヤーバーで再生が続きます。クリックすると動画に戻ります。ここに縮小するか、ウィンドウにポップアウトするか、停止するかは「設定」›「YouTube」で選べます。バーを右クリックすると、「動画を閉じる」を追加できます。スポンサー紹介など SponsorBlock のコミュニティが印を付けた部分はスキップされ、タイムラインに色で示されます。どれをスキップするかは「設定」›「YouTube」で選べます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재생 중인 비디오에서 나가도 여기 플레이어 막대에서 계속 재생됩니다. 클릭하면 비디오로 돌아갑니다. 설정 › YouTube에서 여기로 축소할지, 윈도우로 팝아웃할지, 중지할지 선택할 수 있습니다. 막대를 오른쪽 클릭하면 ‘비디오 닫기’를 추가할 수 있습니다. 스폰서 소개 등 SponsorBlock 커뮤니티가 표시한 부분은 건너뛰고 타임라인에 색으로 표시됩니다. 어떤 부분을 건너뛸지는 설정 › YouTube에서 선택합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlaat je een afspelende video, dan speelt hij hier verder, in de spelerbalk. Klik erop om terug te gaan naar de video. In Instellingen › YouTube kies je of hij hierheen verkleint, naar een venster gaat of stopt. Klik met de rechtermuisknop op de balk om ‘Video sluiten’ toe te voegen. Sponsorstukken en andere delen die de SponsorBlock-community heeft gemarkeerd, worden overgeslagen en in kleur op de tijdlijn getoond; kies welke in Instellingen › YouTube."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opuść odtwarzany film, a będzie grał dalej tutaj, na pasku odtwarzacza. Kliknij go, aby wrócić do filmu. W Ustawieniach › YouTube wybierzesz, czy zmniejsza się tutaj, wysuwa do okna, czy zatrzymuje. Kliknij pasek prawym przyciskiem, aby dodać „Zamknij film”. Fragmenty sponsorowane i inne części oznaczone przez społeczność SponsorBlock są pomijane i zaznaczone kolorem na osi czasu; które, wybierzesz w Ustawieniach › YouTube."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saia de um vídeo em reprodução e ele continua aqui, na barra do reprodutor. Clique nele para voltar ao vídeo. Em Ajustes › YouTube escolhe se ele se reduz aqui, se destaca para uma janela ou para. Clique com o botão direito na barra para adicionar «Fechar vídeo». As menções a patrocinadores e outras partes marcadas pela comunidade do SponsorBlock são saltadas e mostradas a cores na linha temporal; em Ajustes › YouTube escolhe quais."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lämna en spelande video så fortsätter den här, i spelarfältet. Klicka på den för att gå tillbaka till videon. Under Inställningar › YouTube väljer du om den krymper hit, flyttas till ett fönster eller stoppas. Högerklicka på fältet för att lägga till ”Stäng video”. Sponsorinslag och andra delar som SponsorBlocks community har markerat hoppas över och visas i färg på tidslinjen; välj vilka i Inställningar › YouTube."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oynatılan bir videodan ayrıldığınızda video burada, oynatıcı çubuğunda oynamaya devam eder. Videoya dönmek için üzerine tıklayın. Buraya küçülmesini, bir pencerede açılmasını veya durmasını Ayarlar › YouTube'dan seçebilirsiniz. “Videoyu Kapat” düğmesini eklemek için çubuğa sağ tıklayın. Sponsor tanıtımları ve SponsorBlock topluluğunun işaretlediği diğer bölümler atlanır ve zaman çizelgesinde renkli gösterilir; hangilerinin atlanacağını Ayarlar › YouTube'dan seçin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Залиште відео, що відтворюється, і воно гратиме далі тут, у панелі плеєра. Клацніть його, щоб повернутися до відео. У параметрах › YouTube можна вибрати, чи згортається воно сюди, чи відкривається в окремому вікні, чи зупиняється. Клацніть панель правою кнопкою, щоб додати «Закрити відео». Рекламу спонсорів та інші частини, позначені спільнотою SponsorBlock, Specto пропускає й показує кольором на шкалі часу; які саме — можна вибрати в параметрах › YouTube."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "离开正在播放的视频后，它会在这里的播放栏中继续播放。点按它即可返回视频。可在“设置” › “YouTube”中选择缩小到这里、弹出到窗口或停止。右键点按播放栏可添加“关闭视频”。赞助口播等由 SponsorBlock 社区标记的片段会被跳过，并在时间线上以颜色显示；可在“设置” › “YouTube”中选择跳过哪些。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "離開正在播放的影片後，它會在這裡的播放列中繼續播放。按一下即可回到影片。可在「設定」›「YouTube」中選擇縮小到這裡、彈出到視窗或停止。右鍵點按播放列可加入「關閉影片」。贊助口播等由 SponsorBlock 社群標記的片段會被略過，並在時間軸上以顏色顯示；可在「設定」›「YouTube」中選擇略過哪些。"
+          }
+        }
+      }
+    },
+    "Built into Specto now, in Settings › YouTube. You can remove this addon.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مدمج في Specto الآن، في الإعدادات › YouTube. يمكنك إزالة هذه الإضافة."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цяпер убудавана ў Specto, у наладах › YouTube. Гэты дадатак можна выдаліць."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciapier ubudavana ŭ Specto, u naładach › YouTube. Hety dadatak možna vydalić."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyní je součástí Specto, v Nastavení › YouTube. Tento doplněk můžete odstranit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt in Specto integriert, unter Einstellungen › YouTube. Du kannst dieses Add-on entfernen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora viene integrado en Specto, en Ajustes › YouTube. Puedes quitar este complemento."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désormais intégré à Specto, dans Réglages › YouTube. Vous pouvez supprimer ce module."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kini tersedia langsung di Specto, di Pengaturan › YouTube. Anda dapat menghapus add-on ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ora è integrato in Specto, in Impostazioni › YouTube. Puoi rimuovere questo componente aggiuntivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Specto に内蔵されました(「設定」›「YouTube」)。このアドオンは削除できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이제 Specto에 기본 제공됩니다(설정 › YouTube). 이 애드온은 제거해도 됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu ingebouwd in Specto, in Instellingen › YouTube. Je kunt deze add-on verwijderen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teraz wbudowane w Specto, w Ustawieniach › YouTube. Możesz usunąć ten dodatek."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agora integrado no Specto, em Ajustes › YouTube. Pode remover este suplemento."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu inbyggt i Specto, under Inställningar › YouTube. Du kan ta bort det här tillägget."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artık Specto'ya yerleşik, Ayarlar › YouTube'da. Bu eklentiyi kaldırabilirsiniz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тепер вбудовано в Specto, у параметрах › YouTube. Цей додаток можна видалити."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现已内置于 Specto，位于“设置” › “YouTube”。你可以移除此附加组件。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現已內建於 Specto，位於「設定」›「YouTube」。你可以移除此附加元件。"
           }
         }
       }

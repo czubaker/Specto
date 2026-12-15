@@ -1131,7 +1131,6 @@
 "Close Video" = "Tutup Video";
 "Video in Player Bar" = "Video di Bilah Pemutar";
 "Keep Watching Anywhere" = "Tetap Menonton di Mana Saja";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video." = "Tinggalkan video yang sedang diputar dan video akan terus berjalan di sini, di bilah pemutar. Klik untuk kembali ke video. Di Pengaturan › YouTube, pilih apakah video dikecilkan di sini, dipindah ke jendela, atau dihentikan. Klik kanan bilah untuk menambahkan Tutup Video.";
 "Lighter Video Player (Experimental)" = "Pemutar Video Lebih Ringan (Eksperimental)";
 "Takes effect with the next video you open." = "Berlaku untuk video berikutnya yang Anda buka.";
 "Uses YouTube’s embedded player, which needs less memory and starts faster. Some videos fall back to the full YouTube page." = "Menggunakan pemutar sematan YouTube, yang memerlukan lebih sedikit memori dan mulai lebih cepat. Beberapa video kembali ke halaman YouTube lengkap.";
@@ -1235,3 +1234,5 @@
 "Select Extension Folder" = "Pilih Folder Ekstensi";
 "Select the folder containing the extension’s manifest.json file." = "Pilih folder yang berisi file manifest.json ekstensi.";
 "The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "Bahasa Specto dan apa yang ditampilkan YouTube serta YouTube Music: tanggal, jumlah, judul rak, dan hasil penelusuran.";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which." = "Tinggalkan video yang sedang diputar dan video akan terus berjalan di sini, di bilah pemutar. Klik untuk kembali ke video. Di Pengaturan › YouTube, pilih apakah video dikecilkan di sini, dipindah ke jendela, atau dihentikan. Klik kanan bilah untuk menambahkan Tutup Video. Bagian sponsor dan bagian lain yang ditandai komunitas SponsorBlock dilewati dan ditampilkan berwarna di garis waktu; pilih yang mana di Pengaturan › YouTube.";
+"Built into Specto now, in Settings › YouTube. You can remove this addon." = "Kini tersedia langsung di Specto, di Pengaturan › YouTube. Anda dapat menghapus add-on ini.";

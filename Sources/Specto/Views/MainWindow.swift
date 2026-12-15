@@ -165,6 +165,10 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
             .overlay {
                 YouTubeWatchSurfaceFlightOverlay()
             }
+            // SponsorBlock's skips, and what was skipped, above the player bar.
+            .overlay {
+                YouTubeSponsorBlockSkipper()
+            }
             .task {
                 NowPlayingManager.shared.configure(playerService: self.playerService)
             }
