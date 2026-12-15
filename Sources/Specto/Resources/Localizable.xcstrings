@@ -116710,6 +116710,124 @@
         }
       }
     },
+    "The tour takes under a minute. Find it again in the Help menu, in the menu bar at the top of the screen.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تستغرق الجولة أقل من دقيقة. يمكنك العثور عليها مجددًا في قائمة المساعدة، في شريط القوائم أعلى الشاشة."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тур займае менш за хвіліну. Яго можна знайсці ў меню дапамогі, у радку меню ўверсе экрана."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tur zajmaje mienš za chvilinu. Jaho možna znajści ŭ mieniu dapamohi, u radku mieniu ŭviersie ekrana."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prohlídka zabere méně než minutu. Najdete ji znovu v nabídce Nápověda, v řádku nabídek v horní části obrazovky."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Rundgang dauert keine Minute. Du findest ihn jederzeit im Menü „Hilfe“, in der Menüleiste oben auf dem Bildschirm."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El recorrido dura menos de un minuto. Puedes volver a verlo desde el menú Ayuda, en la barra de menús de la parte superior de la pantalla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La visite prend moins d’une minute. Retrouvez-la dans le menu Aide, dans la barre des menus en haut de l’écran."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tur ini kurang dari satu menit. Temukan lagi di menu Bantuan, di bar menu di bagian atas layar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tour dura meno di un minuto. Lo ritrovi nel menu Aiuto, nella barra dei menu in alto sullo schermo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ツアーは1分もかかりません。画面上部のメニューバーにある「ヘルプ」メニューからいつでも見られます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "투어는 1분도 걸리지 않습니다. 언제든 화면 상단 메뉴 막대의 도움말 메뉴에서 다시 볼 수 있습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De rondleiding duurt minder dan een minuut. Je vindt hem terug in het menu Help, in de menubalk boven in het scherm."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przewodnik zajmuje mniej niż minutę. Znajdziesz go ponownie w menu Pomoc, na pasku menu u góry ekranu."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A visita guiada demora menos de um minuto. Volte a encontrá-la no menu Ajuda, na barra de menus na parte superior do ecrã."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rundturen tar mindre än en minut. Du hittar den igen i Hjälp-menyn, i menyraden högst upp på skärmen."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tur bir dakikadan kısa sürer. Ekranın üst kısmındaki menü çubuğunda, Yardım menüsünden yeniden açabilirsiniz."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тур триває менше хвилини. Його можна знайти в меню довідки, у смузі меню вгорі екрана."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导览不到一分钟。随时可在屏幕顶部菜单栏的“帮助”菜单中再次打开。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "導覽不到一分鐘。隨時可在螢幕最上方選單列的「輔助說明」選單中再次開啟。"
+          }
+        }
+      }
+    },
     "Specto Tour": {
       "localizations": {
         "ar": {

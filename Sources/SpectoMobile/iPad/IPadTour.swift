@@ -1,3 +1,4 @@
+import GameController
 import SwiftUI
 import UIKit
 
@@ -13,7 +14,20 @@ import UIKit
 /// which is what `WhatsNew.Version.current()` reads on the iPad; the Mac's release numbers mean
 /// nothing here.
 enum IPadTourCatalog {
+    /// The steps as the tour reads them when it plans a launch or starts again. A step's
+    /// shortcut is named only while a keyboard is connected: without one there are no keys to
+    /// press.
     static var steps: [TourStep] {
+        guard GCKeyboard.coalesced == nil else { return self.allSteps }
+        return self.allSteps.map { step in
+            var step = step
+            step.shortcutTitle = nil
+            step.shortcut = []
+            return step
+        }
+    }
+
+    private static var allSteps: [TourStep] {
         [
             TourStep(
                 anchor: .sourceSwitch,

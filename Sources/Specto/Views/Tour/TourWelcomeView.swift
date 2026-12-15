@@ -54,6 +54,15 @@ struct TourWelcomeView: View {
         #endif
     }
 
+    /// The iPad's Help menu is in a menu bar that shows only when asked for.
+    private static var whereToFindIt: String {
+        #if os(iOS)
+            String(localized: "The tour takes under a minute. Find it again in the Help menu, in the menu bar at the top of the screen.")
+        #else
+            String(localized: "The tour takes under a minute. Find it again in the Help menu.")
+        #endif
+    }
+
     var body: some View {
         VStack(spacing: 24) {
             VStack(spacing: 10) {
@@ -98,7 +107,7 @@ struct TourWelcomeView: View {
                     .foregroundStyle(.secondary)
                     .keyboardShortcut(.cancelAction)
 
-                Text(String(localized: "The tour takes under a minute. Find it again in the Help menu."))
+                Text(Self.whereToFindIt)
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                     .multilineTextAlignment(.center)
