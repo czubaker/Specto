@@ -1136,6 +1136,7 @@
 "Categories on Home" = "首頁的類別";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "在提供會員資格的頻道上，可以只顯示會員影片，或只顯示公開影片。再次選擇該篩選條件即可查看所有影片。";
 "Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "按一下某個類別，即可在推薦內容的位置查看該類別的影片；按一下「全部」可恢復推薦內容。可在「設定」›「YouTube」›「首頁」中更改順序，或將每個類別顯示為一排影片。在觸控式軌跡板上兩指撥動可更改卡片大小。";
+"Tap a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch to change the size of the cards." = "點一下某個類別，即可在推薦內容的位置查看該類別的影片；點一下「全部」可恢復推薦內容。可在「設定」›「YouTube」›「首頁」中更改順序，或將每個類別顯示為一排影片。兩指撥動可更改卡片大小。";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "在 iPhone 上播放";

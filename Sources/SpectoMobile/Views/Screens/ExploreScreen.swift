@@ -76,7 +76,24 @@ private struct ExploreContent: View {
         .animation(.smooth(duration: 0.25), value: self.viewModel.videos.isEmpty)
     }
 
-    private var chips: some View {
+    /// The Mac's glass chips in a window with the Mac's player bar; the iPhone's and a narrow
+    /// window's own otherwise.
+    @ViewBuilder private var chips: some View {
+        if PlayerBarPlace.shared.hasPlayerBar {
+            GlassChoiceRow(label: String(localized: "Category")) {
+                ForEach(YouTubeDestination.allCases) { destination in
+                    ChoiceChip(title: destination.displayName, isPicked: destination == self.viewModel.selectedDestination) {
+                        guard destination != self.viewModel.selectedDestination else { return }
+                        self.viewModel.selectedDestination = destination
+                    }
+                }
+            }
+        } else {
+            self.flatChips
+        }
+    }
+
+    private var flatChips: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
                 ForEach(YouTubeDestination.allCases) { destination in

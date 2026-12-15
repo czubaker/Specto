@@ -16,6 +16,11 @@ struct PageStateView<Empty: View>: View {
             ProgressView()
                 .controlSize(.large)
                 .frame(maxWidth: .infinity, minHeight: 240)
+        case let .error(error) where PlayerBarPlace.shared.hasPlayerBar:
+            // The Mac's own, in a window with the Mac's player bar.
+            ErrorView(error: error) {
+                Task { await self.retry() }
+            }
         case let .error(error):
             ContentUnavailableView {
                 Label(error.title, systemImage: "exclamationmark.triangle")

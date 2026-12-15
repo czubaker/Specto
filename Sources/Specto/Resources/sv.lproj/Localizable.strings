@@ -1138,6 +1138,7 @@
 "Categories on Home" = "Kategorier på Hem";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "På en kanal med medlemskap visar du bara dess videor för medlemmar, eller bara de offentliga. Välj filtret igen för att se alla.";
 "Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Klicka på en kategori för att se dess videor i stället för rekommendationerna, och på Alla för att få tillbaka dem. Under Inställningar › YouTube › Hem ändrar du ordningen eller visar varje kategori som en rad med videor. Nyp på styrplattan för att ändra kortens storlek.";
+"Tap a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch to change the size of the cards." = "Tryck på en kategori för att se dess videor i stället för rekommendationerna, och på Alla för att få tillbaka dem. Under Inställningar › YouTube › Hem ändrar du ordningen eller visar varje kategori som en rad med videor. Nyp för att ändra kortens storlek.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Spela upp på iPhone";

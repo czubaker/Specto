@@ -88,7 +88,7 @@ private struct SubscriptionsContent: View {
                     .buttonStyle(.pressable)
                 }
             }
-            .padding(.horizontal, 16)
+            .pageSideInset()
         }
         .scrollIndicators(.hidden)
     }

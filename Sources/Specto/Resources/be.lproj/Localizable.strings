@@ -1138,6 +1138,7 @@
 "Categories on Home" = "Катэгорыі на «Галоўнай»";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "На канале са спонсарствам паказвайце толькі відэа для спонсараў або толькі агульнадаступныя. Каб убачыць усе, выберыце фільтр яшчэ раз.";
 "Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Пстрыкніце катэгорыю, каб убачыць яе відэа на месцы рэкамендацый, і «Усе», каб вярнуць іх. У наладах › YouTube › Галоўная можна змяніць парадак або паказаць кожную катэгорыю радам відэа. Звядзіце або развядзіце пальцы на трэкпадзе, каб змяніць памер картак.";
+"Tap a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch to change the size of the cards." = "Дакраніцеся да катэгорыі, каб убачыць яе відэа на месцы рэкамендацый, і да «Усе», каб вярнуць іх. У наладах › YouTube › Галоўная можна змяніць парадак або паказаць кожную катэгорыю радам відэа. Звядзіце або развядзіце пальцы, каб змяніць памер картак.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Прайграць на iPhone";

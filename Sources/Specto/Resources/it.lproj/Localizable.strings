@@ -1138,6 +1138,7 @@
 "Categories on Home" = "Categorie nella Home";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Su un canale con abbonamenti, mostra solo i suoi video per i membri o solo quelli pubblici. Scegli di nuovo il filtro per vederli tutti.";
 "Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Fai clic su una categoria per vederne i video al posto dei consigli, e su Tutti per riaverli. In Impostazioni › YouTube › Home cambi l’ordine o mostri ogni categoria come una fila di video. Pizzica sul trackpad per cambiare la dimensione delle schede.";
+"Tap a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch to change the size of the cards." = "Tocca una categoria per vederne i video al posto dei consigli, e Tutti per riaverli. In Impostazioni › YouTube › Home cambi l’ordine o mostri ogni categoria come una fila di video. Pizzica per cambiare la dimensione delle schede.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Riproduci su iPhone";

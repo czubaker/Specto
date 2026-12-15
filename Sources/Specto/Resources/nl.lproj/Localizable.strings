@@ -1138,6 +1138,7 @@
 "Categories on Home" = "Categorieën op Start";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Op een kanaal met lidmaatschappen toon je alleen de video’s voor leden, of alleen de openbare. Kies het filter opnieuw om ze allemaal te zien.";
 "Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Klik op een categorie om de video’s ervan te zien in plaats van de aanbevelingen, en op Alle om ze terug te halen. In Instellingen › YouTube › Start wijzig je de volgorde of toon je elke categorie als een rij video’s. Knijp op het trackpad om de grootte van de kaarten te wijzigen.";
+"Tap a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch to change the size of the cards." = "Tik op een categorie om de video’s ervan te zien in plaats van de aanbevelingen, en op Alle om ze terug te halen. In Instellingen › YouTube › Start wijzig je de volgorde of toon je elke categorie als een rij video’s. Knijp om de grootte van de kaarten te wijzigen.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Speel af op iPhone";

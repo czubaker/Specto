@@ -258,6 +258,9 @@ private struct CategoryButtons: View {
             ChoiceChip(title: String(localized: "All"), isPicked: self.pickedID == nil) {
                 self.pick(nil)
             }
+            // The first button, not the row: the row spans the page, and the tour's arrow
+            // would point at its empty middle.
+            .iPadTourAnchor(.homeCategories, onFirstPageOf: .home)
             ForEach(self.categories) { category in
                 ChoiceChip(title: category.title, isPicked: category.id == self.pickedID) {
                     self.pick(category)

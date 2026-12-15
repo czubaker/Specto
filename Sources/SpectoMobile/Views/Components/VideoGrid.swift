@@ -53,7 +53,7 @@ struct VideoGrid: View {
                 }
             }
         }
-        .padding(.horizontal, 16)
+        .pageSideInset()
         .iPadZoomingGrid(self.zooms)
         #if DEBUG
             .onGeometryChange(for: CGFloat.self) { proxy in
@@ -120,7 +120,7 @@ struct VideoShelf: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(self.title)
                 .font(.title3.weight(.semibold))
-                .padding(.horizontal, 16)
+                .pageSideInset()
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: 12) {
                     ForEach(self.videos) { video in
@@ -132,7 +132,7 @@ struct VideoShelf: View {
                         .frame(width: self.cardWidth)
                     }
                 }
-                .padding(.horizontal, 16)
+                .pageSideInset()
                 .scrollTargetLayout()
             }
             .scrollIndicators(.hidden)

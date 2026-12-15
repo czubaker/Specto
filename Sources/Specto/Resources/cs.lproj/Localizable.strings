@@ -1138,6 +1138,7 @@
 "Categories on Home" = "Kategorie na Domů";
 "On a channel with memberships, show only its videos for members, or only its public ones. Pick the filter again to see them all." = "Na kanálu s členstvím zobrazte jen jeho videa pro členy, nebo jen ta veřejná. Všechna uvidíte, když filtr vyberete znovu.";
 "Click a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch on the trackpad to change the size of the cards." = "Kliknutím na kategorii zobrazíte její videa místo doporučení, tlačítkem Vše je vrátíte. V Nastavení › YouTube › Domů změníte pořadí nebo zobrazíte každou kategorii jako řadu videí. Velikost karet změníte sevřením nebo roztažením prstů na trackpadu.";
+"Tap a category to see its videos in place of the recommendations, and All to bring them back. Settings › YouTube › Home changes the order, or shows each category as a row of videos. Pinch to change the size of the cards." = "Klepnutím na kategorii zobrazíte její videa místo doporučení, tlačítkem Vše je vrátíte. V Nastavení › YouTube › Domů změníte pořadí nebo zobrazíte každou kategorii jako řadu videí. Velikost karet změníte sevřením nebo roztažením prstů.";
 
 "Apple Watch" = "Apple Watch";
 "Play on iPhone" = "Přehrát na iPhonu";
