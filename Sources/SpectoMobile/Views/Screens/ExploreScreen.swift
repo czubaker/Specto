@@ -82,7 +82,6 @@ private struct ExploreContent: View {
                 ForEach(YouTubeDestination.allCases) { destination in
                     Chip(title: destination.displayName, isSelected: destination == self.viewModel.selectedDestination) {
                         guard destination != self.viewModel.selectedDestination else { return }
-                        HapticService.toggle()
                         self.viewModel.selectedDestination = destination
                     }
                 }

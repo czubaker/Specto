@@ -103,25 +103,20 @@ struct MusicCard: View {
 
 /// Whatever a YouTube Music shelf holds: a song plays, anything else opens its page.
 struct MusicItemCard: View {
+    @Environment(AppServices.self) private var services
     @Environment(AppRouter.self) private var router
     @Environment(YouTubePlayerService.self) private var player
     @Environment(AuthService.self) private var authService
 
     let item: HomeSectionItem
-    /// The songs of the shelf the card is in, which play on after a tapped song.
-    var shelfSongs: [Song] = []
 
     var body: some View {
         switch self.item {
         case let .song(song):
             MusicCard(title: song.title, subtitle: song.artistsDisplay, imageURL: song.thumbnailURL) {
-                let index = self.shelfSongs.firstIndex(of: song) ?? 0
-                MusicPlayback.play(
-                    self.shelfSongs.isEmpty ? [song] : self.shelfSongs,
-                    at: index,
-                    player: self.player,
-                    auth: self.authService
-                )
+                // A song of a shelf plays, and then a radio from it, as on the Mac: the shelf is
+                // a row of suggestions, not a list to play through.
+                MusicPlayback.startRadio(from: song, client: self.services.musicClient, player: self.player, auth: self.authService)
             }
             .songMenu(song)
         case let .album(album):
@@ -315,7 +310,6 @@ struct ModeToolbarItem: ToolbarContent {
     private var item: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button {
-                HapticService.toggle()
                 let showsMusic = !self.settings.showsMusic
                 WindowDissolve.over {
                     self.settings.showsMusic = showsMusic

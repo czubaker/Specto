@@ -12,7 +12,6 @@ struct MusicLinkItems: View {
         }
         Button(String(localized: "Copy Link"), systemImage: "link") {
             UIPasteboard.general.url = self.url
-            HapticService.toggle()
         }
     }
 }

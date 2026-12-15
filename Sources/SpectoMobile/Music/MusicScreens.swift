@@ -111,6 +111,7 @@ struct MusicHomeScreen: View {
 /// One of YouTube Music's shelves. A chart of songs, on a page that lists charts, is a numbered
 /// list, as on the Mac.
 struct MusicSectionShelf: View {
+    @Environment(AppServices.self) private var services
     @Environment(YouTubePlayerService.self) private var player
     @Environment(AuthService.self) private var authService
 
@@ -131,7 +132,8 @@ struct MusicSectionShelf: View {
                 LazyVStack(spacing: 12) {
                     ForEach(Array(songs.enumerated()), id: \.offset) { index, song in
                         SongRow(song: song, rank: index + 1) {
-                            MusicPlayback.play(songs, at: index, player: self.player, auth: self.authService)
+                            // A chart's song plays, and then a radio from it, as on the Mac.
+                            MusicPlayback.startRadio(from: song, client: self.services.musicClient, player: self.player, auth: self.authService)
                         }
                     }
                 }
@@ -140,7 +142,7 @@ struct MusicSectionShelf: View {
         } else {
             MusicShelf(title: self.section.title) {
                 ForEach(Array(self.section.items.enumerated()), id: \.element.id) { index, item in
-                    MusicItemCard(item: item, shelfSongs: songs)
+                    MusicItemCard(item: item)
                         // A chart's cards carry their place in it, as on the Mac, wherever the
                         // chart is a shelf.
                         .overlay(alignment: .topLeading) {

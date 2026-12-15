@@ -301,21 +301,13 @@ struct MusicSearchScreen: View {
     /// One kind of result alone, as a list that goes on as it is read to its end.
     private func list(_ results: SearchResponse) -> some View {
         let items = results.items + self.laterItems
-        // What a tapped song plays on with: the list's songs and videos, in its order.
-        let songs = items.compactMap { item -> Song? in
-            switch item {
-            case let .song(song), let .video(song): song
-            default: nil
-            }
-        }
         return LazyVStack(alignment: .leading, spacing: 14) {
             if items.isEmpty {
                 ContentUnavailableView.search(text: self.searched)
             }
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 MusicSearchRow(item: item) { song in
-                    let index = songs.firstIndex(of: song) ?? 0
-                    MusicPlayback.play(songs, at: index, player: self.player, auth: self.authService)
+                    self.playWithRadio(song)
                 }
             }
             if self.continuation != nil {
@@ -340,6 +332,12 @@ struct MusicSearchScreen: View {
         .padding(.vertical, 12)
     }
 
+    /// A found song plays, and then a radio from it, as on the Mac: results are not a list to
+    /// play through.
+    private func playWithRadio(_ song: Song) {
+        MusicPlayback.startRadio(from: song, client: self.services.musicClient, player: self.player, auth: self.authService)
+    }
+
     /// A little of everything: the songs as a list, the rest as shelves.
     @ViewBuilder
     private func shelves(_ results: SearchResponse) -> some View {
@@ -352,9 +350,9 @@ struct MusicSearchScreen: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(String(localized: "Songs"))
                         .font(.title3.weight(.semibold))
-                    ForEach(Array(songs.enumerated()), id: \.offset) { index, song in
+                    ForEach(Array(songs.enumerated()), id: \.offset) { _, song in
                         SongRow(song: song) {
-                            MusicPlayback.play(songs, at: index, player: self.player, auth: self.authService)
+                            self.playWithRadio(song)
                         }
                     }
                 }

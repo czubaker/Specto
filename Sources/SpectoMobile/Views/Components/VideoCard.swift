@@ -283,7 +283,6 @@ struct VideoMenuItems: View {
                 }
                 Button(String(localized: "Copy Link"), systemImage: "link") {
                     UIPasteboard.general.url = url
-                    HapticService.toggle()
                 }
                 // YouTube's report form needs the signed-in web session, which the API client
                 // doesn't hold, so reports go through the site, as on the Mac.

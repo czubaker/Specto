@@ -211,7 +211,6 @@ private struct ChannelContent: View {
                     }
                     if let preference = self.viewModel.notificationPreference {
                         ChannelNotificationsMenu(preference: preference) { option in
-                            HapticService.toggle()
                             Task { await self.viewModel.setNotificationPreference(option) }
                         }
                         .transition(.scale(scale: 0.8).combined(with: .opacity))

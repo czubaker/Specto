@@ -159,7 +159,6 @@ struct MusicNowPlayingScreen: View {
                 Spacer()
                 // The same thing on the video's page: its picture, description and comments.
                 Button {
-                    HapticService.toggle()
                     PlayerPageChoice.shared.pick(.video)
                 } label: {
                     Image(systemName: "play.rectangle")
@@ -238,7 +237,6 @@ struct MusicNowPlayingScreen: View {
             if self.authService.hasPersonalAccount {
                 let isLiked = self.player.currentRating == .like
                 Button {
-                    HapticService.toggle()
                     let videoId = self.song.videoId
                     Task {
                         await self.player.toggleLike()
@@ -307,7 +305,6 @@ struct MusicNowPlayingScreen: View {
             }
             Spacer()
             Button {
-                HapticService.playback()
                 self.player.playPause()
             } label: {
                 ZStack {
@@ -476,7 +473,6 @@ private struct MusicQueueSheet: View {
                 ToolbarItemGroup(placement: .topBarLeading) {
                     if self.player.videoQueue.count > 1 {
                         Button(String(localized: "Shuffle"), systemImage: "shuffle") {
-                            HapticService.toggle()
                             withAnimation(.snappy(duration: 0.3)) {
                                 self.player.videoQueue.shuffle()
                             }

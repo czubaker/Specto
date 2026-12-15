@@ -551,6 +551,17 @@ its end, a fill of `.quaternary`. The description's chevron turns when the card 
 heading folds it again. Folded, the card shows the start of the text as one paragraph: with the
 text as written, an empty line among the first three stood as a hole at the foot of the card.
 
+An iPhone turned sideways on the page opens the video over the whole screen, and turned upright
+again goes back to the page (`SidewaysFullScreen`, on `RootView`). It makes the full screen
+button's own request (`YouTubeVideoWindowController`), so the web player and the own player go
+the same way. Only the turn itself opens it: left by its button with the phone still sideways,
+full screen stays closed until the phone has been upright. Going back needs a turn from sideways
+to upright, so full screen opened by its button with the phone upright stays. Nothing happens on
+the music player's page, for a short opened as a video, while a sheet is over the page (comments),
+in the Shorts tab, or on an iPad in any window. With the system's rotation lock on, iOS is
+expected to report no turn, so the phone stays on the page and the button works as before; that
+has not been checked on a device, and neither has the turn itself.
+
 ## A channel's page on iPhone and iPad
 
 Subscribe, the tabs and the order of the videos were three rows of capsules, one under another,

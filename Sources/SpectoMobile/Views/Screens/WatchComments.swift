@@ -161,7 +161,6 @@ final class CommentDraft {
     func startReply(to comment: YouTubeComment, in thread: YouTubeComment, viewModel: YouTubeWatchViewModel) {
         // The field stays as it is while what it holds is on its way.
         guard !self.isPostingReply(viewModel), !viewModel.isPostingComment else { return }
-        HapticService.toggle()
         self.text = CommentReplyDraft.moving(self.text, from: self.replyTarget?.comment, to: comment)
         self.replyTarget = CommentReplyTarget(comment: comment, thread: thread)
         self.focusRequests += 1

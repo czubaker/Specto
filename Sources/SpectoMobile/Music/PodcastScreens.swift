@@ -191,7 +191,6 @@ struct PodcastEpisodeMenuItems: View {
                 }
                 Button(String(localized: "Copy Link"), systemImage: "link") {
                     UIPasteboard.general.url = url
-                    HapticService.toggle()
                 }
             }
         }
@@ -461,7 +460,6 @@ struct PodcastShowScreen: View {
             } else {
                 try await self.services.musicClient.unsubscribeFromPodcast(showId: self.show.id)
             }
-            HapticService.toggle()
             withAnimation(.snappy) {
                 self.subscribedOverride = subscribe
             }

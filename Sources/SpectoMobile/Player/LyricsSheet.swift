@@ -357,7 +357,6 @@ private struct LyricsPage: View {
     private var offsetControls: some View {
         HStack(spacing: 0) {
             Button {
-                HapticService.toggle()
                 self.model.adjustOffset(by: -YouTubeLyricsViewModel.offsetStep)
             } label: {
                 Image(systemName: "minus")
@@ -367,7 +366,6 @@ private struct LyricsPage: View {
             .accessibilityLabel(String(localized: "Show Lines Earlier"))
 
             Button {
-                HapticService.toggle()
                 self.model.resetOffset()
             } label: {
                 Text(YouTubeLyricsViewModel.offsetText(self.model.offset))
@@ -379,7 +377,6 @@ private struct LyricsPage: View {
             .disabled(self.model.offset == 0)
 
             Button {
-                HapticService.toggle()
                 self.model.adjustOffset(by: YouTubeLyricsViewModel.offsetStep)
             } label: {
                 Image(systemName: "plus")
@@ -444,7 +441,6 @@ private struct SyncedLyricsFollowingPlayer: View {
             displayTimeMs: timeMs,
             onSeek: { lineMs in
                 guard self.player.currentVideo?.videoId == self.videoId else { return }
-                HapticService.toggle()
                 self.player.seek(to: max(0, Double(lineMs) / 1000 + self.offset))
             }
         )
