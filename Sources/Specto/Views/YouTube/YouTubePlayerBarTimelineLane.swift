@@ -119,12 +119,8 @@ struct YouTubePlayerBarTimelineLane: View {
         guard player.isLiveSeekable, player.duration > 0 else { return nil }
         let behind = player.duration - self.displayedPlaybackProgress
         return PlayerBarLiveEdge(isAtEdge: behind <= Self.liveEdgeTolerance) {
-            #if os(iOS)
-                // YouTube's own way to the live head, where its player has one.
-                player.seekToLiveHead()
-            #else
-                player.seek(to: player.duration)
-            #endif
+            // YouTube's own way to the live head, where its player has one.
+            player.seekToLiveHead()
         }
     }
 

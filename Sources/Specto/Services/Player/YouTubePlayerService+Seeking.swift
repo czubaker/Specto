@@ -23,6 +23,25 @@ extension YouTubePlayerService {
         self.performSeek(to: time)
     }
 
+    #if os(macOS)
+        /// The bar's Live: to the broadcast's head, by YouTube's own call for it, which lands
+        /// where the stream can play. A seek to the window's end is the fallback where the
+        /// page has no such call. (The iPhone and iPad app has its own, for its two players.)
+        func seekToLiveHead() {
+            guard !self.isShowingAd else { return }
+            self.clearAutoplayCountdown()
+            self.beginYouTubePlaybackIntent()
+            self.clearRelativeSeekCoalescingTarget()
+            let videoId = self.currentVideo?.videoId
+            Task { @MainActor [weak self] in
+                guard let self, await !self.playbackController.seekToLiveHead(),
+                      self.currentVideo?.videoId == videoId
+                else { return }
+                self.seek(to: self.duration)
+            }
+        }
+    #endif
+
     func handleRemoteSeek(
         to time: Double,
         issuedAtMilliseconds: Double

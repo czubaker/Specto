@@ -531,7 +531,8 @@ struct YouTubeWatchScriptTests {
         haystack.components(separatedBy: needle).count - 1
     }
 
-    private func makeGenerationObserverContext(
+    /// Also the page of `YouTubeWatchLiveWindowScriptTests`.
+    func makeGenerationObserverContext(
         videoId: String,
         pendingSeek: Double? = nil,
         pendingSeekVideoId: String? = nil,

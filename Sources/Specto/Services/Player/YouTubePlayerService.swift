@@ -29,6 +29,10 @@ protocol YouTubeWatchPlaybackControlling: AnyObject {
     func seek(to time: Double)
     func seekWithRecovery(to seconds: Double)
     func cancelPendingRecoverySeek()
+    /// Jumps a live stream to its head by YouTube's own call, and says whether the page had
+    /// one. The Mac's player bar asks; the iPhone and iPad app goes to its own two players
+    /// (`YouTubePlayerService+LiveHead.swift` there).
+    func seekToLiveHead() async -> Bool
     func markCurrentPlaybackOccurrenceEnded()
     func setVolume(_ volume: Double)
     func showAirPlayPicker(at screenPoint: CGPoint?)
@@ -69,6 +73,10 @@ protocol YouTubeWatchPlaybackControlling: AnyObject {
 }
 
 extension YouTubeWatchPlaybackControlling {
+    func seekToLiveHead() async -> Bool {
+        false
+    }
+
     func takesOverAfterFinish(of _: String) -> Bool {
         false
     }
