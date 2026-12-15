@@ -28,11 +28,15 @@ struct YouTubeSponsorBlockSkipper: View {
                 .padding(.leading, 24)
                 .padding(.bottom, YouTubePlayerBarMetrics.barHeight + 20)
                 .transition(.move(edge: .leading).combined(with: .opacity))
-                .task(id: skip.id) {
-                    try? await Task.sleep(for: .seconds(5))
-                    self.sponsorBlock.clearLastSkip(id: skip.id)
-                }
             }
+        }
+        // Undo is offered for 5 seconds after a skip, whether or not the notice could show
+        // (YouTube Music on screen, the video in the pop-out): an old Undo never turns up later.
+        .task(id: self.sponsorBlock.lastSkip?.id) {
+            guard let id = self.sponsorBlock.lastSkip?.id else { return }
+            try? await Task.sleep(for: .seconds(5))
+            guard !Task.isCancelled else { return }
+            self.sponsorBlock.clearLastSkip(id: id)
         }
         .animation(.snappy, value: self.sponsorBlock.lastSkip)
         .onChange(of: self.player.currentVideo?.videoId, initial: true) { _, videoId in
