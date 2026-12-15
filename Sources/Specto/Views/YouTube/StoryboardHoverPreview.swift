@@ -15,6 +15,8 @@ struct StoryboardHoverPreview: View {
     let duration: Double
 
     static let previewWidth: CGFloat = 168
+    /// How wide this one is drawn: the Mac's size unless a smaller screen asks for less.
+    var width: CGFloat = StoryboardHoverPreview.previewWidth
     /// The frame, the gap, and the time label: how far above the bar it sits.
     static let totalHeight: CGFloat = 120
 
@@ -35,7 +37,7 @@ struct StoryboardHoverPreview: View {
                         .scaledToFill()
                 }
             }
-            .frame(width: Self.previewWidth, height: Self.previewWidth * 9 / 16)
+            .frame(width: self.width, height: self.width * 9 / 16)
             .clipShape(.rounded(CornerRadius.medium))
             .overlay {
                 RoundedRectangle.rounded(CornerRadius.medium)
@@ -71,10 +73,18 @@ struct StoryboardHoverPreview: View {
         let location = sheet.frameLocation(forFraction: fraction)
         guard sheet.sheetURLs.indices.contains(location.sheet),
               let image = await ImageCache.shared.image(for: sheet.sheetURLs[location.sheet]),
-              let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+              let cgImage = Self.cgImage(of: image)
         else { return nil }
         let rects = sheet.cellRects(forSheetAt: location.sheet, pixelWidth: cgImage.width, height: cgImage.height)
         guard rects.indices.contains(location.cell) else { return nil }
         return cgImage.cropping(to: rects[location.cell])
+    }
+
+    private nonisolated static func cgImage(of image: PlatformImage) -> CGImage? {
+        #if os(macOS)
+            image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+        #else
+            image.cgImage
+        #endif
     }
 }
