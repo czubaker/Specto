@@ -2,9 +2,9 @@
 
 ## Status
 
-Accepted on 2026-12-15, at the user's word ("Да, помнить"; "Починить, и для YouTube"). Written
-while Xcode was unusable on the maintainer's Mac after a reinstall: not built, not run and not
-seen when this was written. The pull request says what was checked before it merged.
+Accepted on 2026-12-15, at the user's word ("Да, помнить"; "Починить, и для YouTube"). Built
+and unit-tested on macOS 26, and built for iPhone and iPad. The pull request (#80) says what was
+seen on screen before it merged.
 
 ## Context
 
