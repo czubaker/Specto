@@ -2,19 +2,25 @@ import SwiftUI
 
 // MARK: - LyricsSheet
 
-/// The lyrics of what plays, from LRCLib, as on the Mac: synced lines follow the song and seek
-/// it when tapped; when the wrong song or none was found, the viewer types what to look for.
+/// The lyrics of what plays, as on the Mac: synced lines follow the song and seek it when
+/// tapped. A song's timed lines come from YouTube Music where it has them (`MusicLyrics`),
+/// romanized when Settings ask for it; anything else's, and a song's that YouTube Music has no
+/// timed lines for, from LRCLib, where the viewer types what to look for when the wrong song or
+/// none was found. Where LRCLib has nothing either, YouTube Music's plain text shows.
 ///
 /// The sheet goes on to the next song with the player, and a song's lyrics, once found, are
 /// kept while that song plays, so closing the sheet and opening it again asks nothing twice.
 struct LyricsSheet: View {
     @Environment(YouTubePlayerService.self) private var player
+    @Environment(AppServices.self) private var services
     @Environment(\.dismiss) private var dismiss
 
     /// What the page showed when the sheet was opened, until the player says what it plays.
     let video: YouTubeVideo
 
     @State private var model: YouTubeLyricsViewModel?
+    /// YouTube Music's own lyrics, asked for first when what plays is a song.
+    @State private var music: MusicLyrics?
 
     var body: some View {
         let playing = self.player.currentVideo ?? self.video
@@ -22,7 +28,15 @@ struct LyricsSheet: View {
             // A view of its own, and not a `Group`: with no model yet a group holds nothing, and
             // the task that makes the model, the title and Done were all put on that nothing.
             ZStack {
-                if let model = self.model {
+                if let music = self.music, music.videoId == self.model?.videoId, !music.isSettled {
+                    // YouTube Music is asked first; LRCLib only if it has nothing.
+                    ProgressView()
+                        .transition(.opacity)
+                } else if let music = self.music, music.videoId == self.model?.videoId, self.showsMusicLyrics(music) {
+                    MusicLyricsPage(music: music)
+                        .id(music.videoId)
+                        .transition(.opacity)
+                } else if let model = self.model {
                     LyricsPage(model: model)
                         .id(model.videoId)
                         .transition(.opacity)
@@ -30,8 +44,17 @@ struct LyricsSheet: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .animation(.easeOut(duration: 0.2), value: self.model?.videoId)
+            .animation(.easeOut(duration: 0.2), value: self.music?.isSettled)
+            .animation(.easeOut(duration: 0.2), value: self.music?.searchesLRCLib)
             .task(id: playing.videoId) {
                 self.model = LyricsModels.shared.model(for: playing)
+                guard MusicPlayback.isSong(playing.videoId) else {
+                    self.music = nil
+                    return
+                }
+                let music = LyricsModels.shared.music(for: playing, client: self.services.musicClient)
+                self.music = music
+                await music.load()
             }
             .navigationTitle(String(localized: "Lyrics"))
             .navigationBarTitleDisplayMode(.inline)
@@ -46,6 +69,18 @@ struct LyricsSheet: View {
     }
 }
 
+extension LyricsSheet {
+    /// The Mac's order: synced lines before plain text, whoever has them. YouTube Music's timed
+    /// lines show at once; its plain text only when LRCLib, asked meanwhile, has nothing.
+    private func showsMusicLyrics(_ music: MusicLyrics) -> Bool {
+        if case .synced = music.service.currentLyrics {
+            return true
+        }
+        guard music.hasLyrics, !music.searchesLRCLib else { return false }
+        return self.model?.state == .notFound || self.model?.state == .failed
+    }
+}
+
 // MARK: - LyricsModels
 
 /// The lyrics lookup of the song that plays, kept between two openings of the sheet.
@@ -54,6 +89,16 @@ final class LyricsModels {
     static let shared = LyricsModels()
 
     private var last: YouTubeLyricsViewModel?
+    private var lastMusic: MusicLyrics?
+
+    func music(for video: YouTubeVideo, client: any YTMusicClientProtocol) -> MusicLyrics {
+        if let lastMusic = self.lastMusic, lastMusic.videoId == video.videoId {
+            return lastMusic
+        }
+        let music = MusicLyrics(video: video, client: client)
+        self.lastMusic = music
+        return music
+    }
 
     func model(for video: YouTubeVideo) -> YouTubeLyricsViewModel {
         if let last = self.last, last.videoId == video.videoId {
@@ -63,6 +108,130 @@ final class LyricsModels {
         let model = YouTubeLyricsViewModel(videoId: video.videoId, title: video.title, channelName: video.channelName)
         self.last = model
         return model
+    }
+}
+
+// MARK: - MusicLyrics
+
+/// A song's lyrics from YouTube Music, found as the Mac finds them: the timed lines of the
+/// song's own page (`YTMusicSyncedProvider`) through the shared `SyncedLyricsService`, which
+/// romanizes them when Settings ask; with none, the plain text YouTube Music has for the song.
+/// Reads only.
+@MainActor
+@Observable
+final class MusicLyrics {
+    let videoId: String
+    let service: SyncedLyricsService
+    /// YouTube Music has answered, with lyrics or without.
+    private(set) var isSettled = false
+    /// The viewer went from YouTube Music's plain text back to LRCLib's search, for timed lines
+    /// under words of their own: the plain text stays away while this song plays.
+    var searchesLRCLib = false
+
+    private let video: YouTubeVideo
+    private let client: any YTMusicClientProtocol
+    private var loadTask: Task<Void, Never>?
+
+    init(video: YouTubeVideo, client: any YTMusicClientProtocol) {
+        self.videoId = video.videoId
+        self.video = video
+        self.client = client
+        self.service = SyncedLyricsService(providers: [YTMusicSyncedProvider(client: client)])
+    }
+
+    var hasLyrics: Bool {
+        self.service.currentLyrics.isAvailable
+    }
+
+    /// One load, whoever asks and however often: a sheet closed and opened again waits for the
+    /// load the first opening began, which is a task of its own and isn't cancelled with a sheet
+    /// (the single-flight pattern of docs/common-bug-patterns.md).
+    func load() async {
+        guard !self.isSettled else { return }
+        if let loadTask = self.loadTask {
+            await loadTask.value
+            return
+        }
+        let task = Task {
+            if SettingsManager.shared.syncedLyricsEnabled {
+                await self.service.fetchLyrics(for: LyricsSearchInfo(
+                    title: self.video.title,
+                    artist: self.video.channelName ?? "",
+                    album: nil,
+                    duration: nil,
+                    videoId: self.videoId
+                ))
+            }
+            if !self.hasLyrics, let plain = try? await self.client.getLyrics(videoId: self.videoId) {
+                self.service.fallbackToPlainLyrics(plain, videoId: self.videoId)
+            }
+            self.isSettled = true
+            self.loadTask = nil
+        }
+        self.loadTask = task
+        await task.value
+    }
+}
+
+// MARK: - MusicLyricsPage
+
+private struct MusicLyricsPage: View {
+    let music: MusicLyrics
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Group {
+                switch self.music.service.currentLyrics {
+                case let .synced(synced):
+                    SyncedLyricsFollowingPlayer(lyrics: synced, videoId: self.music.videoId, offset: 0)
+                case let .plain(plain):
+                    ScrollView {
+                        Text(plain.text)
+                            .font(.title3.weight(.medium))
+                            .multilineTextAlignment(.center)
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity)
+                            .padding(24)
+                    }
+                case .unavailable:
+                    EmptyView()
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Divider()
+            HStack(spacing: 10) {
+                // Whose words these are: YouTube Music's line of credit, or its name.
+                Text(verbatim: self.credit)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                Spacer(minLength: 4)
+                // Plain text stands in where LRCLib found nothing: the way back to its search.
+                if case .plain = self.music.service.currentLyrics {
+                    Menu {
+                        Button(String(localized: "Search Again…"), systemImage: "magnifyingglass") {
+                            self.music.searchesLRCLib = true
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                            .font(.title3)
+                            .frame(width: 44, height: 44)
+                            .contentShape(.rect)
+                    }
+                    .accessibilityLabel(String(localized: "Lyrics Options"))
+                }
+            }
+            .padding(.leading, 16)
+            .padding(.trailing, 4)
+            .frame(minHeight: 44)
+        }
+    }
+
+    private var credit: String {
+        if case let .plain(plain) = self.music.service.currentLyrics, let source = plain.source, !source.isEmpty {
+            return source
+        }
+        return "YouTube Music"
     }
 }
 

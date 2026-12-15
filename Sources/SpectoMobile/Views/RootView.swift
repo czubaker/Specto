@@ -94,6 +94,7 @@ struct RootView: View {
             MiniPlayerView()
         }
         .iPadPlayerBar(isShown: self.playerBarPlace.hasPlayerBar)
+        .modifier(NotificationsPolling())
         .onChange(of: self.hasPlayerBar, initial: true) { _, hasPlayerBar in
             self.playerBarPlace.update(hasPlayerBar: hasPlayerBar, player: self.player)
         }
@@ -365,6 +366,7 @@ struct DockItemScreen: View {
             }
             .toolbar {
                 ModeToolbarItem()
+                NotificationsToolbarItem()
                 AccountToolbarItem()
             }
         }

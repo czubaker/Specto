@@ -67,6 +67,12 @@ struct SettingsScreen: View {
         .adBlockerSetup(self.addonSetup, player: self.services.player)
         .navigationBarTitleDisplayMode(.inline)
         .alert(String(localized: "Sign Out Incomplete"), isPresented: self.$signOutFailed) {
+            // As the Mac's: the sign-out is tried again from here.
+            Button(String(localized: "Retry")) {
+                Task {
+                    self.signOutFailed = await self.authService.signOut() == false
+                }
+            }
             Button(String(localized: "OK"), role: .cancel) {}
         } message: {
             Text(

@@ -18,6 +18,20 @@ enum MusicPlayback {
     /// The list that is playing, whole and in its order: what Repeat All starts again.
     private(set) static var list: [YouTubeVideo] = []
 
+    /// The songs as their lists gave them, by video ID: the player holds a song as a video, which
+    /// has no album. The music player's page asks for the song of what it shows (`song(for:)`).
+    private static var songs: [String: Song] = [:]
+
+    /// The song a video of the player is: the one its list gave, or as much of one as the video
+    /// says (its title, its artist), for a song that came by a link.
+    static func song(for video: YouTubeVideo) -> Song {
+        if let song = self.songs[video.videoId] {
+            return song
+        }
+        let artists = video.channelName.map { [Artist(id: video.channelId ?? "", name: $0)] } ?? []
+        return Song(id: video.videoId, title: video.title, artists: artists, thumbnailURL: video.thumbnailURL, videoId: video.videoId)
+    }
+
     static func isSong(_ videoId: String?) -> Bool {
         videoId.map(self.songIDs.contains) ?? false
     }
@@ -29,6 +43,7 @@ enum MusicPlayback {
         let videos = playable.map { YouTubeVideo(song: $0.element) }
         self.songIDs = Set(videos.map(\.videoId))
         self.list = videos
+        self.songs = Dictionary(playable.map { ($0.element.videoId, $0.element) }) { first, _ in first }
         PlayerPageChoice.shared.start(on: .music)
 
         player.clearQueue()
@@ -46,8 +61,11 @@ enum MusicPlayback {
 
     /// Counts a song queued by hand among the songs, so that it plays as one when its turn
     /// comes: on the music player's page, in the web player, without the wait for a stream.
-    static func noteQueued(_ video: YouTubeVideo) {
+    static func noteQueued(_ video: YouTubeVideo, song: Song? = nil) {
         self.songIDs.insert(video.videoId)
+        if let song {
+            self.songs[video.videoId] = song
+        }
     }
 
     /// Plays a song and then songs like it, as YouTube Music's radio picks them. The song starts
@@ -64,6 +82,7 @@ enum MusicPlayback {
             let video = YouTubeVideo(song: song)
             self.songIDs = [video.videoId]
             self.list = [video]
+            self.songs = [video.videoId: song]
             player.clearQueue()
         } else {
             self.play([song], at: 0, player: player, auth: auth)
@@ -74,7 +93,7 @@ enum MusicPlayback {
             else { return }
             for next in radio where next.videoId != song.videoId && next.isPlayable {
                 let video = YouTubeVideo(song: next)
-                self.noteQueued(video)
+                self.noteQueued(video, song: next)
                 // The radio is the list here: Repeat All plays it again, not the one song.
                 self.list.append(video)
                 player.addToQueue(video)

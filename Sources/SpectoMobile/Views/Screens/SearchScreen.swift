@@ -21,6 +21,7 @@ struct SearchScreen: View {
         .navigationTitle(String(localized: "Search"))
         .toolbar {
             ModeToolbarItem()
+            NotificationsToolbarItem()
         }
         .navigationBarTitleDisplayMode(.inline)
         .task {
