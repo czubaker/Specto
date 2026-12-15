@@ -11,7 +11,8 @@ struct PlayerScrubber: View {
     let buffered: Double
     let chapters: [YouTubeChapter]
     let segments: [SponsorBlockSegment]
-    /// The full control (thicker, with a thumb) rather than the thin line under a playing video.
+    /// The full control (thicker, with a thumb, dragged): the video's controls and Now Playing.
+    /// Without it, the thin line that only shows how far a short has played (`ShortProgressLine`).
     let isExpanded: Bool
     /// Where the finger is, in seconds, while it drags.
     @Binding var scrubPosition: Double?

@@ -160,6 +160,28 @@ struct WatchScreen: View {
         self.player.currentVideo?.videoId == self.video.videoId
     }
 
+    /// A chapter tapped: the video that plays goes there; one that hasn't started, or isn't the
+    /// one playing, starts at it. The Mac's rules (`YouTubeWatchView.canSeekToChapter`): not a
+    /// chapter of another video, and no seek while the video loads or shows an ad.
+    private func go(to chapter: YouTubeChapter) {
+        if let chapterVideoId = chapter.videoId, chapterVideoId != self.video.videoId {
+            return
+        }
+        guard self.isCurrent else {
+            self.player.play(
+                video: self.video,
+                usesCookieFreeDataStore: self.authService.shouldUseCookieFreePlaybackDataStore,
+                startAt: chapter.startTime
+            )
+            return
+        }
+        // Only the web player says an ad is on, and nothing clears what it said when the app's
+        // own player takes the video over: the ad holds a tap back in the web player alone.
+        let isAdOn = MobilePlaybackController.shared.engine == .web && self.player.isShowingAd
+        guard self.player.duration > 0, !self.player.isPlaybackLoading, !isAdOn else { return }
+        self.player.seek(to: chapter.startTime)
+    }
+
     // MARK: Player
 
     /// The video across `width`, at 16:9 or shorter (with black beside it) where that would be
@@ -267,8 +289,13 @@ struct WatchScreen: View {
             if let viewModel = self.viewModel {
                 WatchChannelRow(video: self.video, viewModel: viewModel)
                 WatchActions(video: self.video, isCurrent: self.isCurrent)
-                if self.isCurrent, !self.player.chapters.isEmpty {
-                    WatchChapters()
+                // The player's chapters while it plays this video; the page's own before that,
+                // as on the Mac, so they are listed before the video starts.
+                let chapters = self.isCurrent && !self.player.chapters.isEmpty ? self.player.chapters : viewModel.data.chapters
+                if !chapters.isEmpty {
+                    WatchChapters(chapters: chapters, followsPlayer: self.isCurrent) { chapter in
+                        self.go(to: chapter)
+                    }
                 }
                 if viewModel.data.liveChatContinuation != nil {
                     LiveChatTeaser {
@@ -460,9 +487,14 @@ private struct WatchChannelRow: View {
 private struct WatchChapters: View {
     @Environment(YouTubePlayerService.self) private var player
 
+    let chapters: [YouTubeChapter]
+    /// The player plays this page's video: the chapter it is in is marked and kept in sight.
+    let followsPlayer: Bool
+    let select: (YouTubeChapter) -> Void
+
     var body: some View {
-        let chapters = self.player.chapters
-        let current = chapters.last { $0.startTime <= self.player.progress }
+        let chapters = self.chapters
+        let current = self.followsPlayer ? chapters.last { $0.startTime <= self.player.progress } : nil
         let showsPictures = Set(chapters.compactMap(\.thumbnailURL)).count > 1
         VStack(alignment: .leading, spacing: 10) {
             Text(String(localized: "Chapters"))
@@ -472,7 +504,7 @@ private struct WatchChapters: View {
                     LazyHStack(alignment: .top, spacing: 12) {
                         ForEach(chapters) { chapter in
                             ChapterCard(chapter: chapter, isCurrent: chapter.id == current?.id, showsPicture: showsPictures) {
-                                self.player.seek(to: chapter.startTime)
+                                self.select(chapter)
                             }
                             .id(chapter.id)
                         }
