@@ -29,17 +29,26 @@ struct YouTubeTabPagesTests {
         #expect(sut.path(for: .home, playingVideoID: nil).isEmpty)
     }
 
-    @Test("A video's page comes back only while its video is the one playing")
+    @Test("A video's page comes back only on top, while its video is the one playing")
     func videoPageNeedsItsVideoPlaying() {
         var sut = YouTubeTabPages()
         let path = [Self.watch("first"), .channel(channelId: "UCtest"), Self.watch("second")]
         sut.remember(path, for: .home)
 
         #expect(sut.path(for: .home, playingVideoID: "second") == [.channel(channelId: "UCtest"), Self.watch("second")])
-        #expect(sut.path(for: .home, playingVideoID: "first") == [Self.watch("first"), .channel(channelId: "UCtest")])
         // Stopped, or another video since: no page that would start one.
         #expect(sut.path(for: .home, playingVideoID: nil) == [.channel(channelId: "UCtest")])
         #expect(sut.path(for: .home, playingVideoID: "other") == [.channel(channelId: "UCtest")])
+        // A video page under another page would take the video out of sight.
+        #expect(sut.path(for: .home, playingVideoID: "first") == [.channel(channelId: "UCtest")])
+    }
+
+    @Test("A video's page under another page is left out")
+    func coveredVideoPageIsLeftOut() {
+        var sut = YouTubeTabPages()
+        sut.remember([Self.watch("first"), .channel(channelId: "UCtest")], for: .subscriptions)
+
+        #expect(sut.path(for: .subscriptions, playingVideoID: "first") == [.channel(channelId: "UCtest")])
     }
 
     @Test("Search keeps no page")

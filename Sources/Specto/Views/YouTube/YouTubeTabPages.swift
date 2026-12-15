@@ -8,10 +8,13 @@ import Foundation
 /// of the tab on screen. Leaving a tab keeps its path here; coming back takes it. A click on
 /// the tab already open still goes to its first page.
 ///
-/// A video's page starts its video when it appears, so it is kept only while that video is
-/// still the one playing: coming back then puts the video in its page again. A tab left on a
-/// video that has since stopped, or given way to another, comes back on the page under it,
-/// and never starts a video by itself.
+/// A video's page takes the player when it comes up: it starts its video, or pulls the one
+/// playing out of the player bar into itself. A stack rebuilt with its path brings its
+/// covered pages up too, so only one video page ever comes back: the page on top, while its
+/// video is still the one playing. Coming back then puts the video in its page again. A tab
+/// left on a video that has since stopped, or given way to another, comes back on the page
+/// under it, and a video page under another page is left out: a tab never starts a video by
+/// itself, and never takes one into a page that is out of sight.
 ///
 /// Search is not a tab and keeps nothing: it opens on its field, and puts back the page it
 /// covered when it closes (`NavigationHistory`).
@@ -30,10 +33,11 @@ struct YouTubeTabPages: Equatable {
     /// The pages to show on coming back to `tab`, with `playingVideoID` the video playing now.
     func path(for tab: YouTubeNavigationItem, playingVideoID: String?) -> [YouTubeRoute] {
         guard tab != .search, let path = self.paths[tab] else { return [] }
-        return path.filter { route in
-            guard let videoID = route.watchVideoId else { return true }
-            return videoID == playingVideoID
+        var pages = path.filter { $0.watchVideoId == nil }
+        if let top = path.last, let videoID = top.watchVideoId, videoID == playingVideoID {
+            pages.append(top)
         }
+        return pages
     }
 
     /// Forgets every tab's pages: another account's pages are not this one's.

@@ -32,19 +32,22 @@ seen when this was written. The pull request says what was checked before it mer
 
 ### The video's page, the player bar's video, the pop-out window and full view
 
-A video's page starts its video when it appears, so keeping it blindly would start a video on a
-click on a tab.
+A video's page takes the player when it comes up: it starts its video, or pulls the one playing
+out of the player bar into itself. A stack rebuilt with its path brings its covered pages up
+too. Keeping video pages blindly would start a video on a click on a tab, or take the playing
+one into a page that is out of sight.
 
 - **Leaving a tab is leaving the video's page, as it always was.** A playing video does what
   Settings › YouTube says for leaving: it shrinks into the player bar, pops out to its window,
   or stops. A paused one stops. Nothing here changes that.
-- **A video's page is kept only while its video is still the one playing.** Coming back to the
-  tab then shows the page and the video goes back into it, from the bar or from the pop-out
-  window, as going back to a covered video page already does.
+- **One video page can come back: the page on top, while its video is still the one playing.**
+  Coming back to the tab then shows the page and the video goes back into it, from the bar or
+  from the pop-out window, as going back to a covered video page already does.
 - **Otherwise the tab comes back on the page under the video's**: when the video was stopped,
-  or another one has been started since. Every video page in the kept path whose video is not
-  the one playing is left out, wherever it sits, so neither the click on the tab nor a later
-  Back starts a video by itself.
+  or another one has been started since.
+- **A video page under another page is left out of what comes back**, whatever plays. Back from
+  a channel opened from a video then goes to the page before the video; the video itself is in
+  the player bar or its window, one click from its page.
 - **Full view** is a video's page filling the window. A tab picked while in it (by the View menu
   or its shortcuts; the toolbar is hidden) leaves that page like any other.
 
