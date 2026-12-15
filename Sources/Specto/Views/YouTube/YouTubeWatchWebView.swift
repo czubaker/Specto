@@ -141,19 +141,34 @@ final class YouTubeWatchWebView {
         expectedVideoId: String? = nil,
         selectedVideoId: String? = nil
     ) {
+        self.ensureInHierarchy(
+            container: container,
+            expectedVideoId: expectedVideoId,
+            selectedVideoId: selectedVideoId,
+            allowsMove: true
+        )
+    }
+
+    /// `allowsMove` is false where a move lands: the video goes into its container at once.
+    private func ensureInHierarchy(
+        container: PlatformView,
+        expectedVideoId: String?,
+        selectedVideoId: String?,
+        allowsMove: Bool
+    ) {
         guard let webView else { return }
         #if os(macOS)
             // The video is on its way here already; it lands when the move ends.
             if let flight, flight.destination === container {
                 return
             }
-            // Another container asks for it mid-move: it goes there now.
-            let abandonedFlight = self.flight
-            self.flight = nil
+            // Another container asks for it mid-move: it goes there now, once the claim below
+            // accepts it; a refused claim leaves the move as it is.
+            let flightInProgress = self.flight
             let previousSize = webView.frame.size
             let isMoving = webView.superview !== container
             let departure = (webView.superview as? YouTubeWatchContainerView).flatMap(\.departure)
-            if isMoving, abandonedFlight == nil, let departure,
+            if allowsMove, isMoving, flightInProgress == nil, let departure,
                let destination = container as? YouTubeWatchContainerView,
                expectedVideoId == nil || expectedVideoId == selectedVideoId,
                let flight = YouTubeWatchSurfaceFlight.start(
@@ -164,7 +179,12 @@ final class YouTubeWatchWebView {
                        guard let self, let destination, self.flight?.destination === destination else { return }
                        let flight = self.flight
                        self.flight = nil
-                       self.ensureInHierarchy(container: destination)
+                       self.ensureInHierarchy(
+                           container: destination,
+                           expectedVideoId: nil,
+                           selectedVideoId: nil,
+                           allowsMove: false
+                       )
                        flight?.finish()
                    }
                )
@@ -175,7 +195,6 @@ final class YouTubeWatchWebView {
                 self.currentContainer = container
                 return
             }
-            defer { abandonedFlight?.finish() }
         #endif
         guard YouTubeWatchSurfaceAttachment.claim(
             surface: webView,
@@ -183,6 +202,13 @@ final class YouTubeWatchWebView {
             expectedVideoId: expectedVideoId,
             currentVideoId: selectedVideoId
         ) else { return }
+        #if os(macOS)
+            // The video has left the move's overlay for this container.
+            if let flightInProgress {
+                self.flight = nil
+                flightInProgress.finish()
+            }
+        #endif
         self.currentContainer = container
         self.webKitManager?.extensionHostWebViewDidBecomeActive(webView)
         webView.fill(container)

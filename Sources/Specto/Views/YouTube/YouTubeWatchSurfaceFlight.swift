@@ -78,7 +78,7 @@ final class YouTubeWatchSurfaceFlight: NSObject {
             end: end,
             landed: landed
         )
-        stage.begin(frame: start, sourceSize: departure.frameInWindow.size) { [weak flight] host in
+        stage.begin(for: flight, frame: start, sourceSize: departure.frameInWindow.size) { [weak flight] host in
             flight?.takeOff(in: host)
         }
         // An overlay that doesn't show its host in time: the video lands at once.
@@ -132,7 +132,7 @@ final class YouTubeWatchSurfaceFlight: NSObject {
         self.hasLanded = true
         self.link?.invalidate()
         self.link = nil
-        YouTubeWatchSurfaceFlightStage.shared.end()
+        YouTubeWatchSurfaceFlightStage.shared.end(for: self)
     }
 
     /// `rect`, in the window's coordinates, from the top left of its content, as SwiftUI's
@@ -179,20 +179,26 @@ final class YouTubeWatchSurfaceFlightStage {
     private(set) var sourceSize: CGSize = .zero
 
     @ObservationIgnored fileprivate var hostDidAppear: ((YouTubeWatchSurfaceFlightHost) -> Void)?
+    /// The move the overlay shows; another's end leaves it alone.
+    @ObservationIgnored private weak var owner: YouTubeWatchSurfaceFlight?
     /// The windows that hold the overlay.
     @ObservationIgnored private var overlayWindows: [ObjectIdentifier: Int] = [:]
 
     fileprivate func begin(
+        for owner: YouTubeWatchSurfaceFlight,
         frame: CGRect,
         sourceSize: CGSize,
         hostDidAppear: @escaping (YouTubeWatchSurfaceFlightHost) -> Void
     ) {
+        self.owner = owner
         self.sourceSize = sourceSize
         self.hostDidAppear = hostDidAppear
         self.frame = frame
     }
 
-    fileprivate func end() {
+    fileprivate func end(for owner: YouTubeWatchSurfaceFlight) {
+        guard self.owner === owner || self.owner == nil else { return }
+        self.owner = nil
         self.hostDidAppear = nil
         self.frame = nil
     }
