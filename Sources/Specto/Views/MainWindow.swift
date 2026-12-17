@@ -1147,6 +1147,8 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
     /// open belong to the account they were opened under.
     private func resetYouTubeForAccountChange() {
         self.youtubeStore.resetForAccountChange()
+        // What YouTube did with the last account's shorts says nothing about this one's.
+        ShortsFeedPlayback.shared.playsSignedOut = false
         NavigationHistory.shared.clearForward()
     }
 

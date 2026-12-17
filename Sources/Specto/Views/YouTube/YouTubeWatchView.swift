@@ -46,7 +46,6 @@ struct YouTubeWatchView: View {
         )
     }
 
-    @State private var commentDraft = ""
     @State private var settings = SettingsManager.shared
     @State private var fullView = YouTubeFullView.shared
     @State private var isVideoControlsRegionOnScreen = true
@@ -55,7 +54,6 @@ struct YouTubeWatchView: View {
     /// This page, to full view: another watch page can take over the window.
     @State private var fullViewPage = UUID()
     /// How many comments and related videos the page has built so far.
-    @State private var commentsReveal = ScrollRowReveal(initial: 6, step: 12)
     @State private var relatedReveal = ScrollRowReveal(initial: 8, step: 12)
     /// Whether the related rail goes below the metadata, in a narrow window.
     @State private var stacksSideColumn = false
@@ -154,7 +152,7 @@ struct YouTubeWatchView: View {
                                 Divider()
                             }
 
-                            self.commentsSection
+                            YouTubeCommentsSection(viewModel: self.viewModel)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -186,7 +184,7 @@ struct YouTubeWatchView: View {
                             if showsMetadata || showsChapters || showsSideColumn {
                                 Divider()
                             }
-                            self.commentsSection
+                            YouTubeCommentsSection(viewModel: self.viewModel)
                         }
                     }
                 }
@@ -702,7 +700,31 @@ struct YouTubeWatchView: View {
         self.youtubePlayer.currentVideo?.videoId == self.video.videoId ? self.youtubePlayer.duration : 0
     }
 
-    // MARK: - Comments
+    private var hasPersonalAccount: Bool {
+        self.authService.hasPersonalAccount
+    }
+}
+
+// MARK: - YouTubeCommentsSection
+
+/// A video's comments: the composer, the threads with their replies, and more on request. The
+/// watch page shows them under the video; the Shorts pager beside a short (ADR-0084).
+struct YouTubeCommentsSection: View {
+    let viewModel: YouTubeWatchViewModel
+
+    @Environment(AuthService.self) private var authService
+    @Environment(AccountService.self) private var accountService
+
+    @State private var commentDraft = ""
+    @State private var commentsReveal = ScrollRowReveal(initial: 6, step: 12)
+
+    var body: some View {
+        self.commentsSection
+    }
+
+    private var hasPersonalAccount: Bool {
+        self.authService.hasPersonalAccount
+    }
 
     private var commentsSection: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -782,7 +804,7 @@ struct YouTubeWatchView: View {
                 .foregroundStyle(self.hasCommentDraft ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
                 .compatGlass(
                     interactive: true,
-                    tint: self.hasCommentDraft && self.viewModel.canComment ? Self.brandAccent : nil,
+                    tint: self.hasCommentDraft && self.viewModel.canComment ? YouTubeWatchView.brandAccent : nil,
                     in: Circle()
                 )
                 .contentShape(Circle())
@@ -797,10 +819,6 @@ struct YouTubeWatchView: View {
             .accessibilityLabel(String(localized: "Post comment"))
             .accessibilityIdentifier(AccessibilityID.YouTubeContent.commentPostButton)
         }
-    }
-
-    private var hasPersonalAccount: Bool {
-        self.authService.hasPersonalAccount
     }
 
     /// The signed-in account as replies show it: by handle, like YouTube's

@@ -25,8 +25,13 @@ struct AppTourTests {
     }
 
     /// The catalog before 1.12.0, when the player bar video's step told of SponsorBlock.
+    /// The catalog before 1.13.0, which had no Shorts step.
+    private static var catalogBefore1130: [TourStep] {
+        TourCatalog.steps.filter { $0.anchor != .shortsControls }
+    }
+
     private static var catalogBefore1120: [TourStep] {
-        TourCatalog.steps.map { step in
+        catalogBefore1130.map { step in
             var step = step
             if step.anchor == .playerBarVideo {
                 step.revision = "1.8.0"
@@ -308,12 +313,25 @@ struct AppTourTests {
         ])
     }
 
+    @Test("An update from 1.12.0 shows the Shorts step, which waits for a short on screen")
+    func updateFrom1120ShowsShorts() {
+        let plan = TourPlanner.plan(
+            current: "1.13.0",
+            history: .init(lastVersion: "1.12.0"),
+            steps: TourCatalog.steps
+        )
+        #expect(!plan.showsWelcome)
+        #expect(plan.pending == [TourEntry(anchor: .shortsControls, changedIn: "1.13.0")])
+        // It says a short waits to be asked for.
+        #expect(TourCatalog.step(for: .shortsControls)?.message.contains("A short starts when you ask for one") == true)
+    }
+
     @Test("An update from 1.11.0 shows the player bar video's step again, for SponsorBlock")
     func updateFrom1110ShowsSponsorBlock() {
         let plan = TourPlanner.plan(
             current: "1.12.0",
             history: .init(lastVersion: "1.11.0"),
-            steps: TourCatalog.steps
+            steps: Self.catalogBefore1130
         )
         #expect(!plan.showsWelcome)
         #expect(plan.pending == [TourEntry(anchor: .playerBarVideo, changedIn: "1.12.0")])
@@ -417,7 +435,7 @@ struct AppTourTests {
         let stored = TourProgressStore(defaults: self.defaults).pending.map(\.anchor)
         #expect(Set(stored) == [
             .sourceSwitch, .accountMenu, .playerBar, .playerBarVideo, .guestHistory, .guestNotifications, .channelFilters,
-            .homeCategories,
+            .homeCategories, .shortsControls,
         ])
 
         tour.mount(.playerBar)

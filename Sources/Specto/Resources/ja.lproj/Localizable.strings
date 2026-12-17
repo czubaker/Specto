@@ -1231,3 +1231,10 @@
 "The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "Specto の言語と、YouTube および YouTube Music に表示される内容（日付、回数、棚のタイトル、検索結果）の言語です。";
 "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which." = "再生中の動画から移動すると、ここプレーヤーバーで再生が続きます。クリックすると動画に戻ります。ここに縮小するか、ウィンドウにポップアウトするか、停止するかは「設定」›「YouTube」で選べます。バーを右クリックすると、「動画を閉じる」を追加できます。スポンサー紹介など SponsorBlock のコミュニティが印を付けた部分はスキップされ、タイムラインに色で示されます。どれをスキップするかは「設定」›「YouTube」で選べます。";
 "Built into Specto now, in Settings › YouTube. You can remove this addon." = "Specto に内蔵されました(「設定」›「YouTube」)。このアドオンは削除できます。";
+"Close Comments" = "コメントを閉じる";
+"Open Video Page" = "動画のページを開く";
+"Open the channel" = "チャンネルを開く";
+"You're All Caught Up" = "すべて見ました";
+"Load New Shorts" = "新しいショートを読み込む";
+"Short %lld of %lld" = "ショート %lld/%lld";
+"Scroll, or press ↑ and ↓, for the next short, and Space to pause it. A short starts when you ask for one. Click the channel for its page, and Comments to read them beside the short." = "スクロールするか ↑ と ↓ を押すと次のショートへ、スペースキーで一時停止します。ショートは求めたときにだけ始まります。チャンネルをクリックするとそのページへ、コメントをクリックするとショートの横で読めます。";

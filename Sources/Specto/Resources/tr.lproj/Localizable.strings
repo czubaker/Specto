@@ -1236,3 +1236,10 @@
 "The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "Specto'nun ve YouTube ile YouTube Music'in gösterdiklerinin dili: tarihler, sayılar, raf başlıkları ve arama sonuçları.";
 "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which." = "Oynatılan bir videodan ayrıldığınızda video burada, oynatıcı çubuğunda oynamaya devam eder. Videoya dönmek için üzerine tıklayın. Buraya küçülmesini, bir pencerede açılmasını veya durmasını Ayarlar › YouTube'dan seçebilirsiniz. “Videoyu Kapat” düğmesini eklemek için çubuğa sağ tıklayın. Sponsor tanıtımları ve SponsorBlock topluluğunun işaretlediği diğer bölümler atlanır ve zaman çizelgesinde renkli gösterilir; hangilerinin atlanacağını Ayarlar › YouTube'dan seçin.";
 "Built into Specto now, in Settings › YouTube. You can remove this addon." = "Artık Specto'ya yerleşik, Ayarlar › YouTube'da. Bu eklentiyi kaldırabilirsiniz.";
+"Close Comments" = "Yorumları kapat";
+"Open Video Page" = "Video sayfasını aç";
+"Open the channel" = "Kanalı aç";
+"You're All Caught Up" = "Hepsini izlediniz";
+"Load New Shorts" = "Yeni Shorts yükle";
+"Short %lld of %lld" = "Short %lld / %lld";
+"Scroll, or press ↑ and ↓, for the next short, and Space to pause it. A short starts when you ask for one. Click the channel for its page, and Comments to read them beside the short." = "Sonraki short için kaydırın ya da ↑ ve ↓ tuşlarına basın; duraklatmak için Boşluk tuşuna basın. Bir short ancak siz istediğinizde başlar. Sayfası için kanala, short'un yanında okumak için Yorumlar'a tıklayın.";

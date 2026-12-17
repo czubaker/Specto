@@ -62,6 +62,19 @@ final class YouTubeViewModelStore {
         self.tabPages.remember(self.navigationPath, for: oldTab)
         self.navigationPath = restoredPath ?? self.tabPages.path(for: newTab, playingVideoID: playingVideoID)
         self.pathTab = newTab
+        // Picking the Shorts tab, on its first page, is a hand that asks for a short.
+        self.shortsArrivedByHand = newTab == .shorts && self.navigationPath.isEmpty
+    }
+
+    /// The Shorts tab was just picked on its first page (ADR-0084). Anything else that shows the
+    /// Shorts page (a launch, Last Used, back from YouTube Music, another account, Back from a
+    /// page kept on the tab) leaves the short standing still until a hand starts it.
+    @ObservationIgnored private var shortsArrivedByHand = false
+
+    /// Whether the Shorts page came because the tab was picked; asked once, as the page arrives.
+    func takeShortsArrivalByHand() -> Bool {
+        defer { self.shortsArrivedByHand = false }
+        return self.shortsArrivedByHand
     }
 
     private(set) var home: YouTubeHomeViewModel

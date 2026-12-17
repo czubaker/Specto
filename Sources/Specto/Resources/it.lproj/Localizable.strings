@@ -1236,3 +1236,10 @@
 "The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "La lingua di Specto e di ciò che mostrano YouTube e YouTube Music: date, numeri, titoli delle sezioni e risultati di ricerca.";
 "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which." = "Lascia un video in riproduzione e continuerà qui, nella barra del player. Fai clic per tornare al video. In Impostazioni › YouTube scegli se si riduce qui, si apre in una finestra o si interrompe. Fai clic destro sulla barra per aggiungere «Chiudi video». Le parti sponsorizzate e le altre parti segnalate dalla community di SponsorBlock vengono saltate e mostrate a colori sulla linea temporale; scegli quali in Impostazioni › YouTube.";
 "Built into Specto now, in Settings › YouTube. You can remove this addon." = "Ora è integrato in Specto, in Impostazioni › YouTube. Puoi rimuovere questo componente aggiuntivo.";
+"Close Comments" = "Chiudi commenti";
+"Open Video Page" = "Apri la pagina del video";
+"Open the channel" = "Apri il canale";
+"You're All Caught Up" = "Hai visto tutto";
+"Load New Shorts" = "Carica nuovi Shorts";
+"Short %lld of %lld" = "Short %lld di %lld";
+"Scroll, or press ↑ and ↓, for the next short, and Space to pause it. A short starts when you ask for one. Click the channel for its page, and Comments to read them beside the short." = "Scorri, o premi ↑ e ↓, per lo short successivo, e la barra spaziatrice per metterlo in pausa. Uno short parte quando lo chiedi tu. Fai clic sul canale per la sua pagina e su Commenti per leggerli accanto allo short.";
