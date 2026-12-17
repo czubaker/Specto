@@ -61,6 +61,8 @@
 		36E50D40EF4C1FA39977E34F /* ShareService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C23C51227AC6E5FEE0AAB5B /* ShareService.swift */; };
 		CF259490BF6B016CBF695AF3 /* SleepTimerMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8A175C0A9D76500A680E7F /* SleepTimerMenu.swift */; };
 		5EA8ECDEBDDEEFE384BC1B0C /* ChoiceChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CBA6EBDCDE82BEA636525D8 /* ChoiceChip.swift */; };
+		5C7D2D69C20E7FC9879388EA /* ChipBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9941BF7FC2250BBAD2652BC3 /* ChipBar.swift */; };
+		E60C60D0AFB434A6EF3D8EFC /* YouTubeSearchFiltersMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32F4479004F4A375621F1ABF /* YouTubeSearchFiltersMenu.swift */; };
 		91835F1DDC01A5FFE35C825A /* ErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00BF8000D069DCCE4E9C93D6 /* ErrorView.swift */; };
 		F0CCE593E149A8F4BD467A22 /* DetailContentLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 644B407444E5757AE6C8D3DA /* DetailContentLayout.swift */; };
 		FF06BCB7646B1A3C910397AC /* VideoCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 949745FE06213705D5B06223 /* VideoCard.swift */; };
@@ -204,6 +206,8 @@
 		2C23C51227AC6E5FEE0AAB5B /* ShareService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShareService.swift; path = Sources/Specto/Services/ShareService.swift; sourceTree = SOURCE_ROOT; };
 		AF8A175C0A9D76500A680E7F /* SleepTimerMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SleepTimerMenu.swift; path = Sources/Specto/Views/SharedViews/SleepTimerMenu.swift; sourceTree = SOURCE_ROOT; };
 		3CBA6EBDCDE82BEA636525D8 /* ChoiceChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChoiceChip.swift; path = Sources/Specto/Views/SharedViews/ChoiceChip.swift; sourceTree = SOURCE_ROOT; };
+		9941BF7FC2250BBAD2652BC3 /* ChipBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChipBar.swift; path = Sources/Specto/Views/SharedViews/ChipBar.swift; sourceTree = SOURCE_ROOT; };
+		32F4479004F4A375621F1ABF /* YouTubeSearchFiltersMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeSearchFiltersMenu.swift; path = Sources/Specto/Views/YouTube/YouTubeSearchFiltersMenu.swift; sourceTree = SOURCE_ROOT; };
 		00BF8000D069DCCE4E9C93D6 /* ErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ErrorView.swift; path = Sources/Specto/Views/SharedViews/ErrorView.swift; sourceTree = SOURCE_ROOT; };
 		644B407444E5757AE6C8D3DA /* DetailContentLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DetailContentLayout.swift; path = Sources/Specto/Views/SharedViews/DetailContentLayout.swift; sourceTree = SOURCE_ROOT; };
 		949745FE06213705D5B06223 /* VideoCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VideoCard.swift; path = Sources/Specto/Views/YouTube/VideoCard.swift; sourceTree = SOURCE_ROOT; };
@@ -572,6 +576,8 @@
 				2C23C51227AC6E5FEE0AAB5B /* ShareService.swift */,
 				AF8A175C0A9D76500A680E7F /* SleepTimerMenu.swift */,
 				3CBA6EBDCDE82BEA636525D8 /* ChoiceChip.swift */,
+				9941BF7FC2250BBAD2652BC3 /* ChipBar.swift */,
+				32F4479004F4A375621F1ABF /* YouTubeSearchFiltersMenu.swift */,
 				00BF8000D069DCCE4E9C93D6 /* ErrorView.swift */,
 				644B407444E5757AE6C8D3DA /* DetailContentLayout.swift */,
 				949745FE06213705D5B06223 /* VideoCard.swift */,
@@ -830,6 +836,8 @@
 				36E50D40EF4C1FA39977E34F /* ShareService.swift in Sources */,
 				CF259490BF6B016CBF695AF3 /* SleepTimerMenu.swift in Sources */,
 				5EA8ECDEBDDEEFE384BC1B0C /* ChoiceChip.swift in Sources */,
+				5C7D2D69C20E7FC9879388EA /* ChipBar.swift in Sources */,
+				E60C60D0AFB434A6EF3D8EFC /* YouTubeSearchFiltersMenu.swift in Sources */,
 				91835F1DDC01A5FFE35C825A /* ErrorView.swift in Sources */,
 				F0CCE593E149A8F4BD467A22 /* DetailContentLayout.swift in Sources */,
 				FF06BCB7646B1A3C910397AC /* VideoCard.swift in Sources */,

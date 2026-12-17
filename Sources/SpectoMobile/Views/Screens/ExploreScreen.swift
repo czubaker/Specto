@@ -76,38 +76,20 @@ private struct ExploreContent: View {
         .animation(.smooth(duration: 0.25), value: self.viewModel.videos.isEmpty)
     }
 
-    /// The Mac's glass chips in a window with the Mac's player bar; the iPhone's and a narrow
-    /// window's own otherwise.
-    @ViewBuilder private var chips: some View {
-        if PlayerBarPlace.shared.hasPlayerBar {
-            GlassChoiceRow(label: String(localized: "Category")) {
-                ForEach(YouTubeDestination.allCases) { destination in
-                    ChoiceChip(title: destination.displayName, isPicked: destination == self.viewModel.selectedDestination) {
-                        guard destination != self.viewModel.selectedDestination else { return }
-                        self.viewModel.selectedDestination = destination
-                    }
-                }
-            }
-        } else {
-            self.flatChips
-        }
-    }
-
-    private var flatChips: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                ForEach(YouTubeDestination.allCases) { destination in
-                    Chip(title: destination.displayName, isSelected: destination == self.viewModel.selectedDestination) {
-                        guard destination != self.viewModel.selectedDestination else { return }
-                        self.viewModel.selectedDestination = destination
-                    }
-                }
-            }
-            .padding(.horizontal, 16)
-        }
-        .scrollIndicators(.hidden)
-        // The chips reach to 44 points for the finger; the row keeps the height of what shows.
-        .padding(.vertical, -Chip.reach)
-        .accessibilityLabel(String(localized: "Category"))
+    /// The categories as the Mac's glass chips (`ChipBar`), at a finger's size. Picking the one
+    /// in use does nothing, as before; the one picked is kept in view.
+    private var chips: some View {
+        ChipBar(
+            String(localized: "Category"),
+            selection: Binding(
+                get: { self.viewModel.selectedDestination },
+                set: { self.viewModel.selectedDestination = $0 }
+            ),
+            options: YouTubeDestination.allCases
+        ) { $0.displayName }
+            // The chips scroll to the screen's edges, and rest at the page's inset.
+            .safeAreaPadding(.horizontal, PageInset.side)
+            // The bar keeps room for the glass's shadow; the row keeps the height of the chips.
+            .padding(.vertical, -6)
     }
 }

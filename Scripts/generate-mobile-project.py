@@ -243,6 +243,10 @@ LOOSE: list[Loose] = [
     Loose("Sources/Specto/Views/SharedViews/SleepTimerMenu.swift", (IOS,)),
     # The chip of a row to pick one thing from: Home's categories, a music search's kinds.
     Loose("Sources/Specto/Views/SharedViews/ChoiceChip.swift", (IOS,)),
+    # The Mac's chip row and its menus drawn as chips: every chip row of the iPhone and the
+    # iPad (the channel page, Search, Explore).
+    Loose("Sources/Specto/Views/SharedViews/ChipBar.swift", (IOS,)),
+    Loose("Sources/Specto/Views/YouTube/YouTubeSearchFiltersMenu.swift", (IOS,)),
     # What a page of the wide iPad window shows when it failed to load, and how far its content
     # stands from the window's sides: the Mac's. (The Mac's LoadingView is not here: its
     # skeleton is drawn by ShimmerSweep, an NSView.)

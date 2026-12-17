@@ -146,19 +146,26 @@ private struct SearchContent: View {
         }
     }
 
+    /// The kinds of result as the Mac's glass chips (`ChipBar`), and YouTube's filters after them,
+    /// a chip too, as the Mac's Search has them.
     private var filterBar: some View {
         HStack(spacing: 10) {
-            Picker(String(localized: "Search"), selection: self.$viewModel.selectedFilter) {
-                ForEach(YouTubeSearchFilter.allCases) { filter in
-                    Text(filter.displayName).tag(filter)
-                }
-            }
             // Picking a kind searches again by itself (`YouTubeSearchViewModel.selectedFilter`).
-            .pickerStyle(.segmented)
+            ChipBar(
+                String(localized: "Filter"),
+                selection: self.$viewModel.selectedFilter,
+                options: YouTubeSearchFilter.allCases
+            ) { $0.displayName }
+                // The chips scroll to the screen's edge, and rest at the page's inset.
+                .safeAreaPadding(.leading, PageInset.side)
             if self.hasMacSearch, !self.viewModel.filterGroups.isEmpty {
-                SearchFiltersMenu(viewModel: self.viewModel)
+                YouTubeSearchFiltersMenu(viewModel: self.viewModel)
             }
         }
+        // Out of the bar's inset, which the chips scroll under.
+        .padding(.leading, -PageInset.side)
+        // The bar keeps room for the glass's shadow; the row keeps the height of the chips.
+        .padding(.vertical, -6)
     }
 
     @ViewBuilder
@@ -401,51 +408,6 @@ private extension SearchContent {
             .font(.title3.bold())
             .pageSideInset()
             .padding(.bottom, 4)
-    }
-}
-
-// MARK: - SearchFiltersMenu
-
-/// YouTube's own search filters, as the Mac's `YouTubeSearchFiltersMenu` offers them: Upload
-/// date, Duration, Features and the sort, the ones in effect checked, and Clear Filters. Through
-/// the same view model, so a filter picked here asks YouTube what the Mac's asks.
-private struct SearchFiltersMenu: View {
-    let viewModel: YouTubeSearchViewModel
-
-    var body: some View {
-        Menu {
-            ForEach(self.viewModel.filterGroups) { group in
-                Section(group.title) {
-                    ForEach(group.options) { option in
-                        Button {
-                            self.viewModel.applySearchFilter(option)
-                        } label: {
-                            if option.isSelected {
-                                Label(option.label, systemImage: "checkmark")
-                            } else {
-                                Text(option.label)
-                            }
-                        }
-                        .disabled(option.params == nil)
-                    }
-                }
-            }
-            if self.viewModel.hasSearchFilters {
-                Divider()
-                Button(String(localized: "Clear Filters")) {
-                    self.viewModel.clearSearchFilters()
-                }
-            }
-        } label: {
-            Label(String(localized: "Filters"), systemImage: "line.3.horizontal.decrease")
-                .labelStyle(.titleAndIcon)
-                .font(.subheadline.weight(.medium))
-                .padding(.horizontal, 12)
-                .frame(height: 32)
-        }
-        .buttonStyle(.plain)
-        .glassEffect(self.viewModel.hasSearchFilters ? .regular.tint(.accentColor).interactive() : .regular.interactive(), in: .capsule)
-        .accessibilityAddTraits(self.viewModel.hasSearchFilters ? .isSelected : [])
     }
 }
 
