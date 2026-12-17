@@ -78,11 +78,12 @@ struct YouTubeSettingsMenuItem: View {
                     player.togglePictureInPicture()
                 } label: {
                     Label(
-                        player.surfaceLocation == .floating ? String(localized: "Pop video back into Specto") : String(localized: "Picture in Picture"),
+                        player.surfaceLocation == .floating ? String(localized: "Pop video back into Specto") : String(localized: "Pop Out to a Window"),
                         systemImage: player.surfaceLocation == .floating ? "pip.exit" : "pip.enter"
                     )
                 }
                 .disabled(player.isWindowFullscreen)
+                SystemPictureInPictureButton(player: player)
             #else
                 IPadPictureInPictureMenuItem()
             #endif
@@ -153,3 +154,24 @@ struct YouTubeSettingsMenuItem: View {
         return self.player.duration > 0 && !self.player.isShowingAd && (!isLive || self.player.isLiveSeekable)
     }
 }
+
+#if os(macOS)
+    /// Enter or Exit Picture in Picture: the system's own window, next to
+    /// Specto's pop-out (ADR-0085). In the View menu and the player bar's
+    /// video settings.
+    struct SystemPictureInPictureButton: View {
+        let player: YouTubePlayerService
+
+        var body: some View {
+            Button {
+                self.player.toggleSystemPictureInPicture()
+            } label: {
+                Label(
+                    YouTubePlayerService.systemPictureInPictureTitle(isActive: self.player.isInSystemPictureInPicture),
+                    systemImage: self.player.isInSystemPictureInPicture ? "pip.remove" : "pip"
+                )
+            }
+            .disabled(!self.player.canToggleSystemPictureInPicture)
+        }
+    }
+#endif

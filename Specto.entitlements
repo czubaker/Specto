@@ -24,11 +24,14 @@
 		<string>(allow file-read-metadata network-outbound (regex #"^/private/var/folders/[^/]+/[^/]+/T/discord-ipc-[0-9]$"))</string>
 	</array>
 
-	<!-- Required by Sparkle's sandboxed installer launcher/status services. -->
+	<!-- Sparkle's sandboxed installer launcher/status services (-spks, -spki),
+	     and the system's Picture in Picture agent: without it WebKit marks a
+	     video as in Picture in Picture but no window opens (ADR-0085). -->
 	<key>com.apple.security.temporary-exception.mach-lookup.global-name</key>
 	<array>
 		<string>com.czubaker.Specto-spks</string>
 		<string>com.czubaker.Specto-spki</string>
+		<string>com.apple.PIPAgent</string>
 	</array>
 </dict>
 </plist>

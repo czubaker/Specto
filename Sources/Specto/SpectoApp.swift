@@ -642,6 +642,8 @@ struct SpectoApp: App {
 
                 Divider()
 
+                SystemPictureInPictureButton(player: self.youtubePlayerService)
+
                 Toggle(String(localized: "Float on Top"), isOn: self.$settings.keepYouTubeVideoOnTop)
                     .disabled(!YouTubeVideoWindowLevelPolicy.canToggleFloatOnTop(
                         isFloating: self.youtubePlayerService.surfaceLocation == .floating,

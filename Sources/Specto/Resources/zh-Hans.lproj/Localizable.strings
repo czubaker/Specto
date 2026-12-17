@@ -1232,7 +1232,7 @@
 "Select Extension Folder" = "选择扩展文件夹";
 "Select the folder containing the extension’s manifest.json file." = "选择包含扩展 manifest.json 文件的文件夹。";
 "The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "Specto 以及 YouTube 和 YouTube Music 所显示内容的语言：日期、计数、栏目标题和搜索结果。";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which." = "离开正在播放的视频后，它会在这里的播放栏中继续播放。点按它即可返回视频。可在“设置” › “YouTube”中选择缩小到这里、弹出到窗口或停止。右键点按播放栏可添加“关闭视频”。赞助口播等由 SponsorBlock 社区标记的片段会被跳过，并在时间线上以颜色显示；可在“设置” › “YouTube”中选择跳过哪些。";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which. To keep a video in sight on every desktop, choose View › Enter Picture in Picture, or pop it out to a window with Float on Top on." = "离开正在播放的视频后，它会在这里的播放栏中继续播放。点按它即可返回视频。可在“设置” › “YouTube”中选择缩小到这里、弹出到窗口或停止。右键点按播放栏可添加“关闭视频”。赞助口播等由 SponsorBlock 社区标记的片段会被跳过，并在时间线上以颜色显示；可在“设置” › “YouTube”中选择跳过哪些。要让视频在每个桌面上都保持可见，请选取“显示”›“进入画中画”，或在打开“窗口置顶”的情况下将其弹出到窗口。";
 "Built into Specto now, in Settings › YouTube. You can remove this addon." = "现已内置于 Specto，位于“设置” › “YouTube”。你可以移除此附加组件。";
 "Close Comments" = "关闭评论";
 "Open Video Page" = "打开视频页面";
@@ -1241,3 +1241,6 @@
 "Load New Shorts" = "载入新的 Shorts";
 "Short %lld of %lld" = "第 %lld 个短视频，共 %lld 个";
 "Scroll, or press ↑ and ↓, for the next short, and Space to pause it. A short starts when you ask for one. Click the channel for its page, and Comments to read them beside the short." = "滚动或按 ↑ 和 ↓ 切换到下一个短视频，按空格键暂停。短视频只在你要求时才会开始播放。点按频道可打开其页面，点按“评论”可在短视频旁阅读评论。";
+"Enter Picture in Picture" = "进入画中画";
+"Exit Picture in Picture" = "退出画中画";
+"Playing in Picture in Picture" = "正在以画中画播放";

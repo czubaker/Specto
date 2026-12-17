@@ -177,7 +177,8 @@ struct YouTubePlayerBar: View {
             isDetachedWindow: self.isDetachedWindow,
             hasCurrentVideo: self.youtubePlayer.currentVideo != nil,
             surfaceLocation: self.youtubePlayer.surfaceLocation,
-            leaveBehavior: Self.leaveBehavior(settings: self.settings)
+            leaveBehavior: Self.leaveBehavior(settings: self.settings),
+            isInSystemPictureInPicture: self.youtubePlayer.isInSystemPictureInPicture
         )
     }
 
@@ -655,7 +656,7 @@ struct YouTubePlayerBar: View {
             accessibilityID: AccessibilityID.YouTubeContent.watchPictureInPicture,
             accessibilityLabel: self.youtubePlayer.surfaceLocation == .floating
                 ? String(localized: "Pop video back into Specto")
-                : String(localized: "Picture in Picture")
+                : YouTubePlayerBarItem.pictureInPicture.title
         ) {
             Image(systemName: self.youtubePlayer.surfaceLocation == .floating ? "pip.exit" : "pip.enter")
                 .font(.system(size: 15, weight: .regular))

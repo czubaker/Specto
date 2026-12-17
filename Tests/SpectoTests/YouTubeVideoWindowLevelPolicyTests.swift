@@ -76,4 +76,24 @@ struct YouTubeVideoWindowLevelPolicyTests {
         #expect(!behavior.contains(.stationary))
         #expect(!behavior.contains(.ignoresCycle))
     }
+
+    @Test("A pinned window joins every Space and may share a full-screen one")
+    func pinnedCollectionBehaviorJoinsAllSpaces() {
+        let pinned = YouTubeVideoWindowLevelPolicy.collectionBehavior(
+            preserving: [.moveToActiveSpace, .fullScreenPrimary],
+            isPinned: true
+        )
+        #expect(pinned.contains(.canJoinAllSpaces))
+        #expect(pinned.contains(.fullScreenAuxiliary))
+        #expect(pinned.contains(.managed))
+        // The two exclude each other, and a window on every Space doesn't move to one.
+        #expect(!pinned.contains(.fullScreenPrimary))
+        #expect(!pinned.contains(.moveToActiveSpace))
+
+        // Unpinning gives the normal window back.
+        let unpinned = YouTubeVideoWindowLevelPolicy.collectionBehavior(preserving: pinned)
+        #expect(!unpinned.contains(.canJoinAllSpaces))
+        #expect(!unpinned.contains(.fullScreenAuxiliary))
+        #expect(unpinned.contains(.fullScreenPrimary))
+    }
 }

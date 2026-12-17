@@ -113,6 +113,11 @@ if entitlements.get("com.apple.security.app-sandbox") is True:
             "Sandboxed Sparkle updates require mach lookup exceptions: "
             + ", ".join(missing)
         )
+    if "com.apple.PIPAgent" not in actual_mach_services:
+        errors.append(
+            "Sandboxed system Picture in Picture requires the com.apple.PIPAgent "
+            "mach lookup exception (ADR-0085)"
+        )
 else:
     errors.append("Specto release app must be sandboxed")
 

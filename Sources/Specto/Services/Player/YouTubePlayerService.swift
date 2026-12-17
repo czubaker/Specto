@@ -328,6 +328,11 @@ final class YouTubePlayerService {
     /// The videoId of the WatchView that currently owns the inline surface.
     var activeInlineVideoId: String?
 
+    /// Whether the video plays in the system's Picture in Picture window,
+    /// as its page reports (ADR-0085). Wherever its surface is, it stays
+    /// there until the window closes: leaving its page doesn't move it.
+    var isInSystemPictureInPicture = false
+
     /// The user's rating of the current video (optimistic; YouTube doesn't
     /// expose the initial rating cheaply, so this tracks local actions).
     private(set) var currentRating: YouTubeRating = .none
@@ -569,6 +574,9 @@ final class YouTubePlayerService {
         self.currentWatchConcluded = false
         self.isIdentityReloadInFlight = false
         self.resetPerVideoState()
+        // The new page's video starts outside the system's Picture in Picture
+        // window, and the old page can no longer say it left.
+        self.isInSystemPictureInPicture = false
         if let normalizedStartAt {
             self.pendingExplicitStartTarget = ExplicitStartTarget(
                 videoId: video.videoId,
@@ -909,6 +917,7 @@ final class YouTubePlayerService {
             }
         }
         self.currentVideo = nil
+        self.isInSystemPictureInPicture = false
         self.resetPlaybackOccurrenceState()
         self.desiredPlaybackIntent = .paused
         // Teardown invalidates the document generation, but retain the native
@@ -1385,6 +1394,9 @@ extension YouTubePlayerService {
     /// pauses there too, since that bar leaves the screen with YouTube.
     func prepareForSourceSwitch() {
         guard self.currentVideo != nil else { return }
+        // In the system's Picture in Picture window the video is on screen
+        // whatever the app shows; music starting pauses it as usual.
+        guard !self.isInSystemPictureInPicture else { return }
         switch self.surfaceLocation {
         case .inline:
             if self.desiredPlaybackIntent == .playing {
@@ -1410,6 +1422,17 @@ extension YouTubePlayerService {
 
         guard self.currentVideo?.videoId == videoId, self.surfaceLocation == .inline else {
             self.pauseInPlaceOnDisappear = false
+            return
+        }
+
+        // In the system's Picture in Picture window the video goes on as it
+        // is, playing or paused, whatever leaving a video does: its web view
+        // waits in the player bar's slot, under the slot's Picture in Picture
+        // mark, so the page stays in a window and can say when the window
+        // closes. Closing it shows the video there (ADR-0085).
+        if self.isInSystemPictureInPicture {
+            self.pauseInPlaceOnDisappear = false
+            self.dockInPlayerBar()
             return
         }
 
@@ -2365,7 +2388,8 @@ extension YouTubePlayerService: UnloadablePlayerPage {
               !self.isIdentityReloadInFlight,
               !self.isAutoplayTransitionPending,
               self.autoplayPendingVideo == nil,
-              !self.isShowingAd
+              !self.isShowingAd,
+              !self.isInSystemPictureInPicture
         else { return false }
         return Self.isSurfaceOffScreen(
             location: self.surfaceLocation,

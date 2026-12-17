@@ -1229,7 +1229,7 @@
 "Select Extension Folder" = "拡張機能のフォルダを選択";
 "Select the folder containing the extension’s manifest.json file." = "拡張機能の manifest.json ファイルがあるフォルダを選択してください。";
 "The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "Specto の言語と、YouTube および YouTube Music に表示される内容（日付、回数、棚のタイトル、検索結果）の言語です。";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which." = "再生中の動画から移動すると、ここプレーヤーバーで再生が続きます。クリックすると動画に戻ります。ここに縮小するか、ウィンドウにポップアウトするか、停止するかは「設定」›「YouTube」で選べます。バーを右クリックすると、「動画を閉じる」を追加できます。スポンサー紹介など SponsorBlock のコミュニティが印を付けた部分はスキップされ、タイムラインに色で示されます。どれをスキップするかは「設定」›「YouTube」で選べます。";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which. To keep a video in sight on every desktop, choose View › Enter Picture in Picture, or pop it out to a window with Float on Top on." = "再生中の動画から移動すると、ここプレーヤーバーで再生が続きます。クリックすると動画に戻ります。ここに縮小するか、ウィンドウにポップアウトするか、停止するかは「設定」›「YouTube」で選べます。バーを右クリックすると、「動画を閉じる」を追加できます。スポンサー紹介など SponsorBlock のコミュニティが印を付けた部分はスキップされ、タイムラインに色で示されます。どれをスキップするかは「設定」›「YouTube」で選べます。どのデスクトップでもビデオを表示しておくには、「表示」›「ピクチャ・イン・ピクチャを開始」を選ぶか、「最前面に表示」をオンにしてウインドウにポップアウトします。";
 "Built into Specto now, in Settings › YouTube. You can remove this addon." = "Specto に内蔵されました(「設定」›「YouTube」)。このアドオンは削除できます。";
 "Close Comments" = "コメントを閉じる";
 "Open Video Page" = "動画のページを開く";
@@ -1238,3 +1238,6 @@
 "Load New Shorts" = "新しいショートを読み込む";
 "Short %lld of %lld" = "ショート %lld/%lld";
 "Scroll, or press ↑ and ↓, for the next short, and Space to pause it. A short starts when you ask for one. Click the channel for its page, and Comments to read them beside the short." = "スクロールするか ↑ と ↓ を押すと次のショートへ、スペースキーで一時停止します。ショートは求めたときにだけ始まります。チャンネルをクリックするとそのページへ、コメントをクリックするとショートの横で読めます。";
+"Enter Picture in Picture" = "ピクチャ・イン・ピクチャを開始";
+"Exit Picture in Picture" = "ピクチャ・イン・ピクチャを終了";
+"Playing in Picture in Picture" = "ピクチャ・イン・ピクチャで再生中";

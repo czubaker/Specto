@@ -1232,7 +1232,7 @@
 "Select Extension Folder" = "選擇延伸功能檔案夾";
 "Select the folder containing the extension’s manifest.json file." = "選擇包含延伸功能 manifest.json 檔案的檔案夾。";
 "The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "Specto 以及 YouTube 和 YouTube Music 所顯示內容的語言：日期、次數、欄目標題和搜尋結果。";
-"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which." = "離開正在播放的影片後，它會在這裡的播放列中繼續播放。按一下即可回到影片。可在「設定」›「YouTube」中選擇縮小到這裡、彈出到視窗或停止。右鍵點按播放列可加入「關閉影片」。贊助口播等由 SponsorBlock 社群標記的片段會被略過，並在時間軸上以顏色顯示；可在「設定」›「YouTube」中選擇略過哪些。";
+"Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which. To keep a video in sight on every desktop, choose View › Enter Picture in Picture, or pop it out to a window with Float on Top on." = "離開正在播放的影片後，它會在這裡的播放列中繼續播放。按一下即可回到影片。可在「設定」›「YouTube」中選擇縮小到這裡、彈出到視窗或停止。右鍵點按播放列可加入「關閉影片」。贊助口播等由 SponsorBlock 社群標記的片段會被略過，並在時間軸上以顏色顯示；可在「設定」›「YouTube」中選擇略過哪些。若要讓影片在每個桌面上都保持可見，請選擇「顯示」›「進入子母畫面」，或在開啟「視窗置頂」時將其彈出到視窗。";
 "Built into Specto now, in Settings › YouTube. You can remove this addon." = "現已內建於 Specto，位於「設定」›「YouTube」。你可以移除此附加元件。";
 "Close Comments" = "關閉留言";
 "Open Video Page" = "開啟影片頁面";
@@ -1241,3 +1241,6 @@
 "Load New Shorts" = "載入新的 Shorts";
 "Short %lld of %lld" = "第 %lld 部短片，共 %lld 部";
 "Scroll, or press ↑ and ↓, for the next short, and Space to pause it. A short starts when you ask for one. Click the channel for its page, and Comments to read them beside the short." = "捲動或按 ↑ 和 ↓ 切換到下一部短片，按空白鍵暫停。短片只會在你要求時才開始播放。按一下頻道可開啟其頁面，按一下「留言」可在短片旁閱讀留言。";
+"Enter Picture in Picture" = "進入子母畫面";
+"Exit Picture in Picture" = "結束子母畫面";
+"Playing in Picture in Picture" = "正在以子母畫面播放";

@@ -24,12 +24,24 @@ struct AppTourTests {
         TourStep(anchor: anchor, symbol: "circle", title: "Title", message: "Message", revision: revision)
     }
 
-    /// The catalog before 1.12.0, when the player bar video's step told of SponsorBlock.
-    /// The catalog before 1.13.0, which had no Shorts step.
-    private static var catalogBefore1130: [TourStep] {
-        TourCatalog.steps.filter { $0.anchor != .shortsControls }
+    /// The catalog before 1.14.0, when the player bar video's step told of
+    /// Picture in Picture and the pinned window.
+    private static var catalogBefore1140: [TourStep] {
+        TourCatalog.steps.map { step in
+            var step = step
+            if step.anchor == .playerBarVideo {
+                step.revision = "1.12.0"
+            }
+            return step
+        }
     }
 
+    /// The catalog before 1.13.0, which had no Shorts step.
+    private static var catalogBefore1130: [TourStep] {
+        catalogBefore1140.filter { $0.anchor != .shortsControls }
+    }
+
+    /// The catalog before 1.12.0, when the player bar video's step told of SponsorBlock.
     private static var catalogBefore1120: [TourStep] {
         catalogBefore1130.map { step in
             var step = step
@@ -313,12 +325,28 @@ struct AppTourTests {
         ])
     }
 
+    @Test("An update from 1.13.0 shows the player bar video's step again, for Picture in Picture")
+    func updateFrom1130ShowsPictureInPicture() {
+        let plan = TourPlanner.plan(
+            current: "1.14.0",
+            history: .init(lastVersion: "1.13.0"),
+            steps: TourCatalog.steps
+        )
+        #expect(!plan.showsWelcome)
+        #expect(plan.pending == [TourEntry(anchor: .playerBarVideo, changedIn: "1.14.0")])
+        let step = TourCatalog.step(for: .playerBarVideo)
+        #expect(step?.message.contains("Enter Picture in Picture") == true)
+        #expect(step?.message.contains("Float on Top") == true)
+        // It still says what 1.12.0 brought.
+        #expect(step?.message.contains("SponsorBlock") == true)
+    }
+
     @Test("An update from 1.12.0 shows the Shorts step, which waits for a short on screen")
     func updateFrom1120ShowsShorts() {
         let plan = TourPlanner.plan(
             current: "1.13.0",
             history: .init(lastVersion: "1.12.0"),
-            steps: TourCatalog.steps
+            steps: Self.catalogBefore1140
         )
         #expect(!plan.showsWelcome)
         #expect(plan.pending == [TourEntry(anchor: .shortsControls, changedIn: "1.13.0")])
