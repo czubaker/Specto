@@ -45,7 +45,7 @@
                     const bridge = window.webkit && window.webkit.messageHandlers.youtubePlayer;
                     if (!bridge) { return; }
                     bridge.postMessage({
-                        type: '\(Self.pictureInPictureMessageType)',
+                        type: '\(pictureInPictureMessageType)',
                         isActive: isActive,
                         documentGeneration: window.__spectoDocumentGeneration
                     });
