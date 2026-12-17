@@ -22,6 +22,8 @@ struct SpectoMobileApp: App {
         // Watch launches Specto in the background when it isn't running, and then no window is
         // made until someone opens it.
         WatchPlayRequest.connect(services: services, router: router)
+        // The cookie backup is written before iOS can end the app off screen.
+        CookieBackupOnLeave.start(webKit: services.webKit)
         if UIDevice.current.userInterfaceIdiom == .pad {
             // For the playback keys of the iPad's menu bar (`IPadCommands`).
             IPadTextInputFocus.shared.startMonitoring()

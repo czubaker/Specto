@@ -113,7 +113,13 @@ extension WebKitManager {
             self.logger.info("No cookies found in archive storage; preserving the live WebKit session")
             return .ready
         case let .data(archiveData):
-            // The persisted archive is the source of truth for login-session
+            // WebKit's own jar wins when it holds the archive's session, kept up to date
+            // (ADR-0037, addendum).
+            if await self.keepsLiveSession(existingCookies, over: archiveData, expectedGeneration: expectedGeneration) {
+                return .ready
+            }
+            guard self.canContinueAuthCookieOperation(expectedGeneration: expectedGeneration) else { return .failed }
+            // Otherwise the persisted archive is the source of truth for login-session
             // state. Preserve unrelated Google/YouTube preference cookies.
             guard await self.clearLiveLoginSessionCookies(
                 expectedGeneration: expectedGeneration
@@ -124,6 +130,40 @@ extension WebKitManager {
             )
             return didRestore ? .ready : .failed
         }
+    }
+
+    /// Keeps WebKit's login cookies, and writes them to the archive, when `StartupCookieChoice`
+    /// says they are the archive's session, kept up to date. One line in the log either way,
+    /// without a cookie's name, value or length.
+    private func keepsLiveSession(
+        _ liveCookies: [HTTPCookie],
+        over archiveData: Data,
+        expectedGeneration: UInt64
+    ) async -> Bool {
+        let choice = StartupCookieChoice.make(
+            live: liveCookies,
+            archived: AuthCookieStorage.decodeCookies(from: archiveData)
+        )
+        guard choice == .keepLive,
+              case let .archive(data, cookieCount) = AuthCookieStorage.makeArchiveResult(from: liveCookies)
+        else {
+            let sameSession = choice != .restoreArchive(sameSession: false)
+            self.logger.notice(
+                "Startup cookies: archive restored (\(sameSession ? "same session, live jar not newer" : "not the same session"))"
+            )
+            return false
+        }
+        let generation = await self.cookieArchiveQueue.reserveGeneration()
+        guard self.canContinueAuthCookieOperation(expectedGeneration: expectedGeneration) else { return false }
+        let saved = await self.cookieArchiveQueue.save(
+            archiveData: data,
+            cookieCount: cookieCount,
+            generation: generation
+        )
+        self.logger.notice(
+            "Startup cookies: live jar kept (same session as the archive\(saved.isPersisted ? ", archive rewritten" : ", archive not rewritten"))"
+        )
+        return true
     }
 
     private func restoreArchivedAuthCookies(
@@ -233,5 +273,83 @@ extension WebKitManager {
 
     func canContinueAuthCookieOperation(expectedGeneration: UInt64) -> Bool {
         !Task.isCancelled && self.authCookieOperationFence.isCurrent(expectedGeneration)
+    }
+}
+
+// MARK: - StartupCookieChoice
+
+/// At launch: keep WebKit's own login cookies, or put the archive's in their place.
+///
+/// The archive is written a few seconds after WebKit's cookies change, so an app that is quit,
+/// suspended or killed in between keeps an archive older than its jar. Google rotates the
+/// session's `PSIDTS` cookies while YouTube is open and refuses the ones it has replaced: putting
+/// such an archive back signs the account out. So when the jar holds the archive's own session
+/// (the same `SID` and `SAPISID`, compared in memory only) with its rotating cookies, and none of
+/// them older than the archive's, the jar is kept. Anything else restores the archive, as before.
+enum StartupCookieChoice: Equatable, Sendable {
+    case keepLive
+    case restoreArchive(sameSession: Bool)
+
+    /// The cookies that name the session; they don't rotate.
+    static let identityCookieNames: Set<String> = ["SID", "SAPISID"]
+    /// The cookies Google rotates while the session is used.
+    static let rotatingCookieNames: Set<String> = ["__Secure-1PSIDTS", "__Secure-3PSIDTS"]
+
+    static func make(live: [HTTPCookie], archived: [HTTPCookie], now: Date = Date()) -> Self {
+        let liveAuth = live.filter { AuthCookieStorage.isValidAuthCookie($0, now: now) }
+        let archivedAuth = archived.filter { AuthCookieStorage.isValidAuthCookie($0, now: now) }
+        let liveIdentity = Self.identity(of: liveAuth)
+        guard Self.identityCookieNames.isSubset(of: Set(liveIdentity.map(\.name))),
+              liveIdentity == Self.identity(of: archivedAuth)
+        else { return .restoreArchive(sameSession: false) }
+
+        let liveRotating = Self.rotating(liveAuth)
+        guard Self.rotatingCookieNames.isSubset(of: Set(liveRotating.keys.map(\.name))) else {
+            return .restoreArchive(sameSession: true)
+        }
+        // A jar that is somehow behind the archive doesn't win, by any rotating cookie's expiry.
+        for (place, archivedCookie) in Self.rotating(archivedAuth) {
+            guard let liveCookie = liveRotating[place] else { return .restoreArchive(sameSession: true) }
+            if let archivedExpiry = archivedCookie.expiresDate, let liveExpiry = liveCookie.expiresDate,
+               liveExpiry < archivedExpiry
+            {
+                return .restoreArchive(sameSession: true)
+            }
+        }
+        return .keepLive
+    }
+
+    private struct Place: Hashable {
+        let name: String
+        let domain: String
+        let path: String
+    }
+
+    private struct IdentityCookie: Hashable {
+        let place: Place
+        let value: String
+
+        var name: String {
+            self.place.name
+        }
+    }
+
+    private static func place(of cookie: HTTPCookie) -> Place {
+        let domain = cookie.domain.lowercased().drop { $0 == "." }
+        return Place(name: cookie.name, domain: String(domain), path: cookie.path)
+    }
+
+    private static func identity(of cookies: [HTTPCookie]) -> Set<IdentityCookie> {
+        Set(cookies.filter { Self.identityCookieNames.contains($0.name) }.map { cookie in
+            IdentityCookie(place: Self.place(of: cookie), value: cookie.value)
+        })
+    }
+
+    private static func rotating(_ cookies: [HTTPCookie]) -> [Place: HTTPCookie] {
+        var byPlace: [Place: HTTPCookie] = [:]
+        for cookie in cookies where Self.rotatingCookieNames.contains(cookie.name) {
+            byPlace[Self.place(of: cookie)] = cookie
+        }
+        return byPlace
     }
 }

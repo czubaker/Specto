@@ -57,3 +57,28 @@ Temporary storage failures keep a recoverable session intact across repeated
 sign-in attempts. Authentication stays unavailable until a storage read succeeds
 or the user explicitly signs out. Observer and forced backups share the same
 restoration gate so neither can replace an archive before that decision.
+
+## Addendum (2026-12-17): a live jar of the archive's own session wins
+
+The archive is written five seconds after WebKit's cookies change. Google rotates the session's
+`__Secure-1PSIDTS` and `__Secure-3PSIDTS` while YouTube is open, and refuses the cookies it has
+replaced. An app quit, suspended or ended in those seconds (iOS ends suspended apps, and an
+install or a debugger relaunch ends them too) kept an archive older than its jar. The next launch
+put the archive back over the jar, YouTube answered with no accounts, and the user was signed out.
+This happened on an iPhone on 2026-12-17.
+
+- At launch, with a readable archive and an allowed policy, `StartupCookieChoice` compares the
+  archive with the live jar in memory. When the jar holds the archive's own session (the same
+  `SID` and `SAPISID` cookies, by place and value) and has both rotating cookies, none of them
+  expiring earlier than the archive's, the jar is kept and the archive is rewritten from it.
+  Every other case restores the archive as before: another account, no live session, part of
+  one, or rotating cookies missing or older than the archive's. A denied policy, a missing
+  archive and an unreadable one are unchanged.
+- A kept jar keeps its other Google login cookies (`LSID` and the like); they belong to the same
+  session. A restored archive still clears them.
+- The log says only "Startup cookies: live jar kept" or "archive restored", and whether it was
+  the same session: never a cookie's name, value or length.
+- A backup still waiting out its debounce is written at once when the iPhone and iPad app goes to
+  the background, inside a background task, and when the Mac app quits (`applicationShouldTerminate`,
+  which Sparkle's install-and-relaunch and the Extensions restart also go through), for at most
+  five and two seconds. Leaving and quitting never wait longer.
