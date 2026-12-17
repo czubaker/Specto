@@ -147,10 +147,12 @@ extension WebKitManager {
         guard choice == .keepLive,
               case let .archive(data, cookieCount) = AuthCookieStorage.makeArchiveResult(from: liveCookies)
         else {
-            let sameSession = choice != .restoreArchive(sameSession: false)
-            self.logger.notice(
-                "Startup cookies: archive restored (\(sameSession ? "same session, live jar not newer" : "not the same session"))"
-            )
+            // Literal lines only: a runtime string would be redacted in the log.
+            if choice == .restoreArchive(sameSession: false) {
+                self.logger.notice("Startup cookies: archive restored (not the same session)")
+            } else {
+                self.logger.notice("Startup cookies: archive restored (same session, live jar not complete or not newer)")
+            }
             return false
         }
         let generation = await self.cookieArchiveQueue.reserveGeneration()
@@ -160,9 +162,11 @@ extension WebKitManager {
             cookieCount: cookieCount,
             generation: generation
         )
-        self.logger.notice(
-            "Startup cookies: live jar kept (same session as the archive\(saved.isPersisted ? ", archive rewritten" : ", archive not rewritten"))"
-        )
+        if saved.isPersisted {
+            self.logger.notice("Startup cookies: live jar kept (same session as the archive, archive rewritten)")
+        } else {
+            self.logger.notice("Startup cookies: live jar kept (same session as the archive, archive not rewritten)")
+        }
         return true
     }
 
@@ -284,8 +288,9 @@ extension WebKitManager {
 /// suspended or killed in between keeps an archive older than its jar. Google rotates the
 /// session's `PSIDTS` cookies while YouTube is open and refuses the ones it has replaced: putting
 /// such an archive back signs the account out. So when the jar holds the archive's own session
-/// (the same `SID` and `SAPISID`, compared in memory only) with its rotating cookies, and none of
-/// them older than the archive's, the jar is kept. Anything else restores the archive, as before.
+/// (the same `SID` and `SAPISID`, compared in memory only), every sign-in cookie the archive has,
+/// and its rotating cookies none older than the archive's, the jar is kept. Anything else restores
+/// the archive, as before.
 enum StartupCookieChoice: Equatable, Sendable {
     case keepLive
     case restoreArchive(sameSession: Bool)
@@ -304,7 +309,10 @@ enum StartupCookieChoice: Equatable, Sendable {
         else { return .restoreArchive(sameSession: false) }
 
         let liveRotating = Self.rotating(liveAuth)
-        guard Self.rotatingCookieNames.isSubset(of: Set(liveRotating.keys.map(\.name))) else {
+        guard Self.rotatingCookieNames.isSubset(of: Set(liveRotating.keys.map(\.name))),
+              // A jar that lost any of the archive's sign-in cookies doesn't replace it.
+              Set(archivedAuth.map(Self.place)).isSubset(of: Set(liveAuth.map(Self.place)))
+        else {
             return .restoreArchive(sameSession: true)
         }
         // A jar that is somehow behind the archive doesn't win, by any rotating cookie's expiry.

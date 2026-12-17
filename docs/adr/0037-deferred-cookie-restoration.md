@@ -69,10 +69,11 @@ This happened on an iPhone on 2026-12-17.
 
 - At launch, with a readable archive and an allowed policy, `StartupCookieChoice` compares the
   archive with the live jar in memory. When the jar holds the archive's own session (the same
-  `SID` and `SAPISID` cookies, by place and value) and has both rotating cookies, none of them
-  expiring earlier than the archive's, the jar is kept and the archive is rewritten from it.
-  Every other case restores the archive as before: another account, no live session, part of
-  one, or rotating cookies missing or older than the archive's. A denied policy, a missing
+  `SID` and `SAPISID` cookies, by place and value), every sign-in cookie the archive has, and
+  both rotating cookies, none of them expiring earlier than the archive's, the jar is kept and
+  the archive is rewritten from it. Every other case restores the archive as before: another
+  account, no live session, part of one, a sign-in cookie the jar lost, or rotating cookies
+  missing or older than the archive's. A denied policy, a missing
   archive and an unreadable one are unchanged.
 - A kept jar keeps its other Google login cookies (`LSID` and the like); they belong to the same
   session. A restored archive still clears them.

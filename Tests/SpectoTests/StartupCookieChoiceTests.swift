@@ -97,6 +97,16 @@ struct StartupCookieChoiceTests {
         )
     }
 
+    @Test("A live jar that lost one of the archive's sign-in cookies restores the archive")
+    func lostSignInCookieRestoresArchive() throws {
+        let archived = try Self.session(rotatedAt: 1000)
+        let live = try Self.session(rotatedAt: 2000).filter { $0.name != "__Secure-3PAPISID" }
+        #expect(
+            StartupCookieChoice.make(live: live, archived: archived, now: Self.now)
+                == .restoreArchive(sameSession: true)
+        )
+    }
+
     // MARK: - At launch
 
     @Test("Launch keeps a newer live jar of the archive's session and rewrites the archive")
@@ -145,6 +155,41 @@ struct StartupCookieChoiceTests {
         #expect(cookies.first { $0.name == "SID" }?.value == "mock-session-sid")
         #expect(cookies.first { $0.name == "__Secure-1PSIDTS" }?.value == "mock-rotated-1000")
         #expect(kept == archive.data)
+    }
+
+    // MARK: - Leaving and quitting
+
+    @Test("A flush writes a pending backup at once and leaves nothing pending")
+    func flushWritesPendingBackup() async throws {
+        let persisted = InMemoryCookieArchiveBox()
+        let webKitManager = WebKitManager.makeTestInstance(cookieArchiveStorage: Self.storage(persisted))
+        let store = webKitManager.dataStore.httpCookieStore
+        for cookie in try Self.session(rotatedAt: 3000) {
+            await store.setCookie(cookie)
+        }
+        // WebKit tells its observer of each change a moment later; let those settle first.
+        try await Task.sleep(for: .milliseconds(300))
+        webKitManager.handleObservedCookieChange(in: store)
+        #expect(webKitManager.hasPendingCookieBackup)
+
+        await webKitManager.flushPendingCookieBackup(within: .seconds(5))
+        let written = persisted.load().map(AuthCookieStorage.decodeCookies(from:)) ?? []
+        let isPending = webKitManager.hasPendingCookieBackup
+        _ = await webKitManager.clearAllData()
+
+        #expect(!isPending)
+        #expect(written.first { $0.name == "__Secure-1PSIDTS" }?.value == "mock-rotated-3000")
+    }
+
+    @Test("A flush with nothing pending writes nothing")
+    func flushWithoutPendingBackupWritesNothing() async {
+        let persisted = InMemoryCookieArchiveBox()
+        let webKitManager = WebKitManager.makeTestInstance(cookieArchiveStorage: Self.storage(persisted))
+
+        await webKitManager.flushPendingCookieBackup(within: .seconds(5))
+
+        #expect(!webKitManager.hasPendingCookieBackup)
+        #expect(persisted.load() == nil)
     }
 
     // MARK: - Cookies
