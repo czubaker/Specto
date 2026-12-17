@@ -32,6 +32,9 @@ struct YouTubeShortsView: View {
     /// A short, its buttons and the comments side by side.
     private static let widthForCommentsBeside: CGFloat = 900
     @State private var width: CGFloat = 0
+    /// The comments panel's draft and reveal, for the short whose comments are open.
+    @State private var commentDraft = ""
+    @State private var commentsReveal = ScrollRowReveal(initial: 6, step: 12)
 
     var body: some View {
         Group {
@@ -177,10 +180,16 @@ struct YouTubeShortsView: View {
         .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne))
         .scrollPosition(id: self.$currentShortId)
         .scrollIndicators(.hidden)
-        .onScrollPhaseChange { _, phase in
-            // A scroll by hand asks for the short it stops on.
+        .onScrollPhaseChange { oldPhase, phase in
+            // A scroll by hand asks for the short it stops on: the move to it plays it, and a
+            // scroll that comes back to the same short starts that one.
             if phase == .interacting {
                 self.startedByHand = true
+            } else if phase == .idle, oldPhase != .idle, self.startedByHand,
+                      let shortId = self.currentShortId, shortId != Self.endPage,
+                      self.youtubePlayer.currentVideo?.videoId != shortId
+            {
+                self.play(shortId: shortId)
             }
         }
         .background(.black)
@@ -262,8 +271,8 @@ struct YouTubeShortsView: View {
         let ids = self.viewModel.shorts.map(\.videoId) + [Self.endPage]
         let index = self.currentShortId.flatMap { ids.firstIndex(of: $0) } ?? 0
         let target = min(max(0, index + offset), ids.count - 1)
-        self.startedByHand = true
         guard ids[target] != self.currentShortId else { return }
+        self.startedByHand = true
         withAnimation(AppAnimation.standard) {
             self.currentShortId = ids[target]
         }
@@ -312,6 +321,10 @@ struct YouTubeShortsView: View {
                 self.youtubePlayer.dockInline()
             }
             self.youtubePlayer.activeInlineVideoId = short.videoId
+            // Back from the end page to the short it paused.
+            if !self.youtubePlayer.isPlaying {
+                self.youtubePlayer.resume()
+            }
             return
         }
         self.youtubePlayer.play(
@@ -354,6 +367,10 @@ struct YouTubeShortsView: View {
             return
         }
         let model = YouTubeWatchViewModel(video: short, client: self.store.client)
+        if self.comments?.video.videoId != short.videoId {
+            self.commentDraft = ""
+            self.commentsReveal = ScrollRowReveal(initial: 6, step: 12)
+        }
         self.comments = model
         Task {
             await model.load()
@@ -362,8 +379,12 @@ struct YouTubeShortsView: View {
 
     private func commentsPanel(_ model: YouTubeWatchViewModel) -> some View {
         ScrollView {
-            YouTubeCommentsSection(viewModel: model)
-                .padding(20)
+            YouTubeCommentsSection(
+                viewModel: model,
+                commentDraft: self.$commentDraft,
+                commentsReveal: self.$commentsReveal
+            )
+            .padding(20)
         }
         .frame(width: Self.commentsWidth)
         .frame(maxHeight: .infinity)

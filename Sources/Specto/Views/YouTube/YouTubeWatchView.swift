@@ -11,6 +11,9 @@ import SwiftUI
 /// this view owns it. Navigating away while playing hands the surface off
 /// to the floating window (`YouTubeVideoWindowController`).
 struct YouTubeWatchView: View {
+    /// The comment being written and how many comments show (`YouTubeCommentsSection`).
+    @State private var commentDraft = ""
+    @State private var commentsReveal = ScrollRowReveal(initial: 6, step: 12)
     fileprivate static var brandAccent: Color {
         PackageResourceLookup.brandAccent
     }
@@ -152,7 +155,11 @@ struct YouTubeWatchView: View {
                                 Divider()
                             }
 
-                            YouTubeCommentsSection(viewModel: self.viewModel)
+                            YouTubeCommentsSection(
+                                viewModel: self.viewModel,
+                                commentDraft: self.$commentDraft,
+                                commentsReveal: self.$commentsReveal
+                            )
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -184,7 +191,11 @@ struct YouTubeWatchView: View {
                             if showsMetadata || showsChapters || showsSideColumn {
                                 Divider()
                             }
-                            YouTubeCommentsSection(viewModel: self.viewModel)
+                            YouTubeCommentsSection(
+                                viewModel: self.viewModel,
+                                commentDraft: self.$commentDraft,
+                                commentsReveal: self.$commentsReveal
+                            )
                         }
                     }
                 }
@@ -715,8 +726,10 @@ struct YouTubeCommentsSection: View {
     @Environment(AuthService.self) private var authService
     @Environment(AccountService.self) private var accountService
 
-    @State private var commentDraft = ""
-    @State private var commentsReveal = ScrollRowReveal(initial: 6, step: 12)
+    /// Owned by the page: the watch page shows the section in either of two layouts, and
+    /// a draft or the comments shown stay across a switch between them.
+    @Binding var commentDraft: String
+    @Binding var commentsReveal: ScrollRowReveal
 
     var body: some View {
         self.commentsSection
