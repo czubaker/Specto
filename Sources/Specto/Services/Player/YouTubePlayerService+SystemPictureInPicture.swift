@@ -26,19 +26,21 @@
             isActive ? String(localized: "Exit Picture in Picture") : String(localized: "Enter Picture in Picture")
         }
 
-        /// Whether Enter Picture in Picture can act now: a video with its
-        /// page loaded, not in full view, and not a short in the Shorts feed
-        /// (a short plays only while it's on screen, ADR-0084).
+        /// Whether the command can act now. Exit always can. Enter needs a
+        /// video with its page loaded, not in full view, and not a short in
+        /// the Shorts feed (a short plays only while it's on screen, ADR-0084).
         var canToggleSystemPictureInPicture: Bool {
-            guard Self.supportsSystemPictureInPicture,
-                  let videoId = self.currentVideo?.videoId,
+            guard Self.supportsSystemPictureInPicture else { return false }
+            if self.isInSystemPictureInPicture {
+                return true
+            }
+            guard let videoId = self.currentVideo?.videoId,
                   self.surfaceLocation != .none,
                   !self.isPageUnloaded,
                   !self.isPlaybackLoading,
                   !self.isWindowFullscreen
             else { return false }
-            return self.isInSystemPictureInPicture
-                || !ShortsFeedPlayback.shared.plays(videoId, in: self)
+            return !ShortsFeedPlayback.shared.plays(videoId, in: self)
         }
 
         /// Puts the video into the system's Picture in Picture window, or

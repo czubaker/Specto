@@ -656,7 +656,7 @@ struct YouTubePlayerBar: View {
             accessibilityID: AccessibilityID.YouTubeContent.watchPictureInPicture,
             accessibilityLabel: self.youtubePlayer.surfaceLocation == .floating
                 ? String(localized: "Pop video back into Specto")
-                : String(localized: "Pop Out to a Window")
+                : YouTubePlayerBarItem.pictureInPicture.title
         ) {
             Image(systemName: self.youtubePlayer.surfaceLocation == .floating ? "pip.exit" : "pip.enter")
                 .font(.system(size: 15, weight: .regular))
