@@ -29,6 +29,7 @@ struct YouTubePlayerBarSurfaceSlot: View {
             isPageUnloaded: self.youtubePlayer.isPageUnloaded
         )
         let canReturn = Self.canReturnToWatchPage(from: self.youtubePlayer.surfaceLocation)
+        let isInPictureInPicture = self.isInSystemPictureInPicture
         ZStack {
             switch content {
             case .video:
@@ -47,14 +48,26 @@ struct YouTubePlayerBarSurfaceSlot: View {
                 self.thumbnail
                     .transition(.opacity)
             }
+            if isInPictureInPicture {
+                Self.pictureInPicturePlaceholder
+                    .transition(.opacity)
+            }
         }
         .frame(width: YouTubePlayerBarMetrics.surfaceSlotWidth, height: YouTubePlayerBarMetrics.surfaceSlotHeight)
         .background(.black)
         .clipShape(Self.shape)
         .overlay {
-            if canReturn {
-                self.returnButton(content: content)
-            }
+            #if os(macOS)
+                if isInPictureInPicture {
+                    self.exitPictureInPictureButton
+                } else if canReturn {
+                    self.returnButton(content: content)
+                }
+            #else
+                if canReturn {
+                    self.returnButton(content: content)
+                }
+            #endif
         }
         .overlay {
             Self.shape
@@ -63,7 +76,8 @@ struct YouTubePlayerBarSurfaceSlot: View {
         }
         .contentShape(Self.shape)
         .animation(self.reduceMotion ? nil : AppAnimation.quick, value: content)
-        .help(canReturn ? String(localized: "Return to Video") : String())
+        .animation(self.reduceMotion ? nil : AppAnimation.quick, value: isInPictureInPicture)
+        .help(Self.help(canReturn: canReturn, isInPictureInPicture: isInPictureInPicture))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(String(localized: "Video in Player Bar"))
         .accessibilityIdentifier(AccessibilityID.YouTubeContent.playerBarSurfaceSlot)
@@ -96,6 +110,51 @@ struct YouTubePlayerBarSurfaceSlot: View {
         var mirror = CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: bounds.minX + bounds.maxX, ty: 0)
         return path.copy(using: &mirror) ?? path
     }
+
+    private var isInSystemPictureInPicture: Bool {
+        self.youtubePlayer.isInSystemPictureInPicture
+    }
+
+    private static func help(canReturn: Bool, isInPictureInPicture: Bool) -> String {
+        if isInPictureInPicture {
+            return String(localized: "Playing in Picture in Picture")
+        }
+        return canReturn ? String(localized: "Return to Video") : String()
+    }
+
+    // MARK: - Picture in Picture
+
+    /// What the slot shows while the video plays in the system's Picture in
+    /// Picture window, as a video element in Safari does (ADR-0085).
+    private static var pictureInPicturePlaceholder: some View {
+        Rectangle()
+            .fill(.black)
+            .overlay {
+                Image(systemName: "pip")
+                    .font(.system(size: 15))
+                    .foregroundStyle(.white.opacity(0.7))
+            }
+            .accessibilityHidden(true)
+    }
+
+    #if os(macOS)
+        /// The whole slot, clear: a click brings the video back from the
+        /// system's window.
+        private var exitPictureInPictureButton: some View {
+            Button {
+                self.youtubePlayer.toggleSystemPictureInPicture()
+            } label: {
+                Color.clear
+                    .contentShape(Self.shape)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(String(localized: "Exit Picture in Picture"))
+            .accessibilityValue(String(localized: "Playing in Picture in Picture"))
+            .accessibilityActions {
+                Button(String(localized: "Close Video"), action: self.close)
+            }
+        }
+    #endif
 
     // MARK: - Thumbnail
 
@@ -178,10 +237,14 @@ extension YouTubePlayerBarSurfaceSlot {
         isDetachedWindow: Bool,
         hasCurrentVideo: Bool,
         surfaceLocation: YouTubePlayerService.SurfaceLocation,
-        leaveBehavior: YouTubeLeaveVideoBehavior
+        leaveBehavior: YouTubeLeaveVideoBehavior,
+        isInSystemPictureInPicture: Bool = false
     ) -> Bool {
         guard !isDetachedWindow, hasCurrentVideo else { return false }
+        // The video plays in the system's window: the slot says so, whatever
+        // leaving a video does.
         return surfaceLocation == .playerBar || leaveBehavior == .shrinkIntoPlayerBar
+            || isInSystemPictureInPicture
     }
 
     /// - Parameter isPageUnloaded: The paused video's page was freed while

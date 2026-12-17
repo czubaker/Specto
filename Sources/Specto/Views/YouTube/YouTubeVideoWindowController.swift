@@ -36,8 +36,20 @@ enum YouTubeVideoWindowLevelPolicy {
         isWindowHovered || isVolumeOverlayPresented
     }
 
+    /// What a pinned pop-out adds: it shows on every Space, and over
+    /// other apps' full screen windows (ADR-0085).
+    static let pinnedCollectionBehavior: NSWindow.CollectionBehavior = [
+        .canJoinAllSpaces,
+        .fullScreenAuxiliary,
+    ]
+
+    /// - Parameter isPinned: Float on Top is on. A pinned window joins every
+    ///   Space and shows over full screen apps, so it gives up being a full
+    ///   screen window of its own (AppKit allows a window one of the two);
+    ///   Full View takes the pin off while it lasts (`toggleFullscreen`).
     static func collectionBehavior(
-        preserving current: NSWindow.CollectionBehavior
+        preserving current: NSWindow.CollectionBehavior,
+        isPinned: Bool = false
     ) -> NSWindow.CollectionBehavior {
         var behavior = current
         // Non-normal levels default to transient Mission Control behavior and
@@ -47,15 +59,26 @@ enum YouTubeVideoWindowLevelPolicy {
         behavior.remove(.stationary)
         behavior.remove(.ignoresCycle)
         behavior.formUnion(self.requiredCollectionBehavior)
+        if isPinned {
+            behavior.remove(.fullScreenPrimary)
+            behavior.remove(.moveToActiveSpace)
+            behavior.formUnion(self.pinnedCollectionBehavior)
+        } else {
+            behavior.subtract(self.pinnedCollectionBehavior)
+        }
         return behavior
     }
 
-    static func configureCollectionBehavior(of window: NSWindow) {
-        window.collectionBehavior = self.collectionBehavior(preserving: window.collectionBehavior)
+    static func configureCollectionBehavior(of window: NSWindow, isPinned: Bool = false) {
+        window.collectionBehavior = self.collectionBehavior(
+            preserving: window.collectionBehavior,
+            isPinned: isPinned
+        )
     }
 
     static func applyWindowedLevel(isPinned: Bool, to window: NSWindow) {
         window.level = self.windowedLevel(isPinned: isPinned)
+        self.configureCollectionBehavior(of: window, isPinned: isPinned)
     }
 }
 
@@ -129,10 +152,10 @@ final class YouTubeVideoWindowController {
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.isMovableByWindowBackground = true
+        // Level and collection behavior together: normal-window Mission
+        // Control and window cycling at any level, fullScreenPrimary for the
+        // green traffic light unless Float on Top puts it on every Space.
         self.applyDesiredWindowedLevel(to: window)
-        // Preserve normal-window Mission Control and window-cycling behavior,
-        // plus fullScreenPrimary for the green traffic light, regardless of level.
-        YouTubeVideoWindowLevelPolicy.configureCollectionBehavior(of: window)
         // Aspect + floor are enforced by the resize-guard delegate below, NOT
         // by contentAspectRatio. With both contentAspectRatio and
         // contentMinSize set, AppKit honors the aspect lock on the dragged axis
@@ -321,6 +344,9 @@ final class YouTubeVideoWindowController {
             if returnInlineOnExit {
                 self.fullscreenIntent.requestReturnInlineOnExit()
             }
+            // A pinned window is on every Space and can't be a full screen
+            // window; it is pinned again once full screen ends.
+            YouTubeVideoWindowLevelPolicy.configureCollectionBehavior(of: window, isPinned: false)
         }
         window.toggleFullScreen(nil)
     }

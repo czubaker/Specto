@@ -23,11 +23,16 @@ extension YouTubePlayerService {
 
     /// Pops the video out to the floating window, or docks it back. A full
     /// screen main window stays full screen, showing the watch page as usual.
+    /// A video in the system's Picture in Picture window leaves it for the
+    /// floating window: the two never show it at once (ADR-0085).
     func togglePictureInPicture() {
         guard !self.isWindowFullscreen else { return }
         if self.surfaceLocation == .floating {
             self.requestPopIn()
         } else {
+            #if os(macOS)
+                self.leaveSystemPictureInPicture()
+            #endif
             self.popOutToWindow()
         }
     }

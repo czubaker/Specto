@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted on 2026-12-16, at the user's word ("Да, после SponsorBlock"). The pull request says what was seen on screen. The signed-in path below is built from the iPhone's measured one and was not seen on the Mac.
+Accepted on 2026-12-16, at the user's word ("Да, после SponsorBlock"). The pull request says what was seen on screen. The signed-in path below is built from the iPhone's measured one; signed in seen in 1.13.0, 2026-12-17, in the user's app (watch history not checked).
 
 ## Context
 

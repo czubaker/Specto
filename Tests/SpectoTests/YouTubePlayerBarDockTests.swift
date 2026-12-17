@@ -262,6 +262,42 @@ struct YouTubePlayerBarSurfaceSlotPolicyTests {
         }
     }
 
+    @Test("The slot shows while the video plays in the system's Picture in Picture, whatever leaving does")
+    func slotShowsInSystemPictureInPicture() {
+        for behavior in [YouTubeLeaveVideoBehavior.popOutToWindow, .stop] {
+            #expect(YouTubePlayerBarSurfaceSlot.isShown(
+                isDetachedWindow: false, hasCurrentVideo: true, surfaceLocation: .inline, leaveBehavior: behavior,
+                isInSystemPictureInPicture: true
+            ))
+        }
+        #expect(!YouTubePlayerBarSurfaceSlot.isShown(
+            isDetachedWindow: false, hasCurrentVideo: false, surfaceLocation: .none, leaveBehavior: .stop,
+            isInSystemPictureInPicture: true
+        ))
+    }
+
+    @Test("A video coming back from Picture in Picture goes to the bar only once its page is gone")
+    func pictureInPictureReturnsToItsPage() {
+        // Its page is still open: it comes back there.
+        #expect(!YouTubePlayerService.returnsToPlayerBarAfterPictureInPicture(
+            surfaceLocation: .inline, activeInlineVideoId: "abc", currentVideoId: "abc"
+        ))
+        // The page has gone: the player bar.
+        #expect(YouTubePlayerService.returnsToPlayerBarAfterPictureInPicture(
+            surfaceLocation: .inline, activeInlineVideoId: nil, currentVideoId: "abc"
+        ))
+        #expect(YouTubePlayerService.returnsToPlayerBarAfterPictureInPicture(
+            surfaceLocation: .inline, activeInlineVideoId: "other", currentVideoId: "abc"
+        ))
+        // Already in the bar, or nothing playing: nothing moves.
+        #expect(!YouTubePlayerService.returnsToPlayerBarAfterPictureInPicture(
+            surfaceLocation: .playerBar, activeInlineVideoId: nil, currentVideoId: "abc"
+        ))
+        #expect(!YouTubePlayerService.returnsToPlayerBarAfterPictureInPicture(
+            surfaceLocation: .inline, activeInlineVideoId: nil, currentVideoId: nil
+        ))
+    }
+
     @Test("The slot shows the video while it's in the bar, the thumbnail otherwise")
     func slotContent() {
         #expect(YouTubePlayerBarSurfaceSlot.content(for: .playerBar) == .video)

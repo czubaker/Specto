@@ -104,6 +104,9 @@ final class YouTubeWatchWebView {
                 ? PlaybackConsentCookie.makeCookieFreePlaybackDataStore()
                 : nil
         )
+        #if os(macOS)
+            Self.allowSystemPictureInPicture(in: configuration)
+        #endif
         configuration.userContentController.add(self.coordinator!, name: "youtubePlayer")
         self.installUserScripts(
             on: configuration.userContentController,
@@ -168,7 +171,9 @@ final class YouTubeWatchWebView {
             let previousSize = webView.frame.size
             let isMoving = webView.superview !== container
             let departure = (webView.superview as? YouTubeWatchContainerView).flatMap(\.departure)
-            if allowsMove, isMoving, flightInProgress == nil, let departure,
+            // In the system's Picture in Picture window there's no video here to move.
+            let isInPictureInPicture = self.coordinator?.playerService.isInSystemPictureInPicture == true
+            if allowsMove, !isInPictureInPicture, isMoving, flightInProgress == nil, let departure,
                let destination = container as? YouTubeWatchContainerView,
                expectedVideoId == nil || expectedVideoId == selectedVideoId,
                let flight = YouTubeWatchSurfaceFlight.start(
@@ -959,6 +964,14 @@ extension YouTubeWatchWebView {
             forMainFrameOnly: true
         )
         contentController.addUserScript(fullscreenRedirect)
+
+        #if os(macOS)
+            contentController.addUserScript(WKUserScript(
+                source: Self.pictureInPictureObserverScript,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true
+            ))
+        #endif
 
         #if os(iOS)
             // An iPhone plays a video inside the page only when its element says `playsinline`.

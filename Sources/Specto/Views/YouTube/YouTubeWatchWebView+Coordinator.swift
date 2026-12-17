@@ -33,6 +33,14 @@ extension YouTubeWatchWebView {
                 }
                 return
             }
+            #if os(macOS)
+                if let body = message.body as? [String: Any],
+                   body["type"] as? String == YouTubeWatchWebView.pictureInPictureMessageType
+                {
+                    self.handlePictureInPicture(body, message: message, watchWebView: watchWebView)
+                    return
+                }
+            #endif
             guard let body = message.body as? [String: Any],
                   let messageDocumentGeneration = WebPlaybackDocumentGeneration.decode(
                       body["documentGeneration"]
@@ -65,6 +73,29 @@ extension YouTubeWatchWebView {
                 return
             }
         }
+
+        #if os(macOS)
+            /// The page's video went into the system's Picture in Picture
+            /// window, or came back (ADR-0085). Coming back is taken from any
+            /// document of this web view, since the old page can be on its
+            /// way out; going in only from the current one.
+            private func handlePictureInPicture(
+                _ body: [String: Any],
+                message: WKScriptMessage,
+                watchWebView: YouTubeWatchWebView
+            ) {
+                guard message.frameInfo.isMainFrame,
+                      message.webView === watchWebView.webView,
+                      let isActive = body["isActive"] as? Bool
+                else { return }
+                if isActive {
+                    guard let generation = WebPlaybackDocumentGeneration.decode(body["documentGeneration"]),
+                          watchWebView.documentGeneration.accepts(generation: generation)
+                    else { return }
+                }
+                self.playerService.systemPictureInPictureDidChange(isActive: isActive)
+            }
+        #endif
 
         private func handleStateUpdate(
             _ body: [String: Any],
