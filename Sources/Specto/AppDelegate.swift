@@ -95,14 +95,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DiagnosticsLogger.player.info("Application will terminate - saved queue for persistence")
     }
 
+    /// How long quitting may wait for a pending cookie backup.
+    static let cookieBackupFlushTimeout: Duration = .seconds(2)
+
     func applicationShouldTerminate(_ application: NSApplication) -> NSApplication.TerminateReply {
         self.isTerminating = true
-        guard let scrobblingCoordinator else { return .terminateNow }
+        // Every quit comes here: the menu's, the Extensions restart's, and Sparkle's
+        // install-and-relaunch, which terminates the app the same way.
+        let webKitManager = WebKitManager.shared
+        let flushesCookieBackup = webKitManager.hasPendingCookieBackup
+        let scrobblingCoordinator = self.scrobblingCoordinator
+        guard scrobblingCoordinator != nil || flushesCookieBackup else { return .terminateNow }
         guard !self.isPreparingTermination else { return .terminateLater }
 
         self.isPreparingTermination = true
         Task { @MainActor in
-            await scrobblingCoordinator.prepareForTermination()
+            await scrobblingCoordinator?.prepareForTermination()
+            // A cookie change still waiting out its debounce would be lost at quit, and an
+            // archive that misses Google's latest rotation signs the account out at the next
+            // launch. Bounded, so quitting never hangs on WebKit.
+            await webKitManager.flushPendingCookieBackup(within: Self.cookieBackupFlushTimeout)
             self.playerService?.saveQueueForPersistence()
             application.reply(toApplicationShouldTerminate: true)
         }

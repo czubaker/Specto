@@ -814,6 +814,38 @@ extension WebKitManager: WKHTTPCookieStoreObserver {
 
             guard !Task.isCancelled else { return }
             await self.performCookieBackup(cookieStore: cookieStore)
+            // Not cancelled: still the latest change's task, and nothing is pending any more.
+            if !Task.isCancelled {
+                self.cookieDebounceTask = nil
+            }
+        }
+    }
+
+    /// Whether a cookie change is waiting out its debounce, not yet in the archive.
+    var hasPendingCookieBackup: Bool {
+        self.cookieDebounceTask != nil
+    }
+
+    /// Writes a backup still waiting out its debounce at once, as the app leaves the screen or
+    /// quits: a change it would lose there, such as Google rotating the session's cookies, can
+    /// sign the account out at the next launch (`StartupCookieChoice`). Returns after `timeout`
+    /// at the latest, finished or not, so leaving or quitting never waits on WebKit.
+    func flushPendingCookieBackup(within timeout: Duration) async {
+        guard let pending = self.cookieDebounceTask else { return }
+        pending.cancel()
+        self.cookieDebounceTask = nil
+        let cookieStore = self.dataStore.httpCookieStore
+        let gate = FlushGate()
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            gate.continuation = continuation
+            Task { @MainActor in
+                await self.performCookieBackup(cookieStore: cookieStore)
+                gate.finish()
+            }
+            Task { @MainActor in
+                try? await Task.sleep(for: timeout)
+                gate.finish()
+            }
         }
     }
 
@@ -839,5 +871,18 @@ extension WebKitManager: WKHTTPCookieStoreObserver {
                 generation: generation
             )
         }
+    }
+}
+
+// MARK: - FlushGate
+
+/// Resumes a waiting flush once, by whichever comes first: the backup or its deadline.
+@MainActor
+private final class FlushGate {
+    var continuation: CheckedContinuation<Void, Never>?
+
+    func finish() {
+        self.continuation?.resume()
+        self.continuation = nil
     }
 }
