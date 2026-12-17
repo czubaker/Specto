@@ -77,7 +77,7 @@ struct YouTubeVideoWindowLevelPolicyTests {
         #expect(!behavior.contains(.ignoresCycle))
     }
 
-    @Test("A pinned window joins every Space and shows over full-screen apps")
+    @Test("A pinned window joins every Space and may share a full-screen one")
     func pinnedCollectionBehaviorJoinsAllSpaces() {
         let pinned = YouTubeVideoWindowLevelPolicy.collectionBehavior(
             preserving: [.moveToActiveSpace, .fullScreenPrimary],

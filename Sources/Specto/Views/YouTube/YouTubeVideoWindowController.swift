@@ -36,8 +36,8 @@ enum YouTubeVideoWindowLevelPolicy {
         isWindowHovered || isVolumeOverlayPresented
     }
 
-    /// What a pinned pop-out adds: it shows on every Space, and over
-    /// other apps' full screen windows (ADR-0085).
+    /// What a pinned pop-out adds: it shows on every Space and may share a
+    /// full screen Space (ADR-0085).
     static let pinnedCollectionBehavior: NSWindow.CollectionBehavior = [
         .canJoinAllSpaces,
         .fullScreenAuxiliary,

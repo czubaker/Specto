@@ -216,7 +216,13 @@ enum YouTubePlayerBarItem: String, PlayerBarItemKind {
         case .playbackSpeed: String(localized: "Playback speed")
         case .audioTrack: String(localized: "Audio track")
         case .floatOnTop: String(localized: "Float on Top")
-        case .pictureInPicture: String(localized: "Pop Out to a Window")
+        case .pictureInPicture:
+            #if os(macOS)
+                // Specto's own window; "Picture in Picture" is the system's (ADR-0085).
+                String(localized: "Pop Out to a Window")
+            #else
+                String(localized: "Picture in Picture")
+            #endif
         case .closeVideo: String(localized: "Close Video")
         case .queue: String(localized: "Queue")
         case .sleepTimer: String(localized: "Sleep Timer")
