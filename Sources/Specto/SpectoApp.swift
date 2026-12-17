@@ -23,6 +23,9 @@ struct SpectoApp: App {
     @State private var playbackArbiter: PlaybackArbiter
     /// Frees the paused player's page while the other one plays (ADR-0074).
     @State private var pausedPlayerUnloader: PausedPlayerUnloader
+    /// Tells YouTube what a signed-in viewer watched without the account's cookies: a short
+    /// YouTube sent to its Shorts page (ADR-0080, ADR-0084).
+    @State private var signedOutWatchReporter: SignedOutWatchReporter
     @State private var sharedClient: any YTMusicClientProtocol
     @State private var sharedYouTubeClient: any YouTubeClientProtocol
     @State private var notificationService: NotificationService?
@@ -150,6 +153,11 @@ struct SpectoApp: App {
         _pausedPlayerUnloader = State(initialValue: PausedPlayerUnloader(
             music: MusicPlayerPage(playerService: player),
             video: youtubePlayer
+        ))
+        _signedOutWatchReporter = State(initialValue: SignedOutWatchReporter(
+            player: youtubePlayer,
+            auth: auth,
+            client: youtubeClient
         ))
         _sharedClient = State(initialValue: client)
         _sharedYouTubeClient = State(initialValue: youtubeClient)

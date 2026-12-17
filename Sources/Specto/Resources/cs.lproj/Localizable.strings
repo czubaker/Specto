@@ -1236,3 +1236,10 @@
 "The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "Jazyk Specto a toho, co zobrazují YouTube a YouTube Music: data, počty, názvy sekcí a výsledky hledání.";
 "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which." = "Opusťte přehrávané video a bude pokračovat tady, v panelu přehrávače. Kliknutím se na video vrátíte. V Nastavení › YouTube zvolíte, jestli se zmenší sem, otevře v samostatném okně, nebo zastaví. Kliknutím pravým tlačítkem na panel přidáte „Zavřít video“. Sponzorské vstupy a další části, které označila komunita SponsorBlock, se přeskakují a na časové ose jsou barevně vyznačené; které to budou, zvolíte v Nastavení › YouTube.";
 "Built into Specto now, in Settings › YouTube. You can remove this addon." = "Nyní je součástí Specto, v Nastavení › YouTube. Tento doplněk můžete odstranit.";
+"Close Comments" = "Zavřít komentáře";
+"Open Video Page" = "Otevřít stránku videa";
+"Open the channel" = "Otevřít kanál";
+"You're All Caught Up" = "Máte vše zhlédnuto";
+"Load New Shorts" = "Načíst nové Shorts";
+"Short %lld of %lld" = "Short %lld z %lld";
+"Scroll, or press ↑ and ↓, for the next short, and Space to pause it. A short starts when you ask for one. Click the channel for its page, and Comments to read them beside the short." = "Posuňte nebo stiskněte ↑ a ↓ pro další short a mezerník pro pozastavení. Short se spustí, až když o něj požádáte. Klikněte na kanál pro jeho stránku a na Komentáře pro jejich zobrazení vedle shortu.";

@@ -108,6 +108,20 @@ extension YouTubeWatchWebView: YouTubeWatchPlaybackControlling {
             self.webView?.window?.isHidden == false
         #endif
     }
+
+    #if os(macOS)
+        /// A short that ends in the Shorts pager plays again (ADR-0084).
+        func takesOverAfterFinish(of videoId: String) -> Bool {
+            guard let player = self.coordinator?.playerService else { return false }
+            return ShortsFeedPlayback.shared.repeatAfterFinish(of: videoId, player: player)
+        }
+
+        /// Next in the Shorts pager is the pager's next short.
+        func takesOverSkipForward() -> Bool {
+            guard let player = self.coordinator?.playerService else { return false }
+            return ShortsFeedPlayback.shared.skipForward(player)
+        }
+    #endif
 }
 
 // MARK: - YouTubePlayerService
@@ -486,6 +500,13 @@ final class YouTubePlayerService {
     private let webKitManager: WebKitManager
     let playbackController: any YouTubeWatchPlaybackControlling
     private var usesCookieFreePlaybackDataStore = false
+
+    /// Whether the video plays in the web player's store that keeps no cookies: the Guest's, or a
+    /// signed-in viewer's short that YouTube sent to its Shorts page (ADR-0080, ADR-0084).
+    var playsInCookieFreeDataStore: Bool {
+        self.usesCookieFreePlaybackDataStore
+    }
+
     private let playbackLoadingTimeout: Duration
     private let logger = DiagnosticsLogger.player
 

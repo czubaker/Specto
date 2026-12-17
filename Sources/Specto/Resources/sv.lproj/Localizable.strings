@@ -1236,3 +1236,10 @@
 "The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "Språket i Specto och i det som YouTube och YouTube Music visar: datum, antal, rubriker på hyllor och sökresultat.";
 "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which." = "Lämna en spelande video så fortsätter den här, i spelarfältet. Klicka på den för att gå tillbaka till videon. Under Inställningar › YouTube väljer du om den krymper hit, flyttas till ett fönster eller stoppas. Högerklicka på fältet för att lägga till ”Stäng video”. Sponsorinslag och andra delar som SponsorBlocks community har markerat hoppas över och visas i färg på tidslinjen; välj vilka i Inställningar › YouTube.";
 "Built into Specto now, in Settings › YouTube. You can remove this addon." = "Nu inbyggt i Specto, under Inställningar › YouTube. Du kan ta bort det här tillägget.";
+"Close Comments" = "Stäng kommentarer";
+"Open Video Page" = "Öppna videosidan";
+"Open the channel" = "Öppna kanalen";
+"You're All Caught Up" = "Du har sett allt";
+"Load New Shorts" = "Läs in nya Shorts";
+"Short %lld of %lld" = "Short %lld av %lld";
+"Scroll, or press ↑ and ↓, for the next short, and Space to pause it. A short starts when you ask for one. Click the channel for its page, and Comments to read them beside the short." = "Skrolla, eller tryck på ↑ och ↓, för nästa short och mellanslag för att pausa. En short startar när du ber om den. Klicka på kanalen för dess sida och på Kommentarer för att läsa dem bredvid din short.";

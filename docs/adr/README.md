@@ -118,3 +118,4 @@ What becomes easier or more difficult because of this change?
 | [0081](0081-one-home-and-the-edge-to-edge-video.md) | One Home on Mac, iPad and iPhone, and the video from edge to edge on the Mac | Accepted; the Mac seen in a debug build, iPhone and iPad built, not seen |
 | [0082](0082-youtube-tabs-keep-their-pages.md) | YouTube's tabs keep their pages, and Last Used opens the tab last on screen | Accepted; built and unit-tested, see #80 for what was seen on screen |
 | [0083](0083-sponsorblock-built-into-the-mac.md) | SponsorBlock built into the Mac | Accepted |
+| [0084](0084-shorts-on-the-mac.md) | Shorts on the Mac | Accepted; Guest seen, signed in not |

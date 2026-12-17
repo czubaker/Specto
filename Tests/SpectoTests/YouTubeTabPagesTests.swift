@@ -149,4 +149,34 @@ struct YouTubeTabPagesTests {
         #expect(sut.path(for: .history) == path)
         #expect(sut.navigationPath == path)
     }
+
+    @Test("Picking the Shorts tab on its first page asks for a short, once")
+    func shortsTabPickedByHand() {
+        let sut = YouTubeViewModelStore(client: MockYouTubeClient())
+
+        sut.changeTab(from: .home, to: .shorts, restoredPath: nil, playingVideoID: nil)
+
+        #expect(sut.takeShortsArrivalByHand())
+        // Asked once: the page coming back later (another source, another account) waits.
+        #expect(!sut.takeShortsArrivalByHand())
+    }
+
+    @Test("Shorts shown without a pick of its tab, or with a page kept on it, waits for a hand")
+    func shortsShownOtherwiseWaits() {
+        let sut = YouTubeViewModelStore(client: MockYouTubeClient())
+        // A launch, or Last Used: no tab change.
+        #expect(!sut.takeShortsArrivalByHand())
+
+        // A page kept on the Shorts tab comes back with it.
+        sut.changeTab(from: .home, to: .shorts, restoredPath: nil, playingVideoID: nil)
+        _ = sut.takeShortsArrivalByHand()
+        sut.navigationPath = [.channel(channelId: "UCshorts")]
+        sut.changeTab(from: .shorts, to: .home, restoredPath: nil, playingVideoID: nil)
+        sut.changeTab(from: .home, to: .shorts, restoredPath: nil, playingVideoID: nil)
+        #expect(!sut.takeShortsArrivalByHand())
+
+        // Another tab picked: nothing for Shorts.
+        sut.changeTab(from: .shorts, to: .subscriptions, restoredPath: nil, playingVideoID: nil)
+        #expect(!sut.takeShortsArrivalByHand())
+    }
 }

@@ -368,6 +368,14 @@ extension YouTubeWatchWebView {
         return .cancel
     }
 
+    private static func refusesShortsPageRedirect(in webView: WKWebView) -> Bool {
+        #if os(macOS)
+            webView.configuration.websiteDataStore.isPersistent
+        #else
+            true
+        #endif
+    }
+
     func decideNavigationPolicy(
         webView: WKWebView,
         navigationAction: WKNavigationAction,
@@ -382,10 +390,13 @@ extension YouTubeWatchWebView {
             return
         }
 
-        #if os(iOS)
+        #if os(iOS) || os(macOS)
             // The watch page of a signed-in viewer's short, sent to YouTube's Shorts page. It is
-            // refused as below; the iPhone app then plays the video without the account.
+            // refused as below; the video then plays without the account (ADR-0080, ADR-0084).
+            // On the Mac only the account's own page: a page without cookies keeps the rules
+            // below, as before (ADR-0084).
             if let videoId = self.currentVideoId,
+               Self.refusesShortsPageRedirect(in: webView),
                WebPlaybackDocumentGeneration.isShortsPage(
                    navigationAction.request.url,
                    playbackHost: "www.youtube.com",

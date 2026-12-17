@@ -1236,3 +1236,10 @@
 "The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "لغة Specto ولغة ما يعرضه YouTube وYouTube Music: التواريخ والأعداد وعناوين الأقسام ونتائج البحث.";
 "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which." = "غادر فيديو قيد التشغيل وسيستمر هنا، في شريط المشغل. انقر عليه للعودة إلى الفيديو. من الإعدادات › YouTube تختار ما إذا كان يُصغَّر هنا أو يُخرَج إلى نافذة أو يتوقف. انقر على الشريط بزر الماوس الأيمن لإضافة «إغلاق الفيديو». تُتخطّى إعلانات الرعاة والأجزاء الأخرى التي حدّدها مجتمع SponsorBlock وتظهر ملوّنة على الشريط الزمني؛ ومن الإعدادات › YouTube تختار أيها.";
 "Built into Specto now, in Settings › YouTube. You can remove this addon." = "مدمج في Specto الآن، في الإعدادات › YouTube. يمكنك إزالة هذه الإضافة.";
+"Close Comments" = "إغلاق التعليقات";
+"Open Video Page" = "فتح صفحة الفيديو";
+"Open the channel" = "فتح القناة";
+"You're All Caught Up" = "شاهدت كل شيء";
+"Load New Shorts" = "تحميل مقاطع Shorts جديدة";
+"Short %lld of %lld" = "المقطع %lld من %lld";
+"Scroll, or press ↑ and ↓, for the next short, and Space to pause it. A short starts when you ask for one. Click the channel for its page, and Comments to read them beside the short." = "مرّر أو اضغط ↑ و↓ للانتقال إلى المقطع التالي، والمسافة لإيقافه مؤقتًا. لا يبدأ أي مقطع إلا عندما تطلبه. انقر على القناة لفتح صفحتها، وعلى التعليقات لقراءتها بجانب المقطع.";

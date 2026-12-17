@@ -30,6 +30,9 @@ enum TourAnchor: String, CaseIterable, Sendable {
     /// there only while Home has recommendations and the categories are
     /// buttons (ADR-0081).
     case homeCategories
+    /// The buttons beside the short on the Shorts page (ADR-0084), there once a short is on
+    /// screen.
+    case shortsControls
 }
 
 // MARK: - TourStep
@@ -165,6 +168,15 @@ enum TourCatalog {
                 // 1.8.1: the filters have their own chip; they were offered
                 // as sorts before. 1.11.0: the chips take Home's glass look.
                 revision: "1.11.0"
+            ),
+            // Shows the first time a short is on the Shorts page.
+            TourStep(
+                anchor: .shortsControls,
+                symbol: "rectangle.portrait.on.rectangle.portrait.angled",
+                title: String(localized: "Shorts"),
+                message: String(localized: "Scroll, or press ↑ and ↓, for the next short, and Space to pause it. A short starts when you ask for one. Click the channel for its page, and Comments to read them beside the short."),
+                // 1.13.0: Shorts on the Mac (ADR-0084).
+                revision: "1.13.0"
             ),
         ]
     }

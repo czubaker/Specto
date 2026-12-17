@@ -28,6 +28,20 @@ Back, Forward, Refresh, `⌘1`–`⌘3`, the source switch and Search from Navig
 below; and YouTube's grid zoom, `⌘+` / `⌘=`, `⌘−` and Actual Size, where a pinch on
 a grid zooms too. It has no other shortcuts ([docs/mobile.md](mobile.md)).
 
+### Shorts
+
+On YouTube's Shorts page, while it has the keyboard:
+
+| Shortcut | Action |
+| -------- | ------ |
+| `↓` / `Page Down` | Next short |
+| `↑` / `Page Up` | Previous short |
+| `Space` | Play / Pause the short (starts the one on screen if none plays) |
+
+A scroll moves one short. A short starts only after one of these, a click, or a
+pick of the Shorts tab; `⌘↑` and `⌘↓` change its volume once it plays
+([ADR-0084](adr/0084-shorts-on-the-mac.md)).
+
 ## Navigation
 
 | Shortcut | Action           |

@@ -1236,3 +1236,10 @@
 "The language of Specto and of what YouTube and YouTube Music show: dates, counts, shelf titles and search results." = "Specto와 YouTube 및 YouTube Music에 표시되는 내용(날짜, 횟수, 섹션 제목, 검색 결과)의 언어입니다.";
 "Leave a playing video and it keeps going here, in the player bar. Click it to go back to the video. Settings › YouTube chooses whether it shrinks here, pops out to a window, or stops. Right-click the bar to add Close Video. Sponsor reads and other parts SponsorBlock's community marked are skipped and shown in color on the timeline; Settings › YouTube chooses which." = "재생 중인 비디오에서 나가도 여기 플레이어 막대에서 계속 재생됩니다. 클릭하면 비디오로 돌아갑니다. 설정 › YouTube에서 여기로 축소할지, 윈도우로 팝아웃할지, 중지할지 선택할 수 있습니다. 막대를 오른쪽 클릭하면 ‘비디오 닫기’를 추가할 수 있습니다. 스폰서 소개 등 SponsorBlock 커뮤니티가 표시한 부분은 건너뛰고 타임라인에 색으로 표시됩니다. 어떤 부분을 건너뛸지는 설정 › YouTube에서 선택합니다.";
 "Built into Specto now, in Settings › YouTube. You can remove this addon." = "이제 Specto에 기본 제공됩니다(설정 › YouTube). 이 애드온은 제거해도 됩니다.";
+"Close Comments" = "댓글 닫기";
+"Open Video Page" = "동영상 페이지 열기";
+"Open the channel" = "채널 열기";
+"You're All Caught Up" = "모두 확인했습니다";
+"Load New Shorts" = "새 Shorts 불러오기";
+"Short %lld of %lld" = "Shorts %lld/%lld";
+"Scroll, or press ↑ and ↓, for the next short, and Space to pause it. A short starts when you ask for one. Click the channel for its page, and Comments to read them beside the short." = "스크롤하거나 ↑ 및 ↓를 눌러 다음 Shorts로 이동하고, 스페이스 바로 일시 정지합니다. Shorts는 원할 때만 재생됩니다. 채널을 클릭하면 채널 페이지가, 댓글을 클릭하면 Shorts 옆에 댓글이 열립니다.";
