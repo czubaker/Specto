@@ -322,35 +322,51 @@ private struct ChannelContent: View {
         return page.sortOptions
     }
 
-    /// The tabs, and at the row's end the order the videos of the one in use are in.
+    /// The tabs as the Mac's glass chips (`ChipBar`), and after them the order the videos of
+    /// the one in use are in, a chip too. A channel with one tab shows the order alone.
     private var tabBar: some View {
         let sorts = self.sortOptions
-        return ChannelTabBar(tabs: self.listedTabs, selectedID: self.selectedTab?.id) { tab in
-            Task { await self.viewModel.select(tab) }
-        } trailing: {
+        let tabs = self.listedTabs
+        return HStack(spacing: 12) {
+            if tabs.count > 1 {
+                ChipBar(
+                    String(localized: "Channel Section"),
+                    selection: Binding(
+                        get: { self.selectedTab ?? Self.openingTab(of: tabs) },
+                        set: { tab in
+                            Task { await self.viewModel.select(tab) }
+                        }
+                    ),
+                    options: tabs
+                ) { $0.title }
+                    // The chips scroll to the screen's edge, and rest at the page's inset.
+                    .safeAreaPadding(.leading, PageInset.side)
+            } else {
+                Spacer(minLength: 0)
+            }
             if sorts.count > 1 {
                 self.sortMenu(sorts)
                     .transition(.opacity)
             }
         }
+        .padding(.trailing, PageInset.side)
         .animation(.smooth(duration: 0.2), value: sorts.count > 1)
     }
 
-    /// The filters a channel offers for the tab, a chip each.
+    /// The tab marked before one is picked: Videos, which the page opens (`openVideosTab`).
+    private static func openingTab(of tabs: [YouTubeChannelTab]) -> YouTubeChannelTab {
+        tabs.first { $0.kind == .videos } ?? tabs[0]
+    }
+
+    /// The filters a channel offers for the tab, a glass chip each.
     private func filterChips(_ options: [YouTubeChannelFilterOption]) -> some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                ForEach(options) { option in
-                    Chip(title: option.title, isSelected: option.isSelected) {
-                        Task { await self.viewModel.selectFilter(option) }
-                    }
+        GlassChoiceRow(label: String(localized: "Filters")) {
+            ForEach(options) { option in
+                ChoiceChip(title: option.title, isPicked: option.isSelected) {
+                    Task { await self.viewModel.selectFilter(option) }
                 }
             }
-            .pageSideInset()
         }
-        .scrollIndicators(.hidden)
-        // The chips reach to 44 points for the finger; the row keeps the height of what shows.
-        .padding(.vertical, -Chip.reach)
     }
 
     /// Latest, Popular, Oldest: the one in use, in words, and the others in its menu.
@@ -369,22 +385,9 @@ private struct ChannelContent: View {
                 }
             }
         } label: {
-            HStack(spacing: 5) {
-                Image(systemName: "arrow.up.arrow.down")
-                    .imageScale(.small)
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-                Text(selectedTitle)
-                    .lineLimit(1)
-            }
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(.primary)
-            .frame(minHeight: ChannelTabMetrics.height)
-            .padding(.leading, 12)
-            .padding(.trailing, 16)
-            .contentShape(.rect)
+            ChipMenuLabel(title: selectedTitle, systemImage: "arrow.up.arrow.down")
         }
-        .buttonStyle(.plain)
+        .chipMenuStyle()
         .accessibilityLabel(String(localized: "Sort Order"))
         .accessibilityValue(selectedTitle)
     }
@@ -577,80 +580,6 @@ private struct NextPageSpinner: View {
     private struct Request: Equatable {
         let token: String
         let isInSight: Bool
-    }
-}
-
-// MARK: - ChannelTabMetrics
-
-private enum ChannelTabMetrics {
-    /// The least height of the tabs' row: what a finger needs. Larger text makes it higher.
-    static let height: CGFloat = 44
-}
-
-// MARK: - ChannelTabBar
-
-/// A channel's tabs as words in a row over a hairline, with a line of the app's color under the
-/// one in use; the line slides to the next one picked. At the row's end stands what the caller
-/// puts there: the order the tab's videos are in.
-///
-/// Words, and not capsules: the page's capsule is Subscribe.
-private struct ChannelTabBar<Trailing: View>: View {
-    let tabs: [YouTubeChannelTab]
-    let selectedID: String?
-    let select: (YouTubeChannelTab) -> Void
-    @ViewBuilder let trailing: Trailing
-
-    @Namespace private var line
-
-    var body: some View {
-        HStack(spacing: 0) {
-            // Sideways, for a channel with more tabs than the screen is wide.
-            ScrollView(.horizontal) {
-                HStack(spacing: 24) {
-                    ForEach(self.tabs) { tab in
-                        self.button(for: tab)
-                    }
-                }
-                .pageSideInset()
-                .animation(.snappy(duration: 0.3), value: self.selectedID)
-            }
-            .scrollIndicators(.hidden)
-            // A tab that goes on under what stands at the row's end fades out before it.
-            .mask {
-                HStack(spacing: 0) {
-                    Rectangle()
-                    LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
-                        .frame(width: 16)
-                }
-            }
-            self.trailing
-        }
-        .background(alignment: .bottom) {
-            Divider()
-        }
-    }
-
-    private func button(for tab: YouTubeChannelTab) -> some View {
-        let isSelected = tab.id == self.selectedID
-        return Button {
-            self.select(tab)
-        } label: {
-            Text(tab.title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(isSelected ? .primary : .secondary)
-                .frame(minHeight: ChannelTabMetrics.height)
-                .overlay(alignment: .bottom) {
-                    if isSelected {
-                        Capsule()
-                            .fill(PackageResourceLookup.brandAccent)
-                            .frame(height: 3)
-                            .matchedGeometryEffect(id: "line", in: self.line)
-                    }
-                }
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
