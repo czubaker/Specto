@@ -9,7 +9,6 @@
 "A soft color glow drawn from the video plays behind the player. Applies to YouTube videos, not Music." = "Ett mjukt färgskimmer från videon visas bakom spelaren. Gäller YouTube-videor, inte Music.";
 "About" = "Om";
 "About Extensions" = "Om tillägg";
-"Access your playlists and liked songs" = "Få åtkomst till dina spellistor och gillade låtar";
 "Account" = "Konto";
 "Acoustic" = "Akustisk";
 "Active" = "Aktiv";
@@ -20,7 +19,6 @@
 "Add to Library" = "Lägg till i biblioteket";
 "Add to Playlist" = "Lägg till i spellista";
 "Add to Queue" = "Lägg till i kön";
-"Add to Sidebar" = "Lägg till i sidofältet";
 "Add to Watch Later" = "Lägg till i Titta senare";
 "Added to Library" = "Tillagd i biblioteket";
 "Adds a third 'smart' state to the shuffle button that interleaves recommended tracks into your queue" = "Lägger till ett tredje ”smart” läge på blandningsknappen som väver in rekommenderade spår i din kö";
@@ -31,9 +29,7 @@
 "Albums" = "Album";
 "All" = "Alla";
 "All Episodes" = "Alla avsnitt";
-"Ambient" = "Ambient";
 "Ambient Backdrop" = "Ambient bakgrund";
-"Ambient backdrop style (developer)" = "Stil för ambient bakgrund (utvecklare)";
 "Ambient Color Backdrop" = "Omgivande färgbakgrund";
 "An unknown error occurred" = "Ett okänt fel inträffade";
 "Analyzing playlist..." = "Analyserar spellista…";
@@ -44,11 +40,9 @@
 "Apple Intelligence is downloading. This may take a few minutes." = "Apple Intelligence laddas ned. Det kan ta några minuter.";
 "Apple Intelligence is not available" = "Apple Intelligence är inte tillgänglig";
 "Apple Intelligence is ready to use" = "Apple Intelligence är redo att användas";
-"Apply Changes" = "Verkställ ändringar";
 "Artist" = "Artist";
 "Artist not found" = "Artist hittades inte";
 "Artists" = "Artister";
-"Ask AI (⌘K)" = "Fråga AI (⌘K)";
 "Ask anything about music..." = "Fråga vad som helst om musik…";
 "Audio" = "Ljud";
 "Audio engine failed to start: %@" = "Det gick inte att starta ljudmotorn: %@";
@@ -71,25 +65,21 @@
 "Chapter" = "Kapitel";
 "Chapters" = "Kapitel";
 "Charts" = "Topplistor";
-"Check for Updates" = "Sök efter uppdateringar";
 "Check for Updates..." = "Sök efter uppdateringar…";
 "Check Now" = "Sök nu";
 "Choose the preferred audio quality for YouTube Music playback" = "Välj önskad ljudkvalitet för uppspelning i YouTube Music";
 "Choose which buttons appear in the Now Playing widget in Control Center" = "Välj vilka knappar som visas i widgeten Spelas nu i Kontrollcenter";
 "Classical" = "Klassisk";
 "Clear" = "Rensa";
-"Clear AI Context" = "Rensa AI-kontext";
 "Clear Cache" = "Rensa cache";
 "Clear input" = "Rensa inmatning";
 "Clear Queue" = "Rensa kön";
 "Clear search" = "Rensa sökning";
 "Clear the entire queue and stop playback." = "Rensa hela kön och stoppa uppspelningen.";
 "Clearing..." = "Rensar…";
-"Clears the AI session state. Use this if responses seem off or stuck." = "Rensar AI-sessionens tillstånd. Använd detta om svaren verkar felaktiga eller har fastnat.";
 "Close" = "Stäng";
 "Close side panel" = "Stäng sidopanelen";
 "Closed captions" = "Textning";
-"Collection" = "Samling";
 "Command Bar" = "Kommandofält";
 "Comments" = "Kommentarer";
 "Community playlists" = "Spellistor från communityn";
@@ -103,15 +93,9 @@
 "Control playback with your keyboard" = "Styr uppspelningen med tangentbordet";
 "Controls appear when you move the pointer over the video and fade out while it plays." = "Reglagen visas när du flyttar pekaren över videon och tonas ut medan den spelas upp.";
 "Copy Link" = "Kopiera länk";
-"Could not create AI session" = "Kunde inte skapa AI-session";
 "Couldn't capture Specto's audio (status %d). Check Screen & System Audio Recording permission in System Settings." = "Det gick inte att fånga Spectos ljud (status %d). Kontrollera behörigheten för skärm- och systemljudinspelning i Systeminställningar.";
-"Couldn't configure the audio unit (%lld)." = "Kunde inte konfigurera ljudenheten (%lld).";
-"Couldn't create the audio unit." = "Kunde inte skapa ljudenheten.";
 "Couldn't create the equalizer audio device. Restarting Specto usually fixes this." = "Kunde inte skapa equalizerns ljudenhet. Om du startar om Specto brukar det lösa problemet.";
 "Couldn't install the audio I/O proc (%d)." = "Det gick inte att installera ljud-I/O-processen (%d).";
-"Couldn't install the audio render callback (%lld)." = "Kunde inte installera ljudrenderings-callback (%lld).";
-"Couldn't negotiate a compatible audio format with the output device." = "Kunde inte komma överens om ett kompatibelt ljudformat med utdataenheten.";
-"Couldn't route Specto's audio into the equalizer engine." = "Kunde inte dirigera Spectos ljud till equalizermotorn.";
 "Couldn't search for music" = "Kunde inte söka efter musik";
 "Create or save playlists on YouTube Music to see them here." = "Skapa eller spara spellistor i YouTube Music för att se dem här.";
 "Custom" = "Anpassad";
@@ -128,10 +112,6 @@
 "Disliked" = "Ogillad";
 "Dismiss" = "Stäng";
 "Done" = "Klar";
-"Double-tap to retry" = "Dubbelklicka för att försöka igen";
-"Double-tap to retry loading accounts" = "Dubbelklicka för att försöka läsa in konton igen";
-"Double-tap to switch accounts" = "Dubbelklicka för att byta konto";
-"Double-tap to switch to this account" = "Dubbelklicka för att byta till det här kontot";
 "Downloading" = "Laddar ned";
 "Drag to reorder" = "Dra för att ändra ordning";
 "E" = "E";
@@ -156,7 +136,6 @@
 "Explore" = "Utforska";
 "Extensions" = "Tillägg";
 "Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Specto." = "Tillägg läses in vid start via WebKits inbyggda tilläggs-API. Ändringar börjar gälla efter att Specto har startats om.";
-"Failed to load" = "Kunde inte läsa in";
 "Failed to load accounts" = "Kunde inte läsa in konton";
 "Failed to load accounts. Please try again." = "Kunde inte läsa in konton. Försök igen.";
 "Failed to switch account. Please try again." = "Kunde inte byta konto. Försök igen.";
@@ -197,13 +176,11 @@
 "I couldn't understand that request" = "Jag kunde inte förstå den begäran";
 "Image Cache" = "Bildcache";
 "In Library" = "I biblioteket";
-"In Sidebar" = "I sidofältet";
 "Insert a suggestion every" = "Infoga ett förslag var";
 "Installed Extensions" = "Installerade tillägg";
 "Intelligence" = "Intelligens";
 "Jazz" = "Jazz";
 "Jump to chapter: %@" = "Hoppa till kapitel: %@";
-"Specto can't access its own audio output. Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Specto kan inte komma åt sin egen ljudutgång. Öppna Systeminställningar → Integritet och säkerhet → Skärminspelning och systemljudinspelning, aktivera Specto och slå sedan på equalizern igen.";
 "Specto creates fresh AI sessions per request. Refresh the status if Apple Intelligence finishes downloading or becomes available while the app is open." = "Specto skapar nya AI-sessioner för varje förfrågan. Uppdatera statusen om Apple Intelligence laddas klart eller blir tillgängligt medan appen är öppen.";
 "Specto works without login for public browsing, search, and playback. Sign in to access personal music collections." = "Specto fungerar utan inloggning för offentlig bläddring, sökning och uppspelning. Logga in för att komma åt personliga musiksamlingar.";
 "Specto works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "Specto fungerar utan inloggning för offentlig YouTube-sökning, upptäckt och uppspelning. Logga in för att komma åt personliga videosamlingar.";
@@ -243,7 +220,6 @@
 "Loading charts..." = "Läser in topplistor…";
 "Loading discography..." = "Läser in diskografi...";
 "Loading explore content..." = "Läser in utforskningsinnehåll…";
-"Loading liked songs..." = "Läser in gillade låtar…";
 "Loading lyrics..." = "Läser in sångtext…";
 "Loading moods & genres..." = "Läser in stämningar och genrer…";
 "Loading more..." = "Läser in…";
@@ -285,7 +261,6 @@
 "No Content Available" = "Inget innehåll tillgängligt";
 "No Extensions Added" = "Inga tillägg har lagts till";
 "No history" = "Ingen historik";
-"No liked songs yet" = "Inga gillade låtar ännu";
 "No Lyrics Available" = "Ingen sångtext tillgänglig";
 "No Moods & Genres Available" = "Inga stämningar och genrer tillgängliga";
 "No Playlists" = "Inga spellistor";
@@ -320,7 +295,6 @@
 "On" = "På";
 "One" = "En";
 "Only WebKit-compatible extensions (with a valid **manifest.json**) are supported." = "Endast WebKit-kompatibla tillägg (med en giltig **manifest.json**) stöds.";
-"Open Command Bar (⌘K)" = "Öppna kommandofältet (⌘K)";
 "Open queue in side panel" = "Öppna kön i sidopanelen";
 "Open Settings" = "Öppna inställningar";
 "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Öppna Systeminställningar → Integritet och säkerhet → Skärminspelning och systemljudinspelning, aktivera Specto och slå sedan på equalizern igen.";
@@ -331,10 +305,8 @@
 "Permission needed" = "Behörighet krävs";
 "Piano" = "Piano";
 "Picture in Picture" = "Bild i bild";
-"Place the playback controls on the video instead of in the bar at the bottom of the window" = "Placera uppspelningsreglagen på videon i stället för i fältet längst ned i fönstret";
 "Play" = "Spela";
 "Play a song to view its lyrics here." = "Spela en låt för att se sångtexten här.";
-"Play All" = "Spela alla";
 "Play Latest" = "Spela senaste";
 "Play Next" = "Spela härnäst";
 "Play songs from a playlist or album to build your queue." = "Spela låtar från en spellista eller ett album för att bygga din kö.";
@@ -343,7 +315,6 @@
 "Playback Audio Quality" = "Ljudkvalitet vid uppspelning";
 "Playback position" = "Uppspelningsposition";
 "Played" = "Spelad";
-"Player Controls" = "Spelarreglage";
 "Playing" = "Spelas";
 "Playlist" = "Spellista";
 "Playlist not found" = "Spellistan hittades inte";
@@ -366,7 +337,6 @@
 "Profiles" = "Profiler";
 "Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "Knackar på Force Touch-styrplattan när ett reglage du drar når sitt slut eller när ett svep tillbaka går tillräckligt långt. Klick får ingen extra knackning.";
 "Queue" = "Kö";
-"Quick Access" = "Snabbåtkomst";
 "R&B" = "R&B";
 "Redo" = "Gör om";
 "Redo the last undone queue change." = "Gör om den senast ångrade köändringen.";
@@ -385,7 +355,6 @@
 "Remove from Library" = "Ta bort från biblioteket";
 "Remove from Playlist" = "Ta bort från spellista";
 "Remove from Queue" = "Ta bort från kön";
-"Remove from Sidebar" = "Ta bort från sidofältet";
 "Remove Like" = "Ta bort gilla-markering";
 "Repeat" = "Upprepa";
 "Repeat All" = "Upprepa alla";
@@ -398,7 +367,6 @@
 "Return to Specto" = "Återgå till Specto";
 "Rock" = "Rock";
 "Romanize Lyrics" = "Romanisera sångtext";
-"Save playlists and subscribe to podcasts on YouTube Music to see them here." = "Spara spellistor och prenumerera på poddar i YouTube Music för att se dem här.";
 "Save playlists, follow artists, and subscribe to podcasts on YouTube Music to see them here." = "Spara spellistor, följ artister och prenumerera på poddar i YouTube Music för att se dem här.";
 "Save albums on YouTube Music to see them here." = "Spara album i YouTube Music för att se dem här.";
 "Save shuffle and repeat settings across app restarts" = "Spara inställningar för blandning och upprepning mellan omstarter";
@@ -415,8 +383,6 @@
 "Search YouTube" = "Sök på YouTube";
 "Searching..." = "Söker…";
 "See all" = "Visa alla";
-"Select an item from the sidebar" = "Välj ett objekt i sidofältet";
-"Selected" = "Vald";
 "Share" = "Dela";
 "Shorts" = "Shorts";
 "Shorts from your feed appear here." = "Shorts från ditt flöde visas här.";
@@ -455,7 +421,6 @@
 "Song" = "Låt";
 "Songs" = "Låtar";
 "songs" = "låtar";
-"Songs you like will appear here" = "Låtar du gillar visas här";
 "Songs you play next will appear here." = "Låtar som du spelar härnäst visas här.";
 "Spoken Word" = "Tal";
 "Sports" = "Sport";
@@ -463,7 +428,6 @@
 "Storage" = "Lagring";
 "Style" = "Stil";
 "Subscribe" = "Prenumerera";
-"Subscribe %@" = "Prenumerera %@";
 "Subscribe to podcasts on YouTube Music to see them here." = "Prenumerera på poddar i YouTube Music för att se dem här.";
 "Subscribed" = "Prenumererar";
 "Subscription Error" = "Prenumerationsfel";
@@ -472,12 +436,10 @@
 "Suggested Removals" = "Föreslagna borttagningar";
 "Suggestions per insertion" = "Förslag per infogning";
 "Switch Account" = "Byt konto";
-"Switch back to your account" = "Växla tillbaka till ditt konto";
 "Switch to Mini Player" = "Växla till minispelare";
 "Switch to YouTube" = "Växla till YouTube";
 "Switch to YouTube Music" = "Växla till YouTube Music";
 "System Default" = "Systemstandard";
-"Tap to retry" = "Tryck för att försöka igen";
 "The command bar stays available even if Apple Intelligence is off, with AI enhancing only the richer interpretations and summaries." = "Kommandofältet förblir tillgängligt även om Apple Intelligence är avstängt, och AI förbättrar då bara fylligare tolkningar och sammanfattningar.";
 "The equalizer activates as soon as you press play." = "Equalizern aktiveras så snart du trycker på Spela.";
 "The equalizer activates as soon as you start playback." = "Equalizern aktiveras så snart du startar uppspelningen.";
@@ -541,15 +503,11 @@
 "What would you like to do?" = "Vad vill du göra?";
 "What's New in Specto" = "Nytt i Specto";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "När det är aktiverat kan Specto lägga till mer omfattande köanalys, AI-driven förfining av spellistor och förklaringar av sångtext.";
-"When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "När det är aktiverat kan du använda kommandon på naturligt språk, AI-driven förfining av spellistor och förklaringar av sångtext.";
-"Your Library" = "Ditt bibliotek";
 "Your library is empty" = "Ditt bibliotek är tomt";
 "YouTube" = "YouTube";
 "YouTube video" = "YouTube-video";
 
 // YouTube Ask Gemini
-"Ask Gemini" = "Fråga Gemini";
-"Ask about this video..." = "Fråga om den här videon…";
 "Ask anything about this video..." = "Fråga vad som helst om den här videon…";
 "Try asking:" = "Prova att fråga:";
 "Responses are generated by YouTube and may be inaccurate." = "Svaren genereras av YouTube och kan vara felaktiga.";
@@ -709,9 +667,6 @@
 "Post reply" = "Publicera svar";
 "You" = "Du";
 
-// YouTube page refresh
-"Refresh Page (⇧⌘R)" = "Uppdatera sidan (⇧⌘R)";
-
 // Player bar customization
 "Customize Player Bar…" = "Anpassa spelarfältet…";
 "Customize Player Bar" = "Anpassa spelarfältet";
@@ -746,7 +701,6 @@
 "Zoom In" = "Zooma in";
 "Zoom Out" = "Zooma ut";
 "Actual Size" = "Verklig storlek";
-"Zoom" = "Zoom";
 
 // Player bar blocks and watch page customization
 "Video Title" = "Videotitel";
@@ -775,13 +729,6 @@
 "Hide What the Player Bar Shows" = "Dölj det som spelarfältet visar";
 "For example, the Subscribe button leaves the page once it's on the player bar." = "Till exempel försvinner knappen Prenumerera från sidan när den finns i spelarfältet.";
 "On the player bar" = "I spelarfältet";
-
-// Grid zoom
-"Zoom Videos (⌘+ / ⌘−)" = "Zooma videor (⌘+ / ⌘−)";
-
-// Sidebar playlists
-"Show Playlists" = "Visa spellistor";
-"Hide Playlists" = "Dölj spellistor";
 
 // Playlist membership and removal
 "Removed from %@" = "Borttagen från %@";
@@ -916,7 +863,6 @@
 "Couldn’t reach LRCLib." = "Det gick inte att nå LRCLib.";
 "No lyrics found for “%@”." = "Ingen låttext hittades för ”%@”.";
 "Search Again…" = "Sök igen …";
-"Find Automatically" = "Sök automatiskt";
 "Lyrics Options" = "Alternativ för låttext";
 "Artist and song" = "Artist och låt";
 "Look up lyrics on LRCLib for every video you open." = "Sök efter låttext på LRCLib för varje video du öppnar.";
@@ -936,14 +882,6 @@
 "%lld queued" = "%lld i kö";
 "Queue: %lld queued" = "Kö: %lld";
 
-// Toolbar and player bar customization
-"Customize Toolbar and Player Bar…" = "Anpassa verktygsfältet och spelarfältet …";
-"Customize Toolbar and Player Bar" = "Anpassa verktygsfältet och spelarfältet";
-"Drag items into the toolbar or the player bar, or drag them out to remove them." = "Dra objekt till verktygsfältet eller spelarfältet, eller dra ut dem för att ta bort dem.";
-"Toolbar and Player Bar" = "Verktygsfält och spelarfält";
-"Toolbar" = "Verktygsfält";
-"Remove from Toolbar" = "Ta bort från verktygsfältet";
-
 // Settings organization
 "Integrations" = "Integrationer";
 "Find Lyrics Automatically" = "Sök efter låttexter automatiskt";
@@ -954,12 +892,7 @@
 "Video Settings" = "Videoinställningar";
 "Library and Sharing" = "Bibliotek och delning";
 "Panels and Windows" = "Paneler och fönster";
-"Toolbar Buttons" = "Knappar i verktygsfältet";
 "Spacing" = "Avstånd";
-"On the bar’s sides or in the toolbar" = "På fältets sidor eller i verktygsfältet";
-"Only in the toolbar" = "Endast i verktygsfältet";
-"Zoom Out (⌘−)" = "Zooma ut (⌘−)";
-"Zoom In (⌘+)" = "Zooma in (⌘+)";
 "Share…" = "Dela …";
 "AirPlay…" = "AirPlay …";
 "Show Queue" = "Visa kö";
@@ -967,26 +900,9 @@
 "Show Lines Later" = "Visa rader senare";
 "Lyrics Timing (click to reset)" = "Låttextens timing (klicka för att återställa)";
 "%@%@ s" = "%1$@%2$@ s";
-"Main" = "Huvud";
-"Customize Sidebar…" = "Anpassa sidofältet …";
-"Customize Sidebar" = "Anpassa sidofältet";
-"Drag items to change their order within each section." = "Dra objekt för att ändra ordningen inom varje avsnitt.";
-"Sidebar" = "Sidofält";
-"In the sidebar itself, hold ⌘ and drag an item to move it." = "I själva sidofältet håller du ned ⌘ och drar ett objekt för att flytta det.";
-"Customize Toolbar…" = "Anpassa verktygsfältet …";
-
-// Toolbar context menu
-"Icon and Text" = "Symbol och text";
-"Icon Only" = "Endast symbol";
 
 // Toolbar Back and Separator
 "Back" = "Bakåt";
-"Separator" = "Avgränsare";
-
-// Watch page: hide what the toolbar shows
-"Hide What the Toolbar Shows" = "Dölj det som verktygsfältet visar";
-"For example, the video's title leaves the page once its details are in the toolbar." = "Till exempel försvinner videons titel från sidan när detaljerna finns i verktygsfältet.";
-"In the toolbar" = "I verktygsfältet";
 
 // Tabs instead of a sidebar (ADR-0052)
 "Tabs" = "Flikar";
@@ -1246,3 +1162,19 @@
 "Enter Picture in Picture" = "Starta bild i bild";
 "Exit Picture in Picture" = "Avsluta bild i bild";
 "Playing in Picture in Picture" = "Spelas upp i bild i bild";
+
+// Downloads on iPhone and iPad
+"Downloads" = "Nedladdningar";
+"Download" = "Ladda ned";
+"Remove Download" = "Ta bort nedladdning";
+"Cancel Download" = "Avbryt nedladdning";
+"No Downloads" = "Inga nedladdningar";
+"Download a video from its page to watch it without a connection. Keep Specto open while it downloads." = "Ladda ned en video från dess sida för att titta utan anslutning. Håll Specto öppet medan den laddas ned.";
+"Waiting to download" = "Väntar på nedladdning";
+"Live videos can't be downloaded." = "Livevideor kan inte laddas ned.";
+"This video is protected and can't be downloaded." = "Den här videon är skyddad och kan inte laddas ned.";
+"The download stopped. Check the connection and try again." = "Nedladdningen avbröts. Kontrollera anslutningen och försök igen.";
+"There isn't enough free storage for this video." = "Det finns inte tillräckligt med ledigt utrymme för den här videon.";
+"YouTube didn't say how large this video is." = "YouTube uppgav inte hur stor den här videon är.";
+"Download Quality" = "Nedladdningskvalitet";
+"A downloaded video plays without a connection. Specto has to stay open while a video downloads." = "En nedladdad video spelas upp utan anslutning. Specto måste vara öppet medan en video laddas ned.";

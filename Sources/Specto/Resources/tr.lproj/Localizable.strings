@@ -9,7 +9,6 @@
 "A soft color glow drawn from the video plays behind the player. Applies to YouTube videos, not Music." = "Oynatıcının arkasında videodan alınan yumuşak bir renk parıltısı görünür. YouTube videoları için geçerlidir, Music için değil.";
 "About" = "Hakkında";
 "About Extensions" = "Uzantılar Hakkında";
-"Access your playlists and liked songs" = "Çalma listelerinize ve beğendiğiniz şarkılara erişin";
 "Account" = "Hesap";
 "Acoustic" = "Akustik";
 "Active" = "Etkin";
@@ -20,7 +19,6 @@
 "Add to Library" = "Kitaplığa Ekle";
 "Add to Playlist" = "Çalma listesine ekle";
 "Add to Queue" = "Sıraya Ekle";
-"Add to Sidebar" = "Kenar Çubuğuna Ekle";
 "Add to Watch Later" = "Daha Sonra İzle'ye ekle";
 "Added to Library" = "Kitaplığa Eklendi";
 "Adds a third 'smart' state to the shuffle button that interleaves recommended tracks into your queue" = "Karıştırma düğmesine, önerilen parçaları kuyruğunuza ekleyen üçüncü bir \"akıllı\" durum ekler";
@@ -31,9 +29,7 @@
 "Albums" = "Albümler";
 "All" = "Tümü";
 "All Episodes" = "Tüm Bölümler";
-"Ambient" = "Ambient";
 "Ambient Backdrop" = "Ambient arka plan";
-"Ambient backdrop style (developer)" = "Ambient arka plan stili (geliştirici)";
 "Ambient Color Backdrop" = "Ortam Renk Arka Planı";
 "An unknown error occurred" = "Bilinmeyen bir hata oluştu";
 "Analyzing playlist..." = "Çalma listesi analiz ediliyor...";
@@ -44,11 +40,9 @@
 "Apple Intelligence is downloading. This may take a few minutes." = "Apple Intelligence indiriliyor. Bu işlem birkaç dakika sürebilir.";
 "Apple Intelligence is not available" = "Apple Intelligence kullanılamıyor";
 "Apple Intelligence is ready to use" = "Apple Intelligence kullanıma hazır";
-"Apply Changes" = "Değişiklikleri Uygula";
 "Artist" = "Sanatçı";
 "Artist not found" = "Sanatçı bulunamadı";
 "Artists" = "Sanatçılar";
-"Ask AI (⌘K)" = "Yapay Zekaya Sor (⌘K)";
 "Ask anything about music..." = "Müzik hakkında istediğinizi sorun...";
 "Audio" = "Ses";
 "Audio engine failed to start: %@" = "Ses motoru başlatılamadı: %@";
@@ -71,25 +65,21 @@
 "Chapter" = "Bölüm";
 "Chapters" = "Bölümler";
 "Charts" = "Listeler";
-"Check for Updates" = "Güncellemeleri Denetle";
 "Check for Updates..." = "Güncellemeleri Denetle...";
 "Check Now" = "Şimdi Denetle";
 "Choose the preferred audio quality for YouTube Music playback" = "YouTube Music oynatımı için tercih edilen ses kalitesini seçin";
 "Choose which buttons appear in the Now Playing widget in Control Center" = "Kontrol Merkezi'ndeki Şu An Çalıyor widget'ında hangi düğmelerin görüneceğini seçin";
 "Classical" = "Klasik";
 "Clear" = "Temizle";
-"Clear AI Context" = "Yapay Zeka Bağlamını Temizle";
 "Clear Cache" = "Önbelleği Temizle";
 "Clear input" = "Girdiyi temizle";
 "Clear Queue" = "Kuyruğu temizle";
 "Clear search" = "Aramayı temizle";
 "Clear the entire queue and stop playback." = "Tüm kuyruğu temizleyin ve oynatmayı durdurun.";
 "Clearing..." = "Temizleniyor...";
-"Clears the AI session state. Use this if responses seem off or stuck." = "Yapay zeka oturum durumunu temizler. Yanıtlar garip görünüyorsa veya takılı kaldıysa bunu kullanın.";
 "Close" = "Kapat";
 "Close side panel" = "Yan paneli kapat";
 "Closed captions" = "Kapalı altyazılar";
-"Collection" = "Koleksiyon";
 "Command Bar" = "Komut Çubuğu";
 "Comments" = "Yorumlar";
 "Community playlists" = "Topluluk Çalma Listeleri";
@@ -103,15 +93,9 @@
 "Control playback with your keyboard" = "Oynatmayı klavyenizle denetleyin";
 "Controls appear when you move the pointer over the video and fade out while it plays." = "Kontroller, işaretçiyi videonun üzerinde hareket ettirdiğinizde görünür ve video oynatılırken kaybolur.";
 "Copy Link" = "Bağlantıyı Kopyala";
-"Could not create AI session" = "Yapay zeka oturumu oluşturulamadı";
 "Couldn't capture Specto's audio (status %d). Check Screen & System Audio Recording permission in System Settings." = "Specto'nun sesi yakalanamadı (durum %d). Sistem Ayarları'nda Ekran ve Sistem Sesi Kaydı iznini denetleyin.";
-"Couldn't configure the audio unit (%lld)." = "Ses birimi yapılandırılamadı (%lld).";
-"Couldn't create the audio unit." = "Ses birimi oluşturulamadı.";
 "Couldn't create the equalizer audio device. Restarting Specto usually fixes this." = "Ekolayzır ses cihazı oluşturulamadı. Specto'yu yeniden başlatmak genellikle bu sorunu çözer.";
 "Couldn't install the audio I/O proc (%d)." = "Ses G/Ç yordamı kurulamadı (%d).";
-"Couldn't install the audio render callback (%lld)." = "Ses oluşturma geri çağrısı kurulamadı (%lld).";
-"Couldn't negotiate a compatible audio format with the output device." = "Çıkış aygıtı ile uyumlu bir ses biçimi üzerinde anlaşılamadı.";
-"Couldn't route Specto's audio into the equalizer engine." = "Specto'nun sesi ekolayzır motoruna yönlendirilemedi.";
 "Couldn't search for music" = "Müzik aranamadı";
 "Create or save playlists on YouTube Music to see them here." = "Burada görmek için YouTube Music'te çalma listeleri oluşturun veya kaydedin.";
 "Custom" = "Özel";
@@ -128,10 +112,6 @@
 "Disliked" = "Olumsuz oy verildi";
 "Dismiss" = "Kapat";
 "Done" = "Bitti";
-"Double-tap to retry" = "Tekrar denemek için çift tıklayın";
-"Double-tap to retry loading accounts" = "Hesapları yeniden yüklemeyi denemek için çift dokunun";
-"Double-tap to switch accounts" = "Hesap değiştirmek için çift tıklayın";
-"Double-tap to switch to this account" = "Bu hesaba geçmek için çift dokunun";
 "Downloading" = "İndiriliyor";
 "Drag to reorder" = "Yeniden sıralamak için sürükleyin";
 "E" = "E";
@@ -156,7 +136,6 @@
 "Explore" = "Keşfet";
 "Extensions" = "Uzantılar";
 "Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Specto." = "Uzantılar açılışta yerel WebKit uzantı API'si üzerinden yüklenir. Değişiklikler Specto yeniden başlatıldıktan sonra geçerli olur.";
-"Failed to load" = "Yüklenemedi";
 "Failed to load accounts" = "Hesaplar yüklenemedi";
 "Failed to load accounts. Please try again." = "Hesaplar yüklenemedi. Lütfen tekrar deneyin.";
 "Failed to switch account. Please try again." = "Hesap değiştirilemedi. Lütfen tekrar deneyin.";
@@ -197,13 +176,11 @@
 "I couldn't understand that request" = "Bu isteği anlayamadım";
 "Image Cache" = "Görüntü Önbelleği";
 "In Library" = "Kitaplıkta";
-"In Sidebar" = "Kenar Çubuğunda";
 "Insert a suggestion every" = "Şu kadar şarkıda bir öneri ekle:";
 "Installed Extensions" = "Yüklü uzantılar";
 "Intelligence" = "Yapay Zeka";
 "Jazz" = "Caz";
 "Jump to chapter: %@" = "Bölüme atla: %@";
-"Specto can't access its own audio output. Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Specto kendi ses çıkışına erişemiyor. Sistem Ayarları → Gizlilik ve Güvenlik → Ekran ve Sistem Sesi Kaydı'nı açıp Specto'yu etkinleştirin, ardından ekolayzırı tekrar açın.";
 "Specto creates fresh AI sessions per request. Refresh the status if Apple Intelligence finishes downloading or becomes available while the app is open." = "Specto her istek için yeni bir yapay zeka oturumu oluşturur. Uygulama açıkken Apple Intelligence indirmesi tamamlanırsa veya kullanılabilir hale gelirse durumu yenileyin.";
 "Specto works without login for public browsing, search, and playback. Sign in to access personal music collections." = "Specto, herkese açık gezinme, arama ve oynatma için giriş yapmadan çalışır. Kişisel müzik koleksiyonlarına erişmek için giriş yapın.";
 "Specto works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "Specto, herkese açık YouTube araması, keşif ve oynatma için giriş yapmadan çalışır. Kişisel video koleksiyonlarına erişmek için giriş yapın.";
@@ -243,7 +220,6 @@
 "Loading charts..." = "Listeler yükleniyor...";
 "Loading discography..." = "Diskografi yükleniyor...";
 "Loading explore content..." = "Keşif içeriği yükleniyor...";
-"Loading liked songs..." = "Beğenilen şarkılar yükleniyor...";
 "Loading lyrics..." = "Şarkı sözleri yükleniyor...";
 "Loading moods & genres..." = "Ruh Halleri ve Türler yükleniyor...";
 "Loading more..." = "Daha fazlası yükleniyor...";
@@ -285,7 +261,6 @@
 "No Content Available" = "İçerik Yok";
 "No Extensions Added" = "Hiç uzantı eklenmedi";
 "No history" = "Geçmiş yok";
-"No liked songs yet" = "Henüz beğenilen şarkı yok";
 "No Lyrics Available" = "Şarkı Sözü Yok";
 "No Moods & Genres Available" = "Ruh Halleri ve Türler Yok";
 "No Playlists" = "Çalma listesi yok";
@@ -320,7 +295,6 @@
 "On" = "Açık";
 "One" = "Bir";
 "Only WebKit-compatible extensions (with a valid **manifest.json**) are supported." = "Yalnızca geçerli bir **manifest.json** dosyasına sahip WebKit uyumlu uzantılar desteklenir.";
-"Open Command Bar (⌘K)" = "Komut Çubuğu'nu Aç (⌘K)";
 "Open queue in side panel" = "Sırayı yan panelde aç";
 "Open Settings" = "Ayarları Aç";
 "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Sistem Ayarları → Gizlilik ve Güvenlik → Ekran ve Sistem Sesi Kaydı'nı açıp Specto'yu etkinleştirin, ardından ekolayzırı tekrar açın.";
@@ -331,10 +305,8 @@
 "Permission needed" = "İzin gerekli";
 "Piano" = "Piyano";
 "Picture in Picture" = "Resim İçinde Resim";
-"Place the playback controls on the video instead of in the bar at the bottom of the window" = "Oynatma kontrollerini pencerenin altındaki çubuk yerine videonun üzerine yerleştir";
 "Play" = "Çal";
 "Play a song to view its lyrics here." = "Şarkı sözlerini burada görmek için bir şarkı çalın.";
-"Play All" = "Tümünü Çal";
 "Play Latest" = "En Sonuncuyu Çal";
 "Play Next" = "Sonraki Olarak Çal";
 "Play songs from a playlist or album to build your queue." = "Sıranızı oluşturmak için bir çalma listesinden veya albümden şarkılar çalın.";
@@ -343,7 +315,6 @@
 "Playback Audio Quality" = "Oynatma Ses Kalitesi";
 "Playback position" = "Oynatma konumu";
 "Played" = "Oynatıldı";
-"Player Controls" = "Oynatıcı Kontrolleri";
 "Playing" = "Çalıyor";
 "Playlist" = "Çalma Listesi";
 "Playlist not found" = "Çalma listesi bulunamadı";
@@ -366,7 +337,6 @@
 "Profiles" = "Profiller";
 "Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "Sürüklediğiniz bir sürgü sona ulaştığında ya da geri kaydırma yeterince ilerlediğinde Force Touch izleme dörtgenine hafifçe vurur. Tıklamalara ek vuruş eklenmez.";
 "Queue" = "Sıra";
-"Quick Access" = "Hızlı Erişim";
 "R&B" = "R&B";
 "Redo" = "Yinele";
 "Redo the last undone queue change." = "Son geri alınan kuyruk değişikliğini yinele.";
@@ -385,7 +355,6 @@
 "Remove from Library" = "Kitaplıktan Kaldır";
 "Remove from Playlist" = "Çalma listesinden kaldır";
 "Remove from Queue" = "Sıradan Kaldır";
-"Remove from Sidebar" = "Kenar Çubuğundan Kaldır";
 "Remove Like" = "Beğeniyi kaldır";
 "Repeat" = "Tekrar";
 "Repeat All" = "Tümünü Tekrarla";
@@ -398,7 +367,6 @@
 "Return to Specto" = "Specto'ya dön";
 "Rock" = "Rock";
 "Romanize Lyrics" = "Şarkı Sözlerini Romanize Et";
-"Save playlists and subscribe to podcasts on YouTube Music to see them here." = "Burada görmek için YouTube Music'te çalma listeleri kaydedin ve podcastlere abone olun.";
 "Save playlists, follow artists, and subscribe to podcasts on YouTube Music to see them here." = "Burada görmek için YouTube Music'te çalma listeleri kaydedin, sanatçıları takip edin ve podcastlere abone olun.";
 "Save albums on YouTube Music to see them here." = "Burada görmek için YouTube Music'te albümleri kaydedin.";
 "Save shuffle and repeat settings across app restarts" = "Uygulama yeniden başlatıldığında karıştırma ve tekrar ayarlarını koru";
@@ -415,8 +383,6 @@
 "Search YouTube" = "YouTube'da ara";
 "Searching..." = "Aranıyor...";
 "See all" = "Tümünü Gör";
-"Select an item from the sidebar" = "Kenar çubuğundan bir öğe seçin";
-"Selected" = "Seçili";
 "Share" = "Paylaş";
 "Shorts" = "Shorts";
 "Shorts from your feed appear here." = "Akışınızdaki Shorts burada görünür.";
@@ -455,7 +421,6 @@
 "Song" = "Şarkı";
 "Songs" = "Şarkılar";
 "songs" = "şarkı";
-"Songs you like will appear here" = "Beğendiğiniz şarkılar burada görünecek";
 "Songs you play next will appear here." = "Sonraki çalacağınız şarkılar burada görünür.";
 "Spoken Word" = "Sözel";
 "Sports" = "Spor";
@@ -463,7 +428,6 @@
 "Storage" = "Depolama";
 "Style" = "Stil";
 "Subscribe" = "Abone Ol";
-"Subscribe %@" = "Abone Ol %@";
 "Subscribe to podcasts on YouTube Music to see them here." = "Burada görmek için YouTube Music'te podcastlere abone olun.";
 "Subscribed" = "Abone Olundu";
 "Subscription Error" = "Abonelik Hatası";
@@ -472,12 +436,10 @@
 "Suggested Removals" = "Önerilen Kaldırmalar";
 "Suggestions per insertion" = "Ekleme başına öneri";
 "Switch Account" = "Hesap Değiştir";
-"Switch back to your account" = "Hesabınıza geri dönün";
 "Switch to Mini Player" = "Mini oynatıcıya geç";
 "Switch to YouTube" = "YouTube'a geç";
 "Switch to YouTube Music" = "YouTube Music'e geç";
 "System Default" = "Sistem Varsayılanı";
-"Tap to retry" = "Tekrar denemek için tıklayın";
 "The command bar stays available even if Apple Intelligence is off, with AI enhancing only the richer interpretations and summaries." = "Apple Intelligence kapalı olsa bile Komut Çubuğu kullanılabilir kalır; yapay zeka yalnızca daha zengin yorumları ve özetleri geliştirir.";
 "The equalizer activates as soon as you press play." = "Oynatmaya bastığınız anda ekolayzır etkinleşir.";
 "The equalizer activates as soon as you start playback." = "Oynatmaya başladığınız anda ekolayzır etkinleşir.";
@@ -541,15 +503,11 @@
 "What would you like to do?" = "Ne yapmak istersiniz?";
 "What's New in Specto" = "Specto'daki Yenilikler";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "Etkinleştirildiğinde Specto; daha zengin kuyruk analizi, yapay zeka destekli çalma listesi iyileştirmesi ve şarkı sözü açıklamaları ekleyebilir.";
-"When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "Etkinleştirildiğinde doğal dil komutlarını, yapay zeka destekli çalma listesi iyileştirmeyi ve şarkı sözü açıklamalarını kullanabilirsiniz.";
-"Your Library" = "Kitaplığınız";
 "Your library is empty" = "Kitaplığınız boş";
 "YouTube" = "YouTube";
 "YouTube video" = "YouTube videosu";
 
 // YouTube Ask Gemini
-"Ask Gemini" = "Gemini'ye Sor";
-"Ask about this video..." = "Bu video hakkında sorun...";
 "Ask anything about this video..." = "Bu video hakkında istediğinizi sorun...";
 "Try asking:" = "Şunu sormayı deneyin:";
 "Responses are generated by YouTube and may be inaccurate." = "Yanıtlar YouTube tarafından oluşturulur ve hatalı olabilir.";
@@ -709,9 +667,6 @@
 "Post reply" = "Yanıtı gönder";
 "You" = "Siz";
 
-// YouTube page refresh
-"Refresh Page (⇧⌘R)" = "Sayfayı yenile (⇧⌘R)";
-
 // Player bar customization
 "Customize Player Bar…" = "Oynatıcı Çubuğunu Özelleştir…";
 "Customize Player Bar" = "Oynatıcı Çubuğunu Özelleştir";
@@ -746,7 +701,6 @@
 "Zoom In" = "Yakınlaştır";
 "Zoom Out" = "Uzaklaştır";
 "Actual Size" = "Gerçek Boyut";
-"Zoom" = "Yakınlaştırma";
 
 // Player bar blocks and watch page customization
 "Video Title" = "Video Başlığı";
@@ -775,13 +729,6 @@
 "Hide What the Player Bar Shows" = "Oynatıcı Çubuğunun Gösterdiklerini Gizle";
 "For example, the Subscribe button leaves the page once it's on the player bar." = "Örneğin, Abone Ol düğmesi oynatıcı çubuğuna eklendiğinde sayfadan kalkar.";
 "On the player bar" = "Oynatıcı çubuğunda";
-
-// Grid zoom
-"Zoom Videos (⌘+ / ⌘−)" = "Videoları yakınlaştır veya uzaklaştır (⌘+ / ⌘−)";
-
-// Sidebar playlists
-"Show Playlists" = "Çalma Listelerini Göster";
-"Hide Playlists" = "Çalma Listelerini Gizle";
 
 // Playlist membership and removal
 "Removed from %@" = "%@ listesinden kaldırıldı";
@@ -916,7 +863,6 @@
 "Couldn’t reach LRCLib." = "LRCLib’e ulaşılamadı.";
 "No lyrics found for “%@”." = "“%@” için şarkı sözü bulunamadı.";
 "Search Again…" = "Yeniden Ara…";
-"Find Automatically" = "Otomatik Olarak Bul";
 "Lyrics Options" = "Şarkı Sözü Seçenekleri";
 "Artist and song" = "Sanatçı ve şarkı";
 "Look up lyrics on LRCLib for every video you open." = "Açtığınız her video için LRCLib’de şarkı sözü arar.";
@@ -936,14 +882,6 @@
 "%lld queued" = "Sırada %lld";
 "Queue: %lld queued" = "Sıra: %lld";
 
-// Toolbar and player bar customization
-"Customize Toolbar and Player Bar…" = "Araç Çubuğunu ve Oynatıcı Çubuğunu Özelleştir…";
-"Customize Toolbar and Player Bar" = "Araç Çubuğunu ve Oynatıcı Çubuğunu Özelleştir";
-"Drag items into the toolbar or the player bar, or drag them out to remove them." = "Öğeleri araç çubuğuna veya oynatıcı çubuğuna sürükleyin ya da kaldırmak için dışarı sürükleyin.";
-"Toolbar and Player Bar" = "Araç ve Oynatıcı Çubuğu";
-"Toolbar" = "Araç Çubuğu";
-"Remove from Toolbar" = "Araç Çubuğundan Kaldır";
-
 // Settings organization
 "Integrations" = "Entegrasyonlar";
 "Find Lyrics Automatically" = "Şarkı Sözlerini Otomatik Bul";
@@ -954,12 +892,7 @@
 "Video Settings" = "Video Ayarları";
 "Library and Sharing" = "Arşiv ve Paylaşma";
 "Panels and Windows" = "Paneller ve Pencereler";
-"Toolbar Buttons" = "Araç Çubuğu Düğmeleri";
 "Spacing" = "Boşluk";
-"On the bar’s sides or in the toolbar" = "Çubuğun yanlarında veya araç çubuğunda";
-"Only in the toolbar" = "Yalnızca araç çubuğunda";
-"Zoom Out (⌘−)" = "Uzaklaştır (⌘−)";
-"Zoom In (⌘+)" = "Yakınlaştır (⌘+)";
 "Share…" = "Paylaş…";
 "AirPlay…" = "AirPlay…";
 "Show Queue" = "Sırayı Göster";
@@ -967,26 +900,9 @@
 "Show Lines Later" = "Satırları Daha Geç Göster";
 "Lyrics Timing (click to reset)" = "Şarkı Sözü Zamanlaması (sıfırlamak için tıklayın)";
 "%@%@ s" = "%1$@%2$@ sn";
-"Main" = "Ana";
-"Customize Sidebar…" = "Kenar Çubuğunu Özelleştir…";
-"Customize Sidebar" = "Kenar Çubuğunu Özelleştir";
-"Drag items to change their order within each section." = "Her bölümdeki sırayı değiştirmek için öğeleri sürükleyin.";
-"Sidebar" = "Kenar Çubuğu";
-"In the sidebar itself, hold ⌘ and drag an item to move it." = "Kenar çubuğunun kendisinde ⌘ tuşunu basılı tutup bir öğeyi sürükleyerek taşıyın.";
-"Customize Toolbar…" = "Araç Çubuğunu Özelleştir…";
-
-// Toolbar context menu
-"Icon and Text" = "Simge ve Metin";
-"Icon Only" = "Yalnızca Simge";
 
 // Toolbar Back and Separator
 "Back" = "Geri";
-"Separator" = "Ayırıcı";
-
-// Watch page: hide what the toolbar shows
-"Hide What the Toolbar Shows" = "Araç Çubuğunun Gösterdiklerini Gizle";
-"For example, the video's title leaves the page once its details are in the toolbar." = "Örneğin, video başlığı ayrıntılar araç çubuğuna eklendiğinde sayfadan kalkar.";
-"In the toolbar" = "Araç çubuğunda";
 
 // Tabs instead of a sidebar (ADR-0052)
 "Tabs" = "Sekmeler";
@@ -1246,3 +1162,19 @@
 "Enter Picture in Picture" = "Resim İçinde Resim’i Başlat";
 "Exit Picture in Picture" = "Resim İçinde Resim’den Çık";
 "Playing in Picture in Picture" = "Resim İçinde Resim’de oynatılıyor";
+
+// Downloads on iPhone and iPad
+"Downloads" = "İndirilenler";
+"Download" = "İndir";
+"Remove Download" = "İndirileni Kaldır";
+"Cancel Download" = "İndirmeyi İptal Et";
+"No Downloads" = "İndirilen Yok";
+"Download a video from its page to watch it without a connection. Keep Specto open while it downloads." = "Bağlantı olmadan izlemek için bir videoyu sayfasından indirin. İndirme sürerken Specto’yu açık tutun.";
+"Waiting to download" = "İndirilmeyi bekliyor";
+"Live videos can't be downloaded." = "Canlı videolar indirilemez.";
+"This video is protected and can't be downloaded." = "Bu video korumalı olduğundan indirilemez.";
+"The download stopped. Check the connection and try again." = "İndirme durdu. Bağlantıyı kontrol edip yeniden deneyin.";
+"There isn't enough free storage for this video." = "Bu video için yeterli boş alan yok.";
+"YouTube didn't say how large this video is." = "YouTube bu videonun boyutunu bildirmedi.";
+"Download Quality" = "İndirme Kalitesi";
+"A downloaded video plays without a connection. Specto has to stay open while a video downloads." = "İndirilen bir video bağlantı olmadan oynatılır. Bir video indirilirken Specto’nun açık kalması gerekir.";

@@ -9,7 +9,6 @@
 "A soft color glow drawn from the video plays behind the player. Applies to YouTube videos, not Music." = "Toont achter de speler een zachte kleurglans uit de video. Geldt voor YouTube-video's, niet voor Music.";
 "About" = "Info";
 "About Extensions" = "Over extensies";
-"Access your playlists and liked songs" = "Krijg toegang tot je afspeellijsten en leuk gevonden nummers";
 "Account" = "Account";
 "Acoustic" = "Akoestisch";
 "Active" = "Actief";
@@ -20,7 +19,6 @@
 "Add to Library" = "Voeg toe aan bibliotheek";
 "Add to Playlist" = "Toevoegen aan afspeellijst";
 "Add to Queue" = "Voeg toe aan wachtrij";
-"Add to Sidebar" = "Voeg toe aan zijbalk";
 "Add to Watch Later" = "Toevoegen aan Later bekijken";
 "Added to Library" = "Toegevoegd aan bibliotheek";
 "Adds a third 'smart' state to the shuffle button that interleaves recommended tracks into your queue" = "Voegt een derde 'slimme' stand toe aan de shuffleknop die aanbevolen nummers tussen je wachtrij plaatst";
@@ -31,9 +29,7 @@
 "Albums" = "Albums";
 "All" = "Alle";
 "All Episodes" = "Alle afleveringen";
-"Ambient" = "Ambient";
 "Ambient Backdrop" = "Ambient-achtergrond";
-"Ambient backdrop style (developer)" = "Stijl van ambient-achtergrond (ontwikkelaar)";
 "Ambient Color Backdrop" = "Omgevingskleurachtergrond";
 "An unknown error occurred" = "Er is een onbekende fout opgetreden";
 "Analyzing playlist..." = "Afspeellijst wordt geanalyseerd…";
@@ -44,11 +40,9 @@
 "Apple Intelligence is downloading. This may take a few minutes." = "Apple Intelligence wordt gedownload. Dit kan enkele minuten duren.";
 "Apple Intelligence is not available" = "Apple Intelligence is niet beschikbaar";
 "Apple Intelligence is ready to use" = "Apple Intelligence is klaar voor gebruik";
-"Apply Changes" = "Wijzigingen toepassen";
 "Artist" = "Artiest";
 "Artist not found" = "Artiest niet gevonden";
 "Artists" = "Artiesten";
-"Ask AI (⌘K)" = "Vraag AI (⌘K)";
 "Ask anything about music..." = "Vraag alles over muziek…";
 "Audio" = "Audio";
 "Audio engine failed to start: %@" = "Audiomotor kon niet starten: %@";
@@ -71,25 +65,21 @@
 "Chapter" = "Hoofdstuk";
 "Chapters" = "Hoofdstukken";
 "Charts" = "Hitlijsten";
-"Check for Updates" = "Zoek naar updates";
 "Check for Updates..." = "Controleer op updates…";
 "Check Now" = "Nu controleren";
 "Choose the preferred audio quality for YouTube Music playback" = "Kies de gewenste audiokwaliteit voor het afspelen van YouTube Music";
 "Choose which buttons appear in the Now Playing widget in Control Center" = "Kies welke knoppen in de widget Speelt nu in Bedieningspaneel verschijnen";
 "Classical" = "Klassiek";
 "Clear" = "Wis";
-"Clear AI Context" = "Wis AI-context";
 "Clear Cache" = "Wis cache";
 "Clear input" = "Wis invoer";
 "Clear Queue" = "Wachtrij wissen";
 "Clear search" = "Wis zoekopdracht";
 "Clear the entire queue and stop playback." = "Wis de hele wachtrij en stop de weergave.";
 "Clearing..." = "Wordt gewist…";
-"Clears the AI session state. Use this if responses seem off or stuck." = "Wist de status van de AI-sessie. Gebruik dit als reacties vreemd lijken of vastzitten.";
 "Close" = "Sluit";
 "Close side panel" = "Sluit zijpaneel";
 "Closed captions" = "Ondertiteling";
-"Collection" = "Verzameling";
 "Command Bar" = "Opdrachtenbalk";
 "Comments" = "Reacties";
 "Community playlists" = "Community-afspeellijsten";
@@ -103,15 +93,9 @@
 "Control playback with your keyboard" = "Bedien het afspelen met je toetsenbord";
 "Controls appear when you move the pointer over the video and fade out while it plays." = "De bediening verschijnt wanneer je de aanwijzer over de video beweegt en vervaagt tijdens het afspelen.";
 "Copy Link" = "Link kopiëren";
-"Could not create AI session" = "Kon geen AI-sessie maken";
 "Couldn't capture Specto's audio (status %d). Check Screen & System Audio Recording permission in System Settings." = "Kon het audio van Specto niet vastleggen (status %d). Controleer de toestemming voor Scherm- en systeemaudio-opname in Systeeminstellingen.";
-"Couldn't configure the audio unit (%lld)." = "Kon de audio-eenheid niet configureren (%lld).";
-"Couldn't create the audio unit." = "Kon de audio-eenheid niet aanmaken.";
 "Couldn't create the equalizer audio device. Restarting Specto usually fixes this." = "Kon het audioapparaat van de equalizer niet aanmaken. Specto opnieuw starten lost dit meestal op.";
 "Couldn't install the audio I/O proc (%d)." = "Kon de audio-I/O-proc niet installeren (%d).";
-"Couldn't install the audio render callback (%lld)." = "Kon de audio-render-callback (%lld) niet installeren.";
-"Couldn't negotiate a compatible audio format with the output device." = "Kon geen compatibele audio-indeling met het uitvoerapparaat afspreken.";
-"Couldn't route Specto's audio into the equalizer engine." = "Kon de audio van Specto niet naar de equalizer-engine leiden.";
 "Couldn't search for music" = "Kon niet naar muziek zoeken";
 "Create or save playlists on YouTube Music to see them here." = "Maak of bewaar afspeellijsten op YouTube Music om ze hier te zien.";
 "Custom" = "Aangepast";
@@ -128,10 +112,6 @@
 "Disliked" = "Niet leuk gevonden";
 "Dismiss" = "Sluit";
 "Done" = "Gereed";
-"Double-tap to retry" = "Dubbelklik om het opnieuw te proberen";
-"Double-tap to retry loading accounts" = "Dubbelklik om het laden van accounts opnieuw te proberen";
-"Double-tap to switch accounts" = "Dubbelklik om van account te wisselen";
-"Double-tap to switch to this account" = "Dubbelklik om naar dit account te wisselen";
 "Downloading" = "Downloaden";
 "Drag to reorder" = "Sleep om opnieuw te ordenen";
 "E" = "E";
@@ -156,7 +136,6 @@
 "Explore" = "Verkennen";
 "Extensions" = "Extensies";
 "Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Specto." = "Extensies worden bij het opstarten geladen via de native WebKit-extensie-API. Wijzigingen worden van kracht nadat Specto opnieuw is gestart.";
-"Failed to load" = "Laden mislukt";
 "Failed to load accounts" = "Accounts laden mislukt";
 "Failed to load accounts. Please try again." = "Accounts laden mislukt. Probeer het opnieuw.";
 "Failed to switch account. Please try again." = "Wisselen van account mislukt. Probeer het opnieuw.";
@@ -197,13 +176,11 @@
 "I couldn't understand that request" = "Ik kon dat verzoek niet begrijpen";
 "Image Cache" = "Afbeeldingscache";
 "In Library" = "In bibliotheek";
-"In Sidebar" = "In zijbalk";
 "Insert a suggestion every" = "Voeg elke";
 "Installed Extensions" = "Geïnstalleerde extensies";
 "Intelligence" = "Intelligentie";
 "Jazz" = "Jazz";
 "Jump to chapter: %@" = "Ga naar hoofdstuk: %@";
-"Specto can't access its own audio output. Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Specto heeft geen toegang tot de eigen audio-uitvoer. Open Systeeminstellingen → Privacy en beveiliging → Scherm- en systeemaudio-opname, schakel Specto in en zet daarna de equalizer opnieuw aan.";
 "Specto creates fresh AI sessions per request. Refresh the status if Apple Intelligence finishes downloading or becomes available while the app is open." = "Specto maakt voor elk verzoek een nieuwe AI-sessie aan. Vernieuw de status als Apple Intelligence klaar is met downloaden of beschikbaar wordt terwijl de app geopend is.";
 "Specto works without login for public browsing, search, and playback. Sign in to access personal music collections." = "Specto werkt zonder inloggen voor openbaar bladeren, zoeken en afspelen. Log in voor toegang tot persoonlijke muziekcollecties.";
 "Specto works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "Specto werkt zonder inloggen voor openbare YouTube-zoekopdrachten, ontdekking en weergave. Log in voor toegang tot persoonlijke videocollecties.";
@@ -243,7 +220,6 @@
 "Loading charts..." = "Hitlijsten worden geladen…";
 "Loading discography..." = "Discografie laden...";
 "Loading explore content..." = "Verkenningsinhoud wordt geladen…";
-"Loading liked songs..." = "Leuk gevonden nummers worden geladen…";
 "Loading lyrics..." = "Songteksten worden geladen…";
 "Loading moods & genres..." = "Sferen en genres worden geladen…";
 "Loading more..." = "Meer laden…";
@@ -285,7 +261,6 @@
 "No Content Available" = "Geen inhoud beschikbaar";
 "No Extensions Added" = "Geen extensies toegevoegd";
 "No history" = "Geen geschiedenis";
-"No liked songs yet" = "Nog geen leuk gevonden nummers";
 "No Lyrics Available" = "Geen songteksten beschikbaar";
 "No Moods & Genres Available" = "Geen sferen en genres beschikbaar";
 "No Playlists" = "Geen afspeellijsten";
@@ -320,7 +295,6 @@
 "On" = "Aan";
 "One" = "Eén";
 "Only WebKit-compatible extensions (with a valid **manifest.json**) are supported." = "Alleen WebKit-compatibele extensies (met een geldige **manifest.json**) worden ondersteund.";
-"Open Command Bar (⌘K)" = "Opdrachtbalk openen (⌘K)";
 "Open queue in side panel" = "Open wachtrij in zijpaneel";
 "Open Settings" = "Open instellingen";
 "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Open Systeeminstellingen → Privacy en beveiliging → Scherm- en systeemaudio-opname, schakel Specto in en zet daarna de equalizer opnieuw aan.";
@@ -331,10 +305,8 @@
 "Permission needed" = "Toestemming vereist";
 "Piano" = "Piano";
 "Picture in Picture" = "Picture in Picture";
-"Place the playback controls on the video instead of in the bar at the bottom of the window" = "De afspeelbediening op de video plaatsen in plaats van in de balk onder in het venster";
 "Play" = "Speel af";
 "Play a song to view its lyrics here." = "Speel een nummer af om hier de songtekst te bekijken.";
-"Play All" = "Alles afspelen";
 "Play Latest" = "Speel nieuwste af";
 "Play Next" = "Speel hierna af";
 "Play songs from a playlist or album to build your queue." = "Speel nummers uit een afspeellijst of album af om je wachtrij op te bouwen.";
@@ -343,7 +315,6 @@
 "Playback Audio Quality" = "Audiokwaliteit bij afspelen";
 "Playback position" = "Afspeelpositie";
 "Played" = "Afgespeeld";
-"Player Controls" = "Spelerbediening";
 "Playing" = "Speelt af";
 "Playlist" = "Afspeellijst";
 "Playlist not found" = "Afspeellijst niet gevonden";
@@ -366,7 +337,6 @@
 "Profiles" = "Profielen";
 "Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "Tikt op het Force Touch-trackpad als een schuifregelaar die je sleept het einde bereikt of als een veeg terug ver genoeg gaat. Klikken krijgen geen extra tik.";
 "Queue" = "Wachtrij";
-"Quick Access" = "Snelle toegang";
 "R&B" = "R&B";
 "Redo" = "Opnieuw";
 "Redo the last undone queue change." = "Voer de laatst ongedaan gemaakte wijziging in de wachtrij opnieuw uit.";
@@ -385,7 +355,6 @@
 "Remove from Library" = "Uit bibliotheek verwijderen";
 "Remove from Playlist" = "Uit afspeellijst verwijderen";
 "Remove from Queue" = "Verwijder uit wachtrij";
-"Remove from Sidebar" = "Verwijder uit zijbalk";
 "Remove Like" = "Vind ik leuk verwijderen";
 "Repeat" = "Herhaal";
 "Repeat All" = "Herhaal alles";
@@ -398,7 +367,6 @@
 "Return to Specto" = "Terug naar Specto";
 "Rock" = "Rock";
 "Romanize Lyrics" = "Songteksten romaniseren";
-"Save playlists and subscribe to podcasts on YouTube Music to see them here." = "Bewaar afspeellijsten en abonneer je op podcasts op YouTube Music om ze hier te zien.";
 "Save playlists, follow artists, and subscribe to podcasts on YouTube Music to see them here." = "Bewaar afspeellijsten, volg artiesten en abonneer je op podcasts op YouTube Music om ze hier te zien.";
 "Save albums on YouTube Music to see them here." = "Bewaar albums op YouTube Music om ze hier te zien.";
 "Save shuffle and repeat settings across app restarts" = "Bewaar shuffle- en herhaalinstellingen tussen appstarts";
@@ -415,8 +383,6 @@
 "Search YouTube" = "YouTube doorzoeken";
 "Searching..." = "Zoeken…";
 "See all" = "Toon alles";
-"Select an item from the sidebar" = "Selecteer een item in de navigatiekolom";
-"Selected" = "Geselecteerd";
 "Share" = "Deel";
 "Shorts" = "Shorts";
 "Shorts from your feed appear here." = "Shorts uit je feed verschijnen hier.";
@@ -455,7 +421,6 @@
 "Song" = "Nummer";
 "Songs" = "Nummers";
 "songs" = "nummers";
-"Songs you like will appear here" = "Nummers die je leuk vindt verschijnen hier";
 "Songs you play next will appear here." = "Nummers die je hierna afspeelt verschijnen hier.";
 "Spoken Word" = "Gesproken woord";
 "Sports" = "Sport";
@@ -463,7 +428,6 @@
 "Storage" = "Opslag";
 "Style" = "Stijl";
 "Subscribe" = "Abonneren";
-"Subscribe %@" = "Abonneren op %@";
 "Subscribe to podcasts on YouTube Music to see them here." = "Abonneer je op podcasts op YouTube Music om ze hier te zien.";
 "Subscribed" = "Geabonneerd";
 "Subscription Error" = "Abonnementsfout";
@@ -472,12 +436,10 @@
 "Suggested Removals" = "Voorgestelde verwijderingen";
 "Suggestions per insertion" = "Suggesties per invoeging";
 "Switch Account" = "Wissel account";
-"Switch back to your account" = "Terugschakelen naar je account";
 "Switch to Mini Player" = "Overschakelen naar minispeler";
 "Switch to YouTube" = "Overschakelen naar YouTube";
 "Switch to YouTube Music" = "Overschakelen naar YouTube Music";
 "System Default" = "Systeemstandaard";
-"Tap to retry" = "Klik om het opnieuw te proberen";
 "The command bar stays available even if Apple Intelligence is off, with AI enhancing only the richer interpretations and summaries." = "De opdrachtbalk blijft beschikbaar, zelfs als Apple Intelligence uit staat; AI verbetert dan alleen rijkere interpretaties en samenvattingen.";
 "The equalizer activates as soon as you press play." = "De equalizer wordt geactiveerd zodra je op Afspelen drukt.";
 "The equalizer activates as soon as you start playback." = "De equalizer wordt geactiveerd zodra je met afspelen begint.";
@@ -541,15 +503,11 @@
 "What would you like to do?" = "Wat wil je doen?";
 "What's New in Specto" = "Nieuw in Specto";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "Wanneer dit is ingeschakeld, kan Specto uitgebreidere wachtrijanalyse, AI-gestuurde verfijning van afspeellijsten en uitleg van songteksten toevoegen.";
-"When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "Wanneer dit is ingeschakeld, kun je opdrachten in natuurlijke taal, AI-gestuurde verfijning van afspeellijsten en uitleg van songteksten gebruiken.";
-"Your Library" = "Jouw bibliotheek";
 "Your library is empty" = "Je bibliotheek is leeg";
 "YouTube" = "YouTube";
 "YouTube video" = "YouTube-video";
 
 // YouTube Ask Gemini
-"Ask Gemini" = "Vraag Gemini";
-"Ask about this video..." = "Vraag iets over deze video…";
 "Ask anything about this video..." = "Vraag alles over deze video…";
 "Try asking:" = "Probeer eens te vragen:";
 "Responses are generated by YouTube and may be inaccurate." = "Antwoorden worden gegenereerd door YouTube en kunnen onnauwkeurig zijn.";
@@ -709,9 +667,6 @@
 "Post reply" = "Antwoord plaatsen";
 "You" = "Jij";
 
-// YouTube page refresh
-"Refresh Page (⇧⌘R)" = "Pagina vernieuwen (⇧⌘R)";
-
 // Player bar customization
 "Customize Player Bar…" = "Spelerbalk aanpassen…";
 "Customize Player Bar" = "Spelerbalk aanpassen";
@@ -746,7 +701,6 @@
 "Zoom In" = "Zoom in";
 "Zoom Out" = "Zoom uit";
 "Actual Size" = "Ware grootte";
-"Zoom" = "Zoom";
 
 // Player bar blocks and watch page customization
 "Video Title" = "Videotitel";
@@ -775,13 +729,6 @@
 "Hide What the Player Bar Shows" = "Verberg wat de spelerbalk toont";
 "For example, the Subscribe button leaves the page once it's on the player bar." = "Zo verdwijnt de knop Abonneren van de pagina zodra hij in de spelerbalk staat.";
 "On the player bar" = "In de spelerbalk";
-
-// Grid zoom
-"Zoom Videos (⌘+ / ⌘−)" = "Zoom video’s (⌘+ / ⌘−)";
-
-// Sidebar playlists
-"Show Playlists" = "Afspeellijsten tonen";
-"Hide Playlists" = "Afspeellijsten verbergen";
 
 // Playlist membership and removal
 "Removed from %@" = "Verwijderd uit %@";
@@ -916,7 +863,6 @@
 "Couldn’t reach LRCLib." = "Kan LRCLib niet bereiken.";
 "No lyrics found for “%@”." = "Geen songtekst gevonden voor ‘%@’.";
 "Search Again…" = "Opnieuw zoeken…";
-"Find Automatically" = "Automatisch zoeken";
 "Lyrics Options" = "Songtekstopties";
 "Artist and song" = "Artiest en nummer";
 "Look up lyrics on LRCLib for every video you open." = "Zoek voor elke video die je opent de songtekst op LRCLib.";
@@ -936,14 +882,6 @@
 "%lld queued" = "%lld in wachtrij";
 "Queue: %lld queued" = "Wachtrij: %lld";
 
-// Toolbar and player bar customization
-"Customize Toolbar and Player Bar…" = "Knoppenbalk en spelerbalk aanpassen…";
-"Customize Toolbar and Player Bar" = "Knoppenbalk en spelerbalk aanpassen";
-"Drag items into the toolbar or the player bar, or drag them out to remove them." = "Sleep onderdelen naar de knoppenbalk of de spelerbalk, of sleep ze eruit om ze te verwijderen.";
-"Toolbar and Player Bar" = "Knoppenbalk en spelerbalk";
-"Toolbar" = "Knoppenbalk";
-"Remove from Toolbar" = "Verwijder uit knoppenbalk";
-
 // Settings organization
 "Integrations" = "Integraties";
 "Find Lyrics Automatically" = "Songteksten automatisch zoeken";
@@ -954,12 +892,7 @@
 "Video Settings" = "Video-instellingen";
 "Library and Sharing" = "Bibliotheek en delen";
 "Panels and Windows" = "Panelen en vensters";
-"Toolbar Buttons" = "Knoppen van de knoppenbalk";
 "Spacing" = "Tussenruimte";
-"On the bar’s sides or in the toolbar" = "Aan de zijkanten van de balk of in de knoppenbalk";
-"Only in the toolbar" = "Alleen in de knoppenbalk";
-"Zoom Out (⌘−)" = "Zoom uit (⌘−)";
-"Zoom In (⌘+)" = "Zoom in (⌘+)";
 "Share…" = "Deel…";
 "AirPlay…" = "AirPlay…";
 "Show Queue" = "Toon wachtrij";
@@ -967,26 +900,9 @@
 "Show Lines Later" = "Regels later tonen";
 "Lyrics Timing (click to reset)" = "Timing van songtekst (klik om terug te zetten)";
 "%@%@ s" = "%1$@%2$@ s";
-"Main" = "Hoofd";
-"Customize Sidebar…" = "Navigatiekolom aanpassen…";
-"Customize Sidebar" = "Navigatiekolom aanpassen";
-"Drag items to change their order within each section." = "Sleep onderdelen om hun volgorde in elk gedeelte te wijzigen.";
-"Sidebar" = "Navigatiekolom";
-"In the sidebar itself, hold ⌘ and drag an item to move it." = "Houd in de navigatiekolom zelf ⌘ ingedrukt en sleep een onderdeel om het te verplaatsen.";
-"Customize Toolbar…" = "Pas knoppenbalk aan…";
-
-// Toolbar context menu
-"Icon and Text" = "Symbool en tekst";
-"Icon Only" = "Alleen symbool";
 
 // Toolbar Back and Separator
 "Back" = "Vorige";
-"Separator" = "Scheiding";
-
-// Watch page: hide what the toolbar shows
-"Hide What the Toolbar Shows" = "Verberg wat de knoppenbalk toont";
-"For example, the video's title leaves the page once its details are in the toolbar." = "Zo verdwijnt de videotitel van de pagina zodra de details in de knoppenbalk staan.";
-"In the toolbar" = "In de knoppenbalk";
 
 // Tabs instead of a sidebar (ADR-0052)
 "Tabs" = "Tabbladen";
@@ -1246,3 +1162,19 @@
 "Enter Picture in Picture" = "Start Picture in Picture";
 "Exit Picture in Picture" = "Stop Picture in Picture";
 "Playing in Picture in Picture" = "Speelt af in Picture in Picture";
+
+// Downloads on iPhone and iPad
+"Downloads" = "Downloads";
+"Download" = "Downloaden";
+"Remove Download" = "Download verwijderen";
+"Cancel Download" = "Download annuleren";
+"No Downloads" = "Geen downloads";
+"Download a video from its page to watch it without a connection. Keep Specto open while it downloads." = "Download een video vanaf de pagina van die video om hem zonder verbinding te bekijken. Houd Specto geopend tijdens het downloaden.";
+"Waiting to download" = "Wacht op downloaden";
+"Live videos can't be downloaded." = "Livevideo’s kunnen niet worden gedownload.";
+"This video is protected and can't be downloaded." = "Deze video is beveiligd en kan niet worden gedownload.";
+"The download stopped. Check the connection and try again." = "De download is gestopt. Controleer de verbinding en probeer het opnieuw.";
+"There isn't enough free storage for this video." = "Er is niet genoeg vrije opslagruimte voor deze video.";
+"YouTube didn't say how large this video is." = "YouTube heeft niet aangegeven hoe groot deze video is.";
+"Download Quality" = "Downloadkwaliteit";
+"A downloaded video plays without a connection. Specto has to stay open while a video downloads." = "Een gedownloade video speelt zonder verbinding af. Specto moet geopend blijven terwijl een video wordt gedownload.";

@@ -9,7 +9,6 @@
 "A soft color glow drawn from the video plays behind the player. Applies to YouTube videos, not Music." = "비디오에서 가져온 부드러운 색상 빛이 플레이어 뒤에 표시됩니다. YouTube 동영상에만 적용되며 Music에는 적용되지 않습니다.";
 "About" = "정보";
 "About Extensions" = "확장 프로그램 정보";
-"Access your playlists and liked songs" = "재생목록과 좋아요 표시한 노래에 액세스하세요";
 "Account" = "계정";
 "Acoustic" = "어쿠스틱";
 "Active" = "동작 중";
@@ -20,7 +19,6 @@
 "Add to Library" = "보관함에 추가";
 "Add to Playlist" = "재생목록에 추가";
 "Add to Queue" = "대기열에 추가";
-"Add to Sidebar" = "사이드바에 추가";
 "Add to Watch Later" = "나중에 볼 동영상에 추가";
 "Added to Library" = "보관함에 추가됨";
 "Adds a third 'smart' state to the shuffle button that interleaves recommended tracks into your queue" = "셔플 버튼에 추천 트랙을 대기열에 끼워 넣는 세 번째 '스마트' 상태를 추가합니다";
@@ -31,9 +29,7 @@
 "Albums" = "앨범";
 "All" = "전체";
 "All Episodes" = "전체 에피소드";
-"Ambient" = "앰비언트";
 "Ambient Backdrop" = "앰비언트 배경";
-"Ambient backdrop style (developer)" = "앰비언트 배경 스타일(개발자)";
 "Ambient Color Backdrop" = "앰비언트 색상 배경";
 "An unknown error occurred" = "알 수 없는 오류가 발생했습니다";
 "Analyzing playlist..." = "재생목록 분석 중...";
@@ -44,11 +40,9 @@
 "Apple Intelligence is downloading. This may take a few minutes." = "Apple Intelligence를 다운로드하는 중입니다. 몇 분 정도 걸릴 수 있습니다.";
 "Apple Intelligence is not available" = "Apple Intelligence를 사용할 수 없음";
 "Apple Intelligence is ready to use" = "Apple Intelligence를 사용할 준비가 되었습니다";
-"Apply Changes" = "변경사항 적용";
 "Artist" = "아티스트";
 "Artist not found" = "아티스트를 찾을 수 없음";
 "Artists" = "아티스트";
-"Ask AI (⌘K)" = "AI에게 질문 (⌘K)";
 "Ask anything about music..." = "음악에 대해 무엇이든 물어보세요...";
 "Audio" = "오디오";
 "Audio engine failed to start: %@" = "오디오 엔진을 시작하지 못했습니다: %@";
@@ -71,25 +65,21 @@
 "Chapter" = "챕터";
 "Chapters" = "챕터";
 "Charts" = "차트";
-"Check for Updates" = "업데이트 확인";
 "Check for Updates..." = "업데이트 확인...";
 "Check Now" = "지금 확인";
 "Choose the preferred audio quality for YouTube Music playback" = "YouTube Music 재생에 사용할 선호 오디오 품질을 선택하세요";
 "Choose which buttons appear in the Now Playing widget in Control Center" = "제어 센터의 지금 재생 중 위젯에 표시할 버튼을 선택하세요";
 "Classical" = "클래식";
 "Clear" = "지우기";
-"Clear AI Context" = "AI 컨텍스트 지우기";
 "Clear Cache" = "캐시 지우기";
 "Clear input" = "입력 지우기";
 "Clear Queue" = "대기열 지우기";
 "Clear search" = "검색 지우기";
 "Clear the entire queue and stop playback." = "전체 대기열을 지우고 재생을 중지합니다.";
 "Clearing..." = "지우는 중...";
-"Clears the AI session state. Use this if responses seem off or stuck." = "AI 세션 상태를 지웁니다. 응답이 이상하거나 멈춘 것 같으면 사용하세요.";
 "Close" = "닫기";
 "Close side panel" = "사이드 패널 닫기";
 "Closed captions" = "자막";
-"Collection" = "컬렉션";
 "Command Bar" = "명령 막대";
 "Comments" = "댓글";
 "Community playlists" = "커뮤니티 재생목록";
@@ -103,15 +93,9 @@
 "Control playback with your keyboard" = "키보드로 재생을 제어하세요";
 "Controls appear when you move the pointer over the video and fade out while it plays." = "비디오 위로 포인터를 움직이면 컨트롤이 나타나고 재생 중에는 사라집니다.";
 "Copy Link" = "링크 복사";
-"Could not create AI session" = "AI 세션을 생성할 수 없음";
 "Couldn't capture Specto's audio (status %d). Check Screen & System Audio Recording permission in System Settings." = "Specto의 오디오를 캡처할 수 없습니다(상태 %d). 시스템 설정에서 화면 및 시스템 오디오 녹음 권한을 확인하세요.";
-"Couldn't configure the audio unit (%lld)." = "오디오 유닛을 구성할 수 없습니다 (%lld).";
-"Couldn't create the audio unit." = "오디오 유닛을 생성할 수 없습니다.";
 "Couldn't create the equalizer audio device. Restarting Specto usually fixes this." = "이퀄라이저 오디오 장치를 생성할 수 없습니다. Specto를 재시작하면 보통 해결됩니다.";
 "Couldn't install the audio I/O proc (%d)." = "오디오 I/O 프로시저를 설치할 수 없습니다(%d).";
-"Couldn't install the audio render callback (%lld)." = "오디오 렌더 콜백을 설치할 수 없습니다 (%lld).";
-"Couldn't negotiate a compatible audio format with the output device." = "출력 장치와 호환되는 오디오 형식을 협상할 수 없습니다.";
-"Couldn't route Specto's audio into the equalizer engine." = "Specto의 오디오를 이퀄라이저 엔진으로 라우팅할 수 없습니다.";
 "Couldn't search for music" = "음악을 검색할 수 없음";
 "Create or save playlists on YouTube Music to see them here." = "여기에서 보려면 YouTube Music에서 재생목록을 만들거나 저장하세요.";
 "Custom" = "사용자 지정";
@@ -128,10 +112,6 @@
 "Disliked" = "싫어요 표시됨";
 "Dismiss" = "닫기";
 "Done" = "완료";
-"Double-tap to retry" = "다시 시도하려면 두 번 탭하세요";
-"Double-tap to retry loading accounts" = "계정 로드를 다시 시도하려면 두 번 탭하세요";
-"Double-tap to switch accounts" = "계정을 전환하려면 두 번 탭하세요";
-"Double-tap to switch to this account" = "이 계정으로 전환하려면 두 번 탭하세요";
 "Downloading" = "다운로드 중";
 "Drag to reorder" = "드래그하여 순서 변경";
 "E" = "E";
@@ -156,7 +136,6 @@
 "Explore" = "둘러보기";
 "Extensions" = "확장 프로그램";
 "Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Specto." = "확장 프로그램은 실행 시 기본 WebKit 확장 프로그램 API를 통해 로드됩니다. 변경 사항은 Specto를 다시 시작한 후 적용됩니다.";
-"Failed to load" = "로드 실패";
 "Failed to load accounts" = "계정 로드 실패";
 "Failed to load accounts. Please try again." = "계정을 로드하지 못했습니다. 다시 시도해 주세요.";
 "Failed to switch account. Please try again." = "계정을 전환하지 못했습니다. 다시 시도해 주세요.";
@@ -197,13 +176,11 @@
 "I couldn't understand that request" = "그 요청을 이해할 수 없었습니다";
 "Image Cache" = "이미지 캐시";
 "In Library" = "보관함에 저장됨";
-"In Sidebar" = "사이드바에 있음";
 "Insert a suggestion every" = "다음 곡 수마다 추천 삽입";
 "Installed Extensions" = "설치된 확장 프로그램";
 "Intelligence" = "인텔리전스";
 "Jazz" = "재즈";
 "Jump to chapter: %@" = "챕터로 이동: %@";
-"Specto can't access its own audio output. Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Specto가 자체 오디오 출력에 접근할 수 없습니다. 시스템 설정 → 개인정보 보호 및 보안 → 화면 및 시스템 오디오 녹음에서 Specto를 활성화한 후 이퀄라이저를 다시 켜주세요.";
 "Specto creates fresh AI sessions per request. Refresh the status if Apple Intelligence finishes downloading or becomes available while the app is open." = "Specto는 요청마다 새로운 AI 세션을 만듭니다. 앱이 열려 있는 동안 Apple Intelligence 다운로드가 완료되거나 사용 가능해지면 상태를 새로 고치세요.";
 "Specto works without login for public browsing, search, and playback. Sign in to access personal music collections." = "Specto는 로그인 없이 공개 탐색, 검색 및 재생을 사용할 수 있습니다. 개인 음악 모음을 보려면 로그인하세요.";
 "Specto works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "Specto는 로그인 없이 공개 YouTube 검색, 탐색 및 재생을 사용할 수 있습니다. 개인 동영상 모음을 보려면 로그인하세요.";
@@ -243,7 +220,6 @@
 "Loading charts..." = "차트 로드 중...";
 "Loading discography..." = "디스코그래피 불러오는 중...";
 "Loading explore content..." = "둘러보기 콘텐츠 로드 중...";
-"Loading liked songs..." = "좋아요 표시한 노래 로드 중...";
 "Loading lyrics..." = "가사 로드 중...";
 "Loading moods & genres..." = "분위기 및 장르 로드 중...";
 "Loading more..." = "더 로드 중...";
@@ -285,7 +261,6 @@
 "No Content Available" = "사용 가능한 콘텐츠 없음";
 "No Extensions Added" = "추가된 확장 프로그램 없음";
 "No history" = "기록 없음";
-"No liked songs yet" = "아직 좋아요 표시한 노래가 없습니다";
 "No Lyrics Available" = "가사 없음";
 "No Moods & Genres Available" = "분위기 및 장르 없음";
 "No Playlists" = "재생목록 없음";
@@ -320,7 +295,6 @@
 "On" = "켬";
 "One" = "한 곡";
 "Only WebKit-compatible extensions (with a valid **manifest.json**) are supported." = "유효한 **manifest.json**이 있는 WebKit 호환 확장 프로그램만 지원됩니다.";
-"Open Command Bar (⌘K)" = "명령 막대 열기 (⌘K)";
 "Open queue in side panel" = "사이드 패널에서 대기열 열기";
 "Open Settings" = "설정 열기";
 "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "시스템 설정 → 개인정보 보호 및 보안 → 화면 및 시스템 오디오 녹음에서 Specto를 활성화한 후 이퀄라이저를 다시 켜주세요.";
@@ -331,10 +305,8 @@
 "Permission needed" = "권한 필요";
 "Piano" = "피아노";
 "Picture in Picture" = "화면 속 화면";
-"Place the playback controls on the video instead of in the bar at the bottom of the window" = "재생 컨트롤을 윈도우 하단 막대 대신 비디오 위에 배치";
 "Play" = "재생";
 "Play a song to view its lyrics here." = "가사를 보려면 노래를 재생하세요.";
-"Play All" = "모두 재생";
 "Play Latest" = "최신 재생";
 "Play Next" = "다음에 재생";
 "Play songs from a playlist or album to build your queue." = "대기열을 만들려면 재생목록이나 앨범에서 노래를 재생하세요.";
@@ -343,7 +315,6 @@
 "Playback Audio Quality" = "재생 오디오 품질";
 "Playback position" = "재생 위치";
 "Played" = "재생됨";
-"Player Controls" = "플레이어 컨트롤";
 "Playing" = "재생 중";
 "Playlist" = "재생목록";
 "Playlist not found" = "재생목록을 찾을 수 없음";
@@ -366,7 +337,6 @@
 "Profiles" = "프로필";
 "Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "드래그하는 슬라이더가 끝에 닿거나 뒤로 가기 스와이프가 충분히 나아가면 Force Touch 트랙패드를 가볍게 두드립니다. 클릭에는 추가 두드림이 없습니다.";
 "Queue" = "대기열";
-"Quick Access" = "빠른 액세스";
 "R&B" = "R&B";
 "Redo" = "다시 실행";
 "Redo the last undone queue change." = "마지막으로 실행 취소한 대기열 변경을 다시 적용합니다.";
@@ -385,7 +355,6 @@
 "Remove from Library" = "보관함에서 제거";
 "Remove from Playlist" = "재생목록에서 제거";
 "Remove from Queue" = "대기열에서 삭제";
-"Remove from Sidebar" = "사이드바에서 제거";
 "Remove Like" = "좋아요 취소";
 "Repeat" = "반복";
 "Repeat All" = "전체 반복";
@@ -398,7 +367,6 @@
 "Return to Specto" = "Specto로 돌아가기";
 "Rock" = "록";
 "Romanize Lyrics" = "가사 로마자 표시";
-"Save playlists and subscribe to podcasts on YouTube Music to see them here." = "여기에서 보려면 YouTube Music에서 재생목록을 저장하고 팟캐스트를 구독하세요.";
 "Save playlists, follow artists, and subscribe to podcasts on YouTube Music to see them here." = "여기에서 보려면 YouTube Music에서 재생목록을 저장하고, 아티스트를 구독하고, 팟캐스트를 구독하세요.";
 "Save albums on YouTube Music to see them here." = "여기에서 보려면 YouTube Music에서 앨범을 저장하세요.";
 "Save shuffle and repeat settings across app restarts" = "앱을 다시 시작해도 셔플 및 반복 설정 유지";
@@ -415,8 +383,6 @@
 "Search YouTube" = "YouTube 검색";
 "Searching..." = "검색 중...";
 "See all" = "모두 보기";
-"Select an item from the sidebar" = "사이드바에서 항목을 선택하세요";
-"Selected" = "선택됨";
 "Share" = "공유";
 "Shorts" = "Shorts";
 "Shorts from your feed appear here." = "피드의 Shorts가 여기에 표시됩니다.";
@@ -455,7 +421,6 @@
 "Song" = "노래";
 "Songs" = "노래";
 "songs" = "곡";
-"Songs you like will appear here" = "좋아요 표시한 노래가 여기에 표시됩니다";
 "Songs you play next will appear here." = "다음에 재생할 노래가 여기에 표시됩니다.";
 "Spoken Word" = "스포큰 워드";
 "Sports" = "스포츠";
@@ -463,7 +428,6 @@
 "Storage" = "저장 공간";
 "Style" = "스타일";
 "Subscribe" = "구독";
-"Subscribe %@" = "구독 %@";
 "Subscribe to podcasts on YouTube Music to see them here." = "여기에서 보려면 YouTube Music에서 팟캐스트를 구독하세요.";
 "Subscribed" = "구독중";
 "Subscription Error" = "구독 오류";
@@ -472,12 +436,10 @@
 "Suggested Removals" = "삭제 추천";
 "Suggestions per insertion" = "삽입당 추천 수";
 "Switch Account" = "계정 전환";
-"Switch back to your account" = "계정으로 다시 전환";
 "Switch to Mini Player" = "미니 플레이어로 전환";
 "Switch to YouTube" = "YouTube로 전환";
 "Switch to YouTube Music" = "YouTube Music으로 전환";
 "System Default" = "시스템 기본값";
-"Tap to retry" = "탭하여 다시 시도";
 "The command bar stays available even if Apple Intelligence is off, with AI enhancing only the richer interpretations and summaries." = "Apple Intelligence가 꺼져 있어도 명령 막대는 계속 사용할 수 있으며, AI는 더 풍부한 해석과 요약만 향상합니다.";
 "The equalizer activates as soon as you press play." = "재생을 시작하면 이퀄라이저가 바로 활성화됩니다.";
 "The equalizer activates as soon as you start playback." = "재생을 시작하면 이퀄라이저가 바로 활성화됩니다.";
@@ -541,15 +503,11 @@
 "What would you like to do?" = "무엇을 하시겠습니까?";
 "What's New in Specto" = "Specto의 새로운 기능";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "활성화하면 Specto가 더 풍부한 대기열 분석, AI 기반 재생목록 개선, 가사 설명을 추가할 수 있습니다.";
-"When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "활성화하면 자연어 명령, AI 기반 재생목록 다듬기, 가사 설명을 사용할 수 있습니다.";
-"Your Library" = "내 보관함";
 "Your library is empty" = "보관함이 비어 있습니다";
 "YouTube" = "YouTube";
 "YouTube video" = "YouTube 동영상";
 
 // YouTube Ask Gemini
-"Ask Gemini" = "Gemini에게 질문";
-"Ask about this video..." = "이 동영상에 대해 질문하세요...";
 "Ask anything about this video..." = "이 동영상에 대해 무엇이든 물어보세요...";
 "Try asking:" = "이렇게 질문해 보세요:";
 "Responses are generated by YouTube and may be inaccurate." = "응답은 YouTube에서 생성되며 정확하지 않을 수 있습니다.";
@@ -709,9 +667,6 @@
 "Post reply" = "답글 게시";
 "You" = "나";
 
-// YouTube page refresh
-"Refresh Page (⇧⌘R)" = "페이지 새로 고침 (⇧⌘R)";
-
 // Player bar customization
 "Customize Player Bar…" = "플레이어 막대 사용자화…";
 "Customize Player Bar" = "플레이어 막대 사용자화";
@@ -746,7 +701,6 @@
 "Zoom In" = "확대";
 "Zoom Out" = "축소";
 "Actual Size" = "실제 크기";
-"Zoom" = "확대/축소";
 
 // Player bar blocks and watch page customization
 "Video Title" = "동영상 제목";
@@ -775,13 +729,6 @@
 "Hide What the Player Bar Shows" = "플레이어 막대에 표시되는 항목 숨기기";
 "For example, the Subscribe button leaves the page once it's on the player bar." = "예를 들어 구독 버튼을 플레이어 막대에 두면 페이지에서 사라집니다.";
 "On the player bar" = "플레이어 막대에 있음";
-
-// Grid zoom
-"Zoom Videos (⌘+ / ⌘−)" = "동영상 확대/축소 (⌘+ / ⌘−)";
-
-// Sidebar playlists
-"Show Playlists" = "재생목록 보기";
-"Hide Playlists" = "재생목록 숨기기";
 
 // Playlist membership and removal
 "Removed from %@" = "%@에서 삭제됨";
@@ -916,7 +863,6 @@
 "Couldn’t reach LRCLib." = "LRCLib에 연결할 수 없습니다.";
 "No lyrics found for “%@”." = "‘%@’의 가사를 찾을 수 없습니다.";
 "Search Again…" = "다시 검색…";
-"Find Automatically" = "자동으로 찾기";
 "Lyrics Options" = "가사 옵션";
 "Artist and song" = "아티스트와 노래";
 "Look up lyrics on LRCLib for every video you open." = "여는 모든 비디오의 가사를 LRCLib에서 찾습니다.";
@@ -936,14 +882,6 @@
 "%lld queued" = "대기열에 %lld개";
 "Queue: %lld queued" = "대기열: %lld개";
 
-// Toolbar and player bar customization
-"Customize Toolbar and Player Bar…" = "도구 막대 및 플레이어 막대 사용자화…";
-"Customize Toolbar and Player Bar" = "도구 막대 및 플레이어 막대 사용자화";
-"Drag items into the toolbar or the player bar, or drag them out to remove them." = "항목을 도구 막대나 플레이어 막대로 드래그하거나, 밖으로 드래그하여 제거하세요.";
-"Toolbar and Player Bar" = "도구 막대 및 플레이어 막대";
-"Toolbar" = "도구 막대";
-"Remove from Toolbar" = "도구 막대에서 제거";
-
 // Settings organization
 "Integrations" = "통합";
 "Find Lyrics Automatically" = "가사 자동으로 찾기";
@@ -954,12 +892,7 @@
 "Video Settings" = "비디오 설정";
 "Library and Sharing" = "보관함 및 공유";
 "Panels and Windows" = "패널 및 윈도우";
-"Toolbar Buttons" = "도구 막대 버튼";
 "Spacing" = "간격";
-"On the bar’s sides or in the toolbar" = "막대의 양쪽 또는 도구 막대";
-"Only in the toolbar" = "도구 막대에서만";
-"Zoom Out (⌘−)" = "축소(⌘−)";
-"Zoom In (⌘+)" = "확대(⌘+)";
 "Share…" = "공유…";
 "AirPlay…" = "AirPlay…";
 "Show Queue" = "대기열 보기";
@@ -967,26 +900,9 @@
 "Show Lines Later" = "가사 줄 더 늦게 표시";
 "Lyrics Timing (click to reset)" = "가사 타이밍(클릭하여 재설정)";
 "%@%@ s" = "%1$@%2$@초";
-"Main" = "기본";
-"Customize Sidebar…" = "사이드바 사용자화…";
-"Customize Sidebar" = "사이드바 사용자화";
-"Drag items to change their order within each section." = "항목을 드래그하여 각 섹션 안에서 순서를 바꾸세요.";
-"Sidebar" = "사이드바";
-"In the sidebar itself, hold ⌘ and drag an item to move it." = "사이드바에서 ⌘ 키를 누른 채로 항목을 드래그해도 이동할 수 있습니다.";
-"Customize Toolbar…" = "도구 막대 사용자화…";
-
-// Toolbar context menu
-"Icon and Text" = "아이콘 및 텍스트";
-"Icon Only" = "아이콘만";
 
 // Toolbar Back and Separator
 "Back" = "뒤로";
-"Separator" = "구분자";
-
-// Watch page: hide what the toolbar shows
-"Hide What the Toolbar Shows" = "도구 막대에 표시되는 항목 숨기기";
-"For example, the video's title leaves the page once its details are in the toolbar." = "예를 들어 세부 정보를 도구 막대에 두면 동영상 제목이 페이지에서 사라집니다.";
-"In the toolbar" = "도구 막대에 있음";
 
 // Tabs instead of a sidebar (ADR-0052)
 "Tabs" = "탭";
@@ -1246,3 +1162,19 @@
 "Enter Picture in Picture" = "화면 속 화면 시작";
 "Exit Picture in Picture" = "화면 속 화면 종료";
 "Playing in Picture in Picture" = "화면 속 화면에서 재생 중";
+
+// Downloads on iPhone and iPad
+"Downloads" = "다운로드";
+"Download" = "다운로드";
+"Remove Download" = "다운로드 삭제";
+"Cancel Download" = "다운로드 취소";
+"No Downloads" = "다운로드 항목 없음";
+"Download a video from its page to watch it without a connection. Keep Specto open while it downloads." = "동영상 페이지에서 다운로드하면 연결 없이 시청할 수 있습니다. 다운로드하는 동안 Specto를 열어 두세요.";
+"Waiting to download" = "다운로드 대기 중";
+"Live videos can't be downloaded." = "라이브 동영상은 다운로드할 수 없습니다.";
+"This video is protected and can't be downloaded." = "이 동영상은 보호되어 있어 다운로드할 수 없습니다.";
+"The download stopped. Check the connection and try again." = "다운로드가 중단되었습니다. 연결을 확인하고 다시 시도하세요.";
+"There isn't enough free storage for this video." = "이 동영상을 저장할 공간이 부족합니다.";
+"YouTube didn't say how large this video is." = "YouTube에서 이 동영상의 크기를 알려주지 않았습니다.";
+"Download Quality" = "다운로드 화질";
+"A downloaded video plays without a connection. Specto has to stay open while a video downloads." = "다운로드한 동영상은 연결 없이 재생됩니다. 동영상을 다운로드하는 동안 Specto가 열려 있어야 합니다.";

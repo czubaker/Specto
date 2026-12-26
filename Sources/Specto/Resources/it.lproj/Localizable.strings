@@ -9,7 +9,6 @@
 "A soft color glow drawn from the video plays behind the player. Applies to YouTube videos, not Music." = "Mostra dietro al player un leggero bagliore di colore ricavato dal video. Si applica ai video di YouTube, non a Music.";
 "About" = "Informazioni";
 "About Extensions" = "Informazioni sulle estensioni";
-"Access your playlists and liked songs" = "Accedi alle tue playlist e ai brani che ti piacciono";
 "Account" = "Account";
 "Acoustic" = "Acustico";
 "Active" = "Attivo";
@@ -20,7 +19,6 @@
 "Add to Library" = "Aggiungi alla libreria";
 "Add to Playlist" = "Aggiungi alla playlist";
 "Add to Queue" = "Aggiungi alla coda";
-"Add to Sidebar" = "Aggiungi alla barra laterale";
 "Add to Watch Later" = "Aggiungi a Guarda più tardi";
 "Added to Library" = "Aggiunto alla libreria";
 "Adds a third 'smart' state to the shuffle button that interleaves recommended tracks into your queue" = "Aggiunge un terzo stato 'intelligente' al pulsante Casuale che intreccia i brani consigliati nella tua coda";
@@ -31,9 +29,7 @@
 "Albums" = "Album";
 "All" = "Tutti";
 "All Episodes" = "Tutti gli episodi";
-"Ambient" = "Ambient";
 "Ambient Backdrop" = "Sfondo ambient";
-"Ambient backdrop style (developer)" = "Stile dello sfondo ambient (sviluppatore)";
 "Ambient Color Backdrop" = "Sfondo colori ambientale";
 "An unknown error occurred" = "Si è verificato un errore sconosciuto";
 "Analyzing playlist..." = "Analisi della playlist…";
@@ -44,11 +40,9 @@
 "Apple Intelligence is downloading. This may take a few minutes." = "Apple Intelligence è in download. Potrebbero volerci alcuni minuti.";
 "Apple Intelligence is not available" = "Apple Intelligence non è disponibile";
 "Apple Intelligence is ready to use" = "Apple Intelligence è pronta per l'uso";
-"Apply Changes" = "Applica modifiche";
 "Artist" = "Artista";
 "Artist not found" = "Artista non trovato";
 "Artists" = "Artisti";
-"Ask AI (⌘K)" = "Chiedi all'AI (⌘K)";
 "Ask anything about music..." = "Chiedi qualsiasi cosa sulla musica…";
 "Audio" = "Audio";
 "Audio engine failed to start: %@" = "Impossibile avviare il motore audio: %@";
@@ -71,25 +65,21 @@
 "Chapter" = "Capitolo";
 "Chapters" = "Capitoli";
 "Charts" = "Classifiche";
-"Check for Updates" = "Controlla aggiornamenti";
 "Check for Updates..." = "Controlla aggiornamenti…";
 "Check Now" = "Controlla ora";
 "Choose the preferred audio quality for YouTube Music playback" = "Scegli la qualità audio preferita per la riproduzione su YouTube Music";
 "Choose which buttons appear in the Now Playing widget in Control Center" = "Scegli quali pulsanti compaiono nel widget In riproduzione del Centro di Controllo";
 "Classical" = "Classica";
 "Clear" = "Cancella";
-"Clear AI Context" = "Cancella contesto AI";
 "Clear Cache" = "Cancella cache";
 "Clear input" = "Cancella input";
 "Clear Queue" = "Svuota coda";
 "Clear search" = "Cancella ricerca";
 "Clear the entire queue and stop playback." = "Svuota l'intera coda e interrompi la riproduzione.";
 "Clearing..." = "Cancellazione…";
-"Clears the AI session state. Use this if responses seem off or stuck." = "Cancella lo stato della sessione AI. Usalo se le risposte sembrano sbagliate o bloccate.";
 "Close" = "Chiudi";
 "Close side panel" = "Chiudi pannello laterale";
 "Closed captions" = "Sottotitoli";
-"Collection" = "Raccolta";
 "Command Bar" = "Barra dei comandi";
 "Comments" = "Commenti";
 "Community playlists" = "Playlist della community";
@@ -103,15 +93,9 @@
 "Control playback with your keyboard" = "Controlla la riproduzione con la tastiera";
 "Controls appear when you move the pointer over the video and fade out while it plays." = "I controlli compaiono quando muovi il puntatore sul video e si dissolvono durante la riproduzione.";
 "Copy Link" = "Copia link";
-"Could not create AI session" = "Impossibile creare la sessione AI";
 "Couldn't capture Specto's audio (status %d). Check Screen & System Audio Recording permission in System Settings." = "Impossibile acquisire l'audio di Specto (stato %d). Controlla il permesso Registrazione Schermo e Audio di Sistema nelle Impostazioni di Sistema.";
-"Couldn't configure the audio unit (%lld)." = "Impossibile configurare l'unità audio (%lld).";
-"Couldn't create the audio unit." = "Impossibile creare l'unità audio.";
 "Couldn't create the equalizer audio device. Restarting Specto usually fixes this." = "Impossibile creare il dispositivo audio dell'equalizzatore. Riavviare Specto di solito risolve il problema.";
 "Couldn't install the audio I/O proc (%d)." = "Impossibile installare il processo di I/O audio (%d).";
-"Couldn't install the audio render callback (%lld)." = "Impossibile installare il callback di rendering audio (%lld).";
-"Couldn't negotiate a compatible audio format with the output device." = "Impossibile negoziare un formato audio compatibile con il dispositivo di uscita.";
-"Couldn't route Specto's audio into the equalizer engine." = "Impossibile instradare l'audio di Specto nel motore dell'equalizzatore.";
 "Couldn't search for music" = "Impossibile cercare musica";
 "Create or save playlists on YouTube Music to see them here." = "Crea o salva playlist su YouTube Music per vederle qui.";
 "Custom" = "Personalizzato";
@@ -128,10 +112,6 @@
 "Disliked" = "Non piaciuto";
 "Dismiss" = "Ignora";
 "Done" = "Fine";
-"Double-tap to retry" = "Fai doppio clic per riprovare";
-"Double-tap to retry loading accounts" = "Fai doppio clic per riprovare a caricare gli account";
-"Double-tap to switch accounts" = "Fai doppio clic per cambiare account";
-"Double-tap to switch to this account" = "Fai doppio clic per passare a questo account";
 "Downloading" = "Download in corso";
 "Drag to reorder" = "Trascina per riordinare";
 "E" = "E";
@@ -156,7 +136,6 @@
 "Explore" = "Esplora";
 "Extensions" = "Estensioni";
 "Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Specto." = "Le estensioni vengono caricate all'avvio tramite l'API nativa delle estensioni WebKit. Le modifiche hanno effetto dopo il riavvio di Specto.";
-"Failed to load" = "Caricamento non riuscito";
 "Failed to load accounts" = "Impossibile caricare gli account";
 "Failed to load accounts. Please try again." = "Impossibile caricare gli account. Riprova.";
 "Failed to switch account. Please try again." = "Impossibile cambiare account. Riprova.";
@@ -197,13 +176,11 @@
 "I couldn't understand that request" = "Non sono riuscito a capire quella richiesta";
 "Image Cache" = "Cache immagini";
 "In Library" = "Nella libreria";
-"In Sidebar" = "Nella barra laterale";
 "Insert a suggestion every" = "Inserisci un suggerimento ogni";
 "Installed Extensions" = "Estensioni installate";
 "Intelligence" = "Intelligenza";
 "Jazz" = "Jazz";
 "Jump to chapter: %@" = "Vai al capitolo: %@";
-"Specto can't access its own audio output. Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Specto non può accedere alla propria uscita audio. Apri Impostazioni di Sistema → Privacy e Sicurezza → Registrazione schermo e audio di sistema e abilita Specto, quindi riattiva l'equalizzatore.";
 "Specto creates fresh AI sessions per request. Refresh the status if Apple Intelligence finishes downloading or becomes available while the app is open." = "Specto crea una nuova sessione AI per ogni richiesta. Aggiorna lo stato se Apple Intelligence termina il download o diventa disponibile mentre l'app è aperta.";
 "Specto works without login for public browsing, search, and playback. Sign in to access personal music collections." = "Specto funziona senza accesso per navigazione pubblica, ricerca e riproduzione. Accedi per vedere le tue raccolte musicali personali.";
 "Specto works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "Specto funziona senza accesso per ricerca pubblica, scoperta e riproduzione su YouTube. Accedi per vedere le tue raccolte video personali.";
@@ -243,7 +220,6 @@
 "Loading charts..." = "Caricamento classifiche…";
 "Loading discography..." = "Caricamento discografia...";
 "Loading explore content..." = "Caricamento contenuti Esplora…";
-"Loading liked songs..." = "Caricamento brani che ti piacciono…";
 "Loading lyrics..." = "Caricamento testo…";
 "Loading moods & genres..." = "Caricamento mood e generi…";
 "Loading more..." = "Caricamento di altri contenuti…";
@@ -285,7 +261,6 @@
 "No Content Available" = "Nessun contenuto disponibile";
 "No Extensions Added" = "Nessuna estensione aggiunta";
 "No history" = "Nessuna cronologia";
-"No liked songs yet" = "Nessun brano che ti piace ancora";
 "No Lyrics Available" = "Nessun testo disponibile";
 "No Moods & Genres Available" = "Nessun mood o genere disponibile";
 "No Playlists" = "Nessuna playlist";
@@ -320,7 +295,6 @@
 "On" = "Sì";
 "One" = "Uno";
 "Only WebKit-compatible extensions (with a valid **manifest.json**) are supported." = "Sono supportate solo le estensioni compatibili con WebKit (con un **manifest.json** valido).";
-"Open Command Bar (⌘K)" = "Apri la barra dei comandi (⌘K)";
 "Open queue in side panel" = "Apri la coda nel pannello laterale";
 "Open Settings" = "Apri Impostazioni";
 "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Apri Impostazioni di Sistema → Privacy e Sicurezza → Registrazione schermo e audio di sistema e abilita Specto, quindi riattiva l'equalizzatore.";
@@ -331,10 +305,8 @@
 "Permission needed" = "Autorizzazione necessaria";
 "Piano" = "Piano";
 "Picture in Picture" = "Picture in Picture";
-"Place the playback controls on the video instead of in the bar at the bottom of the window" = "Posiziona i controlli di riproduzione sul video anziché nella barra in fondo alla finestra";
 "Play" = "Riproduci";
 "Play a song to view its lyrics here." = "Riproduci un brano per vederne qui il testo.";
-"Play All" = "Riproduci tutto";
 "Play Latest" = "Riproduci l'ultimo";
 "Play Next" = "Riproduci dopo";
 "Play songs from a playlist or album to build your queue." = "Riproduci brani da una playlist o da un album per creare la tua coda.";
@@ -343,7 +315,6 @@
 "Playback Audio Quality" = "Qualità audio di riproduzione";
 "Playback position" = "Posizione di riproduzione";
 "Played" = "Riprodotto";
-"Player Controls" = "Controlli del player";
 "Playing" = "In riproduzione";
 "Playlist" = "Playlist";
 "Playlist not found" = "Playlist non trovata";
@@ -366,7 +337,6 @@
 "Profiles" = "Profili";
 "Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "Dà un colpetto sul trackpad Force Touch quando un cursore che trascini arriva in fondo o quando uno scorrimento per tornare indietro va abbastanza lontano. I clic non ne aggiungono altri.";
 "Queue" = "Coda";
-"Quick Access" = "Accesso rapido";
 "R&B" = "R&B";
 "Redo" = "Ripristina";
 "Redo the last undone queue change." = "Ripristina l'ultima modifica alla coda annullata.";
@@ -385,7 +355,6 @@
 "Remove from Library" = "Rimuovi dalla libreria";
 "Remove from Playlist" = "Rimuovi dalla playlist";
 "Remove from Queue" = "Rimuovi dalla coda";
-"Remove from Sidebar" = "Rimuovi dalla barra laterale";
 "Remove Like" = "Rimuovi Mi piace";
 "Repeat" = "Ripeti";
 "Repeat All" = "Ripeti tutto";
@@ -398,7 +367,6 @@
 "Return to Specto" = "Torna a Specto";
 "Rock" = "Rock";
 "Romanize Lyrics" = "Romanizza testo";
-"Save playlists and subscribe to podcasts on YouTube Music to see them here." = "Salva playlist e iscriviti ai podcast su YouTube Music per vederli qui.";
 "Save playlists, follow artists, and subscribe to podcasts on YouTube Music to see them here." = "Salva playlist, segui artisti e iscriviti ai podcast su YouTube Music per vederli qui.";
 "Save albums on YouTube Music to see them here." = "Salva album su YouTube Music per vederli qui.";
 "Save shuffle and repeat settings across app restarts" = "Salva le impostazioni di ordine casuale e ripetizione tra i riavvii dell'app";
@@ -415,8 +383,6 @@
 "Search YouTube" = "Cerca su YouTube";
 "Searching..." = "Ricerca…";
 "See all" = "Vedi tutto";
-"Select an item from the sidebar" = "Seleziona un elemento dalla barra laterale";
-"Selected" = "Selezionato";
 "Share" = "Condividi";
 "Shorts" = "Shorts";
 "Shorts from your feed appear here." = "Qui appaiono gli Shorts del tuo feed.";
@@ -455,7 +421,6 @@
 "Song" = "Brano";
 "Songs" = "Brani";
 "songs" = "brani";
-"Songs you like will appear here" = "I brani che ti piacciono appariranno qui";
 "Songs you play next will appear here." = "I brani che riprodurrai dopo appariranno qui.";
 "Spoken Word" = "Parlato";
 "Sports" = "Sport";
@@ -463,7 +428,6 @@
 "Storage" = "Archiviazione";
 "Style" = "Stile";
 "Subscribe" = "Iscriviti";
-"Subscribe %@" = "Iscriviti a %@";
 "Subscribe to podcasts on YouTube Music to see them here." = "Iscriviti ai podcast su YouTube Music per vederli qui.";
 "Subscribed" = "Iscritto";
 "Subscription Error" = "Errore di iscrizione";
@@ -472,12 +436,10 @@
 "Suggested Removals" = "Rimozioni suggerite";
 "Suggestions per insertion" = "Suggerimenti per inserimento";
 "Switch Account" = "Cambia account";
-"Switch back to your account" = "Torna al tuo account";
 "Switch to Mini Player" = "Passa al mini player";
 "Switch to YouTube" = "Passa a YouTube";
 "Switch to YouTube Music" = "Passa a YouTube Music";
 "System Default" = "Predefinito di sistema";
-"Tap to retry" = "Fai clic per riprovare";
 "The command bar stays available even if Apple Intelligence is off, with AI enhancing only the richer interpretations and summaries." = "La barra dei comandi resta disponibile anche se Apple Intelligence è disattivato, con l'IA che migliora solo le interpretazioni e i riepiloghi più ricchi.";
 "The equalizer activates as soon as you press play." = "L'equalizzatore si attiva non appena premi Riproduci.";
 "The equalizer activates as soon as you start playback." = "L'equalizzatore si attiva non appena avvii la riproduzione.";
@@ -541,15 +503,11 @@
 "What would you like to do?" = "Che cosa vuoi fare?";
 "What's New in Specto" = "Novità in Specto";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "Quando è abilitato, Specto può aggiungere analisi della coda più ricche, affinamento delle playlist con AI e spiegazioni dei testi.";
-"When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "Quando è abilitato, puoi usare comandi in linguaggio naturale, affinamento delle playlist con AI e spiegazioni dei testi.";
-"Your Library" = "La tua libreria";
 "Your library is empty" = "La tua libreria è vuota";
 "YouTube" = "YouTube";
 "YouTube video" = "Video di YouTube";
 
 // YouTube Ask Gemini
-"Ask Gemini" = "Chiedi a Gemini";
-"Ask about this video..." = "Chiedi informazioni su questo video…";
 "Ask anything about this video..." = "Chiedi qualsiasi cosa su questo video…";
 "Try asking:" = "Prova a chiedere:";
 "Responses are generated by YouTube and may be inaccurate." = "Le risposte sono generate da YouTube e potrebbero essere inesatte.";
@@ -709,9 +667,6 @@
 "Post reply" = "Pubblica risposta";
 "You" = "Tu";
 
-// YouTube page refresh
-"Refresh Page (⇧⌘R)" = "Aggiorna pagina (⇧⌘R)";
-
 // Player bar customization
 "Customize Player Bar…" = "Personalizza barra del player…";
 "Customize Player Bar" = "Personalizza barra del player";
@@ -746,7 +701,6 @@
 "Zoom In" = "Ingrandisci";
 "Zoom Out" = "Riduci";
 "Actual Size" = "Dimensioni reali";
-"Zoom" = "Zoom";
 
 // Player bar blocks and watch page customization
 "Video Title" = "Titolo del video";
@@ -775,13 +729,6 @@
 "Hide What the Player Bar Shows" = "Nascondi ciò che mostra la barra del player";
 "For example, the Subscribe button leaves the page once it's on the player bar." = "Ad esempio, il pulsante Iscriviti scompare dalla pagina quando è nella barra del player.";
 "On the player bar" = "Nella barra del player";
-
-// Grid zoom
-"Zoom Videos (⌘+ / ⌘−)" = "Ingrandisci o riduci i video (⌘+ / ⌘−)";
-
-// Sidebar playlists
-"Show Playlists" = "Mostra playlist";
-"Hide Playlists" = "Nascondi playlist";
 
 // Playlist membership and removal
 "Removed from %@" = "Rimosso da %@";
@@ -916,7 +863,6 @@
 "Couldn’t reach LRCLib." = "Impossibile raggiungere LRCLib.";
 "No lyrics found for “%@”." = "Nessun testo trovato per “%@”.";
 "Search Again…" = "Cerca di nuovo…";
-"Find Automatically" = "Cerca automaticamente";
 "Lyrics Options" = "Opzioni testo";
 "Artist and song" = "Artista e brano";
 "Look up lyrics on LRCLib for every video you open." = "Cerca il testo su LRCLib per ogni video che apri.";
@@ -936,14 +882,6 @@
 "%lld queued" = "%lld in coda";
 "Queue: %lld queued" = "Coda: %lld";
 
-// Toolbar and player bar customization
-"Customize Toolbar and Player Bar…" = "Personalizza barra strumenti e barra del player…";
-"Customize Toolbar and Player Bar" = "Personalizza barra strumenti e barra del player";
-"Drag items into the toolbar or the player bar, or drag them out to remove them." = "Trascina gli elementi nella barra strumenti o nella barra del player, oppure trascinali fuori per rimuoverli.";
-"Toolbar and Player Bar" = "Barra strumenti e del player";
-"Toolbar" = "Barra strumenti";
-"Remove from Toolbar" = "Rimuovi dalla barra strumenti";
-
 // Settings organization
 "Integrations" = "Integrazioni";
 "Find Lyrics Automatically" = "Cerca i testi automaticamente";
@@ -954,12 +892,7 @@
 "Video Settings" = "Impostazioni video";
 "Library and Sharing" = "Libreria e condivisione";
 "Panels and Windows" = "Pannelli e finestre";
-"Toolbar Buttons" = "Pulsanti della barra strumenti";
 "Spacing" = "Spaziatura";
-"On the bar’s sides or in the toolbar" = "Ai lati della barra o nella barra strumenti";
-"Only in the toolbar" = "Solo nella barra strumenti";
-"Zoom Out (⌘−)" = "Riduci (⌘−)";
-"Zoom In (⌘+)" = "Ingrandisci (⌘+)";
 "Share…" = "Condividi…";
 "AirPlay…" = "AirPlay…";
 "Show Queue" = "Mostra coda";
@@ -967,26 +900,9 @@
 "Show Lines Later" = "Mostra le righe dopo";
 "Lyrics Timing (click to reset)" = "Sincronizzazione del testo (clic per ripristinare)";
 "%@%@ s" = "%1$@%2$@ s";
-"Main" = "Principale";
-"Customize Sidebar…" = "Personalizza barra laterale…";
-"Customize Sidebar" = "Personalizza barra laterale";
-"Drag items to change their order within each section." = "Trascina gli elementi per cambiarne l’ordine in ogni sezione.";
-"Sidebar" = "Barra laterale";
-"In the sidebar itself, hold ⌘ and drag an item to move it." = "Nella barra laterale, tieni premuto ⌘ e trascina un elemento per spostarlo.";
-"Customize Toolbar…" = "Personalizza barra strumenti…";
-
-// Toolbar context menu
-"Icon and Text" = "Icona e testo";
-"Icon Only" = "Solo icona";
 
 // Toolbar Back and Separator
 "Back" = "Indietro";
-"Separator" = "Separatore";
-
-// Watch page: hide what the toolbar shows
-"Hide What the Toolbar Shows" = "Nascondi ciò che mostra la barra strumenti";
-"For example, the video's title leaves the page once its details are in the toolbar." = "Ad esempio, il titolo del video scompare dalla pagina quando i suoi dettagli sono nella barra strumenti.";
-"In the toolbar" = "Nella barra strumenti";
 
 // Tabs instead of a sidebar (ADR-0052)
 "Tabs" = "Schede";
@@ -1246,3 +1162,19 @@
 "Enter Picture in Picture" = "Attiva Picture in Picture";
 "Exit Picture in Picture" = "Esci da Picture in Picture";
 "Playing in Picture in Picture" = "In riproduzione in Picture in Picture";
+
+// Downloads on iPhone and iPad
+"Downloads" = "Download";
+"Download" = "Scarica";
+"Remove Download" = "Rimuovi download";
+"Cancel Download" = "Annulla download";
+"No Downloads" = "Nessun download";
+"Download a video from its page to watch it without a connection. Keep Specto open while it downloads." = "Scarica un video dalla sua pagina per guardarlo senza connessione. Tieni Specto aperto durante il download.";
+"Waiting to download" = "In attesa del download";
+"Live videos can't be downloaded." = "I video in diretta non si possono scaricare.";
+"This video is protected and can't be downloaded." = "Questo video è protetto e non si può scaricare.";
+"The download stopped. Check the connection and try again." = "Il download si è interrotto. Controlla la connessione e riprova.";
+"There isn't enough free storage for this video." = "Non c’è abbastanza spazio libero per questo video.";
+"YouTube didn't say how large this video is." = "YouTube non ha indicato le dimensioni di questo video.";
+"Download Quality" = "Qualità dei download";
+"A downloaded video plays without a connection. Specto has to stay open while a video downloads." = "Un video scaricato si riproduce senza connessione. Specto deve restare aperto mentre un video viene scaricato.";
