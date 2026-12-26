@@ -304,18 +304,12 @@ struct AutoplayRecoveryJSTests {
 struct AutoplayIntentScriptTests {
     @Test("Sets the pending flag to true for a fresh navigation")
     func setsPendingTrue() {
-        let script = SingletonPlayerWebView.autoplayIntentScript(isRestoringPlaybackSession: false)
+        let script = SingletonPlayerWebView.autoplayIntentScript(shouldAutoplay: true)
         #expect(script == "window.__spectoAutoplayPending = true;")
     }
 
-    @Test("Sets the pending flag to false during a restored session")
-    func clearsPendingForRestoredSession() {
-        let script = SingletonPlayerWebView.autoplayIntentScript(isRestoringPlaybackSession: true)
-        #expect(script == "window.__spectoAutoplayPending = false;")
-    }
-
-    @Test("Explicit paused intent clears autoplay outside restoration")
-    func clearsPendingForExplicitPausedIntent() {
+    @Test("Sets the pending flag to false when the page must stay paused")
+    func clearsPendingForPausedLoad() {
         let script = SingletonPlayerWebView.autoplayIntentScript(shouldAutoplay: false)
         #expect(script == "window.__spectoAutoplayPending = false;")
     }
@@ -323,7 +317,7 @@ struct AutoplayIntentScriptTests {
     @Test("Page bootstrap seeds document generation, autoplay intent, and target volume")
     func pageBootstrapSeedsDocumentGenerationIntentAndTargetVolume() {
         let script = SingletonPlayerWebView.pageBootstrapScript(
-            isRestoringPlaybackSession: false,
+            shouldAutoplay: true,
             targetVolume: 0.42,
             documentGeneration: 42,
             nativePlaybackGeneration: 9
@@ -343,7 +337,7 @@ struct AutoplayIntentScriptTests {
     @Test("Page bootstrap clamps invalid target volume")
     func pageBootstrapClampsInvalidTargetVolume() {
         let script = SingletonPlayerWebView.pageBootstrapScript(
-            isRestoringPlaybackSession: false,
+            shouldAutoplay: true,
             targetVolume: .infinity,
             documentGeneration: 7
         )
@@ -446,19 +440,46 @@ struct MusicPlaybackOccurrenceJSTests {
         ).toString() == "Song • Artist • 1.2M views")
     }
 
-    @Test("A replay after ended advances only the consumed occurrence")
-    func replayAfterEndedAdvancesOccurrence() {
-        let context = self.makeContext()
+    @Test("The Song/Video switch is looked for sparingly, reused, and missed once it is gone")
+    func songVideoSwitchLookup() throws {
+        let context = try MusicPlaybackObserverTestContext.make(
+            setup: """
+            var scans = 0;
+            var buttons = [];
+            document.querySelectorAll = function() { scans += 1; return buttons; };
+            function lastUpdate() {
+                return messages.filter(function(message) { return message.type === 'STATE_UPDATE'; }).slice(-1)[0];
+            }
+            """
+        )
+        #expect(context.exception == nil)
 
-        #expect(context.evaluateScript(
-            "__spectoShouldAdvanceEndedOccurrence(4, 4)"
-        ).toBool() == true)
-        #expect(context.evaluateScript(
-            "__spectoShouldAdvanceEndedOccurrence(4, 5)"
-        ).toBool() == false)
-        #expect(context.evaluateScript(
-            "__spectoShouldAdvanceEndedOccurrence(null, 4)"
-        ).toBool() == false)
+        // Not on the page yet: no new scan until the interval has passed.
+        context.evaluateScript("dispatch('waiting'); var scansAtStart = scans; dispatch('waiting');")
+        #expect(context.evaluateScript("lastUpdate().hasVideo")?.toBool() == false)
+        #expect(context.evaluateScript("scans === scansAtStart")?.toBool() == true)
+
+        // It appears under the same track.
+        context.evaluateScript(
+            """
+            var switchButton = { textContent: ' Video ', isConnected: true };
+            buttons = [{ textContent: 'Play', isConnected: true }, switchButton];
+            fakeNow += 3000;
+            dispatch('waiting');
+            """
+        )
+        #expect(context.evaluateScript("lastUpdate().hasVideo")?.toBool() == true)
+        #expect(context.evaluateScript("scans === scansAtStart + 1")?.toBool() == true)
+
+        // Found: reused without another scan.
+        context.evaluateScript("fakeNow += 60000; dispatch('waiting');")
+        #expect(context.evaluateScript("lastUpdate().hasVideo")?.toBool() == true)
+        #expect(context.evaluateScript("scans === scansAtStart + 1")?.toBool() == true)
+
+        // Removed from the page: looked for again at once.
+        context.evaluateScript("switchButton.isConnected = false; buttons = []; dispatch('waiting');")
+        #expect(context.evaluateScript("lastUpdate().hasVideo")?.toBool() == false)
+        #expect(context.evaluateScript("scans === scansAtStart + 2")?.toBool() == true)
     }
 
     @Test("Observer state and ended payloads carry the media occurrence")

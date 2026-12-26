@@ -91,6 +91,68 @@ struct ImageCacheDiskEvictionTests {
         #expect(!FileManager.default.fileExists(atPath: secondPath.path))
     }
 
+    @Test("Eviction leaves room, so the next writes don't scan the directory again")
+    func evictionLeavesRoom() async throws {
+        let directory = try Self.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let cache = ImageCache(
+            diskCacheURL: directory,
+            maxDiskCacheSize: 1000,
+            initialEstimatedDiskCacheSize: 0,
+            diskEvictionWriteThreshold: 100,
+            startsEvictionTask: false,
+            monitorsMemoryPressure: false
+        )
+        let initialScans = await cache.diskCacheSizeScanCountForTesting
+
+        for index in 0 ..< 12 {
+            try await cache.saveToDiskForTesting(
+                url: #require(URL(string: "https://example.com/room-\(index).jpg")),
+                data: Data(repeating: UInt8(index), count: 100)
+            )
+            await cache.waitForScheduledDiskEvictionForTesting()
+        }
+
+        // The eleventh write goes over the limit and frees three files; the twelfth fits.
+        #expect(await cache.diskCacheSizeScanCountForTesting == initialScans + 1)
+        #expect(await cache.estimatedDiskCacheSizeForTesting() == 900)
+    }
+
+    @Test("Reading a file renews its date only when it is older than a day")
+    func readingRenewsOldFiles() async throws {
+        let directory = try Self.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let cache = ImageCache(
+            diskCacheURL: directory,
+            startsEvictionTask: false,
+            monitorsMemoryPressure: false,
+            session: MockURLProtocol.makeMockSession()
+        )
+        let onePixelPNG = try #require(Data(base64Encoded:
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="))
+        let oldURL = try #require(URL(string: "https://example.com/old.jpg"))
+        let recentURL = try #require(URL(string: "https://example.com/recent.jpg"))
+        let recentDate = Date(timeIntervalSinceNow: -3600)
+
+        for (url, date) in [(oldURL, Date(timeIntervalSinceNow: -7 * 86400)), (recentURL, recentDate)] {
+            await cache.saveToDiskForTesting(url: url, data: onePixelPNG)
+            try await FileManager.default.setAttributes(
+                [.modificationDate: date],
+                ofItemAtPath: cache.diskCachePathForTesting(url: url).path
+            )
+            #expect(await cache.image(for: url) != nil)
+        }
+
+        #expect(try await Self.modificationDate(of: cache.diskCachePathForTesting(url: oldURL)).timeIntervalSinceNow > -60)
+        #expect(try await abs(
+            Self.modificationDate(of: cache.diskCachePathForTesting(url: recentURL)).timeIntervalSince(recentDate)
+        ) < 1)
+    }
+
+    private static func modificationDate(of file: URL) throws -> Date {
+        try #require(FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate] as? Date)
+    }
+
     private static func makeTemporaryDirectory() throws -> URL {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("ImageCacheDiskEvictionTests-\(UUID().uuidString)", isDirectory: true)

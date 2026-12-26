@@ -46,6 +46,8 @@ Use Apple's `@Generable` macro for type-safe AI responses:
 
 ### 3. Tool Pattern for Grounded Responses
 
+*Amended 2026-12-25:* the tools were never given to a session and are removed. The model only parses the request; `CommandExecutor` looks songs up through the API client. Large playlists are cut to what fits the context.
+
 Implement `Tool` protocol for AI to access real data:
 
 | Tool | Purpose | File |

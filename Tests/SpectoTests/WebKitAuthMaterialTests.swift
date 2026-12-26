@@ -109,9 +109,9 @@ struct WebKitAuthMaterialTests {
         #expect(CookieArchiveBackupAction.make(from: .noPrimarySession) == .retainWithoutPrimarySession)
     }
 
-    @Test("Rollback-safe clearing fails instead of removing every cookie")
+    @Test("Clearing fails when a login cookie can't be deleted")
     @MainActor
-    func stickyAuthCookieDeletionWithoutFallbackFails() async throws {
+    func stickyAuthCookieDeletionFails() async throws {
         let authCookie = try #require(HTTPCookie(properties: [
             .name: "SAPISID",
             .value: "mock-token",
@@ -119,21 +119,16 @@ struct WebKitAuthMaterialTests {
             .path: "/",
         ]))
         var deleteCount = 0
-        var fallbackCount = 0
 
-        let result = await LiveAuthCookieStoreClearer.clear(
-            allowsCookieStoreFallback: false,
+        let didClear = await LiveAuthCookieStoreClearer.clear(
             operations: LiveAuthCookieStoreClearer.Operations(
                 readCookies: { [authCookie] },
-                deleteCookie: { _ in deleteCount += 1 },
-                removeAllCookies: { fallbackCount += 1 }
+                deleteCookie: { _ in deleteCount += 1 }
             )
         )
 
-        #expect(!result.didClear)
-        #expect(!result.usedCookieStoreFallback)
+        #expect(!didClear)
         #expect(deleteCount == 3)
-        #expect(fallbackCount == 0)
     }
 
     @Test("Cookie serialization failures retain the last good archive")

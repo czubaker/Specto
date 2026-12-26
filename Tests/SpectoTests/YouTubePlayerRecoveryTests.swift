@@ -364,7 +364,6 @@ struct YouTubePlayerRecoveryTests {
 
         #expect(self.controller.cancelPendingLoadCount == 1)
         #expect(self.controller.pauseCount == 1)
-        #expect(self.controller.playPauseCount == 0)
         #expect(!self.sut.isPlaying)
     }
 

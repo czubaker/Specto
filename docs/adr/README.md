@@ -120,3 +120,5 @@ What becomes easier or more difficult because of this change?
 | [0083](0083-sponsorblock-built-into-the-mac.md) | SponsorBlock built into the Mac | Accepted |
 | [0084](0084-shorts-on-the-mac.md) | Shorts on the Mac | Accepted; signed in seen in 1.13.0, 2026-12-17 |
 | [0085](0085-system-picture-in-picture-on-the-mac.md) | The system's Picture in Picture on the Mac, and a pinned window on every desktop | Accepted |
+| [0086](0086-downloads-on-iphone-and-ipad.md) | Downloads on iPhone and iPad, made of what YouTube's own player fetches | Accepted; seen downloading in an iPhone Air simulator and on an iPhone, and playing in the simulator with the app's requests made to fail; not yet in Airplane Mode on a device |
+| [0087](0087-less-work-while-nothing-changes.md) | Less work while nothing changes, and one copy of repeated code | Accepted |

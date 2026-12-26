@@ -6,43 +6,31 @@ import Testing
 
 @Suite(.serialized, .tags(.service))
 struct SyncedLyricsBridgeScriptTests {
-    @Test("Synced lyrics display bucket follows current line")
-    func displayBucketFollowsCurrentLine() {
+    @Test("A line's range ends with its duration or where the next line starts")
+    func bridgeLineRangesEnd() {
         let lyrics = SyncedLyrics(lines: [
             SyncedLyricLine(timeInMs: 0, duration: 1000, text: "A", words: nil),
             SyncedLyricLine(timeInMs: 1000, duration: 1000, text: "B", words: nil),
-            SyncedLyricLine(timeInMs: 2000, duration: 1000, text: "C", words: nil),
         ], source: "Test")
-
-        #expect(lyrics.displayBucket(at: -1) == -1)
-        #expect(lyrics.displayBucket(at: 0) == 0)
-        #expect(lyrics.displayBucket(at: 999) == 0)
-        #expect(lyrics.displayBucket(at: 1000) == 1)
-        #expect(lyrics.displayBucket(at: 2500) == 2)
-        #expect(lyrics.displayBucket(at: 3000) == -4)
-        #expect(lyrics.bridgeLineRanges[0] == ["startMs": 0, "endMs": 1000])
+        #expect(lyrics.bridgeLineRanges == [["startMs": 0, "endMs": 1000], ["startMs": 1000, "endMs": 2000]])
 
         let zeroDuration = SyncedLyrics(lines: [
             SyncedLyricLine(timeInMs: 0, duration: 0, text: "A", words: nil),
             SyncedLyricLine(timeInMs: 1000, duration: 0, text: "B", words: nil),
         ], source: "Test")
-        #expect(zeroDuration.bridgeLineRanges[0] == ["startMs": 0, "endMs": 1000])
-        #expect(zeroDuration.displayBucket(at: 500) == 0)
-        #expect(zeroDuration.displayBucket(at: 1000) == 1)
+        #expect(zeroDuration.bridgeLineRanges == [["startMs": 0, "endMs": 1000], ["startMs": 1000, "endMs": Int.max]])
 
         let gapped = SyncedLyrics(lines: [
             SyncedLyricLine(timeInMs: 0, duration: 500, text: "A", words: nil),
             SyncedLyricLine(timeInMs: 1000, duration: 500, text: "B", words: nil),
         ], source: "Test")
-        #expect(gapped.displayBucket(at: 750) == -2)
-        #expect(gapped.displayBucket(at: 1750) == -3)
+        #expect(gapped.bridgeLineRanges == [["startMs": 0, "endMs": 500], ["startMs": 1000, "endMs": 1500]])
 
         let overlapping = SyncedLyrics(lines: [
             SyncedLyricLine(timeInMs: 0, duration: 3000, text: "A", words: nil),
             SyncedLyricLine(timeInMs: 2000, duration: 1000, text: "B", words: nil),
         ], source: "Test")
-        #expect(overlapping.bridgeLineRanges[0] == ["startMs": 0, "endMs": 2000])
-        #expect(overlapping.displayBucket(at: 2500) == 1)
+        #expect(overlapping.bridgeLineRanges == [["startMs": 0, "endMs": 2000], ["startMs": 2000, "endMs": 3000]])
     }
 
     @Test("A lyrics offset moves every line's range by the same amount")
@@ -75,6 +63,7 @@ struct SyncedLyricsBridgeScriptTests {
 
         try self.evaluate(
             """
+            video.paused = false;
             window.startLyricsPoll([
                 { startMs: 0, endMs: 500 },
                 { startMs: 1000, endMs: 1500 },
@@ -115,6 +104,7 @@ struct SyncedLyricsBridgeScriptTests {
 
         try self.evaluate(
             """
+            video.paused = false;
             video.currentTime = 1.0;
             window.startLyricsPoll([
                 { startMs: 1100, endMs: 1200 }
@@ -148,15 +138,16 @@ struct SyncedLyricsBridgeScriptTests {
         #expect(lyricsDelay == 11)
     }
 
-    @Test("Lyrics bridge clamps paused near-boundary scheduling to the minimum interval")
-    func bridgeClampsPausedNearBoundarySchedulingToMinimumInterval() throws {
+    @Test("Lyrics bridge clamps near-boundary scheduling to the minimum interval at playback rate 0")
+    func bridgeClampsStalledNearBoundarySchedulingToMinimumInterval() throws {
         let context = try #require(JSContext())
         try self.evaluate(Self.fixtureScript, in: context)
         try self.evaluate(SingletonPlayerWebView.observerScript, in: context)
 
         try self.evaluate(
             """
-            video.paused = true;
+            video.paused = false;
+            video.playbackRate = 0;
             video.currentTime = 1.09;
             window.startLyricsPoll([
                 { startMs: 1100, endMs: 1120 }
@@ -169,6 +160,37 @@ struct SyncedLyricsBridgeScriptTests {
         #expect(lyricsDelay == 50)
     }
 
+    @Test("Lyrics bridge stops polling while paused and resumes with playback")
+    func bridgeStopsPollingWhilePaused() throws {
+        let context = try #require(JSContext())
+        try self.evaluate(Self.fixtureScript, in: context)
+        try self.evaluate(SingletonPlayerWebView.observerScript, in: context)
+
+        try self.evaluate(
+            """
+            const timeoutCountBeforeStart = timeoutCalls.length;
+            video.paused = true;
+            video.currentTime = 1.0;
+            window.startLyricsPoll([
+                { startMs: 1100, endMs: 1200 }
+            ]);
+            video.currentTime = 1.1;
+            videoListeners.seeked();
+            const timeoutCountWhilePaused = timeoutCalls.length;
+            video.paused = false;
+            videoListeners.playing();
+            """,
+            in: context
+        )
+
+        let lineIndexes = context.evaluateScript("postedMessages.filter(function(m) { return m.type === 'LYRICS_LINE'; }).map(function(m) { return String(m.lineIndex); }).join(',')")?.toString()
+        let resumedDelay = context.evaluateScript("timeoutCalls[timeoutCalls.length - 1].milliseconds")?.toInt32() ?? -1
+
+        #expect(context.evaluateScript("timeoutCountWhilePaused === timeoutCountBeforeStart")?.toBool() == true)
+        #expect(lineIndexes == "-1,0")
+        #expect(resumedDelay == 101)
+    }
+
     @Test("Lyrics bridge reschedules when line ranges are replaced")
     func bridgeReschedulesWhenRangesAreReplaced() throws {
         let context = try #require(JSContext())
@@ -177,6 +199,7 @@ struct SyncedLyricsBridgeScriptTests {
 
         try self.evaluate(
             """
+            video.paused = false;
             video.currentTime = 0;
             window.startLyricsPoll([
                 { startMs: 0, endMs: 10000 }
@@ -233,6 +256,7 @@ struct SyncedLyricsBridgeScriptTests {
 
         try self.evaluate(
             """
+            video.paused = false;
             video.currentTime = 1.1;
             videoListeners.seeked();
             const timeoutCountBeforeStart = timeoutCalls.length;
@@ -253,6 +277,40 @@ struct SyncedLyricsBridgeScriptTests {
         #expect(timeoutCountBeforeStart == 0)
         #expect(finalTimeoutCount == 1) // explicit start only; seek after stop adds none
         #expect(lineMessageCount == 1)
+    }
+
+    @Test("A polling tick replaces the trailing update instead of adding to it")
+    func pollingTickReplacesTrailingUpdate() throws {
+        let context = try #require(JSContext())
+        try self.evaluate(Self.fixtureScript, in: context)
+        try self.evaluate(
+            """
+            var clock = 0;
+            var performance = { timeOrigin: 1000000, now: function() { return clock; } };
+            video.paused = false;
+            """,
+            in: context
+        )
+        try self.evaluate(SingletonPlayerWebView.observerScript, in: context)
+
+        try self.evaluate(
+            """
+            clock = 300;
+            videoListeners.timeupdate();
+            const trailingUpdateId = timeoutCalls.length;
+            postedMessages = [];
+            clock = 1000;
+            intervalCalls.filter(function(call) { return call.milliseconds === 1000; })[0].callback();
+            """,
+            in: context
+        )
+
+        #expect(context.evaluateScript("timeoutCalls[trailingUpdateId - 1].milliseconds")?.toInt32() == 200)
+        #expect(context.evaluateScript("clearedTimeoutIds.indexOf(trailingUpdateId) !== -1")?.toBool() == true)
+        #expect(
+            context.evaluateScript("postedMessages.filter(function(m) { return m.type === 'STATE_UPDATE'; }).length")?
+                .toInt32() == 1
+        )
     }
 
     private static var fixtureScript: String {

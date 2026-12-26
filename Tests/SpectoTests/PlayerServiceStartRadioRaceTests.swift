@@ -408,7 +408,7 @@ struct PlayerServiceStartRadioRaceTests {
         )
         let advancedVideoId = try #require(self.playerService.currentTrack?.videoId)
         #expect(advancedVideoId != songs[0].videoId)
-        await self.playerService.appendOriginalTracks([songs[3]])
+        self.playerService.appendOriginalTracks([songs[3]])
         await self.playerService.endQueueLoading(loadGeneration)
         #expect(self.playerService.queueEntries.firstIndex { $0.song.videoId == advancedVideoId } == 0)
 
@@ -447,7 +447,7 @@ struct PlayerServiceStartRadioRaceTests {
         }
 
         self.mockClient.getRadioQueueGate = nil
-        await self.playerService.appendOriginalTracks([songs[1]])
+        self.playerService.appendOriginalTracks([songs[1]])
         await self.playerService.endQueueLoading(loadGeneration)
         await self.playerService.handleTrackEnded(
             observedVideoId: songs[0].videoId,

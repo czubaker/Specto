@@ -279,25 +279,6 @@ struct WebPlaybackDocumentGenerationTests {
         #expect(WebPlaybackDocumentGeneration.generation(from: fragment) == 42)
     }
 
-    @Test("A query-dropping redirect remains associated through mainDocumentURL")
-    func redirectedRequestKeepsGenerationAssociation() throws {
-        let original = try #require(URL(
-            string: "https://example.test/watch?v=video&spectoDocumentGeneration=42"
-        ))
-        let redirect = try #require(URL(string: "https://consent.example.test/continue"))
-        var request = URLRequest(url: redirect)
-        request.mainDocumentURL = original
-
-        #expect(WebPlaybackDocumentGeneration.request(request, belongsTo: 42))
-        #expect(!WebPlaybackDocumentGeneration.request(request, belongsTo: 41))
-
-        var unrelated = URLRequest(url: redirect)
-        unrelated.mainDocumentURL = try #require(URL(
-            string: "https://example.test/watch?v=old&spectoDocumentGeneration=41"
-        ))
-        #expect(!WebPlaybackDocumentGeneration.request(unrelated, belongsTo: 42))
-    }
-
     @Test("Conflicting request and main-document generations are rejected")
     func conflictingRequestGenerationsAreRejected() throws {
         let current = try #require(URL(
@@ -309,8 +290,6 @@ struct WebPlaybackDocumentGenerationTests {
         var request = URLRequest(url: stale)
         request.mainDocumentURL = current
 
-        #expect(!WebPlaybackDocumentGeneration.request(request, belongsTo: 41))
-        #expect(!WebPlaybackDocumentGeneration.request(request, belongsTo: 42))
         #expect(!WebPlaybackDocumentGeneration.requestBelongsToNavigationChain(
             request,
             currentURL: current,
@@ -485,28 +464,23 @@ struct WebPlaybackDocumentGenerationTests {
         #expect(!documentGeneration.ownsBlankNavigation(ownedBlank))
     }
 
-    @Test("Main-frame response validation allows playback and trusted consent origins")
-    func mainFrameResponseValidation() throws {
-        #expect(try WebPlaybackDocumentGeneration.acceptsMainFrameResponse(
-            #require(URL(string: "https://music.youtube.com/watch")),
-            expectedHost: "music.youtube.com"
-        ))
-        #expect(try WebPlaybackDocumentGeneration.acceptsMainFrameResponse(
-            #require(URL(string: "https://consent.youtube.com/")),
-            expectedHost: "music.youtube.com"
-        ))
-        #expect(try !WebPlaybackDocumentGeneration.acceptsMainFrameResponse(
-            #require(URL(string: "http://music.youtube.com/watch")),
-            expectedHost: "music.youtube.com"
-        ))
-        #expect(try !WebPlaybackDocumentGeneration.acceptsMainFrameResponse(
-            #require(URL(string: "about:blank")),
-            expectedHost: "music.youtube.com"
-        ))
-        #expect(try !WebPlaybackDocumentGeneration.acceptsMainFrameResponse(
-            #require(URL(string: "data:text/html,")),
-            expectedHost: "music.youtube.com"
-        ))
+    @Test("Main-frame responses from an insecure page or a blank Specto didn't open are refused")
+    func mainFrameResponseRefusesInsecureAndUnownedPages() throws {
+        for address in ["http://music.youtube.com/watch?v=video", "about:blank", "data:text/html,"] {
+            let url = try #require(URL(string: address))
+            let response = try #require(HTTPURLResponse(
+                url: url,
+                statusCode: 200,
+                httpVersion: nil,
+                headerFields: nil
+            ))
+            #expect(!WebPlaybackDocumentGeneration.acceptsMainFrameResponse(
+                response,
+                expectedHost: "music.youtube.com",
+                expectedVideoID: "video",
+                allowsInternalBlank: false
+            ), "\(address)")
+        }
     }
 
     @Test("Playback response requires 2xx status and the expected watch identity")
@@ -603,6 +577,12 @@ struct WebPlaybackDocumentGenerationTests {
             redirectRequest,
             currentURL: original,
             generation: 42,
+            playbackHost: "music.youtube.com"
+        ))
+        #expect(!WebPlaybackDocumentGeneration.requestBelongsToNavigationChain(
+            redirectRequest,
+            currentURL: original,
+            generation: 41,
             playbackHost: "music.youtube.com"
         ))
 

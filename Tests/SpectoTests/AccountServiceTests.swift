@@ -20,7 +20,6 @@ struct AccountServiceTests {
 
         #expect(services.account.accounts.isEmpty)
         #expect(services.account.currentAccount == nil)
-        #expect(services.account.hasBrandAccounts == false)
         #expect(services.account.currentBrandId == nil)
         #expect(services.account.isLoading == false)
         #expect(services.account.didCompleteAccountResolution == false)
@@ -37,27 +36,6 @@ struct AccountServiceTests {
         services.account.authenticationIdentityDidChange()
 
         #expect(services.account.didCompleteAccountResolution == false)
-    }
-
-    @Test @MainActor func hasBrandAccountsReturnsFalseForSingleAccount() async {
-        let services = Self.createService()
-
-        // Populate with single account via fetchAccounts
-        await Self.populateAccounts(services, accounts: [MockUserAccountData.primaryAccount])
-
-        #expect(services.account.hasBrandAccounts == false)
-    }
-
-    @Test @MainActor func hasBrandAccountsReturnsTrueForMultipleAccounts() async {
-        let services = Self.createService()
-
-        // Populate with multiple accounts via fetchAccounts
-        await Self.populateAccounts(services, accounts: [
-            MockUserAccountData.primaryAccount,
-            MockUserAccountData.brandAccount,
-        ])
-
-        #expect(services.account.hasBrandAccounts == true)
     }
 
     @Test @MainActor func fetchAccountsUpdatesLikeStatusCacheScope() async {
@@ -1792,7 +1770,6 @@ struct AccountServiceTests {
 
         #expect(services.account.accounts.isEmpty)
         #expect(services.account.currentAccount == nil)
-        #expect(services.account.hasBrandAccounts == false)
         #expect(services.account.currentBrandId == nil)
 
         // Verify persistence was cleared

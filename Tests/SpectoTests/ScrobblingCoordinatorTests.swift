@@ -150,99 +150,6 @@ struct ScrobblingCoordinatorTests {
         #expect(queue.isEmpty)
     }
 
-    // MARK: - Scrobble Threshold Logic
-
-    @Test("50% threshold for short track (180s)")
-    func shortTrackThreshold() {
-        // 180s track × 50% = 90s needed
-        let threshold = 180.0 * 0.5
-        #expect(threshold == 90.0)
-
-        // 90s < 240s, so percentage wins
-        let minSeconds: TimeInterval = 240
-        let thresholdMet = 180.0 * 0.5 <= 90.0 || minSeconds <= 90.0
-        #expect(thresholdMet)
-    }
-
-    @Test("240s cap for long track (600s)")
-    func longTrackThreshold() {
-        // 600s track × 50% = 300s needed
-        // But 240s cap means scrobble at 240s
-        let duration = 600.0
-        let percentThreshold = 0.5
-        let minSeconds: TimeInterval = 240
-
-        let at240s: TimeInterval = 240
-        let thresholdMet = at240s >= duration * percentThreshold || at240s >= minSeconds
-        #expect(thresholdMet) // 240 >= 240 ✓
-    }
-
-    @Test("Threshold not met for partial play")
-    func partialPlayNoScrobble() {
-        let duration = 200.0
-        let percentThreshold = 0.5
-        let minSeconds: TimeInterval = 240
-
-        let accumulated: TimeInterval = 50 // Only 25% played
-        let thresholdMet = accumulated >= duration * percentThreshold || accumulated >= minSeconds
-        #expect(!thresholdMet)
-    }
-
-    // MARK: - Play Time Accumulation Logic
-
-    @Test("Normal play accumulates correctly")
-    func normalPlayAccumulation() {
-        // Simulating 500ms polls with ~0.5s progress each
-        var accumulated: TimeInterval = 0
-        var lastProgress: TimeInterval = 0
-
-        // 10 polls of ~0.5s progress
-        for i in 1 ... 10 {
-            let newProgress = TimeInterval(i) * 0.5
-            let delta = newProgress - lastProgress
-
-            // Only count positive, small deltas (< 2s)
-            if delta > 0, delta < 2.0 {
-                accumulated += delta
-            }
-
-            lastProgress = newProgress
-        }
-
-        #expect(accumulated >= 4.9)
-        #expect(accumulated <= 5.1)
-    }
-
-    @Test("Seek forward does not inflate play time")
-    func seekForwardIgnored() {
-        var accumulated: TimeInterval = 0
-        let lastProgress: TimeInterval = 10.0
-
-        // Seek from 10s to 100s (delta = 90s > 2s threshold → ignored)
-        let newProgress: TimeInterval = 100.0
-        let delta = newProgress - lastProgress
-        if delta > 0, delta < 2.0 {
-            accumulated += delta
-        }
-
-        #expect(accumulated == 0) // Seek was ignored
-    }
-
-    @Test("Seek backward does not inflate play time")
-    func seekBackwardIgnored() {
-        var accumulated: TimeInterval = 0
-        let lastProgress: TimeInterval = 100.0
-
-        // Seek from 100s to 10s (negative delta → ignored)
-        let newProgress: TimeInterval = 10.0
-        let delta = newProgress - lastProgress
-        if delta > 0, delta < 2.0 {
-            accumulated += delta
-        }
-
-        #expect(accumulated == 0) // Seek was ignored (negative)
-    }
-
     // MARK: - ScrobbleTrack Codable
 
     @Test("ScrobbleTrack round-trips through JSON")
@@ -376,6 +283,152 @@ struct ScrobblingCoordinatorTests {
         settings.setServiceEnabled("Mock", false)
     }
 
+    // MARK: - Refused scrobbles and retry delay
+
+    @Test("Scrobbles refused for good leave the queue and stop blocking later ones")
+    func refusedScrobblesLeaveTheQueue() async throws {
+        let dir = try self.makeTemporaryDirectory()
+        defer { self.cleanupDirectory(dir) }
+
+        // A full batch of refused tracks in front of one that Last.fm would take.
+        let refused = (0 ..< 50).map { self.makeTrack(title: "Refused \($0)") }
+        let queue = ScrobbleQueue(directory: dir)
+        for track in refused {
+            queue.enqueue(track)
+        }
+        queue.enqueue(self.makeTrack(title: "Good"))
+
+        let mockService = MockScrobbleService()
+        mockService.authState = .connected(username: "testuser")
+        mockService.scrobbleResults = refused.map {
+            ScrobbleResult(track: $0, accepted: false, isRefusedForGood: true)
+        }
+        let coordinator = ScrobblingCoordinator(
+            playerService: PlayerService(),
+            settingsManager: MockScrobblingSettings(enabledServices: ["Mock": true]),
+            services: [mockService],
+            queue: queue
+        )
+
+        await coordinator.flushQueue()
+        #expect(queue.pendingTracks.map(\.title) == ["Good"])
+
+        mockService.scrobbleResults = nil
+        await coordinator.flushQueue()
+        #expect(mockService.scrobbledBatches.last?.map(\.title) == ["Good"])
+        #expect(queue.isEmpty)
+    }
+
+    @Test("A scrobble one service refuses stays queued for a service that failed")
+    func refusedScrobbleWaitsForFailedService() async throws {
+        let dir = try self.makeTemporaryDirectory()
+        defer { self.cleanupDirectory(dir) }
+
+        let track = self.makeTrack()
+        let queue = ScrobbleQueue(directory: dir)
+        queue.enqueue(track)
+
+        let refusing = MockScrobbleService()
+        refusing.authState = .connected(username: "testuser")
+        refusing.scrobbleResults = [ScrobbleResult(track: track, accepted: false, isRefusedForGood: true)]
+        let failing = MockScrobbleService()
+        failing.authState = .connected(username: "testuser")
+        failing.shouldThrowOnScrobble = ScrobbleError.serviceUnavailable
+        let coordinator = ScrobblingCoordinator(
+            playerService: PlayerService(),
+            settingsManager: MockScrobblingSettings(enabledServices: ["Mock": true]),
+            services: [refusing, failing],
+            queue: queue
+        )
+
+        await coordinator.flushQueue()
+
+        #expect(queue.count == 1)
+    }
+
+    @Test("Flushes that get nothing through wait longer, until one does or a new scrobble comes")
+    func flushDelayGrowsWithoutProgress() async throws {
+        let dir = try self.makeTemporaryDirectory()
+        defer { self.cleanupDirectory(dir) }
+
+        let queue = ScrobbleQueue(directory: dir)
+        queue.enqueue(self.makeTrack())
+
+        let mockService = MockScrobbleService()
+        mockService.authState = .connected(username: "testuser")
+        mockService.shouldThrowOnScrobble = ScrobbleError.serviceUnavailable
+        let coordinator = ScrobblingCoordinator(
+            playerService: PlayerService(),
+            settingsManager: MockScrobblingSettings(enabledServices: ["Mock": true]),
+            services: [mockService],
+            queue: queue
+        )
+        coordinator.startMonitoring()
+        defer { coordinator.stopMonitoring() }
+        #expect(coordinator.queueFlushDelay == .seconds(30))
+
+        var delays: [Duration] = []
+        for _ in 0 ..< 8 {
+            await coordinator.flushQueue()
+            delays.append(coordinator.queueFlushDelay)
+        }
+        let expected: [Duration] = [
+            .seconds(60), .seconds(120), .seconds(240), .seconds(480),
+            .seconds(960), .seconds(1920), .seconds(1920), .seconds(1920),
+        ]
+        #expect(delays == expected)
+
+        coordinator.scheduleQueueFlushIfNeeded()
+        #expect(coordinator.queueFlushDelay == .seconds(30))
+        #expect(coordinator.isQueueFlushScheduled)
+
+        await coordinator.flushQueue()
+        mockService.shouldThrowOnScrobble = nil
+        await coordinator.flushQueue()
+        #expect(queue.isEmpty)
+        #expect(coordinator.queueFlushDelay == .seconds(30))
+    }
+
+    // MARK: - Playback observation
+
+    @Test("Playback is observed only while a service is connected")
+    func playbackObservedOnlyWithConnectedService() async throws {
+        let dir = try self.makeTemporaryDirectory()
+        defer { self.cleanupDirectory(dir) }
+
+        let mockService = MockScrobbleService()
+        mockService.authState = .connected(username: "testuser")
+        let settings = MockScrobblingSettings(scrobblePercentThreshold: 0.01)
+        let playerService = PlayerService()
+        playerService.currentTrack = TestFixtures.makeSong(id: "song1", title: "Song", duration: 100)
+        playerService.state = .playing
+        playerService.duration = 100
+        playerService.setPlaybackStateVideoId("song1")
+        let queue = ScrobbleQueue(directory: dir)
+        let coordinator = ScrobblingCoordinator(
+            playerService: playerService,
+            settingsManager: settings,
+            services: [mockService],
+            queue: queue
+        )
+        coordinator.startMonitoring()
+        defer { coordinator.stopMonitoring() }
+
+        let checksBeforePlayback = settings.serviceEnabledChecks
+        for tick in 1 ... 5 {
+            playerService.progress = Double(tick)
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(settings.serviceEnabledChecks == checksBeforePlayback)
+        #expect(coordinator.currentTrackVideoId == nil)
+
+        settings.setServiceEnabled("Mock", true)
+        await self.waitUntil { coordinator.currentTrackVideoId == "song1" }
+        playerService.progress = 6.5
+        await self.waitUntil { queue.count == 1 }
+        #expect(queue.count == 1)
+    }
+
     // MARK: - Fix #7: CancellationError handled in flushQueue
 
     @Test("FlushQueue stops processing on CancellationError")
@@ -411,64 +464,7 @@ struct ScrobblingCoordinatorTests {
         settings.setServiceEnabled("Mock", false)
     }
 
-    // MARK: - Fix #8: 30-second minimum duration guard
-
-    @Test("Tracks under 30 seconds are not scrobbled")
-    func shortTrackNotScrobbled() {
-        // With a 10-second track at 50% threshold, 5 seconds of play time would meet
-        // the percentage threshold. But the 30-second minimum guard should prevent it.
-        let duration: TimeInterval = 10.0
-        let minDuration: TimeInterval = 30.0
-
-        // Guard check that the coordinator now performs
-        #expect(duration < minDuration, "Short tracks should be blocked by the 30s guard")
-    }
-
-    @Test("Tracks at exactly 30 seconds are eligible for scrobbling")
-    func thirtySecondTrackEligible() {
-        let duration: TimeInterval = 30.0
-        let minDuration: TimeInterval = 30.0
-
-        #expect(duration >= minDuration, "30-second tracks should pass the guard")
-    }
-
     // MARK: - Fix #2: Replay detection
-
-    @Test("Large backward progress jump signals replay")
-    func replayDetectedOnBackwardJump() {
-        // Simulates the replay detection logic:
-        // When progress drops by more than 5 seconds and track has already scrobbled,
-        // it should be treated as a replay
-        let lastProgress: TimeInterval = 180.0
-        let newProgress: TimeInterval = 2.0
-        let hasScrobbled = true
-        let threshold: TimeInterval = 5.0
-
-        let isReplay = hasScrobbled && newProgress < lastProgress - threshold
-        #expect(isReplay, "A 178-second backward jump after scrobbling should trigger replay detection")
-    }
-
-    @Test("Small backward progress change is not a replay")
-    func smallBackwardNotReplay() {
-        let lastProgress: TimeInterval = 100.0
-        let newProgress: TimeInterval = 97.0 // Only 3 seconds back
-        let hasScrobbled = true
-        let threshold: TimeInterval = 5.0
-
-        let isReplay = hasScrobbled && newProgress < lastProgress - threshold
-        #expect(!isReplay, "A 3-second backward change should not trigger replay detection")
-    }
-
-    @Test("Backward jump before scrobble is not a replay")
-    func backwardJumpBeforeScrobbleNotReplay() {
-        let lastProgress: TimeInterval = 180.0
-        let newProgress: TimeInterval = 2.0
-        let hasScrobbled = false // Haven't scrobbled yet
-        let threshold: TimeInterval = 5.0
-
-        let isReplay = hasScrobbled && newProgress < lastProgress - threshold
-        #expect(!isReplay, "Backward jump before scrobbling should not trigger replay (could be a seek)")
-    }
 
     @Test("A regular-track replay replaces the tracker and can scrobble again")
     func regularTrackReplayStartsFresh() async throws {
@@ -515,6 +511,10 @@ struct ScrobblingCoordinatorTests {
         now = now.addingTimeInterval(1)
         playerService.progress = 50
         try await Task.sleep(for: .milliseconds(20))
+        // A few seconds back is a seek, not a replay.
+        playerService.progress = 47
+        try await Task.sleep(for: .milliseconds(20))
+        #expect(mockService.nowPlayingTracks.count == 1)
         playerService.progress = 0.1
         await self.waitUntil { mockService.nowPlayingTracks.count == 2 }
         playerService.progress = 1.1
@@ -561,58 +561,46 @@ struct ScrobblingCoordinatorTests {
         #expect(queue.count == 1)
     }
 
-    // MARK: - Fix: Title/artist-based track change detection
+    @Test("A new title under the same video ID scrobbles as a play of its own")
+    func titleChangeUnderSameVideoIdStartsNewPlay() async throws {
+        let dir = try self.makeTemporaryDirectory()
+        defer { self.cleanupDirectory(dir) }
 
-    @Test("Title change triggers track change detection even with same videoId")
-    func titleChangeDetectedWithSameVideoId() {
-        // When videoId is stale (reused from previous track), title/artist change
-        // should still be detected as a track change
-        let currentVideoId = "video123"
-        let currentTitle = "Song A"
-        let currentArtist = "Artist A"
+        let mockService = MockScrobbleService()
+        mockService.authState = .connected(username: "testuser")
+        let playerService = PlayerService()
+        playerService.currentTrack = TestFixtures.makeSong(id: "stale", title: "Song A", duration: 100)
+        playerService.updatePlaybackState(isPlaying: true, progress: 0, duration: 100, observedVideoId: "stale")
+        let queue = ScrobbleQueue(directory: dir)
+        let coordinator = ScrobblingCoordinator(
+            playerService: playerService,
+            settingsManager: MockScrobblingSettings(
+                scrobblePercentThreshold: 0.01,
+                enabledServices: ["Mock": true]
+            ),
+            services: [mockService],
+            queue: queue
+        )
+        coordinator.startMonitoring()
+        defer { coordinator.stopMonitoring() }
 
-        let newVideoId = "video123" // Same stale videoId
-        let newTitle = "Song B"
-        let newArtist = "Artist B"
+        playerService.updatePlaybackState(isPlaying: true, progress: 1.5, duration: 100, observedVideoId: "stale")
+        await self.waitUntil { queue.count == 1 }
 
-        let videoIdChanged = newVideoId != currentVideoId
-        let metadataChanged = (newTitle != currentTitle || newArtist != currentArtist)
+        // The same title again is still the same play.
+        playerService.currentTrack = TestFixtures.makeSong(id: "stale", title: "Song A", duration: 100)
+        coordinator.pollPlayerState()
+        playerService.updatePlaybackState(isPlaying: true, progress: 3, duration: 100, observedVideoId: "stale")
+        try await Task.sleep(for: .milliseconds(20))
+        #expect(queue.count == 1)
 
-        #expect(!videoIdChanged, "videoId should be the same (stale)")
-        #expect(metadataChanged, "Title/artist change should be detected")
-        #expect(videoIdChanged || metadataChanged, "Track change should be detected via metadata fallback")
-    }
+        playerService.currentTrack = TestFixtures.makeSong(id: "stale", title: "Song B", duration: 100)
+        coordinator.pollPlayerState()
+        playerService.updatePlaybackState(isPlaying: true, progress: 0, duration: 100, observedVideoId: "stale")
+        try await Task.sleep(for: .milliseconds(20))
+        playerService.updatePlaybackState(isPlaying: true, progress: 1.5, duration: 100, observedVideoId: "stale")
+        await self.waitUntil { queue.count == 2 }
 
-    @Test("Same title and artist does not trigger false track change")
-    func sameMetadataNoFalseChange() {
-        let currentVideoId = "video123"
-        let currentTitle = "Song A"
-        let currentArtist = "Artist A"
-
-        let newVideoId = "video123"
-        let newTitle = "Song A"
-        let newArtist = "Artist A"
-
-        let videoIdChanged = newVideoId != currentVideoId
-        let metadataChanged = (newTitle != currentTitle || newArtist != currentArtist)
-
-        #expect(!videoIdChanged)
-        #expect(!metadataChanged)
-        #expect(!(videoIdChanged || metadataChanged), "No change should be detected")
-    }
-
-    // MARK: - Fix: Final threshold check on finalize
-
-    @Test("Finalize performs threshold check before discarding play time")
-    func finalizeThresholdCheck() {
-        // If accumulated play time is at threshold when track changes,
-        // the finalize should trigger the scrobble before resetting state
-        let duration = 200.0
-        let percentThreshold = 0.5
-        let minSeconds: TimeInterval = 240
-        let accumulated: TimeInterval = 100.0 // Exactly 50%
-
-        let thresholdMet = accumulated >= duration * percentThreshold || accumulated >= minSeconds
-        #expect(thresholdMet, "Threshold should be met at exactly 50% of duration")
+        #expect(queue.pendingTracks.map(\.title) == ["Song A", "Song B"])
     }
 }

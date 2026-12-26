@@ -118,14 +118,6 @@ struct LastFMServiceTests {
         #expect(ScrobbleAuthState.error("fail").isConnected == false)
     }
 
-    @Test("ScrobbleAuthState username")
-    func authStateUsername() {
-        #expect(ScrobbleAuthState.disconnected.username == nil)
-        #expect(ScrobbleAuthState.authenticating.username == nil)
-        #expect(ScrobbleAuthState.connected(username: "testuser").username == "testuser")
-        #expect(ScrobbleAuthState.error("fail").username == nil)
-    }
-
     // MARK: - Scrobble without session throws
 
     @Test("Scrobble without session throws sessionExpired")
@@ -185,19 +177,6 @@ struct LastFMServiceTests {
 
         // Cleanup
         store.removeLastFMCredentials()
-    }
-
-    // MARK: - ValidateSession without credentials
-
-    @Test("ValidateSession returns false without session key")
-    func validateSessionNoKey() async throws {
-        let service = try LastFMService(
-            credentialStore: Self.makeCredentialStore(),
-            workerBaseURL: #require(URL(string: "https://test.workers.dev"))
-        )
-
-        let valid = try await service.validateSession()
-        #expect(valid == false)
     }
 
     // MARK: - Response Parsing (Fix #3: corrected metadata)
@@ -317,7 +296,25 @@ struct LastFMServiceTests {
 
         #expect(results.count == 1)
         #expect(!results[0].accepted)
+        #expect(!results[0].isRefusedForGood)
         #expect(results[0].errorMessage?.contains("Malformed") == true)
+    }
+
+    @Test(
+        "Only an ignored artist, an ignored track or an old timestamp is refused for good",
+        arguments: [("0", false), ("1", true), ("2", true), ("3", true), ("4", false), ("5", false), ("42", false)]
+    )
+    func parseScrobbleResponseRefusedForGood(code: String, isRefusedForGood: Bool) {
+        let response: [String: Any] = [
+            "scrobbles": ["scrobble": ["ignoredMessage": ["#text": "", "code": code]]],
+        ]
+
+        let results = LastFMService.parseScrobbleResponse(
+            response,
+            tracks: [ScrobbleTrack(title: "Song", artist: "Artist")]
+        )
+
+        #expect(results.map(\.isRefusedForGood) == [isRefusedForGood])
     }
 
     @Test("parseScrobbleResponse handles batch with mixed results")

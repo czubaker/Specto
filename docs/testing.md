@@ -382,13 +382,13 @@ Use `MockYouTubeClient` for the regular YouTube source:
 ```swift
 // Tests/SpectoTests/Helpers/MockYouTubeClient.swift
 final class MockYouTubeClient: YouTubeClientProtocol, @unchecked Sendable {
-    var homeFeed = YouTubeFeed(videos: [], continuation: nil)
+    var homeBundle = YouTubeHomeBundle(feed: .empty, chips: [], shelves: [])
     var searchResponse = YouTubeSearchResponse(videos: [], channels: [], playlists: [], continuation: nil)
     var error: Error?
 
-    func getHomeFeed() async throws -> YouTubeFeed {
+    func getHomeBundle(forceRefresh _: Bool) async throws -> YouTubeHomeBundle {
         if let error { throw error }
-        return homeFeed
+        return homeBundle
     }
     // ... other methods
 }
@@ -497,31 +497,17 @@ The `MusicIntentIntegrationTests` suite validates LLM parsing of natural languag
 #### Requirements
 
 - macOS 26+ with Apple Intelligence enabled
-- Tests skip gracefully when AI is unavailable via `throw TestSkipped()`
+- They run only when asked for, with `SPECTO_MODEL_TESTS=1`, and skip when Apple Intelligence is unavailable
 
 #### Flakiness Mitigation
 
 LLM outputs are inherently non-deterministic. These tests mitigate flakiness by:
 
-1. **Retry logic**: Each test retries up to 3 times before failing (with 500ms delays)
+1. **Retry**: a test asks again, up to 3 times, when the model throws; a wrong answer fails at once
 2. **Relaxed matching**: Checks multiple fields (e.g., `mood` OR `query`) for expected content
 3. **Case-insensitive**: All string comparisons are lowercased
 4. **Fresh sessions**: Each attempt uses a new `LanguageModelSession` to avoid context drift
-5. **Tagged for exclusion**: Use `-skip-test-tag integration` in CI to skip these tests
-
-#### Recommended CI Configuration
-
-For stable CI pipelines, **exclude integration tests** and run them separately in a scheduled job. These are CI/Xcode-specific commands; keep day-to-day local verification on the default CLI loop above:
-
-```bash
-# CI: Run unit tests only (stable)
-xcodebuild test -scheme Specto -destination 'platform=macOS' \
-  -only-testing:SpectoTests -skip-test-tag integration
-
-# Scheduled job: Run integration tests (may need re-runs)
-xcodebuild test -scheme Specto -destination 'platform=macOS' \
-  -only-testing:SpectoTests/MusicIntentIntegrationTests
-```
+5. **Opt-in**: a normal test run leaves them out
 
 #### What's Tested
 
@@ -540,9 +526,8 @@ xcodebuild test -scheme Specto -destination 'platform=macOS' \
 #### Run Commands
 
 ```bash
-# Special-case: run ONLY integration tests (requires Apple Intelligence)
-xcodebuild test -scheme Specto -destination 'platform=macOS' \
-  -only-testing:SpectoTests/MusicIntentIntegrationTests
+# Special-case: run ONLY the model tests (requires Apple Intelligence)
+SPECTO_MODEL_TESTS=1 swift test --skip SpectoUITests --filter IntegrationTests
 
 # Default local run for the non-UI test suite
 swift test --skip SpectoUITests
@@ -551,9 +536,9 @@ swift test --skip SpectoUITests
 #### Test Characteristics
 
 - **Tagged**: `.integration` and `.slow` for easy filtering
-- **Auto-skip**: Uses `.enabled(if:)` to skip entire suite when AI unavailable
+- **Opt-in**: Uses `.enabled(if:)` to skip the entire suite without `SPECTO_MODEL_TESTS=1` or when AI is unavailable
 - **Parameterized**: Efficient coverage with Swift Testing's `arguments:`
-- **Retry-enabled**: Up to 3 attempts per test to handle LLM non-determinism
+- **Retry-enabled**: Up to 3 attempts per test when the model throws
 - **Relaxed validation**: Checks multiple fields to accommodate LLM output variance
 
 ### Manual Test Checklist

@@ -4,6 +4,12 @@ import Testing
 
 @Suite("YouTubeAsk wire decoder")
 struct YouTubeAskWireDecoderTests {
+    @Test("Skips the strict decode only for a response without an eligible panel")
+    func mentionsEligiblePanel() throws {
+        #expect(try YouTubeAskParser.mentionsEligiblePanel(YouTubeAskTestFixture.data("YouTubeAskEligibleNext")))
+        #expect(try !YouTubeAskParser.mentionsEligiblePanel(YouTubeAskTestFixture.data("YouTubeAskIneligibleNext")))
+    }
+
     @Test("Decodes JSON objects and preserves JSON arrays as one root")
     func decodesJSONRoots() throws {
         let objectEnvelope = try YouTubeAskWireDecoder.decode(Data(#"{"value":true}"#.utf8))
@@ -225,6 +231,28 @@ struct YouTubeAskWireDecoderTests {
     func duplicateKeyValidationRejectsTruncatedValues() {
         expectYouTubeAskError(.malformedWireResponse) {
             try YouTubeAskJSONDuplicateKeyValidator.validate(Data(#"{"value":"#.utf8))
+        }
+    }
+
+    @Test("Duplicate-key validation still checks the strings it doesn't decode", arguments: [
+        #"{"value":"\x"}"#,
+        #"{"value":"\u12g4"}"#,
+        #"{"value":"open"#,
+        "{\"value\":\"line\nbreak\"}",
+    ])
+    func duplicateKeyValidationChecksValueStrings(json: String) {
+        expectYouTubeAskError(.malformedWireResponse) {
+            try YouTubeAskJSONDuplicateKeyValidator.validate(Data(json.utf8))
+        }
+    }
+
+    @Test("Duplicate-key validation reads past escapes in values and compares keys beyond ASCII")
+    func duplicateKeyValidationComparesDecodedKeys() throws {
+        let distinct = Data(#"{"キー":"a \"quoted\" \\","キーワード":"\u0041\/"}"#.utf8)
+        try YouTubeAskJSONDuplicateKeyValidator.validate(distinct)
+
+        expectYouTubeAskError(.duplicateJSONKey) {
+            try YouTubeAskJSONDuplicateKeyValidator.validate(Data(#"{"é":1,"\u00e9":2}"#.utf8))
         }
     }
 

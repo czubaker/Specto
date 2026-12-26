@@ -1327,7 +1327,6 @@ extension PlayerServiceWebQueueSyncTests {
         )
         self.playerService.pendingRestoredSeek = 30
         self.playerService.progress = 30
-        self.playerService.currentTimeMs = 30000
         for _ in 0 ..< 10 {
             await Task.yield()
         }

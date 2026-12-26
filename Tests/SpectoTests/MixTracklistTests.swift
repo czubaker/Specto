@@ -102,7 +102,7 @@ struct MixTracklistTests {
     }
 
     @MainActor
-    @Test("Chapter parser caches non-mix results until invalidated")
+    @Test("Chapter parser caches non-mix results")
     func cachesNoTracklistResult() async {
         let chapters = ["Setup", "Demo", "Questions"].enumerated().map { index, title in
             YouTubeChapter(
@@ -130,14 +130,6 @@ struct MixTracklistTests {
         #expect(first == nil)
         #expect(second == nil)
         #expect(mockYouTube.getWatchNextCallCount == 1)
-
-        parser.invalidate(videoId: "regular")
-        _ = await parser.parseTracklist(videoId: "regular")
-        #expect(mockYouTube.getWatchNextCallCount == 2)
-
-        parser.invalidateAll()
-        _ = await parser.parseTracklist(videoId: "regular")
-        #expect(mockYouTube.getWatchNextCallCount == 3)
     }
 
     @MainActor

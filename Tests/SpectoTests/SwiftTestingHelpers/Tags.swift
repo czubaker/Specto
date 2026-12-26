@@ -66,7 +66,7 @@ import Testing
 ///
 /// | Tag | Description | Example Files |
 /// |-----|-------------|---------------|
-/// | `.api` | API client, network, retry logic | `YTMusicClientTests`, `RetryPolicyTests` |
+/// | `.api` | API client, network, retry logic | `YTMusicClientSearchRequestTests`, `RetryPolicyTests` |
 /// | `.parser` | Response parsing | `HomeResponseParserTests`, `SearchResponseParserTests` |
 /// | `.viewModel` | ViewModel logic | `HomeViewModelTests`, `SearchViewModelTests` |
 /// | `.service` | Service layer | `AuthServiceTests`, `PlayerServiceTests` |

@@ -122,20 +122,6 @@ struct VideoSupportTests {
         )
         #expect(songWithoutVideo.hasVideo == false)
     }
-
-    // MARK: - Display Mode Tests
-
-    @Test("SingletonPlayerWebView DisplayMode enum has all cases")
-    func displayModeEnumHasAllCases() {
-        let hidden = SingletonPlayerWebView.DisplayMode.hidden
-        let miniPlayer = SingletonPlayerWebView.DisplayMode.miniPlayer
-        let video = SingletonPlayerWebView.DisplayMode.video
-
-        // Just verify the enum cases exist
-        #expect(hidden == .hidden)
-        #expect(miniPlayer == .miniPlayer)
-        #expect(video == .video)
-    }
 }
 
 // MARK: - YouTubeVideoWindowFullscreenIntentStateTests

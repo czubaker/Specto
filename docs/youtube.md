@@ -57,8 +57,8 @@ controls music while browsing YouTube), shared view components, and
 - **Origin**: SAPISIDHASH input and `Origin`/`Referer`/`X-Origin` headers
   must all be `https://www.youtube.com`. A music-origin hash silently 401s.
 - **Context**: `clientName: "WEB"` (not `WEB_REMIX`).
-- **No API key**: the `key=` query parameter is no longer required by
-  InnerTube (confirmed June 2026).
+- **No API key**, as in `YTMusicClient`: the `key=` query parameter is no
+  longer required by InnerTube (confirmed June 2026).
 
 Ask Gemini is an isolated optional path rather than a change to generic YouTube
 requests. `getWatchPage(videoId:)` parses normal watch data and an optional Ask
@@ -244,8 +244,9 @@ page:
    visibility approach (same pattern as the music video mode, see
    [video.md](video.md)): everything is `visibility: hidden` except the
    `.specto-visible` chain from `#movie_player video` to the root, enforced
-   per-frame while active. Defines `window.__spectoExtractVideo()` so
-   `didFinish` can re-run it on cached loads.
+   for a few frames at the start and again whenever a page change breaks it.
+   Defines `window.__spectoExtractVideo()` so `didFinish` can re-run it on
+   cached loads.
 
 Captions and quality are driven through the `movie_player` API
 (`getOption('captions','tracklist')`, `setPlaybackQualityRange`), fetched

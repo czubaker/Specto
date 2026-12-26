@@ -120,9 +120,10 @@ struct PlayerServiceRadioRefreshTests {
         let songs = TestFixtures.makeSongs(count: 4)
         await self.playerService.playQueue(Array(songs.prefix(3)), startingAt: 0)
         let retainedIDs = Array(self.playerService.queueEntryIDs.prefix(2))
+        let removedID = self.playerService.queueEntryIDs[2]
         self.mockClient.radioQueueSongs[songs[0].videoId] = [songs[3]]
         self.mockClient.beforeRadioQueueReturn = { [playerService] _ in
-            await playerService.removeFromQueue(at: 2)
+            await playerService.removeFromQueue(entryIDs: [removedID])
         }
 
         await self.playerService.startRadio(song: songs[0])

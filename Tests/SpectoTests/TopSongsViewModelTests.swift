@@ -15,8 +15,6 @@ struct TopSongsViewModelTests {
             TestFixtures.makeSong(id: "song-2", title: "Song 2"),
         ]
         let destination = TopSongsDestination(
-            artistId: "artist-1",
-            artistName: "Test Artist",
             songs: songs,
             songsBrowseId: nil,
             songsParams: nil
@@ -37,8 +35,6 @@ struct TopSongsViewModelTests {
         let mockClient = MockYTMusicClient()
         let songs = [TestFixtures.makeSong(id: "song-1", title: "Initial")]
         let destination = TopSongsDestination(
-            artistId: "artist-1",
-            artistName: "Test Artist",
             songs: songs,
             songsBrowseId: nil,
             songsParams: nil
@@ -59,8 +55,6 @@ struct TopSongsViewModelTests {
         let mockClient = MockYTMusicClient()
         let initialSongs = [TestFixtures.makeSong(id: "song-1", title: "Initial")]
         let destination = TopSongsDestination(
-            artistId: "artist-1",
-            artistName: "Test Artist",
             songs: initialSongs,
             songsBrowseId: "browse-id-123",
             songsParams: "params-abc"
@@ -89,8 +83,6 @@ struct TopSongsViewModelTests {
             TestFixtures.makeSong(id: "song-2", title: "Initial 2"),
         ]
         let destination = TopSongsDestination(
-            artistId: "artist-1",
-            artistName: "Test Artist",
             songs: initialSongs,
             songsBrowseId: "browse-id-123",
             songsParams: nil
@@ -114,8 +106,6 @@ struct TopSongsViewModelTests {
         let mockClient = MockYTMusicClient()
         let initialSongs = [TestFixtures.makeSong(id: "song-1", title: "Initial")]
         let destination = TopSongsDestination(
-            artistId: "artist-1",
-            artistName: "Test Artist",
             songs: initialSongs,
             songsBrowseId: "browse-id-123",
             songsParams: nil
@@ -135,8 +125,6 @@ struct TopSongsViewModelTests {
     func loadPreventsConncurrentCalls() async {
         let mockClient = MockYTMusicClient()
         let destination = TopSongsDestination(
-            artistId: "artist-1",
-            artistName: "Test Artist",
             songs: [],
             songsBrowseId: "browse-id-123",
             songsParams: nil
@@ -168,8 +156,6 @@ struct TopSongsViewModelTests {
     func clientIsExposed() {
         let mockClient = MockYTMusicClient()
         let destination = TopSongsDestination(
-            artistId: "artist-1",
-            artistName: "Test Artist",
             songs: [],
             songsBrowseId: nil,
             songsParams: nil

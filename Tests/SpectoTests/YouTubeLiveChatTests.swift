@@ -77,20 +77,21 @@ struct YouTubeLiveChatTests {
         #expect(WatchNextParser.liveChatContinuation(of: replay) == nil)
     }
 
+    private static func message(_ id: String) -> YouTubeLiveChatMessage {
+        YouTubeLiveChatMessage(
+            id: id, author: "A", authorAvatarURL: nil, authorChannelId: nil, message: id, timestampText: nil,
+            isVerified: false, isModerator: false, isMember: false, isOwner: false
+        )
+    }
+
     @Test("Polling follows the tokens, keeps each message once, and posts with the page's params")
     func pollsAndPosts() async {
         let client = MockYouTubeClient()
-        let message: (String) -> YouTubeLiveChatMessage = { id in
-            YouTubeLiveChatMessage(
-                id: id, author: "A", authorAvatarURL: nil, authorChannelId: nil, message: id, timestampText: nil,
-                isVerified: false, isModerator: false, isMember: false, isOwner: false
-            )
-        }
         client.liveChatPages["mock-1"] = YouTubeLiveChatPage(
-            messages: [message("a"), message("b")], continuation: "mock-2", timeoutMs: 0, sendParams: "mock-send"
+            messages: [Self.message("a"), Self.message("b")], continuation: "mock-2", timeoutMs: 0, sendParams: "mock-send"
         )
         client.liveChatPages["mock-2"] = YouTubeLiveChatPage(
-            messages: [message("b"), message("c")], continuation: nil, timeoutMs: 0, sendParams: nil
+            messages: [Self.message("b"), Self.message("c")], continuation: nil, timeoutMs: 0, sendParams: nil
         )
         let model = YouTubeLiveChatViewModel(client: client)
 
@@ -105,6 +106,29 @@ struct YouTubeLiveChatTests {
         #expect(client.sentLiveChatMessages.map(\.text) == ["hi"])
         #expect(client.sentLiveChatMessages.map(\.params) == ["mock-send"])
         #expect(await model.send("   ") == false)
+    }
+
+    @Test("A chat stopped while another page covered it goes on with its messages")
+    func goesOnAfterBeingCovered() async {
+        let client = MockYouTubeClient()
+        client.liveChatPages["mock-1"] = YouTubeLiveChatPage(
+            messages: [Self.message("a"), Self.message("b")], continuation: "mock-2", timeoutMs: 15000, sendParams: nil
+        )
+        let model = YouTubeLiveChatViewModel(client: client)
+        let covered = Task { await model.run(continuation: "mock-1") }
+        for _ in 0 ..< 1000 where model.messages.isEmpty {
+            await Task.yield()
+        }
+        covered.cancel()
+        await covered.value
+        #expect(!model.isFinished)
+        #expect(client.liveChatRequests == ["mock-1"])
+
+        client.liveChatPages["mock-1"] = YouTubeLiveChatPage(
+            messages: [Self.message("b"), Self.message("c")], continuation: nil, timeoutMs: 0, sendParams: nil
+        )
+        await model.run(continuation: "mock-1")
+        #expect(model.messages.map(\.id) == ["a", "b", "c"])
     }
 
     @Test("The server's poll delay is held between one and fifteen seconds")

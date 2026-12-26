@@ -11,14 +11,14 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
     @Test("Parse empty library playlists response")
     func parseLibraryPlaylistsEmpty() {
         let data: [String: Any] = [:]
-        let playlists = PlaylistParser.parseLibraryPlaylists(data)
+        let playlists = LibraryContentParser.parseLibraryPlaylists(data)
         #expect(playlists.isEmpty)
     }
 
     @Test("Parse library playlists from grid")
     func parseLibraryPlaylistsFromGrid() {
         let data = self.makeLibraryResponseData(playlistCount: 3)
-        let playlists = PlaylistParser.parseLibraryPlaylists(data)
+        let playlists = LibraryContentParser.parseLibraryPlaylists(data)
         #expect(playlists.count == 3)
     }
 
@@ -46,7 +46,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
             trackCount: nil
         )
 
-        let playlists = PlaylistParser.mergedLibraryPlaylists(
+        let playlists = LibraryContentParser.mergedLibraryPlaylists(
             dedicated: [createdPlaylist, savedPlaylist],
             fallback: [landingOnlyPlaylist]
         )
@@ -71,7 +71,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
             trackCount: nil
         )
 
-        let playlists = PlaylistParser.mergedLibraryPlaylists(
+        let playlists = LibraryContentParser.mergedLibraryPlaylists(
             dedicated: [dedicatedPlaylist],
             fallback: [fallbackDuplicate]
         )
@@ -87,7 +87,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
         let fallbackDuplicate = TestFixtures.makeAlbum(id: "MPRE-dedicated", title: "Fallback Title")
         let fallbackOnlyAlbum = TestFixtures.makeAlbum(id: "MPRE-fallback", title: "Fallback Album")
 
-        let albums = PlaylistParser.mergedLibraryAlbums(
+        let albums = LibraryContentParser.mergedLibraryAlbums(
             dedicated: [dedicatedAlbum],
             fallback: [fallbackDuplicate, fallbackOnlyAlbum]
         )
@@ -148,7 +148,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
             ],
         ]
 
-        let playlists = PlaylistParser.parseLibraryPlaylists(data)
+        let playlists = LibraryContentParser.parseLibraryPlaylists(data)
 
         #expect(playlists.count == 2)
         #expect(playlists[0].canDelete == true)
@@ -158,7 +158,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
     @Test("Parse mixed library content from grid and responsive shelf")
     func parseLibraryContentFromGridAndResponsiveShelf() {
         let data = self.makeMixedLibraryContentResponseData()
-        let content = PlaylistParser.parseLibraryContent(data)
+        let content = LibraryContentParser.parseLibraryContent(data)
 
         #expect(content.playlists.map(\.id) == ["VLGRID123", "VLSHELF456"])
         #expect(content.playlists.map(\.title) == ["Grid Playlist", "Shelf Playlist"])
@@ -177,16 +177,13 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
         #expect(content.podcastShows.map(\.title) == ["Grid Podcast", "Shelf Podcast"])
         #expect(content.podcastShows.map(\.author) == ["Grid Host", "Shelf Host"])
 
-        let page = PlaylistParser.parseLibraryAlbumsPage(data)
+        let page = LibraryContentParser.parseLibraryAlbumsPage(data)
         #expect(page.albums == content.albums)
-
-        let dedicatedAlbums = PlaylistParser.parseLibraryAlbums(data)
-        #expect(dedicatedAlbums == content.albums)
     }
 
     @Test("Parse saved albums from both grid and shelf sections")
     func parseLibraryAlbumsPageFromGridAndShelf() {
-        let page = PlaylistParser.parseLibraryAlbumsPage(
+        let page = LibraryContentParser.parseLibraryAlbumsPage(
             self.makeLibraryAlbumsGridAndShelfData()
         )
 
@@ -196,7 +193,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
 
     @Test("Parse initial saved albums page with continuation token")
     func parseLibraryAlbumsPage() {
-        let page = PlaylistParser.parseLibraryAlbumsPage(
+        let page = LibraryContentParser.parseLibraryAlbumsPage(
             self.makeLibraryAlbumsPageData(
                 albumID: "MPREINITIAL123",
                 title: "Initial Album",
@@ -207,35 +204,35 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
         #expect(page.albums.map(\.id) == ["MPREINITIAL123"])
         #expect(page.albums.map(\.artistsDisplay) == ["Initial Album Artist"])
         #expect(page.albums.map(\.year) == ["2022"])
-        #expect(page.nextPage == "albums-page-2")
+        #expect(page.nextPages == ["albums-page-2"])
         #expect(page.isRecognized)
     }
 
     @Test("Parse legacy saved albums continuation")
     func parseLibraryAlbumsLegacyContinuation() {
-        let page = PlaylistParser.parseLibraryAlbumsContinuation(
+        let page = LibraryContentParser.parseLibraryAlbumsContinuation(
             self.makeLibraryAlbumsLegacyContinuationData(continuationToken: "albums-page-3")
         )
 
         #expect(page.albums.map(\.id) == ["MPRELEGACY456"])
-        #expect(page.nextPage == "albums-page-3")
+        #expect(page.nextPages == ["albums-page-3"])
         #expect(page.isRecognized)
     }
 
     @Test("Parse saved albums shelf continuation")
     func parseLibraryAlbumsShelfContinuation() {
-        let page = PlaylistParser.parseLibraryAlbumsContinuation(
+        let page = LibraryContentParser.parseLibraryAlbumsContinuation(
             self.makeLibraryAlbumsShelfContinuationData(continuationToken: "albums-page-4")
         )
 
         #expect(page.albums.map(\.id) == ["MPRESHELFALBUM456"])
-        #expect(page.nextPage == "albums-page-4")
+        #expect(page.nextPages == ["albums-page-4"])
         #expect(page.isRecognized)
     }
 
     @Test("Parse command-executor saved albums continuation")
     func parseLibraryAlbumsCommandExecutorContinuation() {
-        let page = PlaylistParser.parseLibraryAlbumsContinuation([
+        let page = LibraryContentParser.parseLibraryAlbumsContinuation([
             "continuationContents": [
                 "musicShelfContinuation": [
                     "contents": [
@@ -264,13 +261,13 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
         ])
 
         #expect(page.albums.map(\.id) == ["MPRECOMMANDEXECUTOR"])
-        #expect(page.nextPage == "albums-command-executor-page")
+        #expect(page.nextPages == ["albums-command-executor-page"])
         #expect(page.isRecognized)
     }
 
     @Test("Mark malformed saved-album shelf continuation as partial")
     func markMalformedShelfContinuationAsPartial() {
-        let page = PlaylistParser.parseLibraryAlbumsContinuation([
+        let page = LibraryContentParser.parseLibraryAlbumsContinuation([
             "continuationContents": [
                 "musicShelfContinuation": [
                     "contents": [
@@ -299,7 +296,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
 
     @Test("Mark malformed renderer-level continuation page as partial")
     func markMalformedRendererContinuationPageAsPartial() {
-        let page = PlaylistParser.parseLibraryAlbumsContinuation([
+        let page = LibraryContentParser.parseLibraryAlbumsContinuation([
             "continuationContents": [
                 "gridContinuation": [
                     "items": [self.makeLibraryAlbumItem(
@@ -320,7 +317,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
 
     @Test("Mark malformed renderer-level continuation as partial")
     func markMalformedRendererContinuationAsPartial() {
-        let page = PlaylistParser.parseLibraryAlbumsPage([
+        let page = LibraryContentParser.parseLibraryAlbumsPage([
             "contents": [
                 "singleColumnBrowseResultsRenderer": [
                     "tabs": [[
@@ -353,18 +350,18 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
 
     @Test("Parse append-action saved albums continuation")
     func parseLibraryAlbumsAppendActionContinuation() {
-        let page = PlaylistParser.parseLibraryAlbumsContinuation(
+        let page = LibraryContentParser.parseLibraryAlbumsContinuation(
             self.makeLibraryAlbumsAppendContinuationData(continuationToken: "albums-page-4")
         )
 
         #expect(page.albums.map(\.id) == ["MPREAPPEND789"])
-        #expect(page.nextPage == "albums-page-4")
+        #expect(page.nextPages == ["albums-page-4"])
         #expect(page.isRecognized)
     }
 
     @Test("Reject an ambiguous saved-albums tab shell without a renderer")
     func rejectAmbiguousLibraryAlbumsTabShell() {
-        let page = PlaylistParser.parseLibraryAlbumsPage([
+        let page = LibraryContentParser.parseLibraryAlbumsPage([
             "contents": [
                 "singleColumnBrowseResultsRenderer": [
                     "tabs": [[
@@ -376,13 +373,13 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
         ])
 
         #expect(page.albums.isEmpty)
-        #expect(page.nextPage == nil)
+        #expect(page.nextPages.isEmpty)
         #expect(!page.isRecognized)
     }
 
     @Test("Reject a signed-out message response as an album collection")
     func rejectSignedOutLibraryAlbumsResponse() {
-        let page = PlaylistParser.parseLibraryAlbumsPage([
+        let page = LibraryContentParser.parseLibraryAlbumsPage([
             "contents": [
                 "singleColumnBrowseResultsRenderer": [
                     "tabs": [[
@@ -419,7 +416,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
 
     @Test("Aggregate albums across multiple saved-album shelves")
     func parseLibraryAlbumsAcrossMultipleShelves() {
-        let page = PlaylistParser.parseLibraryAlbumsPage([
+        let page = LibraryContentParser.parseLibraryAlbumsPage([
             "contents": [
                 "singleColumnBrowseResultsRenderer": [
                     "tabs": [[
@@ -485,7 +482,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
 
     @Test("Recognize an empty saved-albums shelf")
     func recognizeEmptyLibraryAlbumsShelf() {
-        let page = PlaylistParser.parseLibraryAlbumsPage([
+        let page = LibraryContentParser.parseLibraryAlbumsPage([
             "contents": [
                 "singleColumnBrowseResultsRenderer": [
                     "tabs": [[
@@ -512,7 +509,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
 
     @Test("Parse saved album rows from a non-grid shelf")
     func parseLibraryAlbumsShelfPage() {
-        let page = PlaylistParser.parseLibraryAlbumsPage([
+        let page = LibraryContentParser.parseLibraryAlbumsPage([
             "contents": [
                 "singleColumnBrowseResultsRenderer": [
                     "tabs": [[
@@ -540,16 +537,15 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
     @Test("Parse responsive saved album rows directly from the grid")
     func parseResponsiveLibraryAlbumsPage() {
         let data = self.makeLibraryAlbumsGridData(items: [self.makeMixedLibraryShelfAlbumItem()])
-        let page = PlaylistParser.parseLibraryAlbumsPage(data)
+        let page = LibraryContentParser.parseLibraryAlbumsPage(data)
 
         #expect(page.albums.map(\.id) == ["MPRESHELFALBUM456"])
         #expect(page.isRecognized)
-        #expect(PlaylistParser.parseLibraryAlbums(data).map(\.id) == ["MPRESHELFALBUM456"])
     }
 
     @Test("Mark a mixed supported and unknown album grid as partial")
     func markPartiallyParsedLibraryAlbumsGrid() {
-        let page = PlaylistParser.parseLibraryAlbumsPage(
+        let page = LibraryContentParser.parseLibraryAlbumsPage(
             self.makeLibraryAlbumsGridData(
                 items: [
                     self.makeLibraryAlbumItem(
@@ -571,7 +567,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
 
     @Test("Mark an unconsumed continuation sentinel as partial")
     func markMalformedAlbumContinuationAsPartial() {
-        let page = PlaylistParser.parseLibraryAlbumsPage(
+        let page = LibraryContentParser.parseLibraryAlbumsPage(
             self.makeLibraryAlbumsGridData(items: [
                 self.makeLibraryAlbumItem(
                     id: "MPREPARSED",
@@ -596,7 +592,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
 
     @Test("Reject an album grid whose nonempty items cannot be parsed")
     func rejectUnrecognizedLibraryAlbumsGrid() {
-        let page = PlaylistParser.parseLibraryAlbumsPage(
+        let page = LibraryContentParser.parseLibraryAlbumsPage(
             self.makeLibraryAlbumsGridData(items: [["unknownRenderer": [:]]])
         )
 
@@ -607,7 +603,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
     @Test("Parse dedicated library artists response")
     func parseLibraryArtists() {
         let data = self.makeLibraryArtistsResponseData()
-        let artists = PlaylistParser.parseLibraryArtists(data)
+        let artists = LibraryContentParser.parseLibraryArtists(data)
 
         #expect(artists.map(\.id) == ["UCGRIDARTIST123", "UCSHELFARTIST456"])
         #expect(artists.map(\.name) == ["Grid Artist", "Shelf Artist"])
@@ -616,7 +612,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
     @Test("Parse dedicated library artists deduplicates equivalent artist IDs")
     func parseLibraryArtistsDeduplicatesEquivalentIds() {
         let data = self.makeDuplicateLibraryArtistsResponseData()
-        let artists = PlaylistParser.parseLibraryArtists(data)
+        let artists = LibraryContentParser.parseLibraryArtists(data)
 
         #expect(artists.map(\.id) == ["UCDUPLICATE123"])
         #expect(artists.map(\.name) == ["Duplicate Artist"])
@@ -633,7 +629,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
             trackCount: 5
         )
 
-        let detail = PlaylistParser.parsePlaylistDetail(data, playlistId: "VL123")
+        let detail = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: "VL123").detail
 
         #expect(detail.id == "VL123")
         #expect(detail.title == "My Playlist")
@@ -677,7 +673,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
             ],
         ]
 
-        let detail = PlaylistParser.parsePlaylistDetail(data, playlistId: "MPRE-album")
+        let detail = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: "MPRE-album").detail
 
         #expect(detail.isAlbum)
         #expect(detail.author?.name == "Album Artist")
@@ -706,7 +702,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
         ]
         data["relatedAlbum"] = ["playlistId": "OLAK-unrelated-target"]
 
-        let detail = PlaylistParser.parsePlaylistDetail(data, playlistId: "MPRE-album")
+        let detail = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: "MPRE-album").detail
 
         #expect(detail.libraryTargetId == "OLAK-library-target")
     }
@@ -721,7 +717,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
         )
         data["relatedAlbum"] = ["playlistId": "OLAK-unrelated-target"]
 
-        let detail = PlaylistParser.parsePlaylistDetail(data, playlistId: "MPRE-album")
+        let detail = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: "MPRE-album").detail
 
         #expect(detail.libraryTargetId == nil)
     }
@@ -797,7 +793,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
             ],
         ]
 
-        let detail = PlaylistParser.parsePlaylistDetail(data, playlistId: "MPRE-test-album")
+        let detail = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: "MPRE-test-album").detail
 
         #expect(detail.isAlbum)
         #expect(detail.author?.name == "Test Artist")
@@ -826,11 +822,11 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
             ],
         ]
 
-        let deletableDetail = PlaylistParser.parsePlaylistDetail(deletableData, playlistId: "VL-owned")
-        let savedDetail = PlaylistParser.parsePlaylistDetail(
+        let deletableDetail = PlaylistParser.parsePlaylistWithContinuation(deletableData, playlistId: "VL-owned").detail
+        let savedDetail = PlaylistParser.parsePlaylistWithContinuation(
             self.makePlaylistDetailData(title: "Saved Playlist", description: nil, author: nil, trackCount: 1),
             playlistId: "VL-saved"
-        )
+        ).detail
 
         #expect(deletableDetail.canDelete == true)
         #expect(savedDetail.canDelete == false)
@@ -854,7 +850,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
             trackCount: 3
         )
 
-        let detail = PlaylistParser.parsePlaylistDetail(data, playlistId: "VL456")
+        let detail = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: "VL456").detail
 
         #expect(detail.tracks.count == 3)
         #expect(detail.tracks[0].title == "Track 0")
@@ -865,7 +861,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
     func parseUploadedSongsPlaylist() {
         let data = self.makeUploadedSongsData()
 
-        let playlist = PlaylistParser.parseUploadedSongsPlaylist(data)
+        let playlist = LibraryContentParser.parseUploadedSongsPlaylist(data)
         let response = PlaylistParser.parsePlaylistWithContinuation(
             data,
             playlistId: Playlist.uploadedSongsBrowseID
@@ -938,7 +934,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
             ],
         ]
 
-        let detail = PlaylistParser.parsePlaylistDetail(data, playlistId: "VL-suggestions")
+        let detail = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: "VL-suggestions").detail
 
         #expect(detail.tracks.count == 1)
         #expect(detail.trackCount == 1)
@@ -999,7 +995,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
             ],
         ]
 
-        let detail = PlaylistParser.parsePlaylistDetail(data, playlistId: "VL-explicit")
+        let detail = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: "VL-explicit").detail
 
         #expect(detail.tracks.count == 2)
         let explicit = detail.tracks.first { $0.videoId == "explicit-video" }
@@ -1018,7 +1014,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
             unavailableTrackIndices: [1]
         )
 
-        let detail = PlaylistParser.parsePlaylistDetail(data, playlistId: "VL-unavailable")
+        let detail = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: "VL-unavailable").detail
 
         #expect(detail.tracks.count == 3)
         #expect(detail.tracks[0].isPlayable == true)
@@ -1029,7 +1025,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
     @Test("Parse empty playlist detail")
     func parsePlaylistDetailEmpty() {
         let data: [String: Any] = [:]
-        let detail = PlaylistParser.parsePlaylistDetail(data, playlistId: "VL789")
+        let detail = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: "VL789").detail
 
         #expect(detail.id == "VL789")
         #expect(detail.title == "Unknown Playlist")
@@ -1073,7 +1069,7 @@ struct PlaylistParserTests { // swiftlint:disable:this type_body_length
     )
     func isAlbumDetection(playlistId: String, expectedIsAlbum: Bool) {
         let data = self.makePlaylistDetailData(title: "Test", description: nil, author: nil, trackCount: 1)
-        let detail = PlaylistParser.parsePlaylistDetail(data, playlistId: playlistId)
+        let detail = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: playlistId).detail
         #expect(detail.isAlbum == expectedIsAlbum)
     }
 

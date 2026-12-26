@@ -202,8 +202,8 @@ struct PodcastModelTests {
             #expect(item.id == "ep456")
         }
 
-        @Test("PodcastSectionItem is Hashable based on id")
-        func hashable() {
+        @Test("Two versions of a show aren't equal, so a list shows the change")
+        func changedShowIsNotEqual() {
             let show1 = PodcastShow(
                 id: "MPSPP123",
                 title: "Show A",
@@ -214,7 +214,7 @@ struct PodcastModelTests {
             )
             let show2 = PodcastShow(
                 id: "MPSPP123",
-                title: "Show B", // Different title, same id
+                title: "Show B",
                 author: nil,
                 description: nil,
                 thumbnailURL: nil,
@@ -223,67 +223,8 @@ struct PodcastModelTests {
             let item1 = PodcastSectionItem.show(show1)
             let item2 = PodcastSectionItem.show(show2)
 
-            // Should be equal because IDs match
-            #expect(item1 == item2)
-        }
-    }
-
-    // MARK: - PodcastShowDetail Tests
-
-    struct PodcastShowDetailTests {
-        @Test("hasMore returns true when continuationToken exists")
-        func hasMoreWithToken() {
-            let detail = PodcastShowDetail(
-                show: Self.makeShow(),
-                episodes: [],
-                continuationToken: "token123",
-                isSubscribed: false
-            )
-            #expect(detail.hasMore == true)
-        }
-
-        @Test("hasMore returns false when continuationToken is nil")
-        func hasMoreWithoutToken() {
-            let detail = PodcastShowDetail(
-                show: Self.makeShow(),
-                episodes: [],
-                continuationToken: nil,
-                isSubscribed: false
-            )
-            #expect(detail.hasMore == false)
-        }
-
-        private static func makeShow() -> PodcastShow {
-            PodcastShow(
-                id: "MPSPP123",
-                title: "Test",
-                author: nil,
-                description: nil,
-                thumbnailURL: nil,
-                episodeCount: nil
-            )
-        }
-    }
-
-    // MARK: - PodcastEpisodesContinuation Tests
-
-    struct PodcastEpisodesContinuationTests {
-        @Test("hasMore returns true when continuationToken exists")
-        func hasMoreWithToken() {
-            let continuation = PodcastEpisodesContinuation(
-                episodes: [],
-                continuationToken: "next-token"
-            )
-            #expect(continuation.hasMore == true)
-        }
-
-        @Test("hasMore returns false when continuationToken is nil")
-        func hasMoreWithoutToken() {
-            let continuation = PodcastEpisodesContinuation(
-                episodes: [],
-                continuationToken: nil
-            )
-            #expect(continuation.hasMore == false)
+            #expect(item1.id == item2.id)
+            #expect(item1 != item2)
         }
     }
 }

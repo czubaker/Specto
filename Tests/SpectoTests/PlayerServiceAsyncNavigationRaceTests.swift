@@ -619,7 +619,7 @@ extension PlayerServiceWebQueueSyncTests {
         }
         await Self.waitUntilMixContinuationStarts(mockClient: mockClient)
 
-        self.playerService.removeFromQueue(at: 1)
+        self.playerService.removeFromQueue(entryIDs: [self.playerService.queueEntryIDs[1]])
         await continuationGate.open()
         await endedTask.value
 

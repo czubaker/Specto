@@ -315,7 +315,7 @@ ShimmerSweep(opacities: [0.08, 0.18, 0.08], bandFraction: 1, leadIn: 1, leadOut:
 
 ## ❌ Parsing API Responses on the Main Actor
 
-`YouTubeClient` is `@MainActor`, and its responses run to megabytes of JSON. Deserializing and walking one there stalls the UI for a frame or many, and feeds load exactly while the user scrolls. Use `requestParsed(_:body:ttl:parse:)`, which deserializes and parses on a detached task, for anything that returns parsed content; `request()` is for calls whose response is ignored or tiny.
+`YouTubeClient` and `YTMusicClient` are `@MainActor`, and their responses run to megabytes of JSON. Deserializing and walking one there stalls the UI for a frame or many, and feeds load exactly while the user scrolls. Use `requestParsed(_:body:ttl:parse:)`, which deserializes and parses on a detached task, for anything that returns parsed content; `request()` is for calls whose response is ignored or tiny.
 
 ## Pre-Submit Checklists
 

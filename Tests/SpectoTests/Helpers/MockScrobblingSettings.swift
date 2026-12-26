@@ -1,11 +1,14 @@
 import Foundation
+import Observation
 @testable import Specto
 
 @MainActor
+@Observable
 final class MockScrobblingSettings: ScrobblingSettingsProviding {
     var scrobblePercentThreshold: Double
     var scrobbleMinSeconds: TimeInterval
     private var enabledServices: [String: Bool]
+    @ObservationIgnored private(set) var serviceEnabledChecks = 0
 
     init(
         scrobblePercentThreshold: Double = 0.5,
@@ -18,7 +21,8 @@ final class MockScrobblingSettings: ScrobblingSettingsProviding {
     }
 
     func isServiceEnabled(_ serviceName: String) -> Bool {
-        self.enabledServices[serviceName] ?? false
+        self.serviceEnabledChecks += 1
+        return self.enabledServices[serviceName] ?? false
     }
 
     func setServiceEnabled(_ serviceName: String, _ enabled: Bool) {

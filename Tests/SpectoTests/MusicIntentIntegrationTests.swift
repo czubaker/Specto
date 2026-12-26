@@ -3,63 +3,38 @@ import FoundationModels
 import Testing
 @testable import Specto
 
-// MARK: - MusicIntentIntegrationTests
+/// Whether the tests that ask the on-device model were asked for.
+///
+/// They check the model's answers, which differ per machine and system release,
+/// so a normal test run leaves them out:
+/// ```bash
+/// SPECTO_MODEL_TESTS=1 swift test --skip SpectoUITests --filter IntegrationTests
+/// ```
+let modelTestsRequested = ProcessInfo.processInfo.environment["SPECTO_MODEL_TESTS"] == "1"
 
-/// Integration tests that call the actual Apple Intelligence LLM.
-///
-/// These tests validate that natural language prompts are correctly parsed
-/// into the production command-bar stage-1 parse schema. They require macOS 26+
-/// with Apple Intelligence.
-///
-/// ## Flakiness Mitigation
-///
-/// LLM outputs are inherently non-deterministic. These tests mitigate flakiness by:
-/// 1. **Retry logic**: Each test retries up to 3 times before failing
-/// 2. **Relaxed matching**: Checks multiple fields (e.g., mood OR subject) for expected content
-/// 3. **Case-insensitive**: All string comparisons are lowercased
-/// 4. **Fresh sessions**: Each attempt uses a new `LanguageModelSession` to avoid context drift
-///
-/// ## Running These Tests
-///
-/// Run only integration tests:
-/// ```bash
-/// xcodebuild test -scheme Specto -destination 'platform=macOS' \
-///   -only-testing:SpectoTests/MusicIntentIntegrationTests
-/// ```
-///
-/// Run all unit tests (integration tests auto-skip if AI unavailable):
-/// ```bash
-/// xcodebuild test -scheme Specto -destination 'platform=macOS' \
-///   -only-testing:SpectoTests
-/// ```
-/// macOS 26+ gate. `SystemLanguageModel` is unavailable on macOS 15,
-/// so this returns false there and the suite is skipped entirely.
 private func isAppleIntelligenceAvailable() -> Bool {
-    if #available(macOS 26.0, *) {
-        SystemLanguageModel.default.availability == .available
-    } else {
-        false
-    }
+    guard #available(macOS 26.0, *) else { return false }
+    return SystemLanguageModel.default.availability == .available
 }
 
 // MARK: - MusicIntentIntegrationTests
 
+/// Checks that the shipped command prompt turns natural language into the right
+/// command-bar action, by asking the actual Apple Intelligence model.
 @Suite(
     .tags(.integration, .slow),
     .serialized,
-    .enabled(if: isAppleIntelligenceAvailable(), "Apple Intelligence required")
+    .enabled(if: modelTestsRequested && isAppleIntelligenceAvailable(), "Needs SPECTO_MODEL_TESTS=1 and Apple Intelligence")
 )
 @MainActor
 struct MusicIntentIntegrationTests {
-    // MARK: - Constants
-
-    /// Maximum number of retry attempts for flaky LLM calls.
     private static let maxRetries = 3
 
     // MARK: - Test Helpers
 
     /// Parses a natural language prompt into a `CommandBarParseResult` using the shipped prompt.
     /// Creates a fresh session per call to avoid context window overflow.
+    @available(macOS 26.0, *)
     private func parseIntent(from prompt: String) async throws -> CommandBarParseResult {
         let session = LanguageModelSession(
             instructions: FoundationModelsPromptLibrary.commandBarInstructions(
@@ -70,53 +45,45 @@ struct MusicIntentIntegrationTests {
         return response.content
     }
 
-    /// Retries a test assertion up to `maxRetries` times to handle LLM non-determinism.
-    ///
-    /// - Parameters:
-    ///   - maxAttempts: Maximum number of attempts (defaults to `maxRetries`)
-    ///   - operation: The async operation that returns a value to validate
-    ///   - validate: A closure that validates the result and throws if invalid
-    /// - Throws: The last validation error if all attempts fail
+    /// Asks again when the model throws, such as when it is busy. A wrong answer fails the test at once.
     private func withRetry<T>(
         maxAttempts: Int = maxRetries,
         operation: () async throws -> T,
         validate: (T) throws -> Void
     ) async throws {
-        var lastError: Error?
-
         for attempt in 1 ... maxAttempts {
             do {
                 let result = try await operation()
                 try validate(result)
-                return // Success
+                return
             } catch {
-                lastError = error
-                if attempt < maxAttempts {
-                    // Brief delay before retry to avoid rate limiting
-                    try await Task.sleep(for: .milliseconds(500))
-                }
+                guard attempt < maxAttempts else { throw error }
+                try await Task.sleep(for: .milliseconds(500))
             }
         }
-
-        throw lastError!
     }
 
-    // MARK: - Basic Actions (Parameterized)
+    // MARK: - Basic Actions
 
-    @Test("Parses playback control commands", arguments: [
-        (prompt: "Play music", expectedAction: CommandBarAction.play),
-        (prompt: "Skip this song", expectedAction: CommandBarAction.skip),
-        (prompt: "Skip to next track", expectedAction: CommandBarAction.skip),
-        (prompt: "Pause the music", expectedAction: CommandBarAction.pause),
-        (prompt: "Resume the paused music", expectedAction: CommandBarAction.resume),
-        (prompt: "Like this song", expectedAction: CommandBarAction.like),
-        (prompt: "Add jazz to queue", expectedAction: CommandBarAction.queue),
-    ])
-    func parsePlaybackCommand(prompt: String, expectedAction: CommandBarAction) async throws {
-        try await self.withRetry {
-            try await self.parseIntent(from: prompt)
-        } validate: { intent in
-            #expect(intent.action == expectedAction)
+    @Test("Parses playback control commands")
+    func parsePlaybackCommand() async throws {
+        guard #available(macOS 26.0, *) else { return }
+
+        let commands: [(prompt: String, expectedAction: CommandBarAction)] = [
+            (prompt: "Play music", expectedAction: CommandBarAction.play),
+            (prompt: "Skip this song", expectedAction: CommandBarAction.skip),
+            (prompt: "Skip to next track", expectedAction: CommandBarAction.skip),
+            (prompt: "Pause the music", expectedAction: CommandBarAction.pause),
+            (prompt: "Resume the paused music", expectedAction: CommandBarAction.resume),
+            (prompt: "Like this song", expectedAction: CommandBarAction.like),
+            (prompt: "Add jazz to queue", expectedAction: CommandBarAction.queue),
+        ]
+        for (prompt, expectedAction) in commands {
+            try await self.withRetry {
+                try await self.parseIntent(from: prompt)
+            } validate: { intent in
+                #expect(intent.action == expectedAction, "\(prompt)")
+            }
         }
     }
 
@@ -127,6 +94,8 @@ struct MusicIntentIntegrationTests {
         (prompt: "Play upbeat music", expected: "upbeat"),
     ])
     func parseMoodQuery(prompt: String, expected: String) async throws {
+        guard #available(macOS 26.0, *) else { return }
+
         try await self.withRetry {
             try await self.parseIntent(from: prompt)
         } validate: { intent in
@@ -143,6 +112,8 @@ struct MusicIntentIntegrationTests {
         (prompt: "Play some rock", expected: "rock"),
     ])
     func parseGenreQuery(prompt: String, expected: String) async throws {
+        guard #available(macOS 26.0, *) else { return }
+
         try await self.withRetry {
             try await self.parseIntent(from: prompt)
         } validate: { intent in
@@ -159,6 +130,8 @@ struct MusicIntentIntegrationTests {
         (prompt: "Play 90s music", expected: "90"),
     ])
     func parseEraQuery(prompt: String, expected: String) async throws {
+        guard #available(macOS 26.0, *) else { return }
+
         try await self.withRetry {
             try await self.parseIntent(from: prompt)
         } validate: { intent in
@@ -175,6 +148,8 @@ struct MusicIntentIntegrationTests {
         (prompt: "Play Taylor Swift songs", expected: "taylor"),
     ])
     func parseArtistQuery(prompt: String, expected: String) async throws {
+        guard #available(macOS 26.0, *) else { return }
+
         try await self.withRetry {
             try await self.parseIntent(from: prompt)
         } validate: { intent in
@@ -191,6 +166,8 @@ struct MusicIntentIntegrationTests {
         (prompt: "Play workout songs", expected: "workout"),
     ])
     func parseActivityQuery(prompt: String, expected: String) async throws {
+        guard #available(macOS 26.0, *) else { return }
+
         try await self.withRetry {
             try await self.parseIntent(from: prompt)
         } validate: { intent in
@@ -209,6 +186,8 @@ struct MusicIntentIntegrationTests {
 
     @Test("Parses complex multi-component query")
     func parseComplexQuery() async throws {
+        guard #available(macOS 26.0, *) else { return }
+
         try await self.withRetry {
             try await self.parseIntent(from: "Play chill jazz from the 80s")
         } validate: { intent in
@@ -220,6 +199,8 @@ struct MusicIntentIntegrationTests {
 
     @Test("Parses version type query")
     func parseVersionQuery() async throws {
+        guard #available(macOS 26.0, *) else { return }
+
         try await self.withRetry {
             try await self.parseIntent(from: "Play acoustic covers")
         } validate: { intent in
@@ -238,6 +219,8 @@ struct MusicIntentIntegrationTests {
         (prompt: "Shuffle play my music", expected: ""),
     ])
     func parseShuffleCommand(prompt: String, expected: String) async throws {
+        guard #available(macOS 26.0, *) else { return }
+
         try await self.withRetry {
             try await self.parseIntent(from: prompt)
         } validate: { intent in
@@ -256,6 +239,8 @@ struct MusicIntentIntegrationTests {
 
     @Test("Parses previous track command")
     func parsePreviousCommand() async throws {
+        guard #available(macOS 26.0, *) else { return }
+
         try await self.withRetry {
             try await self.parseIntent(from: "Go back to the previous song")
         } validate: { intent in
@@ -265,6 +250,8 @@ struct MusicIntentIntegrationTests {
 
     @Test("Parses search command")
     func parseSearchCommand() async throws {
+        guard #available(macOS 26.0, *) else { return }
+
         try await self.withRetry {
             try await self.parseIntent(from: "Search for Billie Eilish")
         } validate: { intent in
@@ -278,6 +265,8 @@ struct MusicIntentIntegrationTests {
 
     @Test("Parses dislike command")
     func parseDislikeCommand() async throws {
+        guard #available(macOS 26.0, *) else { return }
+
         try await self.withRetry {
             try await self.parseIntent(from: "I don't like this song")
         } validate: { intent in
@@ -289,6 +278,8 @@ struct MusicIntentIntegrationTests {
 
     @Test("Parses query with artist and mood")
     func parseArtistWithMood() async throws {
+        guard #available(macOS 26.0, *) else { return }
+
         try await self.withRetry {
             try await self.parseIntent(from: "Play energetic songs by Daft Punk")
         } validate: { intent in
@@ -302,6 +293,8 @@ struct MusicIntentIntegrationTests {
 
     @Test("Parses query with genre, era, and mood")
     func parseGenreEraMood() async throws {
+        guard #available(macOS 26.0, *) else { return }
+
         try await self.withRetry {
             try await self.parseIntent(from: "Play upbeat disco from the 70s")
         } validate: { intent in
@@ -314,6 +307,8 @@ struct MusicIntentIntegrationTests {
 
     @Test("Parses queue inspection into the explicit read-only action")
     func parseQueueInspectionCommand() async throws {
+        guard #available(macOS 26.0, *) else { return }
+
         try await self.withRetry {
             try await self.parseIntent(from: "What's in my queue?")
         } validate: { intent in
@@ -323,6 +318,8 @@ struct MusicIntentIntegrationTests {
 
     @Test("Parses clear queue into the dedicated destructive action")
     func parseClearQueueCommand() async throws {
+        guard #available(macOS 26.0, *) else { return }
+
         try await self.withRetry {
             try await self.parseIntent(from: "Clear queue")
         } validate: { intent in
@@ -334,6 +331,8 @@ struct MusicIntentIntegrationTests {
 
     @Test("Handles ambiguous play command")
     func handleAmbiguousPlay() async throws {
+        guard #available(macOS 26.0, *) else { return }
+
         try await self.withRetry {
             try await self.parseIntent(from: "Play something")
         } validate: { intent in
@@ -343,6 +342,8 @@ struct MusicIntentIntegrationTests {
 
     @Test("Handles language variation")
     func handleLanguageVariation() async throws {
+        guard #available(macOS 26.0, *) else { return }
+
         try await self.withRetry {
             try await self.parseIntent(from: "Put on some tunes")
         } validate: { intent in

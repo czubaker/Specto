@@ -778,7 +778,9 @@ struct YouTubeWatchScriptTests {
         #expect(context.evaluateScript("rafQueue.length").toInt32() == 0)
         #expect(context.evaluateScript("document.querySelectorAll('.specto-visible').length").toInt32() == 0)
     }
+}
 
+extension YouTubeWatchScriptTests {
     @Test("Extraction enforcement drains bounded RAF work instead of scheduling forever")
     func extractionEnforcementDoesNotScheduleEndlessRAF() throws {
         let context = try self.makeExtractionContext()
@@ -791,18 +793,49 @@ struct YouTubeWatchScriptTests {
 
         try self.evaluate(
             """
+            var firstVideo = video;
+            video = makeElement('video', player);
+            allElements.push(video);
             mutationCallbacks[0]();
-            drainAnimationFrames(100);
             """,
             in: context
         )
+        #expect(context.evaluateScript("rafQueue.length").toInt32() == 1)
 
+        try self.evaluate("drainAnimationFrames(100);", in: context)
+        #expect(context.evaluateScript("video.classList.contains('specto-visible')").toBool())
+        #expect(context.evaluateScript("firstVideo.classList.contains('specto-visible')").toBool() == false)
         #expect(context.evaluateScript("rafQueue.length").toInt32() == 0)
         #expect(context.evaluateScript("rafScheduledCount").toInt32() <= 32)
     }
-}
 
-extension YouTubeWatchScriptTests {
+    @Test("An unrelated mutation schedules no frame")
+    func unrelatedMutationSchedulesNoFrame() throws {
+        let context = try self.makeExtractionContext()
+
+        try self.evaluate(YouTubeWatchWebView.extractionScript, in: context)
+        try self.evaluate("window.__spectoExtractVideo(); drainAnimationFrames(100);", in: context)
+
+        try self.evaluate(
+            """
+            allElements.push(makeElement('div', body));
+            mutationCallbacks[0]();
+            """,
+            in: context
+        )
+        #expect(context.evaluateScript("rafQueue.length").toInt32() == 0)
+
+        // A marker left on something else would cover the video.
+        try self.evaluate(
+            """
+            allElements[allElements.length - 1].classList.add('specto-visible');
+            mutationCallbacks[0]();
+            """,
+            in: context
+        )
+        #expect(context.evaluateScript("rafQueue.length").toInt32() == 1)
+    }
+
     func makeObserverContext(paused: Bool) throws -> JSContext {
         let context = try #require(JSContext())
         try self.evaluate(

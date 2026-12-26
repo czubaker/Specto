@@ -232,22 +232,6 @@ struct FavoritesManagerTests {
         #expect(self.manager.isPinned(contentId: song.videoId) == true)
     }
 
-    // MARK: - Clear All
-
-    @Test("Clear all removes all items")
-    func clearAllRemovesAll() {
-        self.manager.add(.from(TestFixtures.makeSong(id: "clear-1")))
-        self.manager.add(.from(TestFixtures.makeSong(id: "clear-2")))
-        self.manager.add(.from(TestFixtures.makeSong(id: "clear-3")))
-
-        #expect(self.manager.items.count == 3)
-
-        self.manager.clearAll()
-
-        #expect(self.manager.items.isEmpty)
-        #expect(self.manager.isVisible == false)
-    }
-
     // MARK: - Account Scope
 
     @Test("Switching accounts isolates favorites")
@@ -315,7 +299,6 @@ struct FavoritesManagerTests {
 
         inactiveManager.add(.from(song))
         inactiveManager.toggle(song: song)
-        inactiveManager.clearAll()
         inactiveManager.reset(with: [.from(song)])
 
         #expect(!inactiveManager.canMutate)
@@ -845,30 +828,5 @@ struct FavoritesManagerTests {
             at: directory,
             includingPropertiesForKeys: nil
         ).filter { $0.lastPathComponent.hasPrefix(".favorites-legacy-claim-") }
-    }
-
-    @Test("FavoriteItem asHomeSectionItem conversion")
-    func favoriteItemAsHomeSectionItem() {
-        let song = TestFixtures.makeSong(id: "convert-test", title: "Convert Song")
-        let item = FavoriteItem.from(song)
-
-        guard let homeSectionItem = item.asHomeSectionItem else {
-            Issue.record("Expected non-nil HomeSectionItem")
-            return
-        }
-        #expect(homeSectionItem.title == "Convert Song")
-        if case let .song(convertedSong) = homeSectionItem {
-            #expect(convertedSong.videoId == "convert-test")
-        } else {
-            Issue.record("Expected song type")
-        }
-    }
-
-    @Test("FavoriteItem asHomeSectionItem returns nil for podcast show")
-    func favoriteItemAsHomeSectionItemPodcastShow() {
-        let podcastShow = TestFixtures.makePodcastShow(id: "MPSPP-home-section-nil")
-        let item = FavoriteItem.from(podcastShow)
-
-        #expect(item.asHomeSectionItem == nil)
     }
 }

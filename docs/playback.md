@@ -22,7 +22,6 @@ Our solution: A **singleton WebView** that keeps the YouTube Music app shell ali
 | `SingletonPlayerWebView+PlaybackPreferences` | `SingletonPlayerWebView+PlaybackPreferences.swift` | Installs and refreshes playback preference user scripts |
 | `SingletonPlayerWebView+PlaybackAudioQuality` | `SingletonPlayerWebView+PlaybackAudioQuality.swift` | Applies preferred YouTube audio quality and reports diagnostics |
 | `SingletonPlayerWebView+QueueInjection` | `SingletonPlayerWebView+QueueInjection.swift` | Click-scoped Play Next injection for YouTube Music's native Up Next queue |
-| `PersistentPlayerView` | `MiniPlayerWebView.swift` | SwiftUI wrapper for the WebView |
 | `PlayerService` | `PlayerService.swift` | Playback state and control |
 | `PlayerService+WebPlaybackIdentity` | `PlayerService+WebPlaybackIdentity.swift` | Media-bound identity, native handoff confirmation, and maintenance generations |
 | `PlayerService+WebQueueSync` | `PlayerService+WebQueueSync.swift` | Mirrors Specto's expected next track into YouTube Music's native queue and reconciles WebView events |
@@ -62,7 +61,6 @@ playerService.play(videoId: "dQw4w9WgXcQ")
 
 This sets:
 - `pendingPlayVideoId` = video ID
-- `showMiniPlayer` = `true` (shows toast for user interaction)
 
 ### 2. WebView Preloads
 
@@ -89,6 +87,15 @@ if MainWindow.shouldMountPersistentPlayer(
 Startup preload blocks autoplay unless the user explicitly starts playback. This
 prevents YouTube Music from resuming hidden server-side playback in the 1×1
 WebView.
+
+Five seconds into a track the 1×1 WebView is also hidden (`isHidden`), so WebKit
+stops decoding the video and drawing the page while the sound plays on
+([ADR-0087](adr/0087-less-work-while-nothing-changes.md)). It is shown again for
+whatever needs the page drawn or its timers exact: loading the next page, a pause,
+an ad, a muted player, AirPlay, synced lyrics and the music video. The rules are in
+`SingletonPlayerWebView+PageDrawing.swift`. In a hidden page `document.hidden` is
+true, `requestAnimationFrame` doesn't fire and timers are rounded up to a second, so
+a script for this page can't count on frames.
 
 ### 3. Video Starts
 
@@ -564,33 +571,6 @@ Important invariants:
 - If injection fails, times out, or becomes stale, Specto prioritizes correctness
   and falls back to deterministic navigation. This may not be gapless, but it
   prevents Specto's UI/persistence from diverging from actual playback.
-
-## Mini Player UI
-
-A small toast in the bottom-right corner:
-
-| State | Size | Purpose |
-|-------|------|---------|
-| Visible | 160×90 | User clicks to interact |
-| Hidden | 1×1 | WebView stays in hierarchy |
-
-```swift
-.frame(
-    width: playerService.showMiniPlayer ? 160 : 1,
-    height: playerService.showMiniPlayer ? 90 : 1
-)
-```
-
-### Auto-Dismiss
-
-When playback starts, the mini player auto-dismisses:
-
-```swift
-// In Coordinator
-if isPlaying && playerService.showMiniPlayer {
-    playerService.confirmPlaybackStarted()
-}
-```
 
 ## Common Issues
 

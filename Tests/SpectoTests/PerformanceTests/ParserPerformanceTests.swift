@@ -62,7 +62,7 @@ final class ParserPerformanceTests: XCTestCase {
 
         // When/Then: Measure parsing time
         measure {
-            _ = PlaylistParser.parsePlaylistDetail(data, playlistId: "VLTestPlaylist")
+            _ = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: "VLTestPlaylist").detail
         }
     }
 
@@ -72,7 +72,7 @@ final class ParserPerformanceTests: XCTestCase {
 
         // When/Then: Measure parsing time
         measure {
-            _ = PlaylistParser.parseLibraryPlaylists(data)
+            _ = LibraryContentParser.parseLibraryPlaylists(data)
         }
     }
 
@@ -85,6 +85,17 @@ final class ParserPerformanceTests: XCTestCase {
         // When/Then: Measure parsing time
         measure {
             _ = ArtistParser.parseArtistDetail(data, artistId: "UCTestArtist")
+        }
+    }
+
+    /// What opening an artist costs once its 1 MB response is there.
+    func testArtistResponsePerformance() throws {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "artist_lofi_girl", withExtension: "json"))
+        let body = try Data(contentsOf: url)
+
+        measure {
+            let json = try? JSONSerialization.jsonObject(with: body) as? [String: Any]
+            XCTAssertFalse(ArtistParser.parseArtistDetail(json ?? [:], artistId: "UCTestArtist").orderedSections.isEmpty)
         }
     }
 

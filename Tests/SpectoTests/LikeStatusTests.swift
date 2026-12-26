@@ -14,20 +14,6 @@ struct LikeStatusTests {
         #expect(LikeStatus.indifferent.rawValue == "INDIFFERENT")
     }
 
-    @Test("isLiked returns true only for .like")
-    func likeStatusIsLiked() {
-        #expect(LikeStatus.like.isLiked)
-        #expect(!LikeStatus.dislike.isLiked)
-        #expect(!LikeStatus.indifferent.isLiked)
-    }
-
-    @Test("isDisliked returns true only for .dislike")
-    func likeStatusIsDisliked() {
-        #expect(!LikeStatus.like.isDisliked)
-        #expect(LikeStatus.dislike.isDisliked)
-        #expect(!LikeStatus.indifferent.isDisliked)
-    }
-
     @Test("Encoding and decoding preserves value", arguments: [LikeStatus.like, .dislike, .indifferent])
     func likeStatusEncodingDecoding(status: LikeStatus) throws {
         let encoder = JSONEncoder()
@@ -80,25 +66,6 @@ struct LikeStatusTests {
         let tokensAllNil = FeedbackTokens(add: nil, remove: nil)
         #expect(tokensAllNil.add == nil)
         #expect(tokensAllNil.remove == nil)
-    }
-
-    @Test("token(forAdding:) returns correct token")
-    func feedbackTokensTokenForAdding() {
-        let tokens = FeedbackTokens(add: "add_token", remove: "remove_token")
-
-        #expect(tokens.token(forAdding: true) == "add_token")
-        #expect(tokens.token(forAdding: false) == "remove_token")
-    }
-
-    @Test("token(forAdding:) handles nil values")
-    func feedbackTokensTokenForAddingWithNilValues() {
-        let tokensNilAdd = FeedbackTokens(add: nil, remove: "remove_token")
-        #expect(tokensNilAdd.token(forAdding: true) == nil)
-        #expect(tokensNilAdd.token(forAdding: false) == "remove_token")
-
-        let tokensNilRemove = FeedbackTokens(add: "add_token", remove: nil)
-        #expect(tokensNilRemove.token(forAdding: true) == "add_token")
-        #expect(tokensNilRemove.token(forAdding: false) == nil)
     }
 
     @Test("Encoding and decoding preserves FeedbackTokens")

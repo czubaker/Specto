@@ -35,23 +35,6 @@ struct PlayerServiceTests {
 
     // MARK: - PlaybackState Tests
 
-    @Test("PlaybackState equality")
-    func playbackStateEquatable() {
-        let state1 = PlayerService.PlaybackState.playing
-        let state2 = PlayerService.PlaybackState.playing
-        #expect(state1 == state2)
-
-        let state3 = PlayerService.PlaybackState.paused
-        #expect(state1 != state3)
-
-        let error1 = PlayerService.PlaybackState.error("Test error")
-        let error2 = PlayerService.PlaybackState.error("Test error")
-        #expect(error1 == error2)
-
-        let error3 = PlayerService.PlaybackState.error("Different error")
-        #expect(error1 != error3)
-    }
-
     @Test(
         "PlaybackState isPlaying returns correct value",
         arguments: [
@@ -59,9 +42,7 @@ struct PlayerServiceTests {
             (PlayerService.PlaybackState.paused, false),
             (PlayerService.PlaybackState.idle, false),
             (PlayerService.PlaybackState.loading, false),
-            (PlayerService.PlaybackState.buffering, false),
             (PlayerService.PlaybackState.ended, false),
-            (PlayerService.PlaybackState.error("test"), false),
         ]
     )
     func playbackStateIsPlaying(state: PlayerService.PlaybackState, expected: Bool) {
@@ -127,19 +108,9 @@ struct PlayerServiceTests {
 
     @Test("Confirm playback started")
     func confirmPlaybackStarted() {
-        self.playerService.showMiniPlayer = true
         self.playerService.confirmPlaybackStarted()
 
-        #expect(self.playerService.showMiniPlayer == false)
         #expect(self.playerService.state == .playing)
-    }
-
-    @Test("Mini player dismissed")
-    func miniPlayerDismissed() {
-        self.playerService.showMiniPlayer = true
-        self.playerService.miniPlayerDismissed()
-
-        #expect(self.playerService.showMiniPlayer == false)
     }
 
     // MARK: - Shuffle and Repeat Mode Tests
@@ -301,15 +272,13 @@ struct PlayerServiceTests {
         #expect(self.playerService.hasUserInteractedThisSession == true)
     }
 
-    @Test("Observed playback confirms session while mini player is hidden")
-    func observedPlaybackConfirmsHiddenSession() {
+    @Test("Observed playback confirms the session")
+    func observedPlaybackConfirmsSession() {
         #expect(self.playerService.hasUserInteractedThisSession == false)
-        #expect(self.playerService.showMiniPlayer == false)
 
         self.playerService.updatePlaybackState(isPlaying: true, progress: 3, duration: 180)
 
         #expect(self.playerService.hasUserInteractedThisSession == true)
-        #expect(self.playerService.showMiniPlayer == false)
         #expect(self.playerService.state == .playing)
     }
 
@@ -324,7 +293,6 @@ struct PlayerServiceTests {
 
     @Test("Mini player initially hidden")
     func miniPlayerInitiallyHidden() {
-        #expect(self.playerService.showMiniPlayer == false)
         #expect(self.playerService.isMiniPlayerVisible == false)
         #expect(self.playerService.miniPlayerMode == .auxiliary)
         #expect(self.playerService.miniPlayerPanel == .compact)

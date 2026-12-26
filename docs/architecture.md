@@ -10,6 +10,7 @@ The codebase follows a clean architecture pattern:
 Sources/
   └── Specto/            → Main app target
       ├── SpectoApp.swift    → App entry point
+      ├── MenuCommands.swift → Menu bar commands, each with a body of its own
       ├── AppDelegate.swift → Window lifecycle
       ├── Models/       → Data types (Song, Playlist, Album, Artist, etc.)
       ├── Services/     → Business logic
@@ -138,7 +139,6 @@ Makes authenticated requests to YouTube Music's internal API:
 - `getHome()` → Home page sections (with pagination via `getHomeContinuation()`)
 - `getExplore()` → Explore page (new releases, charts, moods)
 - `search(query:)` → Search results
-- `getLibraryPlaylists()` → User's playlists
 - `getLibraryContent()` → User's playlists, saved albums, followed artists, podcasts, and uploads
 - `getLikedSongs()` → User's liked songs (with pagination via `getLikedSongsContinuation()`)
 - `getPlaylist(id:)` → Playlist details (with pagination via `getPlaylistContinuation()`)
@@ -168,7 +168,7 @@ Makes authenticated requests to regular YouTube's internal InnerTube API. It del
 - Routes Ask Gemini through an isolated bounded, same-origin, no-cache, no-automatic-retry transport backed by `YouTubeAskCore`; generic YouTube request behavior is unchanged
 
 **Endpoints / surfaces**:
-- `getHomeBundle()` / `getHomeFeed()` → Recommendations, chips, shelves, and pagination
+- `getHomeBundle()` → Recommendations, chips, shelves, and pagination
 - `search(query:filter:)` → Videos, channels, and playlists
 - `getWatchNext(videoId:)` → Watch metadata, related videos, channel state, and comment continuation for playback/scrobbling callers
 - `getWatchPage(videoId:)` → The same watch data plus an optional strictly parsed Ask bootstrap from one `next` request
@@ -222,7 +222,6 @@ Controls YouTube Music audio playback via the singleton Music WebView:
 | `progress` | `Double` | Current position (seconds) |
 | `duration` | `Double` | Track length (seconds) |
 | `pendingPlayVideoId` | `String?` | Video ID to play |
-| `showMiniPlayer` | `Bool` | Mini player visibility |
 | `showLyrics` | `Bool` | Lyrics panel visibility |
 | `shuffleMode` | `ShuffleMode` | Tri-state shuffle (`off` / `on` / `smart`) |
 | `shuffleEnabled` | `Bool` | Computed shim, `true` when `shuffleMode != .off` |
@@ -424,7 +423,6 @@ Coordinates synced and plain lyrics resolution for the current track:
 | Property | Type | Description |
 |----------|------|-------------|
 | `currentLyrics` | `LyricResult` | Currently displayed `.synced`, `.plain`, or `.unavailable` lyrics |
-| `activeProvider` | `String?` | Provider/source label surfaced in the lyrics UI |
 | `isLoading` | `Bool` | Whether synced provider search is currently running |
 
 **Key Behaviors**:
@@ -447,19 +445,7 @@ See [ADR-0012: Synced Lyrics Provider Architecture](adr/0012-synced-lyrics-archi
 
 **File**: `Sources/Specto/Services/ShareService.swift`
 
-Provides share sheet functionality via the `Shareable` protocol:
-
-```swift
-protocol Shareable {
-    var shareTitle: String { get }
-    var shareSubtitle: String? { get }
-    var shareURL: URL? { get }
-}
-```
-
-**Conforming Types**: `Song`, `Playlist`, `Album`, `Artist`
-
-**Share Text Format**: "Title by Artist" or just "Title" for artists.
+Gives `Song`, `Playlist`, `Album`, `Artist` and `PodcastShow` a `shareURL`, the link the share menus and the share button send.
 
 ### SongLikeStatusManager
 
@@ -756,7 +742,6 @@ Unified error type for the app:
 | `.networkError` | Connection failed |
 | `.parseError` | JSON decoding failed |
 | `.apiError` | API returned error with code |
-| `.playbackError` | Playback-related failure |
 | `.unknown` | Generic error |
 
 ### Error Flow
@@ -792,7 +777,7 @@ Thread-safe actor with memory and disk caching:
 
 | Feature | Description |
 |---------|-------------|
-| Memory cache | 200 items, 50MB limit via `NSCache` |
+| Memory cache | 200 items; 160 MB on Mac, 64 MB on iPhone and iPad, 16 MB on Watch, via `NSCache` |
 | Disk cache | 200MB limit with LRU eviction |
 | Downsampling | Images resized to display size before caching |
 | Prefetch | Structured cancellation for SwiftUI `.task` lifecycle |
@@ -913,7 +898,7 @@ Thread-safe actor with memory and disk caching:
 
 | Feature | Description |
 |---------|-------------|
-| Memory cache | 200 items, 50MB limit via `NSCache` |
+| Memory cache | 200 items; 160 MB on Mac, 64 MB on iPhone and iPad, 16 MB on Watch, via `NSCache` |
 | Disk cache | 200MB limit with LRU eviction |
 | Downsampling | Images resized to display size before caching |
 | Structured cancellation | Prefetch respects SwiftUI `.task` cancellation |
@@ -1052,14 +1037,13 @@ User Input (natural language)
 ┌─────────────────────────────────────────────────┐
 │ FoundationModelsService                         │
 │  → Check availability                           │
-│  → Create session with tools                    │
+│  → Create session                               │
 └─────────────────────────────────────────────────┘
     │
     ▼
 ┌─────────────────────────────────────────────────┐
 │ LanguageModelSession                            │
 │  → Parse input to @Generable type               │
-│  → Call tools for grounded data                 │
 │  → Return structured response                   │
 └─────────────────────────────────────────────────┘
     │
@@ -1078,34 +1062,10 @@ User Input (natural language)
 |-----------|----------|---------|
 | `FoundationModelsService` | `Sources/Specto/Services/AI/` | Singleton managing AI availability and sessions |
 | `@Generable` Models | `Sources/Specto/Models/AI/` | Type-safe structured outputs (`MusicIntent`, `LyricsSummary`, etc.) |
-| Tools | `Sources/Specto/Services/AI/Tools/` | Ground AI responses in real catalog data |
 | `AIErrorHandler` | `Sources/Specto/Services/AI/` | User-friendly error messages |
 | `RequiresIntelligenceModifier` | `Sources/Specto/Utilities/` | Hide AI features when unavailable |
 
-### AI Tools
-
-Tools ground AI responses in real data from the YouTube Music catalog, preventing hallucination.
-
-**MusicSearchTool** (`Sources/Specto/Services/AI/Tools/MusicSearchTool.swift`)
-
-Searches the YouTube Music catalog for songs, artists, and albums:
-
-```swift
-@Generable
-struct MusicSearchResult {
-    let songs: [SongResult]
-    let artists: [ArtistResult]
-    let albums: [AlbumResult]
-}
-```
-
-**QueueTool** (`Sources/Specto/Services/AI/Tools/QueueTool.swift`)
-
-Provides access to the current playback queue for AI-driven queue management:
-
-- Returns current queue contents
-- Used by `QueueIntent` for natural language queue manipulation
-- Enables commands like "remove duplicates" or "play upbeat songs next"
+Sessions get no tools: the command bar turns a request into a `CommandBarParseResult`, and `CommandExecutor` runs it against the real catalog and queue.
 
 ### @Generable Models
 
@@ -1160,12 +1120,12 @@ Right sidebar panel displaying song lyrics:
 - Reads `SyncedLyricsService` from the environment for the current `LyricResult`
 - When `SettingsManager.syncedLyricsEnabled` is enabled, builds `LyricsSearchInfo` from the active track and requests synced lyrics first
 - Falls back to `YTMusicClient.getLyrics(videoId:)` for plain YouTube Music lyrics when synced providers return `.unavailable`
-- Starts 10 Hz WebView playback polling only while rendering `.synced` lyrics so line highlighting stays aligned without constant idle polling
+- Polls the playback position only while rendering `.synced` lyrics and playing, at the next line boundary and at most every 250 ms
 - `SyncedLyricsDisplayView` auto-centers the current line and supports tap-to-seek
 - "Explain" button triggers AI-powered `LyricsSummary` generation for either synced or plain lyrics
 - Width: 280px, animated show/hide
 
-**Integration**: Toggled via `PlayerService.showLyrics`, persists across all navigation states, and consumes playback time from `PlayerService.currentTimeMs`.
+**Integration**: Toggled via `PlayerService.showLyrics`, persists across all navigation states, and consumes the current line from `PlayerService.currentLyricsLineIndex` and `currentLyricsDisplayTimeMs`.
 
 ### CommandBarView
 

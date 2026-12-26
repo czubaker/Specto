@@ -99,7 +99,7 @@ struct GuestLibraryInterruptedSendTests {
     @Test("A create that fails before it goes out can be sent again and isn't reported as maybe on YouTube")
     func failureBeforeSending() async {
         let music = MockYTMusicClient()
-        // As when the API key can't be loaded.
+        // As when the sign-in cookies are missing.
         music.createPlaylistErrorBeforeSend = YTMusicError.networkError(underlying: URLError(.timedOut))
         let youtube = MockYouTubeClient()
         var recorded: [String] = []

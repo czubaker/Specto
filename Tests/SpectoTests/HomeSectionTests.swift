@@ -295,75 +295,6 @@ struct HomeSectionTests {
         #expect(item.thumbnailURL == url)
     }
 
-    // MARK: - HomeSectionItem VideoId Tests
-
-    @Test("Song item returns videoId")
-    func songItemVideoId() {
-        let song = Song(
-            id: "1",
-            title: "Song",
-            artists: [],
-            album: nil,
-            duration: nil,
-            thumbnailURL: nil,
-            videoId: "playable_video"
-        )
-
-        let item = HomeSectionItem.song(song)
-        #expect(item.videoId == "playable_video")
-    }
-
-    @Test("Album item has no videoId")
-    func albumItemVideoId() {
-        let album = Album(id: "1", title: "Album", artists: nil, thumbnailURL: nil, year: nil, trackCount: nil)
-        let item = HomeSectionItem.album(album)
-        #expect(item.videoId == nil)
-    }
-
-    @Test("Playlist item has no videoId")
-    func playlistItemVideoId() {
-        let playlist = Playlist(id: "1", title: "Playlist", description: nil, thumbnailURL: nil, trackCount: nil, author: nil)
-        let item = HomeSectionItem.playlist(playlist)
-        #expect(item.videoId == nil)
-    }
-
-    @Test("Artist item has no videoId")
-    func artistItemVideoId() {
-        let artist = Artist(id: "1", name: "Artist")
-        let item = HomeSectionItem.artist(artist)
-        #expect(item.videoId == nil)
-    }
-
-    // MARK: - HomeSectionItem BrowseId Tests
-
-    @Test("Song item has no browseId")
-    func songItemBrowseId() {
-        let song = Song(id: "1", title: "Song", artists: [], album: nil, duration: nil, thumbnailURL: nil, videoId: "1")
-        let item = HomeSectionItem.song(song)
-        #expect(item.browseId == nil)
-    }
-
-    @Test("Album item returns album ID as browseId")
-    func albumItemBrowseId() {
-        let album = Album(id: "album123", title: "Album", artists: nil, thumbnailURL: nil, year: nil, trackCount: nil)
-        let item = HomeSectionItem.album(album)
-        #expect(item.browseId == "album123")
-    }
-
-    @Test("Playlist item returns playlist ID as browseId")
-    func playlistItemBrowseId() {
-        let playlist = Playlist(id: "playlist456", title: "Playlist", description: nil, thumbnailURL: nil, trackCount: nil, author: nil)
-        let item = HomeSectionItem.playlist(playlist)
-        #expect(item.browseId == "playlist456")
-    }
-
-    @Test("Artist item returns artist ID as browseId")
-    func artistItemBrowseId() {
-        let artist = Artist(id: "artist789", name: "Artist")
-        let item = HomeSectionItem.artist(artist)
-        #expect(item.browseId == "artist789")
-    }
-
     // MARK: - HomeSectionItem Extraction Tests
 
     @Test("Playlist item extracts playlist")
@@ -376,28 +307,11 @@ struct HomeSectionTests {
         #expect(item.playlist?.title == "My Playlist")
     }
 
-    @Test("Album item extracts album")
-    func albumItemExtraction() {
-        let album = Album(id: "AL1", title: "My Album", artists: nil, thumbnailURL: nil, year: "2024", trackCount: nil)
-        let item = HomeSectionItem.album(album)
-
-        #expect(item.album != nil)
-        #expect(item.album?.id == "AL1")
-        #expect(item.album?.title == "My Album")
-    }
-
     @Test("Non-playlist item returns nil for playlist")
     func nonPlaylistItemPlaylistExtraction() {
         let song = Song(id: "1", title: "Song", artists: [], album: nil, duration: nil, thumbnailURL: nil, videoId: "1")
         let item = HomeSectionItem.song(song)
         #expect(item.playlist == nil)
-    }
-
-    @Test("Non-album item returns nil for album")
-    func nonAlbumItemAlbumExtraction() {
-        let artist = Artist(id: "1", name: "Artist")
-        let item = HomeSectionItem.artist(artist)
-        #expect(item.album == nil)
     }
 
     // MARK: - HomeSection Tests
@@ -419,35 +333,5 @@ struct HomeSectionTests {
     func homeSectionIsChart() {
         let section = HomeSection(id: "charts", title: "Top Charts", items: [], isChart: true)
         #expect(section.isChart)
-    }
-
-    // MARK: - HomeResponse Tests
-
-    @Test("HomeResponse is empty with no sections")
-    func homeResponseIsEmptyWithNoSections() {
-        let response = HomeResponse(sections: [])
-        #expect(response.isEmpty)
-    }
-
-    @Test("HomeResponse is empty with empty items")
-    func homeResponseIsEmptyWithEmptyItems() {
-        let section = HomeSection(id: "1", title: "Empty Section", items: [])
-        let response = HomeResponse(sections: [section])
-        #expect(response.isEmpty)
-    }
-
-    @Test("HomeResponse is not empty with items")
-    func homeResponseNotEmpty() {
-        let song = Song(id: "1", title: "Song", artists: [], album: nil, duration: nil, thumbnailURL: nil, videoId: "1")
-        let section = HomeSection(id: "1", title: "Section", items: [.song(song)])
-        let response = HomeResponse(sections: [section])
-        #expect(!response.isEmpty)
-    }
-
-    @Test("HomeResponse.empty returns empty response")
-    func homeResponseEmptyStatic() {
-        let empty = HomeResponse.empty
-        #expect(empty.isEmpty)
-        #expect(empty.sections.isEmpty)
     }
 }

@@ -230,6 +230,33 @@ struct YouTubeWatchViewModelActionTests {
         #expect(client.postedComments.first?.params == "create-params")
     }
 
+    @Test("Comments load from watch data already at hand, without another watch request")
+    func commentsLoadFromGivenData() async {
+        let client = MockYouTubeClient()
+        client.commentsPage = YouTubeCommentsPage(
+            comments: [
+                YouTubeComment(id: "c1", author: "@a", authorAvatarURL: nil, text: "Hi", publishedText: nil, likeCountText: nil),
+            ],
+            continuation: nil,
+            createCommentParams: "create-params"
+        )
+        let sut = YouTubeWatchViewModel(video: MockYouTubeClient.makeVideo(videoId: "abc"), client: client)
+
+        await sut.loadComments(from: WatchNextData(
+            videoTitle: "Title",
+            viewCountText: nil,
+            publishedText: nil,
+            channel: nil,
+            related: [],
+            commentsContinuation: "comments-token"
+        ))
+
+        #expect(client.getWatchPageCallCount == 0)
+        #expect(client.lastCommentsContinuation == "comments-token")
+        #expect(sut.comments.map(\.id) == ["c1"])
+        #expect(sut.canComment)
+    }
+
     @Test("Route cancellation clears comment posting and reply busy states")
     func cancellationClearsCommentBusyStates() async {
         let client = MockYouTubeClient()

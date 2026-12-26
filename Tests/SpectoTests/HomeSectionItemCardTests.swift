@@ -35,7 +35,7 @@ struct HomeSectionItemCardTests {
         let original = Self.song()
         let updated = Self.song(change: change)
 
-        #expect(original == updated)
+        #expect(original.videoId == updated.videoId)
         #expect(Self.card(.song(original)) != Self.card(.song(updated)))
     }
 

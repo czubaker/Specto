@@ -37,7 +37,7 @@ extension PlayerServiceQueueTests {
 
         await self.playerService.undoQueue(intent: staleUndoIntent)
 
-        #expect(self.playerService.queue == [newer])
+        #expect(self.playerService.queue.map(\.videoId) == [newer.videoId])
         #expect(self.playerService.currentTrack?.videoId == newer.videoId)
     }
 
@@ -285,7 +285,6 @@ extension PlayerServiceQueueTests {
         self.playerService.state = .playing
         self.playerService.shouldResumeAfterInterruption = true
         self.playerService.progress = 42
-        self.playerService.currentTimeMs = 42000
         self.playerService.duration = 0
         self.playerService.appendToQueue([appended])
 
@@ -396,7 +395,7 @@ extension PlayerServiceQueueTests {
         await self.playerService.pause()
         SingletonPlayerWebView.shared.currentVideoId = song.videoId
 
-        await self.playerService.clearQueueEntirely()
+        await self.playerService.stopAndClearQueue()
 
         #expect(self.playerService.queue.isEmpty)
         #expect(self.playerService.currentTrack == nil)
@@ -418,7 +417,7 @@ extension PlayerServiceQueueTests {
 
         await self.playerService.undoQueue()
 
-        #expect(self.playerService.queue == [first])
+        #expect(self.playerService.queue.map(\.videoId) == [first.videoId])
         #expect(self.playerService.currentTrack?.videoId == first.videoId)
         #expect(self.playerService.activePlaybackQueueEntryID == self.playerService.currentQueueEntryID)
         #expect(self.playerService.activePlaybackQueueEntryID == self.playerService.queueEntryIDs.first)
@@ -431,7 +430,7 @@ extension PlayerServiceQueueTests {
         self.playerService.progress = 42
         self.playerService.duration = 180
 
-        await self.playerService.clearQueueEntirely()
+        await self.playerService.stopAndClearQueue()
         await self.playerService.undoQueue()
 
         #expect(self.playerService.currentTrack?.videoId == song.videoId)
@@ -455,14 +454,12 @@ extension PlayerServiceQueueTests {
         self.playerService.state = .playing
         self.playerService.shouldResumeAfterInterruption = true
         self.playerService.progress = 10
-        self.playerService.currentTimeMs = 10000
         self.playerService.duration = 180
 
         self.playerService.clearQueue()
         await self.playerService.undoQueue()
 
         #expect(self.playerService.progress == 10)
-        #expect(self.playerService.currentTimeMs == 10000)
         #expect(self.playerService.pendingRestoredSeek == 10)
         #expect(self.playerService.isRestoringPlaybackSession)
         #expect(self.playerService.shouldAutoResumeAfterRestoredLoad)
@@ -477,7 +474,7 @@ extension PlayerServiceQueueTests {
 
         await self.playerService.undoQueue()
 
-        #expect(self.playerService.queue == songs)
+        #expect(self.playerService.queue.map(\.videoId) == songs.map(\.videoId))
         #expect(self.playerService.state == .paused)
         #expect(!self.playerService.shouldResumeAfterInterruption)
     }
@@ -659,18 +656,16 @@ extension PlayerServiceQueueTests {
         let entryID = self.playerService.queueEntryIDs[0]
         await self.playerService.pause()
         self.playerService.progress = 42
-        self.playerService.currentTimeMs = 42000
         self.playerService.duration = 180
 
         await self.playerService.stopAndClearQueue()
         await self.playerService.undoQueue()
 
-        #expect(self.playerService.queue == [song])
+        #expect(self.playerService.queue.map(\.videoId) == [song.videoId])
         #expect(self.playerService.activePlaybackQueueEntryID == entryID)
         #expect(self.playerService.currentQueueEntryID == entryID)
         #expect(self.playerService.currentTrack?.videoId == song.videoId)
         #expect(self.playerService.progress == 42)
-        #expect(self.playerService.currentTimeMs == 42000)
         #expect(self.playerService.duration == 180)
         #expect(self.playerService.state == .paused)
         #expect(!self.playerService.shouldResumeAfterInterruption)
@@ -682,7 +677,6 @@ extension PlayerServiceQueueTests {
         await self.playerService.playQueue([song], startingAt: 0)
         let entryID = self.playerService.queueEntryIDs[0]
         self.playerService.progress = song.duration ?? 180
-        self.playerService.currentTimeMs = Int(self.playerService.progress * 1000)
         self.playerService.duration = song.duration ?? 180
         self.playerService.markPlaybackEnded()
 
@@ -766,7 +760,7 @@ extension PlayerServiceQueueTests {
         defer { self.playerService.clearSavedQueue() }
         await self.playerService.playQueue([song], startingAt: 0)
         await self.playerService.stop()
-        await self.playerService.clearQueueEntirely()
+        await self.playerService.stopAndClearQueue()
 
         await self.playerService.undoQueue()
         #expect(self.playerService.queue == [song])

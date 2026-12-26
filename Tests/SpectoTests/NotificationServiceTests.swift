@@ -37,19 +37,6 @@ struct NotificationServiceTests {
         }
     }
 
-    // MARK: - Observation Lifecycle
-
-    @Test("observation is active after init")
-    func observationActiveAfterInit() {
-        #expect(self.notificationService.isObserving)
-    }
-
-    @Test("stopObserving disables observation")
-    func stopObservingDisablesObservation() {
-        self.notificationService.stopObserving()
-        #expect(!self.notificationService.isObserving)
-    }
-
     // MARK: - Track Change Detection
 
     @Test("detects track change without polling delay when playback is active")
@@ -72,7 +59,6 @@ struct NotificationServiceTests {
         await self.waitForObservationDelivery(until: notificationService.lastNotifiedTrackId == "initial-song")
 
         #expect(notificationService.lastNotifiedTrackId == "initial-song")
-        notificationService.stopObserving()
     }
 
     @Test("detects multiple track changes while playing")
@@ -172,27 +158,10 @@ struct NotificationServiceTests {
         #expect(self.notificationService.lastNotifiedTrackId == nil)
     }
 
-    @Test("stopObserving prevents future notifications")
-    func stopObservingPreventsFutureNotifications() async {
-        self.playerService.currentTrack = TestFixtures.makeSong(id: "song-1", title: "First Song")
-        self.playerService.state = .playing
-        await self.waitForObservationDelivery(until: self.notificationService.lastNotifiedTrackId == "song-1")
-        #expect(self.notificationService.lastNotifiedTrackId == "song-1")
-
-        self.notificationService.stopObserving()
-        self.playerService.currentTrack = TestFixtures.makeSong(id: "song-2", title: "Second Song")
-        await self.waitForObservationDelivery()
-
-        #expect(self.notificationService.lastNotifiedTrackId == "song-1")
-    }
-
     // MARK: - Service Retention
 
     @Test("service remains active between event-driven notifications")
     func serviceRemainsActiveBetweenEvents() async {
-        #expect(self.notificationService.isObserving)
-
-        // And still detects changes without a polling delay.
         self.playerService.currentTrack = TestFixtures.makeSong(id: "late-song", title: "Late Song")
         self.playerService.state = .playing
         await self.waitForObservationDelivery(until: self.notificationService.lastNotifiedTrackId == "late-song")

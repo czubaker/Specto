@@ -80,19 +80,6 @@ struct WhatsNewVersionTests {
         #expect(a == b)
     }
 
-    @Test("minorRelease sets patch to zero")
-    func minorRelease() {
-        let version = WhatsNew.Version(major: 1, minor: 2, patch: 5)
-        let minor = version.minorRelease
-        #expect(minor == WhatsNew.Version(major: 1, minor: 2, patch: 0))
-    }
-
-    @Test("minorRelease drops prerelease suffix")
-    func minorReleaseDropsSuffix() {
-        let version: WhatsNew.Version = "1.0.0-beta.1"
-        #expect(version.minorRelease.description == "1.0.0")
-    }
-
     @Test("Version is Codable")
     func codable() throws {
         let version = WhatsNew.Version(major: 2, minor: 3, patch: 4)

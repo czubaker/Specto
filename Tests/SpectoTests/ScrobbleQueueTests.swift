@@ -260,37 +260,6 @@ struct ScrobbleQueueTests {
         #expect(pruned == 0)
     }
 
-    // MARK: - Clear
-
-    @Test("Clear removes all items")
-    func clearRemovesAll() throws {
-        let dir = try self.makeTemporaryDirectory()
-        defer { self.cleanupDirectory(dir) }
-
-        let queue = ScrobbleQueue(directory: dir)
-        for i in 0 ..< 5 {
-            queue.enqueue(self.makeTrack(title: "Song \(i)"))
-        }
-
-        queue.clear()
-
-        #expect(queue.isEmpty)
-        #expect(queue.isEmpty)
-    }
-
-    @Test("Clear persists empty state")
-    func clearPersistsEmptyState() throws {
-        let dir = try self.makeTemporaryDirectory()
-        defer { self.cleanupDirectory(dir) }
-
-        let queue1 = ScrobbleQueue(directory: dir)
-        queue1.enqueue(self.makeTrack())
-        queue1.clear()
-
-        let queue2 = ScrobbleQueue(directory: dir)
-        #expect(queue2.isEmpty)
-    }
-
     // MARK: - ScrobbleTrack from Song
 
     @Test("ScrobbleTrack initializes from Song correctly")

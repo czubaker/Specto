@@ -232,4 +232,20 @@ struct AmbientBackdropStyleTests {
     func animatedAmbientCadenceIsThrottled() {
         #expect(AmbientVideoBackdrop.animatedTimelineInterval >= 0.1)
     }
+
+    @Test("The live crossfade eases to each new position, and on from where it is")
+    func liveGlideEasesBetweenPositions() {
+        var glide = AmbientVideoBackdrop.LiveGlide()
+        glide.move(to: 0.5, at: 100)
+        #expect(glide.fraction(at: 99) == 0)
+        #expect(glide.fraction(at: 100) == 0)
+        #expect(abs(glide.fraction(at: 100.35) - 0.25) < 0.0001)
+        #expect(glide.fraction(at: 100.7) == 0.5)
+        #expect(glide.fraction(at: 200) == 0.5)
+
+        glide.move(to: 1, at: 200)
+        glide.move(to: 0, at: 200.35)
+        #expect(abs(glide.fraction(at: 200.35) - 0.75) < 0.0001)
+        #expect(glide.fraction(at: 201.1) == 0)
+    }
 }

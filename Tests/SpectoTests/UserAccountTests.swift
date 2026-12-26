@@ -18,7 +18,6 @@ struct UserAccountTests {
         #expect(account.brandId == nil)
         #expect(account.isPrimary == true)
         #expect(account.id == "primary")
-        #expect(account.typeLabel == "Personal")
     }
 
     @Test func primaryAccountName() {
@@ -41,7 +40,6 @@ struct UserAccountTests {
         #expect(account.brandId == "123456789012345678901")
         #expect(account.isPrimary == false)
         #expect(account.id == "123456789012345678901")
-        #expect(account.typeLabel == "Brand")
     }
 
     @Test func brandAccountName() {
@@ -249,20 +247,6 @@ struct UserAccountTests {
         )
 
         #expect(unselected.isSelected == false)
-    }
-
-    // MARK: - Type Label Tests
-
-    @Test func typeLabelForPrimaryAccount() {
-        let primary = MockUserAccountData.primaryAccount
-
-        #expect(primary.typeLabel == "Personal")
-    }
-
-    @Test func typeLabelForBrandAccount() {
-        let brand = MockUserAccountData.brandAccount
-
-        #expect(brand.typeLabel == "Brand")
     }
 
     @Test func cacheIdentityDistinguishesPrimaryAccounts() {

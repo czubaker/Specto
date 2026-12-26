@@ -144,9 +144,9 @@ struct PlayerServiceArtistNameTests {
     }
 
     @Test("Same-video observed artists replace generated unknown placeholders")
-    func sameVideoObservedArtistReplacesGeneratedUnknownArtist() throws {
+    func sameVideoObservedArtistReplacesGeneratedUnknownArtist() {
         let playerService = PlayerService()
-        let unknownArtist = try #require(Artist(from: [:]))
+        let unknownArtist = Artist.inline(name: "Unknown Artist")
         playerService.currentTrack = Song(
             id: "video",
             title: "Resolved Song",

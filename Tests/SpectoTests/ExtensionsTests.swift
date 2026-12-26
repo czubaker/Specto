@@ -78,6 +78,11 @@ struct ExtensionsTests {
         #expect(seconds.formattedDuration == expected)
     }
 
+    @Test("Shows zero for a time that isn't known", arguments: [-1, TimeInterval.infinity, -TimeInterval.infinity, TimeInterval.nan])
+    func formattedDurationUnknown(seconds: TimeInterval) {
+        #expect(seconds.formattedDuration == "0:00")
+    }
+
     @Test("Truncates decimal seconds")
     func formattedDurationDecimal() {
         #expect(TimeInterval(65.5).formattedDuration == "1:05")
@@ -114,49 +119,5 @@ struct ExtensionsTests {
         let url = try #require(URL(string: "https://i.ytimg.com/vi/abc/w400-h400-l90-rj"))
         let highQuality = url.highQualityThumbnailURL
         #expect(highQuality?.absoluteString == "https://i.ytimg.com/vi/abc/w400-h400-l90-rj")
-    }
-
-    // MARK: - String Truncated Tests
-
-    @Test("Returns full string when shorter than limit")
-    func stringTruncatedShorterThanLimit() {
-        let string = "Hello"
-        #expect(string.truncated(to: 10) == "Hello")
-    }
-
-    @Test("Returns full string when exactly at limit")
-    func stringTruncatedExactlyAtLimit() {
-        let string = "Hello"
-        #expect(string.truncated(to: 5) == "Hello")
-    }
-
-    @Test("Truncates with ellipsis when longer than limit")
-    func stringTruncatedLongerThanLimit() {
-        let string = "Hello, World!"
-        #expect(string.truncated(to: 5) == "Hello…")
-    }
-
-    @Test("Uses custom trailing string")
-    func stringTruncatedWithCustomTrailing() {
-        let string = "Hello, World!"
-        #expect(string.truncated(to: 5, trailing: "...") == "Hello...")
-    }
-
-    @Test("Handles empty string")
-    func stringTruncatedEmptyString() {
-        let string = ""
-        #expect(string.truncated(to: 10).isEmpty)
-    }
-
-    @Test("Handles zero length")
-    func stringTruncatedZeroLength() {
-        let string = "Hello"
-        #expect(string.truncated(to: 0) == "…")
-    }
-
-    @Test("Handles one character")
-    func stringTruncatedOneCharacter() {
-        let string = "Hello"
-        #expect(string.truncated(to: 1) == "H…")
     }
 }

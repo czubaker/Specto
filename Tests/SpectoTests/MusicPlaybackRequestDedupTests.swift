@@ -28,7 +28,6 @@ struct MusicPlaybackRequestDedupTests {
 
         #expect(playerService.state == .paused)
         #expect(playerService.progress == 42)
-        #expect(playerService.currentTimeMs == 42000)
         #expect(playerService.duration == 180)
         #expect(playerService.isShowingAd)
         #expect(playerService.shouldResumeAfterInterruption)
@@ -55,7 +54,6 @@ struct MusicPlaybackRequestDedupTests {
 
         #expect(playerService.state == .paused)
         #expect(playerService.progress == 42)
-        #expect(playerService.currentTimeMs == 42000)
         #expect(playerService.duration == 180)
         #expect(playerService.isShowingAd)
         #expect(playerService.currentTrack?.title == "Existing Song")
@@ -285,7 +283,6 @@ struct MusicPlaybackRequestDedupTests {
         let firstOccurrence = try #require(playerService.currentMusicPlaybackOccurrence)
         #expect(playerService.activePlaybackQueueEntryID == firstEntryID)
         playerService.progress = 42
-        playerService.currentTimeMs = 42000
 
         await playerService.playFromQueue(at: 1)
         let secondOccurrence = try #require(playerService.currentMusicPlaybackOccurrence)
@@ -296,14 +293,12 @@ struct MusicPlaybackRequestDedupTests {
         #expect(secondOccurrence.nativeGeneration > firstOccurrence.nativeGeneration)
 
         playerService.progress = 17
-        playerService.currentTimeMs = 17000
         await playerService.playFromQueue(at: 1)
 
         let reselectedOccurrence = try #require(playerService.currentMusicPlaybackOccurrence)
         #expect(reselectedOccurrence == secondOccurrence)
         #expect(playerService.activePlaybackQueueEntryID == secondEntryID)
         #expect(playerService.progress == 17)
-        #expect(playerService.currentTimeMs == 17000)
     }
 
     @Test("Same-video recovery bypasses a pending duplicate load", arguments: [
@@ -486,7 +481,6 @@ struct MusicPlaybackRequestDedupTests {
         playerService.state = .paused
         playerService.shouldResumeAfterInterruption = false
         playerService.progress = 42
-        playerService.currentTimeMs = 42000
         playerService.duration = 180
         playerService.isShowingAd = true
     }

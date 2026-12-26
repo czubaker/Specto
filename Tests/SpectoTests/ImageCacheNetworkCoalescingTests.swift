@@ -42,6 +42,34 @@ struct ImageCacheNetworkCoalescingTests {
         #expect(requestCount.count == 1)
     }
 
+    @Test("A second size asked for right after the first image doesn't download again")
+    func secondSizeWhileFirstIsWrittenSharesDownload() async throws {
+        let directory = try Self.makeTemporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let imageData = try Self.makePNGData()
+        let url = try #require(URL(string: "https://example.com/second-size.png"))
+        let session = MockURLProtocol.makeMockSession()
+        let requestCount = LockedCounter()
+        MockURLProtocol.setRequestHandler(for: session) { request in
+            requestCount.increment()
+            let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+            return (response, imageData)
+        }
+        defer { MockURLProtocol.reset(session: session) }
+
+        let cache = ImageCache(
+            diskCacheURL: directory,
+            startsEvictionTask: false,
+            monitorsMemoryPressure: false,
+            session: session
+        )
+
+        // The file is written after the image is handed back.
+        #expect(await cache.image(for: url, targetSize: CGSize(width: 40, height: 40)) != nil)
+        #expect(await cache.image(for: url, targetSize: CGSize(width: 320, height: 180)) != nil)
+        #expect(requestCount.count == 1)
+    }
+
     @Test("Failed raw download clears in-flight entry and retries later")
     func failedRawDownloadClearsInFlightAndRetries() async throws {
         let directory = try Self.makeTemporaryDirectory()

@@ -10,12 +10,10 @@ final class MockWebKitManager: WebKitManagerProtocol {
     var allCookies: [HTTPCookie] = []
     var sapisidValue: String?
     var getSAPISIDGate: (@Sendable () async -> Void)?
-    var clearAuthCookiesGate: (@Sendable () async -> Void)?
     var clearAllDataGate: (@Sendable () async -> Void)?
     var forceBackupCookiesGate: (@Sendable () async -> Void)?
     var finalizeLoginCookieBackupGate: (@Sendable () async -> Void)?
     var invalidateAuthCookieRestorationResult = true
-    var clearAuthCookiesResult = true
     var clearAllDataResult = true
     var forceBackupCookiesResult = true
     var forceBackupCookiesResults: [Bool] = []
@@ -26,7 +24,6 @@ final class MockWebKitManager: WebKitManagerProtocol {
     var loginCookieSessionValues: [String] = []
     var loginCookieSnapshotChanged = true
     var rollbackLoginCookieBackupResult: CookieBackupRollbackResult = .rolledBack
-    var loginCookieBackupSetupRequiresCleanup = false
     var waitForInitialCookieRestoreResult: CookieRestoreResult = .ready
     var waitForInitialCookieRestoreGate: (@Sendable () async -> Void)?
 
@@ -51,19 +48,13 @@ final class MockWebKitManager: WebKitManagerProtocol {
     // MARK: - Call Tracking
 
     private(set) var getAllCookiesCalled = false
-    private(set) var getCookiesForDomainCalled = false
-    private(set) var getCookiesForDomains: [String] = []
-    private(set) var cookieHeaderCalled = false
     private(set) var getSAPISIDCalled = false
     private(set) var getSAPISIDCallCount = 0
-    private(set) var hasAuthCookiesCalled = false
     private(set) var invalidateAuthCookieRestorationCalled = false
-    private(set) var clearAuthCookiesCalled = false
     private(set) var clearAllDataCalled = false
     private(set) var forceBackupCookiesCalled = false
     private(set) var forceBackupCookiesCallCount = 0
     private(set) var beginLoginCookieBackupCallCount = 0
-    private(set) var refreshLoginCookieBackupCallCount = 0
     private(set) var commitLoginCookieBackupCallCount = 0
     private(set) var finalizeLoginCookieBackupCallCount = 0
     private(set) var rollbackLoginCookieBackupCallCount = 0
@@ -85,22 +76,6 @@ final class MockWebKitManager: WebKitManagerProtocol {
         return self.allCookies
     }
 
-    func getCookies(for domain: String) async -> [HTTPCookie] {
-        self.getCookiesForDomainCalled = true
-        self.getCookiesForDomains.append(domain)
-        return self.allCookies.filter { cookie in
-            domain.hasSuffix(cookie.domain) || cookie.domain.hasSuffix(domain)
-        }
-    }
-
-    func cookieHeader(for domain: String) async -> String? {
-        self.cookieHeaderCalled = true
-        let cookies = await getCookies(for: domain)
-        guard !cookies.isEmpty else { return nil }
-        let headerFields = HTTPCookie.requestHeaderFields(with: cookies)
-        return headerFields["Cookie"]
-    }
-
     func getSAPISID() async -> String? {
         self.getSAPISIDCalled = true
         self.getSAPISIDCallCount += 1
@@ -109,29 +84,11 @@ final class MockWebKitManager: WebKitManagerProtocol {
         return self.sapisidValue
     }
 
-    func hasAuthCookies() async -> Bool {
-        self.hasAuthCookiesCalled = true
-        return self.sapisidValue != nil
-    }
-
     @discardableResult
     func invalidateAuthCookieRestoration() -> Bool {
         self.invalidateAuthCookieRestorationCalled = true
         self.callSequence.append("invalidateAuthCookieRestoration")
         return self.invalidateAuthCookieRestorationResult
-    }
-
-    @discardableResult
-    func clearAuthCookies() async -> Bool {
-        self.clearAuthCookiesCalled = true
-        self.callSequence.append("clearAuthCookies")
-        await self.clearAuthCookiesGate?()
-        self.sapisidValue = nil
-        self.liveSessionArchive = nil
-        self.activeCookieBackupTransaction = nil
-        self.allCookies.removeAll(where: AuthCookieStorage.isAuthCookie)
-        self.loginCookieBackupSetupRequiresCleanup = !self.clearAuthCookiesResult
-        return self.clearAuthCookiesResult
     }
 
     @discardableResult
@@ -144,7 +101,6 @@ final class MockWebKitManager: WebKitManagerProtocol {
         self.sapisidValue = nil
         self.liveSessionArchive = nil
         self.activeCookieBackupTransaction = nil
-        self.loginCookieBackupSetupRequiresCleanup = !self.clearAllDataResult
         return self.clearAllDataResult
     }
 
@@ -170,35 +126,17 @@ final class MockWebKitManager: WebKitManagerProtocol {
         return transaction
     }
 
-    func isLoginCookieBackupActive(_ transaction: CookieBackupTransaction) async -> Bool {
-        self.activeCookieBackupTransaction?.matches(transaction) == true
-    }
-
     func hasLoginCookieSnapshotChanged(_ transaction: CookieBackupTransaction) async -> Bool {
         self.activeCookieBackupTransaction?.matches(transaction) == true
             && self.loginCookieSnapshotChanged
     }
 
-    func clearLiveLoginCookies(for transaction: CookieBackupTransaction) async -> Bool {
-        self.callSequence.append("clearLiveLoginCookies")
-        guard self.activeCookieBackupTransaction?.matches(transaction) == true else { return false }
-        self.sapisidValue = nil
-        self.allCookies.removeAll(where: AuthCookieStorage.isLoginSessionCookie)
-        return true
-    }
-
-    func refreshLoginCookieBackup(_: CookieBackupTransaction) async -> Bool {
-        self.refreshLoginCookieBackupCallCount += 1
-        self.callSequence.append("refreshLoginCookieBackup")
-        return await self.forceBackupCookies()
-    }
-
     func commitLoginCookieBackup(
-        _ transaction: CookieBackupTransaction
+        _: CookieBackupTransaction
     ) async -> String? {
         self.commitLoginCookieBackupCallCount += 1
         self.callSequence.append("commitLoginCookieBackup")
-        guard await self.refreshLoginCookieBackup(transaction),
+        guard await self.forceBackupCookies(),
               self.commitLoginCookieBackupResult
         else { return nil }
         if !self.loginCookieSessionValues.isEmpty {
@@ -330,18 +268,11 @@ final class MockWebKitManager: WebKitManagerProtocol {
     /// Resets all call tracking.
     func reset() {
         self.getAllCookiesCalled = false
-        self.getCookiesForDomainCalled = false
-        self.getCookiesForDomains = []
-        self.cookieHeaderCalled = false
         self.getSAPISIDCalled = false
         self.getSAPISIDCallCount = 0
         self.getSAPISIDGate = nil
-        self.hasAuthCookiesCalled = false
         self.invalidateAuthCookieRestorationCalled = false
         self.invalidateAuthCookieRestorationResult = true
-        self.clearAuthCookiesCalled = false
-        self.clearAuthCookiesGate = nil
-        self.clearAuthCookiesResult = true
         self.clearAllDataCalled = false
         self.clearAllDataGate = nil
         self.clearAllDataResult = true
@@ -357,11 +288,9 @@ final class MockWebKitManager: WebKitManagerProtocol {
         self.loginCookieSessionValue = "candidate-session"
         self.loginCookieSessionValues = []
         self.rollbackLoginCookieBackupResult = .rolledBack
-        self.loginCookieBackupSetupRequiresCleanup = false
         self.waitForInitialCookieRestoreResult = .ready
         self.waitForInitialCookieRestoreGate = nil
         self.beginLoginCookieBackupCallCount = 0
-        self.refreshLoginCookieBackupCallCount = 0
         self.commitLoginCookieBackupCallCount = 0
         self.finalizeLoginCookieBackupCallCount = 0
         self.rollbackLoginCookieBackupCallCount = 0

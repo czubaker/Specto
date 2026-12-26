@@ -16,13 +16,6 @@ struct NetworkMonitorTests {
         #expect(!first.statusDescription.isEmpty)
     }
 
-    @Test("Initial state defaults to connected")
-    func initialStateDefaults() {
-        let monitor = NetworkMonitor.shared
-        // By default, isConnected should be true (optimistic default)
-        #expect(monitor.isConnected == true)
-    }
-
     @Test("Interface type has description")
     func interfaceTypeDescriptions() {
         #expect(NetworkMonitor.InterfaceType.wifi.description == "Wi-Fi")
@@ -57,29 +50,5 @@ struct NetworkMonitorTests {
         if !monitor.isConnected {
             #expect(description == "No internet connection")
         }
-    }
-
-    @Test("Interface type is Sendable")
-    func interfaceTypeIsSendable() {
-        // Verify InterfaceType conforms to Sendable by using it across concurrency domains
-        let interfaceType: NetworkMonitor.InterfaceType = .wifi
-        Task.detached {
-            // This compiles only if InterfaceType is Sendable
-            _ = interfaceType.description
-        }
-    }
-
-    @Test("Expensive connection flag is available")
-    func expensiveConnectionFlag() {
-        let monitor = NetworkMonitor.shared
-        // Just verify the property is accessible (actual value depends on real network)
-        _ = monitor.isExpensive
-    }
-
-    @Test("Constrained connection flag is available")
-    func constrainedConnectionFlag() {
-        let monitor = NetworkMonitor.shared
-        // Just verify the property is accessible (actual value depends on real network)
-        _ = monitor.isConstrained
     }
 }

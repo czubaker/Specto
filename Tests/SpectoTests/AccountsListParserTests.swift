@@ -18,7 +18,6 @@ struct AccountsListParserTests {
         #expect(result.accounts.isEmpty)
         #expect(result.googleEmail == nil)
         #expect(result.selectedAccount == nil)
-        #expect(result.hasMultipleAccounts == false)
     }
 
     @Test func parsesResponseWithMissingActions() {
@@ -76,7 +75,6 @@ struct AccountsListParserTests {
         let result = AccountsListParser.parse(json)
 
         #expect(result.accounts.count == 3)
-        #expect(result.hasMultipleAccounts == true)
 
         // Verify primary account
         let primaryAccount = result.accounts.first { $0.isPrimary }
@@ -153,7 +151,6 @@ struct AccountsListParserTests {
         let account = result.accounts[0]
         #expect(account.isPrimary == true)
         #expect(account.brandId == nil)
-        #expect(account.typeLabel == "Personal")
     }
 
     @Test func identifiesBrandAccount() {
@@ -163,7 +160,6 @@ struct AccountsListParserTests {
         let account = result.accounts[0]
         #expect(account.isPrimary == false)
         #expect(account.brandId != nil)
-        #expect(account.typeLabel == "Brand")
     }
 
     // MARK: - Default Values Tests

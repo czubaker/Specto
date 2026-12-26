@@ -1,4 +1,6 @@
 import Foundation
+import Observation
+import os
 import Testing
 @testable import Specto
 
@@ -7,123 +9,21 @@ import Testing
 struct ModelTests {
     // MARK: - Song Tests
 
-    @Test("Parses duration from seconds field")
-    func songDurationParsingFromSeconds() throws {
-        let data: [String: Any] = [
-            "videoId": "test123",
-            "title": "Test Song",
-            "duration_seconds": 185.0,
-        ]
-
-        let song = try #require(Song(from: data))
-        #expect(song.duration == 185.0)
-        #expect(song.durationDisplay == "3:05")
+    @Test("Shows a song's length, with hours when it has them", arguments: [
+        (185.0, "3:05"),
+        (5000.0, "1:23:20"),
+        (nil, "--:--"),
+    ] as [(TimeInterval?, String)])
+    func songDurationDisplay(duration: TimeInterval?, expected: String) {
+        let song = Song(id: "test", title: "Test", artists: [], duration: duration, videoId: "test")
+        #expect(song.durationDisplay == expected)
     }
 
-    @Test("Parses duration from string field")
-    func songDurationParsingFromString() throws {
-        let data: [String: Any] = [
-            "videoId": "test123",
-            "title": "Test Song",
-            "duration": "4:30",
-        ]
-
-        let song = try #require(Song(from: data))
-        #expect(song.duration == 270.0) // 4 * 60 + 30
-    }
-
-    @Test("Parses duration with hours")
-    func songDurationParsingHours() throws {
-        let data: [String: Any] = [
-            "videoId": "test123",
-            "title": "Long Song",
-            "duration": "1:05:30",
-        ]
-
-        let song = try #require(Song(from: data))
-        #expect(song.duration == 3930.0) // 1 * 3600 + 5 * 60 + 30
-    }
-
-    @Test("Parses multiple artists correctly")
-    func songWithMultipleArtists() throws {
-        let data: [String: Any] = [
-            "videoId": "test123",
-            "title": "Collab Song",
-            "artists": [
-                ["name": "Artist One", "id": "A1"],
-                ["name": "Artist Two", "id": "A2"],
-                ["name": "Artist Three", "id": "A3"],
-            ],
-        ]
-
-        let song = try #require(Song(from: data))
-        #expect(song.artists.count == 3)
-        #expect(song.artistsDisplay == "Artist One, Artist Two, Artist Three")
-    }
-
-    @Test("Handles song with no artists")
-    func songWithNoArtists() throws {
-        let data: [String: Any] = [
-            "videoId": "test123",
-            "title": "No Artists Song",
-        ]
-
-        let song = try #require(Song(from: data))
-        #expect(song.artists.isEmpty)
-        #expect(song.artistsDisplay.isEmpty)
-    }
-
-    @Test("Parses album from song data")
-    func songWithAlbum() throws {
-        let data: [String: Any] = [
-            "videoId": "test123",
-            "title": "Album Track",
-            "album": [
-                "browseId": "album123",
-                "title": "Test Album",
-            ],
-        ]
-
-        let song = try #require(Song(from: data))
-        #expect(song.album != nil)
-        #expect(song.album?.title == "Test Album")
-    }
-
-    @Test("Uses largest thumbnail from array")
-    func songWithThumbnails() throws {
-        let data: [String: Any] = [
-            "videoId": "test123",
-            "title": "Thumbnail Song",
-            "thumbnails": [
-                ["url": "https://example.com/small.jpg", "width": 60, "height": 60],
-                ["url": "https://example.com/large.jpg", "width": 400, "height": 400],
-            ],
-        ]
-
-        let song = try #require(Song(from: data))
-        #expect(song.thumbnailURL?.absoluteString == "https://example.com/large.jpg")
-    }
-
-    @Test("Uses default title when missing")
-    func songDefaultTitle() throws {
-        let data: [String: Any] = [
-            "videoId": "test123",
-        ]
-
-        let song = try #require(Song(from: data))
-        #expect(song.title == "Unknown Title")
-    }
-
-    @Test("Handles missing duration")
-    func songNoDuration() throws {
-        let data: [String: Any] = [
-            "videoId": "test123",
-            "title": "No Duration",
-        ]
-
-        let song = try #require(Song(from: data))
-        #expect(song.duration == nil)
-        #expect(song.durationDisplay == "--:--")
+    @Test("Shows a song's artists in one line")
+    func songArtistsDisplay() {
+        let artists = ["Artist One", "Artist Two", "Artist Three"].map { Artist(id: $0, name: $0) }
+        #expect(Song(id: "a", title: "A", artists: artists, videoId: "a").artistsDisplay == "Artist One, Artist Two, Artist Three")
+        #expect(Song(id: "b", title: "B", artists: [], videoId: "b").artistsDisplay.isEmpty)
     }
 
     @Test("Song is Hashable")
@@ -154,6 +54,31 @@ struct ModelTests {
         set.insert(song1)
         set.insert(song2)
         #expect(set.count == 1)
+    }
+
+    @Test("A song whose title or artwork arrives later tells whoever observes it")
+    @MainActor
+    func laterSongMetadataNotifiesObservers() {
+        let player = PlayerService()
+        player.currentTrack = Song.placeholder(videoId: "test")
+        let notified = OSAllocatedUnfairLock(initialState: false)
+
+        withObservationTracking {
+            _ = player.currentTrack
+        } onChange: {
+            notified.withLock { $0 = true }
+        }
+        player.currentTrack = Song(
+            id: "test",
+            title: "Title",
+            artists: [],
+            album: nil,
+            duration: nil,
+            thumbnailURL: nil,
+            videoId: "test"
+        )
+
+        #expect(notified.withLock { $0 })
     }
 
     // MARK: - Playlist Tests
@@ -209,55 +134,6 @@ struct ModelTests {
             author: nil
         )
         #expect(playlist.trackCountDisplay.isEmpty)
-    }
-
-    @Test("Parses playlist with browseId")
-    func playlistParsingWithBrowseId() throws {
-        let data: [String: Any] = [
-            "browseId": "browse123",
-            "title": "Browse Playlist",
-        ]
-
-        let playlist = try #require(Playlist(from: data))
-        #expect(playlist.id == "browse123")
-    }
-
-    @Test("Parses author from authors array")
-    func playlistParsingWithAuthors() throws {
-        let data: [String: Any] = [
-            "playlistId": "PL123",
-            "title": "Authored Playlist",
-            "authors": [
-                ["name": "Playlist Creator"],
-            ],
-        ]
-
-        let playlist = try #require(Playlist(from: data))
-        #expect(playlist.author?.name == "Playlist Creator")
-    }
-
-    @Test("Parses author from string field")
-    func playlistParsingWithAuthorString() throws {
-        let data: [String: Any] = [
-            "playlistId": "PL123",
-            "title": "Authored Playlist",
-            "author": "Direct Author",
-        ]
-
-        let playlist = try #require(Playlist(from: data))
-        #expect(playlist.author?.name == "Direct Author")
-    }
-
-    @Test("Parses track count from formatted string")
-    func playlistParsingTrackCountString() throws {
-        let data: [String: Any] = [
-            "playlistId": "PL123",
-            "title": "Playlist",
-            "trackCount": "1,234",
-        ]
-
-        let playlist = try #require(Playlist(from: data))
-        #expect(playlist.trackCount == 1234)
     }
 
     @Test("Decodes legacy artist payload without profile kind")
@@ -347,16 +223,6 @@ struct ModelTests {
         #expect(playlist.author?.profileKind == .unknown)
     }
 
-    @Test("Returns nil for playlist with no ID")
-    func playlistWithNoId() {
-        let data: [String: Any] = [
-            "title": "No ID Playlist",
-        ]
-
-        let playlist = Playlist(from: data)
-        #expect(playlist == nil)
-    }
-
     // MARK: - PlaylistDetail Tests
 
     @Test("Creates PlaylistDetail from Playlist")
@@ -436,154 +302,7 @@ struct ModelTests {
         #expect(album.artistsDisplay.isEmpty)
     }
 
-    @Test("Parses album with albumId")
-    func albumParsingWithAlbumId() throws {
-        let data: [String: Any] = [
-            "albumId": "ALBUM123",
-            "title": "Album via albumId",
-        ]
-
-        let album = try #require(Album(from: data))
-        #expect(album.id == "ALBUM123")
-    }
-
-    @Test("Parses album with id field")
-    func albumParsingWithId() throws {
-        let data: [String: Any] = [
-            "id": "ID123",
-            "title": "Album via id",
-        ]
-
-        let album = try #require(Album(from: data))
-        #expect(album.id == "ID123")
-    }
-
-    @Test("Parses inline album reference with name only")
-    func albumParsingInlineReference() throws {
-        let data: [String: Any] = [
-            "name": "Referenced Album",
-        ]
-
-        let album = try #require(Album(from: data))
-        #expect(album.title == "Referenced Album")
-        #expect(!album.id.isEmpty)
-    }
-
-    @Test("Parses album with artists array")
-    func albumParsingWithArtists() throws {
-        let data: [String: Any] = [
-            "browseId": "ALBUM123",
-            "title": "Album with Artists",
-            "artists": [
-                ["name": "Artist One", "id": "A1"],
-            ],
-        ]
-
-        let album = try #require(Album(from: data))
-        #expect(album.artists?.count == 1)
-        #expect(album.artists?.first?.name == "Artist One")
-    }
-
-    @Test("Parses year field")
-    func albumParsingWithYear() throws {
-        let data: [String: Any] = [
-            "browseId": "ALBUM123",
-            "title": "Album",
-            "year": "2023",
-        ]
-
-        let album = try #require(Album(from: data))
-        #expect(album.year == "2023")
-    }
-
-    @Test("Uses default title when missing")
-    func albumDefaultTitle() throws {
-        let data: [String: Any] = [
-            "browseId": "ALBUM123",
-        ]
-
-        let album = try #require(Album(from: data))
-        #expect(album.title == "Unknown Album")
-    }
-
-    @Test("Uses name field as title")
-    func albumWithNameAsTitle() throws {
-        let data: [String: Any] = [
-            "browseId": "ALBUM123",
-            "name": "Album Name",
-        ]
-
-        let album = try #require(Album(from: data))
-        #expect(album.title == "Album Name")
-    }
-
-    @Test("Returns nil when no ID or name")
-    func albumNoIdOrName() {
-        let data: [String: Any] = [
-            "someOther": "field",
-        ]
-
-        let album = Album(from: data)
-        #expect(album == nil)
-    }
-
     // MARK: - Artist Tests
-
-    @Test("Parses artist with thumbnail")
-    func artistWithThumbnail() throws {
-        let data: [String: Any] = [
-            "browseId": "UC123",
-            "name": "Artist with Thumb",
-            "thumbnails": [
-                ["url": "https://example.com/artist.jpg"],
-            ],
-        ]
-
-        let artist = try #require(Artist(from: data))
-        #expect(artist.thumbnailURL?.absoluteString == "https://example.com/artist.jpg")
-    }
-
-    @Test("Parses artist with id field")
-    func artistWithId() throws {
-        let data: [String: Any] = [
-            "id": "ID123",
-            "name": "Artist via id",
-        ]
-
-        let artist = try #require(Artist(from: data))
-        #expect(artist.id == "ID123")
-    }
-
-    @Test("Parses artist with browseId")
-    func artistWithBrowseId() throws {
-        let data: [String: Any] = [
-            "browseId": "UC456",
-            "name": "Artist via browseId",
-        ]
-
-        let artist = try #require(Artist(from: data))
-        #expect(artist.id == "UC456")
-    }
-
-    @Test("Generates UUID for inline artist")
-    func artistFallbackId() throws {
-        let data: [String: Any] = [
-            "name": "Inline Artist",
-        ]
-
-        let artist = try #require(Artist(from: data))
-        #expect(!artist.id.isEmpty)
-    }
-
-    @Test("Uses default name when missing")
-    func artistDefaultName() throws {
-        let data: [String: Any] = [
-            "id": "123",
-        ]
-
-        let artist = try #require(Artist(from: data))
-        #expect(artist.name == "Unknown Artist")
-    }
 
     @Test("Direct initializer sets all properties")
     func artistInitializer() {

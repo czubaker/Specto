@@ -17,7 +17,6 @@ final class MockScrobbleService: ScrobbleServiceProtocol {
     private(set) var restoreSessionCalled = false
     private(set) var nowPlayingTracks: [ScrobbleTrack] = []
     private(set) var scrobbledBatches: [[ScrobbleTrack]] = []
-    private(set) var validateSessionCalled = false
 
     // MARK: - Stubbed Responses
 
@@ -26,7 +25,6 @@ final class MockScrobbleService: ScrobbleServiceProtocol {
     var shouldThrowOnScrobble: Error?
     var beforeNowPlayingReturn: (@Sendable (ScrobbleTrack) async -> Void)?
     var scrobbleResults: [ScrobbleResult]?
-    var validateSessionResult: Bool = true
 
     // MARK: - Protocol Methods
 
@@ -69,11 +67,6 @@ final class MockScrobbleService: ScrobbleServiceProtocol {
         return tracks.map { ScrobbleResult(track: $0, accepted: true) }
     }
 
-    func validateSession() async throws -> Bool {
-        self.validateSessionCalled = true
-        return self.validateSessionResult
-    }
-
     // MARK: - Helpers
 
     func reset() {
@@ -82,13 +75,11 @@ final class MockScrobbleService: ScrobbleServiceProtocol {
         self.restoreSessionCalled = false
         self.nowPlayingTracks = []
         self.scrobbledBatches = []
-        self.validateSessionCalled = false
         self.shouldThrowOnAuthenticate = nil
         self.shouldThrowOnNowPlaying = nil
         self.shouldThrowOnScrobble = nil
         self.beforeNowPlayingReturn = nil
         self.scrobbleResults = nil
-        self.validateSessionResult = true
         self.authState = .disconnected
     }
 

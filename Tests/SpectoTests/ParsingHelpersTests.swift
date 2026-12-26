@@ -149,8 +149,8 @@ struct ParsingHelpersTests {
 
     // MARK: - Thumbnail Extraction
 
-    @Test("Extract thumbnails from musicThumbnailRenderer")
-    func extractThumbnailsFromMusicThumbnailRenderer() {
+    @Test("The thumbnail from musicThumbnailRenderer is the last, largest one")
+    func thumbnailURLFromMusicThumbnailRenderer() {
         let data: [String: Any] = [
             "thumbnail": [
                 "musicThumbnailRenderer": [
@@ -164,18 +164,12 @@ struct ParsingHelpersTests {
             ],
         ]
 
-        let thumbnails = ParsingHelpers.extractThumbnails(from: data)
-
-        #expect(thumbnails.count == 2)
-        #expect(thumbnails.first == "https://example.com/small.jpg")
-        #expect(thumbnails.last == "https://example.com/large.jpg")
+        #expect(ParsingHelpers.extractThumbnailURL(from: data) == URL(string: "https://example.com/large.jpg"))
     }
 
-    @Test("Extract thumbnails from empty data returns empty array")
-    func extractThumbnailsFromEmptyData() {
-        let data: [String: Any] = [:]
-        let thumbnails = ParsingHelpers.extractThumbnails(from: data)
-        #expect(thumbnails.isEmpty)
+    @Test("Empty data has no thumbnail")
+    func thumbnailURLFromEmptyData() {
+        #expect(ParsingHelpers.extractThumbnailURL(from: [:]) == nil)
     }
 
     // MARK: - Title Extraction

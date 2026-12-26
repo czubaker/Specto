@@ -300,7 +300,7 @@ struct WebKitCookieRestoreTests {
         ]))
         var cookies = [loginCookie, preferenceCookie]
 
-        let result = await LiveAuthCookieStoreClearer.clear(
+        let didClear = await LiveAuthCookieStoreClearer.clear(
             operations: LiveAuthCookieStoreClearer.Operations(
                 readCookies: { cookies },
                 deleteCookie: { deletedCookie in
@@ -309,15 +309,11 @@ struct WebKitCookieRestoreTests {
                             && cookie.domain == deletedCookie.domain
                             && cookie.path == deletedCookie.path
                     }
-                },
-                removeAllCookies: {
-                    cookies = []
                 }
             )
         )
 
-        #expect(result.didClear)
-        #expect(!result.usedCookieStoreFallback)
+        #expect(didClear)
         #expect(!cookies.contains { $0.name == "LSID" })
         #expect(cookies.first { $0.name == "PREF" }?.value == "public-preference")
     }
