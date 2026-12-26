@@ -69,10 +69,7 @@
 		9F29E2DEC7C489229230624A /* CarouselShelf.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EA590F289022588CE01F7AD /* CarouselShelf.swift */; };
 		B017222EB9A78C30F014D9E4 /* SyncedLyricsDisplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40C08C1FE99FA4B0D52BC5E6 /* SyncedLyricsDisplayView.swift */; };
 		CCCC6DAEF2AA22A8D67A1616 /* YouTubeChannelPlaybackPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411FB8650145569E1A9EEB21 /* YouTubeChannelPlaybackPreferences.swift */; };
-		178319BD469CB2DF19366B93 /* ExploreViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD5BE4A5A3382A10C876DDB5 /* ExploreViewModel.swift */; };
-		14787DE4745A593215B13468 /* ChartsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 204AB7B344DD1F98697E5111 /* ChartsViewModel.swift */; };
-		A7DAFFB2FBD5F543F81AA409 /* NewReleasesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CC84B0DC67859BE01D891C7 /* NewReleasesViewModel.swift */; };
-		78F67A747B043A57A68790C5 /* MoodsAndGenresViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A6EC245220036F11C464F8D /* MoodsAndGenresViewModel.swift */; };
+		73AE0069E13C55D74CF004A9 /* MusicSectionsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA75AF5F75FBA3A33DC60A39 /* MusicSectionsViewModel.swift */; };
 		EE2C3433CDDBF1F170745BC8 /* MoodCategoryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A85D9186BF223C58A855C82 /* MoodCategoryViewModel.swift */; };
 		B114E8DBAB5CB49AF4208D95 /* PodcastsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1157773D4C2D770E4109C84 /* PodcastsViewModel.swift */; };
 		9DCF15535AC9E2DE8D907934 /* PodcastsAvailabilityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41CC4569DE8580859AD576C8 /* PodcastsAvailabilityService.swift */; };
@@ -214,10 +211,7 @@
 		1EA590F289022588CE01F7AD /* CarouselShelf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CarouselShelf.swift; path = Sources/Specto/Views/SharedViews/CarouselShelf.swift; sourceTree = SOURCE_ROOT; };
 		40C08C1FE99FA4B0D52BC5E6 /* SyncedLyricsDisplayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SyncedLyricsDisplayView.swift; path = Sources/Specto/Views/SyncedLyricsDisplayView.swift; sourceTree = SOURCE_ROOT; };
 		411FB8650145569E1A9EEB21 /* YouTubeChannelPlaybackPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeChannelPlaybackPreferences.swift; path = Sources/Specto/Services/YouTubeChannelPlaybackPreferences.swift; sourceTree = SOURCE_ROOT; };
-		DD5BE4A5A3382A10C876DDB5 /* ExploreViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ExploreViewModel.swift; path = Sources/Specto/ViewModels/ExploreViewModel.swift; sourceTree = SOURCE_ROOT; };
-		204AB7B344DD1F98697E5111 /* ChartsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChartsViewModel.swift; path = Sources/Specto/ViewModels/ChartsViewModel.swift; sourceTree = SOURCE_ROOT; };
-		3CC84B0DC67859BE01D891C7 /* NewReleasesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NewReleasesViewModel.swift; path = Sources/Specto/ViewModels/NewReleasesViewModel.swift; sourceTree = SOURCE_ROOT; };
-		1A6EC245220036F11C464F8D /* MoodsAndGenresViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MoodsAndGenresViewModel.swift; path = Sources/Specto/ViewModels/MoodsAndGenresViewModel.swift; sourceTree = SOURCE_ROOT; };
+		FA75AF5F75FBA3A33DC60A39 /* MusicSectionsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MusicSectionsViewModel.swift; path = Sources/Specto/ViewModels/MusicSectionsViewModel.swift; sourceTree = SOURCE_ROOT; };
 		1A85D9186BF223C58A855C82 /* MoodCategoryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MoodCategoryViewModel.swift; path = Sources/Specto/ViewModels/MoodCategoryViewModel.swift; sourceTree = SOURCE_ROOT; };
 		E1157773D4C2D770E4109C84 /* PodcastsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PodcastsViewModel.swift; path = Sources/Specto/ViewModels/PodcastsViewModel.swift; sourceTree = SOURCE_ROOT; };
 		41CC4569DE8580859AD576C8 /* PodcastsAvailabilityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PodcastsAvailabilityService.swift; path = Sources/Specto/Services/PodcastsAvailabilityService.swift; sourceTree = SOURCE_ROOT; };
@@ -422,6 +416,12 @@
 			path = Sources/YouTubeAskCore;
 			sourceTree = "<group>";
 		};
+		515C577BC0A0DC41BF2EF735 /* Sources/SpectoDownloadCore */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = SpectoDownloadCore;
+			path = Sources/SpectoDownloadCore;
+			sourceTree = "<group>";
+		};
 		5E7714AEA07C74A591CB788F /* Sources/Specto/Models */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -513,6 +513,7 @@
 				FB45EEC80BB2E399B132784D /* Sources/SpectoWatch */,
 				37330D00AD306EE6DB900C5D /* Sources/SpectoMobileShared */,
 				F5D368684B7CA76F3A4BF2D3 /* Sources/YouTubeAskCore */,
+				515C577BC0A0DC41BF2EF735 /* Sources/SpectoDownloadCore */,
 				5E7714AEA07C74A591CB788F /* Sources/Specto/Models */,
 				EE51AEAD55AC3A0D3856583F /* Sources/Specto/Services/API */,
 				F2D4972129DBB962856B449A /* Sources/Specto/Utilities */,
@@ -584,10 +585,7 @@
 				1EA590F289022588CE01F7AD /* CarouselShelf.swift */,
 				40C08C1FE99FA4B0D52BC5E6 /* SyncedLyricsDisplayView.swift */,
 				411FB8650145569E1A9EEB21 /* YouTubeChannelPlaybackPreferences.swift */,
-				DD5BE4A5A3382A10C876DDB5 /* ExploreViewModel.swift */,
-				204AB7B344DD1F98697E5111 /* ChartsViewModel.swift */,
-				3CC84B0DC67859BE01D891C7 /* NewReleasesViewModel.swift */,
-				1A6EC245220036F11C464F8D /* MoodsAndGenresViewModel.swift */,
+				FA75AF5F75FBA3A33DC60A39 /* MusicSectionsViewModel.swift */,
 				1A85D9186BF223C58A855C82 /* MoodCategoryViewModel.swift */,
 				E1157773D4C2D770E4109C84 /* PodcastsViewModel.swift */,
 				41CC4569DE8580859AD576C8 /* PodcastsAvailabilityService.swift */,
@@ -684,6 +682,7 @@
 				A5380FE28B8C63C132CD63A5 /* Sources/SpectoMobile */,
 				37330D00AD306EE6DB900C5D /* Sources/SpectoMobileShared */,
 				F5D368684B7CA76F3A4BF2D3 /* Sources/YouTubeAskCore */,
+				515C577BC0A0DC41BF2EF735 /* Sources/SpectoDownloadCore */,
 				5E7714AEA07C74A591CB788F /* Sources/Specto/Models */,
 				EE51AEAD55AC3A0D3856583F /* Sources/Specto/Services/API */,
 				F2D4972129DBB962856B449A /* Sources/Specto/Utilities */,
@@ -844,10 +843,7 @@
 				9F29E2DEC7C489229230624A /* CarouselShelf.swift in Sources */,
 				B017222EB9A78C30F014D9E4 /* SyncedLyricsDisplayView.swift in Sources */,
 				CCCC6DAEF2AA22A8D67A1616 /* YouTubeChannelPlaybackPreferences.swift in Sources */,
-				178319BD469CB2DF19366B93 /* ExploreViewModel.swift in Sources */,
-				14787DE4745A593215B13468 /* ChartsViewModel.swift in Sources */,
-				A7DAFFB2FBD5F543F81AA409 /* NewReleasesViewModel.swift in Sources */,
-				78F67A747B043A57A68790C5 /* MoodsAndGenresViewModel.swift in Sources */,
+				73AE0069E13C55D74CF004A9 /* MusicSectionsViewModel.swift in Sources */,
 				EE2C3433CDDBF1F170745BC8 /* MoodCategoryViewModel.swift in Sources */,
 				B114E8DBAB5CB49AF4208D95 /* PodcastsViewModel.swift in Sources */,
 				9DCF15535AC9E2DE8D907934 /* PodcastsAvailabilityService.swift in Sources */,
@@ -964,6 +960,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;

@@ -12,10 +12,15 @@
 # with that profile for as long as it is valid: an install by itself adds no days. --renew sets
 # Xcode's copies of the app's profiles aside first, so that it asks Apple for new ones. Either
 # way the app's data is kept.
+#
+# It installs the Release build. CONFIGURATION=Debug Scripts/install-device.sh installs the slower
+# Debug one, with the debug launch arguments and the web views open to Safari's inspector.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+
+CONFIGURATION="${CONFIGURATION:-Release}"
 
 if ! grep -q "^DEVELOPMENT_TEAM" Config/Local.xcconfig 2>/dev/null; then
   echo "Put your Apple developer team in Config/Local.xcconfig first: DEVELOPMENT_TEAM = ABCDE12345" >&2
@@ -95,7 +100,7 @@ if [ "$RENEW" = 1 ] && [ -d "$PROFILES" ]; then
   BUNDLE_ID="$(xcodebuild \
     -project SpectoMobile.xcodeproj \
     -scheme SpectoMobile \
-    -configuration "${CONFIGURATION:-Debug}" \
+    -configuration "$CONFIGURATION" \
     -showBuildSettings 2>/dev/null |
     awk '$1 == "SPECTO_BUNDLE_ID" && !seen++ { print $3 }')"
   if [ -z "$BUNDLE_ID" ]; then
@@ -137,7 +142,7 @@ build_for_device() {
   xcodebuild \
     -project SpectoMobile.xcodeproj \
     -scheme SpectoMobile \
-    -configuration "${CONFIGURATION:-Debug}" \
+    -configuration "$CONFIGURATION" \
     -destination "platform=iOS,id=$DEVICE" \
     -derivedDataPath .build/xcode-mobile-device \
     -allowProvisioningUpdates \
@@ -171,7 +176,7 @@ if [ -n "$ASIDE" ]; then
   ASIDE=""
 fi
 
-APP=".build/xcode-mobile-device/Build/Products/${CONFIGURATION:-Debug}-iphoneos/Specto.app"
+APP=".build/xcode-mobile-device/Build/Products/$CONFIGURATION-iphoneos/Specto.app"
 WATCH_APP="$APP/Watch/SpectoWatch.app"
 
 # An Apple Watch refuses a Watch app whose profile leaves it out: "This app cannot be installed
@@ -198,7 +203,7 @@ if [ -n "$WATCH" ] && [ -d "$WATCH_APP" ] && ! profile_lists_device "$WATCH_APP/
   if xcodebuild \
     -project SpectoMobile.xcodeproj \
     -scheme SpectoWatch \
-    -configuration "${CONFIGURATION:-Debug}" \
+    -configuration "$CONFIGURATION" \
     -destination "platform=watchOS,id=$WATCH" \
     -derivedDataPath .build/xcode-mobile-device \
     -allowProvisioningUpdates \

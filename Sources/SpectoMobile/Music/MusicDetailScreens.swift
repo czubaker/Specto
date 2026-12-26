@@ -14,7 +14,7 @@ struct MusicPlaylistScreen: View {
     @State private var loader = Loader<PlaylistTracksResponse>()
     @State private var moreSongs: [Song] = []
     @State private var continuation: String?
-    @State private var isLoadingMore = false
+    @State private var pagingFailed = false
 
     var body: some View {
         ScrollView {
@@ -43,6 +43,7 @@ struct MusicPlaylistScreen: View {
 
     private func reload() async {
         self.moreSongs = []
+        self.pagingFailed = false
         await self.loader.reload {
             try await self.services.musicClient.getPlaylist(id: self.playlistId)
         }
@@ -64,12 +65,10 @@ struct MusicPlaylistScreen: View {
                         MusicPlayback.play(songs, at: index, player: self.player, auth: self.authService)
                     }
                 }
-                if self.continuation != nil {
-                    ProgressView()
-                        .frame(maxWidth: .infinity)
-                        .task {
-                            await self.loadMore()
-                        }
+                if let page = self.continuation {
+                    PagingFooter(page: page, hasFailed: self.$pagingFailed) {
+                        await self.loadMore()
+                    }
                 }
             }
             .padding(.horizontal, 16)
@@ -78,18 +77,19 @@ struct MusicPlaylistScreen: View {
     }
 
     private func loadMore() async {
-        guard let token = self.continuation, !self.isLoadingMore else { return }
-        self.isLoadingMore = true
-        defer { self.isLoadingMore = false }
+        guard let token = self.continuation else { return }
         do {
             let page = try await self.services.musicClient.getPlaylistContinuation(token: token)
+            // The same page can come twice: the end of the list left the screen and came back
+            // while YouTube answered.
+            guard self.continuation == token else { return }
             self.moreSongs += page.tracks
-            self.continuation = page.continuationToken
+            self.continuation = page.continuationToken == token ? nil : page.continuationToken
         } catch {
             // Cancelled when the end of the list left the screen (a page opened over it):
             // the songs after it are asked for again when it is back.
-            guard !Task.isCancelled else { return }
-            self.continuation = nil
+            guard self.continuation == token, !Task.isCancelled else { return }
+            self.pagingFailed = true
         }
     }
 }
@@ -101,7 +101,10 @@ struct MusicLikedSongsScreen: View {
     @Environment(YouTubePlayerService.self) private var player
     @Environment(AuthService.self) private var authService
 
-    @State private var loader = Loader<[Song]>()
+    @State private var loader = Loader<LikedSongsResponse>()
+    @State private var moreSongs: [Song] = []
+    @State private var continuation: String?
+    @State private var pagingFailed = false
 
     var body: some View {
         ScrollView {
@@ -114,6 +117,11 @@ struct MusicLikedSongsScreen: View {
                                 MusicPlayback.play(songs, at: index, player: self.player, auth: self.authService)
                             }
                         }
+                        if let page = self.continuation {
+                            PagingFooter(page: page, hasFailed: self.$pagingFailed) {
+                                await self.loadMore()
+                            }
+                        }
                     }
                     .padding(.horizontal, 16)
                 }
@@ -121,36 +129,74 @@ struct MusicLikedSongsScreen: View {
             } else {
                 PageStateView(state: self.loader.state, isEmpty: true) {
                     await self.loader.reload(self.fetch)
+                    self.continuation = self.loader.value?.continuationToken
                 } empty: {
                     EmptyView()
                 }
             }
         }
         .arrives(self.loader.value != nil)
-        .animation(.smooth(duration: 0.3), value: self.likedSongs?.count)
+        // By the songs that left, not by those listed: a page that arrives isn't animated.
+        .animation(.smooth(duration: 0.3), value: self.likedSongs.map { self.listedSongs.count - $0.count })
         .navigationTitle(String(localized: "Liked Music"))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await self.loader.load(self.fetch)
+            if self.continuation == nil, self.moreSongs.isEmpty {
+                self.continuation = self.loader.value?.continuationToken
+            }
         }
     }
 
     /// The list as YouTube Music has it, set against what was rated here while it was on its
     /// way (`SongLikeStatusManager`, as the Mac's Liked Music does): a song just unliked is
     /// left out, one just liked is put first, and the rest are known as liked from here on.
-    private func fetch() async throws -> [Song] {
+    private func fetch() async throws -> LikedSongsResponse {
         let likes = SongLikeStatusManager.shared
         let request = likes.beginLikedMusicRequest()
         defer { likes.finishLikedMusicRequest(request) }
-        let songs = try await self.services.musicClient.getLikedSongs().songs
-        return likes.reconcileLikedMusicTracks(songs, snapshot: request, deduplicating: true)?.tracks ?? songs
+        let response = try await self.services.musicClient.getLikedSongs()
+        let songs = likes.reconcileLikedMusicTracks(response.songs, snapshot: request, deduplicating: true)?.tracks
+        return LikedSongsResponse(songs: songs ?? response.songs, continuationToken: response.continuationToken)
+    }
+
+    /// The next page, set against the ratings as the first one is (`fetch`).
+    private func loadMore() async {
+        guard let token = self.continuation else { return }
+        let likes = SongLikeStatusManager.shared
+        let request = likes.beginLikedMusicRequest()
+        defer { likes.finishLikedMusicRequest(request) }
+        do {
+            let page = try await self.services.musicClient.getPlaylistContinuation(token: token, requiresAuth: true)
+            // The same page can come twice: the end of the list left the screen and came back
+            // while YouTube answered.
+            guard self.continuation == token else { return }
+            // Nil once another account is on: the rest of this one's list is not its own.
+            guard let reconciled = likes.reconcileLikedMusicTracks(page.tracks, snapshot: request, deduplicating: true) else {
+                self.continuation = nil
+                return
+            }
+            // A song liked just now is put into every page; it belongs to the top, not in here.
+            var listed = Set(self.listedSongs.map(\.videoId)).union(reconciled.insertedVideoIDs)
+            self.moreSongs += reconciled.tracks.filter { listed.insert($0.videoId).inserted }
+            self.continuation = page.continuationToken == token ? nil : page.continuationToken
+        } catch {
+            // As a playlist's (`MusicPlaylistScreen`).
+            guard self.continuation == token, !Task.isCancelled else { return }
+            self.pagingFailed = true
+        }
+    }
+
+    private var listedSongs: [Song] {
+        (self.loader.value?.songs ?? []) + self.moreSongs
     }
 
     /// The songs that were listed, without those whose like was taken back since: a song
     /// leaves the list when it is unliked, as on the Mac.
     private var likedSongs: [Song]? {
+        guard self.loader.value != nil else { return nil }
         let likes = SongLikeStatusManager.shared
-        return self.loader.value?.filter { song in
+        return self.listedSongs.filter { song in
             (likes.status(for: song.videoId) ?? .like) == .like
         }
     }

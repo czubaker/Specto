@@ -245,6 +245,35 @@ struct MusicSectionTitle: View {
     }
 }
 
+// MARK: - PagingFooter
+
+/// The end of a list that has more pages: a spinner that asks for the next one when it comes into
+/// sight, and, once a page failed, a button in its place, so the list goes on where it stopped.
+struct PagingFooter<Page: Equatable>: View {
+    /// What tells the next page from the one before it, its token as a rule. The spinner asks once
+    /// for each: a page with nothing new on it still leads to the next.
+    let page: Page
+    @Binding var hasFailed: Bool
+    let load: () async -> Void
+
+    var body: some View {
+        if self.hasFailed {
+            Button(String(localized: "Load More")) {
+                // The spinner comes back, and asks.
+                self.hasFailed = false
+            }
+            .buttonStyle(.glass)
+            .frame(maxWidth: .infinity)
+        } else {
+            ProgressView()
+                .frame(maxWidth: .infinity)
+                .task(id: self.page) {
+                    await self.load()
+                }
+        }
+    }
+}
+
 // MARK: - MusicLayout
 
 /// The margins of a music page.

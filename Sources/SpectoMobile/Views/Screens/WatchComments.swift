@@ -545,7 +545,7 @@ private struct CommentRow<Actions: View>: View {
                 // Its times seek the video of the page, while that is the one playing, as on the Mac.
                 LinkedText(
                     text: self.comment.text,
-                    duration: self.player.currentVideo?.videoId == self.router.watchedVideo?.videoId ? self.player.duration : 0,
+                    duration: self.router.watchedVideo.map { self.player.timestampLinkDuration(for: $0.videoId) } ?? 0,
                     beforeNavigating: self.beforeNavigating
                 )
                 .font(.subheadline)

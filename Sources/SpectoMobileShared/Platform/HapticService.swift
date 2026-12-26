@@ -17,9 +17,6 @@ enum HapticService {
         case playbackAction
         /// Like, subscribe, save: something switched on or off.
         case toggle
-        /// A slider reached its end.
-        case sliderBoundary
-        case navigation
         case success
         case error
     }
@@ -27,20 +24,17 @@ enum HapticService {
     static func perform(_ type: FeedbackType) {
         #if os(watchOS)
             let haptic: WKHapticType = switch type {
-            case .playbackAction, .toggle, .navigation: .click
-            case .sliderBoundary: .directionUp
+            case .playbackAction, .toggle: .click
             case .success: .success
             case .error: .failure
             }
             WKInterfaceDevice.current().play(haptic)
         #else
             switch type {
-            case .playbackAction, .navigation:
+            case .playbackAction:
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
             case .toggle:
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-            case .sliderBoundary:
-                UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
             case .success:
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
             case .error:
@@ -55,14 +49,6 @@ enum HapticService {
 
     static func toggle() {
         self.perform(.toggle)
-    }
-
-    static func sliderBoundary() {
-        self.perform(.sliderBoundary)
-    }
-
-    static func navigation() {
-        self.perform(.navigation)
     }
 
     static func success() {

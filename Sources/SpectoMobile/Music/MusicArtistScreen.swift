@@ -219,8 +219,6 @@ struct MusicArtistScreen: View {
         return VStack(alignment: .leading, spacing: 14) {
             MusicSectionTitle(title: title, seeAll: hasMore ? {
                 self.router.open(.musicArtistSongs(TopSongsDestination(
-                    artistId: detail.id,
-                    artistName: detail.name,
                     title: title,
                     songs: detail.songs,
                     songsBrowseId: detail.songsBrowseId,

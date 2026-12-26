@@ -56,10 +56,6 @@ final class AuthService {
         self.state = session == nil ? .loggedOut : .loggedIn
     }
 
-    func sessionExpired() {
-        self.sessionExpired(ifIdentityGenerationMatches: self.accountIdentityGeneration)
-    }
-
     /// YouTube answered 401 or 403. The cookies stay, in case it was a passing failure, but the
     /// Watch stops using them until the iPhone sends the session again.
     func sessionExpired(ifIdentityGenerationMatches generation: UInt64) {

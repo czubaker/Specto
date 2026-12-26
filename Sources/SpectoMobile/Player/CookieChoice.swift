@@ -27,22 +27,31 @@ final class CookieChoice {
     })();
     """
 
-    /// Checks the page every second or so while a signed-out viewer has `videoId` open. Ends with
+    /// Checks the page every second or so while a signed-out viewer has `videoId` open, until the
+    /// web player has played it for a few seconds: YouTube asks before a video starts. Ends with
     /// the task it is called from.
     func watch(videoId: String, player: YouTubePlayerService) async {
         defer {
             self.isWaiting = false
         }
-        while !Task.isCancelled {
-            if player.currentVideo?.videoId == videoId, let webView = YouTubeWatchWebView.shared.webView {
+        var checksWhilePlaying = 0
+        while !Task.isCancelled, checksWhilePlaying < 4 {
+            // Only the web player's page asks; it may yet take over from Specto's own player.
+            if player.currentVideo?.videoId == videoId,
+               MobilePlaybackController.shared.engine == .web || self.isShowingQuestion,
+               let webView = YouTubeWatchWebView.shared.webView
+            {
                 let waiting = await (try? webView.evaluateJavaScript(Self.isWaitingScript)) as? Bool ?? false
                 guard !Task.isCancelled else { return }
                 if self.isShowingQuestion, !waiting {
                     self.questionAnswered(player: player)
                 }
                 self.isWaiting = waiting
+                let isPlaying = !waiting && !self.isShowingQuestion && player.isPlaying && !player.isShowingAd
+                checksWhilePlaying = isPlaying ? checksWhilePlaying + 1 : 0
             } else {
                 self.isWaiting = false
+                checksWhilePlaying = 0
             }
             try? await Task.sleep(for: .milliseconds(1200))
         }

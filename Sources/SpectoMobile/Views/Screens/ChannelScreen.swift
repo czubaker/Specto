@@ -413,7 +413,7 @@ private struct ChannelContent: View {
                 }
                 VStack(alignment: .leading, spacing: 18) {
                     if !page.playlists.isEmpty {
-                        VStack(spacing: 14) {
+                        LazyVStack(spacing: 14) {
                             ForEach(page.playlists) { playlist in
                                 PlaylistRow(playlist: playlist)
                             }
@@ -539,9 +539,7 @@ private struct ShortCard: View {
             .contentShape(.rect)
         }
         .buttonStyle(.pressable)
-        .contextMenu {
-            VideoMenuItems(video: self.video)
-        }
+        .videoMenu(self.video)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }

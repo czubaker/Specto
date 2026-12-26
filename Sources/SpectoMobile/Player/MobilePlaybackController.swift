@@ -15,7 +15,7 @@ import WebKit
 ///
 /// - **Own player** (`NativeVideoPlayer`): the video's HLS stream in the system's player. No ads
 ///   are in that stream, and the system gives Picture in Picture, sound with the screen locked,
-///   AirPlay and captions.
+///   AirPlay and captions. A downloaded video plays here too, from its file (`VideoDownloads`).
 /// - **Web player** (`YouTubeWatchWebView`): the video's page, as on the Mac. Used when the
 ///   viewer turned the own player off, when YouTube gives no such stream (a video that needs the
 ///   account: age-restricted, members only, private; or one with many dubbed audio tracks), and
@@ -73,6 +73,10 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
     @ObservationIgnored private var volume: Double = 1
     /// Streams that already failed once for a video; the second failure goes to the web player.
     @ObservationIgnored private var retriedVideoId: String?
+    /// The video whose downloaded file was opened a second time after it stopped.
+    @ObservationIgnored private var fileRetriedVideoId: String?
+    /// Where the downloaded file that plays was when its place was last kept.
+    @ObservationIgnored private var keptFilePosition: Double = -1
     @ObservationIgnored private var hasReportedEnd = false
     /// Videos YouTube gave no stream for this session; they go straight to the web player.
     @ObservationIgnored private var videosWithoutStream = Set<String>()
@@ -197,6 +201,24 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
         self.hasReportedEnd = false
         if self.retriedVideoId != videoId {
             self.retriedVideoId = nil
+        }
+        if self.fileRetriedVideoId != videoId {
+            self.fileRetriedVideoId = nil
+        }
+
+        // A downloaded video plays from its file, with or without a connection, whichever
+        // player the settings name. A file that fails twice is not tried again
+        // (`ownPlayerFailed`) until the player has been closed.
+        if self.retriedVideoId != videoId, let local = VideoDownloads.shared.localStream(for: videoId) {
+            self.logger.info("Own player: playing the downloaded file")
+            self.switchToOwnPlayer()
+            self.service?.extendPlaybackLoading()
+            self.own.setVolume(self.volume)
+            self.keptFilePosition = -1
+            // Opened again, it goes on from where it was left.
+            let startAt = resumeAt ?? VideoDownloads.shared.resumePosition(for: videoId)
+            self.own.load(local, startAt: startAt, plays: self.wantsPlayback)
+            return
         }
 
         // A song goes straight to the web player. Next to none has a stream for the own player,
@@ -396,6 +418,9 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
         self.videoIdChangedInPage = nil
         self.loadGeneration += 1
         self.videoId = nil
+        // Opened again, a video gets its file and its stream tried anew.
+        self.retriedVideoId = nil
+        self.fileRetriedVideoId = nil
         self.service?.videoIdsBeingLeftInPage = []
         self.own.unload()
         NowPlayingPublisher.shared.deactivate()
@@ -407,18 +432,6 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
     }
 
     // MARK: Transport
-
-    func playPause() {
-        guard self.engine == .own else {
-            self.web.playPause()
-            return
-        }
-        if self.own.snapshot.isPlaying {
-            self.pause()
-        } else {
-            self.play()
-        }
-    }
 
     func play() {
         self.wantsPlayback = true
@@ -704,6 +717,17 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
         }
         service.updatePlaybackState(update)
         self.publishNowPlaying(service: service, snapshot: snapshot)
+        self.keepFilePosition(videoId: videoId, snapshot: snapshot)
+    }
+
+    /// Keeps where a downloaded video is, every few seconds and when it pauses, for the next
+    /// time it is opened.
+    private func keepFilePosition(videoId: String, snapshot: NativeVideoPlayer.Snapshot) {
+        guard self.own.stream?.manifestURL.isFileURL == true, snapshot.isReady, snapshot.duration > 0 else { return }
+        let moved = abs(snapshot.progress - self.keptFilePosition)
+        guard moved >= 5 || (!snapshot.isPlaying && moved > 0) else { return }
+        self.keptFilePosition = snapshot.progress
+        VideoDownloads.shared.notePosition(snapshot.progress, of: videoId, duration: snapshot.duration)
     }
 
     private func ownPlayerEnded() {
@@ -720,6 +744,16 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
         guard self.engine == .own, let videoId = self.videoId else { return }
         let position = self.own.snapshot.progress
         let resumeAt = position > 1 ? position : nil
+        // A downloaded file that stopped (the system's media services starting again, say) is
+        // opened once more where it was, before the video is asked of YouTube.
+        if self.own.stream?.manifestURL.isFileURL == true, self.fileRetriedVideoId != videoId {
+            self.logger.error("Own player: the downloaded file stopped; opening it again")
+            self.fileRetriedVideoId = videoId
+            let wantsPlayback = self.wantsPlayback
+            self.start(videoId: videoId, resumeAt: resumeAt, isReload: true)
+            self.wantsPlayback = wantsPlayback
+            return
+        }
         if self.retriedVideoId == videoId {
             self.logger.error("Own player: the stream failed again; using YouTube's web player")
             self.videosWithoutStream.insert(videoId)

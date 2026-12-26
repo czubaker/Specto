@@ -16,5 +16,10 @@ extension WebKitManager {
         // browser that doesn't name itself.
         let system = ProcessInfo.processInfo.operatingSystemVersion
         configuration.applicationNameForUserAgent = "Version/\(system.majorVersion).\(system.minorVersion) Safari/605.1.15"
+        #if DEBUG
+            // A test run without a connection (`-SpectoOffline YES`). Every web view's
+            // configuration comes through here, with its data store already set.
+            DebugOfflineMode.apply(to: configuration.websiteDataStore)
+        #endif
     }
 }

@@ -53,7 +53,7 @@ struct MusicNowPlayingScreen: View {
                 Group {
                     VStack(spacing: 0) {
                         self.titles
-                        self.timeline
+                        MusicTimeline(scrubPosition: self.$scrubPosition)
                             .padding(.top, 18)
                         self.transport
                             .padding(.top, 10)
@@ -99,7 +99,7 @@ struct MusicNowPlayingScreen: View {
         .task(id: self.smallCover) {
             guard let large = MusicArtwork.large(self.smallCover, videoId: self.song.videoId),
                   large != self.smallCover,
-                  await ImageCache.shared.image(for: large, targetSize: nil) != nil,
+                  await ImageCache.shared.image(for: large, targetSize: MusicArtwork.coverSize) != nil,
                   !Task.isCancelled
             else { return }
             self.largeCover = large
@@ -189,7 +189,7 @@ struct MusicNowPlayingScreen: View {
                 ZStack {
                     VideoPlayerView(video: self.video, isFullScreen: false)
                     if !self.pageWantsAttention {
-                        RemoteImage(url: self.largeCover ?? self.smallCover)
+                        RemoteImage(url: self.largeCover ?? self.smallCover, targetSize: MusicArtwork.coverSize)
                             .id(self.largeCover)
                             // Over the video's own controls, which belong to the video page.
                             .contentShape(.rect)
@@ -267,34 +267,6 @@ struct MusicNowPlayingScreen: View {
                     .contentShape(.rect)
             }
             .accessibilityLabel(String(localized: "More"))
-        }
-    }
-
-    private var timeline: some View {
-        let position = self.scrubPosition ?? self.player.progress
-        return VStack(spacing: 2) {
-            PlayerScrubber(
-                progress: self.player.progress,
-                duration: self.player.duration,
-                buffered: 0,
-                chapters: [],
-                segments: [],
-                isExpanded: true,
-                scrubPosition: self.$scrubPosition
-            ) { target in
-                self.player.seek(to: target)
-            }
-            HStack {
-                Text(PlaybackTime.text(position))
-                Spacer()
-                // How much is left is not known before the song's length is.
-                Text(verbatim: "−\(PlaybackTime.text(max(self.player.duration - position, 0)))")
-                    .opacity(self.player.duration > 0 ? 1 : 0)
-                    .accessibilityHidden(self.player.duration <= 0)
-            }
-            .font(.caption2.weight(.medium))
-            .monospacedDigit()
-            .opacity(0.6)
         }
     }
 
@@ -391,9 +363,51 @@ struct MusicNowPlayingScreen: View {
     }
 }
 
+// MARK: - MusicTimeline
+
+/// The song's time line. A view of its own because it reads the player's position, which changes
+/// every second: read on the page, it would build the whole page again each time.
+private struct MusicTimeline: View {
+    @Environment(YouTubePlayerService.self) private var player
+
+    @Binding var scrubPosition: Double?
+
+    var body: some View {
+        let position = self.scrubPosition ?? self.player.progress
+        VStack(spacing: 2) {
+            PlayerScrubber(
+                progress: self.player.progress,
+                duration: self.player.duration,
+                buffered: 0,
+                chapters: [],
+                segments: [],
+                isExpanded: true,
+                scrubPosition: self.$scrubPosition
+            ) { target in
+                self.player.seek(to: target)
+            }
+            HStack {
+                Text(PlaybackTime.text(position))
+                Spacer()
+                // How much is left is not known before the song's length is.
+                Text(verbatim: "−\(PlaybackTime.text(max(self.player.duration - position, 0)))")
+                    .opacity(self.player.duration > 0 ? 1 : 0)
+                    .accessibilityHidden(self.player.duration <= 0)
+            }
+            .font(.caption2.weight(.medium))
+            .monospacedDigit()
+            .opacity(0.6)
+        }
+    }
+}
+
 // MARK: - MusicArtwork
 
 enum MusicArtwork {
+    /// The size the page's cover is asked for in, so it is decoded away from the main thread:
+    /// larger than any cover there is (`large`), so nothing is lost.
+    static let coverSize = CGSize(width: 640, height: 640)
+
     /// The picture every video has, whatever else it has.
     static func videoPicture(videoId: String) -> URL? {
         URL(string: "https://i.ytimg.com/vi/\(videoId)/hqdefault.jpg")

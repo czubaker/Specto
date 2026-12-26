@@ -14,6 +14,8 @@
 //    captions <videoId>            - List caption tracks and read one as json3
 //    streams <videoId> [client]    - Check for a stream AVPlayer can open (ios or android_vr, signed out;
 //                                    --no-visitor, --hl, --client-version vary the request, --brief stops at the manifest)
+//    download <videoId>            - Download a video as the iPhone app does and read the file back
+//    page-streams <videoId>        - Load the watch page in a web view and report what its player appends
 //    watch-report <videoId>        - Show the shape of the addresses a watch is reported to (read-only)
 //    sponsorblock <videoId>        - Ask SponsorBlock for a video's marked parts (by hash prefix)
 //    channel-header <channelId>    - Summarize a channel page's header, About panel and subscription (--youtube)
@@ -37,6 +39,7 @@
 //    -v, --verbose                 - Show raw JSON or expand audits; discover/queue-probe stay redacted
 //    -o, --output <file>           - Save mode-0600 output; discover/queue-probe stay redacted
 //    --client-version <version>    - Override the resolved InnerTube client version
+//    --no-key                      - Send no API key, as the app does
 //    --confirm-live-ai             - Required acknowledgement for live AI requests
 //    --prompt-file <path|->         - Read a private free-text prompt from a mode-0600 file or stdin
 //    --fresh-chats N               - Run 1-3 independent summary chats
@@ -71,6 +74,8 @@ import Foundation
 // MARK: - Configuration
 
 let apiKeyEnvironmentVariable = "SPECTO_YTMUSIC_API_KEY"
+/// `--no-key` turns this off, to send a request the way the app does: without `key=`.
+nonisolated(unsafe) var sendsAPIKey = true
 let webClientURL = URL(string: "https://music.youtube.com")!
 nonisolated(unsafe) var cachedAPIKey: String?
 let clientVersion = "1.20231204.01.00"
@@ -894,7 +899,7 @@ func makeWireRequest(
     }
     var components = URLComponents(string: "\(activeBaseURL)/\(endpoint)")
     var queryItems = [URLQueryItem(name: "prettyPrint", value: "false")]
-    if mobileProfile == nil || mobileWebKey {
+    if sendsAPIKey, mobileProfile == nil || mobileWebKey {
         let apiKey = try await resolveAPIKey(authenticated: authenticated, cookieSnapshot: cookieSnapshot)
         queryItems.insert(URLQueryItem(name: "key", value: apiKey), at: 0)
     }
@@ -3941,6 +3946,11 @@ func showHelp() {
           streams <videoId> [client]     Check for a stream AVPlayer can open (ios or android_vr, signed out);
                                          --no-visitor sends no visitor ID, --hl and --client-version change
                                          the request, --brief stops once the manifest is found or missing
+          download <videoId>             Download a video as the iPhone app does, signed out and muted, and
+                                         read the file back (--height 720, -o file.mp4), or
+                                         only time it (--seconds 45)
+          page-streams <videoId>         Load the watch page in a web view, signed out and muted, and report
+                                         what its player is given and appends (--avc, --seconds N, --quality Q)
           watch-report <videoId>         Show the shape of the addresses a watch is reported to (read-only)
           sponsorblock <videoId>         Ask SponsorBlock for a video's marked parts (by hash prefix)
           channel-header <channelId>     Channel header, About panel and subscription (use --youtube)
@@ -3983,6 +3993,7 @@ func showHelp() {
           --authuser N                   Use Google account at index N (for multi-account)
           --brand <ID>                   Use brand account ID (21-digit number)
           --client-version <version>     Override the resolved InnerTube client version
+          --no-key                       Send no API key, as the app does
           --hl <code>                    Override the InnerTube `hl` language parameter
                                          (default: en). Use to compare how a locale
                                          code localizes real responses.
@@ -4241,6 +4252,8 @@ func runMain() async {
             }
             cachedClientVersion = value
             clientVersionWasForced = true
+        case "--no-key":
+            sendsAPIKey = false
         case "--no-visitor":
             streamsOptions.sendsVisitorID = false
         case "--brief":
@@ -4621,6 +4634,82 @@ func runMain() async {
         print("   Run 'swift run api-explorer help' for usage")
     }
 }
+
+/// `page-streams` drives a web view, which needs the main thread's run loop: the other commands
+/// leave the main thread waiting on a semaphore.
+func runPageStreamsIfRequested() {
+    let arguments = Array(CommandLine.arguments.dropFirst())
+    guard arguments.first == "page-streams" else { return }
+    var options = PageStreamsProbeOptions()
+    var positional: [String] = []
+    var index = 1
+    while index < arguments.count {
+        switch arguments[index] {
+        case "--avc":
+            options.onlyAVC = true
+        case "--seconds":
+            index += 1
+            options.seconds = index < arguments.count ? Int(arguments[index]) ?? options.seconds : options.seconds
+        case "--quality":
+            index += 1
+            options.quality = index < arguments.count ? arguments[index] : nil
+        default:
+            positional.append(arguments[index])
+        }
+        index += 1
+    }
+    guard positional.count == 1, let videoId = positional.first else {
+        print("❌ Usage: page-streams <videoId> [--avc] [--seconds N] [--quality hd1080]")
+        exit(64)
+    }
+    Task { @MainActor in
+        await explorePageStreams(videoId: videoId, options: options)
+        exit(0)
+    }
+    RunLoop.main.run()
+}
+
+/// `download` drives a web view too.
+func runDownloadIfRequested() {
+    let arguments = Array(CommandLine.arguments.dropFirst())
+    guard arguments.first == "download" else { return }
+    var height = 720
+    var output: String?
+    var keepsTracks = false
+    var seconds: Double?
+    var positional: [String] = []
+    var index = 1
+    while index < arguments.count {
+        switch arguments[index] {
+        case "--height":
+            index += 1
+            height = index < arguments.count ? Int(arguments[index]) ?? height : height
+        case "-o", "--output":
+            index += 1
+            output = index < arguments.count ? arguments[index] : nil
+        case "--keep-tracks":
+            keepsTracks = true
+        case "--seconds":
+            index += 1
+            seconds = index < arguments.count ? Double(arguments[index]) : nil
+        default:
+            positional.append(arguments[index])
+        }
+        index += 1
+    }
+    guard positional.count == 1, let videoId = positional.first else {
+        print("❌ Usage: download <videoId> [--height 720] [-o file.mp4] [--keep-tracks] [--seconds 40]")
+        exit(64)
+    }
+    Task { @MainActor in
+        await exploreDownload(videoId: videoId, height: height, output: output, keepsTracks: keepsTracks, seconds: seconds)
+        exit(0)
+    }
+    RunLoop.main.run()
+}
+
+runPageStreamsIfRequested()
+runDownloadIfRequested()
 
 /// Run the async main
 let semaphore = DispatchSemaphore(value: 0)

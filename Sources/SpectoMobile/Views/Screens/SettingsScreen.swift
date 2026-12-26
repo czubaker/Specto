@@ -29,6 +29,14 @@ struct SettingsScreen: View {
                 }
             }
 
+            // The videos kept on the device (ADR-0086). A window with the Mac's player bar has
+            // no You page, so this is where the list is found there.
+            Section {
+                NavigationLink(value: MobileRoute.downloads) {
+                    Label(String(localized: "Downloads"), systemImage: "arrow.down.circle")
+                }
+            }
+
             AddonsSection(setup: self.addonSetup)
 
             Section(String(localized: "Language")) {
