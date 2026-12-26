@@ -52,7 +52,8 @@ struct ImageCacheNetworkCoalescingTests {
         let requestCount = LockedCounter()
         MockURLProtocol.setRequestHandler(for: session) { request in
             requestCount.increment()
-            let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
+            let requestURL = try #require(request.url)
+            let response = try #require(HTTPURLResponse(url: requestURL, statusCode: 200, httpVersion: nil, headerFields: nil))
             return (response, imageData)
         }
         defer { MockURLProtocol.reset(session: session) }

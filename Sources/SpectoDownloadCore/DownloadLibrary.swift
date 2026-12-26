@@ -41,7 +41,7 @@ package struct DownloadedVideo: Codable, Equatable, Identifiable, Sendable {
     package var duration: Double
     /// The quality the viewer chose (`DownloadOption`), which a second try asks for again.
     package var requestedHeight: Int?
-    /// The picture's height as downloaded; 0 until then.
+    /// The quality it was downloaded in, by YouTube's name for it (`DownloadOption.quality`); 0 until then.
     package var height: Int
     package var byteCount: Int64
     package var addedAt: Date

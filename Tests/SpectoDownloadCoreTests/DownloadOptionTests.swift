@@ -53,6 +53,14 @@ struct DownloadOptionTests {
         #expect(options.map(\.height) == [1080])
     }
 
+    @Test("A finished file goes by YouTube's name for its quality", arguments: [
+        (1920, 1080, 1080), (1080, 1920, 1080), (1920, 804, 1080), (1440, 1080, 1080),
+        (720, 1280, 720), (854, 480, 480), (426, 240, 240), (256, 144, 144),
+    ])
+    func aFinishedFileGoesByYouTubesNameForItsQuality(width: Int, height: Int, quality: Int) {
+        #expect(DownloadOption.quality(width: width, height: height) == quality)
+    }
+
     @Test("A size that isn't known is not made up")
     func aSizeThatIsntKnownIsNotMadeUp() {
         #expect(DownloadOption.options(inPlayer: self.player([self.picture("480p", length: nil), self.sound("1000")]))

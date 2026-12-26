@@ -19,6 +19,13 @@ package struct DownloadOption: Equatable, Identifiable, Sendable {
         self.byteCount = byteCount
     }
 
+    /// The quality YouTube names a picture of this size by. 1080p is what fits a 1920 by 1080
+    /// frame, or that frame stood on its side: a short of 1080 by 1920 and a film of 1920 by 804 both are.
+    package static func quality(width: Int, height: Int) -> Int {
+        let (short, long) = (min(width, height), max(width, height))
+        return max(short, Int((Double(long) * 9 / 16).rounded()))
+    }
+
     /// What a download asks for when nobody chose.
     package static let standardHeight = 720
 

@@ -259,10 +259,11 @@ final class VideoDownloads {
             let output = try await CapturedVideoMuxer.mux(result.media, to: self.library.fileURL(for: videoId))
             // Removed meanwhile, and perhaps asked for again: that entry is not this run's.
             try Task.checkCancellation()
+            let quality = DownloadOption.quality(width: output.width, height: output.height)
             self.library.update(videoId) { video in
                 video.status = .finished
                 video.duration = output.duration
-                video.height = output.height
+                video.height = quality
                 video.byteCount = output.byteCount
                 // A video opened from a link is listed before its page has said what it is called.
                 if video.title.isEmpty || video.title == YouTubeVideo.linkPlaceholderTitle, let title = result.title {
@@ -272,7 +273,7 @@ final class VideoDownloads {
                     video.channelName = result.author
                 }
             }
-            self.logger.info("Download: finished, \(output.height)p, \(output.byteCount) bytes")
+            self.logger.info("Download: finished, \(quality)p, \(output.byteCount) bytes")
         } catch {
             failure = error
         }
