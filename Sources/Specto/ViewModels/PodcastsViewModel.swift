@@ -26,8 +26,6 @@ final class PodcastsViewModel {
     /// the right key. Updated by `configure` on account switches.
     private(set) var accountId: String?
     private let logger = DiagnosticsLogger.api
-    /// Whether a user-visible continuation load is currently in flight.
-    private var isLoadingMoreSections = false
 
     /// Current explicit continuation request, cancelled on account switch.
     @ObservationIgnored private var continuationTask: Task<Void, Never>?
@@ -156,11 +154,9 @@ final class PodcastsViewModel {
               !Task.isCancelled
         else { return }
 
-        self.isLoadingMoreSections = true
         self.loadingState = .loadingMore
         defer {
             if self.isCurrentLoad(generation: generation, accountId: accountId) {
-                self.isLoadingMoreSections = false
                 self.clearContinuationTaskIfCurrent(taskID)
                 if self.loadingState == .loadingMore {
                     self.loadingState = .loaded
@@ -191,7 +187,6 @@ final class PodcastsViewModel {
         self.loadGeneration += 1
         self.sections = []
         self.hasMoreSections = true
-        self.isLoadingMoreSections = false
         self.loadingState = .idle
         await self.load()
     }
@@ -204,7 +199,6 @@ final class PodcastsViewModel {
         self.loadGeneration += 1
         self.sections = []
         self.hasMoreSections = true
-        self.isLoadingMoreSections = false
         self.loadingState = .idle
     }
 
@@ -218,7 +212,6 @@ final class PodcastsViewModel {
             self.continuationTask = nil
             self.continuationTaskID = nil
         }
-        self.isLoadingMoreSections = false
     }
 
     private func clearContinuationTaskIfCurrent(_ taskID: UUID) {

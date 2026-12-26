@@ -150,13 +150,6 @@ struct LibraryContentReconciler {
         return artistKeys.contains { self.pendingRemovedArtistKeys.contains($0) }
     }
 
-    mutating func addPlaylistId(_ playlistId: String, to snapshot: inout LibraryContentSnapshot) {
-        let playlistKey = LibraryContentIdentity.playlistKey(for: playlistId)
-        self.pendingRemovedPlaylistKeys.remove(playlistKey)
-        self.pendingRemovedPlaylistMissCounts.removeValue(forKey: playlistKey)
-        snapshot.playlistIds.insert(playlistId)
-    }
-
     mutating func addPlaylist(_ playlist: Playlist, to snapshot: inout LibraryContentSnapshot) {
         snapshot.playlistIds.insert(playlist.id)
         let playlistKey = LibraryContentIdentity.playlistKey(for: playlist.id)
@@ -258,17 +251,9 @@ struct LibraryContentReconciler {
         }
     }
 
-    mutating func addPodcastId(_ podcastId: String, to snapshot: inout LibraryContentSnapshot) {
-        snapshot.podcastIds.insert(podcastId)
-    }
-
     mutating func removePodcast(_ podcastId: String, from snapshot: inout LibraryContentSnapshot) {
         snapshot.podcastIds.remove(podcastId)
         snapshot.podcastShows.removeAll { $0.id == podcastId }
-    }
-
-    mutating func removePodcastId(_ podcastId: String, from snapshot: inout LibraryContentSnapshot) {
-        snapshot.podcastIds.remove(podcastId)
     }
 
     mutating func addArtist(

@@ -16,16 +16,10 @@ enum AppAnimation {
     /// Smooth, noticeable transitions (0.35s)
     static let smooth = Animation.easeInOut(duration: 0.35)
 
-    /// Decorative, ambient animations (0.5s)
-    static let ambient = Animation.easeInOut(duration: 0.5)
-
     // MARK: - Spring Animations
 
     /// Responsive spring for interactive elements
     static let spring = Animation.spring(response: 0.35, dampingFraction: 0.7)
-
-    /// Bouncy spring for playful feedback
-    static let bouncy = Animation.spring(response: 0.4, dampingFraction: 0.6)
 
     /// Snappy spring for quick snaps
     static let snappy = Animation.spring(response: 0.25, dampingFraction: 0.8)

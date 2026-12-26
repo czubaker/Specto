@@ -258,6 +258,7 @@ extension PlaylistDetailViewModel {
     }
 
     private func fetchInitialLoadResult(_ context: InitialLoadContext) async throws -> InitialLoadResult? {
+        async let radioTracks = self.fetchRadioPlaylistTracksIfNeeded()
         let response = try await self.client.getPlaylist(id: self.playlist.id)
         guard self.canApplyInitialLoad(context) else { return nil }
 
@@ -266,7 +267,7 @@ extension PlaylistDetailViewModel {
         var continuationToken = response.continuationToken
         var deferredLikedMusicMetadata: [DeferredLikedMusicMetadata] = []
 
-        if let allTracks = try await self.fetchRadioPlaylistTracksIfNeeded() {
+        if let allTracks = try await radioTracks {
             guard self.canApplyInitialLoad(context) else { return nil }
             if allTracks.count > detail.tracks.count {
                 detail = self.detailByReplacingRadioTracks(in: detail, with: allTracks)

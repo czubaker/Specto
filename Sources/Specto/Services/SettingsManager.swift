@@ -342,12 +342,6 @@ final class SettingsManager {
         self.enabledServices[serviceName] = enabled
     }
 
-    /// Whether Last.fm scrobbling is enabled (backward-compatible convenience).
-    var lastFMEnabled: Bool {
-        get { self.isServiceEnabled("Last.fm") }
-        set { self.setServiceEnabled("Last.fm", newValue) }
-    }
-
     /// Percentage of track duration required before scrobbling (0.0–1.0).
     var scrobblePercentThreshold: Double {
         didSet {

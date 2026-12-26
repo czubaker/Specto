@@ -13,11 +13,4 @@ enum QueueDisplayMode: String, Codable, CaseIterable {
         case .sidepanel: "Side Panel"
         }
     }
-
-    var description: String {
-        switch self {
-        case .popup: "Compact overlay view"
-        case .sidepanel: "Full-width panel with reordering"
-        }
-    }
 }

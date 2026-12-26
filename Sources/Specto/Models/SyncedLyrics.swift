@@ -57,28 +57,6 @@ struct SyncedLyrics: Equatable {
         self.lineStatuses(at: timeMs).lastIndex(of: .current)
     }
 
-    /// Returns the display-update bucket for a playback timestamp.
-    ///
-    /// The synced lyrics UI only changes when the current line changes (or no line is active), so
-    /// WebView bridge traffic can be coalesced to this value instead of publishing raw 10 Hz time.
-    func displayBucket(at timeMs: Int) -> Int {
-        let ranges = self.bridgeLineRanges
-        guard !ranges.isEmpty else { return -1 }
-
-        for (index, range) in ranges.enumerated() {
-            let startMs = range["startMs"] ?? 0
-            let endMs = range["endMs"] ?? Int.max
-            if timeMs >= startMs, timeMs < endMs {
-                return index
-            }
-            if timeMs < startMs {
-                return -(index + 1)
-            }
-        }
-
-        return -(ranges.count + 1)
-    }
-
     /// Compact line timing ranges passed to the playback WebView for line-boundary bridge updates.
     var bridgeLineRanges: [[String: Int]] {
         self.bridgeLineRanges(offsetMs: 0)

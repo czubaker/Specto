@@ -25,10 +25,6 @@ protocol ScrobbleServiceProtocol: Sendable {
     /// Submits a batch of scrobbles. Returns results indicating success/failure per track.
     func scrobble(_ tracks: [ScrobbleTrack]) async throws -> [ScrobbleResult]
 
-    /// Validates the current session is still active.
-    /// Returns `true` if the session is valid, `false` if re-authentication is needed.
-    func validateSession() async throws -> Bool
-
     /// Restores authentication state from persistent storage.
     /// Called on app launch to resume previous sessions without user interaction.
     func restoreSession()
@@ -103,7 +99,7 @@ enum ScrobbleAuthState: Equatable {
     /// Successfully connected with the given username.
     case connected(username: String)
 
-    /// An error occurred during authentication or session validation.
+    /// An error occurred during authentication.
     case error(String)
 
     /// Whether the service is currently connected.
@@ -112,14 +108,6 @@ enum ScrobbleAuthState: Equatable {
             return true
         }
         return false
-    }
-
-    /// The connected username, if any.
-    var username: String? {
-        if case let .connected(username) = self {
-            return username
-        }
-        return nil
     }
 }
 
@@ -177,6 +165,9 @@ struct ScrobbleResult {
     /// Whether the scrobble was accepted by the service.
     let accepted: Bool
 
+    /// Whether the service refused this scrobble for a reason that sending it again won't change.
+    let isRefusedForGood: Bool
+
     /// Corrected artist name, if the service corrected it.
     let correctedArtist: String?
 
@@ -189,12 +180,14 @@ struct ScrobbleResult {
     init(
         track: ScrobbleTrack,
         accepted: Bool,
+        isRefusedForGood: Bool = false,
         correctedArtist: String? = nil,
         correctedTrack: String? = nil,
         errorMessage: String? = nil
     ) {
         self.track = track
         self.accepted = accepted
+        self.isRefusedForGood = isRefusedForGood
         self.correctedArtist = correctedArtist
         self.correctedTrack = correctedTrack
         self.errorMessage = errorMessage

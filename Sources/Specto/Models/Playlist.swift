@@ -95,70 +95,10 @@ struct Playlist: Identifiable, Codable, Hashable {
         return ![LikedMusicPlaylist.id, "RDPN", "SE", Self.uploadedSongsBrowseID].contains(key)
     }
 
-    /// Whether continuations for this playlist require the user's account.
-    var requiresPersonalAccountForContinuations: Bool {
-        LikedMusicPlaylist.matches(id: self.id) || self.isUploadedSongs || self.canDelete
-    }
-
     /// Display string for track count.
     var trackCountDisplay: String {
         guard let count = trackCount else { return "" }
         return count == 1 ? "1 song" : "\(count) songs"
-    }
-}
-
-extension Playlist {
-    /// Creates a Playlist from YouTube Music API response data.
-    init?(from data: [String: Any]) {
-        guard let playlistId = data["playlistId"] as? String ?? data["browseId"] as? String else {
-            return nil
-        }
-
-        self.id = playlistId
-        self.title = (data["title"] as? String) ?? "Unknown Playlist"
-        self.description = data["description"] as? String
-
-        // Parse thumbnail
-        if let thumbnails = data["thumbnails"] as? [[String: Any]],
-           let lastThumbnail = thumbnails.last,
-           let urlString = lastThumbnail["url"] as? String
-        {
-            self.thumbnailURL = URL(string: urlString)
-        } else {
-            self.thumbnailURL = nil
-        }
-
-        // Parse track count
-        if let count = data["trackCount"] as? Int {
-            self.trackCount = count
-        } else if let countString = data["trackCount"] as? String,
-                  let count = Int(countString.replacingOccurrences(of: ",", with: ""))
-        {
-            self.trackCount = count
-        } else {
-            self.trackCount = nil
-        }
-
-        // Parse author
-        if let authors = data["authors"] as? [[String: Any]],
-           let firstAuthor = authors.first
-        {
-            if let artist = Artist(from: firstAuthor) {
-                self.author = artist
-            } else if let name = firstAuthor["name"] as? String {
-                self.author = Artist.inline(name: name, namespace: "playlist-author")
-            } else {
-                self.author = nil
-            }
-        } else if let authorName = data["author"] as? String {
-            self.author = Artist.inline(name: authorName, namespace: "playlist-author")
-        } else {
-            self.author = nil
-        }
-
-        self.canDelete = data["canDelete"] as? Bool ?? false
-        self.moodCategoryEndpoint = nil
-        self.libraryTargetId = data["libraryTargetId"] as? String
     }
 }
 

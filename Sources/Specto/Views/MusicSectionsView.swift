@@ -1,11 +1,17 @@
 import SwiftUI
 
-/// Charts view displaying top songs, albums, and trending charts.
-struct ChartsView: View {
-    @State var viewModel: ChartsViewModel
+// MARK: - MusicSectionsView
+
+/// A YouTube Music page made of shelves alone: Explore, Charts, Moods & Genres or New Releases.
+struct MusicSectionsView: View {
+    @State var viewModel: MusicSectionsViewModel
     @Environment(PlayerService.self) private var playerService
     @State private var navigationPath = NavigationPath()
     @State private var networkMonitor = NetworkMonitor.shared
+
+    private var page: MusicSectionsViewModel.Page {
+        self.viewModel.page
+    }
 
     var body: some View {
         NavigationStack(path: self.$navigationPath) {
@@ -20,7 +26,7 @@ struct ChartsView: View {
                 } else {
                     switch self.viewModel.loadingState {
                     case .idle, .loading:
-                        LoadingView(String(localized: "Loading charts..."))
+                        LoadingView(self.page.loadingTitle)
                     case .loaded, .loadingMore:
                         self.contentView
                     case let .error(error):
@@ -31,7 +37,7 @@ struct ChartsView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .localizedNavigationTitle("Charts")
+            .localizedNavigationTitle(self.page.navigationItem.rawValue)
             .navigationDestinations(client: self.viewModel.client)
         }
         .playerBarMusicNavigation(path: self.$navigationPath)
@@ -45,34 +51,52 @@ struct ChartsView: View {
         .musicPageRefreshable {
             await self.viewModel.refresh()
         }
-        .popsNavigationStackOnSidebarReselect(path: self.$navigationPath, for: .charts)
+        .popsNavigationStackOnSidebarReselect(path: self.$navigationPath, for: self.page.navigationItem)
         .navigationSwipeBack(path: self.$navigationPath)
     }
 
     // MARK: - Views
 
+    @ViewBuilder
     private var contentView: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 32) {
-                ForEach(self.viewModel.sections) { section in
-                    self.sectionView(section)
-                }
-
-                if self.viewModel.hasMoreSections || self.viewModel.loadingState == .loadingMore {
-                    LoadMoreFooter(
-                        isLoading: self.viewModel.loadingState == .loadingMore,
-                        title: "Load More",
-                        loadingTitle: "Loading more...",
-                        autoLoad: true,
-                        autoLoadTrigger: self.viewModel.sections.count
-                    ) {
-                        await self.viewModel.loadMore()
-                    }
-                }
+        if self.page == .moodsAndGenres, self.viewModel.sections.isEmpty {
+            VStack(spacing: 16) {
+                ContentUnavailableView(
+                    "No Moods & Genres Available",
+                    systemImage: "guitars",
+                    description: Text(String(localized: "Content may not be available in your region."))
+                )
+                self.loadMoreFooter
             }
-            // Edge-to-edge so shelves slide under the glass sidebar; resting
-            // inset is restored per-shelf via contentInset.
-            .padding(.vertical, 20)
+        } else {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 32) {
+                    ForEach(self.viewModel.sections) { section in
+                        self.sectionView(section)
+                    }
+
+                    self.loadMoreFooter
+                }
+                // Edge-to-edge so shelves slide under the glass sidebar; resting
+                // inset is restored per-shelf via contentInset.
+                .padding(.vertical, 20)
+            }
+            .accessibilityIdentifier(AccessibilityID.Explore.scrollView, isEnabled: self.page == .explore)
+        }
+    }
+
+    @ViewBuilder
+    private var loadMoreFooter: some View {
+        if self.viewModel.hasMoreSections || self.viewModel.loadingState == .loadingMore {
+            LoadMoreFooter(
+                isLoading: self.viewModel.loadingState == .loadingMore,
+                title: "Load More",
+                loadingTitle: "Loading more...",
+                autoLoad: true,
+                autoLoadTrigger: self.viewModel.sections.count
+            ) {
+                await self.viewModel.loadMore()
+            }
         }
     }
 
@@ -80,10 +104,11 @@ struct ChartsView: View {
         HomeItemShelfSection(
             accessibilityLabel: section.title,
             items: section.items,
-            isChart: section.isChart,
+            // A grid without a title is parsed as "Charts", and moods are not numbered.
+            isChart: section.isChart && self.page != .moodsAndGenres,
             contentInset: DetailContentLayout.horizontalInset,
-            action: { item, index in
-                self.playItem(item, in: section, at: index)
+            action: { item, _ in
+                self.open(item)
             },
             playlistPlayAction: { item in
                 self.playlistPlayAction(for: item)
@@ -93,11 +118,11 @@ struct ChartsView: View {
                     .font(.title2)
                     .fontWeight(.semibold)
             },
-            contextMenu: { item, index in
+            contextMenu: { item, _ in
                 HomeSectionItemContextMenu(
                     item: item,
                     client: self.viewModel.client,
-                    play: { self.playItem(item, in: section, at: index) },
+                    play: { self.open(item) },
                     navigate: { self.navigationPath.append($0) }
                 )
             }
@@ -122,26 +147,46 @@ struct ChartsView: View {
         }
     }
 
-    private func playItem(_ item: HomeSectionItem, in _: HomeSection, at _: Int) {
+    private func open(_ item: HomeSectionItem) {
         switch item {
         case let .song(song):
+            // Play the song and fetch similar songs (radio queue) in the background
             Task {
                 await self.playerService.playWithRadio(song: song)
             }
         case let .playlist(playlist):
             self.navigationPath.append(playlist)
         case let .album(album):
-            let playlist = Playlist(
-                id: album.id,
-                title: album.title,
-                description: nil,
-                thumbnailURL: album.thumbnailURL,
-                trackCount: album.trackCount,
-                author: Artist.inline(name: album.artistsDisplay, namespace: "album-artist")
-            )
-            self.navigationPath.append(playlist)
+            self.navigationPath.append(album.detailPlaylist())
         case let .artist(artist):
             self.navigationPath.append(artist)
+        }
+    }
+}
+
+// The names the main window opens the pages by.
+typealias ExploreView = MusicSectionsView
+typealias ChartsView = MusicSectionsView
+typealias MoodsAndGenresView = MusicSectionsView
+typealias NewReleasesView = MusicSectionsView
+
+private extension MusicSectionsViewModel.Page {
+    /// The page's row in the sidebar, whose name is also its title.
+    var navigationItem: NavigationItem {
+        switch self {
+        case .explore: .explore
+        case .charts: .charts
+        case .moodsAndGenres: .moodsAndGenres
+        case .newReleases: .newReleases
+        }
+    }
+
+    var loadingTitle: String {
+        switch self {
+        case .explore: String(localized: "Loading explore content...")
+        case .charts: String(localized: "Loading charts...")
+        case .moodsAndGenres: String(localized: "Loading moods & genres...")
+        case .newReleases: String(localized: "Loading new releases...")
         }
     }
 }
@@ -149,7 +194,7 @@ struct ChartsView: View {
 #Preview {
     let authService = AuthService()
     let client = YTMusicClient(authService: authService, webKitManager: .shared)
-    ChartsView(viewModel: ChartsViewModel(client: client))
+    MusicSectionsView(viewModel: ChartsViewModel(client: client))
         .environment(PlayerService())
         .environment(authService)
 }

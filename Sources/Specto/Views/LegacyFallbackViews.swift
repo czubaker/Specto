@@ -80,7 +80,7 @@ struct SimplePlaylistDetailView: View {
         let playableTracks = self.playableTracks(in: detail.tracks)
 
         return HStack(alignment: .top, spacing: 20) {
-            AsyncImage(url: detail.thumbnailURL) { image in
+            CachedAsyncImage(url: detail.thumbnailURL, targetSize: CGSize(width: 220, height: 220)) { image in
                 image.resizable().scaledToFill()
             } placeholder: {
                 Color.secondary.opacity(0.2)
@@ -125,59 +125,61 @@ struct SimplePlaylistDetailView: View {
     }
 
     private func trackList(_ tracks: [Song]) -> some View {
-        VStack(spacing: 0) {
+        LazyVStack(spacing: 0) {
             ForEach(Array(tracks.enumerated()), id: \.offset) { index, track in
-                Button {
-                    Task { await self.playFromIndex(index, tracks: tracks) }
-                } label: {
-                    HStack(spacing: 12) {
-                        Text("\(index + 1)")
-                            .font(.callout.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                            .frame(width: 28, alignment: .trailing)
-                        AsyncImage(url: track.thumbnailURL) { image in
-                            image.resizable().scaledToFill()
-                        } placeholder: {
-                            Color.secondary.opacity(0.15)
-                        }
-                        .frame(width: 36, height: 36)
-                        .clipShape(.rounded(CornerRadius.small))
+                VStack(spacing: 0) {
+                    Button {
+                        Task { await self.playFromIndex(index, tracks: tracks) }
+                    } label: {
+                        HStack(spacing: 12) {
+                            Text("\(index + 1)")
+                                .font(.callout.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                                .frame(width: 28, alignment: .trailing)
+                            CachedAsyncImage(url: track.thumbnailURL, targetSize: CGSize(width: 36, height: 36)) { image in
+                                image.resizable().scaledToFill()
+                            } placeholder: {
+                                Color.secondary.opacity(0.15)
+                            }
+                            .frame(width: 36, height: 36)
+                            .clipShape(.rounded(CornerRadius.small))
 
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(track.title).lineLimit(1)
-                            Text(track.artistsDisplay)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(track.title).lineLimit(1)
+                                Text(track.artistsDisplay)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
+                            Spacer()
+                            if let dur = track.duration {
+                                Text(dur.formattedDuration)
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
                         }
-                        Spacer()
-                        if let dur = track.duration {
-                            Text(self.formatDuration(dur))
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
+                        .padding(.vertical, 6)
+                        .padding(.horizontal, 8)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(!track.isPlayable)
+                    .opacity(track.isPlayable ? 1 : 0.5)
+                    .contextMenu {
+                        if track.isPlayable {
+                            SongContextMenu(
+                                song: track,
+                                client: self.viewModel.client,
+                                play: { Task { await self.playFromIndex(index, tracks: tracks) } },
+                                showsGoToAlbum: self.viewModel.playlistDetail?.isAlbum != true
+                            )
                         }
                     }
-                    .padding(.vertical, 6)
-                    .padding(.horizontal, 8)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .disabled(!track.isPlayable)
-                .opacity(track.isPlayable ? 1 : 0.5)
-                .contextMenu {
-                    if track.isPlayable {
-                        SongContextMenu(
-                            song: track,
-                            client: self.viewModel.client,
-                            play: { Task { await self.playFromIndex(index, tracks: tracks) } },
-                            showsGoToAlbum: self.viewModel.playlistDetail?.isAlbum != true
-                        )
+                    .onAppear {
+                        self.viewModel.loadMoreIfNeeded(appearingAt: index)
                     }
+                    Divider().opacity(0.2)
                 }
-                .onAppear {
-                    self.viewModel.loadMoreIfNeeded(appearingAt: index)
-                }
-                Divider().opacity(0.2)
             }
 
             if self.viewModel.loadingState == .loadingMore {
@@ -207,13 +209,6 @@ struct SimplePlaylistDetailView: View {
 
     private func playableTracks(in tracks: [Song]) -> [Song] {
         tracks.filter(\.isPlayable)
-    }
-
-    private func formatDuration(_ seconds: TimeInterval) -> String {
-        let total = Int(seconds)
-        let m = total / 60
-        let s = total % 60
-        return String(format: "%d:%02d", m, s)
     }
 }
 
@@ -407,7 +402,6 @@ struct SimpleLyricsView: View {
             await self.syncedLyricsService.fetchLyrics(for: info)
         } else {
             self.syncedLyricsService.currentLyrics = .unavailable
-            self.syncedLyricsService.activeProvider = nil
         }
 
         guard self.lastLoadedVideoId == videoId else { return }

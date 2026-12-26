@@ -64,11 +64,6 @@ extension SingletonPlayerWebView {
                 || (mediaTimeReset && !identityChanged)
                 || (identityChanged && transitionEvidence);
         }
-
-        function __spectoShouldAdvanceEndedOccurrence(endedMediaGeneration, mediaGeneration) {
-            return endedMediaGeneration !== null
-                && endedMediaGeneration === mediaGeneration;
-        }
         """
     }
 
@@ -133,24 +128,6 @@ extension SingletonPlayerWebView {
             return sourceChanged
                 || mediaTimeReset
                 || identityCorrectionEvidence;
-        }
-        """
-    }
-
-    nonisolated static var mediaTimingFunctionJS: String {
-        """
-        function __spectoMediaTiming(video, progressBar) {
-            const rawDOMProgress = progressBar
-                ? Number(progressBar.getAttribute('value') || 0) : 0;
-            const rawDOMDuration = progressBar
-                ? Number(progressBar.getAttribute('aria-valuemax') || 0) : 0;
-            const domProgress = Number.isFinite(rawDOMProgress) ? rawDOMProgress : 0;
-            const domDuration = Number.isFinite(rawDOMDuration) ? rawDOMDuration : 0;
-            const progress = video && Number.isFinite(video.currentTime)
-                ? video.currentTime : domProgress;
-            const duration = video && Number.isFinite(video.duration) && video.duration > 0
-                ? video.duration : domDuration;
-            return { progress, duration };
         }
         """
     }
@@ -248,7 +225,6 @@ extension SingletonPlayerWebView {
             \(autoplayRecoveryFunctionJS)
             window.__spectoAttemptAutoplayRecovery = __spectoAttemptAutoplayRecovery;
             \(mediaIdentityBindingDecisionFunctionJS)
-            \(mediaTimingFunctionJS)
             \(endedReplayGenerationFunctionJS)
             \(mediaOccurrenceAdvanceFunctionJS)
             \(mediaIdentityCorrectionWindowFunctionJS)
@@ -471,6 +447,7 @@ extension SingletonPlayerWebView {
                     // Start polling if already playing
                     if (!video.paused) {
                         startPolling();
+                        restartLyricsPoll(false);
                     }
                 }
                 attachVideoListeners();
@@ -700,6 +677,8 @@ extension SingletonPlayerWebView {
             function scheduleNextLyricsPoll(bucket) {
                 if (!lyricsPollActive || lyricsPollTimeoutId) return;
                 const v = document.querySelector('video');
+                // `playing` and `seeked` restart the poll.
+                if (v && v.paused) return;
                 const timeMs = v ? Math.floor((v.currentTime || 0) * 1000) : 0;
                 const nextBoundaryMs = bucket && typeof bucket.nextBoundaryMs === 'number'
                     ? bucket.nextBoundaryMs
@@ -707,7 +686,7 @@ extension SingletonPlayerWebView {
                 const boundaryDelay = nextBoundaryMs === null
                     ? null
                     : nextBoundaryMs - timeMs + 1;
-                const minBoundaryDelay = v && (v.paused || v.playbackRate === 0)
+                const minBoundaryDelay = v && v.playbackRate === 0
                     ? LYRICS_MIN_POLL_INTERVAL_MS
                     : 0;
                 const delay = boundaryDelay === null
@@ -861,6 +840,31 @@ extension SingletonPlayerWebView {
                 }));
             }
 
+            let songVideoSwitch = null;
+            let lastSongVideoSwitchScan = 0;
+            const SONG_VIDEO_SWITCH_SCAN_INTERVAL_MS = 3000;
+
+            function isSongVideoSwitch(button) {
+                const text = (button.textContent || '').trim().toLowerCase();
+                return text === 'video' || text === 'song';
+            }
+
+            // Reading every button on the page is expensive, so a found switch is reused.
+            // The page can add it well after the track changes (ADR-0064): keep looking.
+            function hasSongVideoSwitch(trackChanged, now) {
+                if (songVideoSwitch && !(songVideoSwitch.isConnected && isSongVideoSwitch(songVideoSwitch))) {
+                    songVideoSwitch = null;
+                    lastSongVideoSwitchScan = 0;
+                }
+                if (!songVideoSwitch
+                    && (trackChanged || now - lastSongVideoSwitchScan >= SONG_VIDEO_SWITCH_SCAN_INTERVAL_MS)) {
+                    lastSongVideoSwitchScan = now;
+                    const buttons = document.querySelectorAll('tp-yt-paper-button, button, [role="button"]');
+                    songVideoSwitch = Array.from(buttons).find(isSongVideoSwitch) || null;
+                }
+                return songVideoSwitch !== null;
+            }
+
             function sendUpdate(force = false) {
                 // Throttle non-forced updates across polling and mutation paths.
                 // If an update is skipped, keep one trailing send so paused/setup
@@ -877,7 +881,10 @@ extension SingletonPlayerWebView {
                         }
                         return;
                     }
-                } else if (trailingUpdateTimeoutId) {
+                }
+                // This update replaces the trailing one. Left to run, that one would send the
+                // same state again a few milliseconds after a polling tick.
+                if (trailingUpdateTimeoutId) {
                     clearTimeout(trailingUpdateTimeoutId);
                     trailingUpdateTimeoutId = null;
                 }
@@ -890,7 +897,6 @@ extension SingletonPlayerWebView {
                     let isPlaying = video ? !video.paused : false;
 
                     const progressBar = document.querySelector('#progress-bar');
-                    const mediaTiming = __spectoMediaTiming(video, progressBar);
 
                     // Extract track metadata
                     const playerBar = __spectoPlayerBar();
@@ -1035,17 +1041,7 @@ extension SingletonPlayerWebView {
                     // This is a quick DOM check for initial detection.
                     // The API-based musicVideoType detection in fetchSongMetadata
                     // will provide the authoritative value once metadata is loaded.
-                    let hasVideo = false;
-
-                    // Quick check: Look for Song/Video toggle buttons
-                    const toggleButtons = document.querySelectorAll('tp-yt-paper-button, button, [role="button"]');
-                    for (const btn of toggleButtons) {
-                        const text = (btn.textContent || btn.innerText || '').trim().toLowerCase();
-                        if (text === 'video' || text === 'song') {
-                            hasVideo = true;
-                            break;
-                        }
-                    }
+                    const hasVideo = hasSongVideoSwitch(trackChanged, now);
 
                     bridge.postMessage({
                         type: 'STATE_UPDATE',

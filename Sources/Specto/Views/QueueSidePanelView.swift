@@ -20,7 +20,7 @@ struct QueueSidePanelView: View {
             Divider()
                 .opacity(0.3)
 
-            if self.playerService.queue.isEmpty {
+            if self.playerService.queueEntries.isEmpty {
                 self.emptyQueueView
             } else {
                 QueueListControllerRepresentable(
@@ -114,37 +114,17 @@ struct QueueListControllerRepresentable: NSViewControllerRepresentable {
         return viewController
     }
 
-    func updateNSViewController(_ viewController: QueueListViewController, context: Context) {
+    func updateNSViewController(_: QueueListViewController, context: Context) {
         context.coordinator.favoritesManager = self.favoritesManager
         context.coordinator.likeStatusManager = self.likeStatusManager
         context.coordinator.allowsLikeActions = self.allowsLikeActions
-        context.coordinator.lastLikeEvent = self.likeStatusEvent
 
         if context.coordinator.isDragging {
             context.coordinator.pendingEntries = self.entries
             context.coordinator.pendingCurrentIndex = self.currentIndex
             context.coordinator.pendingIsPlaying = self.isPlaying
-            return
         } else {
-            context.coordinator.entries = self.entries
-            context.coordinator.currentIndex = self.currentIndex
-            context.coordinator.isPlaying = self.isPlaying
-            viewController.tableView?.reloadData()
-            viewController.tableView?.normalizeVisibleRowFrames()
-        }
-
-        // Update current track highlighting and waveform animation
-        if let tableView = viewController.tableView {
-            for row in 0 ..< self.entries.count {
-                if let cellView = tableView.view(atColumn: 0, row: row, makeIfNecessary: false) as? QueueTableCellView {
-                    cellView.updateAppearance(
-                        isCurrentTrack: row == self.currentIndex,
-                        isPlaying: self.isPlaying,
-                        index: row
-                    )
-                    cellView.updateLikeState(isLiked: self.allowsLikeActions && self.likeStatusManager.isLiked(self.entries[row].song))
-                }
-            }
+            context.coordinator.show(entries: self.entries, currentIndex: self.currentIndex, isPlaying: self.isPlaying)
         }
     }
 
@@ -229,7 +209,6 @@ struct QueueListControllerRepresentable: NSViewControllerRepresentable {
         var favoritesManager: FavoritesManager
         var likeStatusManager: SongLikeStatusManager
         var allowsLikeActions: Bool
-        var lastLikeEvent: LikeStatusEvent?
         let onSelect: (UUID) -> Void
         let onReorder: (UUID, UUID?) -> Void
         let onRemove: (UUID) -> Void
@@ -299,6 +278,32 @@ struct QueueListControllerRepresentable: NSViewControllerRepresentable {
                 view.identifier = Self.cellIdentifier
                 return view
             }()
+            self.configure(cellView, row: row)
+            return cellView
+        }
+
+        /// Rebuilds the table when its rows changed, and otherwise only updates the rows it has made.
+        func show(entries: [QueueEntry], currentIndex: Int, isPlaying: Bool) {
+            let hasSameRows = self.entries.elementsEqual(entries) { $0.id == $1.id }
+            self.entries = entries
+            self.currentIndex = currentIndex
+            self.isPlaying = isPlaying
+            guard let tableView = self.viewController?.tableView else { return }
+            if hasSameRows {
+                // Every row the table holds, not the visible ones: it keeps some past the edges.
+                tableView.enumerateAvailableRowViews { rowView, row in
+                    guard self.entries.indices.contains(row),
+                          let cellView = rowView.view(atColumn: 0) as? QueueTableCellView
+                    else { return }
+                    self.configure(cellView, row: row)
+                }
+            } else {
+                tableView.reloadData()
+            }
+            tableView.normalizeVisibleRowFrames()
+        }
+
+        private func configure(_ cellView: QueueTableCellView, row: Int) {
             let entry = self.entries[row]
             let song = entry.song
             let isLiked = self.allowsLikeActions && self.likeStatusManager.isLiked(song)
@@ -310,7 +315,6 @@ struct QueueListControllerRepresentable: NSViewControllerRepresentable {
                 isSuggested: entry.source == .suggested,
                 actions: QueueCellActions(
                     onPlay: { [weak self] in self?.onSelect(entry.id) },
-                    onRemove: { [weak self] in self?.onRemove(entry.id) },
                     onToggleLike: { [weak self] in
                         guard let self else { return }
                         guard self.allowsLikeActions else { return }
@@ -324,7 +328,6 @@ struct QueueListControllerRepresentable: NSViewControllerRepresentable {
                     isLiked: isLiked
                 )
             )
-            return cellView
         }
 
         func tableView(_: NSTableView, heightOfRow _: Int) -> CGFloat {
@@ -413,8 +416,8 @@ struct QueueListControllerRepresentable: NSViewControllerRepresentable {
 
         // MARK: - Context Menu
 
-        func tableView(_: NSTableView, menuForRow row: Int, event _: NSEvent) -> NSMenu? {
-            guard row >= 0, let entry = entries[safe: row] else { return nil }
+        func menu(forRow row: Int) -> NSMenu? {
+            guard let entry = self.entries[safe: row] else { return nil }
             let song = entry.song
             let menu = NSMenu()
             let manager = self.favoritesManager
@@ -441,18 +444,17 @@ struct QueueListControllerRepresentable: NSViewControllerRepresentable {
             startRadioItem.image = NSImage(systemSymbolName: "dot.radiowaves.left.and.right", accessibilityDescription: nil)
             menu.addItem(startRadioItem)
 
-            menu.addItem(NSMenuItem.separator())
-
             if song.shareURL != nil {
+                menu.addItem(NSMenuItem.separator())
                 let shareItem = NSMenuItem(title: String(localized: "Share"), action: #selector(Coordinator.contextMenuShare(_:)), keyEquivalent: "")
                 shareItem.target = self
                 shareItem.representedObject = song
                 shareItem.image = NSImage(systemSymbolName: "square.and.arrow.up", accessibilityDescription: nil)
                 menu.addItem(shareItem)
-                menu.addItem(NSMenuItem.separator())
             }
 
             if entry.id != self.currentEntryID {
+                menu.addItem(NSMenuItem.separator())
                 let removeItem = NSMenuItem(title: String(localized: "Remove from Queue"), action: #selector(Coordinator.contextMenuRemove(_:)), keyEquivalent: "")
                 removeItem.target = self
                 removeItem.representedObject = entry.id.uuidString
@@ -541,6 +543,10 @@ class DraggableTableView: NSTableView {
     private func setupTable() {
         // Enable gap feedback style for drag-and-drop
         self.draggingDestinationFeedbackStyle = .gap
+    }
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        self.coordinator?.menu(forRow: self.row(at: self.convert(event.locationInWindow, from: nil)))
     }
 
     /// Resets row views that still carry a horizontal offset from swipe-to-remove feedback.
@@ -734,6 +740,8 @@ private struct QueueSidePanelHeader: View {
     @Environment(PlayerService.self) private var playerService
 
     var body: some View {
+        let hasDuplicates = self.playerService.queueHasDuplicateEntries
+
         HStack {
             Text(String(localized: "Up Next"))
                 .font(.headline)
@@ -741,7 +749,7 @@ private struct QueueSidePanelHeader: View {
 
             Spacer()
 
-            Text("\(self.playerService.queue.count) songs", comment: "Queue song count")
+            Text("\(self.playerService.queueEntries.count) songs", comment: "Queue song count")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -756,8 +764,8 @@ private struct QueueSidePanelHeader: View {
                         .frame(width: 20, height: 20)
                 }
                 .buttonStyle(.plain)
-                .opacity(self.playerService.queueHasDuplicateEntries ? 1 : 0.45)
-                .allowsHitTesting(self.playerService.queueHasDuplicateEntries)
+                .opacity(hasDuplicates ? 1 : 0.45)
+                .allowsHitTesting(hasDuplicates)
             }
             .help(String(localized: "Remove Duplicates: delete repeated songs from the queue and keep the first occurrence of each."))
             .accessibilityLabel(String(localized: "Remove Duplicates"))

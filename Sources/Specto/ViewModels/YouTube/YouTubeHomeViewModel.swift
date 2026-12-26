@@ -223,9 +223,7 @@ final class YouTubeHomeViewModel {
         do {
             // One request + one off-main parse yields the grid, the filter
             // chips, and the titled shelves together (they all live in the same
-            // ~2 MB `FEwhat_to_watch` response). Replaces three separate
-            // getHomeFeed/getHomeShelves/getHomeChips calls that each re-fetched
-            // and re-walked the same blob on the main thread.
+            // ~2 MB `FEwhat_to_watch` response).
             let bundle = try await client.getHomeBundle(forceRefresh: forceRefresh)
 
             let shelves = bundle.shelves
@@ -705,6 +703,7 @@ final class YouTubeHomeViewModel {
     func loadMore() async {
         guard self.loadingState == .loaded, self.hasMoreVideos else { return }
 
+        let generation = self.loadGeneration
         self.loadingState = .loadingMore
         do {
             var didAdvanceCursor = false
@@ -715,7 +714,9 @@ final class YouTubeHomeViewModel {
             // until at least one new video lands or the feed is exhausted. The
             // bound is a defensive backstop against a pathological feed.
             for _ in 0 ..< Self.maxEmptyContinuationPages {
-                guard let feed = try await client.getHomeFeedContinuation() else {
+                let nextPage = try await client.getHomeFeedContinuation()
+                guard generation == self.loadGeneration else { return }
+                guard let feed = nextPage else {
                     self.hasMoreVideos = false
                     break
                 }
@@ -749,6 +750,7 @@ final class YouTubeHomeViewModel {
             }
             self.loadingState = .loaded
         } catch {
+            guard generation == self.loadGeneration else { return }
             // A cancelled page load is not an error; allow retrying.
             if error is CancellationError {
                 self.loadingState = .loaded

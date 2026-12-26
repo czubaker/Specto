@@ -253,10 +253,6 @@ final class LibraryViewModel {
     private var libraryAccountScope: String?
     private var accountScopeGeneration: UInt64 = 0
 
-    var currentAccountScope: String? {
-        self.libraryAccountScope
-    }
-
     var currentAccountScopeGeneration: UInt64 {
         self.accountScopeGeneration
     }
@@ -429,14 +425,6 @@ final class LibraryViewModel {
         self.contentReconciler.needsArtistReconciliation(artistIds: artistIds, expectedInLibrary: expectedInLibrary)
     }
 
-    /// Adds a playlist ID to the library set (called after successful add to library).
-    func addToLibrarySet(playlistId: String) {
-        self.markPlaylistStateChanged(playlistId)
-        var snapshot = self.librarySnapshot
-        self.contentReconciler.addPlaylistId(playlistId, to: &snapshot)
-        self.librarySnapshot = snapshot
-    }
-
     /// Adds a playlist to the library (called after successful add to library).
     /// Updates both the ID set and the playlists array for immediate UI update.
     func addToLibrary(playlist: Playlist) {
@@ -470,14 +458,6 @@ final class LibraryViewModel {
         self.librarySnapshot = snapshot
     }
 
-    /// Adds a podcast ID to the library set (called after successful subscription).
-    func addToLibrarySet(podcastId: String) {
-        self.markLibraryStateChanged()
-        var snapshot = self.librarySnapshot
-        self.contentReconciler.addPodcastId(podcastId, to: &snapshot)
-        self.librarySnapshot = snapshot
-    }
-
     /// Adds an artist to the library (called after successful subscription).
     /// Updates both the ID set and the artists array for immediate UI update.
     func addToLibrary(artist: Artist, libraryArtistId: String? = nil) {
@@ -492,14 +472,6 @@ final class LibraryViewModel {
         self.markLibraryStateChanged()
         var snapshot = self.librarySnapshot
         self.contentReconciler.addArtistId(artistId, to: &snapshot)
-        self.librarySnapshot = snapshot
-    }
-
-    /// Removes a playlist ID from the library set (called after successful remove from library).
-    func removeFromLibrarySet(playlistId: String) {
-        self.markPlaylistStateChanged(playlistId)
-        var snapshot = self.librarySnapshot
-        self.contentReconciler.removePlaylistId(playlistId, from: &snapshot)
         self.librarySnapshot = snapshot
     }
 
@@ -533,28 +505,12 @@ final class LibraryViewModel {
         self.librarySnapshot = snapshot
     }
 
-    /// Removes a podcast ID from the library set (called after successful unsubscribe).
-    func removeFromLibrarySet(podcastId: String) {
-        self.markLibraryStateChanged()
-        var snapshot = self.librarySnapshot
-        self.contentReconciler.removePodcastId(podcastId, from: &snapshot)
-        self.librarySnapshot = snapshot
-    }
-
     /// Removes an artist from the library (called after successful unsubscribe).
     /// Updates both the ID set and the artists array for immediate UI update.
     func removeFromLibrary(artistId: String) {
         self.markLibraryStateChanged()
         var snapshot = self.librarySnapshot
         self.contentReconciler.removeArtist(artistId, from: &snapshot)
-        self.librarySnapshot = snapshot
-    }
-
-    /// Removes an artist ID from the library set (called after successful unsubscribe).
-    func removeFromLibrarySet(artistId: String) {
-        self.markLibraryStateChanged()
-        var snapshot = self.librarySnapshot
-        self.contentReconciler.removeArtistId(artistId, from: &snapshot)
         self.librarySnapshot = snapshot
     }
 

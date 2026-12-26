@@ -6,7 +6,6 @@ import SwiftUI
 struct QueueView: View {
     @Environment(PlayerService.self) private var playerService
     @Environment(AuthService.self) private var authService
-    @Environment(\.showCommandBar) private var showCommandBar
 
     /// Namespace for glass effect morphing.
     @Namespace private var queueNamespace
@@ -42,7 +41,7 @@ struct QueueView: View {
             Spacer()
 
             // Clear queue button (only show if there are items beyond the current track)
-            if self.playerService.queue.count > 1 {
+            if self.playerService.queueEntries.count > 1 {
                 Button {
                     self.playerService.clearQueue()
                 } label: {
@@ -73,7 +72,7 @@ struct QueueView: View {
 
     @ViewBuilder
     private var contentView: some View {
-        if self.playerService.queue.isEmpty {
+        if self.playerService.queueEntries.isEmpty {
             self.emptyQueueView
         } else {
             self.queueListView
@@ -101,13 +100,15 @@ struct QueueView: View {
     }
 
     private var queueListView: some View {
-        ScrollView {
+        let currentIndex = self.playerService.activePlaybackQueueIndex
+
+        return ScrollView {
             LazyVStack(spacing: 0) {
                 ForEach(Array(self.playerService.queueEntries.enumerated()), id: \.element.id) { index, entry in
                     QueueRowView(
                         song: entry.song,
                         entryID: entry.id,
-                        isCurrentTrack: index == self.playerService.activePlaybackQueueIndex,
+                        isCurrentTrack: index == currentIndex,
                         index: index,
                         isSuggested: entry.source == .suggested,
                         allowsLikeActions: self.authService.hasLibrary,
@@ -185,7 +186,7 @@ private struct QueueRowView: View {
 
                 // Duration
                 if let duration = song.duration {
-                    Text(self.formatDuration(duration))
+                    Text(duration.formattedDuration)
                         .font(.system(size: 11))
                         .foregroundStyle(.tertiary)
                 }
@@ -251,12 +252,6 @@ private struct QueueRowView: View {
             return Color.primary.opacity(0.05)
         }
         return .clear
-    }
-
-    private func formatDuration(_ seconds: TimeInterval) -> String {
-        let mins = Int(seconds) / 60
-        let secs = Int(seconds) % 60
-        return String(format: "%d:%02d", mins, secs)
     }
 }
 

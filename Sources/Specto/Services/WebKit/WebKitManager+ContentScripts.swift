@@ -2,7 +2,6 @@ import WebKit
 
 extension WebKitManager {
     /// The sites an extension's manifest names for its content scripts.
-    @available(macOS 15.4, *)
     static func contentScriptMatchPatterns(from manifest: [AnyHashable: Any]) -> [WKWebExtension.MatchPattern] {
         guard let contentScripts = manifest["content_scripts"] as? [[String: Any]] else {
             return []

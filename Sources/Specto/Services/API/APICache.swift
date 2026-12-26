@@ -254,12 +254,6 @@ final class APICache {
         self.invalidatePendingWrites(matching: mutationPrefixes)
     }
 
-    /// Returns current cache statistics for debugging.
-    var stats: (count: Int, expired: Int) {
-        let expired = self.cache.values.filter(\.isExpired).count
-        return (self.cache.count, expired)
-    }
-
     // MARK: - Private Helpers
 
     /// Evicts all expired entries from the cache.

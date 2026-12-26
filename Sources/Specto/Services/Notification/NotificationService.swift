@@ -10,10 +10,6 @@ final class NotificationService {
     private let logger = DiagnosticsLogger.notification
     private static let loadingResolutionCheckInterval: Duration = .milliseconds(10)
     private static let loadingResolutionMaxChecks = 50
-    /// Whether player observation is currently registered.
-    private var isObservationActive = false
-    /// Monotonic token used to ignore stale one-shot observation callbacks after stopObserving().
-    private var observationGeneration = 0
     /// Bounded follow-up task used only while a current track has unresolved metadata.
     private var loadingResolutionTask: Task<Void, Never>?
     /// Track ID currently being checked for loading-placeholder resolution.
@@ -52,30 +48,21 @@ final class NotificationService {
     // MARK: - Observation
 
     private func startObserving() {
-        guard !self.isObservationActive else { return }
-
-        self.isObservationActive = true
-        self.observationGeneration += 1
-        let generation = self.observationGeneration
-
         // Match the former polling loop's first cycle: treat an already-current
         // track as a change, while preserving the current playback-active edge.
         self.previousObservedTrackId = nil
         self.previousObservedIsPlaying = self.playerService.isPlaying
         let initialTrackToNotify = self.notificationCandidateForCurrentState()
 
-        self.registerPlayerObservation(generation: generation)
+        self.registerPlayerObservation()
 
         guard let initialTrackToNotify else { return }
         Task { @MainActor [weak self] in
-            guard let self, self.isObserving(generation: generation) else { return }
-            await self.postTrackNotification(initialTrackToNotify)
+            await self?.postTrackNotification(initialTrackToNotify)
         }
     }
 
-    private func registerPlayerObservation(generation: Int) {
-        guard self.isObserving(generation: generation) else { return }
-
+    private func registerPlayerObservation() {
         let playerService = self.playerService
         withObservationTracking {
             _ = playerService.currentTrack
@@ -84,21 +71,19 @@ final class NotificationService {
             _ = playerService.state
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
-                await self?.handlePlayerObservationChanged(generation: generation)
+                await self?.handlePlayerObservationChanged()
             }
         }
     }
 
-    private func handlePlayerObservationChanged(generation: Int) async {
-        guard self.isObserving(generation: generation) else { return }
-
+    private func handlePlayerObservationChanged() async {
         let trackToNotify = self.notificationCandidateForCurrentState()
 
         // Re-register before posting so changes that arrive while UserNotifications
         // is awaiting do not get dropped.
-        self.registerPlayerObservation(generation: generation)
+        self.registerPlayerObservation()
 
-        guard let trackToNotify, self.isObserving(generation: generation) else { return }
+        guard let trackToNotify else { return }
         await self.postTrackNotification(trackToNotify)
     }
 
@@ -142,18 +127,15 @@ final class NotificationService {
 
         self.loadingResolutionTask?.cancel()
         self.pendingLoadingTrackId = trackId
-        let generation = self.observationGeneration
 
         self.loadingResolutionTask = Task { @MainActor [weak self] in
             guard let self else { return }
 
             for _ in 0 ..< Self.loadingResolutionMaxChecks {
-                guard self.isObserving(generation: generation), !Task.isCancelled else { return }
+                guard !Task.isCancelled else { return }
 
                 await Task.yield()
-                if let trackToNotify = self.loadingResolutionNotificationCandidate(for: trackId) ?? self.notificationCandidateForCurrentState(),
-                   self.isObserving(generation: generation)
-                {
+                if let trackToNotify = self.loadingResolutionNotificationCandidate(for: trackId) ?? self.notificationCandidateForCurrentState() {
                     await self.postTrackNotification(trackToNotify)
                     return
                 }
@@ -194,24 +176,6 @@ final class NotificationService {
     private func clearLoadingResolutionCheck() {
         self.pendingLoadingTrackId = nil
         self.loadingResolutionTask = nil
-    }
-
-    private func isObserving(generation: Int) -> Bool {
-        self.isObservationActive && self.observationGeneration == generation
-    }
-
-    /// Whether the observation registration is active.
-    var isObserving: Bool {
-        self.isObservationActive
-    }
-
-    func stopObserving() {
-        guard self.isObservationActive else { return }
-
-        self.isObservationActive = false
-        self.observationGeneration += 1
-        self.loadingResolutionTask?.cancel()
-        self.clearLoadingResolutionCheck()
     }
 
     // MARK: - Notification

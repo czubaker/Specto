@@ -57,12 +57,6 @@ public struct UserAccount: Identifiable, Equatable, Sendable, Hashable {
         self.brandId == nil
     }
 
-    /// Human-readable label for the account type.
-    /// Returns "Personal" for primary accounts, "Brand" for brand accounts.
-    public var typeLabel: String {
-        self.isPrimary ? "Personal" : "Brand"
-    }
-
     /// Account-scoped cache identity used only as input to cache-key hashing.
     ///
     /// Primary accounts all use `id == "primary"`, so include the handle/name

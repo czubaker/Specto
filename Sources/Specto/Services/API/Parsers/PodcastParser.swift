@@ -182,15 +182,15 @@ enum PodcastParser {
             return nil
         }
 
-        guard let navigationEndpoint = data["navigationEndpoint"] as? [String: Any],
-              let browseEndpoint = navigationEndpoint["browseEndpoint"] as? [String: Any],
-              let browseId = browseEndpoint["browseId"] as? String
-        else {
+        guard let navigationEndpoint = data["navigationEndpoint"] as? [String: Any] else {
             return nil
         }
 
         // Check if this is a podcast show (MPSPP prefix)
-        if browseId.hasPrefix("MPSPP") {
+        if let browseEndpoint = navigationEndpoint["browseEndpoint"] as? [String: Any],
+           let browseId = browseEndpoint["browseId"] as? String,
+           browseId.hasPrefix("MPSPP")
+        {
             let author = ParsingHelpers.extractSubtitle(from: data)
             let show = PodcastShow(
                 id: browseId,
@@ -657,38 +657,5 @@ enum PodcastParser {
         }
 
         return nil
-    }
-
-    // MARK: - Podcast Detection Helpers
-
-    /// Checks if a browse ID is a podcast show.
-    static func isPodcastShow(_ browseId: String) -> Bool {
-        browseId.hasPrefix("MPSPP")
-    }
-
-    /// Checks if content data contains podcast indicators.
-    static func isPodcastContent(_ data: [String: Any]) -> Bool {
-        // Check for multiRowListItemRenderer (podcast-specific)
-        if data["musicMultiRowListItemRenderer"] != nil {
-            return true
-        }
-
-        // Check for playbackProgress field
-        if let multiRow = data["musicMultiRowListItemRenderer"] as? [String: Any],
-           multiRow["playbackProgress"] != nil
-        {
-            return true
-        }
-
-        // Check for MPSPP browse ID
-        if let navigationEndpoint = data["navigationEndpoint"] as? [String: Any],
-           let browseEndpoint = navigationEndpoint["browseEndpoint"] as? [String: Any],
-           let browseId = browseEndpoint["browseId"] as? String,
-           browseId.hasPrefix("MPSPP")
-        {
-            return true
-        }
-
-        return false
     }
 }

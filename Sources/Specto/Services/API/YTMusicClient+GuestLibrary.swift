@@ -64,8 +64,8 @@ extension YTMusicClient {
         return [likedPlaylist] + own + self.guestLibrary.savedPlaylists
     }
 
-    func guestLibraryContent() -> PlaylistParser.LibraryContent {
-        PlaylistParser.LibraryContent(
+    func guestLibraryContent() -> LibraryContentParser.LibraryContent {
+        LibraryContentParser.LibraryContent(
             playlists: self.guestLibraryPlaylists(),
             albums: self.guestLibrary.savedAlbums,
             artists: self.guestLibrary.artists,

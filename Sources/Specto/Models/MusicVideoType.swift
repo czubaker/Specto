@@ -33,25 +33,4 @@ enum MusicVideoType: String, Codable {
     var hasVideoContent: Bool {
         self == .omv
     }
-
-    /// Whether search should present the item as a video result.
-    var isSearchVideo: Bool {
-        switch self {
-        case .omv, .ugc, .officialSourceMusic:
-            true
-        case .atv, .podcastEpisode:
-            false
-        }
-    }
-
-    /// Human-readable description of the video type.
-    var displayName: String {
-        switch self {
-        case .omv: "Official Music Video"
-        case .atv: "Audio Track"
-        case .ugc: "User Generated"
-        case .officialSourceMusic: "Official Source Music"
-        case .podcastEpisode: "Podcast Episode"
-        }
-    }
 }

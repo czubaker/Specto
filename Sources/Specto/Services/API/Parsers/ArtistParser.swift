@@ -1,12 +1,7 @@
-// swiftlint:disable file_length
-
 import Foundation
-import os
 
 /// Parser for artist-related responses from YouTube Music API.
-enum ArtistParser { // swiftlint:disable:this type_body_length
-    private static let logger = DiagnosticsLogger.api
-
+enum ArtistParser {
     private struct CarouselSectionItems {
         var albums: [Album] = []
         var singles: [Album] = []
@@ -444,36 +439,6 @@ enum ArtistParser { // swiftlint:disable:this type_body_length
         )
     }
 
-    private static func parseRelatedArtistFromTwoRowRenderer(
-        _ data: [String: Any],
-        browseId: String
-    ) -> Artist? {
-        guard let name = ParsingHelpers.extractTitle(from: data) else {
-            return nil
-        }
-        let thumbnailURL = ParsingHelpers.extractThumbnailURL(from: data)
-        return Artist(id: browseId, name: name, thumbnailURL: thumbnailURL)
-    }
-
-    private static func parsePlaylistFromTwoRowRenderer(
-        _ data: [String: Any],
-        browseId: String
-    ) -> Playlist? {
-        guard let title = ParsingHelpers.extractTitle(from: data) else {
-            return nil
-        }
-        let thumbnailURL = ParsingHelpers.extractThumbnailURL(from: data)
-
-        return Playlist(
-            id: browseId,
-            title: title,
-            description: nil,
-            thumbnailURL: thumbnailURL,
-            trackCount: nil,
-            author: ParsingHelpers.extractPlaylistAuthor(from: data)
-        )
-    }
-
     private static func parseAlbumFromTwoRowRenderer(_ data: [String: Any]) -> Album? {
         guard let navigationEndpoint = data["navigationEndpoint"] as? [String: Any],
               let browseEndpoint = navigationEndpoint["browseEndpoint"] as? [String: Any],
@@ -726,7 +691,7 @@ enum ArtistParser { // swiftlint:disable:this type_body_length
         return songs
     }
 
-    private static func parseTracksFromItems(_ items: [[String: Any]], fallbackThumbnailURL: URL? = nil) -> [Song] {
+    private static func parseTracksFromItems(_ items: [[String: Any]]) -> [Song] {
         var tracks: [Song] = []
         tracks.reserveCapacity(items.count)
 
@@ -741,7 +706,7 @@ enum ArtistParser { // swiftlint:disable:this type_body_length
 
             let title = ParsingHelpers.extractTitleFromFlexColumns(responsiveRenderer) ?? "Unknown"
             let artists = ParsingHelpers.extractArtistsFromFlexColumns(responsiveRenderer)
-            let thumbnailURL = ParsingHelpers.extractThumbnailURL(from: responsiveRenderer) ?? fallbackThumbnailURL
+            let thumbnailURL = ParsingHelpers.extractThumbnailURL(from: responsiveRenderer)
             let duration = ParsingHelpers.extractDurationFromFlexColumns(responsiveRenderer)
             let album = ParsingHelpers.extractAlbumFromFlexColumns(responsiveRenderer)
             let isPlayable = ParsingHelpers.isPlayableMusicItem(from: responsiveRenderer)

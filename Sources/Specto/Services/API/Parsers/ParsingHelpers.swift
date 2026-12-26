@@ -88,79 +88,6 @@ enum ParsingHelpers {
         return urlString
     }
 
-    /// Extracts thumbnail URLs from various YouTube Music API data structures.
-    static func extractThumbnails(from data: [String: Any]) -> [String] {
-        if let thumbnail = data["thumbnail"] as? [String: Any] {
-            // Try musicThumbnailRenderer (most common)
-            if let musicThumbnailRenderer = thumbnail["musicThumbnailRenderer"] as? [String: Any],
-               let thumbData = musicThumbnailRenderer["thumbnail"] as? [String: Any],
-               let thumbnails = thumbData["thumbnails"] as? [[String: Any]]
-            {
-                return self.normalizedThumbnailURLs(from: thumbnails)
-            }
-
-            // Try croppedSquareThumbnailRenderer (used in library playlists)
-            if let croppedRenderer = thumbnail["croppedSquareThumbnailRenderer"] as? [String: Any],
-               let thumbnails = croppedRenderer["thumbnail"] as? [String: Any],
-               let thumbList = thumbnails["thumbnails"] as? [[String: Any]]
-            {
-                return Self.normalizedThumbnailURLs(from: thumbList)
-            }
-
-            // Direct thumbnails array
-            if let thumbnails = thumbnail["thumbnails"] as? [[String: Any]] {
-                return Self.normalizedThumbnailURLs(from: thumbnails)
-            }
-        }
-
-        // Try thumbnailRenderer at top level (some playlist formats)
-        if let thumbnailRenderer = data["thumbnailRenderer"] as? [String: Any] {
-            if let musicThumbnailRenderer = thumbnailRenderer["musicThumbnailRenderer"] as? [String: Any],
-               let thumbData = musicThumbnailRenderer["thumbnail"] as? [String: Any],
-               let thumbnails = thumbData["thumbnails"] as? [[String: Any]]
-            {
-                return Self.normalizedThumbnailURLs(from: thumbnails)
-            }
-
-            if let croppedRenderer = thumbnailRenderer["croppedSquareThumbnailRenderer"] as? [String: Any],
-               let thumbnails = croppedRenderer["thumbnail"] as? [String: Any],
-               let thumbList = thumbnails["thumbnails"] as? [[String: Any]]
-            {
-                return Self.normalizedThumbnailURLs(from: thumbList)
-            }
-        }
-
-        // Try foregroundThumbnail (used by some album/artist headers)
-        if let foregroundThumbnail = data["foregroundThumbnail"] as? [String: Any] {
-            if let musicThumbnailRenderer = foregroundThumbnail["musicThumbnailRenderer"] as? [String: Any],
-               let thumbData = musicThumbnailRenderer["thumbnail"] as? [String: Any],
-               let thumbnails = thumbData["thumbnails"] as? [[String: Any]]
-            {
-                return Self.normalizedThumbnailURLs(from: thumbnails)
-            }
-        }
-
-        // Try direct thumbnails array at top level
-        if let thumbnails = data["thumbnails"] as? [[String: Any]] {
-            return Self.normalizedThumbnailURLs(from: thumbnails)
-        }
-
-        return []
-    }
-
-    private static func normalizedThumbnailURLs(from thumbnails: [[String: Any]]) -> [String] {
-        var urls: [String] = []
-        urls.reserveCapacity(thumbnails.count)
-
-        for thumbnail in thumbnails {
-            if let url = thumbnail["url"] as? String {
-                urls.append(Self.normalizeURL(url))
-            }
-        }
-
-        return urls
-    }
-
     /// Extracts the largest/last thumbnail URL from YouTube Music thumbnail structures.
     static func extractThumbnailURL(from data: [String: Any]) -> URL? {
         guard let urlString = extractLastThumbnailURLString(from: data) else {
@@ -676,23 +603,6 @@ enum ParsingHelpers {
     static func extractSongCountFromFlexColumns(_ data: [String: Any]) -> Int? {
         guard let subtitle = extractSubtitleFromFlexColumns(data) else { return nil }
         return Self.extractSongCount(from: subtitle)
-    }
-
-    /// Strips song count patterns from a string (e.g., " • 145 songs" or " • 2,429 tracks").
-    /// The song count is typically displayed separately in the UI from the actual parsed count.
-    static func stripSongCountPattern(from text: String) -> String {
-        var result = text.replacingOccurrences(
-            of: #" • [\d,]+ (?:songs?|tracks?)"#,
-            with: "",
-            options: .regularExpression
-        )
-
-        // Also strip leading " • " if the result starts with it
-        if result.hasPrefix(" • ") {
-            result = String(result.dropFirst(3))
-        }
-
-        return result.trimmingCharacters(in: .whitespaces)
     }
 
     /// Extracts song count from subtitle text (e.g., "Playlist • YouTube Music • 145 songs" → 145).

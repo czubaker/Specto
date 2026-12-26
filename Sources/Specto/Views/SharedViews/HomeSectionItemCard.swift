@@ -40,7 +40,7 @@ struct HomeSectionItemCard: View, Equatable {
     /// (and `rank`). If two cards compare equal, the old closures are kept, so
     /// an action that captured section membership or index would go stale.
     nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.item.hasSameCardContent(as: rhs.item)
+        lhs.item == rhs.item
             && lhs.rank == rhs.rank
             && lhs.hasPlayAction == rhs.hasPlayAction
     }

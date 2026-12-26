@@ -162,15 +162,13 @@ extension YouTubeClient {
 
     private func performAskPanelRequest(
         bodyData: Data,
-        snapshot: AskRequestSnapshot,
-        clickTrackingContextData: Data? = nil
+        snapshot: AskRequestSnapshot
     ) async throws -> YouTubeAskParsedConversation {
         try self.validateAskRequestSnapshot(snapshot)
         let request = try self.makeAskRequest(
             endpoint: "get_panel",
             bodyData: bodyData,
-            snapshot: snapshot,
-            clickTrackingContextData: clickTrackingContextData
+            snapshot: snapshot
         )
         return try await self.performAskPanelRequest(request: request, snapshot: snapshot)
     }

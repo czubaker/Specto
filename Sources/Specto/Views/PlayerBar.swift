@@ -13,7 +13,6 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
     @Environment(AuthService.self) private var authService
     @Environment(PlayerService.self) private var playerService
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.playerBarNavigationAction) private var navigationAction
     @Environment(\.playerBarCurrentAlbumIDs) private var currentRouteAlbumIDs
     @Environment(\.playerBarCurrentArtistID) private var currentRouteArtistID
@@ -397,7 +396,7 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
               album.hasNavigableId
         else { return nil }
 
-        return self.playlist(from: album, track: track)
+        return album.detailPlaylist(fallbackThumbnailURL: track.thumbnailURL)
     }
 
     private var primaryNavigableArtist: Artist? {
@@ -414,18 +413,6 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
             return String(localized: "Specto")
         }
         return track.artistsDisplay.isEmpty ? String(localized: "Unknown Artist") : track.artistsDisplay
-    }
-
-    private func playlist(from album: Album, track: Song) -> Playlist {
-        Playlist(
-            id: album.id,
-            title: album.title,
-            description: nil,
-            thumbnailURL: album.thumbnailURL ?? track.thumbnailURL,
-            trackCount: album.trackCount,
-            author: Artist.inline(name: album.artistsDisplay, namespace: "album-artist"),
-            libraryTargetId: album.libraryTargetId
-        )
     }
 
     private var likeButton: some View {
@@ -468,10 +455,7 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
 
     private var progressSection: some View {
         ZStack(alignment: .top) {
-            if case let .error(message) = playerService.state {
-                self.errorView(message: message)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if self.playerService.isShowingAd {
+            if self.playerService.isShowingAd {
                 PlayerBarAdIndicator()
                     .padding(.top, 18)
             } else {
@@ -804,37 +788,6 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
         )
     }
 
-    // MARK: - Error View
-
-    private func errorView(message: String) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
-                .font(.system(size: 14))
-
-            Text(message)
-                .font(.system(size: 12))
-                .lineLimit(1)
-                .foregroundStyle(.secondary)
-
-            Button {
-                Task {
-                    if let track = playerService.currentTrack {
-                        await self.playerService.play(song: track)
-                    }
-                }
-            } label: {
-                Text("Retry", comment: "Button to retry failed playback")
-                    .font(.system(size: 11, weight: .medium))
-            }
-            .buttonStyle(.plain)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(.quaternary)
-            .clipShape(.capsule)
-        }
-    }
-
     // MARK: - Actions
 
     private func openFullScreenPlayer() {
@@ -1003,7 +956,7 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
                 }
 
             guard let album = matchedSong?.album, album.hasNavigableId else { return nil }
-            return self.playlist(from: album, track: matchedSong ?? track)
+            return album.detailPlaylist(fallbackThumbnailURL: (matchedSong ?? track).thumbnailURL)
         } catch {
             DiagnosticsLogger.ui.error("Failed to resolve player bar album from song search: \(error.localizedDescription)")
             return nil
@@ -1029,7 +982,7 @@ struct PlayerBar: View { // swiftlint:disable:this type_body_length
                 return nil
             }
 
-            return self.playlist(from: album, track: track)
+            return album.detailPlaylist(fallbackThumbnailURL: track.thumbnailURL)
         } catch {
             DiagnosticsLogger.ui.error("Failed to resolve player bar album: \(error.localizedDescription)")
             return nil

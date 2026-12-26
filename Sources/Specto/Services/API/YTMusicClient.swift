@@ -33,13 +33,14 @@ enum PaginatedContentType: String, Hashable {
 // MARK: - YTMusicClient
 
 /// Client for making authenticated requests to YouTube Music's internal API.
+/// No API key is attached: like `www.youtube.com`, `music.youtube.com` answers
+/// without the `key=` query parameter.
 @MainActor
 // swiftlint:disable:next type_body_length
 final class YTMusicClient: YTMusicClientProtocol {
     private let authService: AuthService
     private let webKitManager: WebKitManager
     private let session: URLSession
-    private let apiKeyResolver: YTMusicAPIKeyResolver
     private let cache: APICache
     private let logger = DiagnosticsLogger.api
     /// Where the Guest's likes, playlists, library and history live (ADR-0069).
@@ -75,14 +76,11 @@ final class YTMusicClient: YTMusicClientProtocol {
     private var paginationEpochs: [PaginatedContentType: UInt64] = [:]
     private var historyFirstPageRequestGeneration: UInt64 = 0
     private var continuationGeneration = 0
-    /// Separate continuation token for account-backed recommendation surfaces that reuse `FEmusic_home`.
-    private var personalizedRecommendationsContinuationToken: String?
 
     init(
         authService: AuthService,
         webKitManager: WebKitManager = .shared,
         session: URLSession? = nil,
-        apiKeyResolver: YTMusicAPIKeyResolver? = nil,
         cache: APICache = .shared,
         guestLibrary: GuestLibrary = .shared
     ) {
@@ -90,14 +88,7 @@ final class YTMusicClient: YTMusicClientProtocol {
         self.webKitManager = webKitManager
         self.guestLibrary = guestLibrary
 
-        let resolvedSession: URLSession = if let session {
-            session
-        } else {
-            URLSession(configuration: APISessionConfiguration.make())
-        }
-
-        self.session = resolvedSession
-        self.apiKeyResolver = apiKeyResolver ?? YTMusicAPIKeyResolver(session: resolvedSession)
+        self.session = session ?? URLSession(configuration: APISessionConfiguration.make())
         self.cache = cache
     }
 
@@ -107,7 +98,6 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// Stores the continuation token for subsequent calls to `getContinuation`.
     private func fetchPaginatedContent(
         type: PaginatedContentType,
-        ttl: TimeInterval? = APICache.TTL.home,
         bypassCache: Bool = false
     ) async throws -> HomeResponse {
         self.logger.info("Fetching \(type.displayName) page")
@@ -121,11 +111,11 @@ final class YTMusicClient: YTMusicClientProtocol {
         ]
 
         let generation = self.continuationGeneration
-        let data = try await request("browse", body: body, ttl: ttl, bypassCache: bypassCache)
-        let response = HomeResponseParser.parse(data)
+        let (response, token) = try await self.requestParsed("browse", body: body, ttl: APICache.TTL.home, bypassCache: bypassCache) {
+            (HomeResponseParser.parse($0), HomeResponseParser.extractContinuationToken(from: $0))
+        }
 
         // Store continuation token for progressive loading
-        let token = HomeResponseParser.extractContinuationToken(from: data)
         let isCurrentRequest = generation == self.continuationGeneration
             && self.paginationEpochs[type] == paginationEpoch
         if isCurrentRequest {
@@ -150,15 +140,16 @@ final class YTMusicClient: YTMusicClientProtocol {
         let paginationEpoch = self.paginationEpochs[type] ?? 0
 
         do {
-            let continuationData = try await requestContinuation(token)
-            let additionalSections = HomeResponseParser.parseContinuation(continuationData)
+            let (additionalSections, nextToken) = try await self.requestContinuation(token) {
+                (HomeResponseParser.parseContinuation($0), HomeResponseParser.extractContinuationTokenFromContinuation($0))
+            }
             guard generation == self.continuationGeneration,
                   self.paginationEpochs[type] == paginationEpoch
             else {
                 self.logger.info("Discarding stale \(type.displayName) continuation")
                 return nil
             }
-            self.continuationTokens[type] = HomeResponseParser.extractContinuationTokenFromContinuation(continuationData)
+            self.continuationTokens[type] = nextToken
             let hasMore = self.continuationTokens[type] != nil
 
             self.logger.info("\(type.displayName.capitalized) continuation loaded: \(additionalSections.count) sections, hasMore: \(hasMore)")
@@ -206,61 +197,6 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// Whether more home sections are available to load.
     var hasMoreHomeSections: Bool {
         self.hasMoreSections(for: .home)
-    }
-
-    /// Fetches signed-in, account-backed recommendations without sharing pagination state with Home.
-    func getPersonalizedRecommendations() async throws -> HomeResponse {
-        self.logger.info("Fetching personalized recommendations")
-
-        let body: [String: Any] = [
-            "browseId": PaginatedContentType.home.rawValue,
-        ]
-
-        let generation = self.continuationGeneration
-        let data = try await self.request("browse", body: body, ttl: APICache.TTL.home)
-        let response = HomeResponseParser.parse(data)
-        let token = HomeResponseParser.extractContinuationToken(from: data)
-        if generation == self.continuationGeneration {
-            self.personalizedRecommendationsContinuationToken = token
-        }
-
-        let hasMore = generation == self.continuationGeneration && token != nil
-        self.logger.info("Personalized recommendations loaded: \(response.sections.count) sections, hasMore: \(hasMore)")
-        return response
-    }
-
-    /// Fetches the next batch of signed-in recommendation sections.
-    func getPersonalizedRecommendationsContinuation() async throws -> [HomeSection]? {
-        guard let token = self.personalizedRecommendationsContinuationToken else {
-            self.logger.debug("No personalized recommendations continuation token available")
-            return nil
-        }
-
-        self.logger.info("Fetching personalized recommendations continuation")
-        let generation = self.continuationGeneration
-
-        do {
-            let continuationData = try await self.requestContinuation(token, authPolicy: .required)
-            let additionalSections = HomeResponseParser.parseContinuation(continuationData)
-            guard generation == self.continuationGeneration else {
-                self.logger.info("Discarding stale personalized recommendations continuation after session reset")
-                return nil
-            }
-            self.personalizedRecommendationsContinuationToken = HomeResponseParser.extractContinuationTokenFromContinuation(continuationData)
-            let hasMore = self.personalizedRecommendationsContinuationToken != nil
-
-            self.logger.info("Personalized recommendations continuation loaded: \(additionalSections.count) sections, hasMore: \(hasMore)")
-            return additionalSections
-        } catch {
-            self.logger.warning("Failed to fetch personalized recommendations continuation: \(error.localizedDescription)")
-            self.personalizedRecommendationsContinuationToken = nil
-            throw error
-        }
-    }
-
-    /// Whether more signed-in recommendation sections are available to load.
-    var hasMorePersonalizedRecommendationSections: Bool {
-        self.personalizedRecommendationsContinuationToken != nil
     }
 
     /// Fetches the explore page content (initial sections only for fast display).
@@ -338,11 +274,11 @@ final class YTMusicClient: YTMusicClientProtocol {
             "browseId": PaginatedContentType.history.rawValue,
         ]
 
-        let data = try await self.request("browse", body: body, ttl: nil, bypassCache: false)
+        let (response, token) = try await self.requestParsed("browse", body: body) {
+            (HomeResponseParser.parse($0), HomeResponseParser.extractContinuationToken(from: $0))
+        }
         try Task.checkCancellation()
-        let response = HomeResponseParser.parse(data)
 
-        let token = HomeResponseParser.extractContinuationToken(from: data)
         let isCurrentRequest = generation == self.continuationGeneration
             && requestGeneration == self.historyFirstPageRequestGeneration
         if isCurrentRequest {
@@ -363,8 +299,7 @@ final class YTMusicClient: YTMusicClientProtocol {
         let body: [String: Any] = [
             "browseId": PaginatedContentType.history.rawValue,
         ]
-        let data = try await self.request("browse", body: body, ttl: nil, bypassCache: true)
-        return HomeResponseParser.parse(data)
+        return try await self.requestParsed("browse", body: body) { HomeResponseParser.parse($0) }
     }
 
     /// Fetches the next batch of history sections via continuation.
@@ -382,9 +317,9 @@ final class YTMusicClient: YTMusicClientProtocol {
         let paginationEpoch = self.paginationEpochs[.history] ?? 0
 
         do {
-            let continuationData = try await self.requestContinuation(continuation, authPolicy: .required)
-            try Task.checkCancellation()
-            let additionalSections = HomeResponseParser.parseContinuation(continuationData)
+            let (additionalSections, nextToken) = try await self.requestContinuation(continuation, authPolicy: .required) {
+                (HomeResponseParser.parseContinuation($0), HomeResponseParser.extractContinuationTokenFromContinuation($0))
+            }
             try Task.checkCancellation()
             guard generation == self.continuationGeneration,
                   (self.paginationEpochs[.history] ?? 0) == paginationEpoch
@@ -392,7 +327,7 @@ final class YTMusicClient: YTMusicClientProtocol {
                 self.logger.info("Discarding stale history continuation after session reset")
                 return nil
             }
-            self.continuationTokens[.history] = HomeResponseParser.extractContinuationTokenFromContinuation(continuationData)
+            self.continuationTokens[.history] = nextToken
             let hasMore = self.continuationTokens[.history] != nil
 
             self.logger.info("History continuation loaded: \(additionalSections.count) sections, hasMore: \(hasMore)")
@@ -421,11 +356,11 @@ final class YTMusicClient: YTMusicClientProtocol {
         ]
 
         let generation = self.continuationGeneration
-        let data = try await request("browse", body: body, ttl: APICache.TTL.home)
-        let sections = PodcastParser.parseDiscovery(data)
+        let (sections, token) = try await self.requestParsed("browse", body: body, ttl: APICache.TTL.home) {
+            (PodcastParser.parseDiscovery($0), HomeResponseParser.extractContinuationToken(from: $0))
+        }
 
         // Store continuation token for progressive loading
-        let token = HomeResponseParser.extractContinuationToken(from: data)
         if generation == self.continuationGeneration {
             self.continuationTokens[.podcasts] = token
         }
@@ -446,13 +381,14 @@ final class YTMusicClient: YTMusicClientProtocol {
         let generation = self.continuationGeneration
 
         do {
-            let continuationData = try await requestContinuation(token)
-            let additionalSections = PodcastParser.parseContinuation(continuationData)
+            let (additionalSections, nextToken) = try await self.requestContinuation(token) {
+                (PodcastParser.parseContinuation($0), HomeResponseParser.extractContinuationTokenFromContinuation($0))
+            }
             guard generation == self.continuationGeneration else {
                 self.logger.info("Discarding stale podcasts continuation after session reset")
                 return nil
             }
-            self.continuationTokens[.podcasts] = HomeResponseParser.extractContinuationTokenFromContinuation(continuationData)
+            self.continuationTokens[.podcasts] = nextToken
             let hasMore = self.continuationTokens[.podcasts] != nil
 
             self.logger.info("Podcasts continuation loaded: \(additionalSections.count) sections, hasMore: \(hasMore)")
@@ -477,9 +413,9 @@ final class YTMusicClient: YTMusicClientProtocol {
             "browseId": browseId,
         ]
 
-        let data = try await request("browse", body: body, ttl: APICache.TTL.playlist)
-
-        let showDetail = PodcastParser.parseShowDetail(data, showId: browseId)
+        let showDetail = try await self.requestParsed("browse", body: body, ttl: APICache.TTL.playlist) {
+            PodcastParser.parseShowDetail($0, showId: browseId)
+        }
 
         self.logger.info("Parsed podcast show '\(showDetail.show.title)' with \(showDetail.episodes.count) episodes")
         guard self.usesGuestLibrary else { return showDetail }
@@ -495,30 +431,22 @@ final class YTMusicClient: YTMusicClientProtocol {
     func getPodcastEpisodesContinuation(token: String) async throws -> PodcastEpisodesContinuation {
         self.logger.info("Fetching more podcast episodes via continuation")
 
-        let data = try await requestContinuation(token, ttl: APICache.TTL.playlist)
-        let continuation = PodcastParser.parseEpisodesContinuation(data)
+        let continuation = try await self.requestContinuation(token, ttl: APICache.TTL.playlist) {
+            PodcastParser.parseEpisodesContinuation($0)
+        }
 
         self.logger.info("Parsed \(continuation.episodes.count) more episodes")
         return continuation
     }
 
     /// Makes a continuation request for browse endpoints.
-    private func requestContinuation(
+    private func requestContinuation<Parsed: Sendable>(
         _ token: String,
         ttl: TimeInterval? = APICache.TTL.home,
-        authPolicy: RequestAuthPolicy? = nil
-    ) async throws -> [String: Any] {
-        let body: [String: Any] = [
-            "continuation": token,
-        ]
-        return try await self.request("browse", body: body, ttl: ttl, authPolicy: authPolicy)
-    }
-
-    /// Makes a continuation request for next/queue endpoints.
-    private func requestContinuation(_ token: String, body additionalBody: [String: Any]) async throws -> [String: Any] {
-        var body = additionalBody
-        body["continuation"] = token
-        return try await self.request("next", body: body)
+        authPolicy: RequestAuthPolicy? = nil,
+        parse: @escaping @Sendable ([String: Any]) throws -> Parsed
+    ) async throws -> Parsed {
+        try await self.requestParsed("browse", body: ["continuation": token], ttl: ttl, authPolicy: authPolicy, parse: parse)
     }
 
     /// Searches for content.
@@ -529,8 +457,9 @@ final class YTMusicClient: YTMusicClientProtocol {
             "query": query,
         ]
 
-        let data = try await request("search", body: body, ttl: APICache.TTL.search)
-        let response = SearchResponseParser.parse(data)
+        let response = try await self.requestParsed("search", body: body, ttl: APICache.TTL.search) {
+            SearchResponseParser.parse($0)
+        }
         self.logger.info("Search found \(response.allItems.count) ordered results")
         return response
     }
@@ -544,8 +473,9 @@ final class YTMusicClient: YTMusicClientProtocol {
             "params": SearchFilterParams.songs,
         ]
 
-        let data = try await request("search", body: body, ttl: APICache.TTL.search)
-        let songs = SearchResponseParser.parseSongsOnly(data)
+        let songs = try await self.requestParsed("search", body: body, ttl: APICache.TTL.search) {
+            SearchResponseParser.parseSongsOnly($0)
+        }
         self.logger.info("Songs search found \(songs.count) songs")
         return songs
     }
@@ -579,8 +509,9 @@ final class YTMusicClient: YTMusicClientProtocol {
             "params": SearchFilterParams.videos,
         ]
 
-        let data = try await request("search", body: body, ttl: APICache.TTL.search)
-        let response = SearchResponseParser.parse(data)
+        let response = try await self.requestParsed("search", body: body, ttl: APICache.TTL.search) {
+            SearchResponseParser.parse($0)
+        }
 
         self.logger.info("Videos search found \(response.videos.count) videos, hasMore: \(response.hasMore)")
         return response
@@ -595,8 +526,9 @@ final class YTMusicClient: YTMusicClientProtocol {
             "params": SearchFilterParams.albums,
         ]
 
-        let data = try await request("search", body: body, ttl: APICache.TTL.search)
-        let response = SearchResponseParser.parse(data)
+        let response = try await self.requestParsed("search", body: body, ttl: APICache.TTL.search) {
+            SearchResponseParser.parse($0)
+        }
         self.logger.info("Albums search found \(response.albums.count) albums and \(response.audiobooks.count) audiobooks, hasMore: \(response.hasMore)")
         return response
     }
@@ -610,8 +542,9 @@ final class YTMusicClient: YTMusicClientProtocol {
             "params": SearchFilterParams.artists,
         ]
 
-        let data = try await request("search", body: body, ttl: APICache.TTL.search)
-        let response = SearchResponseParser.parse(data)
+        let response = try await self.requestParsed("search", body: body, ttl: APICache.TTL.search) {
+            SearchResponseParser.parse($0)
+        }
         self.logger.info("Artists search found \(response.artists.count) artists, hasMore: \(response.hasMore)")
         return response
     }
@@ -625,8 +558,9 @@ final class YTMusicClient: YTMusicClientProtocol {
             "params": SearchFilterParams.profiles,
         ]
 
-        let data = try await request("search", body: body, ttl: APICache.TTL.search)
-        let response = SearchResponseParser.parse(data)
+        let response = try await self.requestParsed("search", body: body, ttl: APICache.TTL.search) {
+            SearchResponseParser.parse($0)
+        }
 
         self.logger.info("Profiles search found \(response.profiles.count) profiles, hasMore: \(response.hasMore)")
         return response
@@ -641,8 +575,9 @@ final class YTMusicClient: YTMusicClientProtocol {
             "params": SearchFilterParams.playlists,
         ]
 
-        let data = try await request("search", body: body, ttl: APICache.TTL.search)
-        let response = SearchResponseParser.parse(data)
+        let response = try await self.requestParsed("search", body: body, ttl: APICache.TTL.search) {
+            SearchResponseParser.parse($0)
+        }
         self.logger.info("Playlists search found \(response.playlists.count) playlists, hasMore: \(response.hasMore)")
         return response
     }
@@ -656,8 +591,9 @@ final class YTMusicClient: YTMusicClientProtocol {
             "params": SearchFilterParams.featuredPlaylists,
         ]
 
-        let data = try await request("search", body: body, ttl: APICache.TTL.search)
-        let response = SearchResponseParser.parse(data)
+        let response = try await self.requestParsed("search", body: body, ttl: APICache.TTL.search) {
+            SearchResponseParser.parse($0)
+        }
         self.logger.info("Featured playlists search found \(response.playlists.count) playlists, hasMore: \(response.hasMore)")
         return response
     }
@@ -671,8 +607,9 @@ final class YTMusicClient: YTMusicClientProtocol {
             "params": SearchFilterParams.communityPlaylists,
         ]
 
-        let data = try await request("search", body: body, ttl: APICache.TTL.search)
-        let response = SearchResponseParser.parse(data)
+        let response = try await self.requestParsed("search", body: body, ttl: APICache.TTL.search) {
+            SearchResponseParser.parse($0)
+        }
         self.logger.info("Community playlists search found \(response.playlists.count) playlists, hasMore: \(response.hasMore)")
         return response
     }
@@ -686,8 +623,9 @@ final class YTMusicClient: YTMusicClientProtocol {
             "params": SearchFilterParams.podcasts,
         ]
 
-        let data = try await request("search", body: body, ttl: APICache.TTL.search)
-        let response = SearchResponseParser.parse(data)
+        let response = try await self.requestParsed("search", body: body, ttl: APICache.TTL.search) {
+            SearchResponseParser.parse($0)
+        }
         self.logger.info("Podcasts search found \(response.podcastShows.count) shows, hasMore: \(response.hasMore)")
         return response
     }
@@ -701,8 +639,9 @@ final class YTMusicClient: YTMusicClientProtocol {
             "params": SearchFilterParams.songs,
         ]
 
-        let data = try await request("search", body: body, ttl: APICache.TTL.search)
-        let response = SearchResponseParser.parse(data)
+        let response = try await self.requestParsed("search", body: body, ttl: APICache.TTL.search) {
+            SearchResponseParser.parse($0)
+        }
         self.logger.info("Songs search found \(response.songs.count) songs, hasMore: \(response.hasMore)")
         return response
     }
@@ -716,8 +655,9 @@ final class YTMusicClient: YTMusicClientProtocol {
             "params": SearchFilterParams.episodes,
         ]
 
-        let data = try await request("search", body: body, ttl: APICache.TTL.search)
-        let response = SearchResponseParser.parse(data)
+        let response = try await self.requestParsed("search", body: body, ttl: APICache.TTL.search) {
+            SearchResponseParser.parse($0)
+        }
 
         self.logger.info("Episodes search found \(response.podcastEpisodes.count) episodes, hasMore: \(response.hasMore)")
         return response
@@ -731,13 +671,13 @@ final class YTMusicClient: YTMusicClientProtocol {
         let body: [String: Any] = [
             "continuation": token,
         ]
-        let continuationData = try await request("search", body: body, ttl: APICache.TTL.search)
+        let response = try await self.requestParsed("search", body: body, ttl: APICache.TTL.search) {
+            SearchResponseParser.parseContinuation($0)
+        }
         guard generation == self.continuationGeneration else {
             self.logger.info("Discarding stale search continuation after session reset")
             throw CancellationError()
         }
-        let response = SearchResponseParser.parseContinuation(continuationData)
-
         self.logger.info("Search continuation loaded: \(response.allItems.count) items, hasMore: \(response.hasMore)")
         return response
     }
@@ -749,7 +689,6 @@ final class YTMusicClient: YTMusicClientProtocol {
         self.cache.invalidateAll()
         self.continuationTokens.removeAll()
         self.paginationEpochs.removeAll()
-        self.personalizedRecommendationsContinuationToken = nil
         self.likedSongsContinuationToken = nil
     }
 
@@ -772,48 +711,34 @@ final class YTMusicClient: YTMusicClientProtocol {
         return suggestions
     }
 
-    /// Fetches the user's library playlists.
-    func getLibraryPlaylists() async throws -> [Playlist] {
-        if self.usesGuestLibrary {
-            return self.guestLibraryPlaylists()
-        }
-        self.logger.info("Fetching library playlists")
-
-        let body: [String: Any] = [
-            "browseId": "FEmusic_liked_playlists",
-        ]
-
-        let data = try await request("browse", body: body, ttl: APICache.TTL.library)
-        let playlists = PlaylistParser.parseLibraryPlaylists(data)
-        self.logger.info("Parsed \(playlists.count) library playlists")
-        return playlists
-    }
-
     /// Fetches the user's library content including playlists, artists, and podcast shows.
-    func getLibraryContent() async throws -> PlaylistParser.LibraryContent {
+    func getLibraryContent() async throws -> LibraryContentParser.LibraryContent {
         if self.usesGuestLibrary {
             return self.guestLibraryContent()
         }
         self.logger.info("Fetching library content")
         let accountScope = self.cacheScope(authenticated: true)
 
-        let landingData = try await self.request(
+        let landingContent = try await self.requestParsed(
             "browse",
             body: ["browseId": "FEmusic_library_landing"],
             ttl: APICache.TTL.library
-        )
+        ) {
+            LibraryContentParser.parseLibraryContent($0)
+        }
 
-        let landingContent = PlaylistParser.parseLibraryContent(landingData)
-        let playlists = try await self.fetchLibraryPlaylists(fallback: landingContent.playlists)
-        let (albums, albumsSource) = try await self.fetchLibraryAlbums(fallback: landingContent.albums)
-        let (artists, artistsSource) = try await self.fetchLibraryArtists(fallback: landingContent.artists)
-        let uploadedSongsPlaylist = try await self.fetchUploadedSongsPlaylist()
-        let content = PlaylistParser.LibraryContent(
-            playlists: playlists,
+        async let playlistsLoad = self.fetchLibraryPlaylists(fallback: landingContent.playlists)
+        async let albumsLoad = self.fetchLibraryAlbums(fallback: landingContent.albums)
+        async let artistsLoad = self.fetchLibraryArtists(fallback: landingContent.artists)
+        async let uploadedSongsLoad = self.fetchUploadedSongsPlaylist()
+        let (albums, albumsSource) = try await albumsLoad
+        let (artists, artistsSource) = await artistsLoad
+        let content = await LibraryContentParser.LibraryContent(
+            playlists: playlistsLoad,
             albums: albums,
             artists: artists,
             podcastShows: landingContent.podcastShows,
-            uploadedSongsPlaylist: uploadedSongsPlaylist,
+            uploadedSongsPlaylist: uploadedSongsLoad,
             albumsSource: albumsSource,
             artistsSource: artistsSource,
             accountScope: accountScope
@@ -827,14 +752,15 @@ final class YTMusicClient: YTMusicClientProtocol {
     }
 
     /// Fetches library playlists from the dedicated browse endpoint with graceful fallback to the library landing preview.
-    private func fetchLibraryPlaylists(fallback fallbackPlaylists: [Playlist]) async throws -> [Playlist] {
+    private func fetchLibraryPlaylists(fallback fallbackPlaylists: [Playlist]) async -> [Playlist] {
         do {
-            let playlistsData = try await self.request(
+            let dedicatedPlaylists = try await self.requestParsed(
                 "browse",
                 body: ["browseId": "FEmusic_liked_playlists"],
                 ttl: APICache.TTL.library
-            )
-            let dedicatedPlaylists = PlaylistParser.parseLibraryPlaylists(playlistsData)
+            ) {
+                LibraryContentParser.parseLibraryPlaylists($0)
+            }
 
             if dedicatedPlaylists.isEmpty {
                 if !fallbackPlaylists.isEmpty {
@@ -843,7 +769,7 @@ final class YTMusicClient: YTMusicClientProtocol {
                 return fallbackPlaylists
             }
 
-            return PlaylistParser.mergedLibraryPlaylists(
+            return LibraryContentParser.mergedLibraryPlaylists(
                 dedicated: dedicatedPlaylists,
                 fallback: fallbackPlaylists
             )
@@ -856,14 +782,15 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// Fetches saved albums from the dedicated browse endpoint with graceful fallback to the Library landing preview.
     private func fetchLibraryAlbums(
         fallback fallbackAlbums: [Album]
-    ) async throws -> ([Album], PlaylistParser.LibraryAlbumsSource) {
+    ) async throws -> ([Album], LibraryContentParser.LibraryAlbumsSource) {
         do {
-            let albumsData = try await self.request(
+            let firstPage = try await self.requestParsed(
                 "browse",
                 body: ["browseId": "FEmusic_liked_albums"],
                 ttl: APICache.TTL.library
-            )
-            let firstPage = PlaylistParser.parseLibraryAlbumsPage(albumsData)
+            ) {
+                LibraryContentParser.parseLibraryAlbumsPage($0)
+            }
             if !firstPage.isRecognized,
                firstPage.albums.isEmpty,
                firstPage.nextPages.isEmpty
@@ -886,17 +813,18 @@ final class YTMusicClient: YTMusicClientProtocol {
                 }
 
                 do {
-                    let continuationData = try await self.requestContinuation(
+                    let page = try await self.requestContinuation(
                         cursor,
                         ttl: APICache.TTL.library,
                         authPolicy: .required
-                    )
-                    let page = PlaylistParser.parseLibraryAlbumsContinuation(continuationData)
+                    ) {
+                        LibraryContentParser.parseLibraryAlbumsContinuation($0)
+                    }
                     if !page.isRecognized {
                         completedPagination = false
                         self.logger.warning("Saved albums continuation was only partially recognized, keeping partial results")
                     }
-                    dedicatedAlbums = PlaylistParser.mergedLibraryAlbums(
+                    dedicatedAlbums = LibraryContentParser.mergedLibraryAlbums(
                         dedicated: dedicatedAlbums,
                         fallback: page.albums
                     )
@@ -923,7 +851,7 @@ final class YTMusicClient: YTMusicClientProtocol {
             }
 
             return (
-                PlaylistParser.mergedLibraryAlbums(
+                LibraryContentParser.mergedLibraryAlbums(
                     dedicated: dedicatedAlbums,
                     fallback: fallbackAlbums
                 ),
@@ -940,17 +868,18 @@ final class YTMusicClient: YTMusicClientProtocol {
     /// Fetches followed artists with graceful fallback to the library landing preview.
     private func fetchLibraryArtists(
         fallback fallbackArtists: [Artist]
-    ) async throws -> ([Artist], PlaylistParser.LibraryArtistsSource) {
+    ) async -> ([Artist], LibraryContentParser.LibraryArtistsSource) {
         do {
-            let artistsData = try await self.request(
+            let artists = try await self.requestParsed(
                 "browse",
                 body: [
                     "browseId": "FEmusic_library_corpus_artists",
                     "params": "ggMCCAU=",
                 ],
                 ttl: APICache.TTL.library
-            )
-            let artists = PlaylistParser.parseLibraryArtists(artistsData)
+            ) {
+                LibraryContentParser.parseLibraryArtists($0)
+            }
 
             if !artists.isEmpty {
                 return (artists, .dedicated)
@@ -965,14 +894,15 @@ final class YTMusicClient: YTMusicClientProtocol {
     }
 
     /// Fetches the uploaded songs surface as a virtual playlist tile when the account has uploads.
-    private func fetchUploadedSongsPlaylist() async throws -> Playlist? {
+    private func fetchUploadedSongsPlaylist() async -> Playlist? {
         do {
-            let uploadedTracksData = try await self.request(
+            return try await self.requestParsed(
                 "browse",
                 body: ["browseId": Playlist.uploadedSongsBrowseID],
                 ttl: APICache.TTL.library
-            )
-            return PlaylistParser.parseUploadedSongsPlaylist(uploadedTracksData)
+            ) {
+                LibraryContentParser.parseUploadedSongsPlaylist($0)
+            }
         } catch {
             self.logger.warning("Uploaded songs endpoint failed, hiding uploads tile: \(error.localizedDescription)")
             return nil
@@ -983,12 +913,6 @@ final class YTMusicClient: YTMusicClientProtocol {
 
     /// Continuation token for liked songs pagination.
     private var likedSongsContinuationToken: String?
-
-    /// Whether more liked songs are available to load.
-    var hasMoreLikedSongs: Bool {
-        guard !self.usesGuestLibrary else { return false }
-        return self.likedSongsContinuationToken != nil
-    }
 
     /// Fetches the user's liked songs with pagination support.
     /// Uses VLLM (Liked Music playlist) which returns all songs with proper pagination,
@@ -1004,10 +928,10 @@ final class YTMusicClient: YTMusicClientProtocol {
         ]
 
         let generation = self.continuationGeneration
-        let data = try await request("browse", body: body, ttl: APICache.TTL.library)
-
         // Use playlist parser since VLLM returns playlist format
-        let playlistResponse = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: LikedMusicPlaylist.id)
+        let playlistResponse = try await self.requestParsed("browse", body: body, ttl: APICache.TTL.library) {
+            PlaylistParser.parsePlaylistWithContinuation($0, playlistId: LikedMusicPlaylist.id)
+        }
 
         // Store continuation token for pagination
         if generation == self.continuationGeneration {
@@ -1040,9 +964,10 @@ final class YTMusicClient: YTMusicClientProtocol {
         let generation = self.continuationGeneration
 
         do {
-            let continuationData = try await requestContinuation(token, authPolicy: .required)
             // Use playlist continuation parser since VLLM returns playlist format
-            let playlistResponse = PlaylistParser.parsePlaylistContinuation(continuationData)
+            let playlistResponse = try await self.requestContinuation(token, authPolicy: .required) {
+                PlaylistParser.parsePlaylistContinuation($0)
+            }
             guard generation == self.continuationGeneration else {
                 self.logger.info("Discarding stale liked songs continuation after session reset")
                 return nil
@@ -1095,9 +1020,9 @@ final class YTMusicClient: YTMusicClientProtocol {
             "browseId": Self.playlistBrowseId(for: id),
         ]
 
-        let data = try await request("browse", body: body, ttl: APICache.TTL.playlist)
-
-        let response = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: id)
+        let response = try await self.requestParsed("browse", body: body, ttl: APICache.TTL.playlist) {
+            PlaylistParser.parsePlaylistWithContinuation($0, playlistId: id)
+        }
 
         let hasMore = response.hasMore
 
@@ -1129,9 +1054,9 @@ final class YTMusicClient: YTMusicClientProtocol {
         ]
 
         // No caching for queue endpoint - we want fresh results each time
-        let data = try await request("music/get_queue", body: body, ttl: nil)
-
-        let tracks = PlaylistParser.parseQueueTracks(data)
+        let tracks = try await self.requestParsed("music/get_queue", body: body) {
+            PlaylistParser.parseQueueTracks($0)
+        }
         self.logger.info("Fetched \(tracks.count) tracks from queue endpoint")
 
         return tracks
@@ -1143,8 +1068,9 @@ final class YTMusicClient: YTMusicClientProtocol {
 
         do {
             let authPolicy: RequestAuthPolicy? = requiresAuth ? .required : nil
-            let continuationData = try await requestContinuation(token, authPolicy: authPolicy)
-            let response = PlaylistParser.parsePlaylistContinuation(continuationData)
+            let response = try await self.requestContinuation(token, authPolicy: authPolicy) {
+                PlaylistParser.parsePlaylistContinuation($0)
+            }
             let hasMore = response.hasMore
 
             self.logger.info("Playlist continuation loaded: \(response.tracks.count) tracks, hasMore: \(hasMore)")
@@ -1163,37 +1089,20 @@ final class YTMusicClient: YTMusicClientProtocol {
             "browseId": id,
         ]
 
-        let data = try await request("browse", body: body, ttl: APICache.TTL.artist)
-
-        let topKeys = Array(data.keys)
-        self.logger.debug("Artist response top-level keys: \(topKeys)")
-
-        var detail = ArtistParser.parseArtistDetail(data, artistId: id)
+        var detail = try await self.requestParsed("browse", body: body, ttl: APICache.TTL.artist) {
+            ArtistParser.parseArtistDetail($0, artistId: id)
+        }
 
         // Artist page top songs don't include duration — fetch via queue endpoint (best-effort)
         let songsNeedingDuration = detail.songs.filter { $0.duration == nil }
         if !songsNeedingDuration.isEmpty {
             do {
                 let durations = try await self.fetchSongDurations(videoIds: songsNeedingDuration.map(\.videoId))
-                let enrichedSongs = detail.songs.map { song -> Song in
-                    if song.duration == nil, let duration = durations[song.videoId] {
-                        return Song(
-                            id: song.id,
-                            title: song.title,
-                            artists: song.artists,
-                            album: song.album,
-                            duration: duration,
-                            thumbnailURL: song.thumbnailURL,
-                            videoId: song.videoId,
-                            hasVideo: song.hasVideo,
-                            musicVideoType: song.musicVideoType,
-                            likeStatus: song.likeStatus,
-                            isInLibrary: song.isInLibrary,
-                            feedbackTokens: song.feedbackTokens,
-                            audioTrackVideoId: song.audioTrackVideoId
-                        )
-                    }
-                    return song
+                let enrichedSongs = detail.songs.map { song in
+                    guard song.duration == nil, let duration = durations[song.videoId] else { return song }
+                    var enriched = song
+                    enriched.duration = duration
+                    return enriched
                 }
                 detail = ArtistDetail(
                     artist: detail.artist,
@@ -1312,9 +1221,9 @@ final class YTMusicClient: YTMusicClientProtocol {
             body["params"] = params
         }
 
-        let data = try await request("browse", body: body, ttl: APICache.TTL.artist)
-
-        let songs = ArtistParser.parseArtistSongs(data)
+        let songs = try await self.requestParsed("browse", body: body, ttl: APICache.TTL.artist) {
+            ArtistParser.parseArtistSongs($0)
+        }
         self.logger.info("Parsed \(songs.count) artist songs")
         return songs
     }
@@ -1330,8 +1239,9 @@ final class YTMusicClient: YTMusicClientProtocol {
             body["params"] = params
         }
 
-        let data = try await request("browse", body: body, ttl: APICache.TTL.artist)
-        let albums = ArtistParser.parseArtistDiscography(data)
+        let albums = try await self.requestParsed("browse", body: body, ttl: APICache.TTL.artist) {
+            ArtistParser.parseArtistDiscography($0)
+        }
         self.logger.info("Parsed \(albums.count) discography albums")
         return albums
     }
@@ -1350,8 +1260,9 @@ final class YTMusicClient: YTMusicClientProtocol {
             body["params"] = params
         }
 
-        let data = try await request("browse", body: body, ttl: APICache.TTL.artist)
-        let episodes = ArtistParser.parseArtistEpisodesGrid(data)
+        let episodes = try await self.requestParsed("browse", body: body, ttl: APICache.TTL.artist) {
+            ArtistParser.parseArtistEpisodesGrid($0)
+        }
         self.logger.info("Parsed \(episodes.count) episodes")
         return episodes
     }
@@ -1372,7 +1283,7 @@ final class YTMusicClient: YTMusicClientProtocol {
             "tunerSettingValue": "AUTOMIX_SETTING_NORMAL",
         ]
 
-        let nextData = try await request("next", body: nextBody)
+        let nextData = try await request("next", body: nextBody, ttl: APICache.TTL.songMetadata)
 
         guard let lyricsBrowseId = LyricsParser.extractLyricsBrowseId(from: nextData) else {
             self.logger.info("No lyrics available for: \(videoId)")
@@ -1402,7 +1313,7 @@ final class YTMusicClient: YTMusicClientProtocol {
             "tunerSettingValue": "AUTOMIX_SETTING_NORMAL",
         ]
 
-        let nextData = try await request("next", body: nextBody)
+        let nextData = try await request("next", body: nextBody, ttl: APICache.TTL.songMetadata)
 
         // Try to extract timed lyrics first
         if let synced = LyricsParser.extractTimedLyrics(from: nextData) {
@@ -1445,8 +1356,7 @@ final class YTMusicClient: YTMusicClientProtocol {
             "tunerSettingValue": "AUTOMIX_SETTING_NORMAL",
         ]
 
-        let data = try await request("next", body: body)
-        let result = RadioQueueParser.parse(from: data)
+        let result = try await self.requestParsed("next", body: body) { RadioQueueParser.parse(from: $0) }
         self.logger.info("Fetched radio queue with \(result.songs.count) songs")
         return self.guestRemovingDisliked(result.songs, keeping: videoId)
     }
@@ -1472,8 +1382,7 @@ final class YTMusicClient: YTMusicClientProtocol {
             body["videoId"] = videoId
         }
 
-        let data = try await request("next", body: body)
-        let result = RadioQueueParser.parse(from: data)
+        let result = try await self.requestParsed("next", body: body) { RadioQueueParser.parse(from: $0) }
         self.logger.info("Fetched mix queue with \(result.songs.count) songs, hasContinuation: \(result.continuationToken != nil)")
         return try await self.guestSkippingDislikedPages(result, keeping: startVideoId)
     }
@@ -1492,10 +1401,10 @@ final class YTMusicClient: YTMusicClientProtocol {
         let body: [String: Any] = [
             "enablePersistentPlaylistPanel": true,
             "isAudioOnly": true,
+            "continuation": continuationToken,
         ]
 
-        let data = try await requestContinuation(continuationToken, body: body)
-        return RadioQueueParser.parseContinuation(from: data)
+        return try await self.requestParsed("next", body: body) { RadioQueueParser.parseContinuation(from: $0) }
     }
 
     /// A mix page without the songs the Guest disliked. When that empties the
@@ -1561,8 +1470,9 @@ final class YTMusicClient: YTMusicClientProtocol {
             body["params"] = params
         }
 
-        let data = try await request("browse", body: body, ttl: APICache.TTL.home)
-        let response = HomeResponseParser.parse(data)
+        let response = try await self.requestParsed("browse", body: body, ttl: APICache.TTL.home) {
+            HomeResponseParser.parse($0)
+        }
         self.logger.info("Mood category loaded: \(response.sections.count) sections")
         return response
     }
@@ -1734,8 +1644,8 @@ final class YTMusicClient: YTMusicClientProtocol {
         )
     }
 
-    /// Creates a playlist, calling `willSend` once the API key and headers
-    /// are ready, right before the request goes out. An error before that
+    /// Creates a playlist, calling `willSend` once the headers are ready,
+    /// right before the request goes out. An error before that
     /// means YouTube never got it.
     func createPlaylist(
         title: String,
@@ -1794,7 +1704,8 @@ final class YTMusicClient: YTMusicClientProtocol {
             ]],
         ]
 
-        _ = try await self.request("browse/edit_playlist", body: body)
+        // Sent once: a retry after a lost response could add the song twice.
+        _ = try await self.request("browse/edit_playlist", body: body, retryPolicy: .once)
         self.logger.info("Successfully added song \(videoId) to playlist \(playlistId)")
 
         self.cache.invalidateMutationCaches()
@@ -2188,7 +2099,6 @@ final class YTMusicClient: YTMusicClientProtocol {
         _ endpoint: String,
         body: [String: Any],
         ttl: TimeInterval? = nil,
-        bypassCache: Bool = false,
         authPolicy explicitAuthPolicy: RequestAuthPolicy? = nil,
         allowGuestAuthentication: Bool = false,
         retryPolicy: RetryPolicy = .default,
@@ -2225,7 +2135,7 @@ final class YTMusicClient: YTMusicClientProtocol {
         }
 
         // Check cache first.
-        if ttl != nil, !bypassCache, let cacheKey, let cached = self.cache.get(key: cacheKey) {
+        if ttl != nil, let cacheKey, let cached = self.cache.get(key: cacheKey) {
             self.logger.debug("Cache hit for \(endpoint)")
             return cached
         }
@@ -2238,12 +2148,13 @@ final class YTMusicClient: YTMusicClientProtocol {
 
         // Execute with retry policy.
         let json = try await retryPolicy.execute { [self] in
-            try await self.performRequest(
+            let data = try await self.performRequest(
                 endpoint,
                 fullBody: fullBody,
                 requestAuth: requestAuth,
                 willSend: willSend
             )
+            return try Self.deserialize(data)
         }
 
         // Cache only if no account/guest transition happened while the
@@ -2262,32 +2173,98 @@ final class YTMusicClient: YTMusicClientProtocol {
         return json
     }
 
-    /// Performs the actual network request.
+    /// Like `request()`, but deserializes and parses the response off the main
+    /// actor, and caches its bytes instead of the JSON tree. For the calls
+    /// behind opening and scrolling pages: their responses run from hundreds of
+    /// kilobytes to megabytes, and walking one on the main actor drops frames.
+    private func requestParsed<Parsed: Sendable>(
+        _ endpoint: String,
+        body: [String: Any],
+        ttl: TimeInterval? = nil,
+        bypassCache: Bool = false,
+        authPolicy explicitAuthPolicy: RequestAuthPolicy? = nil,
+        parse: @escaping @Sendable ([String: Any]) throws -> Parsed
+    ) async throws -> Parsed {
+        // Captured before any await, for the reason given in `request()`.
+        let cacheGeneration = self.cache.generation
+        let cacheWriteTicket = ttl.flatMap { _ in
+            self.cache.prepareWrite(cacheGeneration: cacheGeneration)
+        }
+        defer {
+            if let cacheWriteTicket {
+                self.cache.finishWrite(cacheWriteTicket)
+            }
+        }
+        let requestAuth = try await self.buildRequestHeaders(
+            authPolicy: explicitAuthPolicy ?? self.authPolicy(forEndpoint: endpoint, body: body),
+            allowGuestAuthentication: false
+        )
+
+        var fullBody = body
+        fullBody["context"] = self.buildContext(authenticated: requestAuth.authenticated)
+
+        // The endpoint stays in front: mutations invalidate by that prefix.
+        let cacheKey = ttl.flatMap { _ in
+            APICache.stableCacheKey(
+                endpoint: endpoint + ":data",
+                body: fullBody,
+                brandId: self.cacheScope(authenticated: requestAuth.authenticated)
+            )
+        }
+        if !bypassCache, let cacheKey, let cached = self.cache.getData(key: cacheKey) {
+            self.logger.debug("Cache hit (data) for \(endpoint)")
+            let parsed = try await Self.parseOffMain(cached, parse: parse)
+            try self.validateAuthIdentity(requestAuth)
+            return parsed
+        }
+
+        let cacheWrite: APICache.WriteReservation? = if let cacheKey, let cacheWriteTicket {
+            self.cache.beginWrite(for: cacheKey, ticket: cacheWriteTicket)
+        } else {
+            nil
+        }
+
+        // Parsing throws on a response that isn't JSON, so such bytes are never cached.
+        let (data, parsed) = try await RetryPolicy.default.execute { [self] in
+            let data = try await self.performRequest(endpoint, fullBody: fullBody, requestAuth: requestAuth)
+            return try await (data, Self.parseOffMain(data, parse: parse))
+        }
+        try self.validateAuthIdentity(requestAuth)
+
+        if let ttl, let cacheKey, let cacheWrite {
+            self.cache.setDataIfCurrent(key: cacheKey, data: data, ttl: ttl, reservation: cacheWrite)
+        }
+        return parsed
+    }
+
+    private static func parseOffMain<Parsed: Sendable>(
+        _ data: Data,
+        parse: @escaping @Sendable ([String: Any]) throws -> Parsed
+    ) async throws -> Parsed {
+        try await Task.detached(priority: .userInitiated) {
+            try parse(Self.deserialize(data))
+        }.value
+    }
+
+    // swiftformat:disable:next modifierOrder
+    nonisolated private static func deserialize(_ data: Data) throws -> [String: Any] {
+        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw YTMusicError.parseError(message: "Response is not a JSON object")
+        }
+        return YouTubeLacinkaRewriter.rewriteIfActive(json)
+    }
+
+    /// Performs the actual network request and returns the response's bytes.
     private func performRequest(
         _ endpoint: String,
         fullBody: [String: Any],
         requestAuth: RequestAuthHeaders,
         willSend: (@MainActor () -> Void)? = nil
-    ) async throws -> [String: Any] {
+    ) async throws -> Data {
         let authenticated = requestAuth.authenticated
-        let authIdentityGeneration = requestAuth.authIdentityGeneration
-        let allowGuestAuthentication = requestAuth.allowsGuestAuthentication
-        try self.validateAuthIdentity(
-            authenticated: authenticated,
-            generation: authIdentityGeneration,
-            allowGuestAuthentication: allowGuestAuthentication
-        )
-        let apiKey = try await self.resolveAPIKey()
-        try self.validateAuthIdentity(
-            authenticated: authenticated,
-            generation: authIdentityGeneration,
-            allowGuestAuthentication: allowGuestAuthentication
-        )
+        try self.validateAuthIdentity(requestAuth)
         var components = URLComponents(string: "\(Self.baseURL)/\(endpoint)")
-        components?.queryItems = [
-            URLQueryItem(name: "key", value: apiKey),
-            URLQueryItem(name: "prettyPrint", value: "false"),
-        ]
+        components?.queryItems = [URLQueryItem(name: "prettyPrint", value: "false")]
         guard let url = components?.url else {
             throw YTMusicError.unknown(message: "Invalid API URL for endpoint: \(endpoint)")
         }
@@ -2317,27 +2294,16 @@ final class YTMusicClient: YTMusicClientProtocol {
         willSend?()
         // Perform network I/O off the main thread
         let result = try await Self.performNetworkRequest(request: request, session: self.session)
-        try self.validateAuthIdentity(
-            authenticated: authenticated,
-            generation: authIdentityGeneration,
-            allowGuestAuthentication: allowGuestAuthentication
-        )
+        try self.validateAuthIdentity(requestAuth)
 
         // Handle errors back on main actor
         switch result {
         case let .success(data):
-            // Parse JSON synchronously - JSONSerialization is highly optimized
-            // and typically completes in <5ms even for large responses.
-            // The actual response parsing (in Parsers/) is more expensive
-            // but must happen on MainActor anyway for @Observable updates.
-            guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                throw YTMusicError.parseError(message: "Response is not a JSON object")
-            }
-            return YouTubeLacinkaRewriter.rewriteIfActive(json)
+            return data
         case let .authError(statusCode):
             self.logger.error("Auth error: HTTP \(statusCode)")
             if authenticated {
-                if let authIdentityGeneration {
+                if let authIdentityGeneration = requestAuth.authIdentityGeneration {
                     self.authService.sessionExpired(ifIdentityGenerationMatches: authIdentityGeneration)
                 }
                 throw YTMusicError.authExpired
@@ -2364,6 +2330,14 @@ final class YTMusicClient: YTMusicClientProtocol {
                 && self.authService.isGuestModeEnabled)
     }
 
+    private func validateAuthIdentity(_ requestAuth: RequestAuthHeaders) throws {
+        try self.validateAuthIdentity(
+            authenticated: requestAuth.authenticated,
+            generation: requestAuth.authIdentityGeneration,
+            allowGuestAuthentication: requestAuth.allowsGuestAuthentication
+        )
+    }
+
     private func validateAuthIdentity(
         authenticated: Bool,
         generation: UInt64?,
@@ -2376,11 +2350,6 @@ final class YTMusicClient: YTMusicClientProtocol {
         else {
             throw CancellationError()
         }
-    }
-
-    /// Resolves the current YouTube Music web client API key without storing a concrete key in source.
-    private func resolveAPIKey() async throws -> String {
-        try await self.apiKeyResolver.resolve()
     }
 
     // MARK: - Nonisolated Network Helper
@@ -2422,112 +2391,5 @@ final class YTMusicClient: YTMusicClientProtocol {
         } catch {
             return .networkError(error)
         }
-    }
-}
-
-// MARK: - YTMusicAPIKeyResolver
-
-/// Resolves the YouTube Music web client's current Innertube API key without storing it in source.
-@MainActor
-final class YTMusicAPIKeyResolver {
-    nonisolated static let environmentVariable = "SPECTO_YTMUSIC_API_KEY"
-    nonisolated static let defaultWebClientURL = URL(string: "https://music.youtube.com")!
-
-    private let session: URLSession
-    private let environment: @Sendable (String) -> String?
-    private let webClientURL: URL
-    private var cachedAPIKey: String?
-    private var inFlightResolve: Task<String, any Error>?
-
-    init(
-        session: URLSession = .shared,
-        webClientURL: URL = defaultWebClientURL,
-        environment: @escaping @Sendable (String) -> String? = { ProcessInfo.processInfo.environment[$0] }
-    ) {
-        self.session = session
-        self.webClientURL = webClientURL
-        self.environment = environment
-    }
-
-    func resolve() async throws -> String {
-        if let cachedAPIKey {
-            return cachedAPIKey
-        }
-
-        if let override = self.environment(Self.environmentVariable),
-           !override.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        {
-            let trimmed = override.trimmingCharacters(in: .whitespacesAndNewlines)
-            self.cachedAPIKey = trimmed
-            return trimmed
-        }
-
-        if let inFlightResolve {
-            return try await inFlightResolve.value
-        }
-
-        let task = Task { [session, webClientURL] in
-            try await Self.fetchAPIKey(session: session, webClientURL: webClientURL)
-        }
-        self.inFlightResolve = task
-
-        do {
-            let apiKey = try await task.value
-            self.cachedAPIKey = apiKey
-            self.inFlightResolve = nil
-            return apiKey
-        } catch {
-            self.inFlightResolve = nil
-            throw error
-        }
-    }
-
-    private static func fetchAPIKey(session: URLSession, webClientURL: URL) async throws -> String {
-        do {
-            var request = URLRequest(url: webClientURL)
-            request.setValue(APISessionConfiguration.userAgent, forHTTPHeaderField: "User-Agent")
-            // The Innertube API key is public and needs no authentication. Do NOT send the user's
-            // cookie jar for this fetch: a stale/partial consent cookie lands the request on the EU
-            // consent interstitial (consent.youtube.com), whose HTML has no key, breaking every API
-            // call with "Data Error". A cookieless request with a pre-accepted SOCS consent cookie
-            // bypasses the consent wall and returns the real web client page.
-            request.httpShouldHandleCookies = false
-            request.setValue("SOCS=CAI", forHTTPHeaderField: "Cookie")
-            let (data, response) = try await session.data(for: request)
-            if let httpResponse = response as? HTTPURLResponse,
-               !(200 ... 399).contains(httpResponse.statusCode)
-            {
-                throw YTMusicError.apiError(
-                    message: "Could not load YouTube Music web client configuration",
-                    code: httpResponse.statusCode
-                )
-            }
-
-            guard let html = String(data: data, encoding: .utf8),
-                  let apiKey = Self.extractInnertubeAPIKey(from: html)
-            else {
-                throw YTMusicError.parseError(message: "Could not resolve YouTube Music API configuration")
-            }
-
-            return apiKey
-        } catch let error as YTMusicError {
-            throw error
-        } catch {
-            throw YTMusicError.networkError(underlying: error)
-        }
-    }
-
-    static func extractInnertubeAPIKey(from html: String) -> String? {
-        let pattern = #""INNERTUBE_API_KEY"\s*:\s*"([^"]+)""#
-        guard let regex = try? NSRegularExpression(pattern: pattern),
-              let match = regex.firstMatch(
-                  in: html,
-                  range: NSRange(html.startIndex ..< html.endIndex, in: html)
-              ),
-              let range = Range(match.range(at: 1), in: html)
-        else {
-            return nil
-        }
-        return String(html[range])
     }
 }

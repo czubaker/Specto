@@ -16,15 +16,6 @@ protocol YTMusicClientProtocol: Sendable {
     /// Whether more home sections are available to load.
     var hasMoreHomeSections: Bool { get }
 
-    /// Fetches signed-in, account-backed recommendations from the YouTube Music home feed.
-    func getPersonalizedRecommendations() async throws -> HomeResponse
-
-    /// Fetches the next batch of signed-in recommendation sections.
-    func getPersonalizedRecommendationsContinuation() async throws -> [HomeSection]?
-
-    /// Whether more signed-in recommendation sections are available to load.
-    var hasMorePersonalizedRecommendationSections: Bool { get }
-
     /// Fetches the explore page content (initial sections only for fast display).
     func getExplore() async throws -> HomeResponse
 
@@ -133,11 +124,8 @@ protocol YTMusicClientProtocol: Sendable {
     /// Fetches search suggestions for autocomplete.
     func getSearchSuggestions(query: String) async throws -> [SearchSuggestion]
 
-    /// Fetches the user's library playlists.
-    func getLibraryPlaylists() async throws -> [Playlist]
-
     /// Fetches the user's library content including playlists and podcast shows.
-    func getLibraryContent() async throws -> PlaylistParser.LibraryContent
+    func getLibraryContent() async throws -> LibraryContentParser.LibraryContent
 
     /// Fetches the user's liked songs with pagination support.
     func getLikedSongs() async throws -> LikedSongsResponse
@@ -145,9 +133,6 @@ protocol YTMusicClientProtocol: Sendable {
     /// Fetches the next batch of liked songs via continuation.
     /// Returns nil if no more songs are available.
     func getLikedSongsContinuation() async throws -> LikedSongsResponse?
-
-    /// Whether more liked songs are available to load.
-    var hasMoreLikedSongs: Bool { get }
 
     /// Fetches playlist details including tracks with pagination support.
     func getPlaylist(id: String) async throws -> PlaylistTracksResponse

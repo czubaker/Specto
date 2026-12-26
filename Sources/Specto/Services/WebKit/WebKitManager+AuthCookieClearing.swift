@@ -15,13 +15,6 @@ struct AuthCookieOperationFence {
     }
 }
 
-// MARK: - LiveAuthCookieClearResult
-
-struct LiveAuthCookieClearResult: Equatable {
-    let didClear: Bool
-    let usedCookieStoreFallback: Bool
-}
-
 // MARK: - LiveAuthCookieStoreClearer
 
 @MainActor
@@ -29,17 +22,15 @@ enum LiveAuthCookieStoreClearer {
     struct Operations {
         let readCookies: @MainActor () async -> [HTTPCookie]
         let deleteCookie: @MainActor (HTTPCookie) async -> Void
-        let removeAllCookies: @MainActor () async -> Void
     }
 
-    /// Deletes login-session cookies, escalating to a store-wide cookie removal
-    /// only when `allowsCookieStoreFallback` is set. Rollback-safe callers must
-    /// disable it, because rollback restores only login-domain cookies.
+    /// Deletes login-session cookies and returns whether they are gone. It never
+    /// escalates to a store-wide cookie removal, because rolling a login attempt
+    /// back restores only login-domain cookies.
     static func clear(
         maximumDeletePasses: Int = 3,
-        allowsCookieStoreFallback: Bool = true,
         operations: Operations
-    ) async -> LiveAuthCookieClearResult {
+    ) async -> Bool {
         for _ in 0 ..< max(maximumDeletePasses, 0) {
             let cookies = await operations.readCookies()
             for cookie in cookies where AuthCookieStorage.isLoginSessionCookie(cookie) {
@@ -47,22 +38,10 @@ enum LiveAuthCookieStoreClearer {
             }
             let remainingCookies = await operations.readCookies()
             if !remainingCookies.contains(where: AuthCookieStorage.isLoginSessionCookie) {
-                return LiveAuthCookieClearResult(
-                    didClear: true,
-                    usedCookieStoreFallback: false
-                )
+                return true
             }
             await Task.yield()
         }
-
-        guard allowsCookieStoreFallback else {
-            return LiveAuthCookieClearResult(didClear: false, usedCookieStoreFallback: false)
-        }
-        await operations.removeAllCookies()
-        let remainingCookies = await operations.readCookies()
-        return LiveAuthCookieClearResult(
-            didClear: !remainingCookies.contains(where: AuthCookieStorage.isLoginSessionCookie),
-            usedCookieStoreFallback: true
-        )
+        return false
     }
 }

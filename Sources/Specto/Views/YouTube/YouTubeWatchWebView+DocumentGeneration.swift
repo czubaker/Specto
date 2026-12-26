@@ -42,7 +42,7 @@ extension YouTubeWatchWebView {
         """
         if let pendingSeek, pendingSeek.isFinite, pendingSeek >= 0 {
             let attemptID = pendingSeekAttemptID ?? 1
-            script += " window.__spectoPendingSeek = \(pendingSeek); window.__spectoPendingSeekWaits = 0; window.__spectoPendingSeekApplied = false; window.__spectoPendingSeekFailed = false; window.__spectoPendingSeekAttempt = \(attemptID); window.__spectoPendingSeekInFlightAttempt = null;"
+            script += " window.__spectoPendingSeek = \(pendingSeek); window.__spectoPendingSeekApplied = false; window.__spectoPendingSeekFailed = false; window.__spectoPendingSeekAttempt = \(attemptID); window.__spectoPendingSeekInFlightAttempt = null;"
             if let pendingSeekVideoId {
                 let literal = WebPlaybackDocumentGeneration.javaScriptStringLiteral(pendingSeekVideoId)
                 script += " window.__spectoPendingSeekVideoId = \(literal);"

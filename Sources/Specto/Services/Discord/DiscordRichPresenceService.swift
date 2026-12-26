@@ -141,6 +141,7 @@ final class DiscordRichPresenceService {
         }
 
         let snapshot = self.presentedSnapshot(self.currentSnapshot(), now: Date())
+            .map { Self.keepingStart(of: self.lastSnapshot, in: $0) }
         guard snapshot != self.lastSnapshot else { return Self.pollInterval }
 
         do {
@@ -222,10 +223,28 @@ final class DiscordRichPresenceService {
         return nil
     }
 
-    /// When the track started, in wall-clock terms, rounded to a second so a
-    /// steady poll does not report a "new" snapshot on every tick.
+    /// When the track started, in wall-clock terms, rounded to a second.
     nonisolated static func startInstant(elapsed: TimeInterval, isPlaying: Bool, now: Date = Date()) -> Date? {
         guard isPlaying, elapsed.isFinite, elapsed >= 0 else { return nil }
         return Date(timeIntervalSince1970: (now.timeIntervalSince1970 - elapsed).rounded())
+    }
+
+    /// The player reports its progress about twice a second, so the start computed from it
+    /// moves by up to a second between polls. Only a larger move is a seek.
+    nonisolated static func keepingStart(
+        of previous: DiscordPresenceSnapshot?,
+        in snapshot: DiscordPresenceSnapshot
+    ) -> DiscordPresenceSnapshot {
+        guard let previous,
+              previous.title == snapshot.title,
+              previous.artist == snapshot.artist,
+              previous.isVideo == snapshot.isVideo,
+              let previousStart = previous.startedAt,
+              let start = snapshot.startedAt,
+              abs(start.timeIntervalSince(previousStart)) < 2
+        else { return snapshot }
+        var steady = snapshot
+        steady.startedAt = previousStart
+        return steady
     }
 }

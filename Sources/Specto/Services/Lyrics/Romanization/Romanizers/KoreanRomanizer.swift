@@ -5,7 +5,6 @@ import Foundation
 enum KoreanRomanizer {
     // Hangul syllable block: (initial × 21 + medial) × 28 + final + 0xAC00
     private static let hangulBase: UInt32 = 0xAC00
-    private static let initialCount = 19
     private static let medialCount = 21
     private static let finalCount = 28
 

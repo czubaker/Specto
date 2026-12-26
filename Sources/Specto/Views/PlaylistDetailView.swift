@@ -1,4 +1,5 @@
 import FoundationModels
+import os
 import SwiftUI
 
 // MARK: - PlaylistDetailView
@@ -13,7 +14,6 @@ struct PlaylistDetailView: View {
     @Environment(SongLikeStatusManager.self) private var likeStatusManager
     @Environment(\.libraryViewModel) var libraryViewModel: LibraryViewModel?
     @Environment(\.dismiss) var dismiss
-    @Environment(\.onPlaylistDeleted) var onPlaylistDeleted
     /// Whether the refine playlist sheet is visible.
     @State var showRefineSheet: Bool = false
     /// Whether an add/remove Library request is currently in flight.

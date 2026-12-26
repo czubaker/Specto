@@ -9,7 +9,7 @@ struct Song: Identifiable, Codable, Hashable {
     let title: String
     let artists: [Artist]
     let album: Album?
-    let duration: TimeInterval?
+    var duration: TimeInterval?
     let thumbnailURL: URL?
     let videoId: String
     let isPlayable: Bool
@@ -186,10 +186,7 @@ struct Song: Identifiable, Codable, Hashable {
 
     /// Formatted duration string (e.g., "3:45").
     var durationDisplay: String {
-        guard let duration else { return "--:--" }
-        let minutes = Int(duration) / 60
-        let seconds = Int(duration) % 60
-        return String(format: "%d:%02d", minutes, seconds)
+        self.duration?.formattedDuration ?? "--:--"
     }
 
     /// YouTube's public video thumbnail as a fallback when the API doesn't provide one.
@@ -205,74 +202,12 @@ struct Song: Identifiable, Codable, Hashable {
     }
 }
 
-extension Song {
-    /// Creates a Song from YouTube Music API response data.
-    init?(from data: [String: Any]) {
-        guard let videoId = data["videoId"] as? String else { return nil }
-
-        self.id = videoId
-        self.videoId = videoId
-        self.title = (data["title"] as? String) ?? "Unknown Title"
-
-        // Parse artists
-        if let artistsData = data["artists"] as? [[String: Any]] {
-            self.artists = artistsData.compactMap { Artist(from: $0) }
-        } else {
-            self.artists = []
-        }
-
-        // Parse album
-        if let albumData = data["album"] as? [String: Any] {
-            self.album = Album(from: albumData)
-        } else {
-            self.album = nil
-        }
-
-        // Parse duration (in seconds)
-        if let durationSeconds = data["duration_seconds"] as? Double {
-            self.duration = durationSeconds
-        } else if let durationString = data["duration"] as? String {
-            self.duration = Song.parseDuration(durationString)
-        } else {
-            self.duration = nil
-        }
-
-        // Parse thumbnail
-        if let thumbnails = data["thumbnails"] as? [[String: Any]],
-           let lastThumbnail = thumbnails.last,
-           let urlString = lastThumbnail["url"] as? String
-        {
-            self.thumbnailURL = URL(string: urlString)
-        } else {
-            self.thumbnailURL = nil
-        }
-
-        self.isPlayable = true
-        self.isExplicit = ParsingHelpers.extractIsExplicit(from: data)
-    }
-
-    /// Parses duration string like "3:45" to TimeInterval.
-    private static func parseDuration(_ string: String) -> TimeInterval? {
-        let components = string.split(separator: ":").compactMap { Int($0) }
-        guard components.count >= 2 else { return nil }
-
-        if components.count == 2 {
-            return TimeInterval(components[0] * 60 + components[1])
-        } else if components.count == 3 {
-            return TimeInterval(components[0] * 3600 + components[1] * 60 + components[2])
-        }
-        return nil
-    }
-}
-
-// MARK: - Equatable & Hashable
+// MARK: - Hashable
 
 extension Song {
-    static func == (lhs: Song, rhs: Song) -> Bool {
-        // Compare by video ID for identity equality
-        lhs.videoId == rhs.videoId
-    }
-
+    /// Equality is the compiler's, over every field: `@Observable` and SwiftUI skip an equal value, so
+    /// a song that only gained its title or artwork has to differ from the one it replaces. Compare
+    /// `videoId` to ask whether two songs are the same track.
     func hash(into hasher: inout Hasher) {
         hasher.combine(self.videoId)
     }

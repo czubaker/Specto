@@ -29,9 +29,6 @@ final class HistoryViewModel {
     /// Number of continuation pages currently represented in `sections`.
     private var continuationsLoaded = 0
 
-    /// Whether a user-visible continuation load is currently in flight.
-    private var isLoadingMoreSections = false
-
     /// Whether a refresh is currently rewinding the history cursor.
     private(set) var isRefreshingHistory = false
 
@@ -103,7 +100,6 @@ final class HistoryViewModel {
         self.initialSections = []
         self.hasMoreSections = true
         self.continuationsLoaded = 0
-        self.isLoadingMoreSections = false
         self.isRefreshingHistory = false
         self.lastSeenPlaybackVideoId = nil
     }
@@ -158,11 +154,9 @@ final class HistoryViewModel {
     private func performLoadMore(generation: Int, taskID: UUID) async {
         guard generation == self.loadGeneration, !Task.isCancelled else { return }
 
-        self.isLoadingMoreSections = true
         self.loadingState = .loadingMore
         defer {
             if generation == self.loadGeneration {
-                self.isLoadingMoreSections = false
                 self.clearContinuationTaskIfCurrent(taskID)
                 if self.loadingState == .loadingMore {
                     self.loadingState = .loaded
@@ -285,7 +279,6 @@ final class HistoryViewModel {
             self.continuationTask = nil
             self.continuationTaskID = nil
         }
-        self.isLoadingMoreSections = false
         if self.loadingState == .loadingMore {
             self.loadingState = .loaded
         }

@@ -391,7 +391,7 @@ struct SearchView: View {
                 .padding(.vertical, 8)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.interactiveRow(cornerRadius: CornerRadius.medium))
+            .buttonStyle(.interactiveRow(cornerRadius: CornerRadius.medium, isHovered: isHovered))
             .accessibilityIdentifier(AccessibilityID.Search.resultRow(index: index))
         }
         .contextMenu {
@@ -439,16 +439,7 @@ struct SearchView: View {
         case let .artist(artist), let .profile(artist):
             self.navigationPath.append(artist)
         case let .album(album), let .audiobook(album):
-            // Navigate as playlist for now
-            let playlist = Playlist(
-                id: album.id,
-                title: album.title,
-                description: nil,
-                thumbnailURL: album.thumbnailURL,
-                trackCount: album.trackCount,
-                author: Artist.inline(name: album.artistsDisplay, namespace: "album-artist")
-            )
-            self.navigationPath.append(playlist)
+            self.navigationPath.append(album.detailPlaylist())
         case let .playlist(playlist):
             self.navigationPath.append(playlist)
         case let .podcastShow(show):

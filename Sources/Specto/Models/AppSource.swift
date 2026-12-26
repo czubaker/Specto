@@ -19,15 +19,6 @@ enum AppSource: String, CaseIterable, Identifiable {
         rawValue
     }
 
-    var displayName: String {
-        switch self {
-        case .music:
-            String(localized: "Music")
-        case .video:
-            String(localized: "YouTube")
-        }
-    }
-
     /// The symbol that names this source: its Settings pane and its tile on
     /// the tour's welcome card. The control that switches between the two
     /// draws ``switchSymbol`` instead, whichever source is on screen.

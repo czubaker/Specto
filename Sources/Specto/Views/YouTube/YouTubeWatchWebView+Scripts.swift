@@ -443,12 +443,8 @@ extension YouTubeWatchWebView {
                         : hasFiniteDuration
                             ? Math.min(Math.max(target, 0), video.duration)
                             : Math.min(Math.max(target, firstSeekable), lastSeekable);
-                    window.__spectoPendingSeekWaits = 0;
                     window.__spectoPendingSeekRetried = false;
                     window.__spectoPendingSeekResolvedTarget = resolvedTarget;
-                    window.__spectoPendingSeekMediaGeneration = seekMediaGeneration;
-                    window.__spectoPendingSeekSource = seekSource;
-                    window.__spectoPendingSeekExpectedVideoId = expectedVideoId;
                     let recoverySettled = false;
                     let recoveryConfirmed = false;
                     let deadlineTimer = null;
@@ -479,7 +475,6 @@ extension YouTubeWatchWebView {
                         if (!video.seeking && Math.abs(video.currentTime - resolvedTarget) <= 1.5) {
                             window.__spectoPendingSeek = null;
                             window.__spectoPendingSeekVideoId = null;
-                            window.__spectoPendingSeekWaits = 0;
                             window.__spectoPendingSeekApplied = true;
                             window.__spectoPendingSeekResultTarget = target;
                             window.__spectoPendingSeekResultVideoId = expectedVideoId
@@ -489,7 +484,6 @@ extension YouTubeWatchWebView {
                         } else {
                             window.__spectoPendingSeek = null;
                             window.__spectoPendingSeekVideoId = null;
-                            window.__spectoPendingSeekWaits = 0;
                             window.__spectoPendingSeekFailed = true;
                             window.__spectoPendingSeekResultTarget = target;
                             window.__spectoPendingSeekResultVideoId = expectedVideoId
@@ -531,7 +525,6 @@ extension YouTubeWatchWebView {
                             recoveryConfirmed = true;
                             window.__spectoPendingSeek = null;
                             window.__spectoPendingSeekVideoId = null;
-                            window.__spectoPendingSeekWaits = 0;
                             window.__spectoPendingSeekApplied = true;
                             window.__spectoPendingSeekResultTarget = target;
                             window.__spectoPendingSeekResultVideoId = expectedVideoId
@@ -1023,13 +1016,27 @@ extension YouTubeWatchWebView {
                 state.rafHandle = requestAnimationFrame(runEnforcementFrame);
             }
 
+            // YouTube's page changes many times a second while a video plays, almost never
+            // around the video, and an animation frame costs the page a rendering pass.
+            function isChainIntact() {
+                const marked = extractionState().markedElements;
+                if (!marked.length) { return false; }
+                let current = document.querySelector('#movie_player video') || document.querySelector('video');
+                for (let i = 0; i < marked.length; i++) {
+                    if (!current || marked[i] !== current || !current.classList.contains('specto-visible')) { return false; }
+                    current = current.parentElement;
+                }
+                return current === document.documentElement
+                    && document.querySelectorAll('.specto-visible').length === marked.length;
+            }
+
             function installObserver() {
                 const state = extractionState();
                 if (state.observer || typeof MutationObserver !== 'function') { return; }
                 const root = document.documentElement || document.body;
                 if (!root) { return; }
                 state.observer = new MutationObserver(function() {
-                    if (state.active && window.__spectoYTVideoActive) {
+                    if (state.active && window.__spectoYTVideoActive && !isChainIntact()) {
                         scheduleEnforcement(MUTATION_ENFORCEMENT_FRAMES);
                     }
                 });
@@ -1066,30 +1073,6 @@ extension YouTubeWatchWebView {
 // MARK: - Playback Controls
 
 extension YouTubeWatchWebView {
-    /// Toggles play/pause on the watch page's video element.
-    func playPause() {
-        self.webView?.evaluateJavaScript(
-            """
-            (function() {
-                const video = document.querySelector('#movie_player video') || document.querySelector('video');
-                if (!video) { return 'no-video'; }
-                if (video.paused) {
-                    window.__spectoNativePausePending = false;
-                    video.play();
-                    return 'playing';
-                } else {
-                    window.__spectoNativePausePending = true;
-                    // Input from before Specto's pause can't start the next play.
-                    window.__spectoLastUserInputAt = -Infinity;
-                    video.pause();
-                    return 'paused';
-                }
-            })();
-            """,
-            completionHandler: nil
-        )
-    }
-
     /// Resumes playback.
     func play() {
         self.webView?.evaluateJavaScript(

@@ -86,8 +86,6 @@ enum AccessibilityID {
         static let saveToPlaylistButton = "queueView.saveToPlaylistButton"
         static let removeDuplicatesButton = "queueView.removeDuplicatesButton"
         static let emptyState = "queueView.emptyState"
-        static let refineButton = "queueView.refineButton"
-        static let suggestionButton = "queueView.suggestionButton"
 
         static func row(index: Int) -> String {
             "queueView.row.\(index)"
@@ -103,35 +101,15 @@ enum AccessibilityID {
     // MARK: - HomeView
 
     enum Home {
-        static let container = "homeView"
         static let scrollView = "homeView.scrollView"
-        static let loadingIndicator = "homeView.loading"
-        static let errorView = "homeView.error"
-
-        static func section(index: Int) -> String {
-            "homeView.section.\(index)"
-        }
-
-        static func sectionTitle(index: Int) -> String {
-            "homeView.section.\(index).title"
-        }
-
-        static func item(sectionIndex: Int, itemIndex: Int) -> String {
-            "homeView.section.\(sectionIndex).item.\(itemIndex)"
-        }
     }
 
     // MARK: - SearchView
 
     enum Search {
-        static let container = "searchView"
         static let searchField = "searchView.searchField"
         static let clearButton = "searchView.clearButton"
         static let suggestionsContainer = "searchView.suggestions"
-        static let resultsContainer = "searchView.results"
-        static let emptyState = "searchView.emptyState"
-        static let noResults = "searchView.noResults"
-        static let loadingIndicator = "searchView.loading"
 
         static func suggestion(index: Int) -> String {
             "searchView.suggestion.\(index)"
@@ -146,41 +124,10 @@ enum AccessibilityID {
         }
     }
 
-    // MARK: - LibraryView
-
-    enum Library {
-        static let container = "libraryView"
-        static let scrollView = "libraryView.scrollView"
-        static let loadingIndicator = "libraryView.loading"
-        static let emptyState = "libraryView.emptyState"
-
-        static func playlistRow(index: Int) -> String {
-            "libraryView.playlist.\(index)"
-        }
-    }
-
-    // MARK: - PlaylistDetailView
-
-    enum PlaylistDetail {
-        static let container = "playlistDetailView"
-        static let header = "playlistDetailView.header"
-        static let playButton = "playlistDetailView.playButton"
-        static let shuffleButton = "playlistDetailView.shuffleButton"
-        static let tracksList = "playlistDetailView.tracksList"
-        static let loadingIndicator = "playlistDetailView.loading"
-
-        static func trackRow(index: Int) -> String {
-            "playlistDetailView.track.\(index)"
-        }
-    }
-
     // MARK: - Main Window
 
     enum MainWindow {
-        static let container = "mainWindow"
-        static let initializingView = "mainWindow.initializing"
         static let aiButton = "mainWindow.aiButton"
-        static let refreshButton = "mainWindow.refreshButton"
         static let commandBarOverlay = "mainWindow.commandBarOverlay"
         static let commandBarInput = "mainWindow.commandBarInput"
     }
@@ -188,22 +135,7 @@ enum AccessibilityID {
     // MARK: - Explore View
 
     enum Explore {
-        static let container = "exploreView"
         static let scrollView = "exploreView.scrollView"
-        static let loadingIndicator = "exploreView.loading"
-    }
-
-    // MARK: - Liked Music View
-
-    enum LikedMusic {
-        static let container = "likedMusicView"
-        static let scrollView = "likedMusicView.scrollView"
-        static let loadingIndicator = "likedMusicView.loading"
-        static let emptyState = "likedMusicView.emptyState"
-
-        static func songRow(index: Int) -> String {
-            "likedMusicView.song.\(index)"
-        }
     }
 
     // MARK: - History View
@@ -216,7 +148,6 @@ enum AccessibilityID {
 
     enum VideoWindow {
         static let container = "videoWindow"
-        static let videoContent = "videoWindow.content"
     }
 }
 

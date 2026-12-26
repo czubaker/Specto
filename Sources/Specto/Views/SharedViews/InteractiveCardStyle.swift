@@ -133,13 +133,6 @@ struct ThumbnailHoverLift<S: Shape>: ViewModifier {
     }
 }
 
-extension ThumbnailHoverLift where S == RoundedRectangle {
-    /// Artwork in the cards' usual 8 pt rounded rectangle.
-    init(isHovering: Bool) {
-        self.init(isHovering: isHovering, shape: RoundedRectangle(cornerRadius: CornerRadius.medium, style: .continuous))
-    }
-}
-
 // MARK: - Card Hover
 
 extension EnvironmentValues {
@@ -150,15 +143,10 @@ extension EnvironmentValues {
 
 extension View {
     /// Tracks the pointer over this card (its artwork and titles), for
-    /// ``SwiftUI/View/cardArtworkHoverLift()`` on its artwork. One hover
+    /// ``SwiftUI/View/cardArtworkHoverLift(in:)`` on its artwork. One hover
     /// tracker per card.
     func cardHoverTracking() -> some View {
         self.modifier(CardHoverTrackingModifier())
-    }
-
-    /// Lifts this artwork while the pointer is over its card, as Home's cards do.
-    func cardArtworkHoverLift() -> some View {
-        self.modifier(CardArtworkHoverLiftModifier(shape: RoundedRectangle(cornerRadius: CornerRadius.medium, style: .continuous)))
     }
 
     /// Lifts this artwork, drawn in `shape`, while the pointer is over its card.

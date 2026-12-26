@@ -23,7 +23,6 @@ protocol YouTubeWatchPlaybackControlling: AnyObject {
     func reloadVideo(videoId: String, resumeAt seconds: Double?)
     @discardableResult
     func cancelPendingLoad() -> Bool
-    func playPause()
     func play()
     func pause()
     func seek(to time: Double)
@@ -276,7 +275,15 @@ final class YouTubePlayerService {
     private var lastNonAdContentVideoId: String?
 
     /// Video length in seconds.
-    private(set) var duration: Double = 0
+    private(set) var duration: Double = 0 {
+        didSet {
+            self.isDurationKnown = self.duration > 0
+        }
+    }
+
+    /// Whether `duration` is known. A live stream's length grows every second, so a
+    /// view that only asks this must not read the length itself.
+    private(set) var isDurationKnown = false
 
     /// Last requested relative-seek target used to coalesce rapid repeated
     /// button presses while bridge state updates lag behind WebView commands.

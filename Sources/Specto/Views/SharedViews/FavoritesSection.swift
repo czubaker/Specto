@@ -9,7 +9,6 @@ struct FavoritesSection: View {
     @Environment(PlayerService.self) private var playerService
     @Environment(FavoritesManager.self) private var favoritesManager
     @State private var draggedItem: FavoriteItem?
-    @State private var navigationPath: NavigationPath?
 
     /// Binding to navigation path for navigation within the section.
     var onNavigate: ((any Hashable) -> Void)?
@@ -69,15 +68,7 @@ struct FavoritesSection: View {
                 await self.playerService.playWithRadio(song: song)
             }
         case let .album(album):
-            let playlist = Playlist(
-                id: album.id,
-                title: album.title,
-                description: nil,
-                thumbnailURL: album.thumbnailURL,
-                trackCount: album.trackCount,
-                author: Artist.inline(name: album.artistsDisplay, namespace: "album-artist")
-            )
-            self.onNavigate?(playlist)
+            self.onNavigate?(album.detailPlaylist())
         case let .playlist(playlist):
             self.onNavigate?(playlist)
         case let .artist(artist):

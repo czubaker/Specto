@@ -75,6 +75,17 @@ enum YouTubeLinkedText {
     }
 }
 
+extension YouTubePlayerService {
+    /// How far timestamps in a page's texts link: the length of the page's video
+    /// while it's the one playing, otherwise not at all. A live stream has no end to
+    /// link up to: its length grows every second, and each new one would build every
+    /// comment's links again. A seek past what has aired stops at the live edge.
+    func timestampLinkDuration(for videoId: String) -> TimeInterval {
+        guard self.currentVideo?.videoId == videoId else { return 0 }
+        return self.isLiveSeekable ? .infinity : self.duration
+    }
+}
+
 extension View {
     /// Seeks `player` for timestamp links in this text; other links open as
     /// usual.

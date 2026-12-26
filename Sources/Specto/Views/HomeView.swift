@@ -73,9 +73,6 @@ struct HomeView: View {
                 // API sections
                 ForEach(self.viewModel.sections) { section in
                     self.sectionView(section)
-                        .task {
-                            await self.prefetchImagesAsync(for: section)
-                        }
                 }
 
                 if self.viewModel.hasMoreSections || self.viewModel.loadingState == .loadingMore {
@@ -153,24 +150,6 @@ struct HomeView: View {
         )
     }
 
-    // MARK: - Image Prefetching
-
-    private static let thumbnailDisplaySize = CGSize(width: 160, height: 160)
-
-    private func prefetchImagesAsync(for section: HomeSection) async {
-        // Early exit if task is cancelled
-        guard !Task.isCancelled else { return }
-
-        let urls = section.items.prefix(6).compactMap { $0.thumbnailURL?.highQualityThumbnailURL }
-        guard !urls.isEmpty else { return }
-
-        await ImageCache.shared.prefetch(
-            urls: urls,
-            targetSize: Self.thumbnailDisplaySize,
-            maxConcurrent: 2
-        )
-    }
-
     // MARK: - Actions
 
     private func playItem(_ item: HomeSectionItem, in _: HomeSection, at _: Int) {
@@ -184,17 +163,7 @@ struct HomeView: View {
             // Navigate to playlist detail
             self.navigationPath.append(playlist)
         case let .album(album):
-            // For now, we'll create a playlist-like navigation for albums
-            // In a full implementation, we'd have an AlbumDetailView
-            let playlist = Playlist(
-                id: album.id,
-                title: album.title,
-                description: nil,
-                thumbnailURL: album.thumbnailURL,
-                trackCount: album.trackCount,
-                author: Artist.inline(name: album.artistsDisplay, namespace: "album-artist")
-            )
-            self.navigationPath.append(playlist)
+            self.navigationPath.append(album.detailPlaylist())
         case let .artist(artist):
             // Navigate to artist detail
             self.navigationPath.append(artist)

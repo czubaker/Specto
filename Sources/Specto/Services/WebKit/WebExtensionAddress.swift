@@ -59,7 +59,6 @@ enum WebExtensionAddress {
     ///
     /// The identifier is what WebKit files the extension's storage under; a new one at every
     /// launch, WebKit's default, would lose it.
-    @available(macOS 15.4, *)
     @MainActor
     static func apply(to context: WKWebExtensionContext, extensionId id: String) {
         context.uniqueIdentifier = id
@@ -75,7 +74,6 @@ enum WebExtensionAddress {
     @MainActor private static var addresses: [String: URL] = [:]
 
     /// Tells WebKit, once, that extensions live under the scheme.
-    @available(macOS 15.4, *)
     @MainActor
     private static let registerScheme: Void = WKWebExtension.MatchPattern.registerCustomURLScheme(WebExtensionAddress.scheme)
 }

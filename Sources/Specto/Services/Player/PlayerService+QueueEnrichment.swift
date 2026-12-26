@@ -142,11 +142,6 @@ extension PlayerService {
         }
     }
 
-    /// Returns whether a song has placeholder or missing metadata that the API can improve.
-    func songNeedsQueueMetadataEnrichment(_ song: Song) -> Bool {
-        Self.songNeedsQueueEnrichment(song)
-    }
-
     /// Identifies songs in the queue that need metadata enrichment.
     /// - Returns: Stable queue-entry IDs and video IDs for songs needing enrichment.
     func identifySongsNeedingEnrichment() -> [(entryID: UUID, videoId: String)] {

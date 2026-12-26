@@ -26,6 +26,12 @@ extension YouTubeAskParser {
         return result
     }
 
+    /// Whether a watch response names an Ask panel anywhere. `parseBootstrap` finds nothing without
+    /// one, so the caller can skip the strict decode of the whole response.
+    package static func mentionsEligiblePanel(_ response: Data) -> Bool {
+        self.eligibleMarkerValues.contains { response.range(of: Data($0.utf8)) != nil }
+    }
+
     static let eligibleMarkerValues: Set<String> = [
         "PAyouchat",
         "engagement-panel-youchat",

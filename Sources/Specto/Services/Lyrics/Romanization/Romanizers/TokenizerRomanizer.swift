@@ -1,12 +1,13 @@
 import Foundation
 
-/// Romanizes Bengali text using macOS's built-in CFStringTokenizer.
-enum BengaliRomanizer {
-    static func romanize(_ text: String) -> String? {
+/// Romanizes Chinese, Hindi, Thai and Bengali text using macOS's built-in CFStringTokenizer.
+enum TokenizerRomanizer {
+    /// - Parameter language: The language the text is read as, such as "zh".
+    static func romanize(_ text: String, language: String) -> String? {
         let cfText = text as CFString
         let nsText = text as NSString
         let range = CFRangeMake(0, CFStringGetLength(cfText))
-        let locale = Locale(identifier: "bn") as CFLocale
+        let locale = Locale(identifier: language) as CFLocale
 
         guard let tokenizer = CFStringTokenizerCreate(
             kCFAllocatorDefault,
@@ -31,12 +32,13 @@ enum BengaliRomanizer {
                 }
                 result += latin
             } else {
+                // Token ranges count UTF-16 units: as offsets into the String they run past its
+                // end after an emoji or a combining mark, and trap.
                 let tokenRange = CFStringTokenizerGetCurrentTokenRange(tokenizer)
-                let token = nsText.substring(with: NSRange(
+                result += nsText.substring(with: NSRange(
                     location: tokenRange.location,
                     length: tokenRange.length
                 ))
-                result += token
             }
             tokenType = CFStringTokenizerAdvanceToNextToken(tokenizer)
         }

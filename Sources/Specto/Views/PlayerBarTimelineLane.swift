@@ -66,9 +66,9 @@ struct PlayerBarTimelineLane: View {
 
     private var isLoading: Bool {
         switch self.playerService.state {
-        case .loading, .buffering:
+        case .loading:
             self.playerService.currentTrack != nil
-        case .idle, .playing, .paused, .ended, .error:
+        case .idle, .playing, .paused, .ended:
             false
         }
     }

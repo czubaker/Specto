@@ -119,20 +119,6 @@ enum ColorExtractor {
         )
     }
 
-    /// Extracts palette from image data off the main actor.
-    /// - Parameter data: Raw image data.
-    /// - Returns: Extracted color palette.
-    static func extractPalette(from data: Data) async -> ColorPalette {
-        // Perform CPU-intensive color extraction off the main actor.
-        // This prevents UI jank during image processing.
-        await Task(priority: .userInitiated) {
-            guard let image = NSImage(data: data) else {
-                return ColorPalette.default
-            }
-            return Self.extractPalette(from: image)
-        }.value
-    }
-
     // MARK: - Private Helpers
 
     private static func createBitmapContext(width: Int, height: Int) -> CGContext? {

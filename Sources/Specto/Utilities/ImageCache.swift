@@ -17,8 +17,30 @@ actor ImageCache {
     /// Maximum concurrent network fetches during prefetching.
     private static let maxConcurrentPrefetch = 4
 
+    /// Maximum size of the decoded images kept in memory, in bytes.
+    private static let memoryCacheLimit: Int = {
+        #if os(macOS)
+            160 * 1024 * 1024
+        #elseif os(watchOS)
+            16 * 1024 * 1024
+        #else
+            64 * 1024 * 1024
+        #endif
+    }()
+
     /// Maximum disk cache size in bytes (200MB).
     private static let defaultMaxDiskCacheSize: Int64 = 200 * 1024 * 1024
+
+    /// Images are kept on disk here already; `URLSession.shared` would write each one to
+    /// `URLCache` as well.
+    private static let defaultSession: URLSession = {
+        let configuration = URLSessionConfiguration.default
+        configuration.urlCache = nil
+        return URLSession(configuration: configuration)
+    }()
+
+    /// How old a file's modification date may be before reading the file renews it.
+    private static let diskUseDateInterval: TimeInterval = 24 * 60 * 60
 
     /// Reconcile the approximate disk-size counter periodically to account for
     /// external changes without scanning the cache directory after every write.
@@ -52,10 +74,10 @@ actor ImageCache {
         diskEvictionWriteThreshold: Int = ImageCache.defaultDiskEvictionWriteThreshold,
         startsEvictionTask: Bool = true,
         monitorsMemoryPressure: Bool = true,
-        session: URLSession = .shared
+        session: URLSession = ImageCache.defaultSession
     ) {
         self.memoryCache.countLimit = 200
-        self.memoryCache.totalCostLimit = 50 * 1024 * 1024 // 50MB
+        self.memoryCache.totalCostLimit = Self.memoryCacheLimit
 
         // Set up disk cache directory
         if let diskCacheURL {
@@ -138,20 +160,21 @@ actor ImageCache {
             // requested size, so different sizes share one download but get
             // distinct decodes. loadFromDisk is nonisolated (immutable state),
             // run detached so the decode does not serialize on the actor.
-            if let diskImage = await Task.detached(priority: .userInitiated, operation: {
-                self.loadFromDisk(url: url, targetSize: targetSize)
-            }).value {
-                self.memoryCache.setObject(diskImage, forKey: memoryKey)
-                return diskImage
+            var decoded: DecodedImage?
+            if self.rawDataInFlight[self.cacheKey(for: url)] == nil {
+                decoded = await Task.detached(priority: .userInitiated) {
+                    self.loadFromDisk(url: url, targetSize: targetSize)
+                }.value
             }
-
             // Cold miss: download raw bytes once per URL, then decode independently per target size.
-            guard let data = await self.rawImageData(for: url),
-                  let image = Self.createImage(from: data, targetSize: targetSize)
-            else { return nil }
-            let cost = targetSize != nil ? Int(image.size.width * image.size.height * 4) : data.count
-            self.memoryCache.setObject(image, forKey: memoryKey, cost: cost)
-            return image
+            if decoded == nil, let data = await self.rawImageData(for: url) {
+                decoded = await Task.detached(priority: .userInitiated) {
+                    Self.decode(data, targetSize: targetSize)
+                }.value
+            }
+            guard let decoded else { return nil }
+            self.memoryCache.setObject(decoded.image, forKey: memoryKey, cost: decoded.cost)
+            return decoded.image
         }
 
         self.inFlight[memoryKey] = task
@@ -188,10 +211,15 @@ actor ImageCache {
             }
         }
         self.rawDataInFlight[key] = task
-        let data = await task.value
-        self.rawDataInFlight.removeValue(forKey: key)
-        if let data {
-            self.saveToDisk(url: url, data: data)
+        guard let data = await task.value else {
+            self.rawDataInFlight.removeValue(forKey: key)
+            return nil
+        }
+        // The entry stays until the file is there, so a later request finds the bytes in one of
+        // the two and never downloads them again.
+        Task(priority: .utility) {
+            await self.saveToDisk(url: url, data: data)
+            self.rawDataInFlight.removeValue(forKey: key)
         }
         return data
     }
@@ -242,6 +270,22 @@ actor ImageCache {
     }
 
     // MARK: - Image Creation with Downsampling
+
+    private struct DecodedImage {
+        let image: PlatformImage
+        /// Bytes the decoded pixels take in memory.
+        let cost: Int
+    }
+
+    private static func decode(_ data: Data, targetSize: CGSize?) -> DecodedImage? {
+        guard let image = self.createImage(from: data, targetSize: targetSize) else { return nil }
+        #if os(macOS)
+            let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+        #else
+            let cgImage = image.cgImage
+        #endif
+        return DecodedImage(image: image, cost: cgImage.map { $0.bytesPerRow * $0.height } ?? data.count)
+    }
 
     /// Creates an image from data, optionally downsampling for memory efficiency.
     private static func createImage(from data: Data, targetSize: CGSize?) -> PlatformImage? {
@@ -334,24 +378,34 @@ actor ImageCache {
     /// `createImage` — run concurrently across cores instead of serializing on
     /// the `ImageCache` actor (every visible card used to queue its decode
     /// behind the others). Touches only immutable state (`diskCacheURL`).
-    nonisolated private func loadFromDisk(url: URL, targetSize: CGSize? = nil) -> PlatformImage? {
+    nonisolated private func loadFromDisk(url: URL, targetSize: CGSize? = nil) -> DecodedImage? {
         let path = self.diskCachePath(for: url)
         guard let data = try? Data(contentsOf: path) else {
             return nil
         }
-        return Self.createImage(from: data, targetSize: targetSize)
+        // Eviction removes the files with the oldest modification date first.
+        if let date = try? path.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
+           date.timeIntervalSinceNow < -Self.diskUseDateInterval
+        {
+            try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: path.path)
+        }
+        return Self.decode(data, targetSize: targetSize)
     }
 
     // swiftformat:enable modifierOrder
 
-    private func saveToDisk(url: URL, data: Data) {
+    private func saveToDisk(url: URL, data: Data) async {
         let path = self.diskCachePath(for: url)
-        let previousSize = self.fileSize(at: path)
-        do {
-            try data.write(to: path, options: .atomic)
-        } catch {
-            return
-        }
+        let previousSize = await Task.detached(priority: .utility) { () -> Int64? in
+            let previousSize = (try? path.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            do {
+                try data.write(to: path, options: .atomic)
+            } catch {
+                return nil
+            }
+            return Int64(previousSize)
+        }.value
+        guard let previousSize else { return }
 
         if let estimatedDiskCacheSize {
             self.estimatedDiskCacheSize = max(0, estimatedDiskCacheSize - previousSize + Int64(data.count))
@@ -362,11 +416,6 @@ actor ImageCache {
             // single forced reconciliation instead of scanning on every save.
             self.scheduleDiskEviction(force: true)
         }
-    }
-
-    private func fileSize(at url: URL) -> Int64 {
-        guard let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize else { return 0 }
-        return Int64(size)
     }
 
     private func scheduleDiskEvictionIfNeededAfterWrite() {
@@ -402,12 +451,10 @@ actor ImageCache {
     private struct CachedFileInfo {
         let url: URL
         let modificationDate: Date
-        let fileSize: Int
+        let fileSize: Int64
     }
 
-    /// Evicts oldest files until disk cache is under the size limit.
-    /// Uses LRU (Least Recently Used) eviction based on file modification dates.
-    /// Marked async to document the I/O-bound nature and satisfy actor isolation.
+    /// Brings the disk cache back under its limit, least recently used files first.
     private func evictDiskCacheIfNeeded(force: Bool = false) async {
         defer {
             self.diskEvictionTask = nil
@@ -418,49 +465,47 @@ actor ImageCache {
             return
         }
 
-        // One directory pass gives both exact size and eviction metadata. This
-        // avoids the previous save path's diskCacheSize() pass plus a second
-        // directory listing to choose victims.
-        guard let files = self.cachedFilesForEviction() else { return }
-        let currentSize = files.reduce(Int64(0)) { $0 + Int64($1.fileSize) }
-        self.estimatedDiskCacheSize = currentSize
-        guard currentSize > self.maxDiskCacheSize else { return }
-
-        let sortedFiles = files.sorted { $0.modificationDate < $1.modificationDate }
-        var sizeToFree = currentSize - self.maxDiskCacheSize
-        var freedSize: Int64 = 0
-        for fileInfo in sortedFiles where sizeToFree > 0 {
-            do {
-                try self.fileManager.removeItem(at: fileInfo.url)
-                let fileSize = Int64(fileInfo.fileSize)
-                sizeToFree -= fileSize
-                freedSize += fileSize
-            } catch {
-                continue
-            }
+        self.diskCacheSizeScanCountForTesting += 1
+        let size = await Task.detached(priority: .utility) { [diskCacheURL, maxDiskCacheSize] in
+            Self.removeOldestFiles(in: diskCacheURL, limit: maxDiskCacheSize)
+        }.value
+        if let size {
+            self.estimatedDiskCacheSize = size
         }
-        self.estimatedDiskCacheSize = max(0, currentSize - freedSize)
     }
 
-    private func cachedFilesForEviction() -> [CachedFileInfo]? {
-        self.diskCacheSizeScanCountForTesting += 1
-        guard let files = try? fileManager.contentsOfDirectory(
-            at: diskCacheURL,
-            includingPropertiesForKeys: [.contentModificationDateKey, .fileSizeKey],
+    /// Removes the oldest files when the directory is over the limit, down to 85 % of it: freeing
+    /// only the excess would make nearly every later write list the whole directory again.
+    /// - Returns: The size of the files left, or nil when the directory can't be read.
+    private static func removeOldestFiles(in directory: URL, limit: Int64) -> Int64? {
+        let keys: Set<URLResourceKey> = [.contentModificationDateKey, .fileSizeKey]
+        guard let urls = try? FileManager.default.contentsOfDirectory(
+            at: directory,
+            includingPropertiesForKeys: Array(keys),
             options: [.skipsHiddenFiles]
         ) else { return nil }
 
-        return files.compactMap { url -> CachedFileInfo? in
-            guard let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]),
+        let files = urls.compactMap { url -> CachedFileInfo? in
+            guard let values = try? url.resourceValues(forKeys: keys),
                   let date = values.contentModificationDate,
                   let size = values.fileSize
             else { return nil }
-            return CachedFileInfo(url: url, modificationDate: date, fileSize: size)
+            return CachedFileInfo(url: url, modificationDate: date, fileSize: Int64(size))
         }
+        var size = files.reduce(Int64(0)) { $0 + $1.fileSize }
+        guard size > limit else { return size }
+
+        for file in files.sorted(by: { $0.modificationDate < $1.modificationDate }) {
+            guard size > limit * 85 / 100 else { break }
+            if (try? FileManager.default.removeItem(at: file.url)) != nil {
+                size -= file.fileSize
+            }
+        }
+        return size
     }
 
-    func saveToDiskForTesting(url: URL, data: Data) {
-        self.saveToDisk(url: url, data: data)
+    func saveToDiskForTesting(url: URL, data: Data) async {
+        await self.saveToDisk(url: url, data: data)
     }
 
     func estimatedDiskCacheSizeForTesting() -> Int64? {

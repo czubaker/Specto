@@ -24,11 +24,6 @@ private enum AnimationCache {
         }
         self.animatedItems.insert(id)
     }
-
-    /// Clears the animation cache. Call when navigating to a completely new context.
-    static func reset() {
-        self.animatedItems.removeAll()
-    }
 }
 
 // MARK: - StaggeredAppearanceModifier
@@ -42,7 +37,6 @@ struct StaggeredAppearanceModifier: ViewModifier {
     var itemId: String?
 
     @State private var isVisible = false
-    @State private var hasCheckedCache = false
 
     private var delay: Double {
         AppAnimation.stagger(for: self.index)
@@ -128,52 +122,6 @@ extension View {
     }
 }
 
-// MARK: - PulseModifier
-
-/// A view modifier that applies a pulsing scale animation.
-/// Uses TimelineView for smooth, stutter-free continuous animation.
-struct PulseModifier: ViewModifier {
-    var minScale: CGFloat = 0.97
-    var maxScale: CGFloat = 1.0
-    var duration: Double = 1.0
-
-    private var shouldAnimate: Bool {
-        !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-    }
-
-    func body(content: Content) -> some View {
-        if self.shouldAnimate {
-            TimelineView(.animation) { timeline in
-                let elapsed = timeline.date.timeIntervalSinceReferenceDate
-                let phase = elapsed.truncatingRemainder(dividingBy: self.duration * 2)
-                let progress = phase / (self.duration * 2)
-                // Smooth sinusoidal oscillation between minScale and maxScale
-                let scale = self.minScale + (self.maxScale - self.minScale) * (0.5 + 0.5 * sin(progress * 2 * .pi))
-                content
-                    .scaleEffect(scale)
-            }
-        } else {
-            content
-        }
-    }
-}
-
-extension View {
-    /// Applies a subtle pulsing animation.
-    /// - Parameters:
-    ///   - minScale: Minimum scale during pulse.
-    ///   - maxScale: Maximum scale during pulse.
-    ///   - duration: Duration of one pulse cycle.
-    /// - Returns: A view with pulsing animation.
-    func pulse(
-        minScale: CGFloat = 0.97,
-        maxScale: CGFloat = 1.0,
-        duration: Double = 1.0
-    ) -> some View {
-        modifier(PulseModifier(minScale: minScale, maxScale: maxScale, duration: duration))
-    }
-}
-
 // MARK: - Preview
 
 #Preview {
@@ -188,12 +136,6 @@ extension View {
                     .staggeredAppearance(index: index)
             }
         }
-
-        // Pulse
-        Circle()
-            .fill(.blue)
-            .frame(width: 50, height: 50)
-            .pulse()
     }
     .padding()
 }

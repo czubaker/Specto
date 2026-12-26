@@ -57,11 +57,6 @@ actor DiscordIPCClient {
     private static let ioTimeoutSeconds = 3
 
     private var descriptor: Int32?
-    private let logger = DiagnosticsLogger.player
-
-    var isConnected: Bool {
-        self.descriptor != nil
-    }
 
     deinit {
         if let descriptor {

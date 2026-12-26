@@ -38,14 +38,6 @@ private final class CommandBarTimeoutRace<Value: Sendable> {
 @MainActor
 @Observable
 final class CommandBarViewModel {
-    enum Phase: String, Equatable {
-        case idle
-        case localCommand
-        case aiParsing
-        case executing
-        case fallback
-    }
-
     enum FallbackReason: String, Equatable {
         case aiUnavailable
         case unsupportedLocale
@@ -131,8 +123,6 @@ final class CommandBarViewModel {
     private(set) var isInteractionDisabled = false
     private(set) var errorMessage: String?
     private(set) var resultMessage: String?
-    private(set) var phase: Phase = .idle
-    private(set) var lastFallbackReason: FallbackReason?
 
     @ObservationIgnored private var requestTask: Task<Void, Never>?
     @ObservationIgnored private var activeRequestID: UUID?
@@ -243,7 +233,6 @@ final class CommandBarViewModel {
         }
 
         if let localRequest = self.parser.deterministicRequest(for: query) {
-            self.phase = .localCommand
             await self.applyOutcome(self.executor.execute(
                 localRequest,
                 reservation: playbackReservation
@@ -252,7 +241,6 @@ final class CommandBarViewModel {
         }
 
         if self.parser.isQueueInspectionQuery(query) {
-            self.phase = .localCommand
             await self.describeQueue(requestID: requestID)
             return
         }
@@ -278,7 +266,6 @@ final class CommandBarViewModel {
         }
 
         do {
-            self.phase = .aiParsing
             let parsedCommand = try await self.resolveCommand(query: query)
             await self.executeParsedCommand(
                 parsedCommand,
@@ -332,7 +319,6 @@ final class CommandBarViewModel {
         }
 
         if let directRequest = parsedCommand.directRequest {
-            self.phase = .executing
             await self.applyOutcome(self.executor.execute(
                 directRequest,
                 reservation: playbackReservation
@@ -345,7 +331,6 @@ final class CommandBarViewModel {
             return
         }
 
-        self.phase = .executing
         await self.applyOutcome(self.executor.execute(
             .musicIntent(intent, originalQuery: originalQuery),
             reservation: playbackReservation
@@ -371,7 +356,6 @@ final class CommandBarViewModel {
         }
 
         do {
-            self.phase = .aiParsing
             let summary = try await self.withHardTimeout(self.queueDescriptionTimeout) { [weak self] in
                 guard let self, self.activeRequestID == requestID else {
                     throw CancellationError()
@@ -385,7 +369,6 @@ final class CommandBarViewModel {
                     requestID: requestID
                 )
             }
-            self.phase = .executing
             await self.applyOutcome(.result(summary.displayText, shouldDismiss: false))
         } catch {
             let handledError = AIErrorHandler.handle(error)
@@ -438,8 +421,6 @@ final class CommandBarViewModel {
         reason: FallbackReason,
         playbackReservation: MusicPlaybackReservation
     ) async {
-        self.phase = .fallback
-        self.lastFallbackReason = reason
         self.logger.info("Falling back from AI for command '\(query)' due to \(reason.rawValue)")
         await self.applyOutcome(self.executor.execute(
             self.parser.fallbackRequest(for: query),
@@ -448,8 +429,6 @@ final class CommandBarViewModel {
     }
 
     private func applyLocalQueueDescription(reason: FallbackReason) async {
-        self.phase = .fallback
-        self.lastFallbackReason = reason
         self.logger.info("Falling back to local queue description due to \(reason.rawValue)")
         let outcome = self.executor.describeQueueLocally()
 
@@ -469,7 +448,7 @@ final class CommandBarViewModel {
     private func queueSnapshot(maxLimit: Int) async -> QueueSnapshot {
         let candidateLines = FoundationModelsPromptLibrary.queueTrackLines(
             from: self.playerService.queue,
-            currentIndex: self.playerService.activePlaybackQueueIndex ?? -1,
+            currentIndex: self.playerService.activePlaybackQueueIndex,
             isPlaying: self.playerService.isPlaying,
             limit: maxLimit
         )
@@ -486,7 +465,7 @@ final class CommandBarViewModel {
         )
         let lines = FoundationModelsPromptLibrary.queueTrackLines(
             from: self.playerService.queue,
-            currentIndex: self.playerService.activePlaybackQueueIndex ?? -1,
+            currentIndex: self.playerService.activePlaybackQueueIndex,
             isPlaying: self.playerService.isPlaying,
             limit: finalLineCount
         )
@@ -573,8 +552,6 @@ final class CommandBarViewModel {
         self.isInteractionDisabled = true
         self.errorMessage = nil
         self.resultMessage = nil
-        self.lastFallbackReason = nil
-        self.phase = .idle
     }
 
     private func finishRequest(id: UUID) {
@@ -583,6 +560,5 @@ final class CommandBarViewModel {
         self.requestTask = nil
         self.isProcessing = false
         self.isInteractionDisabled = false
-        self.phase = .idle
     }
 }

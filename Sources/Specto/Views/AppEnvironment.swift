@@ -38,7 +38,3 @@ extension EnvironmentValues {
         @Entry var libraryViewModel: LibraryViewModel?
     }
 #endif
-
-extension EnvironmentValues {
-    @Entry var onPlaylistDeleted: (() -> Void)?
-}

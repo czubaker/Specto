@@ -182,28 +182,6 @@ final class LastFMService: ScrobbleServiceProtocol {
         return Self.parseScrobbleResponse(response, tracks: tracks)
     }
 
-    /// Validates the current session key with Last.fm.
-    func validateSession() async throws -> Bool {
-        guard let sessionKey = self.sessionKey else {
-            return false
-        }
-
-        let body: [String: Any] = ["sk": sessionKey]
-        let bodyData = try JSONSerialization.data(withJSONObject: body)
-
-        do {
-            let response = try await self.postJSON(endpoint: "auth/validate", bodyData: bodyData, baseURL: self.workerBaseURL)
-            // Check for Last.fm error in response body
-            if response["error"] != nil {
-                self.logger.warning("Session validation failed")
-                return false
-            }
-            return true
-        } catch {
-            return false
-        }
-    }
-
     // MARK: - Auth Helpers
 
     private func getAuthToken() async throws -> String {
@@ -356,6 +334,11 @@ final class LastFMService: ScrobbleServiceProtocol {
 
     // MARK: - Response Parsing
 
+    /// Ignored codes that sending the scrobble again can't change: artist ignored, track ignored,
+    /// timestamp too old. "Too new" (4), the daily limit (5) and codes Last.fm may add stay queued.
+    /// https://www.last.fm/api/show/track.scrobble
+    nonisolated private static let permanentIgnoredCodes: Set = ["1", "2", "3"]
+
     // swiftformat:disable modifierOrder
     nonisolated static func parseScrobbleResponse(
         _ response: [String: Any],
@@ -399,6 +382,7 @@ final class LastFMService: ScrobbleServiceProtocol {
                 results.append(ScrobbleResult(
                     track: track,
                     accepted: accepted,
+                    isRefusedForGood: ignoredCode.map { Self.permanentIgnoredCodes.contains($0) } ?? false,
                     correctedArtist: correctedArtist,
                     correctedTrack: correctedTrack,
                     errorMessage: accepted ? nil : (ignoredText?.isEmpty == false ? ignoredText : "Ignored (code \(ignoredCode ?? "unknown"))")

@@ -425,6 +425,7 @@ extension SingletonPlayerWebView {
             return
         }
 
+        self.drawPage(for: Self.airPlayPickerDrawingTime)
         AirPlayPickerAnchor.preparePicker(in: webView, at: screenPoint)
 
         let script = """

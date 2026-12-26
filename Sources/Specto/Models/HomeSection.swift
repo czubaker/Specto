@@ -155,68 +155,11 @@ enum HomeSectionItem: Identifiable, Hashable {
         return subtitle.contains("views") || subtitle.contains("video")
     }
 
-    /// Returns the video ID if this item is playable.
-    var videoId: String? {
-        switch self {
-        case let .song(song):
-            song.videoId
-        default:
-            nil
-        }
-    }
-
-    /// Returns the browse ID for navigation (playlists, albums, artists).
-    var browseId: String? {
-        switch self {
-        case .song:
-            nil
-        case let .album(album):
-            album.id
-        case let .playlist(playlist):
-            playlist.id
-        case let .artist(artist):
-            artist.id
-        }
-    }
-
     /// Returns the underlying playlist if this is a playlist item.
     var playlist: Playlist? {
         if case let .playlist(playlist) = self {
             return playlist
         }
         return nil
-    }
-
-    /// Returns the underlying album if this is an album item.
-    var album: Album? {
-        if case let .album(album) = self {
-            return album
-        }
-        return nil
-    }
-
-    /// Song equality compares playback identity. Both card implementations also
-    /// need the metadata they render and pass to playback, navigation, and library actions.
-    func hasSameCardContent(as other: Self) -> Bool {
-        guard self == other else { return false }
-        guard case let .song(lhsSong) = self,
-              case let .song(rhsSong) = other
-        else { return true }
-
-        return lhsSong.id == rhsSong.id
-            && lhsSong.title == rhsSong.title
-            && lhsSong.artists == rhsSong.artists
-            && lhsSong.album == rhsSong.album
-            && lhsSong.duration == rhsSong.duration
-            && lhsSong.thumbnailURL == rhsSong.thumbnailURL
-            && lhsSong.isPlayable == rhsSong.isPlayable
-            && lhsSong.hasVideo == rhsSong.hasVideo
-            && lhsSong.musicVideoType == rhsSong.musicVideoType
-            && lhsSong.likeStatus == rhsSong.likeStatus
-            && lhsSong.isInLibrary == rhsSong.isInLibrary
-            && lhsSong.feedbackTokens == rhsSong.feedbackTokens
-            && lhsSong.isExplicit == rhsSong.isExplicit
-            && lhsSong.playlistSetVideoId == rhsSong.playlistSetVideoId
-            && lhsSong.audioTrackVideoId == rhsSong.audioTrackVideoId
     }
 }

@@ -283,18 +283,6 @@ enum SearchResultItem: Identifiable, Hashable {
         }
     }
 
-    /// Song payload used by shared playback, queue, favorite, and share actions.
-    var songPayload: Song? {
-        switch self {
-        case let .song(song), let .video(song):
-            song
-        case let .podcastEpisode(episode):
-            episode.playbackSong
-        default:
-            nil
-        }
-    }
-
     var usesCircularThumbnail: Bool {
         switch self {
         case .artist, .profile:

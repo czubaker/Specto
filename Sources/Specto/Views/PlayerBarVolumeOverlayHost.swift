@@ -134,10 +134,10 @@ private struct PlayerBarVolumeOverlayAnchor: NSViewRepresentable {
                 parentWindow.addChildWindow(panel, ordered: .above)
             }
 
-            panel.setFrame(
-                PlayerBarVolumeOverlayMetrics.hostFrame(anchorTopCenter: anchorTopOnScreen),
-                display: true
-            )
+            let frame = PlayerBarVolumeOverlayMetrics.hostFrame(anchorTopCenter: anchorTopOnScreen)
+            if panel.frame != frame {
+                panel.setFrame(frame, display: true)
+            }
         }
 
         func removeOverlay() {

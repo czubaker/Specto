@@ -180,7 +180,7 @@ final class ExtensionsManager {
     // MARK: - Public API
 
     /// Returns the resolved `URL`s for all enabled extensions, in order.
-    /// Starts security-scoped access — call `stopAllAccess()` when done.
+    /// Starts security-scoped access and leaves it open: the page loads from these folders while the app runs.
     func resolvedURLs() -> [(id: String, url: URL)] {
         var result: [(id: String, url: URL)] = []
 
@@ -260,9 +260,6 @@ final class ExtensionsManager {
         self.extensions[index].isEnabled = false
         self.save()
     }
-
-    /// Stops security-scoped access for all currently resolved extensions (obsolete).
-    func stopAllAccess() {}
 
     /// Adds an extension from a directory URL chosen by the user.
     /// Creates a security-scoped bookmark for persistent access.

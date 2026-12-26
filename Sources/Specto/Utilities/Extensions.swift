@@ -13,8 +13,9 @@ extension Collection {
 // MARK: - TimeInterval Extensions
 
 extension TimeInterval {
-    /// Formats the time interval as "mm:ss" or "h:mm:ss".
+    /// Formats the time interval as "m:ss" or "h:mm:ss"; "0:00" for a time a player doesn't know yet.
     var formattedDuration: String {
+        guard self.isFinite, self >= 0 else { return "0:00" }
         let totalSeconds = Int(self)
         let hours = totalSeconds / 3600
         let minutes = (totalSeconds % 3600) / 60
@@ -24,30 +25,6 @@ extension TimeInterval {
             return String(format: "%d:%02d:%02d", hours, minutes, seconds)
         } else {
             return String(format: "%d:%02d", minutes, seconds)
-        }
-    }
-}
-
-// MARK: - View Extensions
-
-extension View {
-    /// Applies a modifier conditionally.
-    @ViewBuilder
-    func `if`(_ condition: Bool, transform: (Self) -> some View) -> some View {
-        if condition {
-            transform(self)
-        } else {
-            self
-        }
-    }
-
-    /// Applies a modifier if a value is present.
-    @ViewBuilder
-    func ifLet<Value>(_ value: Value?, transform: (Self, Value) -> some View) -> some View {
-        if let value {
-            transform(self, value)
-        } else {
-            self
         }
     }
 }
@@ -68,18 +45,6 @@ extension URL {
         urlString = urlString.replacingOccurrences(of: "w120-h120", with: "w226-h226")
 
         return URL(string: urlString)
-    }
-}
-
-// MARK: - String Extensions
-
-extension String {
-    /// Returns a truncated version of the string.
-    func truncated(to length: Int, trailing: String = "…") -> String {
-        if count > length {
-            return String(prefix(length)) + trailing
-        }
-        return self
     }
 }
 

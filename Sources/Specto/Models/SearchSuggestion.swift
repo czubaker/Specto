@@ -13,10 +13,4 @@ struct SearchSuggestion: Identifiable, Hashable {
         self.id = UUID().uuidString
         self.query = query
     }
-
-    /// Creates a suggestion with explicit ID.
-    init(id: String, query: String) {
-        self.id = id
-        self.query = query
-    }
 }

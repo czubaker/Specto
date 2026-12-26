@@ -114,11 +114,6 @@ final class AccountService { // swiftlint:disable:this type_body_length
 
     // MARK: - Computed Properties
 
-    /// Returns `true` if the user has multiple accounts (brand accounts available).
-    var hasBrandAccounts: Bool {
-        self.accounts.count > 1
-    }
-
     /// The brand ID of the currently selected account, if any.
     var currentBrandId: String? {
         self.currentAccount?.brandId

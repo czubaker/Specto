@@ -10,10 +10,6 @@ final class MockUITestYTMusicClient: YTMusicClientProtocol {
         false
     }
 
-    var hasMorePersonalizedRecommendationSections: Bool {
-        false
-    }
-
     var hasMoreExploreSections: Bool {
         false
     }
@@ -35,10 +31,6 @@ final class MockUITestYTMusicClient: YTMusicClientProtocol {
     }
 
     var hasMoreHistorySections: Bool {
-        false
-    }
-
-    var hasMoreLikedSongs: Bool {
         false
     }
 
@@ -68,15 +60,6 @@ final class MockUITestYTMusicClient: YTMusicClientProtocol {
     }
 
     func getHomeContinuation() async throws -> [HomeSection]? {
-        nil
-    }
-
-    func getPersonalizedRecommendations() async throws -> HomeResponse {
-        try? await Task.sleep(for: .milliseconds(100))
-        return HomeResponse(sections: self.homeSections)
-    }
-
-    func getPersonalizedRecommendationsContinuation() async throws -> [HomeSection]? {
         nil
     }
 
@@ -270,14 +253,9 @@ final class MockUITestYTMusicClient: YTMusicClientProtocol {
         // No-op for UI test mock
     }
 
-    func getLibraryPlaylists() async throws -> [Playlist] {
+    func getLibraryContent() async throws -> LibraryContentParser.LibraryContent {
         try? await Task.sleep(for: .milliseconds(100))
-        return self.playlists
-    }
-
-    func getLibraryContent() async throws -> PlaylistParser.LibraryContent {
-        try? await Task.sleep(for: .milliseconds(100))
-        return PlaylistParser.LibraryContent(
+        return LibraryContentParser.LibraryContent(
             playlists: self.playlists,
             albums: Self.defaultLibraryAlbums(),
             artists: [],

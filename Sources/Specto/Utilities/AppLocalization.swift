@@ -1,4 +1,5 @@
 import Foundation
+import os
 import SwiftUI
 
 // MARK: - AppLocalization
@@ -71,8 +72,19 @@ enum AppLocalization {
         return self.bundle.localizedString(forKey: key, value: value, table: table)
     }
 
+    /// Whether each bundle asked about is the app's own. Every string on screen asks, from any
+    /// thread, and resolving symlinks goes to the disk.
+    private static let isAppBundleByPath = OSAllocatedUnfairLock(initialState: [String: Bool]())
+
     static func shouldOverrideLocalization(for bundle: Bundle) -> Bool {
-        self.appBundleURLs.contains(bundle.bundleURL.resolvingSymlinksInPath().standardizedFileURL)
+        let path = bundle.bundlePath
+        if let isAppBundle = self.isAppBundleByPath.withLock({ $0[path] }) {
+            return isAppBundle
+        }
+
+        let isAppBundle = self.appBundleURLs.contains(bundle.bundleURL.resolvingSymlinksInPath().standardizedFileURL)
+        self.isAppBundleByPath.withLock { $0[path] = isAppBundle }
+        return isAppBundle
     }
 
     static func lookupBundle(for bundle: Bundle) -> Bundle {

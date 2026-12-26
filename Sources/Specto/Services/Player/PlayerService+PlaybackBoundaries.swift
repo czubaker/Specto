@@ -61,12 +61,10 @@ extension PlayerService {
         self.resetMusicPlaybackOccurrenceState()
         self.pendingPlayVideoId = nil
         self.progress = 0
-        self.currentTimeMs = 0
         self.setPlaybackStateVideoId(nil)
         self.currentLyricsLineIndex = nil
         self.currentLyricsDisplayTimeMs = nil
         self.duration = 0
-        self.showMiniPlayer = false
         self.isMiniPlayerVisible = false
         self.showLyrics = false
         self.showQueue = false
@@ -120,7 +118,6 @@ extension PlayerService {
         self.resetMusicPlaybackOccurrenceState()
         self.pendingPlayVideoId = nil
         self.progress = 0
-        self.currentTimeMs = 0
         self.setPlaybackStateVideoId(nil)
         self.currentLyricsLineIndex = nil
         self.currentLyricsDisplayTimeMs = nil
@@ -139,7 +136,6 @@ extension PlayerService {
         self.activePlaybackQueueEntryID = nil
         self.pendingPlayVideoId = nil
         self.progress = 0
-        self.currentTimeMs = 0
         self.duration = 0
         self.isStoppingPlayback = false
     }

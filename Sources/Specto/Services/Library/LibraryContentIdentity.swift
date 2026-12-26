@@ -31,10 +31,6 @@ enum LibraryContentIdentity {
         targetPlaylistId ?? albumId
     }
 
-    static func albumKey(for album: Album) -> String {
-        self.albumKey(albumId: album.id, targetPlaylistId: album.libraryTargetId)
-    }
-
     static func albumKeys(for album: Album) -> Set<String> {
         var keys = Set([album.id])
         if let libraryTargetId = album.libraryTargetId {

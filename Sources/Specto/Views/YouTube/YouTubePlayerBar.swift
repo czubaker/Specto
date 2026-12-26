@@ -17,8 +17,6 @@ struct YouTubePlayerBar: View {
     @Environment(AuthService.self) private var authService
     @Environment(YouTubePlayerService.self) private var youtubePlayer
     @Environment(YouTubeViewModelStore.self) private var youtubeStore: YouTubeViewModelStore?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var colorScheme
 
     private let isDetachedWindow: Bool
     private let onVolumeOverlayChange: (Bool) -> Void
@@ -737,7 +735,7 @@ struct YouTubePlayerBar: View {
     }
 
     private var chapterProgressSegments: [PlayerBarProgressSegment] {
-        guard self.canSeek else { return [] }
+        guard self.canSeek, !self.youtubePlayer.chapters.isEmpty else { return [] }
         return Self.chapterProgressSegments(
             chapters: self.youtubePlayer.chapters,
             duration: self.youtubePlayer.duration
@@ -751,7 +749,7 @@ struct YouTubePlayerBar: View {
     /// A live stream seeks only when the streamer allows rewinding (DVR); the
     /// page then reports its seekable window as the duration.
     private var canSeek: Bool {
-        self.youtubePlayer.duration > 0 && !self.youtubePlayer.isShowingAd
+        self.youtubePlayer.isDurationKnown && !self.youtubePlayer.isShowingAd
             && (!self.isLive || self.youtubePlayer.isLiveSeekable)
     }
 

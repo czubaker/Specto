@@ -7,17 +7,12 @@ import SwiftUI
 /// Accessible via Cmd+K, allows users to control playback with voice-like commands.
 @available(macOS 26.0, *)
 struct CommandBarView: View {
-    /// The YTMusicClient for search operations.
-    let client: any YTMusicClientProtocol
-
     /// Playback service used for suggestions and command execution.
     let playerService: PlayerService
 
     /// Binding to control visibility (used for dismiss).
     @Binding var isPresented: Bool
 
-    /// Shared search view model for routing search-only intents into the Search tab.
-    let searchViewModel: SearchViewModel?
     @State private var viewModel: CommandBarViewModel
 
     /// Focus state for the text field.
@@ -37,10 +32,8 @@ struct CommandBarView: View {
         sidebarNavigationReselectGenerations: Binding<[NavigationItem: Int]> = .constant([:]),
         searchViewModel: SearchViewModel? = nil
     ) {
-        self.client = client
         self.playerService = playerService
         self._isPresented = isPresented
-        self.searchViewModel = searchViewModel
         self._viewModel = State(initialValue: CommandBarViewModel(
             client: client,
             playerService: playerService,
@@ -211,7 +204,7 @@ struct CommandBarView: View {
     private var suggestionsHeaderText: String {
         if self.playerService.currentTrack != nil {
             String(localized: "What would you like to do?")
-        } else if !self.playerService.queue.isEmpty {
+        } else if !self.playerService.queueEntries.isEmpty {
             String(localized: "What would you like to do with your queue?")
         } else {
             String(localized: "Try commands like:")
@@ -237,7 +230,7 @@ struct CommandBarView: View {
             }
 
             suggestions.append("I like this")
-        } else if !self.playerService.queue.isEmpty {
+        } else if !self.playerService.queueEntries.isEmpty {
             suggestions.append("Play")
             suggestions.append("Shuffle my queue")
             suggestions.append("Clear queue")
@@ -254,7 +247,7 @@ struct CommandBarView: View {
     private var discoverySuggestions: [String] {
         if self.playerService.currentTrack != nil {
             ["Add jazz to queue", "Skip this song", "What's in my queue?"]
-        } else if !self.playerService.queue.isEmpty {
+        } else if !self.playerService.queueEntries.isEmpty {
             ["Add more songs", "Play something different", "Start over"]
         } else {
             ["Play upbeat music", "Workout playlist", "Something to focus"]

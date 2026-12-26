@@ -106,12 +106,10 @@ extension Artist {
         return nil
     }
 
-    static func inline(name: String, thumbnailURL: URL? = nil, subtitle: String? = nil, namespace: String = "artist") -> Artist {
+    static func inline(name: String, namespace: String = "artist") -> Artist {
         Artist(
             id: self.inlineId(for: name, namespace: namespace),
             name: name,
-            thumbnailURL: thumbnailURL,
-            subtitle: subtitle,
             profileKind: .unknown
         )
     }
@@ -130,44 +128,6 @@ extension Artist {
             .profile
         default:
             .unknown
-        }
-    }
-
-    private static func extractPageType(from data: [String: Any]) -> String? {
-        if let pageType = data["pageType"] as? String {
-            return pageType
-        }
-
-        if let contextConfigs = data["browseEndpointContextSupportedConfigs"] as? [String: Any],
-           let musicConfig = contextConfigs["browseEndpointContextMusicConfig"] as? [String: Any],
-           let pageType = musicConfig["pageType"] as? String
-        {
-            return pageType
-        }
-
-        return nil
-    }
-
-    /// Creates an Artist from YouTube Music API response data.
-    init?(from data: [String: Any]) {
-        let name = (data["name"] as? String) ?? "Unknown Artist"
-
-        // Artist ID is optional for inline references
-        let artistId = (data["id"] as? String) ?? (data["browseId"] as? String) ?? Self.inlineId(for: name)
-
-        self.id = artistId
-        self.name = name
-        self.subtitle = data["subtitle"] as? String
-        self.profileKind = Self.profileKind(forPageType: Self.extractPageType(from: data))
-
-        // Parse thumbnail
-        if let thumbnails = data["thumbnails"] as? [[String: Any]],
-           let lastThumbnail = thumbnails.last,
-           let urlString = lastThumbnail["url"] as? String
-        {
-            self.thumbnailURL = URL(string: urlString)
-        } else {
-            self.thumbnailURL = nil
         }
     }
 }

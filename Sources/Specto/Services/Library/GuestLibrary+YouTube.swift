@@ -254,10 +254,6 @@ extension GuestLibrary {
         return percents
     }
 
-    func watchedPercent(videoId: String) -> Int? {
-        self.historySnapshot.videoEntries.first { $0.video.videoId == videoId }?.watchedPercent
-    }
-
     /// Where to resume a video the Guest left partway, or nil to start over.
     /// Near either end counts as not started, the way YouTube resumes.
     func resumePosition(videoId: String) -> Double? {

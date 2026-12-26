@@ -39,7 +39,7 @@ struct ArtistDiscographyView: View {
                 spacing: 20
             ) {
                 ForEach(self.viewModel.albums) { album in
-                    NavigationLink(value: self.playlistFromAlbum(album)) {
+                    NavigationLink(value: album.detailPlaylist()) {
                         self.albumCard(album)
                     }
                     .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
@@ -53,20 +53,9 @@ struct ArtistDiscographyView: View {
         }
     }
 
-    private func playlistFromAlbum(_ album: Album) -> Playlist {
-        Playlist(
-            id: album.id,
-            title: album.title,
-            description: nil,
-            thumbnailURL: album.thumbnailURL,
-            trackCount: album.trackCount,
-            author: Artist.inline(name: album.artistsDisplay, namespace: "album-artist")
-        )
-    }
-
     private func albumCard(_ album: Album) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            CachedAsyncImage(url: album.thumbnailURL?.highQualityThumbnailURL) { image in
+            CachedAsyncImage(url: album.thumbnailURL?.highQualityThumbnailURL, targetSize: CGSize(width: 160, height: 160)) { image in
                 image
                     .resizable()
                     .scaledToFill()

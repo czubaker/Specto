@@ -147,11 +147,6 @@ final class SongLikeStatusManager {
         self.client = client
     }
 
-    /// The currently configured client override.
-    var currentClient: (any YTMusicClientProtocol)? {
-        self.client
-    }
-
     /// Updates the active account scope used for cache lookups and writes.
     /// - Parameter accountID: The active account identifier, or `nil` for the primary account.
     func setActiveAccountID(_ accountID: String?) {
@@ -597,30 +592,6 @@ final class SongLikeStatusManager {
         self.setStatus(status, for: videoId, accountID: self.activeAccountID)
     }
 
-    /// Updates the cache with the same known status for multiple songs.
-    ///
-    /// This is used by bulk API response normalization paths (for example Liked
-    /// Music loads) so a large response mutates the per-account cache once
-    /// instead of repeatedly copying it for each track.
-    /// - Parameters:
-    ///   - status: The like status to cache.
-    ///   - videoIds: The video IDs to update.
-    ///   - accountID: Optional account scope override.
-    func setStatus(_ status: LikeStatus, for videoIds: some Sequence<String>, accountID: String? = nil) {
-        let resolvedAccountID = accountID.map(Self.resolvedAccountID) ?? self.activeAccountID
-        var cache = self.statusCacheByAccount[resolvedAccountID] ?? [:]
-
-        for videoId in videoIds where !self.shouldPreserveLocalRating(
-            for: videoId,
-            accountID: resolvedAccountID
-        ) {
-            cache[videoId] = status
-            self.setConfirmedStatus(status, for: videoId, accountID: resolvedAccountID)
-        }
-
-        self.statusCacheByAccount[resolvedAccountID] = cache
-    }
-
     /// Clears all cached statuses.
     func clearCache() {
         self.requestScopeGeneration &+= 1
@@ -665,9 +636,8 @@ final class SongLikeStatusManager {
         }
     }
 
-    func hasPendingRating(for videoId: String, accountID: String? = nil) -> Bool {
-        let resolvedAccountID = accountID.map(Self.resolvedAccountID) ?? self.activeAccountID
-        return self.pendingRatingByAccount[resolvedAccountID]?[videoId] != nil
+    func hasPendingRating(for videoId: String) -> Bool {
+        self.pendingRatingByAccount[self.activeAccountID]?[videoId] != nil
     }
 
     private func restorePendingRatings(for accountID: String) -> [LikeStatusEvent] {

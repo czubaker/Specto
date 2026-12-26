@@ -20,10 +20,6 @@ struct ProvisionalMixPlaybackHistory {
 
     private var segments: [Segment] = []
 
-    var isEmpty: Bool {
-        self.segments.isEmpty
-    }
-
     var hasPlayback: Bool {
         self.segments.contains { !$0.isDiscontinuity && $0.endProgress > $0.startProgress }
     }
