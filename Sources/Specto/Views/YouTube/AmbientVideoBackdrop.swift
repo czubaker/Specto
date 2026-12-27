@@ -45,6 +45,7 @@ struct AmbientVideoBackdrop: View {
     /// video's colors can never show through while a new load is in flight —
     /// regardless of how the async fetches interleave.
     @State private var loadedVideoId: String?
+    @State private var liveGlide = LiveGlide()
     @State private var lowPowerModeEnabled = ProcessInfo.processInfo.isLowPowerModeEnabled
 
     @Environment(\.colorScheme) private var colorScheme
@@ -55,6 +56,29 @@ struct AmbientVideoBackdrop: View {
     /// second keeps the large blurred blobs moving smoothly enough while cutting
     /// steady-state invalidations substantially compared with `.animation`.
     nonisolated static let animatedTimelineInterval: TimeInterval = 1.0 / 8.0
+
+    /// Eases `.live` from one reported position to the next on the timeline's own ticks. The
+    /// position is reported all the time, so an animation of it would never end, and would
+    /// redraw the blurred layers at the display's rate.
+    struct LiveGlide {
+        static let length: TimeInterval = 0.7
+
+        private var start = 0.0
+        private var end = 0.0
+        private var movedAt: TimeInterval = 0
+
+        /// Times are seconds since the reference date.
+        func fraction(at time: TimeInterval) -> Double {
+            let elapsed = min(max((time - self.movedAt) / Self.length, 0), 1)
+            return self.start + (self.end - self.start) * elapsed * elapsed * (3 - 2 * elapsed)
+        }
+
+        mutating func move(to fraction: Double, at time: TimeInterval) {
+            self.start = self.fraction(at: time)
+            self.end = fraction
+            self.movedAt = time
+        }
+    }
 
     // MARK: Body
 
@@ -75,6 +99,9 @@ struct AmbientVideoBackdrop: View {
         }
         .animation(.easeInOut(duration: 0.6), value: self.palette)
         .animation(.easeInOut(duration: 0.5), value: style)
+        .onChange(of: self.liveFraction ?? 0, initial: true) { _, fraction in
+            self.liveGlide.move(to: fraction, at: Date.now.timeIntervalSinceReferenceDate)
+        }
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name.NSProcessInfoPowerStateDidChange)) { _ in
             self.lowPowerModeEnabled = ProcessInfo.processInfo.isLowPowerModeEnabled
         }
@@ -116,8 +143,7 @@ struct AmbientVideoBackdrop: View {
 
     // MARK: Ambient composition
 
-    /// Branch on Reduce Motion rather than pausing the `TimelineView`, mirroring
-    /// the repo's `PulseModifier` pattern. `.soft` is intentionally steady (no
+    /// Branch on Reduce Motion rather than pausing the `TimelineView`. `.soft` is intentionally steady (no
     /// drift) so it reads as a calm version of the same glow.
     private var ambientContent: some View {
         GeometryReader { geo in
@@ -154,7 +180,7 @@ struct AmbientVideoBackdrop: View {
                 intensity: intensity
             )
         } else {
-            let position = (self.liveFraction ?? 0) * Double(frames.count - 1)
+            let position = self.liveGlide.fraction(at: time ?? .infinity) * Double(frames.count - 1)
             let lower = min(max(Int(position.rounded(.down)), 0), frames.count - 1)
             let upper = min(lower + 1, frames.count - 1)
             let blend = position - Double(lower)
@@ -166,7 +192,6 @@ struct AmbientVideoBackdrop: View {
                 Self.aurora(colors: upperColors, size: size, time: time, colorScheme: self.colorScheme, intensity: intensity)
                     .opacity(blend)
             }
-            .animation(.easeInOut(duration: 0.7), value: self.liveFraction)
         }
     }
 

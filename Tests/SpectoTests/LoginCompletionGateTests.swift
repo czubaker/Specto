@@ -210,7 +210,6 @@ struct LoginCompletionGateTests {
 
         #expect(didComplete)
         #expect(webKitManager.forceBackupCookiesCallCount == 1)
-        #expect(webKitManager.refreshLoginCookieBackupCallCount == 1)
         #expect(webKitManager.commitLoginCookieBackupCallCount == 1)
         #expect(webKitManager.finalizeLoginCookieBackupCallCount == 1)
         #expect(webKitManager.rollbackLoginCookieBackupCallCount == 0)
@@ -626,7 +625,6 @@ struct LoginCompletionGateTests {
 
         #expect(!didComplete)
         #expect(webKitManager.forceBackupCookiesCallCount == 1)
-        #expect(webKitManager.refreshLoginCookieBackupCallCount == 1)
         #expect(webKitManager.commitLoginCookieBackupCallCount == 1)
         #expect(webKitManager.finalizeLoginCookieBackupCallCount == 0)
         #expect(webKitManager.rollbackLoginCookieBackupCallCount == 1)

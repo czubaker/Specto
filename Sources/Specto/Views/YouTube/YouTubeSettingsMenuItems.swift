@@ -151,7 +151,7 @@ struct YouTubeSettingsMenuItem: View {
     /// As on the bar: not during an ad, nor in a live stream without DVR.
     private var canSeek: Bool {
         let isLive = self.player.currentVideo?.isLive == true
-        return self.player.duration > 0 && !self.player.isShowingAd && (!isLive || self.player.isLiveSeekable)
+        return self.player.isDurationKnown && !self.player.isShowingAd && (!isLive || self.player.isLiveSeekable)
     }
 }
 

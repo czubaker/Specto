@@ -160,17 +160,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidResignActive(_: Notification) {
-        // WebKit freezes the page's requestAnimationFrame loop in the background, so the
-        // media-key override (nexttrack/previoustrack) is no longer re-applied and YouTube
-        // can reclaim it. Drive re-assertion from a native timer instead.
-        SingletonPlayerWebView.shared.beginBackgroundMediaControlReassertion()
+        SingletonPlayerWebView.shared.reassertMediaControlOverride()
     }
 
     func applicationDidBecomeActive(_: Notification) {
         AddonInstaller.checkForUpdatesInBackground()
-        // Foreground: the page's requestAnimationFrame loop resumes ownership of the
-        // override. Stop the native timer and re-assert once immediately.
-        SingletonPlayerWebView.shared.endBackgroundMediaControlReassertion()
         SingletonPlayerWebView.shared.reassertMediaControlOverride()
         if self.playerService?.isAutoplayStalled == true {
             self.playerService?.scheduleAutoplayStallRecovery(delays: [.milliseconds(300), .seconds(2)])

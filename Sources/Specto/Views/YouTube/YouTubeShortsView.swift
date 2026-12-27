@@ -372,8 +372,13 @@ struct YouTubeShortsView: View {
             self.commentsReveal = ScrollRowReveal(initial: 6, step: 12)
         }
         self.comments = model
+        let details = self.viewModel.details[short.videoId]
         Task {
-            await model.load()
+            if let details {
+                await model.loadComments(from: details)
+            } else {
+                await model.load()
+            }
         }
     }
 

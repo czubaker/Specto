@@ -99,7 +99,7 @@ struct YouTubeSubscriptionsView: View {
                 Spacer()
                     .frame(width: DetailContentLayout.horizontalInset)
 
-                HStack(spacing: 16) {
+                LazyHStack(spacing: 16) {
                     ForEach(self.viewModel.channels) { channel in
                         NavigationLink(value: YouTubeRoute.channel(channelId: channel.channelId)) {
                             VStack(spacing: 6) {

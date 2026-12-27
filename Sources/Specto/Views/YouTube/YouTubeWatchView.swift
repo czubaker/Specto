@@ -22,11 +22,11 @@ struct YouTubeWatchView: View {
     /// which runs from edge to edge (`videoBand`).
     private static let pageInset: CGFloat = DetailContentLayout.horizontalInset
     /// The related rail's width beside the metadata.
-    private static let sideColumnWidth: CGFloat = 360
+    nonisolated static let sideColumnWidth: CGFloat = 360
     /// Narrower than this, the rail would squeeze the title, description and
     /// comments, so the page becomes one column: the rail below the title and
     /// description, above the comments (a narrow or tiled window).
-    private static let sideBySideMinimumWidth: CGFloat = 400 + 24 + sideColumnWidth
+    nonisolated static let sideBySideMinimumWidth: CGFloat = 400 + 24 + sideColumnWidth
 
     let video: YouTubeVideo
 
@@ -127,7 +127,7 @@ struct YouTubeWatchView: View {
                         }
 
                         if self.shows(.videoDescription), let description = self.descriptionText {
-                            YouTubeWatchDescription(text: description, linkDuration: self.timestampLinkDuration)
+                            YouTubeWatchDescription(text: description, linkDuration: self.youtubePlayer.timestampLinkDuration(for: self.video.videoId))
                         }
 
                         if self.showsSummary {
@@ -301,7 +301,10 @@ struct YouTubeWatchView: View {
             }
         }
         .overlay {
-            YouTubeWatchAskOverlay(videoId: self.video.videoId, viewModel: self.viewModel.ask)
+            YouTubeAskFloatingOverlay(
+                viewModel: self.viewModel.ask,
+                playerOffsetMilliseconds: self.askPlayerOffset
+            )
         }
         .youtubeAskAccessibilityAnnouncements(viewModel: self.viewModel.ask)
         .task {
@@ -517,7 +520,8 @@ struct YouTubeWatchView: View {
     }
 
     private var lyricsDurationKnown: Bool {
-        Self.lyricsDuration(of: self.video, player: self.youtubePlayer) != nil
+        (self.youtubePlayer.currentVideo?.videoId == self.video.videoId && self.youtubePlayer.isDurationKnown)
+            || self.video.lengthText.flatMap(YouTubeLyricsPanel.seconds(fromLength:)) != nil
     }
 
     /// The video's length, so a song of another length isn't taken for it:
@@ -648,7 +652,7 @@ struct YouTubeWatchView: View {
     private var chaptersSection: some View {
         YouTubeChaptersSection(
             chapters: self.viewModel.data.chapters,
-            isActiveChapter: self.isActiveChapter,
+            activeChapterID: self.activeChapterID,
             canSeekToChapter: self.canSeekToChapter,
             seekToChapter: self.seekToChapter
         )
@@ -670,24 +674,14 @@ struct YouTubeWatchView: View {
         guard self.youtubePlayer.currentVideo?.videoId == self.video.videoId else {
             return true
         }
-        return self.youtubePlayer.duration > 0
+        return self.youtubePlayer.isDurationKnown
             && !self.youtubePlayer.isPlaybackLoading
             && !self.youtubePlayer.isShowingAd
     }
 
-    private func isActiveChapter(_ chapter: YouTubeChapter) -> Bool {
-        guard self.youtubePlayer.currentVideo?.videoId == self.video.videoId else { return false }
-        let currentTime = self.youtubePlayer.progress
-        guard currentTime >= chapter.startTime else { return false }
-        if let endTime = chapter.endTime {
-            return currentTime < endTime
-        }
-        guard let index = self.viewModel.data.chapters.firstIndex(where: { $0.id == chapter.id }) else {
-            return false
-        }
-        let nextIndex = self.viewModel.data.chapters.index(after: index)
-        guard nextIndex < self.viewModel.data.chapters.endIndex else { return true }
-        return currentTime < self.viewModel.data.chapters[nextIndex].startTime
+    private func activeChapterID() -> YouTubeChapter.ID? {
+        guard self.youtubePlayer.currentVideo?.videoId == self.video.videoId else { return nil }
+        return YouTubeChaptersSection.activeChapter(in: self.viewModel.data.chapters, at: self.youtubePlayer.progress)?.id
     }
 
     /// Apple Intelligence's summary, offered for videos with captions to read:
@@ -705,10 +699,11 @@ struct YouTubeWatchView: View {
         return text?.isEmpty == false ? text : nil
     }
 
-    /// How far timestamps in the description and comments link: the video's
-    /// length while it's the one playing, otherwise not at all.
-    private var timestampLinkDuration: TimeInterval {
-        self.youtubePlayer.currentVideo?.videoId == self.video.videoId ? self.youtubePlayer.duration : 0
+    /// The position an Ask question is about. Only sending one reads it: a body that
+    /// did would follow playback.
+    private func askPlayerOffset() -> Int64 {
+        guard self.youtubePlayer.currentVideo?.videoId == self.video.videoId else { return 0 }
+        return YouTubeAskPlayerOffset.milliseconds(for: self.youtubePlayer.progress)
     }
 
     private var hasPersonalAccount: Bool {
@@ -945,39 +940,11 @@ private struct YouTubeWatchAmbientBackdrop: View {
     }
 
     /// 0…1 playback position for the `.live` storyboard crossfade; `nil`
-    /// until the duration is known.
+    /// until the duration is known, and in the other styles, which don't
+    /// follow playback.
     private var liveFraction: Double? {
-        guard self.isPlayingThisVideo, self.youtubePlayer.duration > 0 else { return nil }
+        guard self.style == .live, self.isPlayingThisVideo, self.youtubePlayer.duration > 0 else { return nil }
         return min(max(self.youtubePlayer.progress / self.youtubePlayer.duration, 0), 1)
-    }
-}
-
-// MARK: - YouTubeWatchAskOverlay
-
-/// The Ask panel over the watch page, with the playback position it answers
-/// about. A view of its own for the same reason as the backdrop.
-private struct YouTubeWatchAskOverlay: View {
-    let videoId: String
-    let viewModel: YouTubeAskViewModel
-
-    @Environment(YouTubePlayerService.self) private var youtubePlayer
-
-    var body: some View {
-        YouTubeAskFloatingOverlay(
-            viewModel: self.viewModel,
-            playerOffsetMilliseconds: self.playerOffsetMilliseconds
-        )
-    }
-
-    /// Read only while the panel is open, so a closed panel doesn't follow
-    /// playback.
-    private var playerOffsetMilliseconds: Int64 {
-        guard self.viewModel.isAvailable, self.viewModel.isExpanded,
-              self.youtubePlayer.currentVideo?.videoId == self.videoId
-        else {
-            return 0
-        }
-        return YouTubeAskPlayerOffset.milliseconds(for: self.youtubePlayer.progress)
     }
 }
 
@@ -1092,8 +1059,7 @@ private struct CommentThread: View {
 
     private func row(for comment: YouTubeComment) -> some View {
         CommentRow(
-            linkDuration: self.youtubePlayer.currentVideo?.videoId == self.viewModel.video.videoId
-                ? self.youtubePlayer.duration : 0,
+            linkDuration: self.youtubePlayer.timestampLinkDuration(for: self.viewModel.video.videoId),
             comment: comment,
             isLiked: self.viewModel.likedComments.contains(comment.id),
             isDisliked: self.viewModel.dislikedComments.contains(comment.id),
@@ -1408,24 +1374,36 @@ private struct CommentRow: View {
 /// Watch-page chapters. The carousel hugs the cards, and the header collapses it.
 struct YouTubeChaptersSection: View {
     let chapters: [YouTubeChapter]
-    let isActiveChapter: (YouTubeChapter) -> Bool
+    /// The chapter playing. It reads the playback position, so only
+    /// `ActiveChapterReader` calls it, not the row of cards.
+    let activeChapterID: () -> YouTubeChapter.ID?
     let canSeekToChapter: (YouTubeChapter) -> Bool
     let seekToChapter: (YouTubeChapter) -> Void
 
     @State private var isExpanded: Bool
+    @State private var highlightedChapterID: YouTubeChapter.ID?
 
     init(
         chapters: [YouTubeChapter],
-        isActiveChapter: @escaping (YouTubeChapter) -> Bool,
+        activeChapterID: @escaping () -> YouTubeChapter.ID?,
         canSeekToChapter: @escaping (YouTubeChapter) -> Bool,
         seekToChapter: @escaping (YouTubeChapter) -> Void,
         initiallyExpanded: Bool = true
     ) {
         self.chapters = chapters
-        self.isActiveChapter = isActiveChapter
+        self.activeChapterID = activeChapterID
         self.canSeekToChapter = canSeekToChapter
         self.seekToChapter = seekToChapter
         self._isExpanded = State(initialValue: initiallyExpanded)
+    }
+
+    /// The chapter `time` is in; `chapters` are in order.
+    static func activeChapter(in chapters: [YouTubeChapter], at time: TimeInterval) -> YouTubeChapter? {
+        guard let chapter = chapters.last(where: { $0.startTime <= time }) else { return nil }
+        if let endTime = chapter.endTime, time >= endTime {
+            return nil
+        }
+        return chapter
     }
 
     var body: some View {
@@ -1465,7 +1443,7 @@ struct YouTubeChaptersSection: View {
                             Button {
                                 self.seekToChapter(chapter)
                             } label: {
-                                ChapterCard(chapter: chapter, isActive: self.isActiveChapter(chapter))
+                                ChapterCard(chapter: chapter, isActive: chapter.id == self.highlightedChapterID)
                             }
                             // The hover fill follows the card's corners.
                             .buttonStyle(.interactiveRow(cornerRadius: ChapterCard.cornerRadius))
@@ -1480,7 +1458,26 @@ struct YouTubeChaptersSection: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .background {
+            ActiveChapterReader(chapterID: self.activeChapterID, highlightedID: self.$highlightedChapterID)
+        }
         .accessibilityIdentifier(AccessibilityID.YouTubeContent.chaptersSection)
+    }
+}
+
+// MARK: - ActiveChapterReader
+
+/// Follows playback for the chapters: a view of its own, so the cards update
+/// when the chapter changes and not with every step of the position.
+private struct ActiveChapterReader: View {
+    let chapterID: () -> YouTubeChapter.ID?
+    @Binding var highlightedID: YouTubeChapter.ID?
+
+    var body: some View {
+        Color.clear
+            .onChange(of: self.chapterID(), initial: true) { _, id in
+                self.highlightedID = id
+            }
     }
 }
 
@@ -1626,7 +1623,7 @@ private extension YouTubeWatchView {
     /// The player's page has not shown this video's media yet.
     private var coversLoadingPage: Bool {
         self.youtubePlayer.isPlaybackLoading
-            && self.youtubePlayer.duration == 0
+            && !self.youtubePlayer.isDurationKnown
             && !self.youtubePlayer.isShowingAd
     }
 

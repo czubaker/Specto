@@ -9,7 +9,6 @@
 "A soft color glow drawn from the video plays behind the player. Applies to YouTube videos, not Music." = "Позаду програвача з’являється м’яке кольорове сяйво з відео. Застосовується до відео YouTube, а не до Music.";
 "About" = "Про програму";
 "About Extensions" = "Про розширення";
-"Access your playlists and liked songs" = "Перегляньте свої плейлисти і вподобані пісні";
 "Account" = "Обліковий запис";
 "Acoustic" = "Акустика";
 "Active" = "Активний";
@@ -20,7 +19,6 @@
 "Add to Library" = "Додати до бібліотеки";
 "Add to Playlist" = "Додати до плейлиста";
 "Add to Queue" = "Додати до черги";
-"Add to Sidebar" = "Додати на бічну панель";
 "Add to Watch Later" = "Додати до \"Переглянути пізніше\"";
 "Added to Library" = "Додано до бібліотеки";
 "Adds a third 'smart' state to the shuffle button that interleaves recommended tracks into your queue" = "Додає третій «розумний» стан кнопки перемішування, який чергує рекомендовані треки у вашій черзі";
@@ -31,9 +29,7 @@
 "Albums" = "Альбоми";
 "All" = "Усі";
 "All Episodes" = "Усі епізоди";
-"Ambient" = "Ембієнт";
 "Ambient Backdrop" = "Ембієнтне тло";
-"Ambient backdrop style (developer)" = "Стиль ембієнтного тла (для розробника)";
 "Ambient Color Backdrop" = "Фонове кольорове підсвічування";
 "An unknown error occurred" = "Сталася невідома помилка";
 "Analyzing playlist..." = "Аналіз плейлиста...";
@@ -44,11 +40,9 @@
 "Apple Intelligence is downloading. This may take a few minutes." = "Apple Intelligence завантажується. Це може тривати кілька хвилин.";
 "Apple Intelligence is not available" = "Apple Intelligence недоступний";
 "Apple Intelligence is ready to use" = "Apple Intelligence готовий до використання";
-"Apply Changes" = "Застосувати зміни";
 "Artist" = "Виконавець";
 "Artist not found" = "Виконавця не знайдено";
 "Artists" = "Виконавці";
-"Ask AI (⌘K)" = "Запитати ШІ (⌘K)";
 "Ask anything about music..." = "Запитайте що завгодно про музику...";
 "Audio" = "Аудіо";
 "Audio engine failed to start: %@" = "Не вдалося запустити аудіодвигун: %@";
@@ -71,25 +65,21 @@
 "Chapter" = "Розділ";
 "Chapters" = "Розділи";
 "Charts" = "Чарти";
-"Check for Updates" = "Перевірити оновлення";
 "Check for Updates..." = "Перевірити оновлення...";
 "Check Now" = "Перевірити зараз";
 "Choose the preferred audio quality for YouTube Music playback" = "Виберіть бажану якість звуку для відтворення в YouTube Music";
 "Choose which buttons appear in the Now Playing widget in Control Center" = "Виберіть кнопки у віджеті «Зараз грає» в Центрі керування";
 "Classical" = "Класика";
 "Clear" = "Очистити";
-"Clear AI Context" = "Очистити контекст ШІ";
 "Clear Cache" = "Очистити кеш";
 "Clear input" = "Очистити введення";
 "Clear Queue" = "Очистити чергу";
 "Clear search" = "Очистити пошук";
 "Clear the entire queue and stop playback." = "Очистіть усю чергу й зупиніть відтворення.";
 "Clearing..." = "Очищення...";
-"Clears the AI session state. Use this if responses seem off or stuck." = "Очищає стан сеансу ШІ. Використовуйте, якщо відповіді здаються некоректними або зависли.";
 "Close" = "Закрити";
 "Close side panel" = "Закрити бічну панель";
 "Closed captions" = "Субтитри";
-"Collection" = "Колекція";
 "Command Bar" = "Панель команд";
 "Comments" = "Коментарі";
 "Community playlists" = "Плейлисти спільноти";
@@ -103,15 +93,9 @@
 "Control playback with your keyboard" = "Керуйте відтворенням за допомогою клавіатури";
 "Controls appear when you move the pointer over the video and fade out while it plays." = "Елементи керування з’являються, коли ви рухаєте вказівник над відео, і зникають під час відтворення.";
 "Copy Link" = "Копіювати посилання";
-"Could not create AI session" = "Не вдалося створити сеанс ШІ";
 "Couldn't capture Specto's audio (status %d). Check Screen & System Audio Recording permission in System Settings." = "Не вдалося захопити звук Specto (стан %d). Перевірте дозвіл на запис екрана й системного аудіо в Системних параметрах.";
-"Couldn't configure the audio unit (%lld)." = "Не вдалося налаштувати аудіомодуль (%lld).";
-"Couldn't create the audio unit." = "Не вдалося створити аудіомодуль.";
 "Couldn't create the equalizer audio device. Restarting Specto usually fixes this." = "Не вдалося створити аудіопристрій еквалайзера. Перезапуск Specto зазвичай вирішує цю проблему.";
 "Couldn't install the audio I/O proc (%d)." = "Не вдалося встановити процес вводу/виводу аудіо (%d).";
-"Couldn't install the audio render callback (%lld)." = "Не вдалося встановити зворотний виклик рендерингу аудіо (%lld).";
-"Couldn't negotiate a compatible audio format with the output device." = "Не вдалося узгодити сумісний аудіоформат із пристроєм виведення.";
-"Couldn't route Specto's audio into the equalizer engine." = "Не вдалося направити аудіо Specto до модуля еквалайзера.";
 "Couldn't search for music" = "Не вдалося знайти музику";
 "Create or save playlists on YouTube Music to see them here." = "Створіть або збережіть плейлисти в YouTube Music, щоб побачити їх тут.";
 "Custom" = "Власний";
@@ -128,10 +112,6 @@
 "Disliked" = "Не вподобано";
 "Dismiss" = "Закрити";
 "Done" = "Готово";
-"Double-tap to retry" = "Двічі торкніться, щоб повторити";
-"Double-tap to retry loading accounts" = "Двічі натисніть, щоб знову спробувати завантажити облікові записи";
-"Double-tap to switch accounts" = "Двічі торкніться, щоб змінити обліковий запис";
-"Double-tap to switch to this account" = "Двічі торкніться, щоб перейти до цього облікового запису";
 "Downloading" = "Завантаження";
 "Drag to reorder" = "Перетягніть, щоб змінити порядок";
 "E" = "E";
@@ -156,7 +136,6 @@
 "Explore" = "Дослідити";
 "Extensions" = "Розширення";
 "Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Specto." = "Розширення завантажуються під час запуску через вбудований API розширень WebKit. Зміни набудуть чинності після перезапуску Specto.";
-"Failed to load" = "Не вдалося завантажити";
 "Failed to load accounts" = "Не вдалося завантажити облікові записи";
 "Failed to load accounts. Please try again." = "Не вдалося завантажити облікові записи. Спробуйте ще раз.";
 "Failed to switch account. Please try again." = "Не вдалося змінити обліковий запис. Спробуйте ще раз.";
@@ -197,13 +176,11 @@
 "I couldn't understand that request" = "Я не зміг зрозуміти цей запит";
 "Image Cache" = "Кеш зображень";
 "In Library" = "У бібліотеці";
-"In Sidebar" = "На бічній панелі";
 "Insert a suggestion every" = "Додавати пропозицію кожні";
 "Installed Extensions" = "Установлені розширення";
 "Intelligence" = "Інтелект";
 "Jazz" = "Джаз";
 "Jump to chapter: %@" = "Перейти до розділу: %@";
-"Specto can't access its own audio output. Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Specto не має доступу до власного звукового виходу. Відкрийте Системні налаштування → Конфіденційність і безпека → Запис екрана та системного звуку, увімкніть Specto, а потім знову увімкніть еквалайзер.";
 "Specto creates fresh AI sessions per request. Refresh the status if Apple Intelligence finishes downloading or becomes available while the app is open." = "Specto створює нові сесії ШІ для кожного запиту. Оновіть стан, якщо Apple Intelligence завершить завантаження або стане доступним, поки застосунок відкрито.";
 "Specto works without login for public browsing, search, and playback. Sign in to access personal music collections." = "Specto працює без входу для публічного перегляду, пошуку й відтворення. Увійдіть, щоб отримати доступ до особистих музичних колекцій.";
 "Specto works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "Specto працює без входу для публічного пошуку, рекомендацій і відтворення на YouTube. Увійдіть, щоб отримати доступ до особистих колекцій відео.";
@@ -243,7 +220,6 @@
 "Loading charts..." = "Завантаження чартів...";
 "Loading discography..." = "Завантаження дискографії...";
 "Loading explore content..." = "Завантаження контенту для дослідження...";
-"Loading liked songs..." = "Завантаження вподобаних пісень...";
 "Loading lyrics..." = "Завантаження тексту пісні...";
 "Loading moods & genres..." = "Завантаження настроїв і жанрів...";
 "Loading more..." = "Завантаження...";
@@ -285,7 +261,6 @@
 "No Content Available" = "Контент недоступний";
 "No Extensions Added" = "Не додано жодного розширення";
 "No history" = "Немає історії";
-"No liked songs yet" = "Поки що немає вподобаних пісень";
 "No Lyrics Available" = "Текст пісні недоступний";
 "No Moods & Genres Available" = "Настрої та жанри недоступні";
 "No Playlists" = "Немає плейлистів";
@@ -320,7 +295,6 @@
 "On" = "Увімк.";
 "One" = "Один";
 "Only WebKit-compatible extensions (with a valid **manifest.json**) are supported." = "Підтримуються лише розширення, сумісні з WebKit (із чинним **manifest.json**).";
-"Open Command Bar (⌘K)" = "Відкрити панель команд (⌘K)";
 "Open queue in side panel" = "Відкрити чергу на бічній панелі";
 "Open Settings" = "Відкрити налаштування";
 "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Відкрийте Системні налаштування → Конфіденційність і безпека → Запис екрана та системного звуку, увімкніть Specto, а потім знову увімкніть еквалайзер.";
@@ -331,10 +305,8 @@
 "Permission needed" = "Потрібен дозвіл";
 "Piano" = "Фортепіано";
 "Picture in Picture" = "Картинка в картинці";
-"Place the playback controls on the video instead of in the bar at the bottom of the window" = "Розміщувати елементи керування відтворенням на відео, а не на панелі внизу вікна";
 "Play" = "Грати";
 "Play a song to view its lyrics here." = "Увімкніть пісню, щоб побачити її текст тут.";
-"Play All" = "Грати все";
 "Play Latest" = "Грати останнє";
 "Play Next" = "Грати далі";
 "Play songs from a playlist or album to build your queue." = "Грайте пісні з плейлиста або альбому, щоб сформувати чергу.";
@@ -343,7 +315,6 @@
 "Playback Audio Quality" = "Якість звуку відтворення";
 "Playback position" = "Позиція відтворення";
 "Played" = "Відтворено";
-"Player Controls" = "Елементи керування програвачем";
 "Playing" = "Грає";
 "Playlist" = "Плейлист";
 "Playlist not found" = "Плейлист не знайдено";
@@ -366,7 +337,6 @@
 "Profiles" = "Профілі";
 "Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "Стукає в трекпад Force Touch, коли повзунок, який ви тягнете, доходить до краю або свайп назад заходить досить далеко. Клацання зайвого стуку не дають.";
 "Queue" = "Черга";
-"Quick Access" = "Швидкий доступ";
 "R&B" = "R&B";
 "Redo" = "Повторити";
 "Redo the last undone queue change." = "Повторіть останню скасовану зміну черги.";
@@ -385,7 +355,6 @@
 "Remove from Library" = "Видалити з бібліотеки";
 "Remove from Playlist" = "Видалити з плейлиста";
 "Remove from Queue" = "Вилучити з черги";
-"Remove from Sidebar" = "Прибрати з бічної панелі";
 "Remove Like" = "Прибрати вподобання";
 "Repeat" = "Повтор";
 "Repeat All" = "Повторювати все";
@@ -398,7 +367,6 @@
 "Return to Specto" = "Повернутися до Specto";
 "Rock" = "Rock";
 "Romanize Lyrics" = "Романізувати текст пісні";
-"Save playlists and subscribe to podcasts on YouTube Music to see them here." = "Зберігайте плейлисти та підписуйтеся на подкасти в YouTube Music, щоб побачити їх тут.";
 "Save playlists, follow artists, and subscribe to podcasts on YouTube Music to see them here." = "Зберігайте плейлисти, підписуйтеся на виконавців і подкасти в YouTube Music, щоб побачити їх тут.";
 "Save albums on YouTube Music to see them here." = "Зберігайте альбоми в YouTube Music, щоб побачити їх тут.";
 "Save shuffle and repeat settings across app restarts" = "Зберігати налаштування перемішування та повтору між перезапусками програми";
@@ -415,8 +383,6 @@
 "Search YouTube" = "Шукати в YouTube";
 "Searching..." = "Пошук...";
 "See all" = "Переглянути все";
-"Select an item from the sidebar" = "Виберіть елемент на бічній панелі";
-"Selected" = "Вибрано";
 "Share" = "Поділитися";
 "Shorts" = "Shorts";
 "Shorts from your feed appear here." = "Тут з’являться Shorts з вашої стрічки.";
@@ -455,7 +421,6 @@
 "Song" = "Пісня";
 "Songs" = "Пісні";
 "songs" = "пісень";
-"Songs you like will appear here" = "Пісні, які вам подобаються, з’являться тут";
 "Songs you play next will appear here." = "Пісні, які ви відтворите далі, з’являться тут.";
 "Spoken Word" = "Мовлення";
 "Sports" = "Спорт";
@@ -463,7 +428,6 @@
 "Storage" = "Сховище";
 "Style" = "Стиль";
 "Subscribe" = "Підписатися";
-"Subscribe %@" = "Підписатися %@";
 "Subscribe to podcasts on YouTube Music to see them here." = "Підписуйтеся на подкасти в YouTube Music, щоб побачити їх тут.";
 "Subscribed" = "Підписано";
 "Subscription Error" = "Помилка підписки";
@@ -472,12 +436,10 @@
 "Suggested Removals" = "Запропоновані видалення";
 "Suggestions per insertion" = "Пропозицій на вставку";
 "Switch Account" = "Змінити обліковий запис";
-"Switch back to your account" = "Перемкнутися назад на свій обліковий запис";
 "Switch to Mini Player" = "Перемкнутися на мініпрогравач";
 "Switch to YouTube" = "Перемкнутися на YouTube";
 "Switch to YouTube Music" = "Перемкнутися на YouTube Music";
 "System Default" = "Системне за замовчуванням";
-"Tap to retry" = "Торкніться, щоб повторити";
 "The command bar stays available even if Apple Intelligence is off, with AI enhancing only the richer interpretations and summaries." = "Панель команд залишається доступною навіть коли Apple Intelligence вимкнено, а ШІ лише покращує змістовніші інтерпретації та підсумки.";
 "The equalizer activates as soon as you press play." = "Еквалайзер активується, щойно ви натиснете «Грати».";
 "The equalizer activates as soon as you start playback." = "Еквалайзер активується, щойно ви почнете відтворення.";
@@ -541,15 +503,11 @@
 "What would you like to do?" = "Що ви хочете зробити?";
 "What's New in Specto" = "Нове в Specto";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "Коли увімкнено, Specto може додавати розширений аналіз черги, удосконалення плейлистів за допомогою ШІ та пояснення тексту пісень.";
-"When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "Коли увімкнено, ви можете використовувати команди природною мовою, удосконалення плейлистів за допомогою ШІ та пояснення тексту пісень.";
-"Your Library" = "Ваша бібліотека";
 "Your library is empty" = "Ваша бібліотека порожня";
 "YouTube" = "YouTube";
 "YouTube video" = "Відео YouTube";
 
 // YouTube Ask Gemini
-"Ask Gemini" = "Запитати Gemini";
-"Ask about this video..." = "Запитайте про це відео...";
 "Ask anything about this video..." = "Запитайте що завгодно про це відео...";
 "Try asking:" = "Спробуйте запитати:";
 "Responses are generated by YouTube and may be inaccurate." = "Відповіді створює YouTube, і вони можуть бути неточними.";
@@ -709,9 +667,6 @@
 "Post reply" = "Опублікувати відповідь";
 "You" = "Ви";
 
-// YouTube page refresh
-"Refresh Page (⇧⌘R)" = "Оновити сторінку (⇧⌘R)";
-
 // Player bar customization
 "Customize Player Bar…" = "Налаштувати панель плеєра…";
 "Customize Player Bar" = "Налаштування панелі плеєра";
@@ -746,7 +701,6 @@
 "Zoom In" = "Збільшити";
 "Zoom Out" = "Зменшити";
 "Actual Size" = "Фактичний розмір";
-"Zoom" = "Масштаб";
 
 // Player bar blocks and watch page customization
 "Video Title" = "Назва відео";
@@ -775,13 +729,6 @@
 "Hide What the Player Bar Shows" = "Приховувати те, що є на панелі плеєра";
 "For example, the Subscribe button leaves the page once it's on the player bar." = "Наприклад, кнопка «Підписатися» зникає зі сторінки, коли вона є на панелі плеєра.";
 "On the player bar" = "На панелі плеєра";
-
-// Grid zoom
-"Zoom Videos (⌘+ / ⌘−)" = "Масштаб відео (⌘+ / ⌘−)";
-
-// Sidebar playlists
-"Show Playlists" = "Показати плейлисти";
-"Hide Playlists" = "Сховати плейлисти";
 
 // Playlist membership and removal
 "Removed from %@" = "Вилучено з «%@»";
@@ -916,7 +863,6 @@
 "Couldn’t reach LRCLib." = "Не вдалося підключитися до LRCLib.";
 "No lyrics found for “%@”." = "Текст для «%@» не знайдено.";
 "Search Again…" = "Шукати знову…";
-"Find Automatically" = "Шукати автоматично";
 "Lyrics Options" = "Параметри тексту пісні";
 "Artist and song" = "Виконавець і пісня";
 "Look up lyrics on LRCLib for every video you open." = "Шукати текст на LRCLib для кожного відкритого відео.";
@@ -936,14 +882,6 @@
 "%lld queued" = "У черзі: %lld";
 "Queue: %lld queued" = "Черга: %lld";
 
-// Toolbar and player bar customization
-"Customize Toolbar and Player Bar…" = "Налаштувати панель інструментів і панель плеєра…";
-"Customize Toolbar and Player Bar" = "Налаштування панелі інструментів і панелі плеєра";
-"Drag items into the toolbar or the player bar, or drag them out to remove them." = "Перетягуйте елементи на панель інструментів або панель плеєра, а щоб прибрати — перетягніть їх назовні.";
-"Toolbar and Player Bar" = "Панель інструментів і плеєра";
-"Toolbar" = "Панель інструментів";
-"Remove from Toolbar" = "Прибрати з панелі інструментів";
-
 // Settings organization
 "Integrations" = "Інтеграції";
 "Find Lyrics Automatically" = "Шукати тексти пісень автоматично";
@@ -954,12 +892,7 @@
 "Video Settings" = "Налаштування відео";
 "Library and Sharing" = "Бібліотека й поширення";
 "Panels and Windows" = "Панелі й вікна";
-"Toolbar Buttons" = "Кнопки панелі інструментів";
 "Spacing" = "Проміжки";
-"On the bar’s sides or in the toolbar" = "По краях панелі плеєра або на панелі інструментів";
-"Only in the toolbar" = "Лише на панелі інструментів";
-"Zoom Out (⌘−)" = "Зменшити (⌘−)";
-"Zoom In (⌘+)" = "Збільшити (⌘+)";
 "Share…" = "Поширити…";
 "AirPlay…" = "AirPlay…";
 "Show Queue" = "Показати чергу";
@@ -967,26 +900,9 @@
 "Show Lines Later" = "Показувати рядки пізніше";
 "Lyrics Timing (click to reset)" = "Зсув тексту (натисніть, щоб скинути)";
 "%@%@ s" = "%1$@%2$@ с";
-"Main" = "Основне";
-"Customize Sidebar…" = "Налаштувати бічну панель…";
-"Customize Sidebar" = "Налаштування бічної панелі";
-"Drag items to change their order within each section." = "Перетягуйте пункти, щоб змінювати їхній порядок у розділі.";
-"Sidebar" = "Бічна панель";
-"In the sidebar itself, hold ⌘ and drag an item to move it." = "У самій бічній панелі затисніть ⌘ і перетягніть пункт, щоб перемістити його.";
-"Customize Toolbar…" = "Налаштувати панель інструментів…";
-
-// Toolbar context menu
-"Icon and Text" = "Значок і текст";
-"Icon Only" = "Лише значок";
 
 // Toolbar Back and Separator
 "Back" = "Назад";
-"Separator" = "Роздільник";
-
-// Watch page: hide what the toolbar shows
-"Hide What the Toolbar Shows" = "Приховувати те, що є на панелі інструментів";
-"For example, the video's title leaves the page once its details are in the toolbar." = "Наприклад, назва відео зникає зі сторінки, коли подробиці є на панелі інструментів.";
-"In the toolbar" = "На панелі інструментів";
 
 // Tabs instead of a sidebar (ADR-0052)
 "Tabs" = "Вкладки";
@@ -1246,3 +1162,19 @@
 "Enter Picture in Picture" = "Увімкнути «Картинка в картинці»";
 "Exit Picture in Picture" = "Вимкнути «Картинка в картинці»";
 "Playing in Picture in Picture" = "Відтворюється в режимі «Картинка в картинці»";
+
+// Downloads on iPhone and iPad
+"Downloads" = "Завантаження";
+"Download" = "Завантажити";
+"Remove Download" = "Видалити завантаження";
+"Cancel Download" = "Скасувати завантаження";
+"No Downloads" = "Немає завантажень";
+"Download a video from its page to watch it without a connection. Keep Specto open while it downloads." = "Завантажте відео з його сторінки, щоб дивитися без з’єднання. Не закривайте Specto, доки воно завантажується.";
+"Waiting to download" = "Очікує завантаження";
+"Live videos can't be downloaded." = "Прямі трансляції не можна завантажити.";
+"This video is protected and can't be downloaded." = "Це відео захищене, і його не можна завантажити.";
+"The download stopped. Check the connection and try again." = "Завантаження зупинилося. Перевірте з’єднання та спробуйте ще раз.";
+"There isn't enough free storage for this video." = "Для цього відео бракує вільного місця.";
+"YouTube didn't say how large this video is." = "YouTube не повідомив розмір цього відео.";
+"Download Quality" = "Якість завантажень";
+"A downloaded video plays without a connection. Specto has to stay open while a video downloads." = "Завантажене відео відтворюється без з’єднання. Specto має залишатися відкритим, доки відео завантажується.";

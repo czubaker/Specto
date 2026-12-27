@@ -37,8 +37,6 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
 
     var homeResponse: HomeResponse = .init(sections: [])
     var homeContinuationSections: [[HomeSection]] = []
-    var personalizedRecommendationsResponse: HomeResponse = .init(sections: [])
-    var personalizedRecommendationsContinuationSections: [[HomeSection]] = []
     var exploreResponse: HomeResponse = .init(sections: [])
     var exploreContinuationSections: [[HomeSection]] = []
     var chartsResponse: HomeResponse = .init(sections: [])
@@ -105,6 +103,9 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
     var getPodcastsDelay: Duration?
     var getPlaylistDelay: Duration?
     var getPlaylistGate: AsyncGate?
+    /// Hold back an answer that has already been made, so a later request can overtake it.
+    var chartsGate: AsyncGate?
+    var chartsContinuationGate: AsyncGate?
     var getPlaylistError: Error?
     var playlistContinuationDelay: Duration?
     var shouldWaitForRemoveSongFromPlaylistResponse = false
@@ -152,7 +153,6 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
     // MARK: - Continuation State
 
     private var _homeContinuationIndex = 0
-    private var _personalizedRecommendationsContinuationIndex = 0
     private var _exploreContinuationIndex = 0
     private var _chartsContinuationIndex = 0
     private var _moodsAndGenresContinuationIndex = 0
@@ -163,10 +163,6 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
 
     var hasMoreHomeSections: Bool {
         self._homeContinuationIndex < self.homeContinuationSections.count
-    }
-
-    var hasMorePersonalizedRecommendationSections: Bool {
-        self._personalizedRecommendationsContinuationIndex < self.personalizedRecommendationsContinuationSections.count
     }
 
     var hasMoreExploreSections: Bool {
@@ -193,10 +189,6 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
         self._podcastsContinuationIndex < self.podcastsContinuationSections.count
     }
 
-    var hasMoreLikedSongs: Bool {
-        self._likedSongsContinuationIndex < self.likedSongsContinuationSongs.count
-    }
-
     // MARK: - Call Tracking
 
     private(set) var getHomeCalled = false
@@ -204,10 +196,6 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
     private(set) var getHomeForceRefreshes: [Bool] = []
     private(set) var getHomeContinuationCalled = false
     private(set) var getHomeContinuationCallCount = 0
-    private(set) var getPersonalizedRecommendationsCalled = false
-    private(set) var getPersonalizedRecommendationsCallCount = 0
-    private(set) var getPersonalizedRecommendationsContinuationCalled = false
-    private(set) var getPersonalizedRecommendationsContinuationCallCount = 0
     private(set) var getPodcastsContinuationCallCount = 0
     private(set) var getExploreCalled = false
     private(set) var getExploreCallCount = 0
@@ -265,12 +253,12 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
     private(set) var getLibraryContentCalled = false
     private(set) var getLibraryContentCallCount = 0
     private var libraryContentResponseContinuations: [CheckedContinuation<Void, Never>] = []
-    private(set) var getLibraryPlaylistsCalled = false
     private(set) var getLikedSongsCalled = false
     private(set) var getLikedSongsContinuationCalled = false
     private(set) var getLikedSongsContinuationCallCount = 0
     private(set) var getPlaylistCalled = false
     private(set) var getPlaylistIds: [String] = []
+    private(set) var getPlaylistAllTracksIds: [String] = []
     private(set) var getPlaylistContinuationCalled = false
     private(set) var getPlaylistContinuationCallCount = 0
     private(set) var getPlaylistContinuationTokens: [String] = []
@@ -373,30 +361,6 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
         return sections
     }
 
-    func getPersonalizedRecommendations() async throws -> HomeResponse {
-        self.getPersonalizedRecommendationsCalled = true
-        self.getPersonalizedRecommendationsCallCount += 1
-        self._personalizedRecommendationsContinuationIndex = 0
-        if let error = shouldThrowError {
-            throw error
-        }
-        return self.personalizedRecommendationsResponse
-    }
-
-    func getPersonalizedRecommendationsContinuation() async throws -> [HomeSection]? {
-        self.getPersonalizedRecommendationsContinuationCalled = true
-        self.getPersonalizedRecommendationsContinuationCallCount += 1
-        if let error = shouldThrowError {
-            throw error
-        }
-        guard self._personalizedRecommendationsContinuationIndex < self.personalizedRecommendationsContinuationSections.count else {
-            return nil
-        }
-        let sections = self.personalizedRecommendationsContinuationSections[self._personalizedRecommendationsContinuationIndex]
-        self._personalizedRecommendationsContinuationIndex += 1
-        return sections
-    }
-
     func getExplore() async throws -> HomeResponse {
         self.getExploreCalled = true
         self.getExploreCallCount += 1
@@ -428,7 +392,9 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
         if let error = shouldThrowError {
             throw error
         }
-        return self.chartsResponse
+        let response = self.chartsResponse
+        await self.chartsGate?.wait()
+        return response
     }
 
     func getChartsContinuation() async throws -> [HomeSection]? {
@@ -441,6 +407,7 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
         }
         let sections = self.chartsContinuationSections[self._chartsContinuationIndex]
         self._chartsContinuationIndex += 1
+        await self.chartsContinuationGate?.wait()
         return sections
     }
 
@@ -786,14 +753,6 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
         return self.searchSuggestions
     }
 
-    func getLibraryPlaylists() async throws -> [Playlist] {
-        self.getLibraryPlaylistsCalled = true
-        if let error = shouldThrowError {
-            throw error
-        }
-        return self.libraryPlaylists
-    }
-
     func getLibraryContent() async throws -> PlaylistParser.LibraryContent {
         self.getLibraryContentCalled = true
         self.getLibraryContentCallCount += 1
@@ -915,6 +874,7 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
     }
 
     func getPlaylistAllTracks(playlistId: String) async throws -> [Song] {
+        self.getPlaylistAllTracksIds.append(playlistId)
         if let error = shouldThrowError {
             throw error
         }
@@ -1202,17 +1162,6 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
         if let error = shouldThrowError {
             throw error
         }
-        // Validate podcast show ID format (mirrors real YTMusicClient behavior)
-        if showId.hasPrefix("MPSPP") {
-            let suffix = String(showId.dropFirst(5))
-            if suffix.isEmpty {
-                throw YTMusicError.invalidInput("Invalid podcast show ID: \(showId)")
-            }
-            if !suffix.hasPrefix("L") {
-                throw YTMusicError.invalidInput("Invalid podcast show ID format: \(showId)")
-            }
-        }
-
         if self.shouldAutoUpdatePodcastLibraryOnMutation,
            !self.libraryPodcastShows.contains(where: { $0.id == showId })
         {
@@ -1231,17 +1180,6 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
         if let error = shouldThrowError {
             throw error
         }
-        // Validate podcast show ID format (mirrors real YTMusicClient behavior)
-        if showId.hasPrefix("MPSPP") {
-            let suffix = String(showId.dropFirst(5))
-            if suffix.isEmpty {
-                throw YTMusicError.invalidInput("Invalid podcast show ID: \(showId)")
-            }
-            if !suffix.hasPrefix("L") {
-                throw YTMusicError.invalidInput("Invalid podcast show ID format: \(showId)")
-            }
-        }
-
         if self.shouldAutoUpdatePodcastLibraryOnMutation {
             self.libraryPodcastShows.removeAll { $0.id == showId }
         }
@@ -1410,12 +1348,7 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
         self.getHomeContinuationCalled = false
         self.getHomeContinuationCallCount = 0
         self._homeContinuationIndex = 0
-        self.getPersonalizedRecommendationsCalled = false
-        self.getPersonalizedRecommendationsCallCount = 0
-        self.getPersonalizedRecommendationsContinuationCalled = false
-        self.getPersonalizedRecommendationsContinuationCallCount = 0
         self.getPodcastsContinuationCallCount = 0
-        self._personalizedRecommendationsContinuationIndex = 0
         self.getExploreCalled = false
         self.getExploreCallCount = 0
         self.getExploreContinuationCalled = false
@@ -1463,12 +1396,12 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
         self.fetchAccountsListCallCount = 0
         self.accountsListStartedGate = nil
         self.accountsListReleaseGate = nil
-        self.getLibraryPlaylistsCalled = false
         self.getLikedSongsCalled = false
         self.getLikedSongsContinuationCalled = false
         self.getLikedSongsContinuationCallCount = 0
         self.getPlaylistCalled = false
         self.getPlaylistIds = []
+        self.getPlaylistAllTracksIds = []
         self.getPlaylistDelay = nil
         self.getPlaylistContinuationCalled = false
         self.getPlaylistContinuationCallCount = 0
@@ -1526,6 +1459,8 @@ final class MockYTMusicClient: YTMusicClientProtocol { // swiftlint:disable:this
             self.getHistoryResponseContinuations.removeFirst().resume()
         }
         self.getPlaylistGate = nil
+        self.chartsGate = nil
+        self.chartsContinuationGate = nil
         self.resetQueueFetchState()
         self.getLyricsCalled = false
         self.getLyricsVideoIds = []

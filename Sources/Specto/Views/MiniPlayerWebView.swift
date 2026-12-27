@@ -211,141 +211,6 @@ enum WebPlaybackTransitionFallbackPolicy {
         guard now < effectiveDeadline else { return nil }
         return min(self.advertisementRetryInterval, effectiveDeadline - now)
     }
-
-    nonisolated static func shouldDefer(
-        isShowingAd: Bool,
-        now: ContinuousClock.Instant,
-        deadline: ContinuousClock.Instant
-    ) -> Bool {
-        self.retryDelay(
-            isShowingAd: isShowingAd,
-            now: now,
-            deadline: deadline
-        ) != nil
-    }
-}
-
-// MARK: - MiniPlayerWebView
-
-/// A visible WebView that displays the YouTube Music player.
-/// This is required because YouTube Music won't initialize the video player
-/// without user interaction - autoplay is blocked in hidden WebViews.
-/// Uses SingletonPlayerWebView for the actual WebView instance.
-struct MiniPlayerWebView: NSViewRepresentable {
-    @Environment(WebKitManager.self) private var webKitManager
-    @Environment(PlayerService.self) private var playerService
-    @Environment(AuthService.self) private var authService
-
-    /// The video ID to play.
-    let videoId: String
-
-    /// Callback for player state changes.
-    var onStateChange: ((PlayerState) -> Void)?
-
-    /// Callback for metadata updates (title, artist, duration).
-    var onMetadataChange: ((String, String, Double) -> Void)?
-
-    enum PlayerState {
-        case loading
-        case playing
-        case paused
-        case ended
-        case error(String)
-    }
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(onStateChange: self.onStateChange, onMetadataChange: self.onMetadataChange)
-    }
-
-    func makeNSView(context: Context) -> NSView {
-        let container = NSView(frame: .zero)
-        container.wantsLayer = true
-
-        // Get or create the singleton WebView
-        let webView = SingletonPlayerWebView.shared.getWebView(
-            webKitManager: self.webKitManager,
-            playerService: self.playerService,
-            usesCookieFreeDataStore: self.authService.shouldUseCookieFreePlaybackDataStore
-        )
-
-        // Remove existing handler if present to avoid duplicates, then add fresh one
-        // This handles the case where makeNSView is called multiple times
-        let contentController = webView.configuration.userContentController
-        contentController.removeScriptMessageHandler(forName: "miniPlayer")
-        contentController.add(context.coordinator, name: "miniPlayer")
-
-        // Ensure WebView is in this container
-        SingletonPlayerWebView.shared.ensureInHierarchy(container: container)
-
-        // Load the video if needed
-        SingletonPlayerWebView.shared.loadVideo(videoId: self.videoId)
-
-        return container
-    }
-
-    func updateNSView(_ container: NSView, context _: Context) {
-        // Update WebView frame if needed
-        SingletonPlayerWebView.shared.ensureInHierarchy(container: container)
-    }
-
-    static func dismantleNSView(_: NSView, coordinator _: Coordinator) {
-        // WebView is managed by SingletonPlayerWebView.shared - it persists
-        // Remove the message handler to avoid duplicate handlers
-        SingletonPlayerWebView.shared.webView?.configuration.userContentController
-            .removeScriptMessageHandler(forName: "miniPlayer")
-    }
-
-    // MARK: - Coordinator
-
-    class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
-        var onStateChange: ((PlayerState) -> Void)?
-        var onMetadataChange: ((String, String, Double) -> Void)?
-
-        init(
-            onStateChange: ((PlayerState) -> Void)?,
-            onMetadataChange: ((String, String, Double) -> Void)?
-        ) {
-            self.onStateChange = onStateChange
-            self.onMetadataChange = onMetadataChange
-        }
-
-        func webView(_: WKWebView, didFinish _: WKNavigation!) {
-            // Page loaded
-        }
-
-        func webView(_: WKWebView, didFail _: WKNavigation!, withError error: Error) {
-            self.onStateChange?(.error(error.localizedDescription))
-        }
-
-        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-            // WebView content process crashed - attempt recovery by reloading
-            DiagnosticsLogger.player.error("MiniPlayer WebView content process terminated, attempting reload")
-            self.onStateChange?(.error("Player crashed, reloading..."))
-            webView.reload()
-        }
-
-        func userContentController(
-            _: WKUserContentController,
-            didReceive message: WKScriptMessage
-        ) {
-            guard let body = message.body as? [String: Any],
-                  let type = body["type"] as? String
-            else { return }
-
-            if type == "STATE_UPDATE" {
-                let title = body["title"] as? String ?? ""
-                let artist = body["artist"] as? String ?? ""
-                let duration = body["duration"] as? Double ?? 0
-                let isPlaying = body["isPlaying"] as? Bool ?? false
-
-                if !title.isEmpty {
-                    self.onMetadataChange?(title, artist, duration)
-                }
-
-                self.onStateChange?(isPlaying ? .playing : .paused)
-            }
-        }
-    }
 }
 
 // MARK: - SingletonPlayerWebView
@@ -523,7 +388,6 @@ final class SingletonPlayerWebView {
     /// Current display mode for the WebView.
     enum DisplayMode {
         case hidden // 1x1 for audio-only
-        case miniPlayer // 160x90 toast
         case video // Full size in video window
     }
 
@@ -588,14 +452,12 @@ final class SingletonPlayerWebView {
     }
 
     var displayMode: DisplayMode = .hidden
+    /// When WebKit may stop drawing the unseen page; nil while it has to be drawn (`refreshPageDrawing()`).
+    var undrawnPageDate: ContinuousClock.Instant?
     var mediaControlUsesNextPrev: Bool
     var playbackAudioQuality: SettingsManager.PlaybackAudioQuality
     private var hasStartedHomePreload = false
     private(set) var isHomePreloadSuppressedForDeferredRestore = false
-
-    /// Native timer that re-asserts the media-key override while backgrounded.
-    /// See `beginBackgroundMediaControlReassertion()`.
-    var mediaControlReassertTimer: Timer?
 
     /// Tracks if lyrics line-boundary polling should be active.
     /// Used to restore polling after full-page navigation.
@@ -748,6 +610,7 @@ final class SingletonPlayerWebView {
     /// Starts low-frequency line-boundary polling for synced lyrics.
     func startLyricsPoll(lineRanges: [[String: Int]]) {
         self.isLyricsPollActive = true
+        self.drawPage()
         self.lastLyricsLineRanges = lineRanges
         let jsonData = (try? JSONSerialization.data(withJSONObject: lineRanges)) ?? Data("[]".utf8)
         let lineRangesJSON = String(data: jsonData, encoding: .utf8) ?? "[]"
@@ -793,6 +656,7 @@ final class SingletonPlayerWebView {
         webView.removeFromSuperview()
         self.webKitManager?.unregisterExtensionHostWebView(role: .musicPlayer)
         self.webView = nil
+        self.undrawnPageDate = nil
         self.playbackBridgeMultiplexer = nil
         self.coordinator?.cancelPlaybackBridgeTasks()
         self.coordinator = nil
@@ -967,18 +831,6 @@ final class SingletonPlayerWebView {
         )
     }
 
-    nonisolated static func shouldDeferTransitionFallback(
-        isShowingAd: Bool,
-        now: ContinuousClock.Instant,
-        deadline: ContinuousClock.Instant
-    ) -> Bool {
-        self.transitionFallbackRetryDelay(
-            isShowingAd: isShowingAd,
-            now: now,
-            deadline: deadline
-        ) != nil
-    }
-
     nonisolated static func youtubeMusicWatchURL(videoId: String) -> URL? {
         var components = URLComponents()
         components.scheme = "https"
@@ -1053,6 +905,7 @@ final class SingletonPlayerWebView {
             return
         }
 
+        self.drawPage()
         let routerScript = Self.routerNavigationScript(videoId: videoId, generation: generation)
 
         let fallbackStartedAt = ContinuousClock.now
@@ -1099,6 +952,10 @@ final class SingletonPlayerWebView {
 
     /// The router owns media confirmation and its bounded full-page fallback.
     /// Stale observations must not restart that recovery while it is in flight.
+    var isRouterNavigationPending: Bool {
+        self.pendingRouterNavigation != nil
+    }
+
     func isRouterNavigationPending(for videoId: String) -> Bool {
         guard let pendingRouterNavigation = self.pendingRouterNavigation else { return false }
         return pendingRouterNavigation.videoId == videoId
@@ -1182,28 +1039,8 @@ final class SingletonPlayerWebView {
     /// Returns the JS snippet that hands the autoplay intent to the freshly loaded
     /// page's window. Restored sessions suppress autoplay so the reconcile path
     /// resumes at the saved seek rather than at 0s.
-    nonisolated static func autoplayIntentScript(isRestoringPlaybackSession: Bool) -> String {
-        self.autoplayIntentScript(shouldAutoplay: !isRestoringPlaybackSession)
-    }
-
     nonisolated static func autoplayIntentScript(shouldAutoplay: Bool) -> String {
         "window.__spectoAutoplayPending = \(shouldAutoplay ? "true" : "false");"
-    }
-
-    nonisolated static func pageBootstrapScript(
-        isRestoringPlaybackSession: Bool,
-        targetVolume: Double,
-        documentGeneration: UInt64,
-        nativePlaybackGeneration: UInt64 = 0,
-        documentID: Int = 0
-    ) -> String {
-        self.pageBootstrapScript(
-            shouldAutoplay: !isRestoringPlaybackSession,
-            targetVolume: targetVolume,
-            documentGeneration: documentGeneration,
-            nativePlaybackGeneration: nativePlaybackGeneration,
-            documentID: documentID
-        )
     }
 
     nonisolated static func pageBootstrapScript(
@@ -1393,7 +1230,6 @@ extension SingletonPlayerWebView {
     struct ContentProcessRecoveryPlan: Equatable {
         let shouldReload: Bool
         let pendingSeek: TimeInterval?
-        let shouldAutoResume: Bool
     }
 
     /// Cancels every outstanding music navigation and makes any surviving
@@ -1417,19 +1253,6 @@ extension SingletonPlayerWebView {
         from documentGeneration: WebPlaybackDocumentGeneration
     ) -> UInt64 {
         documentGeneration.userScriptGeneration
-    }
-
-    nonisolated static func acceptsBridgeMessage(
-        sourceWebView: AnyObject?,
-        currentWebView: AnyObject?,
-        documentGeneration: WebPlaybackDocumentGeneration,
-        rawDocumentGeneration: Any?
-    ) -> Bool {
-        guard let sourceWebView,
-              let currentWebView,
-              sourceWebView === currentWebView
-        else { return false }
-        return documentGeneration.accepts(rawGeneration: rawDocumentGeneration)
     }
 
     nonisolated static func acceptsBridgeDocumentID(
@@ -1506,22 +1329,12 @@ extension SingletonPlayerWebView {
         isPendingRestoredLoadDeferred: Bool = false
     ) -> ContentProcessRecoveryPlan {
         guard !isPendingRestoredLoadDeferred else {
-            return ContentProcessRecoveryPlan(
-                shouldReload: false,
-                pendingSeek: nil,
-                shouldAutoResume: false
-            )
+            return ContentProcessRecoveryPlan(shouldReload: false, pendingSeek: nil)
         }
         let shouldReload = switch state {
-        case .loading, .playing, .buffering, .paused:
+        case .loading, .playing, .paused:
             true
-        case .idle, .ended, .error:
-            false
-        }
-        let shouldAutoResume = switch state {
-        case .loading, .playing, .buffering:
-            true
-        case .idle, .paused, .ended, .error:
+        case .idle, .ended:
             false
         }
         let pendingSeek: TimeInterval? = if !shouldReload || state == .loading {
@@ -1531,11 +1344,7 @@ extension SingletonPlayerWebView {
         } else {
             progress
         }
-        return ContentProcessRecoveryPlan(
-            shouldReload: shouldReload,
-            pendingSeek: pendingSeek,
-            shouldAutoResume: shouldAutoResume
-        )
+        return ContentProcessRecoveryPlan(shouldReload: shouldReload, pendingSeek: pendingSeek)
     }
 }
 
@@ -2175,7 +1984,7 @@ extension SingletonPlayerWebView {
         {
             playerService.shouldAutoResumeAfterRestoredLoad
         } else {
-            recoveryPlan.shouldReload && playerService.shouldResumeAfterInterruption
+            playerService.shouldResumeAfterInterruption
         }
         playerService.pendingRestoredSeek = preservedRestoredSeek ?? recoveryPlan.pendingSeek
         playerService.beginRestoredPlaybackLoad(autoResumeAfterSeek: shouldAutoResume)

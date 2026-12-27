@@ -261,17 +261,9 @@ struct SearchSuggestionsParserTests {
         #expect(suggestion1.id != suggestion2.id)
     }
 
-    @Test("Suggestion with explicit ID")
-    func suggestionWithExplicitId() {
-        let suggestion = SearchSuggestion(id: "custom-id", query: "test query")
-
-        #expect(suggestion.id == "custom-id")
-        #expect(suggestion.query == "test query")
-    }
-
     @Test("Suggestion is hashable")
     func suggestionIsHashable() {
-        let suggestion = SearchSuggestion(id: "id1", query: "test")
+        let suggestion = SearchSuggestion(query: "test")
         var set = Set<SearchSuggestion>()
         set.insert(suggestion)
 

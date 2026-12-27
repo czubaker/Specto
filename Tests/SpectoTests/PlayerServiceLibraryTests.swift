@@ -258,8 +258,6 @@ struct PlayerServiceLibraryTests { // swiftlint:disable:this type_body_length
     @Test("likeCurrentTrack uses captured client even if singleton client changes before task runs")
     func likeCurrentTrackUsesCapturedClient() async {
         let replacementClient = MockYTMusicClient()
-        let originalClient = self.playerService.songLikeStatusManager.currentClient
-        defer { self.playerService.songLikeStatusManager.setClient(originalClient) }
 
         self.playerService.currentTrack = TestFixtures.makeSong(id: "test-video")
         self.playerService.currentTrackLikeStatus = .like

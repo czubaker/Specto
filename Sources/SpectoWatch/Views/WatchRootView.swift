@@ -20,7 +20,6 @@ enum WatchDestination: Hashable {
 struct WatchRootView: View {
     @Environment(WatchServices.self) private var services
     @Environment(AuthService.self) private var authService
-    @Environment(PhoneLink.self) private var phone
 
     @State private var router = WatchRouter()
 

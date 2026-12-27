@@ -12,6 +12,10 @@ struct SpectoMobileApp: App {
     @State private var settings = SettingsManager.shared
 
     init() {
+        #if DEBUG
+            // A test run without a connection: before anything makes a request.
+            DebugOfflineMode.startIfAsked()
+        #endif
         // Lets the language picked in Settings override the system's, as on the Mac.
         Bundle.enableAppLocalizationOverride()
         let services = AppServices()
@@ -77,6 +81,13 @@ struct SpectoMobileApp: App {
     /// - `-SpectoTraceAdBlocking YES` logs every few seconds what the loaded add-ons do to the
     ///   web player's page: whether an ad blocker guards the player's answer, stops a request
     ///   to an ad server, and whether an ad is playing.
+    /// - `-SpectoDownload <videoId>` downloads the video, as its Download button does, and logs
+    ///   every few seconds how far it is; `-SpectoOpenDownloads YES` opens the Downloads list.
+    ///   `-SpectoDownloadHeight 360` asks for that quality in place of 720p.
+    ///   With `-SpectoCancelDownload <seconds>` the download is removed that long after it was
+    ///   asked for, as Cancel Download does.
+    /// - `-SpectoOffline YES` makes every request fail, as without a connection
+    ///   (`DebugOfflineMode`): a simulator has no Airplane Mode.
     /// - `-SpectoRejectCookies YES` presses "Reject all" in YouTube's cookie question, which a
     ///   signed-out test profile in Europe gets before its first video plays. Only for a test
     ///   profile: in the app itself the viewer answers YouTube (`CookieChoice`).
@@ -240,10 +251,60 @@ struct SpectoMobileApp: App {
             }
         }
 
+        /// `-SpectoDownload` and `-SpectoOpenDownloads`: a download as the Download button
+        /// starts it, followed in the log until it ends.
+        private static func startDownloads(_ defaults: UserDefaults, router: AppRouter, auth: AuthService) {
+            let videoId = defaults.string(forKey: "SpectoDownload") ?? ""
+            let opensList = defaults.bool(forKey: "SpectoOpenDownloads")
+            guard !videoId.isEmpty || opensList else { return }
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(3))
+                // Which store the page gets depends on whether anyone is signed in.
+                for _ in 0 ..< 20 where auth.state == .initializing {
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
+                if opensList {
+                    router.open(.downloads)
+                }
+                guard !videoId.isEmpty else { return }
+                let downloads = VideoDownloads.shared
+                let height = defaults.integer(forKey: "SpectoDownloadHeight")
+                downloads.download(
+                    YouTubeVideo(videoId: videoId, title: YouTubePlayerService.linkPlaceholderTitle),
+                    height: height > 0 ? height : DownloadOption.standardHeight
+                )
+                let cancelsAfter = defaults.double(forKey: "SpectoCancelDownload")
+                if cancelsAfter > 0 {
+                    try? await Task.sleep(for: .seconds(cancelsAfter))
+                    let percent = Int(downloads.progress * 100)
+                    downloads.remove(videoId)
+                    try? await Task.sleep(for: .seconds(3))
+                    let isListed = downloads.video(videoId) != nil
+                    DiagnosticsLogger.player.info(
+                        "Test run: download cancelled at \(percent)%; listed \(isListed), downloading \(downloads.activeVideoId ?? "nothing")"
+                    )
+                    return
+                }
+                while let status = downloads.status(of: videoId), status == .waiting || status == .downloading {
+                    DiagnosticsLogger.player.info("Test run: download \(status.rawValue), \(Int(downloads.progress * 100))%")
+                    try? await Task.sleep(for: .seconds(3))
+                }
+                let video = downloads.video(videoId)
+                let status = video?.status.rawValue ?? "gone"
+                let reason = video?.failureReason ?? video?.failure?.rawValue ?? "-"
+                let megabytes = (video?.byteCount ?? 0) / 1_000_000
+                let title = video?.title ?? "-"
+                DiagnosticsLogger.player.info(
+                    "Test run: download ended as \(status), \(video?.height ?? 0)p, \(megabytes) MB, reason \(reason), title \(title)"
+                )
+            }
+        }
+
         static func run(router: AppRouter, player: YouTubePlayerService, auth: AuthService) async {
             let defaults = UserDefaults.standard
             // The hooks watch whatever plays, also what a test run starts by hand (a song).
             self.startHooks(defaults, player: player)
+            self.startDownloads(defaults, router: router, auth: auth)
             let songId = defaults.string(forKey: "SpectoOpenSong") ?? ""
             let videoId = defaults.string(forKey: "SpectoOpenVideo") ?? ""
             let opensShorts = defaults.bool(forKey: "SpectoOpenShorts")

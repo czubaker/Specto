@@ -275,7 +275,7 @@ struct PlayerServiceWebQueueSyncTests {
         self.playerService.state = .playing
         self.playerService.injectedWebQueueVideoId = "v2"
 
-        self.playerService.removeFromQueue(videoIds: ["v2"])
+        self.playerService.removeFromQueue(entryIDs: [self.playerService.queueEntryIDs[1]])
 
         #expect(self.playerService.queue.map(\.videoId) == ["v1"])
         #expect(self.playerService.injectedWebQueueVideoId == nil)

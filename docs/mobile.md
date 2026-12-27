@@ -68,8 +68,10 @@ DEVELOPMENT_TEAM = ABCDE12345
 // SPECTO_BUNDLE_ID = com.example.Specto
 ```
 
-Then `Scripts/install-device.sh` builds for the device, signs automatically and installs on the
-first paired iPhone or iPad (or the one you name). A device that was paired with this Mac once,
+Then `Scripts/install-device.sh` builds the Release configuration for the device
+(`CONFIGURATION=Debug` in front of it: the Debug one, which the launch arguments and Safari's
+inspector need), signs automatically and installs on the first paired iPhone or iPad (or the one
+you name). A device that was paired with this Mac once,
 by cable, is afterwards reached over the local network too, so later installs need no cable: the
 phone only has to be awake and on the same network. The first time, the iPhone refuses to open
 the app until you trust the developer under Settings → General → VPN & Device Management.
@@ -152,7 +154,7 @@ the build, so nothing of the maintainer's Apple account is in the file. Before p
 look inside it all the same: no `embedded.mobileprovision`, no `_CodeSignature`, and no team ID
 in `Info.plist`.
 
-The Release configuration leaves out everything under `#if DEBUG`: the launch arguments above
+The Release configuration, which `Scripts/install-device.sh` installs too, leaves out everything under `#if DEBUG`: the launch arguments above
 (`-SpectoMuted` among them, so a simulator running it plays aloud) and the web views being open
 to Safari's inspector.
 
@@ -690,7 +692,7 @@ counts what it plays for nobody. Likes, comments, Subscribe, Watch Later and the
 the account's as before: they go through the API, not the page. The account's watch history is
 told through the API too (next section).
 
-To see it again on a phone: `xcrun devicectl device process launch --console
+To see it again on a phone (a Debug build): `xcrun devicectl device process launch --console
 --terminate-existing --environment-variables '{"OS_ACTIVITY_DT_MODE": "enable"}' --device
 <device> -- <bundle id> -SpectoOpenShorts YES` mirrors the app's log to the Mac while the phone
 is unlocked; the player's lines say "YouTube sent the watch page to its Shorts page".
@@ -918,7 +920,7 @@ Remove Dislike. The song that plays is rated through the player (`toggleLike`,
 `toggleDislike`), so the button on its page and the menu agree; any other song through
 `SongLikeStatusManager` with the music client, which also keeps what the lists know. The
 player's own Like tells the manager too. What a list shows for a song it has no rating of is
-Like, as on the Mac. Liked Music reads its list through the manager
+Like, as on the Mac. Liked Music reads its list, page by page, through the manager
 (`beginLikedMusicRequest`, `reconcileLikedMusicTracks`) and leaves out a song whose like was
 taken back since. A rating YouTube Music refuses is a toast. None of this was tried against a
 live account: the calls are the Mac's.
@@ -1047,6 +1049,11 @@ Debug builds read these launch arguments (`MobileDebugLaunch`), for runs where n
 | `-SpectoOpenVideo <videoId>` | Opens the video's page. |
 | `-SpectoOpenSong <videoId>` | Plays it as a song, the way a tap in YouTube Music does. |
 | `-SpectoOpenShorts YES` | Opens the Shorts feed, as the Shorts row under You does. |
+| `-SpectoDownload <videoId>` | Downloads the video, as its Download button does, and logs every three seconds how far it is ("Test run: download downloading, 50%"), then how it ended: the height, the size, YouTube's reason when it refused, the title. |
+| `-SpectoCancelDownload <seconds>` | With `-SpectoDownload`: removes the download that long after it was asked for, as Cancel Download does, and logs whether it is still listed and what is downloading. |
+| `-SpectoDownloadHeight <height>` | With `-SpectoDownload`: the quality, as chosen in the sheet (1080, 720, 480, 360, 240, 144); 720 without it. |
+| `-SpectoOpenDownloads YES` | Opens the Downloads list. |
+| `-SpectoOffline YES` | Makes every request fail, as without a connection: the app's own end as "not connected to the internet", and its web views are sent to a proxy nobody listens on (`DebugOfflineMode`). A simulator has the Mac's network and no Airplane Mode, so this is how a downloaded video is seen playing "offline" there. It is not the phone without a connection: check that in Airplane Mode. |
 | `-SpectoOpenDelay <seconds>` | Opens it that much later, for what only settles a while after launch. |
 | `-SpectoPictureInPicture <seconds>` | Asks for Picture in Picture that long after the video starts. |
 | `-SpectoPutAway <seconds>` | Puts the video's page away that long after the video starts, as its Minimize button does. |
@@ -1099,6 +1106,49 @@ What the simulators can't show:
 
 Test clips with parts SponsorBlock marks as not music (`music_offtopic`): `KlyXNRrsk4A` (the
 first 49 s), `QcIy9NiNbmo` (the first 37 s).
+
+## Downloads on iPhone and iPad
+
+A video can be kept on the device and watched without a connection
+([ADR-0086](adr/0086-downloads-on-iphone-and-ipad.md)). Download is on the video page's row of
+actions and in the long-press menu of the iPhone's video cards, the list is under You → Downloads
+and Settings → Downloads (a window with the Mac's player bar has no You page, so there it is the
+one in Settings). Download asks for the quality first, and shows about how large each would be
+(`DownloadQualitySheet`; the sizes are read by `DownloadOption`).
+
+| Where | What |
+|-------|------|
+| `Sources/SpectoDownloadCore` | The download itself: `VideoCaptureSession` (a web view that plays the watch page, muted), `VideoCaptureScript` (what runs on the page), `MediaCaptureAssembler` and `MP4Boxes` (the tracks' files), `CapturedVideoMuxer` (one MP4 of the two), `DownloadLibrary` (the list and the folders). Also a SwiftPM module, for the API explorer and `Tests/SpectoDownloadCoreTests` |
+| `Sources/SpectoMobile/Downloads` | `VideoDownloads` (the line of downloads, the web view's place in the window) and the screens |
+| `MobilePlaybackController.start` | Plays a finished download from its file, in the own player |
+
+A download is made by YouTube's own player, so it is checked on the Mac, where the same code runs:
+
+```bash
+swift run api-explorer download <videoId> --height 720 -o video.mp4   # signed out, muted
+swift run api-explorer download <videoId> --seconds 45                # how fast it goes, without finishing
+swift run api-explorer streams <videoId>                              # the sizes the app shows ("as a download")
+swift run api-explorer page-streams <videoId> --avc                   # what the player is given and appends
+```
+
+`download` ends with how the system reads the finished file. Run it before changing the script or
+the assembler, and first of all when downloads stop working in the app.
+
+The files are in the app's `Application Support/Specto/Downloads`: `index.json`, and a folder per
+video with `video.mp4` and `thumbnail.jpg` (and `tracks/` while it downloads). A download goes on
+only while the app is on screen: off screen it holds and goes on when the app is back, and one the
+app's end cut off starts again at the next launch. One that can't reach YouTube waits ("No
+Connection") until the app is next opened or brought back. Where a downloaded video was left is
+kept in the app's defaults (`downloads.resumePositions`).
+
+In a simulator, `-SpectoDownload <videoId> -SpectoOpenDownloads YES` downloads without a tap and
+logs how it went; `-SpectoOpenVideo <videoId>` then plays the file ("Own player: playing the
+downloaded file"); with `-SpectoOffline YES` it plays with every request failing. On a device (a Debug build) the
+same arguments go after `--` in `xcrun devicectl device process launch --console --device <udid> --
+com.czubaker.Specto`, the phone unlocked, and `devicectl device capture screenshot` shows its
+screen. As of 2026-12-24 downloads have run in an iPhone Air simulator, signed out, and one short
+video on an iPhone Air, signed in; a downloaded video has played without a connection only in the
+simulator, with that argument. The ADR lists what is not checked.
 
 ## Sound on the Watch
 

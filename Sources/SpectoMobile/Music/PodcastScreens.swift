@@ -396,22 +396,9 @@ struct PodcastShowScreen: View {
                 }
             Divider()
         }
-        if self.continuation != nil {
-            if self.pagingFailed {
-                Button(String(localized: "Load More")) {
-                    // The spinner comes back, and asks.
-                    self.pagingFailed = false
-                }
-                .buttonStyle(.glass)
-                .frame(maxWidth: .infinity)
-            } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity)
-                    // By the page's token: a page of episodes already listed still leads to the
-                    // next.
-                    .task(id: self.continuation) {
-                        await self.loadMore()
-                    }
+        if let page = self.continuation {
+            PagingFooter(page: page, hasFailed: self.$pagingFailed) {
+                await self.loadMore()
             }
         }
     }

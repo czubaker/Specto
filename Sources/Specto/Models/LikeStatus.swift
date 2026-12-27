@@ -12,16 +12,6 @@ enum LikeStatus: String, Codable, Equatable {
 
     /// Song has no rating (neutral).
     case indifferent = "INDIFFERENT"
-
-    /// Whether the song is liked.
-    var isLiked: Bool {
-        self == .like
-    }
-
-    /// Whether the song is disliked.
-    var isDisliked: Bool {
-        self == .dislike
-    }
 }
 
 // MARK: - FeedbackTokens
@@ -34,9 +24,4 @@ struct FeedbackTokens: Codable, Hashable {
 
     /// Token to remove the song from library.
     let remove: String?
-
-    /// Returns the appropriate token for the desired action.
-    func token(forAdding: Bool) -> String? {
-        forAdding ? self.add : self.remove
-    }
 }

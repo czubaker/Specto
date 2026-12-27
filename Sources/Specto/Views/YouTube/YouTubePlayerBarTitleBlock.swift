@@ -12,12 +12,6 @@ struct YouTubePlayerBarDetailsBlock: View {
         case text(String, identity: String, action: (() -> Void)? = nil)
         /// The channel name as a link (second line only).
         case link(String, isEnabled: Bool, action: () -> Void)
-
-        var text: String {
-            switch self {
-            case let .text(text, _, _), let .link(text, _, _): text
-            }
-        }
     }
 
     let first: Line

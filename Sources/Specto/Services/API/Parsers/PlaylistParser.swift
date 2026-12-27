@@ -17,80 +17,7 @@ enum PlaylistParser {
         var duration: String?
     }
 
-    typealias LibraryAlbumsSource = LibraryContentParser.LibraryAlbumsSource
-    typealias LibraryArtistsSource = LibraryContentParser.LibraryArtistsSource
     typealias LibraryContent = LibraryContentParser.LibraryContent
-
-    /// Parses library playlists from browse response.
-    static func parseLibraryPlaylists(_ data: [String: Any]) -> [Playlist] {
-        LibraryContentParser.parseLibraryPlaylists(data)
-    }
-
-    /// Parses albums from the dedicated saved-albums browse response.
-    static func parseLibraryAlbums(_ data: [String: Any]) -> [Album] {
-        LibraryContentParser.parseLibraryAlbums(data)
-    }
-
-    /// Parses the first saved-albums page and its continuation token.
-    static func parseLibraryAlbumsPage(_ data: [String: Any]) -> LibraryContentParser.LibraryAlbumsPage {
-        LibraryContentParser.parseLibraryAlbumsPage(data)
-    }
-
-    /// Parses a saved-albums continuation response.
-    static func parseLibraryAlbumsContinuation(_ data: [String: Any]) -> LibraryContentParser.LibraryAlbumsPage {
-        LibraryContentParser.parseLibraryAlbumsContinuation(data)
-    }
-
-    /// Parses library content from browse response, returning playlists, albums, artists, and podcast shows.
-    static func parseLibraryContent(_ data: [String: Any]) -> LibraryContent {
-        LibraryContentParser.parseLibraryContent(data)
-    }
-
-    /// Merges library playlists using the dedicated endpoint as authoritative while retaining landing-only items.
-    static func mergedLibraryPlaylists(dedicated dedicatedPlaylists: [Playlist], fallback fallbackPlaylists: [Playlist]) -> [Playlist] {
-        LibraryContentParser.mergedLibraryPlaylists(dedicated: dedicatedPlaylists, fallback: fallbackPlaylists)
-    }
-
-    /// Merges dedicated saved albums with any landing-page preview albums.
-    static func mergedLibraryAlbums(dedicated dedicatedAlbums: [Album], fallback fallbackAlbums: [Album]) -> [Album] {
-        LibraryContentParser.mergedLibraryAlbums(dedicated: dedicatedAlbums, fallback: fallbackAlbums)
-    }
-
-    /// Parses artists from the dedicated library artists browse response.
-    static func parseLibraryArtists(_ data: [String: Any]) -> [Artist] {
-        LibraryContentParser.parseLibraryArtists(data)
-    }
-
-    /// Parses the uploaded songs browse endpoint into a virtual playlist tile for Library.
-    static func parseUploadedSongsPlaylist(_ data: [String: Any]) -> Playlist? {
-        LibraryContentParser.parseUploadedSongsPlaylist(data)
-    }
-
-    /// Parses playlist detail from browse response.
-    static func parsePlaylistDetail(_ data: [String: Any], playlistId: String) -> PlaylistDetail {
-        let header = self.parsePlaylistHeader(data)
-
-        // Parse tracks
-        let tracks = self.parsePlaylistTracks(data, fallbackThumbnailURL: header.thumbnailURL)
-        let trackCount = max(header.trackCount ?? 0, tracks.count)
-
-        let playlist = Playlist(
-            id: playlistId,
-            title: header.title,
-            description: header.description,
-            thumbnailURL: header.thumbnailURL,
-            trackCount: trackCount,
-            author: header.author,
-            canDelete: PlaylistEditability.canDeletePlaylist(from: data)
-        )
-
-        return PlaylistDetail(
-            playlist: playlist,
-            tracks: tracks,
-            duration: header.duration,
-            libraryTargetId: Self.extractAlbumLibraryTargetId(from: data, albumId: playlistId)
-        )
-    }
 
     /// Parses playlist detail from browse response with pagination support.
     static func parsePlaylistWithContinuation(_ data: [String: Any], playlistId: String) -> PlaylistTracksResponse {
@@ -480,29 +407,6 @@ enum PlaylistParser {
         }
         Self.logger.debug("Found continuation token in continuationItemRenderer (2025 format)")
         return token
-    }
-
-    /// Extracts continuation token from a playlist continuation response.
-    private static func extractPlaylistContinuationTokenFromContinuation(_ data: [String: Any]) -> String? {
-        guard let continuationContents = data["continuationContents"] as? [String: Any] else {
-            return nil
-        }
-
-        // Try musicShelfContinuation
-        if let shelfContinuation = continuationContents["musicShelfContinuation"] as? [String: Any],
-           let token = Self.extractTokenFromRenderer(shelfContinuation)
-        {
-            return token
-        }
-
-        // Try musicPlaylistShelfContinuation
-        if let playlistShelfContinuation = continuationContents["musicPlaylistShelfContinuation"] as? [String: Any],
-           let token = Self.extractTokenFromRenderer(playlistShelfContinuation)
-        {
-            return token
-        }
-
-        return nil
     }
 
     // MARK: - Header Parsing
@@ -1037,53 +941,6 @@ enum PlaylistParser {
         }
 
         return tracks
-    }
-
-    // MARK: - Helper Parsers
-
-    private static func parsePlaylistFromTwoRowRenderer(_ data: [String: Any]) -> Playlist? {
-        guard let navigationEndpoint = data["navigationEndpoint"] as? [String: Any],
-              let browseEndpoint = navigationEndpoint["browseEndpoint"] as? [String: Any],
-              let browseId = browseEndpoint["browseId"] as? String
-        else {
-            return nil
-        }
-
-        let thumbnailURL = ParsingHelpers.extractThumbnailURL(from: data)
-        let title = ParsingHelpers.extractTitle(from: data) ?? "Unknown Playlist"
-
-        return Playlist(
-            id: browseId,
-            title: title,
-            description: nil,
-            thumbnailURL: thumbnailURL,
-            trackCount: nil,
-            author: ParsingHelpers.extractPlaylistAuthor(from: data),
-            canDelete: PlaylistEditability.canDeletePlaylist(from: data)
-        )
-    }
-
-    private static func parsePlaylistFromResponsiveRenderer(_ data: [String: Any]) -> Playlist? {
-        guard let navigationEndpoint = data["navigationEndpoint"] as? [String: Any],
-              let browseEndpoint = navigationEndpoint["browseEndpoint"] as? [String: Any],
-              let browseId = browseEndpoint["browseId"] as? String,
-              browseId.hasPrefix("VL") || browseId.hasPrefix("PL")
-        else {
-            return nil
-        }
-
-        let thumbnailURL = ParsingHelpers.extractThumbnailURL(from: data)
-        let title = ParsingHelpers.extractTitleFromFlexColumns(data) ?? "Unknown Playlist"
-
-        return Playlist(
-            id: browseId,
-            title: title,
-            description: nil,
-            thumbnailURL: thumbnailURL,
-            trackCount: nil,
-            author: ParsingHelpers.extractPlaylistAuthorFromFlexColumns(data),
-            canDelete: PlaylistEditability.canDeletePlaylist(from: data)
-        )
     }
 
     // MARK: - Add to Playlist Parsing

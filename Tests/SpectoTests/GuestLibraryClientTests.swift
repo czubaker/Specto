@@ -60,15 +60,11 @@ struct GuestLibraryClientTests {
         MockURLProtocol.setRequestHandler(for: session) { request in
             try server.respond(to: request)
         }
-        let resolver = YTMusicAPIKeyResolver(session: session, environment: { name in
-            name == YTMusicAPIKeyResolver.environmentVariable ? "mock-token" : nil
-        })
         let library = GuestLibrary(store: store)
         let client = YTMusicClient(
             authService: authService,
             webKitManager: webKitManager,
             session: session,
-            apiKeyResolver: resolver,
             guestLibrary: library
         )
         return Harness(
@@ -108,7 +104,7 @@ struct GuestLibraryClientTests {
         #expect(liked.detail.tracks.first?.title == "Song a")
         #expect(liked.continuationToken == nil)
         #expect(try await harness.client.getLikedSongs().songs.map(\.videoId) == ["a"])
-        #expect(!harness.client.hasMoreLikedSongs)
+        #expect(try await harness.client.getLikedSongsContinuation() == nil)
     }
 
     @Test("Liking an unseen song keeps a placeholder when metadata can't load")
@@ -263,7 +259,7 @@ struct GuestLibraryClientTests {
         harness.library.recordPlay(self.song("a"))
 
         let history = try await harness.client.getHistory()
-        #expect(history.sections.first?.items.compactMap(\.videoId) == ["a"])
+        #expect(history.sections.first?.items.map(\.id) == ["song-a"])
         #expect(try await harness.client.getHistoryContinuation() == nil)
         #expect(!harness.client.hasMoreHistorySections)
         #expect(harness.requestCount() == 0)
@@ -292,7 +288,7 @@ struct GuestLibraryClientTests {
 
         let sections = YTMusicClient.guestHistorySections(entries, calendar: calendar, now: now)
 
-        #expect(sections.map { $0.items.compactMap(\.videoId) } == [["a", "b"], ["c"], ["d", "e"]])
+        #expect(sections.map { $0.items.map(\.id) } == [["song-a", "song-b"], ["song-c"], ["song-d", "song-e"]])
         #expect(Set(sections.map(\.id)).count == 3)
     }
 

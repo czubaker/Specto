@@ -89,7 +89,7 @@ struct GuestWatchRecorderTests {
         player.updatePlaybackState(self.ready("abc", isPlaying: false, progress: 130))
         #expect(await self.waitUntil { library.watchEntries.first?.position == 130 })
         #expect(library.watchEntries.map(\.video.videoId) == ["abc"])
-        #expect(library.watchedPercent(videoId: "abc") == 22)
+        #expect(library.watchedPercents == ["abc": 22])
     }
 
     @Test("A video opened from a link gets its real title and channel in History")

@@ -37,6 +37,27 @@ struct PodcastParserTests {
         #expect(sections.count == 2)
     }
 
+    @Test("A two-row card that plays a video is an episode, one that opens a playlist is left out")
+    func parseTwoRowEpisodeCard() throws {
+        var card = self.makePodcastShowItem(id: "VLPLother", title: "Not a show")
+        var sections = PodcastParser.parseDiscovery(self.makeDiscoveryData(carouselItems: [card]))
+        #expect(sections.isEmpty)
+
+        card = [
+            "musicTwoRowItemRenderer": [
+                "title": ["runs": [["text": "Episode 1"]]],
+                "navigationEndpoint": ["watchEndpoint": ["videoId": "ep1"]],
+            ],
+        ]
+        sections = PodcastParser.parseDiscovery(self.makeDiscoveryData(carouselItems: [card]))
+        guard case let .episode(episode) = try #require(sections.first?.items.first) else {
+            Issue.record("Expected an episode")
+            return
+        }
+        #expect(episode.id == "ep1")
+        #expect(episode.title == "Episode 1")
+    }
+
     // MARK: - parseContinuation Tests
 
     @Test("Parse empty continuation returns empty sections")
@@ -115,7 +136,6 @@ struct PodcastParserTests {
         let data = self.makeShowDetailData(title: "Long Show", continuationToken: "token123")
         let detail = PodcastParser.parseShowDetail(data, showId: "MPSPP123")
         #expect(detail.continuationToken == "token123")
-        #expect(detail.hasMore == true)
     }
 
     // MARK: - parseEpisodesContinuation Tests
@@ -126,7 +146,6 @@ struct PodcastParserTests {
         let continuation = PodcastParser.parseEpisodesContinuation(data)
         #expect(continuation.episodes.isEmpty)
         #expect(continuation.continuationToken == nil)
-        #expect(continuation.hasMore == false)
     }
 
     @Test("Parse episodes continuation with episodes")
@@ -134,7 +153,7 @@ struct PodcastParserTests {
         let data = self.makeEpisodesContinuationData(episodeCount: 5, hasMore: true)
         let continuation = PodcastParser.parseEpisodesContinuation(data)
         #expect(continuation.episodes.count == 5)
-        #expect(continuation.hasMore == true)
+        #expect(continuation.continuationToken != nil)
     }
 
     @Test("Parse episodes continuation without more pages")
@@ -142,29 +161,22 @@ struct PodcastParserTests {
         let data = self.makeEpisodesContinuationData(episodeCount: 2, hasMore: false)
         let continuation = PodcastParser.parseEpisodesContinuation(data)
         #expect(continuation.episodes.count == 2)
-        #expect(continuation.hasMore == false)
-    }
-
-    // MARK: - isPodcastShow Tests
-
-    @Test("isPodcastShow returns true for MPSPP prefix")
-    func isPodcastShowWithMPSPPPrefix() {
-        #expect(PodcastParser.isPodcastShow("MPSPP12345") == true)
-    }
-
-    @Test("isPodcastShow returns false for non-MPSPP prefix")
-    func isPodcastShowWithOtherPrefix() {
-        #expect(PodcastParser.isPodcastShow("VL12345") == false)
-        #expect(PodcastParser.isPodcastShow("UC12345") == false)
-        #expect(PodcastParser.isPodcastShow("MPRE12345") == false)
+        #expect(continuation.continuationToken == nil)
     }
 
     // MARK: - Test Data Helpers
 
     private func makeDiscoveryData(withCarousel: Bool, withShelf: Bool) -> [String: Any] {
+        self.makeDiscoveryData(
+            carouselItems: withCarousel ? [self.makePodcastShowItem(id: "MPSPP1", title: "Show 1")] : [],
+            withShelf: withShelf
+        )
+    }
+
+    private func makeDiscoveryData(carouselItems: [[String: Any]], withShelf: Bool = false) -> [String: Any] {
         var sections: [[String: Any]] = []
 
-        if withCarousel {
+        if !carouselItems.isEmpty {
             sections.append([
                 "musicCarouselShelfRenderer": [
                     "header": [
@@ -172,7 +184,7 @@ struct PodcastParserTests {
                             "title": ["runs": [["text": "Popular Podcasts"]]],
                         ],
                     ],
-                    "contents": [self.makePodcastShowItem(id: "MPSPP1", title: "Show 1")],
+                    "contents": carouselItems,
                 ],
             ])
         }

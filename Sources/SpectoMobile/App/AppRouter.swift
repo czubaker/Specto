@@ -12,6 +12,8 @@ enum MobileRoute: Hashable {
     case playlists
     case explore
     case shorts
+    /// The videos kept on the device (`VideoDownloads`).
+    case downloads
     case settings
     /// The settings of the app's YouTube part, and of its YouTube Music part.
     case youtubeSettings

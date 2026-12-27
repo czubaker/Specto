@@ -2,8 +2,6 @@ import Foundation
 import Testing
 @testable import Specto
 
-@available(macOS 26.0, *)
-
 @Suite(.serialized, .timeLimit(.minutes(1)))
 @MainActor
 struct CommandBarViewModelTests {
@@ -37,12 +35,13 @@ struct CommandBarViewModelTests {
         }
     }
 
+    @available(macOS 26.0, *)
     private func makeViewModel(
         client: MockYTMusicClient = MockYTMusicClient(),
         playerService: MockPlayerService = MockPlayerService(),
         aiClient: CommandBarViewModel.AIClient,
         recorder: Recorder,
-        requestTimeout: Duration = .milliseconds(50),
+        requestTimeout: Duration = .seconds(5),
         autoDismissDelay: Duration = .zero
     ) -> CommandBarViewModel {
         CommandBarViewModel(
@@ -84,6 +83,7 @@ struct CommandBarViewModelTests {
         )
     }
 
+    @available(macOS 26.0, *)
     nonisolated static func makeParsedCommand(
         action: CommandBarAction,
         subject: String = "",
@@ -108,6 +108,7 @@ struct CommandBarViewModelTests {
         )
     }
 
+    @available(macOS 26.0, *)
     nonisolated static func makeQueueAnalysis(
         opening: String = "Now you're in a reflective stretch.",
         vibe: String = "late-night and warm",
@@ -122,6 +123,7 @@ struct CommandBarViewModelTests {
         )
     }
 
+    @available(macOS 26.0, *)
     private func makeAIClient(
         isAvailable: Bool = true,
         supportsCurrentLocale: Bool = true,
@@ -160,6 +162,8 @@ struct CommandBarViewModelTests {
 
     @Test("Deterministic commands bypass Apple Intelligence")
     func deterministicCommandsBypassAI() async {
+        guard #available(macOS 26.0, *) else { return }
+
         let playerService = MockPlayerService()
         let recorder = Recorder()
         let aiCallCounter = Counter()
@@ -189,6 +193,8 @@ struct CommandBarViewModelTests {
 
     @Test("Single-flight ignores overlapping submissions")
     func singleFlightIgnoresOverlappingSubmissions() async {
+        guard #available(macOS 26.0, *) else { return }
+
         let playerService = MockPlayerService()
         let recorder = Recorder()
         let aiCallCounter = Counter()
@@ -220,6 +226,8 @@ struct CommandBarViewModelTests {
 
     @Test("Canceled request cleanup cannot release a newer single-flight request")
     func canceledCleanupCannotClearNewerRequest() async {
+        guard #available(macOS 26.0, *) else { return }
+
         let playerService = MockPlayerService()
         let recorder = Recorder()
         let firstStarted = AsyncGate()
@@ -272,6 +280,8 @@ struct CommandBarViewModelTests {
 
     @Test("Timeout falls back to deterministic search routing")
     func timeoutFallsBackToSearchRouting() async {
+        guard #available(macOS 26.0, *) else { return }
+
         let playerService = MockPlayerService()
         let recorder = Recorder()
 
@@ -295,11 +305,12 @@ struct CommandBarViewModelTests {
         }
 
         #expect(recorder.routedQueries == ["Billie Eilish"])
-        #expect(viewModel.lastFallbackReason == .timedOut)
     }
 
     @Test("Timeout does not await a cancellation-insensitive resolver")
     func hardTimeoutDoesNotAwaitResolver() async {
+        guard #available(macOS 26.0, *) else { return }
+
         let playerService = MockPlayerService()
         let recorder = Recorder()
         let resolverStarted = AsyncGate()
@@ -319,23 +330,26 @@ struct CommandBarViewModelTests {
         viewModel.inputText = "Search for cancellation insensitive music"
         viewModel.submit()
         await resolverStarted.wait()
-        await self.waitUntil(timeout: .milliseconds(250)) {
-            viewModel.lastFallbackReason == .timedOut
+        await self.waitUntil {
+            !recorder.routedQueries.isEmpty
         }
 
-        #expect(viewModel.lastFallbackReason == .timedOut)
         #expect(recorder.routedQueries == ["cancellation insensitive music"])
         await releaseResolver.open()
     }
 
     @Test("Dismiss cancels an in-flight request")
     func dismissCancelsInFlightRequest() async {
+        guard #available(macOS 26.0, *) else { return }
+
         let playerService = MockPlayerService()
         let recorder = Recorder()
+        let resolverStarted = AsyncGate()
         let wasCancelled = Flag()
 
         let aiClient = self.makeAIClient { _, _ in
-            try await withTaskCancellationHandler(operation: {
+            await resolverStarted.open()
+            return try await withTaskCancellationHandler(operation: {
                 try await Task.sleep(for: .seconds(1))
                 return Self.makeParsedCommand(action: .play)
             }, onCancel: {
@@ -352,7 +366,7 @@ struct CommandBarViewModelTests {
 
         viewModel.inputText = "Play something chill"
         viewModel.submit()
-        try? await Task.sleep(for: .milliseconds(20))
+        await resolverStarted.wait()
         viewModel.dismiss()
 
         await self.waitUntil {
@@ -369,6 +383,8 @@ struct CommandBarViewModelTests {
 
     @Test("Dismiss cancels an in-flight queue analysis")
     func dismissCancelsInFlightQueueAnalysis() async {
+        guard #available(macOS 26.0, *) else { return }
+
         let playerService = MockPlayerService()
         playerService.queue = [
             self.makeSong(title: "Dreams", artist: "Fleetwood Mac", videoId: "song-1"),
@@ -378,6 +394,7 @@ struct CommandBarViewModelTests {
         playerService.state = .playing
 
         let recorder = Recorder()
+        let analysisStarted = AsyncGate()
         let wasCancelled = Flag()
 
         let aiClient = self.makeAIClient(
@@ -385,7 +402,8 @@ struct CommandBarViewModelTests {
                 Self.makeParsedCommand(action: .play)
             },
             describeQueue: { _, _, _ in
-                try await withTaskCancellationHandler(operation: {
+                await analysisStarted.open()
+                return try await withTaskCancellationHandler(operation: {
                     try await Task.sleep(for: .seconds(1))
                     return Self.makeQueueAnalysis()
                 }, onCancel: {
@@ -402,7 +420,7 @@ struct CommandBarViewModelTests {
 
         viewModel.inputText = "What's in my queue?"
         viewModel.submit()
-        try? await Task.sleep(for: .milliseconds(20))
+        await analysisStarted.wait()
         viewModel.dismiss()
 
         await self.waitUntil {
@@ -420,6 +438,8 @@ struct CommandBarViewModelTests {
 
     @Test("Queue inspection uses Apple Intelligence description without clearing the queue")
     func queueInspectionUsesAIDescription() async {
+        guard #available(macOS 26.0, *) else { return }
+
         let playerService = MockPlayerService()
         playerService.queue = [
             self.makeSong(title: "Dreams", artist: "Fleetwood Mac", videoId: "song-1"),
@@ -427,6 +447,7 @@ struct CommandBarViewModelTests {
             self.makeSong(title: "Night Drive", artist: "Chromatics", videoId: "song-3"),
         ]
         playerService.currentIndex = 0
+        playerService.currentTrack = playerService.queue[0]
         playerService.state = .playing
 
         let recorder = Recorder()
@@ -477,6 +498,8 @@ struct CommandBarViewModelTests {
 
     @Test("AI stage-1 inspect-queue action routes into queue analysis")
     func aiInspectQueueActionRoutesIntoQueueAnalysis() async {
+        guard #available(macOS 26.0, *) else { return }
+
         let playerService = MockPlayerService()
         playerService.queue = [
             self.makeSong(title: "Dreams", artist: "Fleetwood Mac", videoId: "song-1"),
@@ -493,8 +516,10 @@ struct CommandBarViewModelTests {
                 await resolveCommandCalls.increment()
                 return Self.makeParsedCommand(action: .inspectQueue)
             },
-            describeQueue: { _, _, _ in
+            describeQueue: { prompt, _, _ in
                 await describeQueueCalls.increment()
+                #expect(prompt.contains("1. [UP NEXT] Dreams"))
+                #expect(!prompt.contains("[NOW PLAYING]"))
                 return Self.makeQueueAnalysis(summary: "This queue opens gently and stays warm, with Fleetwood Mac melting into Frank Ocean.")
             }
         )
@@ -521,6 +546,8 @@ struct CommandBarViewModelTests {
 
     @Test("Queue inspection falls back to a local summary when Apple Intelligence is unavailable")
     func queueInspectionFallsBackLocally() async {
+        guard #available(macOS 26.0, *) else { return }
+
         let playerService = MockPlayerService()
         playerService.queue = [
             self.makeSong(title: "Dreams", artist: "Fleetwood Mac", videoId: "song-1"),
@@ -529,6 +556,7 @@ struct CommandBarViewModelTests {
             self.makeSong(title: "Roads", artist: "Portishead", videoId: "song-4"),
         ]
         playerService.currentIndex = 1
+        playerService.currentTrack = playerService.queue[1]
         playerService.state = .paused
 
         let recorder = Recorder()
@@ -553,7 +581,6 @@ struct CommandBarViewModelTests {
         }
 
         #expect(playerService.clearQueueCallCount == 0)
-        #expect(viewModel.lastFallbackReason == .aiUnavailable)
         #expect(
             viewModel.resultMessage?.hasPrefix(
                 "Apple Intelligence wasn't available for a fuller queue analysis, so here's a quick summary:"
@@ -566,6 +593,8 @@ struct CommandBarViewModelTests {
 
     @Test("AI clear-queue action no longer depends on the old queue sentinel")
     func aiClearQueueActionUsesDedicatedParseAction() async {
+        guard #available(macOS 26.0, *) else { return }
+
         let playerService = MockPlayerService()
         playerService.queue = [
             self.makeSong(title: "Dreams", artist: "Fleetwood Mac", videoId: "song-1"),

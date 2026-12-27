@@ -76,9 +76,7 @@ final class PlayerService: NSObject, PlayerServiceProtocol {
         case loading
         case playing
         case paused
-        case buffering
         case ended
-        case error(String)
 
         var isPlaying: Bool {
             self == .playing
@@ -147,10 +145,6 @@ final class PlayerService: NSObject, PlayerServiceProtocol {
 
     /// Current playback position in seconds.
     var progress: TimeInterval = 0
-
-    /// Explicit native playback clock mirror used by restoration/history transitions.
-    /// Synced-lyrics rendering uses `currentLyricsDisplayTimeMs` instead.
-    var currentTimeMs = 0
 
     /// Current synced-lyrics line index, updated only when the displayed lyric line changes.
     var currentLyricsLineIndex: Int?
@@ -358,9 +352,6 @@ final class PlayerService: NSObject, PlayerServiceProtocol {
             navigationGeneration: self.playbackNavigationGeneration
         )
     }
-
-    /// Whether the mini player should be shown (user needs to interact to start playback).
-    var showMiniPlayer: Bool = false
 
     /// Whether the native mini player window is open, including when minimized.
     var isMiniPlayerVisible: Bool = false

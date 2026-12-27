@@ -10,7 +10,11 @@ struct YouTubeLiveChatPanel: View {
     let client: any YouTubeClientProtocol
     let allowsPosting: Bool
 
+    @Environment(\.youtubePageRoute) private var route
+    @State private var pageRefresh = YouTubePageRefresh.shared
     @State private var model: YouTubeLiveChatViewModel?
+    /// The chat `model` holds.
+    @State private var loadedContinuation: String?
     @State private var draft = ""
     /// Bumped by Try Again to restart polling.
     @State private var attempt = 0
@@ -71,11 +75,19 @@ struct YouTubeLiveChatPanel: View {
         }
         .frame(height: 460)
         .youtubeWatchPanel()
-        .task(id: "\(self.continuation)|\(self.attempt)") {
-            let model = YouTubeLiveChatViewModel(client: self.client)
-            self.model = model
-            await model.run(continuation: self.continuation)
+        // A page under others in the stack never disappears, so its task would poll on.
+        .task(id: "\(self.continuation)|\(self.attempt)|\(self.isOnTop)") {
+            guard self.isOnTop else { return }
+            if self.loadedContinuation != self.continuation {
+                self.loadedContinuation = self.continuation
+                self.model = YouTubeLiveChatViewModel(client: self.client)
+            }
+            await self.model?.run(continuation: self.continuation)
         }
+    }
+
+    private var isOnTop: Bool {
+        self.pageRefresh.isOnTop(route: self.route, position: nil)
     }
 
     @ViewBuilder

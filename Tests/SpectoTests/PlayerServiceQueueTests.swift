@@ -37,7 +37,8 @@ struct PlayerServiceQueueTests {
         #expect(self.playerService.queue[4].title == "Song 4")
 
         // Act - Move song at index 4 to index 1
-        self.playerService.reorderQueue(from: IndexSet(integer: 4), to: 1)
+        let entryIDs = self.playerService.queueEntryIDs
+        self.playerService.reorderQueue(entryID: entryIDs[4], before: entryIDs[1])
 
         // Assert
         #expect(self.playerService.queue[0].title == "Song 0")
@@ -53,7 +54,7 @@ struct PlayerServiceQueueTests {
         await self.playerService.playQueue(songs, startingAt: 0)
         let originalEntryIDs = self.playerService.queueEntryIDs
 
-        self.playerService.reorderQueue(from: IndexSet(integer: 4), to: 1)
+        self.playerService.reorderQueue(entryID: originalEntryIDs[4], before: originalEntryIDs[1])
 
         #expect(self.playerService.queueEntryIDs.count == originalEntryIDs.count)
         #expect(Set(self.playerService.queueEntryIDs) == Set(originalEntryIDs))
@@ -61,15 +62,15 @@ struct PlayerServiceQueueTests {
         #expect(self.playerService.queueEntryIDs[1] == originalEntryIDs[4])
     }
 
-    @Test("Reorder queue with invalid indices does nothing")
-    func reorderQueueInvalidIndices() async {
+    @Test("Reorder queue with an entry it doesn't have does nothing")
+    func reorderQueueUnknownEntry() async {
         // Arrange
         let songs = TestFixtures.makeSongs(count: 3)
         await self.playerService.playQueue(songs, startingAt: 0)
         let originalOrder = self.playerService.queue.map(\.title)
 
-        // Act - Try to reorder with out of bounds index
-        self.playerService.reorderQueue(from: IndexSet(integer: 10), to: 1)
+        // Act
+        self.playerService.reorderQueue(entryID: UUID(), before: self.playerService.queueEntryIDs[1])
 
         // Assert - Queue unchanged
         #expect(self.playerService.queue.map(\.title) == originalOrder)
@@ -83,7 +84,8 @@ struct PlayerServiceQueueTests {
         #expect(self.playerService.currentIndex == 2)
 
         // Act - Move song at index 4 to index 0 (before current)
-        self.playerService.reorderQueue(from: IndexSet(integer: 4), to: 0)
+        let entryIDs = self.playerService.queueEntryIDs
+        self.playerService.reorderQueue(entryID: entryIDs[4], before: entryIDs[0])
 
         // Assert - Current index should increment
         #expect(self.playerService.currentIndex == 3)
@@ -96,20 +98,20 @@ struct PlayerServiceQueueTests {
         await self.playerService.playQueue(songs, startingAt: 2)
         #expect(self.playerService.currentIndex == 2)
 
-        // Act - Move song at index 0 to index 4 (after current)
-        self.playerService.reorderQueue(from: IndexSet(integer: 0), to: 5)
+        // Act - Move song at index 0 to the end (after current)
+        self.playerService.reorderQueue(entryID: self.playerService.queueEntryIDs[0], before: nil)
 
         // Assert - Current index should decrement
         #expect(self.playerService.currentIndex == 1)
     }
 
-    @Test("Remove from queue at index removes only the targeted duplicate")
-    func removeFromQueueAtIndexRemovesSingleDuplicate() async throws {
+    @Test("Remove from queue removes only the targeted duplicate")
+    func removeFromQueueRemovesSingleDuplicate() async throws {
         let duplicateSong = TestFixtures.makeSong(id: "dup", title: "Duplicate Song")
         await self.playerService.playQueue([duplicateSong, duplicateSong, TestFixtures.makeSong(id: "other")], startingAt: 0)
         let secondEntryID = try #require(self.playerService.queueEntryIDs[safe: 1])
 
-        self.playerService.removeFromQueue(at: 1)
+        self.playerService.removeFromQueue(entryIDs: [secondEntryID])
 
         #expect(self.playerService.queue.count == 2)
         #expect(self.playerService.queue.count(where: { $0.videoId == "dup" }) == 1)
@@ -127,17 +129,6 @@ struct PlayerServiceQueueTests {
         #expect(self.playerService.queue.map(\.videoId) == ["video-0"])
         #expect(self.playerService.currentIndex == 0)
         #expect(self.playerService.currentQueueEntryID == entryIDs[0])
-    }
-
-    @Test("Remove songs by video ID clamps current index after removing current song")
-    func removeFromQueueVideoIDsClampsCurrentIndexAfterRemovingCurrentSong() async {
-        let songs = TestFixtures.makeSongs(count: 4)
-        await self.playerService.playQueue(songs, startingAt: 2)
-
-        self.playerService.removeFromQueue(videoIds: Set(["video-1", "video-2", "video-3"]))
-
-        #expect(self.playerService.queue.map(\.videoId) == ["video-0"])
-        #expect(self.playerService.currentIndex == 0)
     }
 
     @Test("Remove duplicate queue entries retains the active occurrence at the first video position")
@@ -182,7 +173,7 @@ struct PlayerServiceQueueTests {
         await self.playerService.playQueue([duplicateSong, duplicateSong, TestFixtures.makeSong(id: "other")], startingAt: 1)
         let currentEntryID = try #require(self.playerService.currentQueueEntryID)
 
-        self.playerService.reorderQueue(from: IndexSet(integer: 0), to: 3)
+        self.playerService.reorderQueue(entryID: self.playerService.queueEntryIDs[0], before: nil)
 
         #expect(self.playerService.currentQueueEntryID == currentEntryID)
         #expect(self.playerService.currentIndex == 0)
@@ -395,7 +386,6 @@ struct PlayerServiceQueueTests {
         #expect(newService.progress == 42)
         #expect(newService.duration == 240)
         #expect(newService.state == .paused)
-        #expect(newService.showMiniPlayer == false)
         #expect(newService.shouldAutoloadPendingVideo == false)
         #expect(newService.currentTrackHasVideo == true)
         #expect(newService.currentTrackLikeStatus == .like)
@@ -672,7 +662,6 @@ struct PlayerServiceQueueTests {
         #expect(self.playerService.pendingPlayVideoId == songs[1].videoId)
         #expect(self.playerService.progress == 42)
         #expect(self.playerService.state == .loading)
-        #expect(self.playerService.showMiniPlayer == false)
         #expect(self.playerService.shouldAutoloadPendingVideo == true)
     }
 

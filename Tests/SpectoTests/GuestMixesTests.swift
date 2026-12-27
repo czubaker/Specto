@@ -89,15 +89,11 @@ struct GuestMixesTests {
         MockURLProtocol.setRequestHandler(for: session) { request in
             try server.respond(to: request)
         }
-        let resolver = YTMusicAPIKeyResolver(session: session, environment: { name in
-            name == YTMusicAPIKeyResolver.environmentVariable ? "mock-token" : nil
-        })
         let library = GuestLibrary(store: GuestLibraryStore(directory: nil))
         let client = YTMusicClient(
             authService: authService,
             webKitManager: webKitManager,
             session: session,
-            apiKeyResolver: resolver,
             guestLibrary: library
         )
         return Harness(client: client, library: library, session: session, server: server)

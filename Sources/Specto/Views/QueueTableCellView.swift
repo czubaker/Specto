@@ -5,7 +5,6 @@ import SwiftUI
 
 struct QueueCellActions {
     let onPlay: () -> Void
-    let onRemove: () -> Void
     let onToggleLike: () -> Void
     let allowsLikeAction: Bool
     let isLiked: Bool
@@ -23,12 +22,9 @@ class QueueTableCellView: NSView {
     private static let durationWidth: CGFloat = 36
 
     private var onPlay: (() -> Void)?
-    private var onRemove: (() -> Void)?
-    private var isCurrentTrack: Bool = false
-    private var isPlaying: Bool = false
     private let indicatorContainer = NSView()
     private let indicatorLabel = NSTextField()
-    private var waveformView: NSView?
+    private var equalizerView: EqualizerBarsView?
     private let suggestedIndicator = NSImageView()
     private var isSuggested = false
     private let thumbnailImageView = NSImageView()
@@ -146,7 +142,7 @@ class QueueTableCellView: NSView {
 
             self.durationLabel.trailingAnchor.constraint(equalTo: self.trailingAnchor, constant: -Self.horizontalPadding),
             self.durationLabel.centerYAnchor.constraint(equalTo: self.centerYAnchor),
-            self.durationLabel.widthAnchor.constraint(equalToConstant: Self.durationWidth),
+            self.durationLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: Self.durationWidth),
 
             self.likeButton.trailingAnchor.constraint(equalTo: self.durationLabel.leadingAnchor, constant: -8),
             self.likeButton.centerYAnchor.constraint(equalTo: self.centerYAnchor),
@@ -211,7 +207,7 @@ class QueueTableCellView: NSView {
         self.durationLabel.textColor = NSColor.tertiaryLabelColor
         self.durationLabel.translatesAutoresizingMaskIntoConstraints = false
         self.durationLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
-        self.durationLabel.setContentHuggingPriority(.required, for: .horizontal)
+        self.durationLabel.setContentHuggingPriority(.defaultHigh, for: .horizontal)
     }
 
     override func layout() {
@@ -228,11 +224,8 @@ class QueueTableCellView: NSView {
     // swiftlint:disable:next function_parameter_count
     func configure(song: Song, index: Int, isCurrentTrack: Bool, isPlaying: Bool, isSuggested: Bool, actions: QueueCellActions) {
         self.onPlay = actions.onPlay
-        self.onRemove = actions.onRemove
         self.onToggleLikeAction = actions.onToggleLike
         self.likeButton.isEnabled = actions.allowsLikeAction
-        self.isCurrentTrack = isCurrentTrack
-        self.isPlaying = isPlaying
         self.isSuggested = isSuggested
         self.updateAppearance(isCurrentTrack: isCurrentTrack, isPlaying: isPlaying, index: index)
 
@@ -247,13 +240,7 @@ class QueueTableCellView: NSView {
 
         self.artistLabel.stringValue = song.artistsDisplay.isEmpty ? "Unknown Artist" : song.artistsDisplay
 
-        if let duration = song.duration {
-            let mins = Int(duration) / 60
-            let secs = Int(duration) % 60
-            self.durationLabel.stringValue = String(format: "%d:%02d", mins, secs)
-        } else {
-            self.durationLabel.stringValue = ""
-        }
+        self.durationLabel.stringValue = song.duration?.formattedDuration ?? ""
 
         let songId = song.id
         self.currentSongId = songId
@@ -274,7 +261,7 @@ class QueueTableCellView: NSView {
         }
     }
 
-    func updateLikeState(isLiked: Bool) {
+    private func updateLikeState(isLiked: Bool) {
         let likeIconName = isLiked ? "hand.thumbsup.fill" : "hand.thumbsup"
         let likeDescription = isLiked
             ? String(localized: "Unlike")
@@ -286,37 +273,17 @@ class QueueTableCellView: NSView {
         self.likeButton.setAccessibilityLabel(likeDescription)
     }
 
-    func updateAppearance(isCurrentTrack: Bool, isPlaying: Bool, index: Int) {
-        self.isCurrentTrack = isCurrentTrack
-        self.isPlaying = isPlaying
-
+    private func updateAppearance(isCurrentTrack: Bool, isPlaying: Bool, index: Int) {
         if isCurrentTrack {
             self.indicatorLabel.stringValue = ""
             self.indicatorLabel.isHidden = true
             self.suggestedIndicator.isHidden = true
 
-            if self.waveformView == nil {
-                let waveView = WaveformView(frame: NSRect(x: 0, y: 0, width: 24, height: 16))
-                waveView.translatesAutoresizingMaskIntoConstraints = false
-                self.waveformView = waveView
-                self.indicatorContainer.addSubview(waveView)
-                NSLayoutConstraint.activate([
-                    waveView.centerXAnchor.constraint(equalTo: self.indicatorContainer.centerXAnchor),
-                    waveView.centerYAnchor.constraint(equalTo: self.indicatorContainer.centerYAnchor),
-                    waveView.widthAnchor.constraint(equalToConstant: 24),
-                    waveView.heightAnchor.constraint(equalToConstant: 16),
-                ])
-            }
-
-            if let waveView = self.waveformView as? WaveformView {
-                waveView.isHidden = false
-                waveView.isAnimating = isPlaying
-                waveView.tintColor = isPlaying ? PackageResourceLookup.brandAccentForAppKit : NSColor.tertiaryLabelColor
-            }
+            self.showEqualizer(isPlaying: isPlaying)
 
             self.layer?.backgroundColor = PackageResourceLookup.brandAccentForAppKit.withAlphaComponent(0.1).cgColor
         } else {
-            self.waveformView?.isHidden = true
+            self.removeEqualizer()
             if self.isSuggested {
                 self.indicatorLabel.isHidden = true
                 self.suggestedIndicator.isHidden = false
@@ -328,6 +295,37 @@ class QueueTableCellView: NSView {
             }
             self.layer?.backgroundColor = NSColor.clear.cgColor
         }
+    }
+
+    private func showEqualizer(isPlaying: Bool) {
+        let equalizerView = self.equalizerView ?? {
+            let view = EqualizerBarsView()
+            view.translatesAutoresizingMaskIntoConstraints = false
+            self.indicatorContainer.addSubview(view)
+            NSLayoutConstraint.activate([
+                view.centerXAnchor.constraint(equalTo: self.indicatorContainer.centerXAnchor),
+                view.centerYAnchor.constraint(equalTo: self.indicatorContainer.centerYAnchor),
+                view.widthAnchor.constraint(equalToConstant: 24),
+                view.heightAnchor.constraint(equalToConstant: 16),
+            ])
+            self.equalizerView = view
+            return view
+        }()
+        equalizerView.configure(EqualizerBarsView.Configuration(
+            isAnimating: true,
+            // Paused, the bars hold still at half height, as they do under Reduce Motion.
+            reduceMotion: !isPlaying || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+            barCount: 3,
+            spacing: 2,
+            barWidth: 3,
+            cornerRadius: 1,
+            color: isPlaying ? PackageResourceLookup.brandAccentForAppKit : .tertiaryLabelColor
+        ))
+    }
+
+    private func removeEqualizer() {
+        self.equalizerView?.removeFromSuperview()
+        self.equalizerView = nil
     }
 
     @objc private func handleClick(_ recognizer: NSClickGestureRecognizer) {
@@ -348,121 +346,11 @@ class QueueTableCellView: NSView {
         self.imageLoadTask = nil
         self.currentSongId = nil
         self.thumbnailImageView.image = nil
-        self.waveformView?.removeFromSuperview()
-        self.waveformView = nil
+        self.removeEqualizer()
         self.onToggleLikeAction = nil
         self.explicitBadge.alphaValue = 0
         self.suggestedIndicator.isHidden = true
         self.isSuggested = false
         self.layer?.backgroundColor = NSColor.clear.cgColor
-    }
-}
-
-// MARK: - WaveformView
-
-class WaveformView: NSView {
-    var isAnimating: Bool = false {
-        didSet {
-            self.updateAnimation()
-        }
-    }
-
-    var tintColor: NSColor = .controlAccentColor {
-        didSet {
-            self.layer?.sublayers?.forEach { $0.backgroundColor = self.tintColor.cgColor }
-        }
-    }
-
-    private var timer: Timer?
-    private var bars: [CALayer] = []
-    private var startTime: CFTimeInterval = 0
-
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-        self.setupBars()
-    }
-
-    required init?(coder: NSCoder) {
-        super.init(coder: coder)
-        self.setupBars()
-    }
-
-    private func setupBars() {
-        self.wantsLayer = true
-        self.layer?.backgroundColor = NSColor.clear.cgColor
-
-        let barWidth: CGFloat = 3
-        let barSpacing: CGFloat = 2
-        let totalWidth = CGFloat(3) * barWidth + CGFloat(2) * barSpacing
-        let startX = (self.bounds.width - totalWidth) / 2
-
-        for i in 0 ..< 3 {
-            let bar = CALayer()
-            bar.backgroundColor = self.tintColor.cgColor
-            bar.cornerRadius = 1
-            bar.frame = NSRect(
-                x: startX + CGFloat(i) * (barWidth + barSpacing),
-                y: self.bounds.height / 2 - 4,
-                width: barWidth,
-                height: 8
-            )
-            self.layer?.addSublayer(bar)
-            self.bars.append(bar)
-        }
-    }
-
-    private func updateAnimation() {
-        if self.isAnimating {
-            self.startAnimation()
-        } else {
-            self.stopAnimation()
-            for bar in self.bars {
-                bar.frame.size.height = 8
-                bar.frame.origin.y = (self.bounds.height - 8) / 2
-            }
-        }
-    }
-
-    private func startAnimation() {
-        guard self.timer == nil else { return }
-
-        self.startTime = CACurrentMediaTime()
-
-        let timer = Timer(timeInterval: 1.0 / 30.0, repeats: true) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.updateBars()
-            }
-        }
-        RunLoop.main.add(timer, forMode: .common)
-        self.timer = timer
-    }
-
-    private func stopAnimation() {
-        self.timer?.invalidate()
-        self.timer = nil
-    }
-
-    private func updateBars() {
-        guard self.isAnimating else { return }
-
-        let elapsed = CACurrentMediaTime() - self.startTime
-        let barHeights: [CGFloat] = [
-            4 + 8 * CGFloat(abs(sin(elapsed * 4))),
-            4 + 10 * CGFloat(abs(sin(elapsed * 3 + 1))),
-            4 + 6 * CGFloat(abs(sin(elapsed * 5 + 2))),
-        ]
-
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        for (i, bar) in self.bars.enumerated() {
-            let height = min(barHeights[i], self.bounds.height)
-            bar.frame.size.height = height
-            bar.frame.origin.y = (self.bounds.height - height) / 2
-        }
-        CATransaction.commit()
-    }
-
-    isolated deinit {
-        self.stopAnimation()
     }
 }

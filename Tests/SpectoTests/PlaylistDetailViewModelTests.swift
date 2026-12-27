@@ -129,6 +129,28 @@ struct PlaylistDetailViewModelTests {
         #expect(viewModel.playlistDetail?.tracks.last == queueOnlyTrack)
     }
 
+    @Test("A radio's queue is asked for while its page is still loading")
+    func radioQueueLoadsAlongsidePage() async {
+        let playlist = TestFixtures.makePlaylist(id: "RD-parallel")
+        self.mockClient.playlistDetails[playlist.id] = PlaylistDetail(playlist: playlist, tracks: [], duration: nil)
+        self.mockClient.playlistAllTracks[playlist.id] = [TestFixtures.makeSong(id: "queued")]
+        let gate = AsyncGate()
+        self.mockClient.getPlaylistGate = gate
+        let viewModel = PlaylistDetailViewModel(
+            playlist: playlist,
+            client: self.mockClient,
+            likeStatusManager: self.likeStatusManager
+        )
+
+        let load = Task { await viewModel.load() }
+        await self.waitUntil(self.mockClient.getPlaylistAllTracksIds == [playlist.id], description: "queue request")
+        #expect(viewModel.loadingState == .loading)
+
+        await gate.open()
+        await load.value
+        #expect(viewModel.playlistDetail?.tracks.map(\.videoId) == ["queued"])
+    }
+
     // MARK: - Track Removal Tests
 
     @Test("Optimistic track removal removes the matching track and confirms successfully")

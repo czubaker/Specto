@@ -9,7 +9,7 @@ extension PlayerServiceQueueTests {
         await self.playerService.playQueue(songs, startingAt: 2)
         let currentEntryID = self.playerService.currentQueueEntryID
 
-        self.playerService.reorderQueue(from: IndexSet(integer: 3), to: 2)
+        self.playerService.reorderQueue(entryID: self.playerService.queueEntryIDs[3], before: currentEntryID)
 
         #expect(self.playerService.queue.map(\.videoId) == ["video-0", "video-1", "video-3", "video-2"])
         #expect(self.playerService.currentQueueEntryID == currentEntryID)
@@ -67,17 +67,5 @@ extension PlayerServiceQueueTests {
         self.playerService.reorderQueue(entryID: secondEntryID, before: firstEntryID)
 
         #expect(self.playerService.queue.map(\.videoId) == [songs[1].videoId, songs[0].videoId])
-    }
-
-    @Test("Partial video-ID reorder clamps a removed current cursor")
-    func partialVideoIDReorderClampsCurrentIndex() async {
-        let songs = TestFixtures.makeSongs(count: 3)
-        await self.playerService.playQueue(songs, startingAt: 2)
-
-        self.playerService.reorderQueue(videoIds: [songs[0].videoId])
-
-        #expect(self.playerService.queue == [songs[0]])
-        #expect(self.playerService.currentIndex == 0)
-        #expect(self.playerService.currentQueueEntryID == self.playerService.queueEntryIDs.first)
     }
 }

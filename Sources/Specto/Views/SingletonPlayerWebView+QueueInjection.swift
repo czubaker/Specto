@@ -12,7 +12,6 @@ extension SingletonPlayerWebView {
                 window.__spectoCancelQueueInjectionAttempt();
             }
             window.__spectoQueueInjectionAttemptId = null;
-            window.__spectoQueueInjectionReport = null;
             window.__spectoCancelQueueInjectionAttempt = null;
             return 'cancelled';
         })();
@@ -98,7 +97,6 @@ extension SingletonPlayerWebView {
             function clearGlobals() {
                 if (window.__spectoQueueInjectionAttemptId !== injectionAttemptId) return;
                 window.__spectoQueueInjectionAttemptId = null;
-                window.__spectoQueueInjectionReport = null;
                 window.__spectoCancelQueueInjectionAttempt = null;
             }
 
@@ -149,7 +147,6 @@ extension SingletonPlayerWebView {
             }
 
             window.__spectoQueueInjectionAttemptId = injectionAttemptId;
-            window.__spectoQueueInjectionReport = report;
             window.__spectoCancelQueueInjectionAttempt = cancelAttempt;
 
             function collectVideoIds(root) {
@@ -179,7 +176,6 @@ extension SingletonPlayerWebView {
             }
 
             function queueItemIsCurrent(item) {
-                if (item.__spectoIsCurrent === true) return true;
                 if (typeof item.hasAttribute === 'function'
                     && (item.hasAttribute('selected')
                         || item.hasAttribute('is-playlist-panel-video-renderer-selected'))) {

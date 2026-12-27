@@ -54,21 +54,6 @@ struct LiquidGlassCompatTests {
         #expect(String(describing: button).isEmpty == false)
     }
 
-    @Test("compatTranslucentSidebar returns a view on every OS")
-    func compatTranslucentSidebarConstructs() {
-        let view = List { Text("Home") }.compatTranslucentSidebar()
-        #expect(String(describing: view).isEmpty == false)
-    }
-
-    @Test("compatTranslucentSidebar constructs when legacy macOS 15 UI is forced")
-    func compatTranslucentSidebarConstructsWithLegacyEnvironment() {
-        // Exercises the .ultraThinMaterial fallback branch end-to-end.
-        let view = List { Text("Home") }
-            .compatTranslucentSidebar()
-            .environment(\.usesLegacyMacOS15UI, true)
-        #expect(String(describing: view).isEmpty == false)
-    }
-
     @Test("CompatGlassContainer renders its content")
     func compatGlassContainerRendersContent() {
         let container = CompatGlassContainer(spacing: 4) {
@@ -125,17 +110,4 @@ struct LiquidGlassCompatTests {
             #expect(UserDefaults.standard.bool(forKey: key) == false)
         }
     #endif
-
-    @Test("Host OS routes to the expected branch")
-    func hostOSReachableBranch() {
-        // This documents which branch the rest of the suite is running on. It
-        // is intentionally not a hard assertion — its value is in the test
-        // logs / CI output, where a maintainer can confirm both legs of the
-        // matrix actually hit different branches.
-        if #available(macOS 26.0, *) {
-            #expect(Bool(true), "Running on macOS 26+: Liquid Glass branch is live")
-        } else {
-            #expect(Bool(true), "Running on macOS 15: ultraThinMaterial fallback branch is live")
-        }
-    }
 }

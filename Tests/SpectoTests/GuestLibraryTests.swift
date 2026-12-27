@@ -97,19 +97,9 @@ struct GuestLibraryTests {
         #expect(remote.shareURL != nil)
     }
 
-    @Test("Renaming changes the title and clears an empty description")
-    func renamePlaylist() {
-        let library = self.makeLibrary()
-        let id = library.createPlaylist(title: "Old", description: "Notes", songs: [])
-
-        #expect(library.renamePlaylist(id: id, title: "New", description: ""))
-        #expect(library.playlist(id: id)?.title == "New")
-        #expect(library.playlist(id: id)?.description == nil)
-    }
-
     // MARK: - Saved items
 
-    @Test("Saved albums match by browse ID or by the playlist they were saved under")
+    @Test("A saved album is removed by its browse ID or by the playlist it was saved under")
     func savedAlbumsMatchEitherID() {
         let library = self.makeLibrary()
         let album = Album(
@@ -121,12 +111,13 @@ struct GuestLibraryTests {
             trackCount: 10,
             libraryTargetId: "OLAKmock"
         )
-        library.saveAlbum(album)
 
-        #expect(library.isSaved(playlistId: "OLAKmock"))
-        #expect(library.isSaved(playlistId: "MPREmock"))
-        #expect(library.removeSaved(playlistId: "OLAKmock"))
-        #expect(library.savedAlbums.isEmpty)
+        for id in ["OLAKmock", "MPREmock"] {
+            library.saveAlbum(album)
+            #expect(library.savedAlbums.map(\.id) == ["MPREmock"])
+            #expect(library.removeSaved(playlistId: id))
+            #expect(library.savedAlbums.isEmpty)
+        }
     }
 
     @Test("Saving a playlist twice keeps one copy at the top")
@@ -139,7 +130,8 @@ struct GuestLibraryTests {
         library.savePlaylist(first)
 
         #expect(library.savedPlaylists.map(\.id) == ["PLone", "PLtwo"])
-        #expect(library.isSaved(playlistId: "VLPLtwo"))
+        #expect(library.removeSaved(playlistId: "VLPLtwo"))
+        #expect(library.savedPlaylists.map(\.id) == ["PLone"])
     }
 
     @Test("Artists and podcasts subscribe and unsubscribe by ID")
@@ -238,7 +230,8 @@ struct GuestLibraryTests {
         #expect(reopened.likedSongs.map(\.videoId) == ["a"])
         #expect(reopened.playlist(id: playlistId)?.entries.map(\.song.videoId) == ["b"])
         #expect(reopened.historyEntries.map(\.song.videoId) == ["c"])
-        #expect(!reopened.isReadOnly)
+        #expect(reopened.canChangeLibrary)
+        #expect(reopened.canChangeHistory)
     }
 
     /// Background writes that only run when a test says so.
@@ -314,7 +307,7 @@ struct GuestLibraryTests {
 
         let library = GuestLibrary(store: GuestLibraryStore(directory: directory))
         library.loadIfNeeded()
-        #expect(library.isReadOnly)
+        #expect(!library.canChangeLibrary)
         library.setRating(.like, song: self.song("a"))
         library.flush()
 
@@ -372,7 +365,7 @@ struct GuestLibraryTests {
 
         let library = GuestLibrary(store: GuestLibraryStore(directory: directory))
         library.loadIfNeeded()
-        #expect(library.isReadOnly)
+        #expect(!library.canChangeLibrary)
         library.setRating(.like, song: self.song("a"))
         library.flush()
 

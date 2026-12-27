@@ -78,24 +78,16 @@ struct MusicPlaybackBridgeGenerationTests {
         #expect(didStart)
         #expect(didCommit)
 
-        #expect(SingletonPlayerWebView.acceptsBridgeMessage(
+        #expect(documentGeneration.accepts(generation: activeGeneration))
+        #expect(SingletonPlayerWebView.isCurrentBridgeWebView(
             sourceWebView: currentWebView,
-            currentWebView: currentWebView,
-            documentGeneration: documentGeneration,
-            rawDocumentGeneration: activeGeneration
+            currentWebView: currentWebView
         ))
-        #expect(!SingletonPlayerWebView.acceptsBridgeMessage(
+        #expect(!SingletonPlayerWebView.isCurrentBridgeWebView(
             sourceWebView: replacedWebView,
-            currentWebView: currentWebView,
-            documentGeneration: documentGeneration,
-            rawDocumentGeneration: activeGeneration
+            currentWebView: currentWebView
         ))
-        #expect(!SingletonPlayerWebView.acceptsBridgeMessage(
-            sourceWebView: currentWebView,
-            currentWebView: currentWebView,
-            documentGeneration: documentGeneration,
-            rawDocumentGeneration: activeGeneration + 1
-        ))
+        #expect(!documentGeneration.accepts(generation: activeGeneration + 1))
         #expect(!SingletonPlayerWebView.acceptsBridgeSource(
             isMainFrame: false,
             sourceScheme: "https",
@@ -110,7 +102,6 @@ struct MusicPlaybackBridgeGenerationTests {
 
     @Test("Pending navigation suppresses the outgoing generation until commit")
     func pendingNavigationSuppressesOutgoingGeneration() {
-        let currentWebView = NSObject()
         var documentGeneration = WebPlaybackDocumentGeneration()
         let committedGeneration = documentGeneration.beginNavigation()
         let didStartCommittedGeneration = documentGeneration.startNavigation(committedGeneration)
@@ -119,41 +110,16 @@ struct MusicPlaybackBridgeGenerationTests {
         #expect(didCommitCommittedGeneration)
 
         let pendingGeneration = documentGeneration.beginNavigation()
-        #expect(!SingletonPlayerWebView.acceptsBridgeMessage(
-            sourceWebView: currentWebView,
-            currentWebView: currentWebView,
-            documentGeneration: documentGeneration,
-            rawDocumentGeneration: committedGeneration
-        ))
-        #expect(!SingletonPlayerWebView.acceptsBridgeMessage(
-            sourceWebView: currentWebView,
-            currentWebView: currentWebView,
-            documentGeneration: documentGeneration,
-            rawDocumentGeneration: pendingGeneration
-        ))
+        #expect(!documentGeneration.accepts(generation: committedGeneration))
+        #expect(!documentGeneration.accepts(generation: pendingGeneration))
 
         let didStartPendingGeneration = documentGeneration.startNavigation(pendingGeneration)
         #expect(didStartPendingGeneration)
-        #expect(!SingletonPlayerWebView.acceptsBridgeMessage(
-            sourceWebView: currentWebView,
-            currentWebView: currentWebView,
-            documentGeneration: documentGeneration,
-            rawDocumentGeneration: pendingGeneration
-        ))
+        #expect(!documentGeneration.accepts(generation: pendingGeneration))
         let didCommitPendingGeneration = documentGeneration.commitNavigation(pendingGeneration)
         #expect(didCommitPendingGeneration)
-        #expect(SingletonPlayerWebView.acceptsBridgeMessage(
-            sourceWebView: currentWebView,
-            currentWebView: currentWebView,
-            documentGeneration: documentGeneration,
-            rawDocumentGeneration: pendingGeneration
-        ))
-        #expect(!SingletonPlayerWebView.acceptsBridgeMessage(
-            sourceWebView: currentWebView,
-            currentWebView: currentWebView,
-            documentGeneration: documentGeneration,
-            rawDocumentGeneration: committedGeneration
-        ))
+        #expect(documentGeneration.accepts(generation: pendingGeneration))
+        #expect(!documentGeneration.accepts(generation: committedGeneration))
     }
 
     @Test("User scripts select a pending generation before the active generation")
@@ -169,7 +135,7 @@ struct MusicPlaybackBridgeGenerationTests {
         )
 
         let bootstrap = SingletonPlayerWebView.pageBootstrapScript(
-            isRestoringPlaybackSession: false,
+            shouldAutoplay: true,
             targetVolume: 0.5,
             documentGeneration: SingletonPlayerWebView.userScriptDocumentGeneration(from: documentGeneration)
         )
@@ -323,8 +289,8 @@ struct MusicPlaybackBridgeGenerationTests {
         #expect(ownershipRetry.lowerBound < recursiveRecovery.lowerBound)
     }
 
-    @Test("Content-process recovery preserves seek and playing intent")
-    func contentProcessRecoveryPreservesPlayingIntent() {
+    @Test("Content-process recovery reloads a playing page at its position")
+    func contentProcessRecoveryPreservesSeek() {
         let plan = SingletonPlayerWebView.contentProcessRecoveryPlan(
             state: .playing,
             progress: 42,
@@ -334,11 +300,10 @@ struct MusicPlaybackBridgeGenerationTests {
 
         #expect(plan.pendingSeek == 42)
         #expect(plan.shouldReload)
-        #expect(plan.shouldAutoResume)
     }
 
-    @Test("Content-process recovery keeps paused and ended playback from auto-resuming")
-    func contentProcessRecoveryPreservesPausedIntent() {
+    @Test("Content-process recovery reloads a paused page but not an ended one")
+    func contentProcessRecoveryReloadsPausedNotEnded() {
         let pausedPlan = SingletonPlayerWebView.contentProcessRecoveryPlan(
             state: .paused,
             progress: 42,
@@ -354,15 +319,13 @@ struct MusicPlaybackBridgeGenerationTests {
 
         #expect(pausedPlan.pendingSeek == 42)
         #expect(pausedPlan.shouldReload)
-        #expect(!pausedPlan.shouldAutoResume)
         #expect(endedPlan.pendingSeek == nil)
         #expect(!endedPlan.shouldReload)
-        #expect(!endedPlan.shouldAutoResume)
     }
 
     @Test("Content-process recovery does not resurrect terminal playback states")
     func contentProcessRecoverySkipsTerminalStates() {
-        for state in [PlayerService.PlaybackState.idle, .ended, .error("test")] {
+        for state in [PlayerService.PlaybackState.idle, .ended] {
             let plan = SingletonPlayerWebView.contentProcessRecoveryPlan(
                 state: state,
                 progress: 42,
@@ -372,12 +335,11 @@ struct MusicPlaybackBridgeGenerationTests {
 
             #expect(!plan.shouldReload)
             #expect(plan.pendingSeek == nil)
-            #expect(!plan.shouldAutoResume)
         }
     }
 
     @Test("Deferred restored load remains gated after WebContent termination")
-    func deferredRestoredLoadRemainsExplicitResumeOnly() {
+    func deferredRestoredLoadIsNotReloaded() {
         let plan = SingletonPlayerWebView.contentProcessRecoveryPlan(
             state: .paused,
             progress: 42,
@@ -388,7 +350,6 @@ struct MusicPlaybackBridgeGenerationTests {
 
         #expect(!plan.shouldReload)
         #expect(plan.pendingSeek == nil)
-        #expect(!plan.shouldAutoResume)
     }
 
     @Test("Fresh loading recovery never seeks to a stale prior-track clock")
@@ -401,7 +362,6 @@ struct MusicPlaybackBridgeGenerationTests {
         )
 
         #expect(plan.shouldReload)
-        #expect(plan.shouldAutoResume)
         #expect(plan.pendingSeek == nil)
     }
 
@@ -620,17 +580,8 @@ struct MusicPlaybackBridgeGenerationTests {
         playerService.beginRestoredPlaybackLoad(autoResumeAfterSeek: false)
         playerService.state = .loading
 
-        let plan = SingletonPlayerWebView.contentProcessRecoveryPlan(
-            state: playerService.state,
-            progress: playerService.progress,
-            isShowingAd: false,
-            lastNonAdContentProgress: 0
-        )
-        let shouldAutoResume = playerService.isRestoringPlaybackSession
-            ? playerService.shouldAutoResumeAfterRestoredLoad
-            : plan.shouldAutoResume
-
-        #expect(!shouldAutoResume)
+        #expect(playerService.isRestoringPlaybackSession)
+        #expect(!playerService.shouldAutoResumeAfterRestoredLoad)
     }
 
     @Test("Music document autoplay follows native intent outside restoration")
@@ -1120,27 +1071,27 @@ struct WebPlaybackTransitionFallbackPolicyTests {
         )
 
         #expect(deadline == now.advanced(by: .seconds(18)))
-        #expect(SingletonPlayerWebView.shouldDeferTransitionFallback(
+        #expect(SingletonPlayerWebView.transitionFallbackRetryDelay(
             isShowingAd: true,
             now: now,
             deadline: deadline
-        ))
-        #expect(!SingletonPlayerWebView.shouldDeferTransitionFallback(
+        ) != nil)
+        #expect(SingletonPlayerWebView.transitionFallbackRetryDelay(
             isShowingAd: false,
             now: now,
             deadline: deadline
-        ))
+        ) == nil)
         let nearDeadline = deadline.advanced(by: .milliseconds(-250))
         #expect(SingletonPlayerWebView.transitionFallbackRetryDelay(
             isShowingAd: true,
             now: nearDeadline,
             deadline: deadline
         ) == .milliseconds(250))
-        #expect(!SingletonPlayerWebView.shouldDeferTransitionFallback(
+        #expect(SingletonPlayerWebView.transitionFallbackRetryDelay(
             isShowingAd: true,
             now: deadline,
             deadline: deadline
-        ))
+        ) == nil)
     }
 
     @Test("Advancing ad media can finish beyond the original eighteen-second deadline")

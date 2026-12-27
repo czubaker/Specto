@@ -490,7 +490,6 @@ struct YouTubeHomeViewModelTests {
 
         // One coalesced home fetch produced the grid, the shelf, and the chips.
         #expect(self.mockClient.homeFeedCallCount == 1)
-        #expect(self.mockClient.homeChipsCallCount == 0) // chips came from the bundle, not a separate call
         #expect(self.sut.sections.map(\.kind) == [.shelf, .topic])
     }
 

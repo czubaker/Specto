@@ -327,7 +327,7 @@ struct YouTubeHomeView: View {
             guard !urls.isEmpty else { return }
             await ImageCache.shared.prefetch(
                 urls: Array(urls),
-                targetSize: CGSize(width: 320, height: 180)
+                targetSize: self.thumbnailSize
             )
         }
     }

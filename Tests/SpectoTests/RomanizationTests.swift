@@ -153,16 +153,6 @@ struct KoreanRomanizerTests {
     }
 }
 
-// MARK: - ThaiRomanizerTests
-
-struct ThaiRomanizerTests {
-    @Test("Thai romanizer safely handles clustered characters")
-    func clusteredCharacters() throws {
-        let result = try #require(ThaiRomanizer.romanize("สวัสดีครับ"))
-        #expect(!result.isEmpty)
-    }
-}
-
 // MARK: - JapaneseRomanizerTests
 
 struct JapaneseRomanizerTests {
@@ -174,47 +164,45 @@ struct JapaneseRomanizerTests {
     }
 }
 
-// MARK: - BengaliRomanizerTests
+// MARK: - TokenizerRomanizerTests
 
-struct BengaliRomanizerTests {
-    @Test("Pure Bengali romanizes to non-empty text")
-    func pureBengali() throws {
-        // Control: the fix only touches the no-transcription fallback branch, so a
-        // pure-Bengali input (which is fully transcribed) must keep working. Keep
-        // the assertion as weak as the sibling romanizer tests (non-empty) so it
-        // does not depend on per-OS tokenizer transcription data.
-        let result = try #require(BengaliRomanizer.romanize("নমস্কার"))
+struct TokenizerRomanizerTests {
+    /// Only that something came back: the transcriptions are the system's, and it has none for
+    /// some Thai words, which then stay as they are.
+    @Test("Text in each language romanizes", arguments: [
+        ("zh", "谢谢"),
+        ("hi", "नमस्ते"),
+        ("th", "สวัสดีครับ"),
+        ("bn", "নমস্কার"),
+    ])
+    func romanizes(language: String, text: String) throws {
+        let result = try #require(TokenizerRomanizer.romanize(text, language: language))
         #expect(!result.isEmpty)
     }
 
-    @Test("Mixed Bengali and another non-Latin script does not crash")
-    func crossScriptDoesNotCrash() throws {
-        // A non-Latin character the Bengali-locale tokenizer cannot transcribe
-        // (here Thai "ก") is emitted as a token with no Latin transcription, so it
-        // reaches the fallback branch. Before the fix, that branch indexed the
-        // Swift String by grapheme cluster while the token range is measured in
-        // UTF-16 code units; the Bengali matras (combining marks) before the token
-        // make those units diverge, throwing the offset out of bounds and trapping
-        // with "String index is out of bounds". NSString indexing shares the
-        // UTF-16 unit, mirroring the Thai/Japanese romanizers.
-        //
-        // Across macOS versions the tokenizer may transcribe "ก" instead of
-        // passing it through, so this only asserts the crash contract — no trap —
-        // plus an intact Bengali run (verified to crash at HEAD on macOS 26).
-        let bengali = try #require(BengaliRomanizer.romanize("বাংলা"))
-        let mixed = try #require(BengaliRomanizer.romanize("বাংলা ก"))
+    /// A joined emoji is one Character and many UTF-16 units, and the system gives the word after
+    /// it no transcription: read as a String offset, its range ended past the text and trapped.
+    @Test("A Chinese line after a joined emoji keeps its words", arguments: ["❤️‍🔥 我愛你", "👨‍👩‍👧 愛"])
+    func chineseAfterJoinedEmoji(line: String) throws {
+        let result = try #require(TokenizerRomanizer.romanize(line, language: "zh"))
+        let emoji = try #require(line.split(separator: " ").first)
+        #expect(result.contains(emoji))
+        #expect(result.count > emoji.count)
+    }
 
-        // The Bengali portion is still romanized (control is a substring).
+    @Test("Mixed Bengali and another non-Latin script keeps the Bengali")
+    func mixedScripts() throws {
+        // The Thai letter can reach the branch for tokens without a transcription, after
+        // combining marks that make UTF-16 units and Characters differ. Which branch it takes
+        // is up to the macOS version.
+        let bengali = try #require(TokenizerRomanizer.romanize("বাংলা", language: "bn"))
+        let mixed = try #require(TokenizerRomanizer.romanize("বাংলা ก", language: "bn"))
         #expect(mixed.contains(bengali))
     }
 
     @Test("Emoji after Bengali text is passed through")
     func emojiPassthrough() throws {
-        // Regression guard: an emoji after Bengali text must survive in the output.
-        // On macOS 26 the emoji takes the transcription branch (its LatinTranscription
-        // equals itself); should that ever differ on another OS, the now-fixed
-        // fallback branch preserves it too — so the assertion holds either way.
-        let result = try #require(BengaliRomanizer.romanize("নমস্কার❤️"))
+        let result = try #require(TokenizerRomanizer.romanize("নমস্কার❤️", language: "bn"))
         #expect(result.contains("❤️"))
     }
 }

@@ -2,7 +2,8 @@ import SwiftUI
 
 // MARK: - LibraryScreen
 
-/// You: the account, and its history, playlists, Watch Later and liked videos.
+/// You: the account, and its history, playlists, Watch Later and liked videos, and the videos
+/// downloaded to the device.
 struct LibraryScreen: View {
     @Environment(AuthService.self) private var authService
     @Environment(AccountService.self) private var accountService
@@ -38,6 +39,12 @@ struct LibraryScreen: View {
                 }
                 NavigationLink(value: MobileRoute.shorts) {
                     Label(String(localized: "Shorts"), systemImage: "rectangle.portrait.on.rectangle.portrait.angled")
+                }
+            }
+            // On the device, so they are here without an account and without a connection.
+            Section {
+                NavigationLink(value: MobileRoute.downloads) {
+                    Label(String(localized: "Downloads"), systemImage: "arrow.down.circle")
                 }
             }
             Section {

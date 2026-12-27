@@ -75,22 +75,12 @@ struct MusicHistoryScreen: View {
                 }
             }
             if self.model?.hasMoreSections == true, !sections.isEmpty {
-                if self.gaveUpOnMore {
-                    // Offline, or YouTube Music kept answering with nothing: not the list's end.
-                    Button(String(localized: "Load More")) {
-                        // The spinner comes back, and asks.
-                        self.gaveUpOnMore = false
-                    }
-                    .buttonStyle(.glass)
-                    .frame(maxWidth: .infinity)
-                } else {
-                    ProgressView()
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .task(id: sections.count) {
-                            await self.loadMore(after: sections.count)
-                        }
+                // Given up on when offline, or when YouTube Music kept answering with nothing:
+                // not the list's end.
+                PagingFooter(page: sections.count, hasFailed: self.$gaveUpOnMore) {
+                    await self.loadMore(after: sections.count)
                 }
+                .padding(.vertical, 8)
             }
         }
         .padding(.horizontal, 16)

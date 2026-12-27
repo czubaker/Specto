@@ -168,8 +168,7 @@ struct GuestLibraryYouTubeTests {
 
         #expect(library.watchEntries.map(\.video.videoId) == ["a", "b"])
         #expect(library.watchEntries.first?.position == 120)
-        #expect(library.watchedPercent(videoId: "a") == 20)
-        #expect(library.watchedPercent(videoId: "b") == nil)
+        #expect(library.watchedPercents == ["a": 20])
         library.addToWatchLater(self.video("b"))
         library.addToWatchLater(self.video("a"))
         #expect(library.watchLaterVideos.map(\.watchedPercent) == [20, nil])

@@ -20,19 +20,17 @@ struct ResponseTreeSearchTests {
         #expect(dictionary?["title"] as? String == "Match")
     }
 
-    @Test("Detects nested keys and case-insensitive text")
-    func detectsNestedKeysAndText() {
+    @Test("Detects nested keys")
+    func detectsNestedKeys() {
         let response: [String: Any] = [
             "actions": [[
                 "command": [
                     "deletePlaylistEndpoint": ["playlistId": "VL123"],
-                    "label": "Playlist/Delete",
                 ],
             ]],
         ]
 
         #expect(ResponseTreeSearch.containsKey("deletePlaylistEndpoint", in: response))
-        #expect(ResponseTreeSearch.containsText("playlist/delete", in: response))
         #expect(!ResponseTreeSearch.containsKey("createPlaylistEndpoint", in: response))
     }
 
@@ -41,7 +39,7 @@ struct ResponseTreeSearchTests {
         let response: [String: Any] = [
             "outer": [[
                 "command": [
-                    "label": "Playlist/Delete",
+                    "url": "https://music.youtube.com/playlist/delete?list=VL123",
                 ],
             ]],
         ]

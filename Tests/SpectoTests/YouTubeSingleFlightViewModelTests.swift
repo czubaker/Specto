@@ -222,6 +222,101 @@ struct YouTubeSingleFlightViewModelTests {
         #expect(client.userPlaylistsCallCount == 2)
     }
 
+    /// What the page asked for before a refresh turns out to be.
+    enum LateAnswer: CaseIterable {
+        case page
+        case lastPage
+        case failure
+    }
+
+    @Test("History drops a page that lands after a refresh", arguments: LateAnswer.allCases)
+    func historyDropsPageFromBeforeRefresh(answer: LateAnswer) async {
+        let client = SingleFlightYouTubeClient()
+        client.historyFeed = YouTubeFeed(videos: [MockYouTubeClient.makeVideo(videoId: "old")], continuation: "old-page")
+        let sut = YouTubeHistoryViewModel(client: client)
+        await sut.load()
+
+        await self.answerLate(answer, client: client, loadMore: sut.loadMore) {
+            client.historyFeed = YouTubeFeed(videos: [MockYouTubeClient.makeVideo(videoId: "new")], continuation: "new-page")
+            await sut.refresh()
+        }
+
+        #expect(sut.videos.map(\.videoId) == ["new"])
+        #expect(sut.hasMoreVideos)
+        #expect(sut.loadingState == .loaded)
+    }
+
+    @Test("Subscriptions drop a page that lands after a refresh", arguments: LateAnswer.allCases)
+    func subscriptionsDropPageFromBeforeRefresh(answer: LateAnswer) async {
+        let client = SingleFlightYouTubeClient()
+        client.subscriptionsFeed = YouTubeFeed(videos: [MockYouTubeClient.makeVideo(videoId: "old")], continuation: "old-page")
+        let sut = YouTubeSubscriptionsViewModel(client: client)
+        await sut.load()
+
+        await self.answerLate(answer, client: client, loadMore: sut.loadMore) {
+            client.subscriptionsFeed = YouTubeFeed(videos: [MockYouTubeClient.makeVideo(videoId: "new")], continuation: "new-page")
+            await sut.refresh()
+        }
+
+        #expect(sut.videos.map(\.videoId) == ["new"])
+        #expect(sut.hasMoreVideos)
+        #expect(sut.loadingState == .loaded)
+    }
+
+    @Test("Home drops a page that lands after a refresh", arguments: LateAnswer.allCases)
+    func homeDropsPageFromBeforeRefresh(answer: LateAnswer) async {
+        let client = SingleFlightYouTubeClient()
+        client.hasMoreHomeFeed = true
+        client.homeBundle = YouTubeHomeBundle(
+            feed: YouTubeFeed(videos: [MockYouTubeClient.makeVideo(videoId: "old")], continuation: "old-page"),
+            chips: [],
+            shelves: []
+        )
+        let sut = YouTubeHomeViewModel(client: client)
+        await sut.load()
+
+        await self.answerLate(answer, client: client, loadMore: sut.loadMore) {
+            client.homeBundle = YouTubeHomeBundle(
+                feed: YouTubeFeed(videos: [MockYouTubeClient.makeVideo(videoId: "new")], continuation: "new-page"),
+                chips: [],
+                shelves: []
+            )
+            await sut.refresh()
+        }
+
+        #expect(sut.videos.map(\.videoId) == ["new"])
+        #expect(sut.hasMoreVideos)
+        #expect(sut.loadingState == .loaded)
+    }
+
+    /// Holds the next page back, refreshes, then lets the page answer.
+    private func answerLate(
+        _ answer: LateAnswer,
+        client: SingleFlightYouTubeClient,
+        loadMore: @escaping @MainActor () async -> Void,
+        refresh: @MainActor () async -> Void
+    ) async {
+        let page = YouTubeFeed(videos: [MockYouTubeClient.makeVideo(videoId: "late")], continuation: "late-page")
+        switch answer {
+        case .page:
+            client.feedContinuation = page
+            client.homeFeedContinuation = page
+        case .lastPage:
+            break
+        case .failure:
+            client.continuationError = YTMusicError.networkError(underlying: URLError(.timedOut))
+        }
+        let gate = AsyncGate()
+        client.gate = gate
+        let late = Task { await loadMore() }
+        await self.waitUntil(client.continuationCallCount == 1, "next page requested")
+
+        client.gate = nil
+        await refresh()
+        await gate.open()
+        await late.value
+    }
+
     private func waitUntil(_ condition: @autoclosure () -> Bool, _ description: String) async {
         for _ in 0 ..< 1000 {
             if condition() {
@@ -239,11 +334,8 @@ struct YouTubeSingleFlightViewModelTests {
 private final class SingleFlightYouTubeClient: YouTubeClientProtocol {
     var gate: AsyncGate?
 
-    var homeFeed = YouTubeFeed.empty
     var homeBundle = YouTubeHomeBundle(feed: .empty, chips: [], shelves: [])
     var homeFeedContinuation: YouTubeFeed?
-    var homeChips: [YouTubeHomeChip] = []
-    var homeShelves: [YouTubeHomeSection] = []
     var homeTopicFeed = YouTubeFeed.empty
     var hasMoreHomeFeed = false
 
@@ -256,13 +348,13 @@ private final class SingleFlightYouTubeClient: YouTubeClientProtocol {
     var destinationFeed = YouTubeFeed.empty
     var shorts: [YouTubeVideo] = []
     var feedContinuation = YouTubeFeed.empty
+    var continuationError: (any Error)?
     var subscriptionsFeed = YouTubeFeed.empty
     var subscribedChannels: [YouTubeChannel] = []
     var historyFeed = YouTubeFeed.empty
     var userPlaylists: [YouTubePlaylist] = []
 
     func resetSessionStateForAccountSwitch() {
-        self.homeFeed = YouTubeFeed(videos: self.homeFeed.videos, continuation: nil)
         self.homeBundle = YouTubeHomeBundle(feed: YouTubeFeed(videos: self.homeBundle.feed.videos, continuation: nil), chips: self.homeBundle.chips, shelves: self.homeBundle.shelves)
         self.homeFeedContinuation = nil
         self.hasMoreHomeFeed = false
@@ -278,11 +370,7 @@ private final class SingleFlightYouTubeClient: YouTubeClientProtocol {
     private(set) var channelCallCount = 0
     private(set) var playlistCallCount = 0
     private(set) var userPlaylistsCallCount = 0
-
-    func getHomeFeed() async throws -> YouTubeFeed {
-        try await self.waitIfNeeded()
-        return self.homeFeed
-    }
+    private(set) var continuationCallCount = 0
 
     func getHomeBundle(forceRefresh _: Bool) async throws -> YouTubeHomeBundle {
         try await self.waitIfNeeded()
@@ -290,20 +378,14 @@ private final class SingleFlightYouTubeClient: YouTubeClientProtocol {
     }
 
     func getHomeFeedContinuation() async throws -> YouTubeFeed? {
+        self.continuationCallCount += 1
         try await self.waitIfNeeded()
+        if let continuationError {
+            throw continuationError
+        }
         let continuation = self.homeFeedContinuation
         self.homeFeedContinuation = nil
         return continuation
-    }
-
-    func getHomeChips() async throws -> [YouTubeHomeChip] {
-        try await self.waitIfNeeded()
-        return self.homeChips
-    }
-
-    func getHomeShelves() async throws -> [YouTubeHomeSection] {
-        try await self.waitIfNeeded()
-        return self.homeShelves
     }
 
     func getHomeTopicFeed(continuation _: String, forceRefresh _: Bool) async throws -> YouTubeFeed {
@@ -314,11 +396,6 @@ private final class SingleFlightYouTubeClient: YouTubeClientProtocol {
     func search(query _: String, filter _: YouTubeSearchFilter, filterParams _: String?) async throws -> YouTubeSearchResponse {
         try await self.waitIfNeeded()
         return self.searchResponse
-    }
-
-    func getSearchContinuation() async throws -> YouTubeSearchResponse? {
-        guard let currentContinuation = self.searchContinuation?.continuation else { return nil }
-        return try await self.getSearchContinuation(continuation: currentContinuation)
     }
 
     func getSearchContinuation(continuation _: String) async throws -> YouTubeSearchResponse? {
@@ -409,13 +486,13 @@ private final class SingleFlightYouTubeClient: YouTubeClientProtocol {
         return self.shorts
     }
 
-    func getFeedContinuation(continuation _: String) async throws -> YouTubeFeed {
+    func getPrivateFeedContinuation(continuation _: String) async throws -> YouTubeFeed {
+        self.continuationCallCount += 1
         try await self.waitIfNeeded()
+        if let continuationError {
+            throw continuationError
+        }
         return self.feedContinuation
-    }
-
-    func getPrivateFeedContinuation(continuation: String) async throws -> YouTubeFeed {
-        try await self.getFeedContinuation(continuation: continuation)
     }
 
     func getSubscriptionsFeed() async throws -> YouTubeFeed {

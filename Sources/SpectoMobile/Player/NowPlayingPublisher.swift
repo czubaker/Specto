@@ -21,6 +21,20 @@ final class NowPlayingPublisher {
         var elapsed: Double
         /// 0 while paused.
         var rate: Double
+
+        /// Where the system's clock is, `seconds` after it was given this content.
+        func position(after seconds: TimeInterval) -> Double {
+            self.elapsed + seconds * self.rate
+        }
+
+        /// Whether the system, given this content `seconds` ago, shows `current` by now without
+        /// being told. A live stream has no time line there, so its position doesn't count.
+        func shows(_ current: Content, after seconds: TimeInterval) -> Bool {
+            var expected = self
+            expected.elapsed = current.elapsed
+            return expected == current
+                && (current.duration == nil || abs(self.position(after: seconds) - current.elapsed) < 2)
+        }
     }
 
     struct Handlers {
@@ -37,6 +51,8 @@ final class NowPlayingPublisher {
     private var handlers: Handlers?
     private var targets: [(MPRemoteCommand, Any)] = []
     private var content: Content?
+    /// When `content` was the player's.
+    private var contentDate = Date.distantPast
     private var artwork: (url: URL, artwork: MPMediaItemArtwork)?
     private var artworkTask: Task<Void, Never>?
 
@@ -89,18 +105,15 @@ final class NowPlayingPublisher {
     func update(_ content: Content) {
         guard self.handlers != nil else { return }
         // The system counts the seconds itself from the last elapsed time and rate, so a new
-        // report is only needed when something else changes or the clock jumps.
-        if let previous = self.content,
-           previous.title == content.title,
-           previous.artist == content.artist,
-           previous.artworkURL == content.artworkURL,
-           previous.duration == content.duration,
-           previous.rate == content.rate,
-           abs(previous.elapsed - content.elapsed) < 5
-        {
+        // report is only needed when something else changes or the clock jumps. Now and then all
+        // the same: the web player, closing late, might take away what is shown.
+        let now = Date()
+        let seconds = now.timeIntervalSince(self.contentDate)
+        if let previous = self.content, seconds < 30, previous.shows(content, after: seconds) {
             return
         }
         self.content = content
+        self.contentDate = now
         self.publish()
         self.loadArtworkIfNeeded(content.artworkURL)
     }
@@ -109,7 +122,8 @@ final class NowPlayingPublisher {
         guard let content = self.content else { return }
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: content.title,
-            MPNowPlayingInfoPropertyElapsedPlaybackTime: content.elapsed,
+            // The artwork comes some time after the rest.
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: content.position(after: Date().timeIntervalSince(self.contentDate)),
             MPNowPlayingInfoPropertyPlaybackRate: content.rate,
             MPNowPlayingInfoPropertyDefaultPlaybackRate: 1.0,
             MPNowPlayingInfoPropertyIsLiveStream: content.duration == nil,

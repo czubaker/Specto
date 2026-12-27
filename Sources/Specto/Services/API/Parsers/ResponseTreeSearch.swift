@@ -82,29 +82,7 @@ enum ResponseTreeSearch {
         }
 
         if let text, let string = value as? String {
-            return string.localizedCaseInsensitiveContains(text)
-        }
-
-        return false
-    }
-
-    static func containsText(_ text: String, in value: Any) -> Bool {
-        if let string = value as? String {
-            return string.localizedCaseInsensitiveContains(text)
-        }
-
-        if let dictionary = value as? [String: Any] {
-            for child in dictionary.values where self.containsText(text, in: child) {
-                return true
-            }
-            return false
-        }
-
-        if let array = value as? [Any] {
-            for child in array where self.containsText(text, in: child) {
-                return true
-            }
-            return false
+            return string.contains(text)
         }
 
         return false

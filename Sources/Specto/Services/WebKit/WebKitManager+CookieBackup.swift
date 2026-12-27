@@ -440,20 +440,9 @@ extension WebKitManager {
     func clearLiveLoginCookies(for transaction: CookieBackupTransaction) async -> Bool {
         guard await self.isLoginCookieBackupActive(transaction), !Task.isCancelled else { return false }
         self.logger.notice("Clearing live login cookies for reauthentication")
-        // Rollback restores only login-domain cookies, so never escalate to a
-        // store-wide removal here; a failed clear rolls the attempt back.
-        let didClear = await self.deleteLiveLoginSessionCookies(allowsCookieStoreFallback: false)
+        // A failed clear rolls the attempt back.
+        let didClear = await self.deleteLiveLoginSessionCookies()
         return didClear && self.isCurrentLoginCookieBackup(transaction)
-    }
-
-    /// Captures and persists a fresh stable snapshot while the transaction keeps
-    /// startup restoration disabled.
-    func refreshLoginCookieBackup(_ transaction: CookieBackupTransaction) async -> Bool {
-        guard self.isCurrentLoginCookieBackup(transaction) else { return false }
-        self.cookieDebounceTask?.cancel()
-        self.cookieDebounceTask = nil
-        let didPersist = await self.forceBackupCookies()
-        return didPersist && self.isCurrentLoginCookieBackup(transaction)
     }
 
     @discardableResult

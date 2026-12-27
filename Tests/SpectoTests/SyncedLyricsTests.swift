@@ -45,7 +45,6 @@ struct SyncedLyricsServiceTests {
         await service.fetchLyrics(for: Self.makeSearchInfo(videoId: "video-synced"))
 
         #expect(service.currentLyrics == .synced(synced))
-        #expect(service.activeProvider == "SyncedProvider")
         #expect(service.isLoading == false)
     }
 
@@ -61,7 +60,6 @@ struct SyncedLyricsServiceTests {
         await service.fetchLyrics(for: Self.makeSearchInfo(videoId: "video-ytmusic"))
 
         #expect(service.currentLyrics == .plain(ytMusicPlain))
-        #expect(service.activeProvider == "YTMusic")
         #expect(service.isLoading == false)
     }
 
@@ -80,11 +78,10 @@ struct SyncedLyricsServiceTests {
         await service.fetchLyrics(for: Self.makeSearchInfo(videoId: "video-delayed-synced"))
 
         #expect(service.currentLyrics == .synced(synced))
-        #expect(service.activeProvider == "LRCLib")
         #expect(service.isLoading == false)
     }
 
-    @Test("fetchLyrics caches results and derives activeProvider from cached source")
+    @Test("fetchLyrics caches synced results")
     func fetchLyricsCachesResults() async {
         let synced = Self.makeSyncedLyrics(source: "Cached Source", lineText: "Cached line")
         let provider = MockLyricsProvider(name: "MockProvider", result: .synced(synced))
@@ -95,13 +92,11 @@ struct SyncedLyricsServiceTests {
 
         #expect(await provider.callCount() == 1)
         #expect(service.currentLyrics == .synced(synced))
-        #expect(service.activeProvider == "MockProvider")
 
         await service.fetchLyrics(for: info)
 
         #expect(await provider.callCount() == 1)
         #expect(service.currentLyrics == .synced(synced))
-        #expect(service.activeProvider == "Cached Source")
     }
 
     @Test("fetchLyrics retries after a cached unavailable result")
@@ -113,14 +108,12 @@ struct SyncedLyricsServiceTests {
         await service.fetchLyrics(for: info)
 
         #expect(service.currentLyrics == .unavailable)
-        #expect(service.activeProvider == nil)
         #expect(service.isLoading == false)
         #expect(await provider.callCount() == 1)
 
         await service.fetchLyrics(for: info)
 
         #expect(service.currentLyrics == .unavailable)
-        #expect(service.activeProvider == nil)
         #expect(await provider.callCount() == 2)
     }
 
@@ -146,7 +139,6 @@ struct SyncedLyricsServiceTests {
 
         #expect(service.isLoading == false)
         #expect(service.currentLyrics == .synced(synced))
-        #expect(service.activeProvider == "SlowProvider")
     }
 
     @Test("fetchLyrics can upgrade cached plain lyrics to synced results")
@@ -163,12 +155,10 @@ struct SyncedLyricsServiceTests {
         service.fallbackToPlainLyrics(plain, videoId: videoId)
 
         #expect(service.currentLyrics == .plain(plain))
-        #expect(service.activeProvider == "Lyrics by LyricFind")
 
         await service.fetchLyrics(for: Self.makeSearchInfo(videoId: videoId))
 
         #expect(service.currentLyrics == .synced(synced))
-        #expect(service.activeProvider == "SyncedProvider")
         #expect(await provider.callCount() == 1)
     }
 
@@ -184,7 +174,6 @@ struct SyncedLyricsServiceTests {
         await service.fetchLyrics(for: Self.makeSearchInfo(videoId: videoId))
 
         #expect(service.currentLyrics == .plain(plain))
-        #expect(service.activeProvider == "Lyrics by LyricFind")
         #expect(await provider.callCount() == 1)
     }
 
@@ -212,13 +201,11 @@ struct SyncedLyricsServiceTests {
         await service.fetchLyrics(for: Self.makeSearchInfo(videoId: "video-fresh"))
 
         #expect(service.currentLyrics == .synced(freshLyrics))
-        #expect(service.activeProvider == "RacingProvider")
 
         await staleGate.release()
         await staleTask.value
 
         #expect(service.currentLyrics == .synced(freshLyrics))
-        #expect(service.activeProvider == "RacingProvider")
         #expect(await provider.callCount() == 2)
     }
 
@@ -236,7 +223,6 @@ struct SyncedLyricsServiceTests {
         )
 
         #expect(service.currentLyrics == .synced(synced))
-        #expect(service.activeProvider == "SyncedProvider")
     }
 
     @Test("toggling romanization updates current lyrics without refetching")

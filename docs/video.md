@@ -19,12 +19,11 @@ Video Mode allows users to watch music videos in a floating window while using o
 
 ### Display Modes
 
-The `SingletonPlayerWebView` supports three display modes:
+The `SingletonPlayerWebView` supports two display modes:
 
 ```swift
 enum DisplayMode {
-    case hidden     // 1×1 pixel, audio-only playback
-    case miniPlayer // 160×90 pixel toast for user interaction
+    case hidden     // 1×1 pixel, audio-only playback; not drawn while a track plays
     case video      // Full-size video in floating window
 }
 ```

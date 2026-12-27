@@ -204,11 +204,6 @@ extension SingletonPlayerWebView {
                     body: body,
                     documentGeneration: documentGeneration
                 )
-            case "LYRICS_TIME":
-                self.handleLyricsTimeUpdate(
-                    body: body,
-                    documentGeneration: documentGeneration
-                )
             case "LYRICS_LINE":
                 self.handleLyricsLineUpdate(
                     body: body,
@@ -441,22 +436,6 @@ extension SingletonPlayerWebView {
                     generation: documentGeneration
                 ) else { return }
                 self.playerService.updateAirPlayStatus(isConnected: isConnected)
-            }
-        }
-
-        private func handleLyricsTimeUpdate(
-            body: [String: Any],
-            documentGeneration: UInt64
-        ) {
-            guard let time = body["time"] as? Double,
-                  body["isAd"] as? Bool != true
-            else { return }
-
-            Task { @MainActor in
-                guard SingletonPlayerWebView.shared.documentGeneration.accepts(
-                    generation: documentGeneration
-                ) else { return }
-                self.playerService.currentTimeMs = Int(time * 1000)
             }
         }
 
@@ -878,6 +857,9 @@ extension SingletonPlayerWebView.Coordinator {
                         && coordinator.isCurrentPlaybackBridgeDocument(documentGeneration)
                 }
             )
+            if coordinator.isCurrentPlaybackBridgeDocument(documentGeneration) {
+                SingletonPlayerWebView.shared.refreshPageDrawing()
+            }
         }
     }
 

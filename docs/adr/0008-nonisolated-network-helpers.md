@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted. Since December 2026 both clients also deserialize and parse large responses in a detached task (`requestParsed`), which this ADR had rejected: [ADR-0087](0087-less-work-while-nothing-changes.md).
 
 ## Context
 

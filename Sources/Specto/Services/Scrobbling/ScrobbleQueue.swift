@@ -81,24 +81,7 @@ final class ScrobbleQueue {
         return prunedCount
     }
 
-    /// Removes all items from the queue.
-    func clear() {
-        self.items.removeAll()
-        self.saveToDisk()
-        self.logger.info("Queue cleared")
-    }
-
     // MARK: - Persistence
-
-    /// Saves the current queue to disk.
-    func save() {
-        self.saveToDisk()
-    }
-
-    /// Loads the queue from disk (called during init).
-    func load() {
-        self.loadFromDisk()
-    }
 
     private func saveToDisk() {
         do {

@@ -30,23 +30,6 @@ extension SingletonPlayerWebView {
         )
     }
 
-    /// Performs a bounded re-assertion when the app enters the background.
-    ///
-    /// YouTube handler writes are blocked by the document-start wrapper while Specto owns
-    /// next/previous, so no steady background timer is needed.
-    func beginBackgroundMediaControlReassertion() {
-        guard self.mediaControlUsesNextPrev else { return }
-        self.reassertMediaControlOverride()
-        self.mediaControlReassertTimer?.invalidate()
-        self.mediaControlReassertTimer = nil
-    }
-
-    /// Clears any legacy background re-assertion timer.
-    func endBackgroundMediaControlReassertion() {
-        self.mediaControlReassertTimer?.invalidate()
-        self.mediaControlReassertTimer = nil
-    }
-
     static func mediaControlStyleBootstrapScript(useNextPrev: Bool) -> String {
         let jsBoolean = useNextPrev ? "true" : "false"
         return """

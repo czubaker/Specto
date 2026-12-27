@@ -1,4 +1,5 @@
 import Foundation
+import SpectoDownloadCore
 
 // MARK: - StreamsProbeOptions
 
@@ -148,6 +149,10 @@ func exploreStreams(videoId: String, client: String = "ios", options: StreamsPro
             "\((format["mimeType"] as? String ?? "?").prefix(34)) \(format["audioQuality"] as? String ?? "?")"
                 + " track=\(((format["audioTrack"] as? [String: Any])?["displayName"] as? String) ?? "-")"
         })
+        let options = DownloadOption.options(inPlayer: json).map { option in
+            "\(option.height)p " + (option.byteCount.map { "\(Double($0 / 10000) / 100) MB" } ?? "size not given")
+        }
+        print("   as a download (H.264 and AAC): \(options.isEmpty ? "nothing" : options.joined(separator: ", "))")
         print("   adaptive audio formats: \(audioKinds.sorted().prefix(12).joined(separator: " | "))")
         if let sample = adaptive.first {
             print("   keys of an adaptive format: \(sample.keys.sorted().joined(separator: ", "))")

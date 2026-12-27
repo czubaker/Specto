@@ -22,38 +22,26 @@ final class MockUITestYouTubeClient: YouTubeClientProtocol {
         // launch configuration and must survive normal account-scope resets.
     }
 
-    func getHomeFeed() async throws -> YouTubeFeed {
-        YouTubeFeed(videos: Self.sampleVideos, continuation: nil)
-    }
-
     func getHomeBundle(forceRefresh _: Bool) async throws -> YouTubeHomeBundle {
-        try await YouTubeHomeBundle(
-            feed: self.getHomeFeed(),
-            chips: self.getHomeChips(),
-            shelves: self.getHomeShelves()
+        YouTubeHomeBundle(
+            feed: YouTubeFeed(videos: Self.sampleVideos, continuation: nil),
+            chips: [
+                YouTubeHomeChip(title: "Gaming", continuation: "mock-chip-gaming"),
+                YouTubeHomeChip(title: "Music", continuation: "mock-chip-music"),
+            ],
+            shelves: [
+                YouTubeHomeSection(
+                    id: "shelf-1-Breaking news",
+                    title: "Breaking news",
+                    videos: Self.shelfVideos,
+                    kind: .shelf
+                ),
+            ]
         )
     }
 
     func getHomeFeedContinuation() async throws -> YouTubeFeed? {
         nil
-    }
-
-    func getHomeChips() async throws -> [YouTubeHomeChip] {
-        [
-            YouTubeHomeChip(title: "Gaming", continuation: "mock-chip-gaming"),
-            YouTubeHomeChip(title: "Music", continuation: "mock-chip-music"),
-        ]
-    }
-
-    func getHomeShelves() async throws -> [YouTubeHomeSection] {
-        [
-            YouTubeHomeSection(
-                id: "shelf-1-Breaking news",
-                title: "Breaking news",
-                videos: Self.shelfVideos,
-                kind: .shelf
-            ),
-        ]
     }
 
     func getHomeTopicFeed(continuation _: String, forceRefresh _: Bool) async throws -> YouTubeFeed {
@@ -91,10 +79,6 @@ final class MockUITestYouTubeClient: YouTubeClientProtocol {
                 continuation: nil
             )
         }
-    }
-
-    func getSearchContinuation() async throws -> YouTubeSearchResponse? {
-        nil
     }
 
     func getSearchContinuation(continuation _: String) async throws -> YouTubeSearchResponse? {
@@ -221,10 +205,6 @@ final class MockUITestYouTubeClient: YouTubeClientProtocol {
             YouTubeVideo(videoId: "mock-short-1", title: "Mock Short One", viewCountText: "1M views", isShort: true),
             YouTubeVideo(videoId: "mock-short-2", title: "Mock Short Two", viewCountText: "2M views", isShort: true),
         ]
-    }
-
-    func getFeedContinuation(continuation _: String) async throws -> YouTubeFeed {
-        .empty
     }
 
     func getPrivateFeedContinuation(continuation _: String) async throws -> YouTubeFeed {

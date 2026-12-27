@@ -38,7 +38,7 @@ extension PlayerService {
 
         // Sync the web view's current video ID so Specto knows the player is already on this track
         SingletonPlayerWebView.shared.currentVideoId = observedVideoId
-        if observedVideoId == previousVideoId, !self.queue.isEmpty {
+        if observedVideoId == previousVideoId, !self.queueEntries.isEmpty {
             let queueEntryID = self.currentQueueEntryID
             Task { [queueEntryID] in
                 await self.fetchSongMetadata(
@@ -151,7 +151,7 @@ extension PlayerService {
         }
 
         guard let nextIndex = self.expectedQueueIndexAfterCurrentTrack(),
-              let nextSong = self.queue[safe: nextIndex],
+              let nextSong = self.queueEntries[safe: nextIndex]?.song,
               let sourceVideoId = self.expectedPlaybackVideoId
         else {
             self.clearWebQueueInjectionState()
@@ -206,7 +206,7 @@ extension PlayerService {
             guard self.injectedWebQueueVideoId == nil,
                   self.pendingWebQueueInjectionVideoId == nil,
                   let nextIndex = self.expectedQueueIndexAfterCurrentTrack(),
-                  self.queue[safe: nextIndex]?.videoId == videoId
+                  self.queueEntries[safe: nextIndex]?.song.videoId == videoId
             else { return }
             self.syncWebQueue()
         }
@@ -264,7 +264,7 @@ extension PlayerService {
         }
 
         guard let nextIndex = self.expectedQueueIndexAfterCurrentTrack(),
-              self.queue[safe: nextIndex]?.videoId == videoId
+              self.queueEntries[safe: nextIndex]?.song.videoId == videoId
         else {
             if self.injectedWebQueueVideoId == videoId {
                 self.injectedWebQueueVideoId = nil
@@ -282,18 +282,18 @@ extension PlayerService {
         self.activePlaybackOwnsCurrentQueueEntry
             && (
                 self.repeatMode == .one
-                    || self.currentIndex < self.queue.count - 1
+                    || self.currentIndex < self.queueEntries.count - 1
                     || self.repeatMode == .all
                     || self.mixContinuationToken != nil
             )
     }
 
     func expectedQueueIndexAfterCurrentTrack() -> Int? {
-        guard !self.queue.isEmpty else { return nil }
+        guard !self.queueEntries.isEmpty else { return nil }
         if self.repeatMode == .one {
             return self.currentIndex
         }
-        if self.currentIndex < self.queue.count - 1 {
+        if self.currentIndex < self.queueEntries.count - 1 {
             return self.currentIndex + 1
         }
         if self.repeatMode == .all {
@@ -359,8 +359,8 @@ extension PlayerService {
     ) -> Bool {
         guard self.repeatMode == .all,
               self.expectedQueueIndexAfterCurrentTrack() == 0,
-              let currentQueueSong = self.queue[safe: self.currentIndex],
-              let firstQueueSong = self.queue.first
+              let currentQueueSong = self.queueEntries[safe: self.currentIndex]?.song,
+              let firstQueueSong = self.queueEntries.first?.song
         else {
             return false
         }
@@ -390,7 +390,7 @@ extension PlayerService {
         guard trackChanged,
               self.shouldSuppressAutoplayAfterQueueEnd,
               self.activePlaybackOwnsCurrentQueueEntry,
-              let currentQueueSong = self.queue[safe: self.currentIndex],
+              let currentQueueSong = self.queueEntries[safe: self.currentIndex]?.song,
               !self.observedTrackMatchesSong(
                   observedVideoId: observedVideoId,
                   title: title,
@@ -423,7 +423,7 @@ extension PlayerService {
         }
 
         guard self.isSpectoInitiatedPlayback,
-              !self.queue.isEmpty,
+              !self.queueEntries.isEmpty,
               self.activePlaybackOwnsCurrentQueueEntry
         else {
             return false
@@ -486,7 +486,7 @@ extension PlayerService {
         trackChanged: Bool
     ) {
         guard self.isSpectoInitiatedPlayback,
-              let intendedSong = self.queue[safe: self.currentIndex],
+              let intendedSong = self.queueEntries[safe: self.currentIndex]?.song,
               self.protectedQueueNavigationVideoId == intendedSong.videoId,
               let observedVideoId = self.normalizedPlaybackVideoId(observedVideoId),
               observedVideoId != intendedSong.videoId
@@ -518,7 +518,6 @@ extension PlayerService {
             self.activePlaybackQueueEntryID = self.currentQueueEntryID
         }
         SingletonPlayerWebView.shared.currentVideoId = videoId
-        self.saveQueueForPersistence(syncWebQueue: false)
     }
 
     // The occurrence token joins the existing observed metadata so the near-end
@@ -533,7 +532,7 @@ extension PlayerService {
         playbackOccurrence: MusicPlaybackOccurrence?
     ) -> Bool {
         guard trackChanged,
-              !self.queue.isEmpty,
+              !self.queueEntries.isEmpty,
               self.songNearingEnd,
               self.activePlaybackOwnsCurrentQueueEntry
         else {
@@ -568,7 +567,7 @@ extension PlayerService {
 
         self.songNearingEnd = false
         if let expectedNextIndex = self.expectedQueueIndexAfterCurrentTrack(),
-           let expectedNextTrack = self.queue[safe: expectedNextIndex]
+           let expectedNextTrack = self.queueEntries[safe: expectedNextIndex]?.song
         {
             if !self.observedTrackMatchesSong(
                 observedVideoId: observedVideoId,
@@ -693,7 +692,7 @@ extension PlayerService {
         thumbnailUrl: String,
         trackChanged: Bool
     ) -> Bool {
-        guard !self.queue.isEmpty,
+        guard !self.queueEntries.isEmpty,
               self.activePlaybackOwnsCurrentQueueEntry,
               let observedVideoId = self.normalizedPlaybackVideoId(observedVideoId),
               let currentQueueEntry = self.queueEntries[safe: self.currentIndex],
@@ -802,7 +801,6 @@ extension PlayerService {
             self.activePlaybackQueueEntryID = self.currentQueueEntryID
             self.resetAdPlaybackState()
             self.progress = 0
-            self.currentTimeMs = 0
             self.shouldResumeAfterInterruption = true
             self.isAwaitingPlaybackConfirmation = true
             self.isExplicitPauseIntentActive = false
@@ -847,7 +845,6 @@ extension PlayerService {
                     synchronizeCurrentDocument: true
                 )
                 self.progress = 0
-                self.currentTimeMs = 0
                 self.shouldResumeAfterInterruption = false
                 self.isAwaitingPlaybackConfirmation = false
                 self.isExplicitPauseIntentActive = true
@@ -993,7 +990,7 @@ extension PlayerService {
         var terminalOccurrence = suppliedTerminalOccurrence
         var endedNavigationContext = self.playbackNavigationContext
         var endedEntryID = self.queueEntryIDOwningCurrentPlayback
-        while !self.queue.isEmpty,
+        while !self.queueEntries.isEmpty,
               self.expectedQueueIndexAfterCurrentTrack() == nil,
               self.nativeQueueMaintenanceTask != nil
         {
@@ -1021,7 +1018,7 @@ extension PlayerService {
             self.clearWebQueueInjectionState()
         }
         guard self.activePlaybackOwnsCurrentQueueEntry,
-              !self.queue.isEmpty
+              !self.queueEntries.isEmpty
         else {
             if self.repeatMode == .one, self.currentTrack != nil || self.pendingPlayVideoId != nil {
                 await self.replayCurrentSongForRepeatOneWithoutQueueAfterTrackEnd(
@@ -1074,7 +1071,7 @@ extension PlayerService {
         }
 
         if let observedVideoId = self.normalizedPlaybackVideoId(observedVideoId) {
-            let currentQueueVideoId = self.queue[safe: self.currentIndex]?.videoId
+            let currentQueueVideoId = self.queueEntries[safe: self.currentIndex]?.song.videoId
             let expectedCurrentVideoId = currentQueueVideoId ?? self.currentTrack?.videoId ?? self.pendingPlayVideoId
             if let expectedCurrentVideoId, expectedCurrentVideoId != observedVideoId {
                 // Late duplicate `ended` events should not advance the queue twice. The only mismatch
@@ -1122,7 +1119,7 @@ extension PlayerService {
         // back to deterministic loading after a short bounded wait.
         if allowsNativeQueueHandoff,
            let expectedIndex = self.expectedQueueIndexAfterCurrentTrack(),
-           let expectedSong = self.queue[safe: expectedIndex],
+           let expectedSong = self.queueEntries[safe: expectedIndex]?.song,
            self.injectedWebQueueVideoId == expectedSong.videoId
         {
             self.logger.info(
@@ -1291,7 +1288,7 @@ extension PlayerService {
         }
 
         // Repeat one: never replace the queue-driven `currentTrack` with YouTube's row (autoplay after idle/end).
-        if self.repeatMode == .one, let queued = self.queue[safe: self.currentIndex] {
+        if self.repeatMode == .one, let queued = self.queueEntries[safe: self.currentIndex]?.song {
             self.keepQueueSongVisible(queued, thumbnailUrl: thumbnailUrl)
             return
         }

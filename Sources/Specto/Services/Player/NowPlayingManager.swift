@@ -217,9 +217,9 @@ final class NowPlayingManager {
         switch state {
         case .playing:
             return .stateOnly(.playing)
-        case .buffering, .loading:
+        case .loading:
             return .handsOff
-        case .idle, .paused, .ended, .error:
+        case .idle, .paused, .ended:
             return hasTrack ? .stateOnly(.paused) : .release
         }
     }
@@ -389,7 +389,7 @@ final class NowPlayingManager {
         withObservationTracking {
             _ = self.settings.mediaControlStyle
             _ = self.settings.playbackAudioQuality
-        } onChange: {
+        } onChange: { [weak self] in
             Task { @MainActor [weak self] in
                 self?.syncMediaControlSetting()
                 self?.syncPlaybackAudioQualitySetting()
@@ -681,7 +681,7 @@ final class NowPlayingManager {
         player: PlayerService
     ) {
         guard interval.isFinite,
-              player.currentTrack != nil || player.pendingPlayVideoId != nil || !player.queue.isEmpty
+              player.currentTrack != nil || player.pendingPlayVideoId != nil || !player.queueEntries.isEmpty
         else { return }
 
         if self.settings.mediaControlStyle == .nextPreviousTrack {

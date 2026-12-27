@@ -11,7 +11,7 @@ struct NowPlayingQueueView: View {
         VStack(alignment: .leading, spacing: 12) {
             self.header
 
-            if self.playerService.queue.isEmpty {
+            if self.playerService.queueEntries.isEmpty {
                 self.emptyState
             } else {
                 self.list
@@ -29,7 +29,7 @@ struct NowPlayingQueueView: View {
 
             Spacer()
 
-            if self.playerService.queue.count > 1 {
+            if self.playerService.queueEntries.count > 1 {
                 Button {
                     self.playerService.clearQueue()
                 } label: {

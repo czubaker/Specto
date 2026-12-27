@@ -162,17 +162,17 @@ extension PlayerService {
                 || self.shouldResumeReadyAdDuringRestoration
             else { return }
             switch self.state {
-            case .loading, .paused, .playing, .buffering:
+            case .loading, .paused, .playing:
                 self.state = .playing
-            case .idle, .ended, .error:
+            case .idle, .ended:
                 break
             }
         } else {
             self.isAwaitingPlaybackConfirmation = false
             switch self.state {
-            case .loading, .playing, .buffering:
+            case .loading, .playing:
                 self.state = .paused
-            case .idle, .paused, .ended, .error:
+            case .idle, .paused, .ended:
                 break
             }
         }
@@ -211,7 +211,6 @@ extension PlayerService {
         self.currentTrack = currentSong
         self.pendingPlayVideoId = currentSong.videoId
         self.currentTrackHasVideo = currentSong.musicVideoType?.hasVideoContent ?? currentSong.hasVideo ?? false
-        self.showMiniPlayer = false
         self.songNearingEnd = false
         self.isSpectoInitiatedPlayback = false
         self.isAwaitingWebRestoredTrack = true
@@ -310,7 +309,6 @@ extension PlayerService {
             duration: resolvedDuration
         )
         self.progress = targetProgress
-        self.currentTimeMs = Int(targetProgress * 1000)
         self.duration = resolvedDuration
         self.recordDurationObservation(videoId: self.currentTrack?.videoId, duration: resolvedDuration)
         self.pendingRestoredSeek = targetProgress
@@ -345,7 +343,6 @@ extension PlayerService {
         }
 
         self.progress = targetProgress
-        self.currentTimeMs = Int(targetProgress * 1000)
         self.pendingRestoredSeek = targetProgress
         self.isRestoringExplicitTransportSeek = true
         self.shouldFinishRestoredSeekAtEnd = true
@@ -544,9 +541,9 @@ private extension PlayerService {
         } else {
             self.isAwaitingPlaybackConfirmation = false
             switch self.state {
-            case .loading, .playing, .buffering:
+            case .loading, .playing:
                 self.state = .paused
-            case .idle, .paused, .ended, .error:
+            case .idle, .paused, .ended:
                 break
             }
             self.scheduleAutoplayStallRecoveryAfterUnexpectedPause()

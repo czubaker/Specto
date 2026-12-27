@@ -251,7 +251,7 @@ final class HomeItemCell: NSView {
             self.updateOverlayLayers()
             self.noteFocusRingMaskChanged()
         }
-        if self.item?.hasSameCardContent(as: item) == true,
+        if self.item == item,
            self.rank == rank,
            self.allowsLikeActions == allowsLikeActions,
            hasSamePlayAction

@@ -693,7 +693,6 @@ extension PlayerServiceWebQueueSyncTests {
         #expect(self.playerService.pendingNativeQueueAdvanceVideoId == nil)
         #expect(self.playerService.currentTrack?.videoId == "v1")
         #expect(self.playerService.progress == 35)
-        #expect(self.playerService.currentTimeMs == 35000)
         #expect(self.playerService.pendingRestoredSeek == 35)
         #expect(self.playerService.shouldAutoResumeAfterRestoredLoad)
         #expect(self.playerService.shouldResumeAfterInterruption)
@@ -753,7 +752,7 @@ extension PlayerServiceWebQueueSyncTests {
         self.playerService.state = .playing
         self.playerService.beginPendingNativeQueueAdvance(to: 1)
 
-        self.playerService.removeFromQueue(at: 0)
+        self.playerService.removeFromQueue(entryIDs: [self.playerService.queueEntryIDs[0]])
         await self.playerService.resume()
         for _ in 0 ..< 5 {
             await Task.yield()
@@ -775,7 +774,7 @@ extension PlayerServiceWebQueueSyncTests {
         self.playerService.state = .playing
         self.playerService.progress = 100
         self.playerService.beginPendingNativeQueueAdvance(to: 1)
-        self.playerService.removeFromQueue(at: 0)
+        self.playerService.removeFromQueue(entryIDs: [self.playerService.queueEntryIDs[0]])
 
         await self.playerService.seek(to: 20)
         for _ in 0 ..< 5 {
@@ -801,7 +800,7 @@ extension PlayerServiceWebQueueSyncTests {
         self.playerService.state = .playing
         self.playerService.progress = 100
         self.playerService.beginPendingNativeQueueAdvance(to: 1)
-        self.playerService.removeFromQueue(at: 0)
+        self.playerService.removeFromQueue(entryIDs: [self.playerService.queueEntryIDs[0]])
 
         await self.playerService.seek(to: 165)
         for _ in 0 ..< 5 {
@@ -947,7 +946,7 @@ extension PlayerServiceWebQueueSyncTests {
         self.playerService.progress = 100
         self.playerService.beginPendingNativeQueueAdvance(to: 1)
         await self.playerService.pause()
-        self.playerService.removeFromQueue(at: 0)
+        self.playerService.removeFromQueue(entryIDs: [self.playerService.queueEntryIDs[0]])
 
         await self.playerService.seek(to: 165)
         #expect(self.playerService.currentTrack?.videoId == "v2")
@@ -1426,7 +1425,7 @@ extension PlayerServiceWebQueueSyncTests {
         await Self.waitUntilNativeQueueMaintenanceStarts(mockClient: mockClient)
         let cancelledMaintenance = self.playerService.nativeQueueMaintenanceTask
 
-        await self.playerService.clearQueueEntirely()
+        await self.playerService.stopAndClearQueue()
         await continuationGate.open()
         await cancelledMaintenance?.value
 

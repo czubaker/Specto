@@ -10,7 +10,6 @@
 "AI responses follow your system language settings." = "AI 回复会遵循你的系统语言设置。";
 "About" = "关于";
 "About Extensions" = "关于扩展";
-"Access your playlists and liked songs" = "访问你的播放列表和喜欢的歌曲";
 "Account" = "账号";
 "Acoustic" = "原声";
 "Active" = "已启用";
@@ -21,7 +20,6 @@
 "Add to Library" = "添加到音乐库";
 "Add to Playlist" = "添加到播放列表";
 "Add to Queue" = "添加到队列";
-"Add to Sidebar" = "添加到边栏";
 "Add to Watch Later" = "添加到稍后观看";
 "Added to Library" = "已添加到音乐库";
 "Adds a third 'smart' state to the shuffle button that interleaves recommended tracks into your queue" = "为随机播放按钮增加第三种“智能”状态，将推荐曲目穿插进你的队列";
@@ -31,10 +29,8 @@
 "Albums" = "专辑";
 "All" = "全部";
 "All Episodes" = "全部单集";
-"Ambient" = "氛围";
 "Ambient Backdrop" = "环境光背景";
 "Ambient Color Backdrop" = "环境色背景";
-"Ambient backdrop style (developer)" = "环境光背景样式（开发者）";
 "An unknown error occurred" = "发生未知错误";
 "Analyzing playlist..." = "正在分析播放列表…";
 "Analyzing..." = "正在分析…";
@@ -44,16 +40,12 @@
 "Apple Intelligence is downloading. This may take a few minutes." = "Apple Intelligence 正在下载，可能需要几分钟。";
 "Apple Intelligence is not available" = "Apple Intelligence 不可用";
 "Apple Intelligence is ready to use" = "Apple Intelligence 已可使用";
-"Apply Changes" = "应用更改";
 "Artist" = "艺人";
 "Artist not found" = "未找到该艺人";
 "Artists" = "艺人";
-"Ask AI (⌘K)" = "询问 AI (⌘K)";
-"Ask Gemini" = "询问 Gemini";
 "Ask Gemini couldn’t prepare this chat." = "询问 Gemini 无法准备此对话。";
 "Ask Gemini is temporarily rate limited. Try again later." = "询问 Gemini 暂时受到频率限制，请稍后重试。";
 "Ask Gemini response ready" = "询问 Gemini 的回复已就绪";
-"Ask about this video..." = "询问关于这个视频的问题…";
 "Ask anything about music..." = "询问任何关于音乐的问题…";
 "Ask anything about this video..." = "询问任何关于这个视频的问题…";
 "Audio" = "音频";
@@ -78,25 +70,21 @@
 "Chapters" = "章节";
 "Charts" = "排行榜";
 "Check Now" = "立即检查";
-"Check for Updates" = "检查更新";
 "Check for Updates..." = "检查更新…";
 "Choose the preferred audio quality for YouTube Music playback" = "选择 YouTube Music 播放的首选音频质量";
 "Choose which buttons appear in the Now Playing widget in Control Center" = "选择控制中心“正在播放”小组件中显示哪些按钮";
 "Classical" = "古典";
 "Clear" = "清除";
-"Clear AI Context" = "清除 AI 上下文";
 "Clear Cache" = "清除缓存";
 "Clear Queue" = "清空队列";
 "Clear input" = "清除输入";
 "Clear search" = "清除搜索内容";
 "Clear the entire queue and stop playback." = "清空整个队列并停止播放。";
 "Clearing..." = "正在清除…";
-"Clears the AI session state. Use this if responses seem off or stuck." = "清除 AI 会话状态。如果回复异常或卡住，可以使用此功能。";
 "Close" = "关闭";
 "Close side panel" = "关闭侧边面板";
 "Closed captions" = "字幕";
 "Collapse Ask Gemini" = "收起询问 Gemini";
-"Collection" = "我的内容";
 "Command Bar" = "命令栏";
 "Comments" = "评论";
 "Community playlists" = "社区播放列表";
@@ -110,15 +98,9 @@
 "Control playback with your keyboard" = "使用键盘控制播放";
 "Controls appear when you move the pointer over the video and fade out while it plays." = "将指针移到视频上时会显示控制，播放时会自动淡出。";
 "Copy Link" = "拷贝链接";
-"Could not create AI session" = "无法创建 AI 会话";
 "Couldn't capture Specto's audio (status %d). Check Screen & System Audio Recording permission in System Settings." = "无法捕获 Specto 的音频（状态 %d）。请在系统设置中检查“屏幕与系统音频录制”权限。";
-"Couldn't configure the audio unit (%lld)." = "无法配置音频单元（%lld）。";
-"Couldn't create the audio unit." = "无法创建音频单元。";
 "Couldn't create the equalizer audio device. Restarting Specto usually fixes this." = "无法创建均衡器音频设备。重启 Specto 通常可以解决此问题。";
 "Couldn't install the audio I/O proc (%d)." = "无法安装音频 I/O 处理程序（%d）。";
-"Couldn't install the audio render callback (%lld)." = "无法安装音频渲染回调（%lld）。";
-"Couldn't negotiate a compatible audio format with the output device." = "无法与输出设备协商兼容的音频格式。";
-"Couldn't route Specto's audio into the equalizer engine." = "无法将 Specto 的音频路由到均衡器引擎。";
 "Couldn't search for music" = "无法搜索音乐";
 "Create or save playlists on YouTube Music to see them here." = "在 YouTube Music 上创建或保存播放列表后，即可在此查看。";
 "Custom" = "自定义";
@@ -135,10 +117,6 @@
 "Disliked" = "已标记不喜欢";
 "Dismiss" = "忽略";
 "Done" = "完成";
-"Double-tap to retry" = "双击以重试";
-"Double-tap to retry loading accounts" = "双击以重新加载账号";
-"Double-tap to switch accounts" = "双击以切换账号";
-"Double-tap to switch to this account" = "双击以切换到此账号";
 "Downloading" = "正在下载";
 "Drag to reorder" = "拖动以重新排序";
 "E" = "E";
@@ -162,7 +140,6 @@
 "Explore" = "探索";
 "Extensions" = "扩展";
 "Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Specto." = "扩展会在启动时通过原生 WebKit 扩展 API 加载。更改将在重启 Specto 后生效。";
-"Failed to load" = "加载失败";
 "Failed to load accounts" = "账号加载失败";
 "Failed to load accounts. Please try again." = "账号加载失败，请重试。";
 "Failed to switch account. Please try again." = "切换账号失败，请重试。";
@@ -203,13 +180,11 @@
 "I couldn't understand that request" = "我无法理解该请求";
 "Image Cache" = "图片缓存";
 "In Library" = "已在音乐库中";
-"In Sidebar" = "已在边栏中";
 "Insert a suggestion every" = "插入推荐的间隔";
 "Installed Extensions" = "已安装的扩展";
 "Intelligence" = "智能";
 "Jazz" = "爵士";
 "Jump to chapter: %@" = "跳转到章节：%@";
-"Specto can't access its own audio output. Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Specto 无法访问自身的音频输出。请打开“系统设置 → 隐私与安全性 → 屏幕与系统音频录制”并启用 Specto，然后重新打开均衡器。";
 "Specto could not remove saved sign-in data. Try signing out again before quitting." = "Specto 无法移除已保存的登录数据。请在退出前重新尝试退出登录。";
 "Specto could not safely clear saved sign-in data. Retry before signing in again." = "Specto 无法安全地清除已保存的登录数据。请重试后再登录。";
 "Number %lld, %@" = "第 %1$lld 名，%2$@";
@@ -251,7 +226,6 @@
 "Loading charts..." = "正在加载排行榜…";
 "Loading discography..." = "正在加载作品集…";
 "Loading explore content..." = "正在加载探索内容…";
-"Loading liked songs..." = "正在加载喜欢的歌曲…";
 "Loading lyrics..." = "正在加载歌词…";
 "Loading moods & genres..." = "正在加载心情与流派…";
 "Loading more..." = "正在加载更多…";
@@ -302,7 +276,6 @@
 "No changes suggested. The playlist looks good!" = "没有建议的更改。这个播放列表看起来不错！";
 "No comments yet." = "暂无评论。";
 "No history" = "暂无历史记录";
-"No liked songs yet" = "尚无喜欢的歌曲";
 "No playlists" = "暂无播放列表";
 "No playlists yet" = "尚无播放列表";
 "No podcasts yet" = "尚无播客";
@@ -329,7 +302,6 @@
 "On" = "开启";
 "One" = "单曲";
 "Only WebKit-compatible extensions (with a valid **manifest.json**) are supported." = "仅支持兼容 WebKit 的扩展（需包含有效的 **manifest.json**）。";
-"Open Command Bar (⌘K)" = "打开命令栏 (⌘K)";
 "Open Settings" = "打开设置";
 "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "请打开“系统设置 → 隐私与安全性 → 屏幕与系统音频录制”并启用 Specto，然后重新打开均衡器。";
 "Open queue in side panel" = "在侧边面板中打开队列";
@@ -340,9 +312,7 @@
 "Permission needed" = "需要权限";
 "Piano" = "钢琴";
 "Picture in Picture" = "画中画";
-"Place the playback controls on the video instead of in the bar at the bottom of the window" = "将播放控制放在视频上，而不是窗口底部的栏中";
 "Play" = "播放";
-"Play All" = "播放全部";
 "Play Latest" = "播放最新一集";
 "Play Next" = "下一首播放";
 "Play a song to view its lyrics here." = "播放歌曲即可在此查看歌词。";
@@ -352,7 +322,6 @@
 "Playback Audio Quality" = "播放音频质量";
 "Playback position" = "播放位置";
 "Played" = "已播放";
-"Player Controls" = "播放器控制";
 "Playing" = "正在播放";
 "Playlist" = "播放列表";
 "Playlist not found" = "未找到该播放列表";
@@ -376,7 +345,6 @@
 "Profiles" = "个人资料";
 "Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "拖移的滑块到达尽头，或返回轻扫足够远时，在 Force Touch 触控板上轻触一下。点按不会额外轻触。";
 "Queue" = "队列";
-"Quick Access" = "快速访问";
 "R&B" = "R&B";
 "Redo" = "重做";
 "Redo the last undone queue change." = "重做上一次撤销的队列更改。";
@@ -396,7 +364,6 @@
 "Remove from Library" = "从音乐库中移除";
 "Remove from Playlist" = "从播放列表中移除";
 "Remove from Queue" = "从队列中移除";
-"Remove from Sidebar" = "从边栏中移除";
 "Repeat" = "循环播放";
 "Repeat All" = "列表循环";
 "Repeat Off" = "关闭循环";
@@ -410,7 +377,6 @@
 "Rock" = "摇滚";
 "Romanize Lyrics" = "歌词罗马音";
 "Save albums on YouTube Music to see them here." = "在 YouTube Music 上保存专辑后，即可在此查看。";
-"Save playlists and subscribe to podcasts on YouTube Music to see them here." = "在 YouTube Music 上保存播放列表并订阅播客后，即可在此查看。";
 "Save playlists, follow artists, and subscribe to podcasts on YouTube Music to see them here." = "在 YouTube Music 上保存播放列表、关注艺人并订阅播客后，即可在此查看。";
 "Save shuffle and repeat settings across app restarts" = "在应用重启后保留随机播放和循环设置";
 "Save the current queue as a new private playlist." = "将当前队列保存为新的私享播放列表。";
@@ -426,8 +392,6 @@
 "Search songs, albums, artists..." = "搜索歌曲、专辑、艺人…";
 "Searching..." = "正在搜索…";
 "See all" = "查看全部";
-"Select an item from the sidebar" = "请从边栏中选择一项";
-"Selected" = "已选择";
 "Send" = "发送";
 "Sending…" = "正在发送…";
 "Share" = "分享";
@@ -468,7 +432,6 @@
 "Software Update" = "软件更新";
 "Song" = "歌曲";
 "Songs" = "歌曲";
-"Songs you like will appear here" = "你喜欢的歌曲会显示在这里";
 "Songs you play next will appear here." = "接下来播放的歌曲会显示在这里。";
 "Spoken Word" = "口语";
 "Sports" = "体育";
@@ -477,7 +440,6 @@
 "Storage" = "存储";
 "Style" = "样式";
 "Subscribe" = "订阅";
-"Subscribe %@" = "订阅 %@";
 "Subscribe to podcasts on YouTube Music to see them here." = "在 YouTube Music 上订阅播客后，即可在此查看。";
 "Subscribed" = "已订阅";
 "Subscription Error" = "订阅出错";
@@ -486,12 +448,10 @@
 "Suggested Removals" = "建议移除";
 "Suggestions per insertion" = "每次插入的推荐数量";
 "Switch Account" = "切换账号";
-"Switch back to your account" = "切换回你的账号";
 "Switch to Mini Player" = "切换到迷你播放器";
 "Switch to YouTube" = "切换到 YouTube";
 "Switch to YouTube Music" = "切换到 YouTube Music";
 "System Default" = "跟随系统";
-"Tap to retry" = "点按以重试";
 "The command bar stays available even if Apple Intelligence is off, with AI enhancing only the richer interpretations and summaries." = "即使关闭 Apple Intelligence，命令栏依然可用；AI 只会增强更丰富的理解和摘要能力。";
 "The equalizer activates as soon as you press play." = "按下播放后均衡器即会启用。";
 "The equalizer activates as soon as you start playback." = "开始播放后均衡器即会启用。";
@@ -555,12 +515,10 @@
 "What would you like to do?" = "你想做什么？";
 "What's New in Specto" = "Specto 新功能";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "启用后，Specto 可提供更丰富的队列分析、AI 驱动的播放列表优化和歌词解读。";
-"When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "启用后，你可以使用自然语言命令、AI 驱动的播放列表优化和歌词解读。";
 "You asked: %@" = "你的提问：%@";
 "YouTube" = "YouTube";
 "YouTube response: %@" = "YouTube 回复：%@";
 "YouTube video" = "YouTube 视频";
-"Your Library" = "我的音乐库";
 "Your library is empty" = "你的音乐库为空";
 "e.g., Remove slow songs, reorder by energy..." = "例如：移除慢歌、按能量重新排序…";
 "songs" = "首歌曲";
@@ -707,9 +665,6 @@
 "Post reply" = "发布回复";
 "You" = "你";
 
-// YouTube page refresh
-"Refresh Page (⇧⌘R)" = "刷新页面 (⇧⌘R)";
-
 // Player bar customization
 "Customize Player Bar…" = "自定义播放栏…";
 "Customize Player Bar" = "自定义播放栏";
@@ -744,7 +699,6 @@
 "Zoom In" = "放大";
 "Zoom Out" = "缩小";
 "Actual Size" = "实际大小";
-"Zoom" = "缩放";
 
 // Player bar blocks and watch page customization
 "Video Title" = "视频标题";
@@ -773,13 +727,6 @@
 "Hide What the Player Bar Shows" = "隐藏播放栏显示的内容";
 "For example, the Subscribe button leaves the page once it's on the player bar." = "例如，订阅按钮放到播放栏后，就会从页面上消失。";
 "On the player bar" = "在播放栏中";
-
-// Grid zoom
-"Zoom Videos (⌘+ / ⌘−)" = "缩放视频 (⌘+ / ⌘−)";
-
-// Sidebar playlists
-"Show Playlists" = "显示播放列表";
-"Hide Playlists" = "隐藏播放列表";
 
 // Playlist membership and removal
 "Removed from %@" = "已从“%@”中移除";
@@ -914,7 +861,6 @@
 "Couldn’t reach LRCLib." = "无法连接 LRCLib。";
 "No lyrics found for “%@”." = "未找到“%@”的歌词。";
 "Search Again…" = "重新搜索…";
-"Find Automatically" = "自动查找";
 "Lyrics Options" = "歌词选项";
 "Artist and song" = "艺人和歌曲";
 "Look up lyrics on LRCLib for every video you open." = "为你打开的每个视频在 LRCLib 上查找歌词。";
@@ -934,14 +880,6 @@
 "%lld queued" = "队列中有 %lld 个";
 "Queue: %lld queued" = "队列：%lld 个";
 
-// Toolbar and player bar customization
-"Customize Toolbar and Player Bar…" = "自定工具栏和播放器栏…";
-"Customize Toolbar and Player Bar" = "自定工具栏和播放器栏";
-"Drag items into the toolbar or the player bar, or drag them out to remove them." = "将项目拖入工具栏或播放器栏，或将其拖出以移除。";
-"Toolbar and Player Bar" = "工具栏和播放器栏";
-"Toolbar" = "工具栏";
-"Remove from Toolbar" = "从工具栏中移除";
-
 // Settings organization
 "Integrations" = "集成";
 "Find Lyrics Automatically" = "自动查找歌词";
@@ -952,12 +890,7 @@
 "Video Settings" = "视频设置";
 "Library and Sharing" = "资料库与共享";
 "Panels and Windows" = "面板与窗口";
-"Toolbar Buttons" = "工具栏按钮";
 "Spacing" = "间距";
-"On the bar’s sides or in the toolbar" = "播放器栏两侧或工具栏";
-"Only in the toolbar" = "仅在工具栏中";
-"Zoom Out (⌘−)" = "缩小（⌘−）";
-"Zoom In (⌘+)" = "放大（⌘+）";
 "Share…" = "共享…";
 "AirPlay…" = "隔空播放…";
 "Show Queue" = "显示队列";
@@ -965,26 +898,9 @@
 "Show Lines Later" = "延后显示歌词行";
 "Lyrics Timing (click to reset)" = "歌词时间偏移（点按以重置）";
 "%@%@ s" = "%1$@%2$@ 秒";
-"Main" = "主要";
-"Customize Sidebar…" = "自定边栏…";
-"Customize Sidebar" = "自定边栏";
-"Drag items to change their order within each section." = "拖移项目以更改其在各部分中的顺序。";
-"Sidebar" = "边栏";
-"In the sidebar itself, hold ⌘ and drag an item to move it." = "在边栏中，按住 ⌘ 并拖移项目也可移动它。";
-"Customize Toolbar…" = "自定工具栏…";
-
-// Toolbar context menu
-"Icon and Text" = "图标和文本";
-"Icon Only" = "仅图标";
 
 // Toolbar Back and Separator
 "Back" = "返回";
-"Separator" = "分隔符";
-
-// Watch page: hide what the toolbar shows
-"Hide What the Toolbar Shows" = "隐藏工具栏显示的内容";
-"For example, the video's title leaves the page once its details are in the toolbar." = "例如，详细信息放到工具栏后，视频标题就会从页面上消失。";
-"In the toolbar" = "在工具栏中";
 
 // Tabs instead of a sidebar (ADR-0052)
 "Tabs" = "标签页";
@@ -1244,3 +1160,19 @@
 "Enter Picture in Picture" = "进入画中画";
 "Exit Picture in Picture" = "退出画中画";
 "Playing in Picture in Picture" = "正在以画中画播放";
+
+// Downloads on iPhone and iPad
+"Downloads" = "下载";
+"Download" = "下载";
+"Remove Download" = "移除下载";
+"Cancel Download" = "取消下载";
+"No Downloads" = "没有下载内容";
+"Download a video from its page to watch it without a connection. Keep Specto open while it downloads." = "在视频页面下载视频，即可在没有网络连接时观看。下载期间请保持 Specto 打开。";
+"Waiting to download" = "正在等待下载";
+"Live videos can't be downloaded." = "无法下载直播视频。";
+"This video is protected and can't be downloaded." = "此视频受保护，无法下载。";
+"The download stopped. Check the connection and try again." = "下载已停止。请检查网络连接后重试。";
+"There isn't enough free storage for this video." = "可用空间不足，无法下载此视频。";
+"YouTube didn't say how large this video is." = "YouTube 未提供此视频的大小。";
+"Download Quality" = "下载画质";
+"A downloaded video plays without a connection. Specto has to stay open while a video downloads." = "已下载的视频无需网络连接即可播放。下载视频时，Specto 必须保持打开。";

@@ -301,13 +301,9 @@ package struct YouTubeAskWireDecoder: Sendable {
     ) throws -> YouTubeAskJSONValue {
         if let object = raw as? [String: Any] {
             try budget.visit(depth: depth, childCount: object.count)
-            var converted: [String: YouTubeAskJSONValue] = [:]
-            converted.reserveCapacity(object.count)
-            for key in object.keys.sorted() {
-                guard let value = object[key] else { continue }
-                converted[key] = try Self.convert(value, depth: depth + 1, budget: &budget)
-            }
-            return .object(converted)
+            return try .object(object.mapValues { value in
+                try Self.convert(value, depth: depth + 1, budget: &budget)
+            })
         }
         if let array = raw as? [Any] {
             try budget.visit(depth: depth, childCount: array.count)

@@ -109,21 +109,12 @@ final class MockYouTubeClient: YouTubeClientProtocol {
 
     // MARK: - YouTubeClientProtocol
 
-    func getHomeFeed() async throws -> YouTubeFeed {
-        if let error {
-            throw error
-        }
-        self.homeFeedCallCount += 1
-        return self.homeFeed
-    }
-
     func getHomeBundle(forceRefresh: Bool) async throws -> YouTubeHomeBundle {
         if let error {
             throw error
         }
         // One call stands in for the single coalesced fetch: count it like a
-        // home-feed fetch so call-count assertions read naturally, and assemble
-        // the bundle from the same fixtures the individual getters use.
+        // home-feed fetch so call-count assertions read naturally.
         self.homeFeedCallCount += 1
         self.homeBundleForceRefreshes.append(forceRefresh)
         return YouTubeHomeBundle(
@@ -153,24 +144,8 @@ final class MockYouTubeClient: YouTubeClientProtocol {
         return continuation
     }
 
-    private(set) var homeChipsCallCount = 0
     private(set) var requestedTopicContinuations: [String] = []
     private(set) var requestedTopicForceRefreshes: [Bool] = []
-
-    func getHomeChips() async throws -> [YouTubeHomeChip] {
-        if let error {
-            throw error
-        }
-        self.homeChipsCallCount += 1
-        return self.homeChips
-    }
-
-    func getHomeShelves() async throws -> [YouTubeHomeSection] {
-        if let error {
-            throw error
-        }
-        return self.homeShelves
-    }
 
     /// Awaited inside `getHomeTopicFeed` before it returns, so a test can hold
     /// a topic rail open and observe that the home grid already rendered
@@ -218,11 +193,6 @@ final class MockYouTubeClient: YouTubeClientProtocol {
     /// Awaited inside `getSearchContinuation` before it returns, so a test can
     /// hold a pagination request open while a newer search replaces results.
     var beforeSearchContinuationReturn: (@Sendable () async -> Void)?
-
-    func getSearchContinuation() async throws -> YouTubeSearchResponse? {
-        guard let currentContinuation = self.searchContinuation?.continuation else { return nil }
-        return try await self.getSearchContinuation(continuation: currentContinuation)
-    }
 
     func getSearchContinuation(continuation _: String) async throws -> YouTubeSearchResponse? {
         if let error {
@@ -508,16 +478,12 @@ final class MockYouTubeClient: YouTubeClientProtocol {
         return self.shorts
     }
 
-    func getFeedContinuation(continuation: String) async throws -> YouTubeFeed {
+    func getPrivateFeedContinuation(continuation: String) async throws -> YouTubeFeed {
         if let error {
             throw error
         }
         self.lastFeedContinuation = continuation
         return self.feedContinuation
-    }
-
-    func getPrivateFeedContinuation(continuation: String) async throws -> YouTubeFeed {
-        try await self.getFeedContinuation(continuation: continuation)
     }
 
     func getSubscriptionsFeed() async throws -> YouTubeFeed {

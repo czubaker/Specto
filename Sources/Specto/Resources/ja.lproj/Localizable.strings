@@ -5,7 +5,6 @@
 "AI responses follow your system language settings." = "AI の応答は、システム言語の設定に従います。";
 "About" = "情報";
 "About Extensions" = "拡張機能について";
-"Access your playlists and liked songs" = "プレイリストと高く評価した曲にアクセス";
 "Account" = "アカウント";
 "Acoustic" = "アコースティック";
 "Active" = "有効";
@@ -17,7 +16,6 @@
 "Add to Library" = "ライブラリに追加";
 "Add to Playlist" = "プレイリストに追加";
 "Add to Queue" = "キューに追加";
-"Add to Sidebar" = "サイドバーに追加";
 "Add to Watch Later" = "後で見るに追加";
 "Added to Library" = "ライブラリに追加済み";
 "Adds a third 'smart' state to the shuffle button that interleaves recommended tracks into your queue" = "シャッフルボタンに、おすすめのトラックをキューに織り交ぜる3つ目の「スマート」状態を追加します";
@@ -28,10 +26,8 @@
 "Albums" = "アルバム";
 "All" = "すべて";
 "All Episodes" = "すべてのエピソード";
-"Ambient" = "アンビエント";
 "Ambient Backdrop" = "アンビエント背景";
 "Ambient Color Backdrop" = "アンビエントカラー背景";
-"Ambient backdrop style (developer)" = "アンビエント背景スタイル（開発者）";
 "An unknown error occurred" = "不明なエラーが発生しました";
 "Analyzing playlist..." = "プレイリストを分析中…";
 "Analyzing..." = "分析中…";
@@ -41,16 +37,12 @@
 "Apple Intelligence is downloading. This may take a few minutes." = "Apple Intelligence をダウンロードしています。数分かかる場合があります。";
 "Apple Intelligence is not available" = "Apple Intelligence を利用できません";
 "Apple Intelligence is ready to use" = "Apple Intelligence を利用できます";
-"Apply Changes" = "変更を適用";
 "Artist" = "アーティスト";
 "Artist not found" = "アーティストが見つかりません";
 "Artists" = "アーティスト";
-"Ask AI (⌘K)" = "AI に質問（⌘K）";
-"Ask Gemini" = "Gemini に質問";
 "Ask Gemini couldn’t prepare this chat." = "「Gemini に質問」でこのチャットを準備できませんでした。";
 "Ask Gemini is temporarily rate limited. Try again later." = "「Gemini に質問」は一時的に利用が制限されています。後でもう一度お試しください。";
 "Ask Gemini response ready" = "「Gemini に質問」の回答の準備ができました";
-"Ask about this video..." = "この動画について質問…";
 "Ask anything about music..." = "音楽について何でも質問…";
 "Ask anything about this video..." = "この動画について何でも質問…";
 "Audio" = "オーディオ";
@@ -75,25 +67,21 @@
 "Chapters" = "チャプター";
 "Charts" = "チャート";
 "Check Now" = "今すぐ確認";
-"Check for Updates" = "アップデートを確認";
 "Check for Updates..." = "アップデートを確認…";
 "Choose the preferred audio quality for YouTube Music playback" = "YouTube Music の再生に使用する優先オーディオ品質を選択";
 "Choose which buttons appear in the Now Playing widget in Control Center" = "コントロールセンターの「再生中」ウィジェットに表示するボタンを選択";
 "Classical" = "クラシック";
 "Clear" = "クリア";
-"Clear AI Context" = "AI のコンテキストをクリア";
 "Clear Cache" = "キャッシュをクリア";
 "Clear Queue" = "キューをクリア";
 "Clear input" = "入力をクリア";
 "Clear search" = "検索をクリア";
 "Clear the entire queue and stop playback." = "キュー全体をクリアして再生を停止します。";
 "Clearing..." = "クリア中…";
-"Clears the AI session state. Use this if responses seem off or stuck." = "AI セッションの状態をクリアします。応答がおかしい場合や停止した場合に使用してください。";
 "Close" = "閉じる";
 "Close side panel" = "サイドパネルを閉じる";
 "Closed captions" = "クローズドキャプション";
 "Collapse Ask Gemini" = "「Gemini に質問」を折りたたむ";
-"Collection" = "コレクション";
 "Command Bar" = "コマンドバー";
 "Comments" = "コメント";
 "Community playlists" = "コミュニティプレイリスト";
@@ -107,15 +95,9 @@
 "Control playback with your keyboard" = "キーボードで再生を操作";
 "Controls appear when you move the pointer over the video and fade out while it plays." = "動画の上でポインタを動かすとコントロールが表示され、再生中はフェードアウトします。";
 "Copy Link" = "リンクをコピー";
-"Could not create AI session" = "AI セッションを作成できませんでした";
 "Couldn't capture Specto's audio (status %d). Check Screen & System Audio Recording permission in System Settings." = "Specto のオーディオをキャプチャできませんでした（ステータス %d）。システム設定の「画面とシステムオーディオの録音」権限を確認してください。";
-"Couldn't configure the audio unit (%lld)." = "オーディオユニットを構成できませんでした（%lld）。";
-"Couldn't create the audio unit." = "オーディオユニットを作成できませんでした。";
 "Couldn't create the equalizer audio device. Restarting Specto usually fixes this." = "イコライザのオーディオデバイスを作成できませんでした。通常は Specto を再起動すると解決します。";
 "Couldn't install the audio I/O proc (%d)." = "オーディオ I/O プロシージャをインストールできませんでした（%d）。";
-"Couldn't install the audio render callback (%lld)." = "オーディオレンダリングコールバックをインストールできませんでした（%lld）。";
-"Couldn't negotiate a compatible audio format with the output device." = "出力デバイスと互換性のあるオーディオ形式を調整できませんでした。";
-"Couldn't route Specto's audio into the equalizer engine." = "Specto のオーディオをイコライザエンジンにルーティングできませんでした。";
 "Couldn't search for music" = "音楽を検索できませんでした";
 "Create or save playlists on YouTube Music to see them here." = "ここに表示するには、YouTube Music でプレイリストを作成または保存してください。";
 "Custom" = "カスタム";
@@ -132,10 +114,6 @@
 "Disliked" = "低く評価済み";
 "Dismiss" = "閉じる";
 "Done" = "完了";
-"Double-tap to retry" = "ダブルクリックで再試行";
-"Double-tap to retry loading accounts" = "ダブルクリックでアカウントの読み込みを再試行";
-"Double-tap to switch accounts" = "ダブルクリックでアカウントを切り替え";
-"Double-tap to switch to this account" = "ダブルクリックでこのアカウントに切り替え";
 "Downloading" = "ダウンロード中";
 "Drag to reorder" = "ドラッグして並べ替え";
 "E" = "E";
@@ -159,7 +137,6 @@
 "Explore" = "探索";
 "Extensions" = "拡張機能";
 "Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Specto." = "拡張機能は起動時にネイティブの WebKit 拡張機能 API を介して読み込まれます。変更は Specto を再起動すると反映されます。";
-"Failed to load" = "読み込みに失敗しました";
 "Failed to load accounts" = "アカウントを読み込めませんでした";
 "Failed to load accounts. Please try again." = "アカウントを読み込めませんでした。もう一度お試しください。";
 "Failed to switch account. Please try again." = "アカウントを切り替えられませんでした。もう一度お試しください。";
@@ -200,13 +177,11 @@
 "I couldn't understand that request" = "そのリクエストを理解できませんでした";
 "Image Cache" = "画像キャッシュ";
 "In Library" = "ライブラリ内";
-"In Sidebar" = "サイドバー内";
 "Insert a suggestion every" = "おすすめを挿入する間隔";
 "Installed Extensions" = "インストール済みの拡張機能";
 "Intelligence" = "インテリジェンス";
 "Jazz" = "ジャズ";
 "Jump to chapter: %@" = "チャプターへ移動：%1$@";
-"Specto can't access its own audio output. Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Specto が自身のオーディオ出力にアクセスできません。システム設定 → プライバシーとセキュリティ → 画面とシステムオーディオの録音で Specto を有効にし、イコライザをオンに戻してください。";
 "Specto could not read saved sign-in data. Retry to restore your session." = "Specto は保存されたサインイン情報を読み取れませんでした。セッションを復元するには再試行してください。";
 "Specto could not remove saved sign-in data. Try signing out again before quitting." = "Specto は保存されたサインイン情報を削除できませんでした。終了する前に再度サインアウトしてください。";
 "Specto could not safely clear saved sign-in data. Retry before signing in again." = "Specto は保存されたサインイン情報を安全に消去できませんでした。再度サインインする前に再試行してください。";
@@ -246,7 +221,6 @@
 "Loading charts..." = "チャートを読み込み中…";
 "Loading discography..." = "ディスコグラフィを読み込み中…";
 "Loading explore content..." = "探索コンテンツを読み込み中…";
-"Loading liked songs..." = "高く評価した曲を読み込み中…";
 "Loading lyrics..." = "歌詞を読み込み中…";
 "Loading moods & genres..." = "ムードとジャンルを読み込み中…";
 "Loading more..." = "さらに読み込み中…";
@@ -297,7 +271,6 @@
 "No changes suggested. The playlist looks good!" = "変更の必要はありません。プレイリストはこのままで問題ありません！";
 "No comments yet." = "コメントはまだありません。";
 "No history" = "履歴なし";
-"No liked songs yet" = "高く評価した曲はまだありません";
 "No playlists" = "プレイリストなし";
 "No playlists yet" = "プレイリストはまだありません";
 "No podcasts yet" = "ポッドキャストはまだありません";
@@ -325,7 +298,6 @@
 "On" = "オン";
 "One" = "1曲";
 "Only WebKit-compatible extensions (with a valid **manifest.json**) are supported." = "WebKit 対応の拡張機能（有効な **manifest.json** を含む）のみがサポートされます。";
-"Open Command Bar (⌘K)" = "コマンドバーを開く（⌘K）";
 "Open Settings" = "設定を開く";
 "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "システム設定 → プライバシーとセキュリティ → 画面とシステムオーディオの録音で Specto を有効にし、イコライザをオンに戻してください。";
 "Open queue in side panel" = "サイドパネルでキューを開く";
@@ -336,9 +308,7 @@
 "Permission needed" = "権限が必要です";
 "Piano" = "ピアノ";
 "Picture in Picture" = "ピクチャ・イン・ピクチャ";
-"Place the playback controls on the video instead of in the bar at the bottom of the window" = "再生コントロールをウィンドウ下部のバーではなく動画上に配置";
 "Play" = "再生";
-"Play All" = "すべて再生";
 "Play Latest" = "最新を再生";
 "Play Next" = "次に再生";
 "Play a song to view its lyrics here." = "ここに歌詞を表示するには、曲を再生してください。";
@@ -348,7 +318,6 @@
 "Playback Audio Quality" = "再生オーディオ品質";
 "Playback position" = "再生位置";
 "Played" = "再生済み";
-"Player Controls" = "プレイヤーのコントロール";
 "Playing" = "再生中";
 "Playlist" = "プレイリスト";
 "Playlist not found" = "プレイリストが見つかりません";
@@ -372,7 +341,6 @@
 "Profiles" = "プロフィール";
 "Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "ドラッグ中のスライダが端に達したときや、戻るスワイプが十分な距離に達したときに、Force Touch トラックパッドを軽くタップします。クリックで余分なタップは加わりません。";
 "Queue" = "キュー";
-"Quick Access" = "クイックアクセス";
 "R&B" = "R&B";
 "Redo" = "やり直す";
 "Redo the last undone queue change." = "元に戻した最後のキューの変更をやり直します。";
@@ -392,7 +360,6 @@
 "Remove from Library" = "ライブラリから削除";
 "Remove from Playlist" = "プレイリストから削除";
 "Remove from Queue" = "キューから削除";
-"Remove from Sidebar" = "サイドバーから削除";
 "Repeat" = "リピート";
 "Repeat All" = "全曲リピート";
 "Repeat Off" = "リピートなし";
@@ -406,7 +373,6 @@
 "Rock" = "ロック";
 "Romanize Lyrics" = "歌詞をローマ字表記";
 "Save albums on YouTube Music to see them here." = "ここに表示するには、YouTube Music でアルバムを保存してください。";
-"Save playlists and subscribe to podcasts on YouTube Music to see them here." = "ここに表示するには、YouTube Music でプレイリストを保存し、ポッドキャストを登録してください。";
 "Save playlists, follow artists, and subscribe to podcasts on YouTube Music to see them here." = "ここに表示するには、YouTube Music でプレイリストを保存し、アーティストをフォローして、ポッドキャストを登録してください。";
 "Save shuffle and repeat settings across app restarts" = "アプリを再起動してもシャッフルとリピートの設定を保持";
 "Save the current queue as a new private playlist." = "現在のキューを新しい非公開プレイリストとして保存します。";
@@ -422,8 +388,6 @@
 "Search songs, albums, artists..." = "曲、アルバム、アーティストを検索…";
 "Searching..." = "検索中…";
 "See all" = "すべて見る";
-"Select an item from the sidebar" = "サイドバーから項目を選択してください";
-"Selected" = "選択済み";
 "Send" = "送信";
 "Sending…" = "送信中…";
 "Share" = "共有";
@@ -465,7 +429,6 @@
 "Software Update" = "ソフトウェアアップデート";
 "Song" = "曲";
 "Songs" = "曲";
-"Songs you like will appear here" = "高く評価した曲がここに表示されます";
 "Songs you play next will appear here." = "次に再生する曲がここに表示されます。";
 "Spoken Word" = "スポークンワード";
 "Sports" = "スポーツ";
@@ -474,7 +437,6 @@
 "Storage" = "ストレージ";
 "Style" = "スタイル";
 "Subscribe" = "登録";
-"Subscribe %@" = "登録 %@";
 "Subscribe to podcasts on YouTube Music to see them here." = "ここに表示するには、YouTube Music でポッドキャストを登録してください。";
 "Subscribed" = "登録済み";
 "Subscription Error" = "登録エラー";
@@ -483,12 +445,10 @@
 "Suggested Removals" = "削除候補";
 "Suggestions per insertion" = "挿入ごとのおすすめ数";
 "Switch Account" = "アカウントを切り替え";
-"Switch back to your account" = "アカウントに戻る";
 "Switch to Mini Player" = "ミニプレイヤーに切り替え";
 "Switch to YouTube" = "YouTube に切り替え";
 "Switch to YouTube Music" = "YouTube Music に切り替え";
 "System Default" = "システムのデフォルト";
-"Tap to retry" = "クリックして再試行";
 "The command bar stays available even if Apple Intelligence is off, with AI enhancing only the richer interpretations and summaries." = "Apple Intelligence がオフでもコマンドバーは利用でき、AI はより詳しい解釈と要約のみを強化します。";
 "The equalizer activates as soon as you press play." = "再生を押すと、イコライザがすぐに有効になります。";
 "The equalizer activates as soon as you start playback." = "再生を開始すると、イコライザがすぐに有効になります。";
@@ -552,12 +512,10 @@
 "What would you like to do?" = "何をしますか？";
 "What's New in Specto" = "Specto の新機能";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "有効にすると、Specto はより充実したキューの分析、AI によるプレイリストの調整、歌詞の説明を追加できます。";
-"When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "有効にすると、自然な言葉でのコマンド、AI によるプレイリストの調整、歌詞の説明を利用できます。";
 "You asked: %@" = "質問：%@";
 "YouTube" = "YouTube";
 "YouTube response: %@" = "YouTube の回答：%@";
 "YouTube video" = "YouTube 動画";
-"Your Library" = "自分のライブラリ";
 "Your library is empty" = "ライブラリは空です";
 "e.g., Remove slow songs, reorder by energy..." = "例：ゆったりした曲を削除、エネルギー順に並べ替えなど…";
 "songs" = "曲";
@@ -704,9 +662,6 @@
 "Post reply" = "返信を投稿";
 "You" = "あなた";
 
-// YouTube page refresh
-"Refresh Page (⇧⌘R)" = "ページを更新 (⇧⌘R)";
-
 // Player bar customization
 "Customize Player Bar…" = "プレーヤーバーをカスタマイズ…";
 "Customize Player Bar" = "プレーヤーバーをカスタマイズ";
@@ -741,7 +696,6 @@
 "Zoom In" = "拡大";
 "Zoom Out" = "縮小";
 "Actual Size" = "実際のサイズ";
-"Zoom" = "拡大/縮小";
 
 // Player bar blocks and watch page customization
 "Video Title" = "動画のタイトル";
@@ -770,13 +724,6 @@
 "Hide What the Player Bar Shows" = "プレーヤーバーに表示されるものを隠す";
 "For example, the Subscribe button leaves the page once it's on the player bar." = "たとえば、登録ボタンをプレーヤーバーに置くとページから消えます。";
 "On the player bar" = "プレーヤーバーにあり";
-
-// Grid zoom
-"Zoom Videos (⌘+ / ⌘−)" = "動画を拡大/縮小 (⌘+ / ⌘−)";
-
-// Sidebar playlists
-"Show Playlists" = "プレイリストを表示";
-"Hide Playlists" = "プレイリストを隠す";
 
 // Playlist membership and removal
 "Removed from %@" = "%@ から削除しました";
@@ -911,7 +858,6 @@
 "Couldn’t reach LRCLib." = "LRCLib に接続できませんでした。";
 "No lyrics found for “%@”." = "「%@」の歌詞が見つかりません。";
 "Search Again…" = "もう一度検索…";
-"Find Automatically" = "自動的に検索";
 "Lyrics Options" = "歌詞のオプション";
 "Artist and song" = "アーティストと曲名";
 "Look up lyrics on LRCLib for every video you open." = "開いたすべてのビデオについて LRCLib で歌詞を検索します。";
@@ -931,14 +877,6 @@
 "%lld queued" = "%lld 本がキューに";
 "Queue: %lld queued" = "キュー：%lld 本";
 
-// Toolbar and player bar customization
-"Customize Toolbar and Player Bar…" = "ツールバーとプレーヤーバーをカスタマイズ…";
-"Customize Toolbar and Player Bar" = "ツールバーとプレーヤーバーをカスタマイズ";
-"Drag items into the toolbar or the player bar, or drag them out to remove them." = "項目をツールバーまたはプレーヤーバーにドラッグします。外にドラッグすると削除されます。";
-"Toolbar and Player Bar" = "ツールバーとプレーヤーバー";
-"Toolbar" = "ツールバー";
-"Remove from Toolbar" = "ツールバーから削除";
-
 // Settings organization
 "Integrations" = "連携";
 "Find Lyrics Automatically" = "歌詞を自動的に検索";
@@ -949,12 +887,7 @@
 "Video Settings" = "ビデオ設定";
 "Library and Sharing" = "ライブラリと共有";
 "Panels and Windows" = "パネルとウインドウ";
-"Toolbar Buttons" = "ツールバーボタン";
 "Spacing" = "スペース";
-"On the bar’s sides or in the toolbar" = "バーの左右またはツールバー";
-"Only in the toolbar" = "ツールバーのみ";
-"Zoom Out (⌘−)" = "縮小（⌘−）";
-"Zoom In (⌘+)" = "拡大（⌘+）";
 "Share…" = "共有…";
 "AirPlay…" = "AirPlay…";
 "Show Queue" = "キューを表示";
@@ -962,26 +895,9 @@
 "Show Lines Later" = "行を遅めに表示";
 "Lyrics Timing (click to reset)" = "歌詞のタイミング（クリックでリセット）";
 "%@%@ s" = "%1$@%2$@秒";
-"Main" = "メイン";
-"Customize Sidebar…" = "サイドバーをカスタマイズ…";
-"Customize Sidebar" = "サイドバーをカスタマイズ";
-"Drag items to change their order within each section." = "項目をドラッグすると、各セクション内の順序を変更できます。";
-"Sidebar" = "サイドバー";
-"In the sidebar itself, hold ⌘ and drag an item to move it." = "サイドバーで⌘キーを押しながら項目をドラッグしても移動できます。";
-"Customize Toolbar…" = "ツールバーをカスタマイズ…";
-
-// Toolbar context menu
-"Icon and Text" = "アイコンとテキスト";
-"Icon Only" = "アイコンのみ";
 
 // Toolbar Back and Separator
 "Back" = "戻る";
-"Separator" = "区切り";
-
-// Watch page: hide what the toolbar shows
-"Hide What the Toolbar Shows" = "ツールバーに表示されるものを隠す";
-"For example, the video's title leaves the page once its details are in the toolbar." = "たとえば、詳細をツールバーに置くと動画のタイトルがページから消えます。";
-"In the toolbar" = "ツールバーにあり";
 
 // Tabs instead of a sidebar (ADR-0052)
 "Tabs" = "タブ";
@@ -1241,3 +1157,19 @@
 "Enter Picture in Picture" = "ピクチャ・イン・ピクチャを開始";
 "Exit Picture in Picture" = "ピクチャ・イン・ピクチャを終了";
 "Playing in Picture in Picture" = "ピクチャ・イン・ピクチャで再生中";
+
+// Downloads on iPhone and iPad
+"Downloads" = "ダウンロード";
+"Download" = "ダウンロード";
+"Remove Download" = "ダウンロードを削除";
+"Cancel Download" = "ダウンロードをキャンセル";
+"No Downloads" = "ダウンロードなし";
+"Download a video from its page to watch it without a connection. Keep Specto open while it downloads." = "動画のページからダウンロードすると、接続なしで視聴できます。ダウンロード中はSpectoを開いたままにしてください。";
+"Waiting to download" = "ダウンロード待機中";
+"Live videos can't be downloaded." = "ライブ動画はダウンロードできません。";
+"This video is protected and can't be downloaded." = "この動画は保護されているため、ダウンロードできません。";
+"The download stopped. Check the connection and try again." = "ダウンロードが停止しました。接続を確認して、もう一度お試しください。";
+"There isn't enough free storage for this video." = "この動画を保存する空き容量が足りません。";
+"YouTube didn't say how large this video is." = "YouTubeからこの動画のサイズを取得できませんでした。";
+"Download Quality" = "ダウンロードの画質";
+"A downloaded video plays without a connection. Specto has to stay open while a video downloads." = "ダウンロードした動画は接続なしで再生できます。動画のダウンロード中はSpectoを開いたままにする必要があります。";

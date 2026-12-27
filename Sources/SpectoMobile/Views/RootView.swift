@@ -95,6 +95,7 @@ struct RootView: View {
         }
         .iPadPlayerBar(isShown: self.playerBarPlace.hasPlayerBar)
         .modifier(NotificationsPolling())
+        .modifier(SponsorBlockSkipping())
         .modifier(SidewaysFullScreen())
         .onChange(of: self.hasPlayerBar, initial: true) { _, hasPlayerBar in
             self.playerBarPlace.update(hasPlayerBar: hasPlayerBar, player: self.player)
@@ -152,6 +153,8 @@ struct RootView: View {
                 playerService: self.player,
                 usesCookieFreeDataStore: self.authService.shouldUseCookieFreePlaybackDataStore
             )
+            // The downloads load their pages in the same store.
+            VideoDownloads.shared.start(webKit: self.services.webKit, auth: self.authService)
         }
         .onChange(of: self.authService.needsReauth) { _, needsReauth in
             if needsReauth {
@@ -239,21 +242,6 @@ struct RootView: View {
                 guard !self.authService.hasPersonalAccount, let videoId = self.player.currentVideo?.videoId else { return }
                 await CookieChoice.shared.watch(videoId: videoId, player: self.player)
             }
-            .onChange(of: self.player.progress) { _, progress in
-                self.skipMarkedPart(at: progress)
-            }
-    }
-
-    /// SponsorBlock: jumps over a marked part the moment the video enters it.
-    private func skipMarkedPart(at progress: Double) {
-        guard !self.player.isShowingAd,
-              let target = SponsorBlockController.shared.skipTarget(
-                  videoId: self.player.currentVideo?.videoId,
-                  progress: progress,
-                  duration: self.player.duration
-              )
-        else { return }
-        self.player.seek(to: target)
     }
 
     private var webPlayerWarmUpID: String {
@@ -335,6 +323,35 @@ struct RootView: View {
                 self.player.reloadCurrentVideoForAuthDataStoreChange(usesCookieFreeDataStore: false)
             }
         }
+    }
+}
+
+// MARK: - SponsorBlockSkipping
+
+/// SponsorBlock: jumps over a marked part the moment the video enters it; never in an ad or a
+/// live stream, which SponsorBlock doesn't mark, as on the Mac (`YouTubeSponsorBlockSkipper`).
+///
+/// Apart from `RootView` because it reads the player's position: read there, every playback tick
+/// would build the whole window again.
+private struct SponsorBlockSkipping: ViewModifier {
+    @Environment(YouTubePlayerService.self) private var player
+
+    func body(content: Content) -> some View {
+        content.onChange(of: self.player.progress) { _, progress in
+            self.skipMarkedPart(at: progress)
+        }
+    }
+
+    private func skipMarkedPart(at progress: Double) {
+        guard !self.player.isShowingAd,
+              self.player.currentVideo?.isLive != true, !self.player.currentMediaIsLive,
+              let target = SponsorBlockController.shared.skipTarget(
+                  videoId: self.player.currentVideo?.videoId,
+                  progress: progress,
+                  duration: self.player.duration
+              )
+        else { return }
+        self.player.seek(to: target)
     }
 }
 
@@ -459,6 +476,8 @@ struct TabStack<Root: View>: View {
             ExploreScreen()
         case .shorts:
             ShortsScreen()
+        case .downloads:
+            DownloadsScreen()
         case .settings:
             SettingsScreen()
         case .youtubeSettings:

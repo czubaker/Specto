@@ -42,12 +42,30 @@ struct YouTubeChaptersSectionLayoutTests {
         #expect(try Self.renderedHeight(chapters: shortTitles, initiallyExpanded: true) == wrappingFirst)
     }
 
-    private static func chapter(index: Int, title: String) -> YouTubeChapter {
+    @Test("The active chapter is the last one started, until its own end")
+    func findsActiveChapter() {
+        let chapters = [
+            Self.chapter(index: 0, title: "Intro"),
+            Self.chapter(index: 1, title: "Middle", endTime: 100),
+            Self.chapter(index: 2, title: "End"),
+        ]
+        let title: (TimeInterval) -> String? = { YouTubeChaptersSection.activeChapter(in: chapters, at: $0)?.title }
+        #expect(title(-1) == nil)
+        #expect(title(0) == "Intro")
+        #expect(title(74.9) == "Intro")
+        #expect(title(75) == "Middle")
+        #expect(title(100) == nil)
+        #expect(title(150) == "End")
+        #expect(title(5000) == "End")
+        #expect(YouTubeChaptersSection.activeChapter(in: [], at: 10) == nil)
+    }
+
+    private static func chapter(index: Int, title: String, endTime: TimeInterval? = nil) -> YouTubeChapter {
         YouTubeChapter(
             videoId: "watch-video",
             title: title,
             startTime: TimeInterval(index * 75),
-            endTime: nil,
+            endTime: endTime,
             timeText: nil,
             thumbnailURL: nil
         )
@@ -59,7 +77,7 @@ struct YouTubeChaptersSectionLayoutTests {
     ) throws -> CGFloat {
         let renderer = ImageRenderer(content: YouTubeChaptersSection(
             chapters: chapters,
-            isActiveChapter: { _ in false },
+            activeChapterID: { nil },
             canSeekToChapter: { _ in false },
             seekToChapter: { _ in },
             initiallyExpanded: initiallyExpanded

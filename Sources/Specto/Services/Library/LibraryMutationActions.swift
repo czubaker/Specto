@@ -130,11 +130,6 @@ enum LibraryMutationActions {
         }
     }
 
-    static func cancelPendingLibraryMutations(for libraryViewModel: LibraryViewModel?) {
-        self.cancelPendingPlaylistMutations(for: libraryViewModel)
-        self.cancelPendingAlbumMutations(for: libraryViewModel)
-    }
-
     static func cancelAllPendingLibraryMutations() {
         self.accountBoundaryGeneration &+= 1
         self.cancelAllPendingPlaylistMutations()
@@ -142,18 +137,6 @@ enum LibraryMutationActions {
         self.cancelAllPendingPlaylistDeletions()
         self.cancelAllArtistReconciliationTasks()
         self.cancelAllPendingAccountBoundaryMutations()
-    }
-
-    static func cancelPendingPlaylistMutations(for libraryViewModel: LibraryViewModel?) {
-        let owner = self.playlistMutationOwner(for: libraryViewModel)
-        self.playlistMutationGenerations[owner, default: 0] &+= 1
-        let matchingIDs = self.pendingPlaylistMutations.compactMap { id, mutation in
-            mutation.owner == owner ? id : nil
-        }
-        let tasks = matchingIDs.compactMap { self.pendingPlaylistMutations[$0]?.task }
-        for task in tasks {
-            task.cancel()
-        }
     }
 
     static func cancelAllPendingPlaylistMutations() {
@@ -259,18 +242,6 @@ enum LibraryMutationActions {
         }
         guard case let .value(value) = result else { throw CancellationError() }
         return value
-    }
-
-    static func cancelPendingAlbumMutations(for libraryViewModel: LibraryViewModel?) {
-        let owner = self.albumMutationOwner(for: libraryViewModel)
-        self.albumMutationGenerations[owner, default: 0] &+= 1
-        let matchingIDs = self.pendingAlbumMutations.compactMap { id, mutation in
-            mutation.owner == owner ? id : nil
-        }
-        let tasks = matchingIDs.compactMap { self.pendingAlbumMutations[$0]?.task }
-        for task in tasks {
-            task.cancel()
-        }
     }
 
     static func cancelAllPendingAlbumMutations() {

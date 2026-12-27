@@ -35,4 +35,4 @@ Accepted
 - In a grid, a row whose titles all fit on one line is shorter than one with a two-line title; the next row starts lower or higher accordingly.
 - A new shelf card wraps its text in `shelfCardHeight` with lines matching its fonts and spacing; a grid card needs nothing beyond the grid's top alignment.
 - The watch page's chapter cards still reserve both title lines (`lineLimit(2, reservesSpace: true)`); they predate this decision, and that shelf is outside it.
-- `InteractiveRowStyle`, `ThumbnailHoverLift` and `cardArtworkHoverLift()` still default to 8 pt; call sites pass a step until those defaults move to the scale.
+- `InteractiveRowStyle` still defaults to 8 pt; call sites pass a step until that default moves to the scale.

@@ -37,17 +37,7 @@ struct PodcastEpisode: Identifiable, Hashable {
     /// Formats duration as HH:MM:SS or MM:SS based on durationSeconds.
     /// Falls back to the API-provided duration string if seconds unavailable.
     var formattedDuration: String? {
-        if let seconds = durationSeconds {
-            let hours = seconds / 3600
-            let minutes = (seconds % 3600) / 60
-            let secs = seconds % 60
-            if hours > 0 {
-                return String(format: "%d:%02d:%02d", hours, minutes, secs)
-            } else {
-                return String(format: "%d:%02d", minutes, secs)
-            }
-        }
-        return self.duration
+        self.durationSeconds.map { TimeInterval($0).formattedDuration } ?? self.duration
     }
 
     /// Queue-compatible representation used by search and podcast playback.
@@ -79,7 +69,7 @@ struct PodcastSection: Identifiable {
 // MARK: - PodcastSectionItem
 
 /// An item within a podcast section - either a show or an episode.
-enum PodcastSectionItem: Identifiable {
+enum PodcastSectionItem: Identifiable, Hashable {
     case show(PodcastShow)
     case episode(PodcastEpisode)
 
@@ -93,18 +83,6 @@ enum PodcastSectionItem: Identifiable {
     }
 }
 
-// MARK: Hashable
-
-extension PodcastSectionItem: Hashable {
-    static func == (lhs: PodcastSectionItem, rhs: PodcastSectionItem) -> Bool {
-        lhs.id == rhs.id
-    }
-
-    func hash(into hasher: inout Hasher) {
-        hasher.combine(self.id)
-    }
-}
-
 // MARK: - PodcastShowDetail
 
 /// Detailed information about a podcast show including its episodes.
@@ -113,10 +91,6 @@ struct PodcastShowDetail {
     let episodes: [PodcastEpisode]
     let continuationToken: String?
     let isSubscribed: Bool
-
-    var hasMore: Bool {
-        self.continuationToken != nil
-    }
 }
 
 // MARK: - PodcastEpisodesContinuation
@@ -125,8 +99,4 @@ struct PodcastShowDetail {
 struct PodcastEpisodesContinuation {
     let episodes: [PodcastEpisode]
     let continuationToken: String?
-
-    var hasMore: Bool {
-        self.continuationToken != nil
-    }
 }

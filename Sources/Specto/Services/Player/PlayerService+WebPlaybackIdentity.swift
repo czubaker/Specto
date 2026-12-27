@@ -85,7 +85,7 @@ extension PlayerService {
     func observedPlaybackWouldChangeQueueEntry(videoId observedVideoId: String?) -> Bool {
         guard self.activePlaybackOwnsCurrentQueueEntry,
               let observedVideoId = self.normalizedWebPlaybackVideoId(observedVideoId),
-              self.queue[safe: self.currentIndex]?.videoId != observedVideoId
+              self.queueEntries[safe: self.currentIndex]?.song.videoId != observedVideoId
         else { return false }
         if self.songNearingEnd {
             return true
@@ -107,7 +107,7 @@ extension PlayerService {
 
     var expectedPlaybackVideoId: String? {
         self.pendingNativeQueueAdvanceVideoId
-            ?? (self.activePlaybackOwnsCurrentQueueEntry ? self.queue[safe: self.currentIndex]?.videoId : nil)
+            ?? (self.activePlaybackOwnsCurrentQueueEntry ? self.queueEntries[safe: self.currentIndex]?.song.videoId : nil)
             ?? self.currentTrack?.videoId
             ?? self.pendingPlayVideoId
     }
@@ -117,7 +117,7 @@ extension PlayerService {
               let sourceEntryID = pending.sourceEntryID,
               let sourceIndex = self.queueEntryIDs.firstIndex(of: sourceEntryID)
         else { return false }
-        return self.queue[safe: sourceIndex]?.videoId == pending.sourceVideoId
+        return self.queueEntries[safe: sourceIndex]?.song.videoId == pending.sourceVideoId
     }
 
     var isPendingNativeQueueAdvanceValid: Bool {
@@ -125,10 +125,10 @@ extension PlayerService {
               let sourceEntryID = pending.sourceEntryID,
               let sourceIndex = self.queueEntryIDs.firstIndex(of: sourceEntryID),
               sourceIndex == self.currentIndex,
-              self.queue[safe: sourceIndex]?.videoId == pending.sourceVideoId,
+              self.queueEntries[safe: sourceIndex]?.song.videoId == pending.sourceVideoId,
               let expectedTargetIndex = self.expectedQueueIndexAfterCurrentTrack(),
-              self.queueEntryIDs[safe: expectedTargetIndex] == pending.targetEntryID,
-              self.queue[safe: expectedTargetIndex]?.videoId == pending.targetVideoId
+              self.queueEntries[safe: expectedTargetIndex]?.id == pending.targetEntryID,
+              self.queueEntries[safe: expectedTargetIndex]?.song.videoId == pending.targetVideoId
         else {
             return false
         }
@@ -139,7 +139,7 @@ extension PlayerService {
     /// The pointer moves only after the media-bound observer reports the expected target.
     func beginPendingNativeQueueAdvance(to index: Int) {
         guard let targetEntry = self.queueEntries[safe: index],
-              let sourceVideoId = self.queue[safe: self.currentIndex]?.videoId
+              let sourceVideoId = self.queueEntries[safe: self.currentIndex]?.song.videoId
         else {
             return
         }
@@ -240,7 +240,7 @@ extension PlayerService {
         else { return false }
         let sourceIndex = pending.sourceEntryID.flatMap { self.queueEntryIDs.firstIndex(of: $0) }
         guard let sourceIndex,
-              self.queue[safe: sourceIndex]?.videoId == pending.sourceVideoId
+              self.queueEntries[safe: sourceIndex]?.song.videoId == pending.sourceVideoId
         else {
             await self.fallbackPendingNativeQueueAdvance(
                 generation: pending.generation,
@@ -278,10 +278,10 @@ extension PlayerService {
         }
 
         switch self.state {
-        case .loading, .playing, .buffering:
+        case .loading, .playing:
             self.logger.debug("Ignoring idempotent resume while native queue handoff awaits target media")
             return true
-        case .idle, .paused, .ended, .error:
+        case .idle, .paused, .ended:
             self.logger.debug("Resuming paused media while native queue handoff remains pending")
         }
 
@@ -414,14 +414,14 @@ extension PlayerService {
         } else {
             // Queue mutation helpers realign `currentIndex` after removing the source;
             // that post-edit position is now authoritative.
-            targetIndex = self.queue.indices.contains(self.currentIndex)
+            targetIndex = self.queueEntries.indices.contains(self.currentIndex)
                 ? self.currentIndex
-                : self.queue.indices.first
+                : self.queueEntries.indices.first
         }
         self.clearPendingNativeQueueAdvance()
 
         guard let targetIndex,
-              let targetSong = self.queue[safe: targetIndex]
+              let targetSong = self.queueEntries[safe: targetIndex]?.song
         else {
             self.logger.warning("Native queue advance fallback has no remaining target: \(reason)")
             self.shouldSuppressAutoplayAfterQueueEnd = true

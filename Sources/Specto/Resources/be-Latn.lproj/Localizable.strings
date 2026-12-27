@@ -9,7 +9,6 @@
 "A soft color glow drawn from the video plays behind the player. Applies to YouTube videos, not Music." = "Za prajhravalnikam śviecicca miakkaje kalarovaje źziańnie z videa. Dziejničaje dla videa YouTube, a nie dla Music.";
 "About" = "Pra prahramu";
 "About Extensions" = "Pra pašyreńni";
-"Access your playlists and liked songs" = "Dostup da vašych płej-listoŭ i ŭpadabanych piesień";
 "Account" = "Ulikovy zapis";
 "Acoustic" = "Akustyka";
 "Active" = "Aktyŭny";
@@ -20,7 +19,6 @@
 "Add to Library" = "Dadać u biblijateku";
 "Add to Playlist" = "Dadać u płej-list";
 "Add to Queue" = "Dadać u čarhu";
-"Add to Sidebar" = "Dadać na bakavuju panel";
 "Add to Watch Later" = "Dadać u «Pahladzieć paźniej»";
 "Added to Library" = "Dadadziena ŭ biblijateku";
 "Adds a third 'smart' state to the shuffle button that interleaves recommended tracks into your queue" = "Dadaje knopcy pieramiešvańnia treci, «razumny» stan, jaki ŭstaŭlaje ŭ čarhu rekamiendavanyja treki";
@@ -31,9 +29,7 @@
 "Albums" = "Albomy";
 "All" = "Usie";
 "All Episodes" = "Usie epizody";
-"Ambient" = "Embijent";
 "Ambient Backdrop" = "Embijentny fon";
-"Ambient backdrop style (developer)" = "Styl embijentnaha fonu (dla raspracoŭščykaŭ)";
 "Ambient Color Backdrop" = "Kalarovy embijentny fon";
 "An unknown error occurred" = "Adbyłasia nieviadomaja pamyłka";
 "Analyzing playlist..." = "Analiz płej-lista...";
@@ -44,11 +40,9 @@
 "Apple Intelligence is downloading. This may take a few minutes." = "Apple Intelligence spampoŭvajecca. Heta moža zaniać niekalki chvilin.";
 "Apple Intelligence is not available" = "Apple Intelligence niedastupny";
 "Apple Intelligence is ready to use" = "Apple Intelligence hatovy da pracy";
-"Apply Changes" = "Užyć źmieny";
 "Artist" = "Vykanaŭca";
 "Artist not found" = "Vykanaŭcu nie znojdziena";
 "Artists" = "Vykanaŭcy";
-"Ask AI (⌘K)" = "Spytać ŠI (⌘K)";
 "Ask anything about music..." = "Pytajciesia pra muzyku što zaŭhodna...";
 "Audio" = "Huk";
 "Audio engine failed to start: %@" = "Nie ŭdałosia zapuścić aŭdyjaruchavik: %@";
@@ -71,25 +65,21 @@
 "Chapter" = "Raździeł";
 "Chapters" = "Raździeły";
 "Charts" = "Chit-parady";
-"Check for Updates" = "Pravieryć abnaŭleńni";
 "Check for Updates..." = "Pravieryć abnaŭleńni...";
 "Check Now" = "Pravieryć zaraz";
 "Choose the preferred audio quality for YouTube Music playback" = "Vybierycie pažadanuju jakaść huku dla prajhravańnia ŭ YouTube Music";
 "Choose which buttons appear in the Now Playing widget in Control Center" = "Vybierycie, jakija knopki pakazvać u vidžecie «Ciapier hraje» ŭ Centry kiravańnia";
 "Classical" = "Kłasika";
 "Clear" = "Ačyścić";
-"Clear AI Context" = "Ačyścić kantekst ŠI";
 "Clear Cache" = "Ačyścić keš";
 "Clear input" = "Ačyścić uvod";
 "Clear Queue" = "Ačyścić čarhu";
 "Clear search" = "Ačyścić pošuk";
 "Clear the entire queue and stop playback." = "Ačyścić usiu čarhu i spynić prajhravańnie.";
 "Clearing..." = "Ačystka...";
-"Clears the AI session state. Use this if responses seem off or stuck." = "Skidaje stan sieansa ŠI. Skarystajciesia hetym, kali adkazy zdajucca niedakładnymi abo zaviśli.";
 "Close" = "Zakryć";
 "Close side panel" = "Zakryć bakavuju panel";
 "Closed captions" = "Subcitry";
-"Collection" = "Kalekcyja";
 "Command Bar" = "Panel kamand";
 "Comments" = "Kamientaryi";
 "Community playlists" = "Płej-listy supolnaści";
@@ -103,15 +93,9 @@
 "Control playback with your keyboard" = "Kirujcie prajhravańniem z kłavijatury";
 "Controls appear when you move the pointer over the video and fade out while it plays." = "Elemienty kiravańnia zjaŭlajucca, kali vy vodzicie ŭkazalnikam pa videa, i źnikajuć padčas prajhravańnia.";
 "Copy Link" = "Kapiravać spasyłku";
-"Could not create AI session" = "Nie ŭdałosia stvaryć sieans ŠI";
 "Couldn't capture Specto's audio (status %d). Check Screen & System Audio Recording permission in System Settings." = "Nie ŭdałosia zachapić huk Specto (stan %d). Praviercie dazvoł na zapis ekrana i sistemnaha huku ŭ Sistemnych naładach.";
-"Couldn't configure the audio unit (%lld)." = "Nie ŭdałosia naładzić aŭdyjamodul (%lld).";
-"Couldn't create the audio unit." = "Nie ŭdałosia stvaryć aŭdyjamodul.";
 "Couldn't create the equalizer audio device. Restarting Specto usually fixes this." = "Nie ŭdałosia stvaryć aŭdyjapryładu ekvałajziera. Zvyčajna dapamahaje pierazapusk Specto.";
 "Couldn't install the audio I/O proc (%d)." = "Nie ŭdałosia ŭstalavać aŭdyjapraceduru ŭvodu/vyvadu (%d).";
-"Couldn't install the audio render callback (%lld)." = "Nie ŭdałosia ŭstalavać zvarotny vyklik renderynhu aŭdyja (%lld).";
-"Couldn't negotiate a compatible audio format with the output device." = "Nie ŭdałosia ŭzhadnić sumiaščalny aŭdyjafarmat z pryładaj vyvadu.";
-"Couldn't route Specto's audio into the equalizer engine." = "Nie ŭdałosia nakiravać huk Specto ŭ ruchavik ekvałajziera.";
 "Couldn't search for music" = "Nie ŭdałosia znajści muzyku";
 "Create or save playlists on YouTube Music to see them here." = "Stvarajcie abo zachoŭvajcie płej-listy ŭ YouTube Music, kab bačyć ich tut.";
 "Custom" = "Svaja";
@@ -128,10 +112,6 @@
 "Disliked" = "Nie spadabałasia";
 "Dismiss" = "Adchilić";
 "Done" = "Hatova";
-"Double-tap to retry" = "Naciśnicie dvojčy, kab paŭtaryć";
-"Double-tap to retry loading accounts" = "Naciśnicie dvojčy, kab paŭtorna zahruzić ulikovyja zapisy";
-"Double-tap to switch accounts" = "Naciśnicie dvojčy, kab źmianić ulikovy zapis";
-"Double-tap to switch to this account" = "Naciśnicie dvojčy, kab pierajści na hety ŭlikovy zapis";
 "Downloading" = "Spampoŭvańnie";
 "Drag to reorder" = "Pieraciahnicie, kab źmianić paradak";
 "E" = "E";
@@ -156,7 +136,6 @@
 "Explore" = "Ahlad";
 "Extensions" = "Pašyreńni";
 "Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Specto." = "Pašyreńni zahružajucca pry zapusku praz ubudavany API pašyreńniaŭ WebKit. Źmieny ŭstupajuć u siłu paśla pierazapusku Specto.";
-"Failed to load" = "Nie ŭdałosia zahruzić";
 "Failed to load accounts" = "Nie ŭdałosia zahruzić ulikovyja zapisy";
 "Failed to load accounts. Please try again." = "Nie ŭdałosia zahruzić ulikovyja zapisy. Paŭtarycie sprobu.";
 "Failed to switch account. Please try again." = "Nie ŭdałosia źmianić ulikovy zapis. Paŭtarycie sprobu.";
@@ -197,13 +176,11 @@
 "I couldn't understand that request" = "Nie ŭdałosia zrazumieć hety zapyt";
 "Image Cache" = "Keš vyjaŭ";
 "In Library" = "U biblijatecy";
-"In Sidebar" = "Na bakavoj paneli";
 "Insert a suggestion every" = "Ustaŭlać prapanovu kožnyja";
 "Installed Extensions" = "Ustalavanyja pašyreńni";
 "Intelligence" = "Intelekt";
 "Jazz" = "Džaz";
 "Jump to chapter: %@" = "Pierajści da raździeła: %@";
-"Specto can't access its own audio output. Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Specto nie maje dostupu da ŭłasnaha huku. Adkryjcie Sistemnyja nałady → Pryvatnaść i biaśpieka → Zapis ekrana i sistemnaha huku, uklučycie Specto, a potym znoŭ uklučycie ekvałajzier.";
 "Specto creates fresh AI sessions per request. Refresh the status if Apple Intelligence finishes downloading or becomes available while the app is open." = "Specto stvaraje novy sieans ŠI dla kožnaha zapytu. Abnavicie stan, kali Apple Intelligence skončyć spampoŭvańnie abo stanie dastupnym, pakul prahrama adkrytaja.";
 "Specto works without login for public browsing, search, and playback. Sign in to access personal music collections." = "Specto pracuje biez uvachodu dla publičnaha prahladu, pošuku i prajhravańnia. Uvajdzicie, kab adkryć asabistyja muzyčnyja kalekcyi.";
 "Specto works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "Specto pracuje biez uvachodu dla publičnaha pošuku, rekamiendacyj i prajhravańnia na YouTube. Uvajdzicie, kab adkryć asabistyja kalekcyi videa.";
@@ -243,7 +220,6 @@
 "Loading charts..." = "Zahruzka chit-paradaŭ...";
 "Loading discography..." = "Zahruzka dyskahrafii...";
 "Loading explore content..." = "Zahruzka ahladnych padborak...";
-"Loading liked songs..." = "Zahruzka ŭpadabanych piesień...";
 "Loading lyrics..." = "Zahruzka tekstu pieśni...";
 "Loading moods & genres..." = "Zahruzka nastrojaŭ i žanraŭ...";
 "Loading more..." = "Zahruzka...";
@@ -285,7 +261,6 @@
 "No Content Available" = "Niama źmieściva";
 "No Extensions Added" = "Pašyreńni nie dadadzieny";
 "No history" = "Niama historyi";
-"No liked songs yet" = "Pakul niama ŭpadabanych piesień";
 "No Lyrics Available" = "Niama tekstu pieśni";
 "No Moods & Genres Available" = "Niama nastrojaŭ i žanraŭ";
 "No Playlists" = "Niama płej-listoŭ";
@@ -320,7 +295,6 @@
 "On" = "Ukł.";
 "One" = "Adna";
 "Only WebKit-compatible extensions (with a valid **manifest.json**) are supported." = "Padtrymlivajucca tolki pašyreńni, sumiaščalnyja z WebKit (z pravilnym **manifest.json**).";
-"Open Command Bar (⌘K)" = "Adkryć panel kamand (⌘K)";
 "Open queue in side panel" = "Adkryć čarhu na bakavoj paneli";
 "Open Settings" = "Adkryć nałady";
 "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Adkryjcie Sistemnyja nałady → Pryvatnaść i biaśpieka → Zapis ekrana i sistemnaha huku, uklučycie Specto, a potym znoŭ uklučycie ekvałajzier.";
@@ -331,10 +305,8 @@
 "Permission needed" = "Patrebny dazvoł";
 "Piano" = "Fartepijana";
 "Picture in Picture" = "Vyjava ŭ vyjavie";
-"Place the playback controls on the video instead of in the bar at the bottom of the window" = "Raźmiaščać elemienty kiravańnia prajhravańniem na videa, a nie na paneli ŭnizie akna";
 "Play" = "Prajhrać";
 "Play a song to view its lyrics here." = "Uklučycie pieśniu, kab ubačyć tut jaje tekst.";
-"Play All" = "Prajhrać usio";
 "Play Latest" = "Prajhrać apošniaje";
 "Play Next" = "Prajhrać nastupnym";
 "Play songs from a playlist or album to build your queue." = "Prajhravajcie pieśni z płej-lista abo alboma, kab sfarmavać čarhu.";
@@ -343,7 +315,6 @@
 "Playback Audio Quality" = "Jakaść huku pry prajhravańni";
 "Playback position" = "Pazicyja prajhravańnia";
 "Played" = "Prasłuchana";
-"Player Controls" = "Elemienty kiravańnia prajhravalnikam";
 "Playing" = "Hraje";
 "Playlist" = "Płej-list";
 "Playlist not found" = "Płej-list nie znojdzieny";
@@ -366,7 +337,6 @@
 "Profiles" = "Profili";
 "Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "Stukaje ŭ trekpad Force Touch, kali paŭzunok, jaki vy ciahniecie, dachodzić da kraju abo svajp nazad zachodzić dosyć daloka. Pstryčki lišniaha stuku nie dajuć.";
 "Queue" = "Čarha";
-"Quick Access" = "Chutki dostup";
 "R&B" = "R&B";
 "Redo" = "Paŭtaryć";
 "Redo the last undone queue change." = "Viarnuć apošniuju admienienuju źmienu čarhi.";
@@ -385,7 +355,6 @@
 "Remove from Library" = "Vydalić z biblijateki";
 "Remove from Playlist" = "Vydalić z płej-lista";
 "Remove from Queue" = "Prybrać z čarhi";
-"Remove from Sidebar" = "Prybrać z bakavoj paneli";
 "Remove Like" = "Prybrać «padabajecca»";
 "Repeat" = "Paŭtor";
 "Repeat All" = "Paŭtarać usio";
@@ -398,7 +367,6 @@
 "Return to Specto" = "Viarnucca ŭ Specto";
 "Rock" = "Rok";
 "Romanize Lyrics" = "Tranślitaravać teksty piesień";
-"Save playlists and subscribe to podcasts on YouTube Music to see them here." = "Zachoŭvajcie płej-listy i padpisvajciesia na padkasty ŭ YouTube Music, kab bačyć ich tut.";
 "Save playlists, follow artists, and subscribe to podcasts on YouTube Music to see them here." = "Zachoŭvajcie płej-listy, padpisvajciesia na vykanaŭcaŭ i padkasty ŭ YouTube Music, kab bačyć ich tut.";
 "Save albums on YouTube Music to see them here." = "Zachoŭvajcie albomy ŭ YouTube Music, kab bačyć ich tut.";
 "Save shuffle and repeat settings across app restarts" = "Zachoŭvać nałady pieramiešvańnia i paŭtoru paśla pierazapusku prahramy";
@@ -415,8 +383,6 @@
 "Search YouTube" = "Šukać na YouTube";
 "Searching..." = "Pošuk...";
 "See all" = "Pakazać usio";
-"Select an item from the sidebar" = "Vybierycie elemient na bakavoj paneli";
-"Selected" = "Vybrana";
 "Share" = "Abahulić";
 "Shorts" = "Shorts";
 "Shorts from your feed appear here." = "Tut zjaviacca Shorts z vašaj stužki.";
@@ -455,7 +421,6 @@
 "Song" = "Pieśnia";
 "Songs" = "Pieśni";
 "songs" = "piesień";
-"Songs you like will appear here" = "Pieśni, jakija vam padabajucca, zjaviacca tut";
 "Songs you play next will appear here." = "Pieśni, jakija buduć prajhravacca dalej, zjaviacca tut.";
 "Spoken Word" = "Maŭleńnie";
 "Sports" = "Sport";
@@ -463,7 +428,6 @@
 "Storage" = "Schovišča";
 "Style" = "Styl";
 "Subscribe" = "Padpisacca";
-"Subscribe %@" = "Padpisacca %@";
 "Subscribe to podcasts on YouTube Music to see them here." = "Padpisvajciesia na padkasty ŭ YouTube Music, kab bačyć ich tut.";
 "Subscribed" = "Vy padpisanyja";
 "Subscription Error" = "Pamyłka padpiski";
@@ -472,12 +436,10 @@
 "Suggested Removals" = "Prapanavanyja vydaleńni";
 "Suggestions per insertion" = "Prapanoŭ za adnu ŭstaŭku";
 "Switch Account" = "Źmianić ulikovy zapis";
-"Switch back to your account" = "Viarnucca ŭ svoj ulikovy zapis";
 "Switch to Mini Player" = "Pieraklučycca na mini-prajhravalnik";
 "Switch to YouTube" = "Pieraklučycca na YouTube";
 "Switch to YouTube Music" = "Pieraklučycca na YouTube Music";
 "System Default" = "Jak u sistemie";
-"Tap to retry" = "Naciśnicie, kab paŭtaryć";
 "The command bar stays available even if Apple Intelligence is off, with AI enhancing only the richer interpretations and summaries." = "Panel kamand dastupnaja, navat kali Apple Intelligence vyklučany: ŠI tolki palapšaje bolš składanyja interpretacyi i zvodki.";
 "The equalizer activates as soon as you press play." = "Ekvałajzier uklučycca, jak tolki vy naciśniecie «Prajhrać».";
 "The equalizer activates as soon as you start playback." = "Ekvałajzier uklučycca, jak tolki pačniecca prajhravańnie.";
@@ -541,15 +503,11 @@
 "What would you like to do?" = "Što vy chočacie zrabić?";
 "What's New in Specto" = "Što novaha ŭ Specto";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "Kali ŭklučana, Specto moža rabić hłybiejšy analiz čarhi, udaskanalvać płej-listy z dapamohaj ŠI i tłumačyć teksty piesień.";
-"When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "Kali ŭklučana, možna vykarystoŭvać kamandy naturalnaj movaj, udaskanalvańnie płej-listoŭ z dapamohaj ŠI i tłumačeńni tekstaŭ piesień.";
-"Your Library" = "Vaša biblijateka";
 "Your library is empty" = "Vaša biblijateka pustaja";
 "YouTube" = "YouTube";
 "YouTube video" = "Videa YouTube";
 
 // YouTube Ask Gemini
-"Ask Gemini" = "Spytać Gemini";
-"Ask about this video..." = "Spytajcie pra heta videa...";
 "Ask anything about this video..." = "Pytajciesia pra heta videa što zaŭhodna...";
 "Try asking:" = "Pasprabujcie spytać:";
 "Responses are generated by YouTube and may be inaccurate." = "Adkazy stvaraje YouTube, i jany mohuć być niedakładnymi.";
@@ -709,9 +667,6 @@
 "Post reply" = "Apublikavać adkaz";
 "You" = "Vy";
 
-// YouTube page refresh
-"Refresh Page (⇧⌘R)" = "Abnavić staronku (⇧⌘R)";
-
 // Player bar customization
 "Customize Player Bar…" = "Naładzić panel prajhravalnika…";
 "Customize Player Bar" = "Nałada paneli prajhravalnika";
@@ -746,7 +701,6 @@
 "Zoom In" = "Pavialičyć";
 "Zoom Out" = "Pamienšyć";
 "Actual Size" = "Sapraŭdny pamier";
-"Zoom" = "Maštab";
 
 // Player bar blocks and watch page customization
 "Video Title" = "Nazva videa";
@@ -775,13 +729,6 @@
 "Hide What the Player Bar Shows" = "Chavać toje, što pakazvaje panel prajhravalnika";
 "For example, the Subscribe button leaves the page once it's on the player bar." = "Naprykład, knopka «Padpisacca» źnikaje sa staronki, kali jana jość na paneli prajhravalnika.";
 "On the player bar" = "Na paneli prajhravalnika";
-
-// Grid zoom
-"Zoom Videos (⌘+ / ⌘−)" = "Maštab videa (⌘+ / ⌘−)";
-
-// Sidebar playlists
-"Show Playlists" = "Pakazać płej-listy";
-"Hide Playlists" = "Schavać płej-listy";
 
 // Playlist membership and removal
 "Removed from %@" = "Prybrana z «%@»";
@@ -916,7 +863,6 @@
 "Couldn’t reach LRCLib." = "Nie ŭdałosia źviazacca z LRCLib.";
 "No lyrics found for “%@”." = "Tekst dla «%@» nie znojdzieny.";
 "Search Again…" = "Šukać znoŭ…";
-"Find Automatically" = "Šukać aŭtamatyčna";
 "Lyrics Options" = "Paramietry tekstu pieśni";
 "Artist and song" = "Vykanaŭca i pieśnia";
 "Look up lyrics on LRCLib for every video you open." = "Šukać tekst na LRCLib dla kožnaha videa, jakoje vy adkryvajecie.";
@@ -936,14 +882,6 @@
 "%lld queued" = "U čarzie: %lld";
 "Queue: %lld queued" = "Čarha: %lld";
 
-// Toolbar and player bar customization
-"Customize Toolbar and Player Bar…" = "Naładzić panel instrumientaŭ i panel prajhravalnika…";
-"Customize Toolbar and Player Bar" = "Nałada paneli instrumientaŭ i paneli prajhravalnika";
-"Drag items into the toolbar or the player bar, or drag them out to remove them." = "Pieraciahvajcie elemienty na panel instrumientaŭ abo panel prajhravalnika, a kab prybrać — vyciahvajcie ich adtul.";
-"Toolbar and Player Bar" = "Panel instrumientaŭ i prajhravalnika";
-"Toolbar" = "Panel instrumientaŭ";
-"Remove from Toolbar" = "Prybrać z paneli instrumientaŭ";
-
 // Settings organization
 "Integrations" = "Intehracyi";
 "Find Lyrics Automatically" = "Šukać teksty piesień aŭtamatyčna";
@@ -954,12 +892,7 @@
 "Video Settings" = "Nałady videa";
 "Library and Sharing" = "Biblijateka i abahulvańnie";
 "Panels and Windows" = "Paneli i vokny";
-"Toolbar Buttons" = "Knopki paneli instrumientaŭ";
 "Spacing" = "Intervały";
-"On the bar’s sides or in the toolbar" = "Pa krajach paneli prajhravalnika abo na paneli instrumientaŭ";
-"Only in the toolbar" = "Tolki na paneli instrumientaŭ";
-"Zoom Out (⌘−)" = "Pamienšyć (⌘−)";
-"Zoom In (⌘+)" = "Pavialičyć (⌘+)";
 "Share…" = "Abahulić…";
 "AirPlay…" = "AirPlay…";
 "Show Queue" = "Pakazać čarhu";
@@ -967,26 +900,9 @@
 "Show Lines Later" = "Pakazvać radki paźniej";
 "Lyrics Timing (click to reset)" = "Sinchranizacyja tekstu (naciśnicie, kab skinuć)";
 "%@%@ s" = "%1$@%2$@ s";
-"Main" = "Hałoŭnaje";
-"Customize Sidebar…" = "Naładzić bakavuju panel…";
-"Customize Sidebar" = "Nałada bakavoj paneli";
-"Drag items to change their order within each section." = "Pieraciahvajcie punkty, kab mianiać ich paradak u kožnym raździele.";
-"Sidebar" = "Bakavaja panel";
-"In the sidebar itself, hold ⌘ and drag an item to move it." = "Na samoj bakavoj paneli ŭtrymlivajcie ⌘ i pieraciahvajcie punkt, kab pieramiaścić jaho.";
-"Customize Toolbar…" = "Naładzić panel instrumientaŭ…";
-
-// Toolbar context menu
-"Icon and Text" = "Značok i tekst";
-"Icon Only" = "Tolki značok";
 
 // Toolbar Back and Separator
 "Back" = "Nazad";
-"Separator" = "Raździalalnik";
-
-// Watch page: hide what the toolbar shows
-"Hide What the Toolbar Shows" = "Chavać toje, što pakazvaje panel instrumientaŭ";
-"For example, the video's title leaves the page once its details are in the toolbar." = "Naprykład, nazva videa źnikaje sa staronki, kali jaho źviestki jość na paneli instrumientaŭ.";
-"In the toolbar" = "Na paneli instrumientaŭ";
 
 // Tabs instead of a sidebar (ADR-0052)
 "Tabs" = "Układki";
@@ -1246,3 +1162,19 @@
 "Enter Picture in Picture" = "Uklučyć «Vyjava ŭ vyjavie»";
 "Exit Picture in Picture" = "Vyklučyć «Vyjava ŭ vyjavie»";
 "Playing in Picture in Picture" = "Hraje ŭ režymie «Vyjava ŭ vyjavie»";
+
+// Downloads on iPhone and iPad
+"Downloads" = "Spampoŭki";
+"Download" = "Spampavać";
+"Remove Download" = "Vydalić spampoŭku";
+"Cancel Download" = "Skasavać spampoŭku";
+"No Downloads" = "Niama spampovak";
+"Download a video from its page to watch it without a connection. Keep Specto open while it downloads." = "Spampujcie videa z jaho staronki, kab hladzieć biez złučeńnia. Nie zakryvajcie Specto, pakul jano spampoŭvajecca.";
+"Waiting to download" = "Čakaje spampoŭki";
+"Live videos can't be downloaded." = "Pramyja tranślacyi nielha spampavać.";
+"This video is protected and can't be downloaded." = "Heta videa abaroniena, i jaho nielha spampavać.";
+"The download stopped. Check the connection and try again." = "Spampoŭka spyniłasia. Praviercie złučeńnie i pasprabujcie jašče raz.";
+"There isn't enough free storage for this video." = "Dla hetaha videa nie chapaje volnaha miesca.";
+"YouTube didn't say how large this video is." = "YouTube nie paviedamiŭ pamier hetaha videa.";
+"Download Quality" = "Jakaść spampovak";
+"A downloaded video plays without a connection. Specto has to stay open while a video downloads." = "Spampavanaje videa prajhrajecca biez złučeńnia. Specto pavinien zastavacca adkrytym, pakul videa spampoŭvajecca.";

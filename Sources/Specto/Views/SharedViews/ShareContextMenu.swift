@@ -109,57 +109,6 @@ enum ShareContextMenu {
             }
         }
     }
-
-    /// Creates a share menu item for a HomeSectionItem.
-    @ViewBuilder
-    static func menuItem(for item: HomeSectionItem) -> some View {
-        switch item {
-        case let .song(song):
-            Self.menuItem(for: song)
-        case let .album(album):
-            Self.menuItem(for: album)
-        case let .playlist(playlist):
-            Self.menuItem(for: playlist)
-        case let .artist(artist):
-            Self.menuItem(for: artist)
-        }
-    }
-
-    /// Creates a share menu item for a SearchResultItem.
-    @ViewBuilder
-    static func menuItem(for item: SearchResultItem) -> some View {
-        switch item {
-        case let .song(song), let .video(song):
-            Self.menuItem(for: song)
-        case let .album(album), let .audiobook(album):
-            Self.menuItem(for: album)
-        case let .playlist(playlist):
-            Self.menuItem(for: playlist)
-        case let .artist(artist), let .profile(artist):
-            Self.menuItem(for: artist)
-        case let .podcastShow(show):
-            Self.menuItem(for: show)
-        case let .podcastEpisode(episode):
-            Self.menuItem(for: episode.playbackSong)
-        }
-    }
-
-    /// Creates a share menu item for a FavoriteItem.
-    @ViewBuilder
-    static func menuItem(for item: FavoriteItem) -> some View {
-        switch item.itemType {
-        case let .song(song):
-            Self.menuItem(for: song)
-        case let .album(album):
-            Self.menuItem(for: album)
-        case let .playlist(playlist):
-            Self.menuItem(for: playlist)
-        case let .artist(artist):
-            Self.menuItem(for: artist)
-        case let .podcastShow(show):
-            Self.menuItem(for: show)
-        }
-    }
 }
 
 // MARK: - CopyLinkSharingPickerDelegate

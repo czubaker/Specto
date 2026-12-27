@@ -4,7 +4,7 @@ import SwiftUI
 
 /// What can be done with the video, as symbols without words on two pieces of glass that
 /// together are as wide as the page's cards: Like and Dislike on one, and on the other Share,
-/// Watch Later, Add to Playlist, Lyrics, and the music player's page. A symbol that is on is
+/// Download, Watch Later, Add to Playlist, Lyrics, and the music player's page. A symbol that is on is
 /// filled and takes the app's color. In a window with the Mac's player bar, a button the bar has
 /// is left to it (`PlayerBarPlace.shows`).
 ///
@@ -20,6 +20,9 @@ struct WatchActions: View {
     @State private var playerBarPlace = PlayerBarPlace.shared
     @State private var showsPlaylists = false
     @State private var showsLyrics = false
+    @State private var downloads = VideoDownloads.shared
+    @State private var asksAboutDownload = false
+    @State private var choosesDownloadQuality = false
 
     /// A symbol's share of the glass where the glass is no wider than its symbols need.
     fileprivate static let cell: CGFloat = 54
@@ -50,6 +53,9 @@ struct WatchActions: View {
         .sheet(isPresented: self.$showsPlaylists) {
             AddToPlaylistSheet(video: self.video)
                 .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: self.$choosesDownloadQuality) {
+            DownloadQualitySheet(video: self.video)
         }
         .sheet(isPresented: self.$showsLyrics) {
             LyricsSheet(video: self.video)
@@ -100,9 +106,14 @@ struct WatchActions: View {
         self.isCurrent && !self.video.isLive
     }
 
+    /// A live video has no end to download to.
+    private var showsDownload: Bool {
+        !self.video.isLive
+    }
+
     /// How many symbols the second piece of glass holds.
     private var otherCount: Int {
-        [self.showsShare, self.showsWatchLater, self.showsAddToPlaylist, self.hasLyrics, true]
+        [self.showsShare, self.showsDownload, self.showsWatchLater, self.showsAddToPlaylist, self.hasLyrics, true]
             .count(where: \.self)
     }
 
@@ -161,6 +172,9 @@ struct WatchActions: View {
                 }
                 .accessibilityLabel(String(localized: "Share"))
             }
+            if self.showsDownload {
+                self.downloadButton(fills: fills)
+            }
             if self.showsWatchLater {
                 let isSaved = self.player.isInWatchLater
                 Button {
@@ -201,6 +215,45 @@ struct WatchActions: View {
         }
         .frame(maxWidth: fills ? CGFloat(self.otherCount) * Self.widestCell : nil)
         .glassEffect(.regular, in: .capsule)
+    }
+
+    /// How much of this video has arrived, while it is the one being downloaded.
+    private func downloadProgress(_ status: DownloadedVideo.Status?) -> Double? {
+        guard status == .downloading, self.downloads.activeVideoId == self.video.videoId else { return nil }
+        return self.downloads.progress
+    }
+
+    /// Download: a tap asks in which quality. Once the video is listed, a tap asks what to do with it:
+    /// cancel it, try a failed one again, or remove the file.
+    private func downloadButton(fills: Bool) -> some View {
+        let status = self.downloads.status(of: self.video.videoId)
+        return Button {
+            if status == nil {
+                self.choosesDownloadQuality = true
+            } else {
+                self.asksAboutDownload = true
+            }
+        } label: {
+            WatchActionSymbol(systemImage: DownloadSymbol.name(for: status), isOn: status == .finished, fills: fills)
+                .overlay {
+                    // How far the download has come, drawn around the symbol.
+                    if let progress = self.downloadProgress(status) {
+                        Circle()
+                            .trim(from: 0, to: max(0.03, progress))
+                            .stroke(PackageResourceLookup.brandAccent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                            .frame(width: 31, height: 31)
+                            .animation(.linear(duration: 0.3), value: progress)
+                            .allowsHitTesting(false)
+                    }
+                }
+        }
+        .accessibilityLabel(String(localized: "Download"))
+        .accessibilityValue(self.downloadProgress(status).map { Text($0, format: .percent.precision(.fractionLength(0))) } ?? Text(verbatim: ""))
+        .accessibilityAddTraits(status == .finished ? .isSelected : [])
+        .confirmationDialog(String(localized: "Download"), isPresented: self.$asksAboutDownload) {
+            DownloadMenuItems(video: self.video) { self.choosesDownloadQuality = true }
+        }
     }
 }
 

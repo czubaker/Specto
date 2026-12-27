@@ -165,7 +165,7 @@ struct MusicQueueEntryIdentityTests {
             await playerService.enrichQueueMetadata()
         }
         await enrichmentStarted.wait()
-        playerService.reorderQueue(from: IndexSet(integer: 0), to: 2)
+        playerService.reorderQueue(entryID: targetID, before: nil)
         await releaseEnrichment.open()
         await enrichmentTask.value
 

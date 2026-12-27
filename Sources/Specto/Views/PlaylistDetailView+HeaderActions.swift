@@ -15,16 +15,12 @@ extension PlaylistDetailView {
 
     func headerButtons(_ detail: PlaylistDetail) -> some View {
         let fallbackAlbum = self.makeFallbackAlbum(from: detail)
-        let playableTracks = self.playableTracks(
-            detail.tracks,
-            fallbackArtist: detail.author?.name,
-            fallbackAlbum: fallbackAlbum
-        )
+        let hasPlayableTracks = detail.tracks.contains(where: \.isPlayable)
 
         return ViewThatFits(in: .horizontal) {
             self.headerActionButtons(
                 detail,
-                playableTracks: playableTracks,
+                hasPlayableTracks: hasPlayableTracks,
                 fallbackAlbum: fallbackAlbum,
                 showsTitles: true
             )
@@ -32,7 +28,7 @@ extension PlaylistDetailView {
 
             self.headerActionButtons(
                 detail,
-                playableTracks: playableTracks,
+                hasPlayableTracks: hasPlayableTracks,
                 fallbackAlbum: fallbackAlbum,
                 showsTitles: false
             )
@@ -41,14 +37,14 @@ extension PlaylistDetailView {
 
     private func headerActionButtons(
         _ detail: PlaylistDetail,
-        playableTracks: [Song],
+        hasPlayableTracks: Bool,
         fallbackAlbum: Album,
         showsTitles: Bool
     ) -> some View {
         HStack(spacing: 12) {
             self.playbackButtons(
                 detail,
-                playableTracks: playableTracks,
+                hasPlayableTracks: hasPlayableTracks,
                 fallbackAlbum: fallbackAlbum,
                 showsTitles: showsTitles
             )
@@ -61,7 +57,7 @@ extension PlaylistDetailView {
     @ViewBuilder
     private func playbackButtons(
         _ detail: PlaylistDetail,
-        playableTracks: [Song],
+        hasPlayableTracks: Bool,
         fallbackAlbum: Album,
         showsTitles: Bool
     ) -> some View {
@@ -75,11 +71,11 @@ extension PlaylistDetailView {
         }
         .compatGlassProminentButton()
         .controlSize(.large)
-        .disabled(playableTracks.isEmpty)
+        .disabled(!hasPlayableTracks)
 
         Button {
             SongActionsHelper.addSongsToQueueNext(
-                playableTracks,
+                detail.tracks.filter(\.isPlayable),
                 playerService: self.playerService,
                 fallbackArtist: detail.author?.name,
                 fallbackAlbum: fallbackAlbum
@@ -89,11 +85,11 @@ extension PlaylistDetailView {
         }
         .compatGlassButton()
         .controlSize(.large)
-        .disabled(playableTracks.isEmpty)
+        .disabled(!hasPlayableTracks)
 
         Button {
             SongActionsHelper.addSongsToQueueLast(
-                playableTracks,
+                detail.tracks.filter(\.isPlayable),
                 playerService: self.playerService,
                 fallbackArtist: detail.author?.name,
                 fallbackAlbum: fallbackAlbum
@@ -103,7 +99,7 @@ extension PlaylistDetailView {
         }
         .compatGlassButton()
         .controlSize(.large)
-        .disabled(playableTracks.isEmpty)
+        .disabled(!hasPlayableTracks)
     }
 
     @ViewBuilder
@@ -162,11 +158,7 @@ extension PlaylistDetailView {
                     libraryViewModel: self.libraryViewModel,
                     playerService: self.playerService
                 ) {
-                    if let onPlaylistDeleted = self.onPlaylistDeleted {
-                        onPlaylistDeleted()
-                    } else {
-                        self.dismiss()
-                    }
+                    self.dismiss()
                 }
             } label: {
                 self.headerActionLabel(

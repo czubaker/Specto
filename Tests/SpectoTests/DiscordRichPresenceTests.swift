@@ -244,6 +244,22 @@ struct DiscordRichPresenceTests {
         #expect(before != after)
     }
 
+    @Test("A start that moves by a second is no new presence, a seek or another track is")
+    func smallStartChangesAreIgnored() {
+        let base = Date(timeIntervalSince1970: 1_000_000)
+        let sent = Self.snapshot(startedAt: base)
+        let jittered = Self.snapshot(startedAt: base.addingTimeInterval(1))
+        let sought = Self.snapshot(startedAt: base.addingTimeInterval(-2))
+        let nextTrack = Self.snapshot(title: "Another Song", startedAt: base.addingTimeInterval(1))
+        let paused = Self.snapshot(isPlaying: false, startedAt: nil)
+
+        #expect(DiscordRichPresenceService.keepingStart(of: sent, in: jittered) == sent)
+        #expect(DiscordRichPresenceService.keepingStart(of: sent, in: sought) == sought)
+        #expect(DiscordRichPresenceService.keepingStart(of: sent, in: nextTrack) == nextTrack)
+        #expect(DiscordRichPresenceService.keepingStart(of: sent, in: paused) == paused)
+        #expect(DiscordRichPresenceService.keepingStart(of: nil, in: jittered) == jittered)
+    }
+
     @Test("A paused or nonsensical elapsed time yields no start instant")
     func noStartInstantWhenPaused() {
         #expect(DiscordRichPresenceService.startInstant(elapsed: 10, isPlaying: false) == nil)

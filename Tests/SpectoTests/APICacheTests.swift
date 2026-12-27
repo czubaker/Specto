@@ -336,12 +336,4 @@ struct APICacheTests {
         )
         #expect(expiredEntry.isExpired == true)
     }
-
-    @Test("Cache shared instance is singleton")
-    func cacheSharedInstance() {
-        #expect(APICache.shared != nil)
-        let instance1 = APICache.shared
-        let instance2 = APICache.shared
-        #expect(instance1 === instance2)
-    }
 }

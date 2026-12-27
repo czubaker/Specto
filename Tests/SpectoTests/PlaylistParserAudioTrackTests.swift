@@ -18,7 +18,7 @@ struct PlaylistParserAudioTrackTests {
             .init(videoId: "POe9SOEKotk", title: "Shut Down", creditsBrowseId: "MPTC950BdJKBhGo"),
         ])
 
-        let detail = PlaylistParser.parsePlaylistDetail(data, playlistId: "MPREb_J7wVS5GlYZK")
+        let detail = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: "MPREb_J7wVS5GlYZK").detail
 
         #expect(detail.tracks.map(\.videoId) == ["gQlMMD8auMs", "POe9SOEKotk"])
         #expect(detail.tracks.map(\.audioTrackVideoId) == ["qCDPprTDkJE", "950BdJKBhGo"])
@@ -36,7 +36,7 @@ struct PlaylistParserAudioTrackTests {
             ),
         ])
 
-        let detail = PlaylistParser.parsePlaylistDetail(data, playlistId: "MPREb_Wbh7z3ktrMG")
+        let detail = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: "MPREb_Wbh7z3ktrMG").detail
 
         #expect(detail.tracks.first?.audioTrackVideoId == nil)
         #expect(detail.tracks.first?.musicVideoType == .atv)
@@ -48,7 +48,7 @@ struct PlaylistParserAudioTrackTests {
             .init(videoId: "gQlMMD8auMs", title: "Pink Venom", creditsBrowseId: nil),
         ])
 
-        let detail = PlaylistParser.parsePlaylistDetail(data, playlistId: "MPREb_J7wVS5GlYZK")
+        let detail = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: "MPREb_J7wVS5GlYZK").detail
 
         #expect(detail.tracks.count == 1)
         #expect(detail.tracks.first?.audioTrackVideoId == nil)
@@ -122,7 +122,7 @@ struct PlaylistParserAudioTrackTests {
         let data = self.makeAlbumData(rows: [
             .init(videoId: "gQlMMD8auMs", title: "Pink Venom", creditsBrowseId: "MPTCqCDPprTDkJE"),
         ])
-        let detail = PlaylistParser.parsePlaylistDetail(data, playlistId: "MPREb_J7wVS5GlYZK")
+        let detail = PlaylistParser.parsePlaylistWithContinuation(data, playlistId: "MPREb_J7wVS5GlYZK").detail
         let album = Album(
             id: "MPREb_J7wVS5GlYZK",
             title: "BORN PINK",

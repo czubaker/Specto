@@ -307,7 +307,7 @@ struct LibraryView: View {
         } label: {
             VStack(alignment: .leading, spacing: 8) {
                 // Thumbnail
-                CachedAsyncImage(url: playlist.thumbnailURL?.highQualityThumbnailURL) { image in
+                CachedAsyncImage(url: playlist.thumbnailURL?.highQualityThumbnailURL, targetSize: CGSize(width: self.libraryItemSize, height: self.libraryItemSize)) { image in
                     image
                         .resizable()
                         .scaledToFill()
@@ -373,10 +373,10 @@ struct LibraryView: View {
             .joined(separator: " • ")
 
         return Button {
-            self.navigationPath.append(self.playlist(from: album))
+            self.navigationPath.append(album.detailPlaylist())
         } label: {
             VStack(alignment: .leading, spacing: 8) {
-                CachedAsyncImage(url: album.thumbnailURL?.highQualityThumbnailURL) { image in
+                CachedAsyncImage(url: album.thumbnailURL?.highQualityThumbnailURL, targetSize: CGSize(width: self.libraryItemSize, height: self.libraryItemSize)) { image in
                     image
                         .resizable()
                         .scaledToFill()
@@ -418,26 +418,12 @@ struct LibraryView: View {
         }
     }
 
-    private func playlist(from album: Album) -> Playlist {
-        Playlist(
-            id: album.id,
-            title: album.title,
-            description: nil,
-            thumbnailURL: album.thumbnailURL,
-            trackCount: album.trackCount,
-            author: album.artistsDisplay.isEmpty
-                ? nil
-                : Artist.inline(name: album.artistsDisplay, namespace: "album-artist"),
-            libraryTargetId: album.libraryTargetId
-        )
-    }
-
     private func uploadedSongsCard(_ playlist: Playlist) -> some View {
         Button {
             self.navigationPath.append(playlist)
         } label: {
             VStack(alignment: .leading, spacing: 8) {
-                CachedAsyncImage(url: playlist.thumbnailURL?.highQualityThumbnailURL) { image in
+                CachedAsyncImage(url: playlist.thumbnailURL?.highQualityThumbnailURL, targetSize: CGSize(width: self.libraryItemSize, height: self.libraryItemSize)) { image in
                     image
                         .resizable()
                         .scaledToFill()
@@ -484,7 +470,7 @@ struct LibraryView: View {
         } label: {
             VStack(alignment: .leading, spacing: 8) {
                 // Thumbnail
-                CachedAsyncImage(url: show.thumbnailURL) { image in
+                CachedAsyncImage(url: show.thumbnailURL, targetSize: CGSize(width: self.libraryItemSize, height: self.libraryItemSize)) { image in
                     image
                         .resizable()
                         .scaledToFill()
@@ -531,7 +517,7 @@ struct LibraryView: View {
             self.navigationPath.append(artist)
         } label: {
             VStack(alignment: .leading, spacing: 8) {
-                CachedAsyncImage(url: artist.thumbnailURL?.highQualityThumbnailURL) { image in
+                CachedAsyncImage(url: artist.thumbnailURL?.highQualityThumbnailURL, targetSize: CGSize(width: self.libraryItemSize, height: self.libraryItemSize)) { image in
                     image
                         .resizable()
                         .scaledToFill()

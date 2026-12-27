@@ -39,7 +39,7 @@ enum YouTubeAskJSONDuplicateKeyValidator {
             case 0x5B:
                 try self.parseArray(depth: depth)
             case 0x22:
-                _ = try self.parseString()
+                try self.skipString()
             case 0x74:
                 try self.consumeLiteral("true")
             case 0x66:
@@ -70,7 +70,7 @@ enum YouTubeAskJSONDuplicateKeyValidator {
                 guard self.index < self.bytes.count, self.bytes[self.index] == 0x22 else {
                     throw YouTubeAskCoreError.malformedWireResponse
                 }
-                let key = try self.parseString()
+                let key = try self.parseKey()
                 guard keys.insert(key).inserted else {
                     throw YouTubeAskCoreError.duplicateJSONKey
                 }
@@ -118,26 +118,37 @@ enum YouTubeAskJSONDuplicateKeyValidator {
             }
         }
 
-        private mutating func parseString() throws -> String {
+        private mutating func parseKey() throws -> String {
             let start = self.index
+            let hasEscape = try self.skipString()
+            let literal = self.bytes[start ..< self.index]
+            // An escaped key is decoded, so "to\u006ben" still counts as a second "token".
+            let key = hasEscape
+                ? try JSONSerialization.jsonObject(with: Data(literal), options: [.fragmentsAllowed]) as? String
+                : String(validating: literal.dropFirst().dropLast(), as: UTF8.self)
+            guard let key else {
+                throw YouTubeAskCoreError.malformedWireResponse
+            }
+            return key
+        }
+
+        /// Moves past a string without decoding it: a response has tens of thousands of them.
+        /// - Returns: Whether the string holds an escape.
+        @discardableResult
+        private mutating func skipString() throws -> Bool {
             self.index += 1
+            var hasEscape = false
 
             while self.index < self.bytes.count {
                 let byte = self.bytes[self.index]
                 if byte == 0x22 {
                     self.index += 1
-                    let data = Data(self.bytes[start ..< self.index])
-                    guard let decoded = try JSONSerialization.jsonObject(
-                        with: data,
-                        options: [.fragmentsAllowed]
-                    ) as? String else {
-                        throw YouTubeAskCoreError.malformedWireResponse
-                    }
-                    return decoded
+                    return hasEscape
                 }
                 if byte == 0x5C {
+                    hasEscape = true
                     self.index += 1
-                    guard self.index < self.bytes.count else {
+                    guard self.index < self.bytes.count, Self.isEscapeCharacter(self.bytes[self.index]) else {
                         throw YouTubeAskCoreError.malformedWireResponse
                     }
                     if self.bytes[self.index] == 0x75 {
@@ -239,6 +250,14 @@ enum YouTubeAskJSONDuplicateKeyValidator {
             }
             self.index += 1
             return true
+        }
+
+        /// `"`, `\`, `/`, `b`, `f`, `n`, `r`, `t` or `u`.
+        private static func isEscapeCharacter(_ byte: UInt8) -> Bool {
+            switch byte {
+            case 0x22, 0x5C, 0x2F, 0x62, 0x66, 0x6E, 0x72, 0x74, 0x75: true
+            default: false
+            }
         }
 
         private static func isHexDigit(_ byte: UInt8) -> Bool {

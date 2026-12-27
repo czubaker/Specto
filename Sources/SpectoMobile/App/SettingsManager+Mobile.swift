@@ -95,15 +95,6 @@ extension SettingsManager {
         set { MobileSettings.shared.homeCategoriesAsButtons = newValue }
     }
 
-    static var defaultHomePartNames: [String] {
-        MobileSettings.defaultHomePartNames
-    }
-
-    /// What SponsorBlock skips until the viewer chooses.
-    static var defaultSponsorBlockCategories: Set<SponsorBlockSegment.Category> {
-        MobileSettings.defaultSponsorBlockCategories
-    }
-
     /// A switch as it was stored, and `fallback` for one that never was.
     ///
     /// Not by casting what is stored to `Bool`: a launch argument (`-settings.… NO`, for a run

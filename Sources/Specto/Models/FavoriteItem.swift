@@ -25,13 +25,6 @@ struct FavoriteItem: Identifiable, Codable {
         self.itemType = itemType
     }
 
-    /// Creates a FavoriteItem with explicit ID and timestamp (for testing/restoration).
-    init(id: UUID, pinnedAt: Date, itemType: ItemType) {
-        self.id = id
-        self.pinnedAt = pinnedAt
-        self.itemType = itemType
-    }
-
     // MARK: - Convenience Initializers
 
     /// Creates a FavoriteItem from a Song.
@@ -160,26 +153,5 @@ extension FavoriteItem: Hashable {
 extension FavoriteItem: Transferable {
     static var transferRepresentation: some TransferRepresentation {
         CodableRepresentation(for: FavoriteItem.self, contentType: .data)
-    }
-}
-
-// MARK: - HomeSectionItem Conversion
-
-extension FavoriteItem {
-    /// Converts the FavoriteItem to a HomeSectionItem for display.
-    /// Returns nil for podcast shows since HomeSectionItem doesn't support podcasts.
-    var asHomeSectionItem: HomeSectionItem? {
-        switch self.itemType {
-        case let .song(song):
-            .song(song)
-        case let .album(album):
-            .album(album)
-        case let .playlist(playlist):
-            .playlist(playlist)
-        case let .artist(artist):
-            .artist(artist)
-        case .podcastShow:
-            nil
-        }
     }
 }

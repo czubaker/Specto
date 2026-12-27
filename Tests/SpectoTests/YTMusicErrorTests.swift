@@ -44,12 +44,6 @@ struct YTMusicErrorTests {
         #expect(error.errorDescription == "API error: Something went wrong")
     }
 
-    @Test("playbackError includes message")
-    func playbackErrorDescription() {
-        let error = YTMusicError.playbackError(message: "Content not available")
-        #expect(error.errorDescription == "Playback error: Content not available")
-    }
-
     @Test("unknown error uses message as description")
     func unknownErrorDescription() {
         let error = YTMusicError.unknown(message: "An unexpected error occurred")
@@ -88,12 +82,6 @@ struct YTMusicErrorTests {
         #expect(error.recoverySuggestion == "Try again. If the problem persists, the service may be temporarily unavailable.")
     }
 
-    @Test("playbackError suggests different track")
-    func playbackErrorRecoverySuggestion() {
-        let error = YTMusicError.playbackError(message: "Error")
-        #expect(error.recoverySuggestion == "Try playing a different track.")
-    }
-
     @Test("unknown suggests trying later")
     func unknownErrorRecoverySuggestion() {
         let error = YTMusicError.unknown(message: "Error")
@@ -127,11 +115,6 @@ struct YTMusicErrorTests {
     @Test("apiError does not require reauth")
     func apiErrorDoesNotRequireReauth() {
         #expect(!YTMusicError.apiError(message: "Error", code: 500).requiresReauth)
-    }
-
-    @Test("playbackError does not require reauth")
-    func playbackErrorDoesNotRequireReauth() {
-        #expect(!YTMusicError.playbackError(message: "Error").requiresReauth)
     }
 
     @Test("unknown does not require reauth")

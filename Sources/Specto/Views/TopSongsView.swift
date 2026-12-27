@@ -155,8 +155,6 @@ struct TopSongsView: View {
         )
     }
     let destination = TopSongsDestination(
-        artistId: "artist1",
-        artistName: "Test Artist",
         songs: songs,
         songsBrowseId: nil,
         songsParams: nil

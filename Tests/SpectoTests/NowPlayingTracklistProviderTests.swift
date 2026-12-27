@@ -141,7 +141,6 @@ struct NowPlayingTracklistProviderTests {
         await self.waitUntil(timeout: .milliseconds(100)) { mockYouTube.getWatchNextCallCount > 1 }
 
         #expect(mockYouTube.getWatchNextCallCount == 1)
-        #expect(!provider.isParsing)
         #expect(provider.tracklist == nil)
     }
 
@@ -241,8 +240,8 @@ struct NowPlayingTracklistProviderTests {
         let tracklist = try #require(provider.tracklist)
         #expect(tracklist.isMix)
         #expect(tracklist.entries.count == 3)
-        #expect(provider.currentEntry(at: 0)?.title == "Track 0")
-        #expect(provider.currentEntry(at: 650)?.title == "Track 1")
+        #expect(tracklist.entry(at: 0)?.title == "Track 0")
+        #expect(tracklist.entry(at: 650)?.title == "Track 1")
     }
 
     @Test("Switching to a non-mix track clears the previous tracklist")

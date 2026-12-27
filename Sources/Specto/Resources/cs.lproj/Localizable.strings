@@ -9,7 +9,6 @@
 "A soft color glow drawn from the video plays behind the player. Applies to YouTube videos, not Music." = "Za přehrávačem září jemná barevná záře převzatá z videa. Platí pro videa na YouTube, ne pro Music.";
 "About" = "O aplikaci";
 "About Extensions" = "O rozšířeních";
-"Access your playlists and liked songs" = "Přístup k vašim playlistům a oblíbeným skladbám";
 "Account" = "Účet";
 "Acoustic" = "Akustická";
 "Active" = "Aktivní";
@@ -20,7 +19,6 @@
 "Add to Library" = "Přidat do knihovny";
 "Add to Playlist" = "Přidat do playlistu";
 "Add to Queue" = "Přidat do fronty";
-"Add to Sidebar" = "Přidat do bočního panelu";
 "Add to Watch Later" = "Přidat do Přehrát později";
 "Added to Library" = "Přidáno do knihovny";
 "Adds a third 'smart' state to the shuffle button that interleaves recommended tracks into your queue" = "Přidá tlačítku náhodného přehrávání třetí, „chytrý“ stav, který do fronty vkládá doporučené skladby";
@@ -31,9 +29,7 @@
 "Albums" = "Alba";
 "All" = "Vše";
 "All Episodes" = "Všechny epizody";
-"Ambient" = "Ambient";
 "Ambient Backdrop" = "Ambientní pozadí";
-"Ambient backdrop style (developer)" = "Styl ambientního pozadí (pro vývojáře)";
 "Ambient Color Backdrop" = "Barevné ambientní pozadí";
 "An unknown error occurred" = "Došlo k neznámé chybě";
 "Analyzing playlist..." = "Analýza playlistu...";
@@ -44,11 +40,9 @@
 "Apple Intelligence is downloading. This may take a few minutes." = "Apple Intelligence se stahuje. Může to trvat několik minut.";
 "Apple Intelligence is not available" = "Apple Intelligence není k dispozici";
 "Apple Intelligence is ready to use" = "Apple Intelligence je připravena k použití";
-"Apply Changes" = "Použít změny";
 "Artist" = "Interpret";
 "Artist not found" = "Interpret nenalezen";
 "Artists" = "Interpreti";
-"Ask AI (⌘K)" = "Zeptat se AI (⌘K)";
 "Ask anything about music..." = "Zeptejte se na cokoli o hudbě...";
 "Audio" = "Zvuk";
 "Audio engine failed to start: %@" = "Zvukový modul se nepodařilo spustit: %@";
@@ -71,25 +65,21 @@
 "Chapter" = "Kapitola";
 "Chapters" = "Kapitoly";
 "Charts" = "Žebříčky";
-"Check for Updates" = "Vyhledat aktualizace";
 "Check for Updates..." = "Vyhledat aktualizace...";
 "Check Now" = "Zkontrolovat teď";
 "Choose the preferred audio quality for YouTube Music playback" = "Zvolte preferovanou kvalitu zvuku pro přehrávání na YouTube Music";
 "Choose which buttons appear in the Now Playing widget in Control Center" = "Zvolte, která tlačítka se zobrazí ve widgetu Právě hraje v Ovládacím centru";
 "Classical" = "Klasická";
 "Clear" = "Vymazat";
-"Clear AI Context" = "Vymazat kontext AI";
 "Clear Cache" = "Vymazat mezipaměť";
 "Clear input" = "Vymazat vstup";
 "Clear Queue" = "Vymazat frontu";
 "Clear search" = "Vymazat hledání";
 "Clear the entire queue and stop playback." = "Vymaže celou frontu a zastaví přehrávání.";
 "Clearing..." = "Mazání...";
-"Clears the AI session state. Use this if responses seem off or stuck." = "Vymaže stav relace AI. Použijte, pokud se odpovědi zdají chybné nebo se zasekly.";
 "Close" = "Zavřít";
 "Close side panel" = "Zavřít boční panel";
 "Closed captions" = "Titulky";
-"Collection" = "Kolekce";
 "Command Bar" = "Panel příkazů";
 "Comments" = "Komentáře";
 "Community playlists" = "Playlisty komunity";
@@ -103,15 +93,9 @@
 "Control playback with your keyboard" = "Ovládejte přehrávání klávesnicí";
 "Controls appear when you move the pointer over the video and fade out while it plays." = "Ovládací prvky se zobrazí, když přejedete ukazatelem přes video, a během přehrávání zmizí.";
 "Copy Link" = "Kopírovat odkaz";
-"Could not create AI session" = "Nepodařilo se vytvořit relaci AI";
 "Couldn't capture Specto's audio (status %d). Check Screen & System Audio Recording permission in System Settings." = "Zvuk Specta se nepodařilo zachytit (stav %d). Zkontrolujte oprávnění k nahrávání obrazovky a systémového zvuku v Nastavení systému.";
-"Couldn't configure the audio unit (%lld)." = "Zvukovou jednotku se nepodařilo nastavit (%lld).";
-"Couldn't create the audio unit." = "Zvukovou jednotku se nepodařilo vytvořit.";
 "Couldn't create the equalizer audio device. Restarting Specto usually fixes this." = "Zvukové zařízení ekvalizéru se nepodařilo vytvořit. Obvykle pomůže restart Specta.";
 "Couldn't install the audio I/O proc (%d)." = "Nepodařilo se nainstalovat zvukovou I/O proceduru (%d).";
-"Couldn't install the audio render callback (%lld)." = "Nepodařilo se nainstalovat callback pro vykreslování zvuku (%lld).";
-"Couldn't negotiate a compatible audio format with the output device." = "S výstupním zařízením se nepodařilo dohodnout kompatibilní zvukový formát.";
-"Couldn't route Specto's audio into the equalizer engine." = "Zvuk Specta se nepodařilo nasměrovat do ekvalizéru.";
 "Couldn't search for music" = "Hudbu se nepodařilo vyhledat";
 "Create or save playlists on YouTube Music to see them here." = "Vytvořte nebo uložte playlisty na YouTube Music a uvidíte je tady.";
 "Custom" = "Vlastní";
@@ -128,10 +112,6 @@
 "Disliked" = "Nelíbí se";
 "Dismiss" = "Zavřít";
 "Done" = "Hotovo";
-"Double-tap to retry" = "Klepněte dvakrát pro nový pokus";
-"Double-tap to retry loading accounts" = "Klepněte dvakrát pro nové načtení účtů";
-"Double-tap to switch accounts" = "Klepněte dvakrát pro přepnutí účtu";
-"Double-tap to switch to this account" = "Klepněte dvakrát pro přepnutí na tento účet";
 "Downloading" = "Stahování";
 "Drag to reorder" = "Přetažením změníte pořadí";
 "E" = "E";
@@ -156,7 +136,6 @@
 "Explore" = "Prozkoumat";
 "Extensions" = "Rozšíření";
 "Extensions are loaded at launch via the native WebKit extension API. Changes take effect after restarting Specto." = "Rozšíření se načítají při spuštění přes nativní API rozšíření WebKitu. Změny se projeví po restartu Specta.";
-"Failed to load" = "Načtení se nezdařilo";
 "Failed to load accounts" = "Účty se nepodařilo načíst";
 "Failed to load accounts. Please try again." = "Účty se nepodařilo načíst. Zkuste to znovu.";
 "Failed to switch account. Please try again." = "Účet se nepodařilo přepnout. Zkuste to znovu.";
@@ -197,13 +176,11 @@
 "I couldn't understand that request" = "Tomuto požadavku jsem nerozuměl";
 "Image Cache" = "Mezipaměť obrázků";
 "In Library" = "V knihovně";
-"In Sidebar" = "V bočním panelu";
 "Insert a suggestion every" = "Vložit návrh každých";
 "Installed Extensions" = "Nainstalovaná rozšíření";
 "Intelligence" = "Inteligence";
 "Jazz" = "Jazz";
 "Jump to chapter: %@" = "Přejít na kapitolu: %@";
-"Specto can't access its own audio output. Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Specto nemá přístup ke svému zvukovému výstupu. Otevřete Nastavení systému → Soukromí a zabezpečení → Nahrávání obrazovky a systémového zvuku, povolte Specto a pak ekvalizér znovu zapněte.";
 "Specto creates fresh AI sessions per request. Refresh the status if Apple Intelligence finishes downloading or becomes available while the app is open." = "Specto pro každý požadavek vytváří novou relaci AI. Pokud Apple Intelligence dokončí stahování nebo začne být dostupná, zatímco je aplikace otevřená, obnovte stav.";
 "Specto works without login for public browsing, search, and playback. Sign in to access personal music collections." = "Specto funguje bez přihlášení pro veřejné procházení, vyhledávání a přehrávání. Přihlaste se a získejte přístup ke svým osobním hudebním sbírkám.";
 "Specto works without login for public YouTube search, discovery, and playback. Sign in to access personal video collections." = "Specto funguje bez přihlášení pro veřejné vyhledávání, objevování a přehrávání na YouTube. Přihlaste se a získejte přístup ke svým osobním sbírkám videí.";
@@ -243,7 +220,6 @@
 "Loading charts..." = "Načítání žebříčků...";
 "Loading discography..." = "Načítání diskografie...";
 "Loading explore content..." = "Načítání obsahu k objevování...";
-"Loading liked songs..." = "Načítání oblíbených skladeb...";
 "Loading lyrics..." = "Načítání textu...";
 "Loading moods & genres..." = "Načítání nálad a žánrů...";
 "Loading more..." = "Načítání dalších...";
@@ -285,7 +261,6 @@
 "No Content Available" = "Žádný obsah k dispozici";
 "No Extensions Added" = "Nejsou přidána žádná rozšíření";
 "No history" = "Žádná historie";
-"No liked songs yet" = "Zatím žádné oblíbené skladby";
 "No Lyrics Available" = "Text není k dispozici";
 "No Moods & Genres Available" = "Nálady a žánry nejsou k dispozici";
 "No Playlists" = "Žádné playlisty";
@@ -320,7 +295,6 @@
 "On" = "Zap.";
 "One" = "Jednu";
 "Only WebKit-compatible extensions (with a valid **manifest.json**) are supported." = "Podporována jsou jen rozšíření kompatibilní s WebKitem (s platným souborem **manifest.json**).";
-"Open Command Bar (⌘K)" = "Otevřít panel příkazů (⌘K)";
 "Open queue in side panel" = "Otevřít frontu v bočním panelu";
 "Open Settings" = "Otevřít nastavení";
 "Open System Settings → Privacy & Security → Screen & System Audio Recording and enable Specto, then toggle the equalizer on again." = "Otevřete Nastavení systému → Soukromí a zabezpečení → Nahrávání obrazovky a systémového zvuku, povolte Specto a pak ekvalizér znovu zapněte.";
@@ -331,10 +305,8 @@
 "Permission needed" = "Je potřeba oprávnění";
 "Piano" = "Klavír";
 "Picture in Picture" = "Obraz v obraze";
-"Place the playback controls on the video instead of in the bar at the bottom of the window" = "Umístit ovládací prvky přehrávání na video místo do panelu v dolní části okna";
 "Play" = "Přehrát";
 "Play a song to view its lyrics here." = "Pusťte si skladbu a uvidíte tady její text.";
-"Play All" = "Přehrát vše";
 "Play Latest" = "Přehrát nejnovější";
 "Play Next" = "Přehrát jako další";
 "Play songs from a playlist or album to build your queue." = "Přehrávejte skladby z playlistu nebo alba a vytvořte si frontu.";
@@ -343,7 +315,6 @@
 "Playback Audio Quality" = "Kvalita zvuku při přehrávání";
 "Playback position" = "Pozice přehrávání";
 "Played" = "Přehráno";
-"Player Controls" = "Ovládání přehrávače";
 "Playing" = "Hraje";
 "Playlist" = "Playlist";
 "Playlist not found" = "Playlist nenalezen";
@@ -366,7 +337,6 @@
 "Profiles" = "Profily";
 "Taps the Force Touch trackpad when a slider you drag reaches its end, or a swipe back goes far enough. Clicks get no extra tap." = "Ťukne do trackpadu Force Touch, když posuvník, který táhnete, dojede na konec, nebo když gesto zpět dojde dost daleko. Kliknutí žádné ťuknutí navíc nepřidají.";
 "Queue" = "Fronta";
-"Quick Access" = "Rychlý přístup";
 "R&B" = "R&B";
 "Redo" = "Znovu";
 "Redo the last undone queue change." = "Znovu provede poslední vrácenou změnu fronty.";
@@ -385,7 +355,6 @@
 "Remove from Library" = "Odebrat z knihovny";
 "Remove from Playlist" = "Odebrat z playlistu";
 "Remove from Queue" = "Odebrat z fronty";
-"Remove from Sidebar" = "Odebrat z bočního panelu";
 "Remove Like" = "Zrušit „Líbí se mi“";
 "Repeat" = "Opakovat";
 "Repeat All" = "Opakovat vše";
@@ -398,7 +367,6 @@
 "Return to Specto" = "Vrátit se do Specta";
 "Rock" = "Rock";
 "Romanize Lyrics" = "Přepisovat texty do latinky";
-"Save playlists and subscribe to podcasts on YouTube Music to see them here." = "Ukládejte playlisty a odebírejte podcasty na YouTube Music a uvidíte je tady.";
 "Save playlists, follow artists, and subscribe to podcasts on YouTube Music to see them here." = "Ukládejte playlisty, sledujte interprety a odebírejte podcasty na YouTube Music a uvidíte je tady.";
 "Save albums on YouTube Music to see them here." = "Ukládejte alba na YouTube Music a uvidíte je tady.";
 "Save shuffle and repeat settings across app restarts" = "Zachovat nastavení náhodného přehrávání a opakování i po restartu aplikace";
@@ -415,8 +383,6 @@
 "Search YouTube" = "Hledat na YouTube";
 "Searching..." = "Hledání...";
 "See all" = "Zobrazit vše";
-"Select an item from the sidebar" = "Vyberte položku v bočním panelu";
-"Selected" = "Vybráno";
 "Share" = "Sdílet";
 "Shorts" = "Shorts";
 "Shorts from your feed appear here." = "Tady se zobrazí Shorts z vašich doporučení.";
@@ -455,7 +421,6 @@
 "Song" = "Skladba";
 "Songs" = "Skladby";
 "songs" = "skladeb";
-"Songs you like will appear here" = "Skladby, které se vám líbí, se zobrazí tady";
 "Songs you play next will appear here." = "Tady se zobrazí skladby, které budou hrát jako další.";
 "Spoken Word" = "Mluvené slovo";
 "Sports" = "Sport";
@@ -463,7 +428,6 @@
 "Storage" = "Úložiště";
 "Style" = "Styl";
 "Subscribe" = "Odebírat";
-"Subscribe %@" = "Odebírat %@";
 "Subscribe to podcasts on YouTube Music to see them here." = "Odebírejte podcasty na YouTube Music a uvidíte je tady.";
 "Subscribed" = "Odebíráno";
 "Subscription Error" = "Chyba odběru";
@@ -472,12 +436,10 @@
 "Suggested Removals" = "Navržená odebrání";
 "Suggestions per insertion" = "Návrhů na jedno vložení";
 "Switch Account" = "Přepnout účet";
-"Switch back to your account" = "Přepnout zpět na svůj účet";
 "Switch to Mini Player" = "Přepnout na miniaturní přehrávač";
 "Switch to YouTube" = "Přepnout na YouTube";
 "Switch to YouTube Music" = "Přepnout na YouTube Music";
 "System Default" = "Podle systému";
-"Tap to retry" = "Klepněte pro nový pokus";
 "The command bar stays available even if Apple Intelligence is off, with AI enhancing only the richer interpretations and summaries." = "Panel příkazů zůstává dostupný i s vypnutou Apple Intelligence; AI jen vylepšuje podrobnější interpretace a shrnutí.";
 "The equalizer activates as soon as you press play." = "Ekvalizér se zapne, jakmile stisknete Přehrát.";
 "The equalizer activates as soon as you start playback." = "Ekvalizér se zapne, jakmile spustíte přehrávání.";
@@ -541,15 +503,11 @@
 "What would you like to do?" = "Co chcete udělat?";
 "What's New in Specto" = "Co je nového ve Spectu";
 "When enabled, Specto can add richer queue analysis, AI-powered playlist refinement, and lyrics explanations." = "Po zapnutí může Specto podrobněji analyzovat frontu, vylepšovat playlisty pomocí AI a vysvětlovat texty skladeb.";
-"When enabled, you can use natural language commands, AI-powered playlist refinement, and lyrics explanations." = "Po zapnutí můžete používat příkazy v přirozeném jazyce, vylepšování playlistů pomocí AI a vysvětlení textů.";
-"Your Library" = "Vaše knihovna";
 "Your library is empty" = "Vaše knihovna je prázdná";
 "YouTube" = "YouTube";
 "YouTube video" = "Video na YouTube";
 
 // YouTube Ask Gemini
-"Ask Gemini" = "Zeptat se Gemini";
-"Ask about this video..." = "Zeptejte se na toto video...";
 "Ask anything about this video..." = "Zeptejte se na cokoli o tomto videu...";
 "Try asking:" = "Zkuste se zeptat:";
 "Responses are generated by YouTube and may be inaccurate." = "Odpovědi vytváří YouTube a mohou být nepřesné.";
@@ -709,9 +667,6 @@
 "Post reply" = "Zveřejnit odpověď";
 "You" = "Vy";
 
-// YouTube page refresh
-"Refresh Page (⇧⌘R)" = "Obnovit stránku (⇧⌘R)";
-
 // Player bar customization
 "Customize Player Bar…" = "Přizpůsobit panel přehrávače…";
 "Customize Player Bar" = "Přizpůsobit panel přehrávače";
@@ -746,7 +701,6 @@
 "Zoom In" = "Zvětšit";
 "Zoom Out" = "Zmenšit";
 "Actual Size" = "Skutečná velikost";
-"Zoom" = "Zvětšení";
 
 // Player bar blocks and watch page customization
 "Video Title" = "Název videa";
@@ -775,13 +729,6 @@
 "Hide What the Player Bar Shows" = "Skrýt to, co ukazuje panel přehrávače";
 "For example, the Subscribe button leaves the page once it's on the player bar." = "Například tlačítko Odebírat ze stránky zmizí, jakmile je na panelu přehrávače.";
 "On the player bar" = "Na panelu přehrávače";
-
-// Grid zoom
-"Zoom Videos (⌘+ / ⌘−)" = "Zvětšení videí (⌘+ / ⌘−)";
-
-// Sidebar playlists
-"Show Playlists" = "Zobrazit playlisty";
-"Hide Playlists" = "Skrýt playlisty";
 
 // Playlist membership and removal
 "Removed from %@" = "Odebráno z „%@“";
@@ -916,7 +863,6 @@
 "Couldn’t reach LRCLib." = "Nepodařilo se spojit s LRCLib.";
 "No lyrics found for “%@”." = "Text pro „%@“ nebyl nalezen.";
 "Search Again…" = "Hledat znovu…";
-"Find Automatically" = "Hledat automaticky";
 "Lyrics Options" = "Volby textu";
 "Artist and song" = "Interpret a skladba";
 "Look up lyrics on LRCLib for every video you open." = "Hledat text na LRCLib pro každé otevřené video.";
@@ -936,14 +882,6 @@
 "%lld queued" = "Ve frontě: %lld";
 "Queue: %lld queued" = "Fronta: %lld";
 
-// Toolbar and player bar customization
-"Customize Toolbar and Player Bar…" = "Přizpůsobit nástrojový panel a panel přehrávače…";
-"Customize Toolbar and Player Bar" = "Přizpůsobit nástrojový panel a panel přehrávače";
-"Drag items into the toolbar or the player bar, or drag them out to remove them." = "Přetáhněte položky na nástrojový panel nebo panel přehrávače, nebo je odtáhněte pryč a odstraňte.";
-"Toolbar and Player Bar" = "Nástrojový panel a panel přehrávače";
-"Toolbar" = "Nástrojový panel";
-"Remove from Toolbar" = "Odebrat z nástrojového panelu";
-
 // Settings organization
 "Integrations" = "Integrace";
 "Find Lyrics Automatically" = "Hledat texty automaticky";
@@ -954,12 +892,7 @@
 "Video Settings" = "Nastavení videa";
 "Library and Sharing" = "Knihovna a sdílení";
 "Panels and Windows" = "Panely a okna";
-"Toolbar Buttons" = "Tlačítka nástrojového panelu";
 "Spacing" = "Mezery";
-"On the bar’s sides or in the toolbar" = "Po stranách panelu přehrávače nebo na nástrojovém panelu";
-"Only in the toolbar" = "Jen na nástrojovém panelu";
-"Zoom Out (⌘−)" = "Zmenšit (⌘−)";
-"Zoom In (⌘+)" = "Zvětšit (⌘+)";
 "Share…" = "Sdílet…";
 "AirPlay…" = "AirPlay…";
 "Show Queue" = "Zobrazit frontu";
@@ -967,26 +900,9 @@
 "Show Lines Later" = "Zobrazovat řádky později";
 "Lyrics Timing (click to reset)" = "Časování textu (kliknutím obnovíte)";
 "%@%@ s" = "%1$@%2$@ s";
-"Main" = "Hlavní";
-"Customize Sidebar…" = "Přizpůsobit boční panel…";
-"Customize Sidebar" = "Přizpůsobit boční panel";
-"Drag items to change their order within each section." = "Přetažením měníte pořadí položek v rámci každé sekce.";
-"Sidebar" = "Boční panel";
-"In the sidebar itself, hold ⌘ and drag an item to move it." = "V samotném bočním panelu podržte ⌘ a přetáhněte položku, kterou chcete přesunout.";
-"Customize Toolbar…" = "Přizpůsobit nástrojový panel…";
-
-// Toolbar context menu
-"Icon and Text" = "Ikona a text";
-"Icon Only" = "Jen ikona";
 
 // Toolbar Back and Separator
 "Back" = "Zpět";
-"Separator" = "Oddělovač";
-
-// Watch page: hide what the toolbar shows
-"Hide What the Toolbar Shows" = "Skrýt to, co ukazuje nástrojový panel";
-"For example, the video's title leaves the page once its details are in the toolbar." = "Například název videa ze stránky zmizí, jakmile jsou jeho podrobnosti na nástrojovém panelu.";
-"In the toolbar" = "Na nástrojovém panelu";
 
 // Tabs instead of a sidebar (ADR-0052)
 "Tabs" = "Karty";
@@ -1246,3 +1162,19 @@
 "Enter Picture in Picture" = "Zapnout obraz v obraze";
 "Exit Picture in Picture" = "Vypnout obraz v obraze";
 "Playing in Picture in Picture" = "Přehrává se v obrazu v obraze";
+
+// Downloads on iPhone and iPad
+"Downloads" = "Stažené";
+"Download" = "Stáhnout";
+"Remove Download" = "Odstranit stažené video";
+"Cancel Download" = "Zrušit stahování";
+"No Downloads" = "Nic staženého";
+"Download a video from its page to watch it without a connection. Keep Specto open while it downloads." = "Stáhněte si video z jeho stránky a sledujte ho bez připojení. Během stahování nechte Specto otevřené.";
+"Waiting to download" = "Čeká na stažení";
+"Live videos can't be downloaded." = "Živá videa nelze stáhnout.";
+"This video is protected and can't be downloaded." = "Toto video je chráněné a nelze ho stáhnout.";
+"The download stopped. Check the connection and try again." = "Stahování se zastavilo. Zkontrolujte připojení a zkuste to znovu.";
+"There isn't enough free storage for this video." = "Na toto video není dost volného místa.";
+"YouTube didn't say how large this video is." = "YouTube velikost tohoto videa neuvedl.";
+"Download Quality" = "Kvalita stahování";
+"A downloaded video plays without a connection. Specto has to stay open while a video downloads." = "Stažené video se přehraje i bez připojení. Během stahování videa musí Specto zůstat otevřené.";

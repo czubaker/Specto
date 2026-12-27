@@ -199,6 +199,14 @@ final class YouTubeWatchViewModel {
         }
     }
 
+    /// Loads the comments alone, for a page that already has the video's watch data.
+    func loadComments(from data: WatchNextData) async {
+        self.data = data
+        self.commentsContinuation = data.commentsContinuation
+        self.loadingState = .loaded
+        await self.loadInitialCommentsIfNeeded()
+    }
+
     /// A scope publication can reset the shared client after a watch response
     /// parses but before its final identity fence. Retry that read-only `next`
     /// request once when the outer route task and load generation are still

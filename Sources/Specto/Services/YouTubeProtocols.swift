@@ -18,13 +18,8 @@ protocol YouTubeClientProtocol: Sendable {
 
     // MARK: Home feed
 
-    /// Fetches the recommended home feed (`FEwhat_to_watch`).
-    func getHomeFeed() async throws -> YouTubeFeed
-
     /// Fetches the home feed, its filter chips, and its titled shelves from a
-    /// single `FEwhat_to_watch` request, parsed off the main actor. Preferred
-    /// over calling `getHomeFeed`/`getHomeChips`/`getHomeShelves` separately:
-    /// the ~2 MB response is fetched and walked once instead of three times.
+    /// single `FEwhat_to_watch` request, parsed off the main actor.
     /// A forced refresh bypasses and replaces the scoped Home cache.
     func getHomeBundle(forceRefresh: Bool) async throws -> YouTubeHomeBundle
 
@@ -33,14 +28,6 @@ protocol YouTubeClientProtocol: Sendable {
 
     /// Whether more home feed pages are available.
     var hasMoreHomeFeed: Bool { get }
-
-    /// Fetches the personalized filter-chip topics from the home feed
-    /// (Gaming, Music, AI, …), each browsable into a topic-filtered rail.
-    func getHomeChips() async throws -> [YouTubeHomeChip]
-
-    /// Fetches the titled shelves the home response itself returns (e.g.
-    /// "Breaking news"), preserving each shelf's title and videos.
-    func getHomeShelves() async throws -> [YouTubeHomeSection]
 
     /// Browses a home filter chip's continuation token into a personalized,
     /// topic-filtered feed for a home rail.
@@ -52,9 +39,6 @@ protocol YouTubeClientProtocol: Sendable {
     /// Searches; `filterParams`, from a `YouTubeSearchFilterGroup` option,
     /// take the place of the result kind's params when set.
     func search(query: String, filter: YouTubeSearchFilter, filterParams: String?) async throws -> YouTubeSearchResponse
-
-    /// Fetches the next page of the current search, or `nil` when exhausted.
-    func getSearchContinuation() async throws -> YouTubeSearchResponse?
 
     /// Fetches the next page for an explicit search continuation token.
     func getSearchContinuation(continuation: String) async throws -> YouTubeSearchResponse?
@@ -129,9 +113,6 @@ protocol YouTubeClientProtocol: Sendable {
 
     /// Fetches Shorts for the dedicated Shorts surface.
     func getShorts() async throws -> [YouTubeVideo]
-
-    /// Fetches the next page of any public browse feed by continuation token.
-    func getFeedContinuation(continuation: String) async throws -> YouTubeFeed
 
     /// Fetches the next page of an account-scoped browse feed by continuation token.
     func getPrivateFeedContinuation(continuation: String) async throws -> YouTubeFeed

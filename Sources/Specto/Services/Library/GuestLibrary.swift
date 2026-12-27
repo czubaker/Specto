@@ -84,11 +84,6 @@ final class GuestLibrary {
         self.history.version = GuestLibrarySnapshot.currentVersion
     }
 
-    /// Whether a damaged file is protecting itself from being overwritten.
-    var isReadOnly: Bool {
-        self.store.isLibraryReadOnly || self.store.isHistoryReadOnly
-    }
-
     /// False while a damaged or newer `library.json` is protecting itself. A
     /// change then couldn't be saved, so the client refuses it instead of
     /// showing something that is gone at the next launch.
@@ -285,14 +280,6 @@ final class GuestLibrary {
         return updated && removed
     }
 
-    @discardableResult
-    func renamePlaylist(id: String, title: String, description: String?) -> Bool {
-        self.updatePlaylist(id: id) { playlist, _ in
-            playlist.title = title
-            playlist.description = description?.isEmpty == true ? nil : description
-        }
-    }
-
     private func updatePlaylist(id: String, _ change: (inout GuestPlaylist, Date) -> Void) -> Bool {
         self.loadIfNeeded()
         let id = GuestPlaylistID.normalized(id)
@@ -318,13 +305,6 @@ final class GuestLibrary {
     var savedAlbums: [Album] {
         self.loadIfNeeded()
         return self.snapshot.savedAlbums
-    }
-
-    func isSaved(playlistId: String) -> Bool {
-        self.loadIfNeeded()
-        let key = LibraryContentIdentity.playlistKey(for: playlistId)
-        return self.snapshot.savedPlaylists.contains { LibraryContentIdentity.playlistKey(for: $0.id) == key }
-            || self.snapshot.savedAlbums.contains { $0.id == playlistId || $0.libraryTargetId == playlistId }
     }
 
     func savePlaylist(_ playlist: Playlist) {

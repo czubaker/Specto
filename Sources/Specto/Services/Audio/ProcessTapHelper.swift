@@ -50,18 +50,12 @@ final class ProcessTapHelper {
     /// per instance so repeated start/stop cycles don't collide.
     private static let aggregateUIDPrefix = "com.czubaker.Specto.EQ.Aggregate."
 
-    /// Negotiated audio stream format of the tap output.
-    private(set) var tapStreamDescription: AudioStreamBasicDescription?
-
     /// ID of the private aggregate device that fronts the tap. Pass this
     /// to `AudioDeviceCreateIOProcID` to install a render callback.
     private(set) var aggregateDeviceID: AudioObjectID = .init(kAudioObjectUnknown)
 
     /// ID of the underlying tap object.
     private var tapID: AudioObjectID = .init(kAudioObjectUnknown)
-
-    /// UID of the aggregate device (kept for teardown).
-    private var aggregateUID: String?
 
     private static let logger = DiagnosticsLogger.equalizer
 
@@ -179,16 +173,12 @@ final class ProcessTapHelper {
         }
         self.tapID = newTapID
 
-        // Query negotiated stream format.
-        self.tapStreamDescription = Self.streamFormat(forTap: newTapID)
-
         // Build aggregate device wrapping the tap with drift compensation.
-        guard let aggregate = Self.makeAggregateDevice(wrapping: newTapID) else {
+        guard let aggregateDeviceID = Self.makeAggregateDevice(wrapping: newTapID) else {
             self.stop()
             return .failure(.aggregateDeviceCreation)
         }
-        self.aggregateDeviceID = aggregate.objectID
-        self.aggregateUID = aggregate.uid
+        self.aggregateDeviceID = aggregateDeviceID
         return .success(())
     }
 
@@ -202,8 +192,6 @@ final class ProcessTapHelper {
             AudioHardwareDestroyProcessTap(self.tapID)
             self.tapID = AudioObjectID(kAudioObjectUnknown)
         }
-        self.aggregateUID = nil
-        self.tapStreamDescription = nil
     }
 
     deinit {
@@ -464,19 +452,6 @@ final class ProcessTapHelper {
 
     // MARK: - Audio-object lookup
 
-    /// Reads the tap's negotiated stream format.
-    private static func streamFormat(forTap tapID: AudioObjectID) -> AudioStreamBasicDescription? {
-        var format = AudioStreamBasicDescription()
-        var size = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
-        var address = AudioObjectPropertyAddress(
-            mSelector: kAudioTapPropertyFormat,
-            mScope: kAudioObjectPropertyScopeGlobal,
-            mElement: kAudioObjectPropertyElementMain
-        )
-        let status = AudioObjectGetPropertyData(tapID, &address, 0, nil, &size, &format)
-        return status == noErr ? format : nil
-    }
-
     /// Destroys every aggregate device whose UID starts with
     /// ``aggregateUIDPrefix``. Called at startup so a prior crash's leaked
     /// devices don't accumulate in Audio MIDI Setup across launches.
@@ -520,7 +495,7 @@ final class ProcessTapHelper {
     /// cross-clock drift.
     private static func makeAggregateDevice(
         wrapping tapID: AudioObjectID
-    ) -> (objectID: AudioObjectID, uid: String)? {
+    ) -> AudioObjectID? {
         let uid = Self.aggregateUIDPrefix + UUID().uuidString
         let tapUID = Self.stringProperty(tapID, selector: kAudioTapPropertyUID) ?? ""
 
@@ -555,7 +530,7 @@ final class ProcessTapHelper {
             Self.logger.error("AudioHardwareCreateAggregateDevice failed: \(status)")
             return nil
         }
-        return (aggregateID, uid)
+        return aggregateID
     }
 
     /// Resolves the UID of the system's default output device so we can

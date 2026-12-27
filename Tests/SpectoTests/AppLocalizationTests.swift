@@ -133,35 +133,33 @@ struct AppLocalizationTests {
         #expect(artist == "فنان")
     }
 
-    @Test("Arabic bundle localizes formatted subscribe strings")
+    @Test("Arabic bundle localizes formatted strings")
     func arabicFormattedLocalizationWorks() {
-        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "ar")
-        let title = String(format: localizedText, locale: Locale(identifier: "ar"), "34.6M")
+        let localizedText = self.localizedValue(key: "Connected as %@", localeIdentifier: "ar")
+        let title = String(format: localizedText, locale: Locale(identifier: "ar"), "Ada")
 
-        #expect(title.hasPrefix("اشترك"))
-        #expect(title.contains("34.6M"))
+        #expect(title.hasPrefix("متصل كـ"))
+        #expect(title.contains("Ada"))
     }
 
-    @Test("Indonesian bundle localizes artist and subscribe strings")
+    @Test("Indonesian bundle localizes artist and formatted strings")
     func indonesianLocalizationWorks() {
         let artist = self.localizedValue(key: "Artist", localeIdentifier: "id")
-        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "id")
-        let title = String(format: localizedText, locale: Locale(identifier: "id"), "34.6M")
+        let localizedText = self.localizedValue(key: "Connected as %@", localeIdentifier: "id")
+        let title = String(format: localizedText, locale: Locale(identifier: "id"), "Ada")
 
         #expect(artist == "Artis")
-        #expect(title.hasPrefix("Berlangganan"))
-        #expect(title.contains("34.6M"))
+        #expect(title == "Terhubung sebagai Ada")
     }
 
-    @Test("Korean bundle localizes artist and subscribe strings")
+    @Test("Korean bundle localizes artist and formatted strings")
     func koreanLocalizationWorks() {
         let artist = self.localizedValue(key: "Artist", localeIdentifier: "ko")
-        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "ko")
-        let title = String(format: localizedText, locale: Locale(identifier: "ko"), "34.6M")
+        let localizedText = self.localizedValue(key: "Connected as %@", localeIdentifier: "ko")
+        let title = String(format: localizedText, locale: Locale(identifier: "ko"), "Ada")
 
         #expect(artist == "아티스트")
-        #expect(title.hasPrefix("구독"))
-        #expect(title.contains("34.6M"))
+        #expect(title == "Ada로 연결됨")
     }
 
     @Test("Turkish bundle localizes artist strings")
@@ -170,13 +168,12 @@ struct AppLocalizationTests {
         #expect(artist == "Sanatçı")
     }
 
-    @Test("Turkish bundle localizes formatted subscribe strings")
+    @Test("Turkish bundle localizes formatted strings")
     func turkishFormattedLocalizationWorks() {
-        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "tr")
-        let title = String(format: localizedText, locale: Locale(identifier: "tr"), "34.6M")
+        let localizedText = self.localizedValue(key: "Connected as %@", localeIdentifier: "tr")
+        let title = String(format: localizedText, locale: Locale(identifier: "tr"), "Ada")
 
-        #expect(title.hasPrefix("Abone Ol"))
-        #expect(title.contains("34.6M"))
+        #expect(title == "Ada olarak bağlı")
     }
 
     @Test("Indonesian source catalog maps navigation and sidebar strings correctly")
@@ -187,7 +184,7 @@ struct AppLocalizationTests {
             ("Explore", "Jelajah"),
             ("Library", "Pustaka"),
             ("Hide lyrics explanation", "Sembunyikan penjelasan lirik"),
-            ("Subscribe %@", "Berlangganan %@"),
+            ("Connected as %@", "Terhubung sebagai %@"),
         ]
 
         for (key, expectedValue) in expectedValues {
@@ -301,35 +298,33 @@ struct AppLocalizationTests {
         }
     }
 
-    @Test("German bundle localizes artist and subscribe strings")
+    @Test("German bundle localizes artist and formatted strings")
     func germanLocalizationWorks() {
         let artist = self.localizedValue(key: "Artist", localeIdentifier: "de")
-        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "de")
-        let title = String(format: localizedText, locale: Locale(identifier: "de"), "34.6M")
+        let localizedText = self.localizedValue(key: "Connected as %@", localeIdentifier: "de")
+        let title = String(format: localizedText, locale: Locale(identifier: "de"), "Ada")
 
         #expect(artist == "Interpret")
-        #expect(title.hasPrefix("Abonnieren"))
-        #expect(title.contains("34.6M"))
+        #expect(title == "Verbunden als Ada")
         #expect(self.localizedValue(key: "Move Up", localeIdentifier: "de") == "Nach oben")
-        #expect(self.localizedValue(key: "Add to Sidebar", localeIdentifier: "de") == "Zur Seitenleiste hinzufügen")
+        #expect(self.localizedValue(key: "Move Down", localeIdentifier: "de") == "Nach unten")
     }
 
-    @Test("Spanish bundle localizes artist and subscribe strings")
+    @Test("Spanish bundle localizes artist and formatted strings")
     func spanishLocalizationWorks() {
         let artist = self.localizedValue(key: "Artist", localeIdentifier: "es")
-        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "es")
-        let title = String(format: localizedText, locale: Locale(identifier: "es"), "34.6M")
+        let localizedText = self.localizedValue(key: "Connected as %@", localeIdentifier: "es")
+        let title = String(format: localizedText, locale: Locale(identifier: "es"), "Ada")
 
         #expect(artist == "Artista")
-        #expect(title.hasPrefix("Suscribirse"))
-        #expect(title.contains("34.6M"))
+        #expect(title == "Conectado como Ada")
     }
 
-    @Test("French bundle localizes artist and subscribe strings")
+    @Test("French bundle localizes artist and formatted strings")
     func frenchLocalizationWorks() throws {
         let frenchBundle = try #require(self.localizedBundle(for: "fr"))
-        let format = frenchBundle.localizedString(forKey: "Subscribe %@", value: nil, table: nil)
-        let title = String(format: format, locale: Locale(identifier: "fr"), "34.6M")
+        let format = frenchBundle.localizedString(forKey: "Connected as %@", value: nil, table: nil)
+        let title = String(format: format, locale: Locale(identifier: "fr"), "Ada")
         let romanizeLabel = frenchBundle.localizedString(forKey: "Romanize Lyrics", value: nil, table: nil)
         let romanizeHelp = frenchBundle.localizedString(
             forKey: "Show romanized text (romaji, pinyin, etc.) below non-Latin lyrics",
@@ -338,32 +333,29 @@ struct AppLocalizationTests {
         )
 
         #expect(frenchBundle.localizedString(forKey: "Artist", value: nil, table: nil) == "Artiste")
-        #expect(title.hasPrefix("S'abonner"))
-        #expect(title.contains("34.6M"))
+        #expect(title == "Connecté en tant que Ada")
         #expect(romanizeLabel == "Romaniser les paroles")
         #expect(romanizeHelp == "Afficher le texte romanisé (romaji, pinyin, etc.) sous les paroles non latines")
     }
 
-    @Test("Italian bundle localizes artist and subscribe strings")
+    @Test("Italian bundle localizes artist and formatted strings")
     func italianLocalizationWorks() {
         let artist = self.localizedValue(key: "Artist", localeIdentifier: "it")
-        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "it")
-        let title = String(format: localizedText, locale: Locale(identifier: "it"), "34.6M")
+        let localizedText = self.localizedValue(key: "Connected as %@", localeIdentifier: "it")
+        let title = String(format: localizedText, locale: Locale(identifier: "it"), "Ada")
 
         #expect(artist == "Artista")
-        #expect(title.hasPrefix("Iscriviti"))
-        #expect(title.contains("34.6M"))
+        #expect(title == "Connesso come Ada")
     }
 
-    @Test("Japanese bundle localizes artist and subscribe strings")
+    @Test("Japanese bundle localizes artist and formatted strings")
     func japaneseLocalizationWorks() {
         let artist = self.localizedValue(key: "Artist", localeIdentifier: "ja")
-        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "ja")
-        let title = String(format: localizedText, locale: Locale(identifier: "ja"), "34.6M")
+        let localizedText = self.localizedValue(key: "Connected as %@", localeIdentifier: "ja")
+        let title = String(format: localizedText, locale: Locale(identifier: "ja"), "Ada")
 
         #expect(artist == "アーティスト")
-        #expect(title.hasPrefix("登録"))
-        #expect(title.contains("34.6M"))
+        #expect(title == "Ada として接続")
         #expect(self.localizedValue(key: "Home", localeIdentifier: "ja") == "ホーム")
         #expect(self.localizedValue(key: "Library", localeIdentifier: "ja") == "ライブラリ")
         #expect(self.localizedValue(key: "Liked Music", localeIdentifier: "ja") == "高く評価した曲")
@@ -385,7 +377,7 @@ struct AppLocalizationTests {
             ("Sign Out", "サインアウト"),
             ("Lyrics", "歌詞"),
             ("Hide lyrics explanation", "歌詞の説明を非表示"),
-            ("Subscribe %@", "登録 %@"),
+            ("Connected as %@", "%@ として接続"),
         ]
 
         for (key, expectedValue) in expectedValues {
@@ -408,70 +400,64 @@ struct AppLocalizationTests {
         #expect(try self.sourceCatalogValue(key: "Scroll %@ right", localeIdentifier: "ja") == "%1$@ を右にスクロール")
     }
 
-    @Test("Dutch bundle localizes artist and subscribe strings")
+    @Test("Dutch bundle localizes artist and formatted strings")
     func dutchLocalizationWorks() {
         let artist = self.localizedValue(key: "Artist", localeIdentifier: "nl")
-        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "nl")
-        let title = String(format: localizedText, locale: Locale(identifier: "nl"), "34.6M")
+        let localizedText = self.localizedValue(key: "Connected as %@", localeIdentifier: "nl")
+        let title = String(format: localizedText, locale: Locale(identifier: "nl"), "Ada")
 
         #expect(artist == "Artiest")
-        #expect(title.hasPrefix("Abonneren"))
-        #expect(title.contains("34.6M"))
+        #expect(title == "Verbonden als Ada")
     }
 
-    @Test("Polish bundle localizes artist and subscribe strings")
+    @Test("Polish bundle localizes artist and formatted strings")
     func polishLocalizationWorks() {
         let artist = self.localizedValue(key: "Artist", localeIdentifier: "pl")
-        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "pl")
-        let title = String(format: localizedText, locale: Locale(identifier: "pl"), "34.6M")
+        let localizedText = self.localizedValue(key: "Connected as %@", localeIdentifier: "pl")
+        let title = String(format: localizedText, locale: Locale(identifier: "pl"), "Ada")
 
         #expect(artist == "Artysta")
-        #expect(title.hasPrefix("Subskrybuj"))
-        #expect(title.contains("34.6M"))
+        #expect(title == "Połączono jako Ada")
     }
 
-    @Test("Portuguese bundle localizes artist and subscribe strings")
+    @Test("Portuguese bundle localizes artist and formatted strings")
     func portugueseLocalizationWorks() {
         let artist = self.localizedValue(key: "Artist", localeIdentifier: "pt")
-        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "pt")
-        let title = String(format: localizedText, locale: Locale(identifier: "pt"), "34.6M")
+        let localizedText = self.localizedValue(key: "Connected as %@", localeIdentifier: "pt")
+        let title = String(format: localizedText, locale: Locale(identifier: "pt"), "Ada")
 
         #expect(artist == "Artista")
-        #expect(title.hasPrefix("Subscrever"))
-        #expect(title.contains("34.6M"))
+        #expect(title == "Ligado como Ada")
     }
 
-    @Test("Czech bundle localizes artist and subscribe strings")
+    @Test("Czech bundle localizes artist and formatted strings")
     func czechLocalizationWorks() {
         let artist = self.localizedValue(key: "Artist", localeIdentifier: "cs")
-        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "cs")
-        let title = String(format: localizedText, locale: Locale(identifier: "cs"), "34.6M")
+        let localizedText = self.localizedValue(key: "Connected as %@", localeIdentifier: "cs")
+        let title = String(format: localizedText, locale: Locale(identifier: "cs"), "Ada")
 
         #expect(artist == "Interpret")
-        #expect(title.hasPrefix("Odebírat"))
-        #expect(title.contains("34.6M"))
+        #expect(title == "Připojeno jako Ada")
     }
 
-    @Test("Belarusian bundle localizes artist and subscribe strings")
+    @Test("Belarusian bundle localizes artist and formatted strings")
     func belarusianLocalizationWorks() {
         let artist = self.localizedValue(key: "Artist", localeIdentifier: "be")
-        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "be")
-        let title = String(format: localizedText, locale: Locale(identifier: "be"), "34.6M")
+        let localizedText = self.localizedValue(key: "Connected as %@", localeIdentifier: "be")
+        let title = String(format: localizedText, locale: Locale(identifier: "be"), "Ada")
 
         #expect(artist == "Выканаўца")
-        #expect(title.hasPrefix("Падпісацца"))
-        #expect(title.contains("34.6M"))
+        #expect(title == "Падключана як Ada")
     }
 
-    @Test("Belarusian Łacinka bundle localizes artist and subscribe strings")
+    @Test("Belarusian Łacinka bundle localizes artist and formatted strings")
     func belarusianLatinLocalizationWorks() {
         let artist = self.localizedValue(key: "Artist", localeIdentifier: "be-Latn")
-        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "be-Latn")
-        let title = String(format: localizedText, locale: Locale(identifier: "be-Latn"), "34.6M")
+        let localizedText = self.localizedValue(key: "Connected as %@", localeIdentifier: "be-Latn")
+        let title = String(format: localizedText, locale: Locale(identifier: "be-Latn"), "Ada")
 
         #expect(artist == "Vykanaŭca")
-        #expect(title.hasPrefix("Padpisacca"))
-        #expect(title.contains("34.6M"))
+        #expect(title == "Padklučana jak Ada")
     }
 
     /// Both Belarusian bundles exist side by side, so a lookup that drops the
@@ -516,34 +502,32 @@ struct AppLocalizationTests {
         }
     }
 
-    @Test("Swedish bundle localizes artist and subscribe strings")
+    @Test("Swedish bundle localizes artist and formatted strings")
     func swedishLocalizationWorks() {
         let artist = self.localizedValue(key: "Artist", localeIdentifier: "sv")
-        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "sv")
-        let title = String(format: localizedText, locale: Locale(identifier: "sv"), "34.6M")
+        let localizedText = self.localizedValue(key: "Connected as %@", localeIdentifier: "sv")
+        let title = String(format: localizedText, locale: Locale(identifier: "sv"), "Ada")
 
         #expect(artist == "Artist")
-        #expect(title.hasPrefix("Prenumerera"))
-        #expect(title.contains("34.6M"))
+        #expect(title == "Ansluten som Ada")
     }
 
-    @Test("Ukrainian bundle localizes artist and subscribe strings")
+    @Test("Ukrainian bundle localizes artist and formatted strings")
     func ukrainianLocalizationWorks() {
         let artist = self.localizedValue(key: "Artist", localeIdentifier: "uk")
-        let localizedText = self.localizedValue(key: "Subscribe %@", localeIdentifier: "uk")
-        let title = String(format: localizedText, locale: Locale(identifier: "uk"), "34.6M")
+        let localizedText = self.localizedValue(key: "Connected as %@", localeIdentifier: "uk")
+        let title = String(format: localizedText, locale: Locale(identifier: "uk"), "Ada")
 
         #expect(artist == "Виконавець")
-        #expect(title.hasPrefix("Підписатися"))
-        #expect(title.contains("34.6M"))
+        #expect(title == "Підключено як Ada")
     }
 
     @Test("Ask Gemini UI strings resolve from representative runtime bundles")
     func askGeminiRuntimeStringsResolve() {
         let expectedValues = [
             ("ar", "New Chat", "محادثة جديدة"),
-            ("de", "Ask Gemini", "Gemini fragen"),
-            ("de", "Ask about this video...", "Frag etwas zu diesem Video…"),
+            ("de", "Preparing Ask Gemini…", "„Gemini fragen“ wird vorbereitet…"),
+            ("de", "Clear input", "Eingabe löschen"),
             ("de", "Ask anything about this video...", "Frag alles über dieses Video…"),
             ("fr", "Send", "Envoyer"),
             ("ko", "Try asking:", "이렇게 질문해 보세요:"),
@@ -586,6 +570,13 @@ struct AppLocalizationTests {
         #expect(AppLocalization.shouldOverrideLocalization(for: AppLocalization.baseBundle))
         #expect(AppLocalization.lookupBundle(for: AppLocalization.baseBundle).bundleURL == overrideBundle.bundleURL)
         #expect(AppLocalization.shouldOverrideLocalization(for: frameworkBundle) == false)
+        #expect(AppLocalization.lookupBundle(for: frameworkBundle).bundleURL == frameworkBundle.bundleURL)
+
+        // What a bundle is stays known while the language it leads to changes.
+        AppLocalization.setLanguage("ko")
+        let koreanBundle = try #require(AppLocalization.overrideBundle)
+        #expect(AppLocalization.lookupBundle(for: AppLocalization.baseBundle).bundleURL == koreanBundle.bundleURL)
+        #expect(koreanBundle.bundleURL != overrideBundle.bundleURL)
         #expect(AppLocalization.lookupBundle(for: frameworkBundle).bundleURL == frameworkBundle.bundleURL)
     }
 

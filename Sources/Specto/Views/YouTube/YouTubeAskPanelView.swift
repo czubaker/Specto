@@ -30,7 +30,7 @@ struct YouTubeAskFloatingOverlay: View {
     private static let bottomPadding: CGFloat = 16
 
     let viewModel: YouTubeAskViewModel
-    let playerOffsetMilliseconds: Int64
+    let playerOffsetMilliseconds: () -> Int64
 
     var body: some View {
         if self.viewModel.isAvailable, self.viewModel.isExpanded {
@@ -178,7 +178,7 @@ struct YouTubeAskPanelView: View {
 
     let viewModel: YouTubeAskViewModel
     let maximumHeight: CGFloat
-    let playerOffsetMilliseconds: Int64
+    let playerOffsetMilliseconds: () -> Int64
 
     @Namespace private var askPanelNamespace
     @FocusState private var focusedControl: FocusTarget?
@@ -313,7 +313,7 @@ struct YouTubeAskPanelView: View {
                 .onSubmit {
                     guard self.viewModel.canSubmitInput else { return }
                     self.viewModel.submitInput(
-                        playerOffsetMilliseconds: self.playerOffsetMilliseconds
+                        playerOffsetMilliseconds: self.playerOffsetMilliseconds()
                     )
                 }
                 .disabled(!self.viewModel.acceptsFreeTextInput)

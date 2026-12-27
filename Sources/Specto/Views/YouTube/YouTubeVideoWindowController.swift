@@ -635,8 +635,6 @@ final class YouTubeVideoWindowResizeGuard: NSObject, NSWindowDelegate {
 /// Floating window content: corner-to-corner video with hover-revealed player
 /// chrome and a dedicated top drag region above the WebView.
 private struct YouTubeVideoWindowContent: View {
-    @Environment(YouTubePlayerService.self) private var youtubePlayer
-
     @State private var settings = SettingsManager.shared
     @State private var isHovering = false
     @State private var isVolumeOverlayPresented = false

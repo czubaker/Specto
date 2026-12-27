@@ -102,19 +102,6 @@ private func isValidYouTubeVideoID(_ value: String) -> Bool {
     }
 }
 
-private func serverLoggedOutState(in response: [String: Any]) -> Bool? {
-    if let responseContext = response["responseContext"] as? [String: Any],
-       let mainAppContext = responseContext["mainAppWebResponseContext"] as? [String: Any],
-       let loggedOut = mainAppContext["loggedOut"] as? Bool
-    {
-        return loggedOut
-    }
-    if let watchNextResponse = response["watchNextResponse"] as? [String: Any] {
-        return serverLoggedOutState(in: watchNextResponse)
-    }
-    return nil
-}
-
 // MARK: - AskRuntimeWEBConfiguration
 
 private struct AskRuntimeWEBConfiguration {

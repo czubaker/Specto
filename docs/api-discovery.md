@@ -34,7 +34,7 @@ The YouTube Music API (`youtubei/v1`) is an internal API used by the YouTube Mus
 | Property | Value |
 |----------|-------|
 | Base URL | `https://music.youtube.com/youtubei/v1` |
-| API Key | Resolved at runtime from `INNERTUBE_API_KEY` in the YouTube Music web client config |
+| API Key | Not sent by the app: the endpoints answer the same without `key=` (checked signed out and signed in, December 2026; `--no-key` sends a request that way) |
 | Client Name | `WEB_REMIX` |
 | Client Version | `1.20231204.01.00` |
 | Protocol | HTTPS POST with JSON body |
@@ -106,7 +106,7 @@ watchOS has no WebView: see
 
 | Method | Description | Required For |
 |--------|-------------|--------------|
-| **API Key Only** | Append `?key=...` to URL | Public endpoints (Charts, Player) |
+| **None** | `?key=...` in the URL is optional | Public endpoints (Charts, Player) |
 | **SAPISIDHASH** | Cookie-based auth header | User library, ratings, subscriptions |
 
 ### SAPISIDHASH Generation
@@ -967,6 +967,56 @@ A manifest's own segments are not cut off: that video played to its end.
 - YouTube has tightened other clients over time. If this one starts returning `UNPLAYABLE` or
   403s on segments, run the explorer command before changing the parser.
 
+### What a watch page appends (2026-12-24)
+
+`swift run api-explorer page-streams <videoId>` loads the watch page in a web view, signed out and
+muted, with the Mac app's Safari user agent, and reports what the page's own player is given and
+what it hands to the decoder. `swift run api-explorer download <videoId>` makes a file of it, the
+way the iPhone and iPad app downloads ([ADR-0086](adr/0086-downloads-on-iphone-and-ipad.md)).
+
+Seen for `jNQXAC9IVRw` (19 s) and `aircAruvnKk` (19 min), client `WEB` 2.20261222.00.00:
+
+- `playabilityStatus.status: "OK"`. `streamingData` has `adaptiveFormats`, `expiresInSeconds` and
+  `serverAbrStreamingUrl` only: no `hlsManifestUrl`, and no format has a `url` or a
+  `signatureCipher` (14 and 64 formats). There is nothing to fetch from outside the page.
+- The video element's source is a `blob:` (Media Source Extensions); the page has both
+  `MediaSource` and `ManagedMediaSource`.
+- Left alone, the player picked AV1 in MP4 with Opus in WebM. Told that only `avc1` and `mp4a`
+  can be decoded (`isTypeSupported`, `canPlayType`, `mediaCapabilities.decodingInfo`), it picked
+  `video/mp4; codecs="avc1.4D4020"` and `audio/mp4; codecs="mp4a.40.2"`, 720p in a 1280×720 view.
+- Each source buffer gets `ftyp` and `moov` first, then `moof` and `mdat` pairs, appended in
+  pieces that don't end where boxes end (16 or 32 KB, or what the network delivered).
+- `moov` states the video's whole length in `mvhd`, `tkhd`, `mdhd` and the edit list. A file of
+  those boxes and the fragments is read by AVFoundation as twice as long; with the lengths set to
+  zero it is read right. `tfhd` has `default-base-is-moof`, so a fragment can be copied anywhere.
+- With the playhead put at the end of the buffered range four times a second, the player fetched
+  649 s of video in 25 s (26 times its pace) in the probe, and the whole 1120 s in 83 s in a
+  download; one buffered range from 0, one abort per buffer (at the start).
+- The page was `hidden` (`document.visibilityState`) in a window nobody sees, and played anyway.
+- At 1080p the same video came in 86 s: `avc1` at 1920×1080, 85 MB of picture and 18 MB of sound,
+  and frames near the start, the middle and the end of the finished file decode.
+- One signed-out run in about fifteen was refused: `playabilityStatus` said "Sign in to confirm
+  you’re not a bot", after several downloads in a row from one address. The same video
+  downloaded a minute later. A download that is refused is not necessarily one that can't be had.
+- **How large a download will be** (2026-12-25). The `IOS` client's `player` answer, signed out,
+  lists every file with its `contentLength`, whether or not it has a manifest. The H.264 (`avc1`)
+  file of a quality and the larger AAC (`mp4a`) file add up to the finished download within half
+  a percent, for five videos: 41.9 MB stated and 41.8 made, 52.8 and 52.7, 12.4 and 12.4, 31.9
+  and 31.8, 0.74 and 0.74. `swift run api-explorer streams <videoId>` prints the sums ("as a
+  download"). Quality goes by `qualityLabel`: `height` is the longer side of a tall video. The
+  sound is the same at every quality, 58 MB an hour, and most of a file below 360p.
+- **What the speed depends on** (2026-12-25). Not the quality: a request brings 15 to 40 seconds
+  of the video in 0.1 to 0.3 s, and between bursts the server makes the player wait two to five
+  seconds. With the player set to twice the speed (`setPlaybackRate(2)`) each request brings
+  more. Old way and new, run at the same time for 45 s at 144p or 360p: 12.5 and 19.2 times the
+  video's pace, 15.1 and 18.7, 9.9 and 18.3. Setting `video.playbackRate` to 16 instead, or
+  moving the playhead less often, was slower. Two pages at once each keep their pace.
+  `api-explorer download <videoId> --seconds 45` times a download without finishing it.
+- An advertisement in the middle of a video holds the player for as long as it plays, about a
+  minute in one run (2026-12-25, signed out; two of ten runs on hour-long videos met one, no run
+  the day before). The player goes on with the video by itself. Not seen: signed in, a
+  members-only or age-restricted video.
+
 ### Watch reports (`playbackTracking`, 2026-12-11)
 
 A `player` answer names the addresses YouTube's own player asks to say that a video is being
@@ -1447,7 +1497,6 @@ Specto uses a unified `YTMusicError` enum for all API-related errors. This enabl
 | `networkError(underlying:)` | Connection failed, timeout, DNS failure | ✅ | Check connection |
 | `parseError(message:)` | Unexpected JSON structure, missing required fields | ❌ | Report bug |
 | `apiError(message:, code:)` | API returned error response | ✅ (5xx only) | Try again |
-| `playbackError(message:)` | WebView playback failed, DRM error | ✅ | Try different track |
 | `invalidInput(message:)` | Invalid video ID, empty query | ❌ | Fix input |
 | `unknown(message:)` | Catch-all for unexpected errors | ✅ | Try again |
 
@@ -1777,8 +1826,9 @@ including `ZZ` for Global.
 The [Japan request](#charts-femusic_charts) returned HTTP 200, explicitly
 selected `JP`, 40 list rows, and two carousels. Country selection is separate
 from `context.client.gl`, which the app currently sets to US.
-[ChartsViewModel](../Sources/Specto/ViewModels/ChartsViewModel.swift) and
-[ChartsView](../Sources/Specto/Views/ChartsView.swift) have no country selection;
+[MusicSectionsViewModel](../Sources/Specto/ViewModels/MusicSectionsViewModel.swift) and
+[MusicSectionsView](../Sources/Specto/Views/MusicSectionsView.swift), which show Charts, have no
+country selection;
 `getCharts` has no country argument or country-specific state.
 
 The read-only form handling verified here applies only to Charts. Home and
@@ -2482,7 +2532,7 @@ The `musicVideoType` field distinguishes between actual music videos and audio-o
 | Podcast Episode | `MUSIC_VIDEO_TYPE_PODCAST_EPISODE` | Audio podcast | ❌ No |
 
 All listed constants are parsed. `hasVideoContent` enables the video toggle
-only for `.omv`; `isSearchVideo` also includes `.ugc` and `.officialSourceMusic`.
+only for `.omv`.
 
 **Implementation**: The `MusicVideoType` enum and parsing are implemented in:
 

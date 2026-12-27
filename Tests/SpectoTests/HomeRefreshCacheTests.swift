@@ -21,14 +21,10 @@ struct HomeRefreshCacheTests {
         let webKitManager = WebKitManager.makeTestInstance()
         let authService = AuthService(webKitManager: webKitManager)
         await authService.checkLoginStatus()
-        let resolver = YTMusicAPIKeyResolver(session: session, environment: { name in
-            name == YTMusicAPIKeyResolver.environmentVariable ? "mock-token" : nil
-        })
         let client = YTMusicClient(
             authService: authService,
             webKitManager: webKitManager,
             session: session,
-            apiKeyResolver: resolver,
             cache: APICache()
         )
 
@@ -91,14 +87,10 @@ struct HomeRefreshCacheTests {
         let webKitManager = WebKitManager.makeTestInstance()
         let authService = AuthService(webKitManager: webKitManager)
         await authService.checkLoginStatus()
-        let resolver = YTMusicAPIKeyResolver(session: session, environment: { name in
-            name == YTMusicAPIKeyResolver.environmentVariable ? "mock-token" : nil
-        })
         let client = YTMusicClient(
             authService: authService,
             webKitManager: webKitManager,
             session: session,
-            apiKeyResolver: resolver,
             cache: APICache()
         )
 
@@ -161,9 +153,6 @@ struct HomeRefreshCacheTests {
             authService: authService,
             webKitManager: webKitManager,
             session: session,
-            apiKeyResolver: .init(session: session, environment: { name in
-                name == YTMusicAPIKeyResolver.environmentVariable ? "mock-token" : nil
-            }),
             cache: APICache()
         )
 
@@ -222,14 +211,10 @@ struct HomeRefreshCacheTests {
         let webKitManager = WebKitManager.makeTestInstance()
         let authService = AuthService(webKitManager: webKitManager)
         await authService.checkLoginStatus()
-        let resolver = YTMusicAPIKeyResolver(session: session, environment: { name in
-            name == YTMusicAPIKeyResolver.environmentVariable ? "mock-token" : nil
-        })
         let client = YTMusicClient(
             authService: authService,
             webKitManager: webKitManager,
             session: session,
-            apiKeyResolver: resolver,
             cache: APICache()
         )
 
@@ -298,14 +283,10 @@ struct HomeRefreshCacheTests {
         let webKitManager = WebKitManager.makeTestInstance()
         let authService = AuthService(webKitManager: webKitManager)
         await authService.checkLoginStatus()
-        let resolver = YTMusicAPIKeyResolver(session: session, environment: { name in
-            name == YTMusicAPIKeyResolver.environmentVariable ? "mock-token" : nil
-        })
         let client = YTMusicClient(
             authService: authService,
             webKitManager: webKitManager,
             session: session,
-            apiKeyResolver: resolver,
             cache: APICache()
         )
 

@@ -562,7 +562,8 @@ extension SingletonPlayerWebView {
                 applyScheduled = true;
 
                 try {
-                    if (typeof requestAnimationFrame === 'function') {
+                    // A page that isn't drawn gets no animation frames.
+                    if (typeof requestAnimationFrame === 'function' && !document.hidden) {
                         requestAnimationFrame(applyNow);
                     } else if (typeof setTimeout === 'function') {
                         setTimeout(applyNow, 0);

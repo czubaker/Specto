@@ -603,18 +603,14 @@ enum TakeoutImporter {
 
     /// ISO 8601 with or without fractions of a second, as Takeout writes it.
     static func date(from value: String) -> Date? {
-        let trimmed = value.trimmingCharacters(in: .whitespaces)
-        guard trimmed.count >= 20, trimmed.first?.isNumber == true else { return nil }
-        let formatter = ISO8601DateFormatter()
-        if let date = formatter.date(from: trimmed) {
-            return date
-        }
-        if trimmed.hasSuffix(" UTC") {
+        var text = value.trimmingCharacters(in: .whitespaces)
+        guard text.count >= 20, text.first?.isNumber == true else { return nil }
+        if text.hasSuffix(" UTC") {
             // Older exports write "2019-01-01 12:00:00 UTC".
-            return formatter.date(from: trimmed.dropLast(4).replacingOccurrences(of: " ", with: "T") + "Z")
+            text = text.dropLast(4).replacingOccurrences(of: " ", with: "T") + "Z"
         }
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return formatter.date(from: trimmed)
+        // Not an `ISO8601DateFormatter`: making one takes 0.1 ms, and a watch history has a date per row.
+        return try? Date.ISO8601FormatStyle(includingFractionalSeconds: text.contains(".")).parse(text)
     }
 
     /// A stable ID for a playlist the playlists list doesn't name.

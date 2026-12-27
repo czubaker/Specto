@@ -210,19 +210,16 @@ enum FoundationModelsPromptLibrary {
         }
     }
 
+    /// The queue as numbered lines around `currentIndex`. With no current song (nil), nothing is marked as current.
     static func queueTrackLines(
         from tracks: [Song],
-        currentIndex: Int,
+        currentIndex: Int?,
         isPlaying: Bool,
         limit: Int
     ) -> [String] {
         guard !tracks.isEmpty, limit > 0 else { return [] }
 
-        let safeCurrentIndex = if tracks.isEmpty {
-            -1
-        } else {
-            min(max(currentIndex, 0), tracks.count - 1)
-        }
+        let safeCurrentIndex = currentIndex.map { min(max($0, 0), tracks.count - 1) } ?? -1
 
         let maxPreviousContext = min(4, max(0, limit - 1))
         var startIndex = max(0, safeCurrentIndex - maxPreviousContext)
@@ -321,10 +318,6 @@ enum FoundationModelsPromptLibrary {
             - Always include a brief reasoning string, even when no changes are needed.
             """
         }
-    }
-
-    static func playlistTrackList(from tracks: [Song], limit: Int) -> String {
-        self.playlistTrackLines(from: tracks, limit: limit).joined(separator: "\n")
     }
 
     static func playlistTrackLines(from tracks: [Song], limit: Int) -> [String] {

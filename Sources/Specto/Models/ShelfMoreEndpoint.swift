@@ -11,10 +11,7 @@ import Foundation
 enum ArtistShelfKind: Hashable {
     case albums
     case singles
-    case videos
     case episodes
-    case livePerformances
-    case featuredOn
     case playlistsByArtist
     case podcasts
     case relatedArtists

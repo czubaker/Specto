@@ -13,8 +13,6 @@ struct ChoiceChip: View {
     let isPicked: Bool
     let action: () -> Void
 
-    @Environment(\.colorScheme) private var colorScheme
-
     /// A finger's height on iPhone and iPad; a pointer's on the Mac, as the toolbar's tabs.
     static var height: CGFloat {
         #if os(macOS)

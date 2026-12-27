@@ -295,6 +295,42 @@ struct HomeResponseParserTests {
         }
     }
 
+    @Test("Each kind of shelf finds its own title and items", arguments: [
+        ShelfKind(renderer: "musicCarouselShelfRenderer", header: "musicCarouselShelfBasicHeaderRenderer", untitled: "Unknown Section"),
+        ShelfKind(renderer: "musicImmersiveCarouselShelfRenderer", header: "musicCarouselShelfBasicHeaderRenderer", untitled: "Featured"),
+        ShelfKind(renderer: "musicCardShelfRenderer", header: "musicCardShelfHeaderBasicRenderer", untitled: "Featured"),
+        ShelfKind(renderer: "gridRenderer", header: "gridHeaderRenderer", items: "items", untitled: "Charts"),
+    ])
+    func parseShelfKinds(kind: ShelfKind) throws {
+        let items: [[String: Any]] = [[
+            "musicNavigationButtonRenderer": [
+                "buttonText": ["runs": [["text": "Chill"]]],
+                "clickCommand": ["browseEndpoint": ["browseId": "FEmusic_moods_chill"]],
+            ],
+        ]]
+        let header = [kind.header: ["title": ["runs": [["text": "Titled"]]]]]
+
+        let titled = try #require(HomeResponseParser.parseHomeSection([
+            kind.renderer: ["header": header, kind.items: items],
+        ]))
+        let untitled = try #require(HomeResponseParser.parseHomeSection([
+            kind.renderer: [kind.items: items],
+        ]))
+
+        #expect(titled.title == "Titled")
+        #expect(titled.items.count == 1)
+        #expect(untitled.title == kind.untitled)
+        #expect(untitled.isChart == (kind.untitled == "Charts"))
+        #expect(HomeResponseParser.parseHomeSection([kind.renderer: ["header": header, kind.items: [[String: Any]]()]]) == nil)
+    }
+
+    struct ShelfKind: Sendable {
+        let renderer: String
+        let header: String
+        var items = "contents"
+        let untitled: String
+    }
+
     @Test("Parse grid with navigation buttons")
     func parseGridWithNavigationButtons() throws {
         let gridData: [String: Any] = [

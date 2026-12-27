@@ -883,12 +883,6 @@ final class FavoritesManager { // swiftlint:disable:this type_body_length
         self.pendingInitialItems = decoded
     }
 
-    func clearAll() {
-        guard self.canMutate else { return }
-        self.items.removeAll()
-        self.save()
-    }
-
     func reset(with items: [FavoriteItem]) {
         guard self.canMutate else { return }
         self.items = items

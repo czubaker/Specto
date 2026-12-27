@@ -327,7 +327,7 @@ extension PlayerService {
         let queueGeneration = suppliedQueueGeneration ?? self.queueLoadGeneration
 
         if self.isFetchingMoreMixSongs {
-            let queueCountBeforeWait = self.queue.count
+            let queueCountBeforeWait = self.queueEntries.count
             let continuationBeforeWait = self.mixContinuationToken
             let queueMutationGenerationBeforeWait = self.queueMutationGeneration
             let completionGenerationBeforeWait = self.mixContinuationCompletionGeneration
@@ -337,7 +337,7 @@ extension PlayerService {
             guard !Task.isCancelled,
                   shouldApplyResult(),
                   self.isCurrentQueueLoad(queueGeneration),
-                  self.queue.count == queueCountBeforeWait,
+                  self.queueEntries.count == queueCountBeforeWait,
                   self.mixContinuationToken == continuationBeforeWait,
                   self.queueMutationGeneration == queueMutationGenerationBeforeWait,
                   self.mixContinuationCompletionGeneration == completionGenerationBeforeWait
@@ -351,7 +351,7 @@ extension PlayerService {
             return
         }
 
-        let songsRemaining = self.queue.count - self.currentIndex - 1
+        let songsRemaining = self.queueEntries.count - self.currentIndex - 1
         self.logger.debug(
             "Infinite mix check: \(songsRemaining) songs remaining, hasContinuation: \(self.mixContinuationToken != nil)"
         )
@@ -399,7 +399,7 @@ extension PlayerService {
             if !newSongs.isEmpty {
                 let updatedEntries = self.queueEntries + newSongs.map { QueueEntry(id: UUID(), song: $0) }
                 self.applyAutomaticQueueChange { self.setQueue(entries: updatedEntries) }
-                self.logger.info("Added \(newSongs.count) new songs to queue, total: \(self.queue.count)")
+                self.logger.info("Added \(newSongs.count) new songs to queue, total: \(self.queueEntries.count)")
             }
 
             self.mixContinuationToken = result.continuationToken
@@ -597,11 +597,6 @@ extension PlayerService {
 
     // swiftlint:enable cyclomatic_complexity function_body_length
 
-    /// Stops playback and clears the entire queue. Records state for undo.
-    func clearQueueEntirely() async {
-        await self.stopAndClearQueue()
-    }
-
     func clearQueueEntriesAfterStop(
         intent: MusicPlaybackIntent,
         undoState: QueueState? = nil
@@ -697,7 +692,7 @@ extension PlayerService {
         guard !songs.isEmpty else { return }
         self.clearForwardSkipNavigationStack()
         self.recordQueueStateForUndo()
-        let insertIndex = min(self.currentIndex + 1, self.queue.count)
+        let insertIndex = min(self.currentIndex + 1, self.queueEntries.count)
         var updatedEntries = self.queueEntries
         updatedEntries.insert(contentsOf: songs.map { QueueEntry(id: UUID(), song: $0) }, at: insertIndex)
         self.setQueue(entries: updatedEntries)
@@ -712,28 +707,6 @@ extension PlayerService {
             return true
         }
         return false
-    }
-
-    /// Removes the queue entry at the given index, leaving other occurrences of the same song intact.
-    /// - Parameter index: The queue index to remove.
-    func removeFromQueue(at index: Int) {
-        guard self.queueEntries.indices.contains(index) else { return }
-        self.clearForwardSkipNavigationStack()
-        self.recordQueueStateForUndo()
-        let previousCount = self.queue.count
-        let currentEntryID = self.currentQueueEntryID
-        let originalCurrentIndex = self.currentIndex
-        var remainingEntries = self.queueEntries
-        remainingEntries.remove(at: index)
-        self.setQueue(entries: remainingEntries)
-        self.realignCurrentIndexAfterQueueMutation(
-            currentEntryID: currentEntryID,
-            originalCurrentIndex: originalCurrentIndex,
-            removedIndex: index
-        )
-
-        self.logger.info("Removed queue entry at index \(index); queue size \(previousCount) -> \(self.queue.count)")
-        self.saveQueueForPersistence()
     }
 
     /// Removes songs from the queue by stable entry IDs.
@@ -820,18 +793,6 @@ extension PlayerService {
     private func realignCurrentIndexAfterQueueMutation(
         currentEntryID: UUID?,
         originalCurrentIndex: Int,
-        removedIndex: Int
-    ) {
-        self.realignCurrentIndexAfterQueueMutation(
-            currentEntryID: currentEntryID,
-            originalCurrentIndex: originalCurrentIndex,
-            removedIndices: [removedIndex]
-        )
-    }
-
-    private func realignCurrentIndexAfterQueueMutation(
-        currentEntryID: UUID?,
-        originalCurrentIndex: Int,
         removedIndices: [Int]
     ) {
         let currentEntries = self.queueEntries
@@ -879,30 +840,6 @@ extension PlayerService {
         self.currentIndex = min(self.currentIndex, max(0, self.queueEntries.count - 1))
     }
 
-    /// Removes songs from the queue by video ID.
-    /// - Parameter videoIds: Set of video IDs to remove.
-    func removeFromQueue(videoIds: Set<String>) {
-        let indicesToRemove = self.queueEntries.enumerated()
-            .filter { videoIds.contains($0.element.song.videoId) }
-            .map(\.offset)
-        guard !indicesToRemove.isEmpty else { return }
-        self.clearForwardSkipNavigationStack()
-        self.recordQueueStateForUndo()
-        let previousCount = self.queue.count
-        let currentEntryID = self.currentQueueEntryID
-        let originalCurrentIndex = self.currentIndex
-        let remainingEntries = self.queueEntries.filter { !videoIds.contains($0.song.videoId) }
-        self.setQueue(entries: remainingEntries)
-        self.realignCurrentIndexAfterQueueMutation(
-            currentEntryID: currentEntryID,
-            originalCurrentIndex: originalCurrentIndex,
-            removedIndices: indicesToRemove
-        )
-
-        self.logger.info("Removed \(previousCount - self.queue.count) songs from queue")
-        self.saveQueueForPersistence()
-    }
-
     /// Reorders one logical queue entry before another entry, or to the end when `beforeEntryID` is nil.
     /// Entry IDs keep drag/drop stable when the queue changes between gesture start and drop.
     func reorderQueue(entryID: UUID, before beforeEntryID: UUID?) {
@@ -940,69 +877,6 @@ extension PlayerService {
         self.saveQueueForPersistence()
     }
 
-    /// Reorders the queue by moving items from source indices to destination offset.
-    /// Used for drag-and-drop reordering; does not allow moving the current track.
-    /// - Parameters:
-    ///   - source: Indices of items to move.
-    ///   - destination: Index where items will be placed (after removal from source).
-    func reorderQueue(from source: IndexSet, to destination: Int) {
-        guard !source.contains(self.currentIndex) else {
-            self.logger.warning("Cannot reorder: cannot move current track")
-            return
-        }
-        self.clearForwardSkipNavigationStack()
-        self.recordQueueStateForUndo()
-
-        var updatedEntries = self.queueEntries
-        let currentEntryID = self.currentQueueEntryID
-        updatedEntries.move(fromOffsets: source, toOffset: destination)
-
-        // Adjust currentIndex if needed (current track moved in the array)
-        if let currentEntryID,
-           let newCurrentIndex = updatedEntries.firstIndex(where: { $0.id == currentEntryID })
-        {
-            self.currentIndex = newCurrentIndex
-        }
-
-        self.setQueue(entries: updatedEntries)
-        self.logger.info("Queue reordered: moved from \(source) to \(destination)")
-        self.saveQueueForPersistence()
-    }
-
-    /// Reorders the queue based on a new order of video IDs.
-    /// - Parameter videoIds: The new order of video IDs.
-    func reorderQueue(videoIds: [String]) {
-        self.clearForwardSkipNavigationStack()
-        self.recordQueueStateForUndo()
-        let currentEntryID = self.currentQueueEntryID
-        let currentEntries = self.queueEntries
-        var entriesByVideoId: [String: [QueueEntry]] = [:]
-        for entry in currentEntries {
-            entriesByVideoId[entry.song.videoId, default: []].append(entry)
-        }
-
-        var reorderedEntries: [QueueEntry] = []
-        for videoId in videoIds {
-            guard var entries = entriesByVideoId[videoId], !entries.isEmpty else { continue }
-            reorderedEntries.append(entries.removeFirst())
-            entriesByVideoId[videoId] = entries
-        }
-
-        self.setQueue(entries: reorderedEntries)
-
-        // Update currentIndex to match current track's new position
-        if let currentEntryID,
-           let newIndex = reorderedEntries.firstIndex(where: { $0.id == currentEntryID })
-        {
-            self.currentIndex = newIndex
-        } else {
-            self.currentIndex = min(self.currentIndex, max(0, reorderedEntries.count - 1))
-        }
-
-        self.logger.info("Queue reordered with \(reorderedEntries.count) songs")
-        self.saveQueueForPersistence()
-    }
-
     /// Shuffles the queue, keeping the current track in place at the front.
     func shuffleQueue() {
         self.beginMusicPlaybackIntent(allowsPriorTerminalEvent: true)
@@ -1012,7 +886,7 @@ extension PlayerService {
     /// Reorders the queue into the actual shuffled playback order.
     /// Keeps the current track first so the visible "next up" order matches playback.
     func materializeShuffleQueueForCurrentTrack(recordUndo: Bool, storesOriginalOrder: Bool) {
-        guard self.queue.count > 1 else { return }
+        guard self.queueEntries.count > 1 else { return }
         self.materializeShuffleQueue(
             entries: self.queueEntries,
             startingAt: self.currentIndex,
@@ -1184,8 +1058,7 @@ extension PlayerService {
         ownerScopeOverride: String? = nil,
         syncWebQueue shouldSyncWebQueue: Bool = true
     ) {
-        let queue = self.queue
-        guard !queue.isEmpty || self.currentTrack != nil else {
+        guard !self.queueEntries.isEmpty || self.currentTrack != nil else {
             if shouldSyncWebQueue {
                 self.clearWebQueueInjectionState()
             }
@@ -1289,13 +1162,13 @@ extension PlayerService {
                 },
                 preShuffleEntryIndices: preShuffleEntryIndices
             )
-            let queueData = try encoder.encode(persistedQueue)
             let sessionData = try encoder.encode(session)
             if self.lastSavedPlaybackSessionSignature == sessionData, self.hasPersistedPlaybackSessionPayload() {
                 self.logger.debug("Skipped unchanged playback session persistence")
                 return
             }
 
+            let queueData = try encoder.encode(persistedQueue)
             self.queuePersistenceDefaults.set(queueData, forKey: self.savedQueueKey)
             self.queuePersistenceDefaults.set(safeIndex, forKey: self.savedQueueIndexKey)
             self.queuePersistenceDefaults.set(sessionData, forKey: self.savedPlaybackSessionKey)

@@ -766,10 +766,6 @@ struct PlayerServicePlaybackIntentTests { // swiftlint:disable:this type_body_le
         if let loadGeneration {
             #expect(mock.acceptsQueueMutation(loadGeneration))
         }
-
-        let mixReservation = mock.reserveMusicPlaybackIntent()
-        await mock.playWithMix(playlistId: "RDEM-mock", startVideoId: nil)
-        #expect(mock.claimMusicPlaybackIntent(mixReservation) == nil)
     }
 
     @Test("Remote transport backlog is bounded while a command is pending")
@@ -1015,7 +1011,7 @@ struct PlayerServicePlaybackIntentTests { // swiftlint:disable:this type_body_le
         await mixTask.value
 
         #expect(!playerService.canUndoQueue)
-        #expect(playerService.queue == [self.makeSong(id: "history-b")])
+        #expect(playerService.queue.map(\.videoId) == ["history-b"])
         #expect(playerService.currentTrack == nil)
         #expect(playerService.mixContinuationToken == nil)
     }

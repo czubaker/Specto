@@ -11,7 +11,6 @@ final class MockYouTubeWatchPlaybackController: YouTubeWatchPlaybackControlling 
     private(set) var loadedVideoIds: [String] = []
     private(set) var reloadedVideoIds: [String] = []
     private(set) var reloadResumeSeconds: [Double?] = []
-    private(set) var playPauseCount = 0
     private(set) var playCount = 0
     private(set) var pauseCount = 0
     private(set) var seeks: [Double] = []
@@ -74,10 +73,6 @@ final class MockYouTubeWatchPlaybackController: YouTubeWatchPlaybackControlling 
         self.cancelPendingLoadCount += 1
         self.onCancelPendingLoad?()
         return self.cancelPendingLoadResult
-    }
-
-    func playPause() {
-        self.playPauseCount += 1
     }
 
     func play() {
@@ -439,7 +434,7 @@ struct YouTubePlayerServiceTests {
 
         self.sut.playPause()
         #expect(self.controller.reloadedVideoIds == ["abc"])
-        #expect(self.controller.playPauseCount == 0)
+        #expect(self.controller.playCount == 0)
         #expect(willStartCount == 1)
     }
 
@@ -2163,6 +2158,42 @@ extension YouTubePlayerServiceTests {
             isLive: true
         ))
         #expect(!self.sut.isLiveSeekable)
+    }
+
+    @Test("A live stream's growing length changes neither its timestamp links nor whether a length is known")
+    func liveLengthLeavesLinksAlone() {
+        let report: (Double, Bool) -> Void = { duration, isLive in
+            self.sut.updatePlaybackState(.init(
+                isPlaying: true,
+                progress: 5,
+                duration: duration,
+                hasReadyMedia: true,
+                videoId: "abc",
+                boundVideoId: "abc",
+                isLive: isLive,
+                isLiveDvr: isLive
+            ))
+        }
+        self.sut.play(video: MockYouTubeClient.makeVideo(videoId: "abc"))
+        #expect(!self.sut.isDurationKnown)
+
+        report(600, false)
+        #expect(self.sut.isDurationKnown)
+        #expect(self.sut.timestampLinkDuration(for: "abc") == 600)
+        #expect(self.sut.timestampLinkDuration(for: "other") == 0)
+
+        report(3600, true)
+        let linkDuration = self.sut.timestampLinkDuration(for: "abc")
+        #expect(linkDuration > 3600)
+        withObservationTracking {
+            _ = self.sut.isDurationKnown
+            _ = self.sut.timestampLinkDuration(for: "abc")
+        } onChange: {
+            Issue.record("A longer live stream updated what only asks for its links")
+        }
+        report(3601, true)
+        #expect(self.sut.duration == 3601)
+        #expect(self.sut.timestampLinkDuration(for: "abc") == linkDuration)
     }
 
     @Test("Refresh reloads the playing video where it was")

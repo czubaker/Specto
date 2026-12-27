@@ -382,7 +382,7 @@ extension LibraryMutationSerialTests {
             #expect(completed.isEmpty)
             #expect(self.libraryViewModel.isInLibrary(albumId: album.id))
 
-            LibraryMutationActions.cancelPendingAlbumMutations(for: self.libraryViewModel)
+            LibraryMutationActions.cancelAllPendingLibraryMutations()
             await #expect(throws: CancellationError.self) { try await task.value }
         }
 
@@ -430,7 +430,7 @@ extension LibraryMutationSerialTests {
             }
 
             await requestStarted.wait()
-            LibraryMutationActions.cancelPendingAlbumMutations(for: self.libraryViewModel)
+            LibraryMutationActions.cancelAllPendingLibraryMutations()
             await releaseRequest.open()
 
             await #expect(throws: CancellationError.self) {
@@ -466,7 +466,7 @@ extension LibraryMutationSerialTests {
             }
 
             await requestStarted.wait()
-            LibraryMutationActions.cancelPendingAlbumMutations(for: self.libraryViewModel)
+            LibraryMutationActions.cancelAllPendingLibraryMutations()
             await releaseRequest.open()
 
             await #expect(throws: CancellationError.self) {

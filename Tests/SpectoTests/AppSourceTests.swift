@@ -19,10 +19,9 @@ struct AppSourceTests {
         #expect(Set(ids).count == ids.count)
     }
 
-    @Test("Display names and icons are non-empty")
-    func displayNamesAndIcons() {
+    @Test("Icons are non-empty")
+    func icons() {
         for source in AppSource.allCases {
-            #expect(!source.displayName.isEmpty)
             #expect(!source.icon.isEmpty)
         }
     }

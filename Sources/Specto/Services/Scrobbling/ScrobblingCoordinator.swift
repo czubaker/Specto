@@ -85,10 +85,14 @@ final class ScrobblingCoordinator {
 
     // swiftformat:disable modifierOrder
     /// Queue flush task, cancelled in deinit.
-    private var flushTask: Task<Void, Never>?
+    var flushTask: Task<Void, Never>?
 
     /// Monotonic token that prevents stale flush tasks from clearing newer scheduled work.
-    private var flushTaskGeneration = 0
+    var flushTaskGeneration = 0
+
+    /// Flushes in a row that removed nothing from the queue; each one doubles the next delay.
+    var flushesWithoutProgress = 0
+    var isFlushingQueue = false
 
     /// Now-playing tasks, cancelled in stopMonitoring/deinit.
     var nowPlayingTasks: [Task<Void, Never>] = []
@@ -99,6 +103,9 @@ final class ScrobblingCoordinator {
 
     /// Monotonic token used to ignore one-shot Observation callbacks armed before a stop/start cycle.
     private var monitoringGeneration = 0
+
+    /// Whether a playback observation is armed, so that a service connecting never arms a second one.
+    private var isObservingPlayerState = false
 
     // MARK: - Init
 
@@ -131,7 +138,7 @@ final class ScrobblingCoordinator {
     // MARK: - Service Helpers
 
     /// Whether any registered service is both enabled in settings and connected.
-    private var hasAnyEnabledConnectedService: Bool {
+    var hasAnyEnabledConnectedService: Bool {
         self.services.contains { service in
             self.settingsManager.isServiceEnabled(service.serviceName) && service.authState.isConnected
         }
@@ -152,6 +159,7 @@ final class ScrobblingCoordinator {
         self.isMonitoring = true
         self.monitoringGeneration += 1
         let generation = self.monitoringGeneration
+        self.isObservingPlayerState = false
         self.logger.info("Scrobbling coordinator started monitoring")
 
         self.observePlayerStateChanges(generation: generation)
@@ -166,9 +174,7 @@ final class ScrobblingCoordinator {
             self.finalizeCurrentTrack()
         }
         self.monitoringGeneration += 1
-        self.flushTaskGeneration += 1
-        self.flushTask?.cancel()
-        self.flushTask = nil
+        self.cancelQueueFlush()
         self.cancelMixTracklistFetch()
         if case .parsing = self.mixDetectionState {
             self.mixDetectionState = .unresolved
@@ -188,9 +194,15 @@ final class ScrobblingCoordinator {
     // MARK: - Observation
 
     /// Re-arms observation for playback fields, avoiding an independent app-lifetime polling timer.
+    /// These change twice a second while music plays, so nothing is observed without a service to
+    /// report to; `observeMonitoringEligibilityChanges` arms it again when one connects.
     private func observePlayerStateChanges(generation: Int) {
-        guard self.isMonitoring(generation: generation) else { return }
+        guard self.isMonitoring(generation: generation),
+              !self.isObservingPlayerState,
+              self.hasAnyEnabledConnectedService
+        else { return }
 
+        self.isObservingPlayerState = true
         withObservationTracking {
             _ = self.playerService.currentTrack?.videoId
             _ = self.playerService.currentTrack?.title
@@ -203,6 +215,7 @@ final class ScrobblingCoordinator {
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
                 guard let self, self.isMonitoring(generation: generation) else { return }
+                self.isObservingPlayerState = false
                 self.pollPlayerState()
                 self.observePlayerStateChanges(generation: generation)
             }
@@ -222,6 +235,7 @@ final class ScrobblingCoordinator {
             Task { @MainActor [weak self] in
                 guard let self, self.isMonitoring(generation: generation) else { return }
                 self.pollPlayerState()
+                self.observePlayerStateChanges(generation: generation)
                 self.scheduleQueueFlushIfNeeded()
                 self.observeMonitoringEligibilityChanges(generation: generation)
             }
@@ -801,100 +815,5 @@ final class ScrobblingCoordinator {
         self.queue.enqueue(scrobbleTrack)
         self.scheduleQueueFlushIfNeeded()
         self.logger.info("Mix scrobble: \(entry.artist ?? "?") - \(entry.title) (accumulated: \(String(format: "%.1f", tracker.accumulatedPlayTime))s)")
-    }
-
-    // MARK: - Queue Flush
-
-    func scheduleQueueFlushIfNeeded(after delay: Duration = .seconds(30)) {
-        guard self.isMonitoring,
-              self.hasAnyEnabledConnectedService,
-              !self.queue.isEmpty
-        else {
-            self.flushTaskGeneration += 1
-            self.flushTask?.cancel()
-            self.flushTask = nil
-            return
-        }
-
-        guard self.flushTask == nil || self.flushTask?.isCancelled == true else { return }
-
-        self.flushTaskGeneration += 1
-        let generation = self.flushTaskGeneration
-        self.flushTask = Task { @MainActor [weak self] in
-            do {
-                try await Task.sleep(for: delay)
-            } catch {
-                guard let self, self.flushTaskGeneration == generation else { return }
-                self.flushTask = nil
-                return
-            }
-
-            guard let self, self.isMonitoring, self.flushTaskGeneration == generation else { return }
-            await self.flushQueue()
-            guard self.isMonitoring, self.flushTaskGeneration == generation else { return }
-            self.flushTask = nil
-            self.scheduleQueueFlushIfNeeded()
-        }
-    }
-
-    /// Exposed for focused tests; true only when there is pending queue work eligible for a one-shot flush.
-    var isQueueFlushScheduled: Bool {
-        guard let flushTask else { return false }
-        return !flushTask.isCancelled
-    }
-
-    /// Flushes pending scrobbles from the queue to all enabled services.
-    /// Services deduplicate naturally (e.g., Last.fm ignores duplicate artist+track+timestamp).
-    func flushQueue() async {
-        guard self.hasAnyEnabledConnectedService else { return }
-        guard !self.queue.isEmpty else { return }
-
-        // Prune expired entries first
-        self.queue.pruneExpired()
-
-        let batch = self.queue.dequeue(limit: 50)
-        guard !batch.isEmpty else { return }
-
-        self.logger.debug("Flushing \(batch.count) scrobbles from queue")
-
-        // Submit to all enabled+connected services. Services deduplicate, so
-        // re-submitting to a service that already accepted is safe (Option A).
-        var acceptedIds = Set<UUID>()
-
-        for service in self.enabledConnectedServices {
-            do {
-                let results = try await service.scrobble(batch)
-
-                let accepted = results.filter(\.accepted)
-                if !accepted.isEmpty {
-                    acceptedIds.formUnion(accepted.map(\.track.id))
-                    self.logger.info("Flushed \(accepted.count)/\(batch.count) scrobbles to \(service.serviceName)")
-                }
-
-                // Log rejected scrobbles
-                let rejected = results.filter { !$0.accepted }
-                for result in rejected {
-                    self.logger.warning("Scrobble rejected by \(service.serviceName): \(result.track.title) - \(result.errorMessage ?? "unknown reason")")
-                }
-            } catch is CancellationError {
-                return
-            } catch let error as ScrobbleError {
-                switch error {
-                case .rateLimited:
-                    self.logger.warning("\(service.serviceName) rate limited during flush, will retry next cycle")
-                case .sessionExpired:
-                    self.logger.warning("\(service.serviceName) session expired during flush, scrobbles kept in queue")
-                default:
-                    self.logger.error("\(service.serviceName) flush failed: \(error.localizedDescription)")
-                }
-            } catch {
-                self.logger.error("\(service.serviceName) flush failed with unexpected error: \(error.localizedDescription)")
-            }
-        }
-
-        // Only mark accepted tracks as completed; rejected tracks remain in the queue for retry.
-        if !acceptedIds.isEmpty {
-            self.queue.markCompleted(acceptedIds)
-        }
     }
 }

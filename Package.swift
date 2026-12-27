@@ -32,7 +32,6 @@ let package = Package(
             ],
             exclude: [
                 "Resources/AppIcon.icon",
-                "Resources/specto.icns",
                 // The checked-in .lproj files are the SwiftPM/Xcode 26 runtime
                 // resources. build-app.sh compiles the source catalog for the
                 // packaged app to avoid duplicate .strings outputs in SwiftPM.
@@ -77,10 +76,25 @@ let package = Package(
         // API Explorer CLI tool
         .executableTarget(
             name: "APIExplorer",
-            dependencies: ["YouTubeAskCore"],
+            dependencies: ["YouTubeAskCore", "SpectoDownloadCore"],
             swiftSettings: [
                 .swiftLanguageMode(.v6),
             ]
+        ),
+        // How the iPhone and iPad app downloads a video (ADR-0086). That app is an
+        // Xcode target that compiles this folder itself; it is a target here so the
+        // API explorer can run a download on the Mac and its tests run with the rest.
+        .target(
+            name: "SpectoDownloadCore",
+            swiftSettings: [
+                .swiftLanguageMode(.v6),
+                .enableExperimentalFeature("StrictConcurrency"),
+            ]
+        ),
+        .testTarget(
+            name: "SpectoDownloadCoreTests",
+            dependencies: ["SpectoDownloadCore"],
+            swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
             name: "APIExplorerTests",
@@ -127,23 +141,6 @@ let package = Package(
         .testTarget(
             name: "SpectoTests",
             dependencies: ["Specto"],
-            // Tests for Apple-Intelligence-powered features are excluded
-            // because the underlying APIs are macOS 26+ only and Swift
-            // Testing's `@Test` / `@Suite` macros do not compose with
-            // `@available(macOS 26, *)`.
-            exclude: [
-                "AIErrorHandlerTests.swift",
-                "AIToolTests.swift",
-                "CommandBarViewModelTests.swift",
-                "CommandExecutorTests.swift",
-                "CommandIntentParserTests.swift",
-                "FoundationModelsOptimizedPromptIntegrationTests.swift",
-                "FoundationModelsPromptLibraryTests.swift",
-                "FoundationModelsServiceTests.swift",
-                "FoundationModelsTests.swift",
-                "MusicIntentIntegrationTests.swift",
-                "MusicIntentTests.swift",
-            ],
             resources: [
                 .process("Fixtures"),
             ],

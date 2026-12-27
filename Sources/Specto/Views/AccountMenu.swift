@@ -529,14 +529,6 @@ struct AccountAvatar: View {
 
     let account: AccountMenuState.Account
 
-    /// Whether `account` shows a photo (or its initial) rather than a symbol.
-    static func showsPhoto(for account: AccountMenuState.Account) -> Bool {
-        if case .personal(.some, _, _) = account {
-            return true
-        }
-        return false
-    }
-
     var body: some View {
         switch self.account {
         case let .personal(current?, _, _):

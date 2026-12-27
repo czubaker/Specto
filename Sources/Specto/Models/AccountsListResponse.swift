@@ -20,10 +20,6 @@ import Foundation
 /// if let selected = response.selectedAccount {
 ///     DiagnosticsLogger.log("Current account: \(selected.name)")
 /// }
-///
-/// if response.hasMultipleAccounts {
-///     // Show account switcher UI
-/// }
 /// ```
 public struct AccountsListResponse: Sendable {
     // MARK: - Properties
@@ -41,12 +37,6 @@ public struct AccountsListResponse: Sendable {
     /// Returns the first account where `isSelected` is true, or nil if none selected.
     public var selectedAccount: UserAccount? {
         self.accounts.first { $0.isSelected }
-    }
-
-    /// Whether multiple accounts are available for switching.
-    /// Returns `true` if more than one account exists.
-    public var hasMultipleAccounts: Bool {
-        self.accounts.count > 1
     }
 
     // MARK: - Initialization

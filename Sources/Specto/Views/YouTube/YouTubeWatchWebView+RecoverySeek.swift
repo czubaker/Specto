@@ -138,7 +138,6 @@ extension YouTubeWatchWebView {
             if (window.__spectoDocumentGeneration !== \(documentGeneration)) { return false; }
             window.__spectoPendingSeek = \(target);
             window.__spectoPendingSeekVideoId = \(videoIdLiteral);
-            window.__spectoPendingSeekWaits = 0;
             window.__spectoPendingSeekApplied = false;
             window.__spectoPendingSeekFailed = false;
             window.__spectoPendingSeekAttempt = \(attemptID);
@@ -199,7 +198,6 @@ extension YouTubeWatchWebView {
             if (window.__spectoDocumentGeneration !== \(documentGeneration)) { return false; }
             window.__spectoPendingSeek = null;
             window.__spectoPendingSeekVideoId = null;
-            window.__spectoPendingSeekWaits = 0;
             window.__spectoPendingSeekApplied = false;
             window.__spectoPendingSeekFailed = false;
             window.__spectoPendingSeekResultTarget = null;
@@ -226,7 +224,6 @@ extension YouTubeWatchWebView {
             if (window.__spectoPendingSeekVideoId !== \(videoIdLiteral)) { return false; }
             window.__spectoPendingSeek = null;
             window.__spectoPendingSeekVideoId = null;
-            window.__spectoPendingSeekWaits = 0;
             window.__spectoPendingSeekApplied = false;
             window.__spectoPendingSeekFailed = false;
             window.__spectoPendingSeekResultTarget = null;
@@ -281,7 +278,6 @@ extension YouTubeWatchWebView {
             if (window.__spectoDocumentGeneration === \(generation)) {
                 window.__spectoPendingSeek = \(target);
                 window.__spectoPendingSeekVideoId = \(videoIdLiteral);
-                window.__spectoPendingSeekWaits = 0;
                 window.__spectoPendingSeekApplied = false;
                 window.__spectoPendingSeekFailed = false;
                 window.__spectoPendingSeekAttempt = \(attemptID);

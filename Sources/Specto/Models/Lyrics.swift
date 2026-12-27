@@ -15,11 +15,6 @@ struct Lyrics: Equatable {
         !self.text.isEmpty
     }
 
-    /// Lyrics split into individual lines for display.
-    var lines: [String] {
-        self.text.components(separatedBy: "\n")
-    }
-
     /// Creates an empty lyrics instance for songs without lyrics.
     static let unavailable = Lyrics(text: "", source: nil)
 }

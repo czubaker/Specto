@@ -249,7 +249,7 @@ struct ScriptCommandsTests {
 
     // MARK: - PlayVideoCommand Tests
 
-    @Test("PlayVideo stays hidden while keeping the first-session gate closed until playback is confirmed")
+    @Test("PlayVideo keeps the first-session gate closed until playback is confirmed")
     func playVideoKeepsFirstSessionGateClosedUntilPlaybackIsConfirmed() async {
         let playerService = PlayerService()
         let mockClient = MockYTMusicClient()
@@ -265,7 +265,6 @@ struct ScriptCommandsTests {
                 playerService.currentTrack?.videoId == "first-video-id" &&
                 playerService.queue.count == 1 &&
                 playerService.queue.first?.videoId == "first-video-id" &&
-                playerService.showMiniPlayer == false &&
                 mockClient.getRadioQueueVideoIds == ["first-video-id"]
         }
 
@@ -274,10 +273,6 @@ struct ScriptCommandsTests {
         #expect(playerService.currentTrack?.videoId == "first-video-id")
         #expect(playerService.queue.count == 1)
         #expect(playerService.queue.first?.videoId == "first-video-id")
-        #expect(playerService.showMiniPlayer == false)
-
-        playerService.miniPlayerDismissed()
-        #expect(playerService.showMiniPlayer == false)
 
         let secondCommand = PlayVideoCommand()
         secondCommand.directParameter = "second-video-id" as NSString
@@ -288,7 +283,6 @@ struct ScriptCommandsTests {
                 playerService.currentTrack?.videoId == "second-video-id" &&
                 playerService.queue.count == 1 &&
                 playerService.queue.first?.videoId == "second-video-id" &&
-                playerService.showMiniPlayer == false &&
                 mockClient.getRadioQueueVideoIds == ["first-video-id", "second-video-id"]
         }
 
@@ -297,10 +291,8 @@ struct ScriptCommandsTests {
         #expect(playerService.currentTrack?.videoId == "second-video-id")
         #expect(playerService.queue.count == 1)
         #expect(playerService.queue.first?.videoId == "second-video-id")
-        #expect(playerService.showMiniPlayer == false)
 
         playerService.confirmPlaybackStarted()
-        #expect(playerService.showMiniPlayer == false)
 
         let thirdCommand = PlayVideoCommand()
         thirdCommand.directParameter = "third-video-id" as NSString
@@ -311,7 +303,6 @@ struct ScriptCommandsTests {
                 playerService.currentTrack?.videoId == "third-video-id" &&
                 playerService.queue.count == 1 &&
                 playerService.queue.first?.videoId == "third-video-id" &&
-                playerService.showMiniPlayer == false &&
                 mockClient.getRadioQueueVideoIds == ["first-video-id", "second-video-id", "third-video-id"]
         }
 
@@ -320,7 +311,6 @@ struct ScriptCommandsTests {
         #expect(playerService.currentTrack?.videoId == "third-video-id")
         #expect(playerService.queue.count == 1)
         #expect(playerService.queue.first?.videoId == "third-video-id")
-        #expect(playerService.showMiniPlayer == false)
         #expect(mockClient.getRadioQueueCalled == true)
         #expect(mockClient.getRadioQueueVideoIds == ["first-video-id", "second-video-id", "third-video-id"])
 

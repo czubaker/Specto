@@ -100,15 +100,10 @@ struct GuestModeAPIClientTests {
         }
         defer { MockURLProtocol.reset(session: session) }
 
-        let resolver = YTMusicAPIKeyResolver(session: session, environment: { name in
-            name == YTMusicAPIKeyResolver.environmentVariable ? "mock-token" : nil
-        })
         let client = YTMusicClient(
             authService: authService,
             webKitManager: webKitManager,
-            session: session,
-            apiKeyResolver:
-            resolver
+            session: session
         )
         let response = try await client.search(query: "swift")
 
@@ -132,15 +127,10 @@ struct GuestModeAPIClientTests {
         }
         defer { MockURLProtocol.reset(session: session) }
 
-        let resolver = YTMusicAPIKeyResolver(session: session, environment: { name in
-            name == YTMusicAPIKeyResolver.environmentVariable ? "mock-token" : nil
-        })
         let client = YTMusicClient(
             authService: authService,
             webKitManager: webKitManager,
-            session: session,
-            apiKeyResolver:
-            resolver
+            session: session
         )
 
         // Ratings now land in the Guest's library; saving a song with server
@@ -237,30 +227,20 @@ struct GuestModeAPIClientTests {
         let session = MockURLProtocol.makeMockSession()
         nonisolated(unsafe) var accountRequestCount = 0
         MockURLProtocol.setRequestHandler(for: session) { request in
-            if request.url?.path.contains("account/accounts_list") == true {
-                accountRequestCount += 1
-                #expect(request.value(forHTTPHeaderField: "Authorization") != nil)
-                #expect(request.value(forHTTPHeaderField: "Cookie") != nil)
-                #expect(request.httpShouldHandleCookies)
+            accountRequestCount += 1
+            #expect(request.url?.path == "/youtubei/v1/account/accounts_list")
+            #expect(request.value(forHTTPHeaderField: "Authorization") != nil)
+            #expect(request.value(forHTTPHeaderField: "Cookie") != nil)
+            #expect(request.httpShouldHandleCookies)
 
-                let data = try JSONSerialization.data(withJSONObject: [:])
-                let response = HTTPURLResponse(
-                    url: request.url!,
-                    statusCode: 200,
-                    httpVersion: nil,
-                    headerFields: ["Content-Type": "application/json"]
-                )!
-                return (response, data)
-            }
-
-            let html = #"{"INNERTUBE_API_KEY":"mock-token"}"#
+            let data = try JSONSerialization.data(withJSONObject: [:])
             let response = HTTPURLResponse(
                 url: request.url!,
                 statusCode: 200,
                 httpVersion: nil,
-                headerFields: ["Content-Type": "text/html"]
+                headerFields: ["Content-Type": "application/json"]
             )!
-            return (response, Data(html.utf8))
+            return (response, data)
         }
         defer { MockURLProtocol.reset(session: session) }
 
@@ -308,14 +288,10 @@ struct GuestModeAPIClientTests {
         }
         defer { MockURLProtocol.reset(session: session) }
 
-        let resolver = YTMusicAPIKeyResolver(session: session, environment: { name in
-            name == YTMusicAPIKeyResolver.environmentVariable ? "mock-token" : nil
-        })
         let client = YTMusicClient(
             authService: authService,
             webKitManager: webKitManager,
-            session: session,
-            apiKeyResolver: resolver
+            session: session
         )
 
         _ = try await client.searchVideos(query: "swift videos")
@@ -357,15 +333,10 @@ struct GuestModeAPIClientTests {
         }
         defer { MockURLProtocol.reset(session: session) }
 
-        let resolver = YTMusicAPIKeyResolver(session: session, environment: { name in
-            name == YTMusicAPIKeyResolver.environmentVariable ? "mock-token" : nil
-        })
         let client = YTMusicClient(
             authService: authService,
             webKitManager: webKitManager,
-            session: session,
-            apiKeyResolver:
-            resolver
+            session: session
         )
         let response = try await client.search(query: "swift")
 

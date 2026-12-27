@@ -4,11 +4,6 @@ import Foundation
 
 @MainActor
 extension PlayerService {
-    /// Returns true if the given song is the current track.
-    func isCurrentTrack(_ song: Song) -> Bool {
-        self.currentTrack?.videoId == song.videoId
-    }
-
     /// Whether the persistent player should navigate to the pending video immediately.
     var shouldAutoloadPendingVideo: Bool {
         !self.isPendingRestoredLoadDeferred && self.pendingNativeQueueAdvanceVideoId == nil
@@ -134,7 +129,6 @@ extension PlayerService {
         self.isExplicitPauseIntentActive = false
         self.resetAdPlaybackState()
         self.progress = 0
-        self.currentTimeMs = 0
         self.duration = 0
         self.songNearingEnd = false
         self.shouldSuppressAutoplayAfterQueueEnd = false
@@ -144,7 +138,6 @@ extension PlayerService {
 
         self.pendingPlayVideoId = videoId
 
-        self.showMiniPlayer = false
         if SingletonPlayerWebView.shared.webView != nil {
             SingletonPlayerWebView.shared.loadVideo(videoId: videoId)
         }
@@ -277,7 +270,6 @@ extension PlayerService {
         self.isExplicitPauseIntentActive = false
         self.resetAdPlaybackState()
         self.progress = restoreClock?.progress ?? 0
-        self.currentTimeMs = Int((restoreClock?.progress ?? 0) * 1000)
         self.duration = if let restoreClock {
             restoreClock.duration > 0
                 ? restoreClock.duration
@@ -332,7 +324,6 @@ extension PlayerService {
         restoredTargetProgress: TimeInterval?,
         startsPaused: Bool
     ) {
-        self.showMiniPlayer = false
         let restoresLoadedSameVideo = restoredTargetProgress != nil
             && !acceptsPlaybackRequest
             && !self.isShowingAd
@@ -369,16 +360,13 @@ extension PlayerService {
     }
 
     /// Records that the WebView observer has confirmed playback actually started.
-    /// Confirmation is intentionally independent of mini-player visibility.
     func confirmPlaybackStarted() {
-        let shouldHideMiniPlayer = self.showMiniPlayer
         let didStartPlayback = self.state != .playing
         let shouldRecordInteraction = !self.hasUserInteractedThisSession
 
         self.cancelAutoplayStallRecovery()
-        guard shouldHideMiniPlayer || didStartPlayback || shouldRecordInteraction else { return }
+        guard didStartPlayback || shouldRecordInteraction else { return }
 
-        self.showMiniPlayer = false
         self.state = .playing
 
         if shouldRecordInteraction {
@@ -388,14 +376,6 @@ extension PlayerService {
         if didStartPlayback {
             self.logger.info("Playback confirmed started")
             self.syncWebQueue()
-        }
-    }
-
-    /// Called when the mini player is dismissed.
-    func miniPlayerDismissed() {
-        self.showMiniPlayer = false
-        if self.state == .loading {
-            self.state = .idle
         }
     }
 
@@ -561,7 +541,6 @@ extension PlayerService {
         {
             self.state = .loading
             self.progress = 0
-            self.currentTimeMs = 0
             self.songNearingEnd = false
             self.shouldSuppressAutoplayAfterQueueEnd = false
             self.resetAdPlaybackState()
@@ -575,7 +554,6 @@ extension PlayerService {
             {
                 let strategy: SingletonPlayerWebView.VideoLoadStrategy = self.shouldForcePendingRestoredLoad ? .forceFullPageWhenSameVideoId : .standard
                 self.beginRestoredPlaybackLoad(autoResumeAfterSeek: true)
-                self.showMiniPlayer = false
                 self.state = .loading
                 self.isSpectoInitiatedPlayback = true
                 if SingletonPlayerWebView.shared.webView != nil {
@@ -587,7 +565,6 @@ extension PlayerService {
 
             if let targetProgress = self.pendingRestoredSeek {
                 self.beginRestoredPlaybackLoad(autoResumeAfterSeek: true)
-                self.showMiniPlayer = false
                 self.state = .loading
                 self.isSpectoInitiatedPlayback = true
                 if SingletonPlayerWebView.shared.webView != nil {
@@ -601,7 +578,6 @@ extension PlayerService {
             }
 
             self.clearRestoredPlaybackSessionState()
-            self.showMiniPlayer = false
             self.state = .loading
             self.isSpectoInitiatedPlayback = true
 
@@ -634,7 +610,6 @@ extension PlayerService {
         }
 
         if shouldLoadPendingVideo {
-            self.showMiniPlayer = false
             self.state = .loading
             if SingletonPlayerWebView.shared.webView != nil {
                 let strategy: SingletonPlayerWebView.VideoLoadStrategy = self.shouldForcePendingRestoredLoad ? .forceFullPageWhenSameVideoId : .standard
@@ -686,13 +661,13 @@ extension PlayerService {
            !self.queueEntries.isEmpty
         {
             var targetIndex: Int?
-            if self.currentIndex < self.queue.count - 1 {
+            if self.currentIndex < self.queueEntries.count - 1 {
                 targetIndex = self.currentIndex + 1
             } else if self.repeatMode == .all {
                 targetIndex = 0
             } else if self.mixContinuationToken != nil {
                 let sourceContext = self.queuePlaybackContext
-                let previousCount = self.queue.count
+                let previousCount = self.queueEntries.count
                 await self.fetchMoreMixSongsIfNeeded()
                 guard !Task.isCancelled,
                       self.acceptsMusicPlaybackIntent(intent),
@@ -700,7 +675,7 @@ extension PlayerService {
                 else {
                     return false
                 }
-                if self.queue.count > previousCount {
+                if self.queueEntries.count > previousCount {
                     targetIndex = self.currentIndex + 1
                 }
             }
@@ -788,20 +763,20 @@ extension PlayerService {
         startsPaused: Bool = false
     ) async -> Bool {
         let intent = suppliedIntent ?? self.currentMusicPlaybackIntent
-        guard self.acceptsMusicPlaybackIntent(intent), !self.queue.isEmpty else { return false }
+        guard self.acceptsMusicPlaybackIntent(intent), !self.queueEntries.isEmpty else { return false }
 
         let sourceIndex = sourceEntryID.flatMap { self.queueEntryIDs.firstIndex(of: $0) }
-            ?? (currentEntryRepresentsSource && self.queue.indices.contains(self.currentIndex)
+            ?? (currentEntryRepresentsSource && self.queueEntries.indices.contains(self.currentIndex)
                 ? self.currentIndex
                 : nil)
-        let targetIndex: Int? = if let sourceIndex, sourceIndex < self.queue.count - 1 {
+        let targetIndex: Int? = if let sourceIndex, sourceIndex < self.queueEntries.count - 1 {
             sourceIndex + 1
         } else if sourceIndex != nil, self.repeatMode == .all {
             0
         } else if sourceIndex == nil {
-            self.queue.indices.contains(self.currentIndex)
+            self.queueEntries.indices.contains(self.currentIndex)
                 ? self.currentIndex
-                : self.queue.indices.first
+                : self.queueEntries.indices.first
         } else {
             nil
         }
@@ -834,7 +809,6 @@ extension PlayerService {
             if !sourceIsAvailable {
                 self.cancelPendingNativeQueueAdvanceForExplicitPriorNavigation(reason: "previous")
                 self.progress = 0
-                self.currentTimeMs = 0
                 let priorIndex = self.popForwardSkipIndex().flatMap { index in
                     self.queueEntries.indices.contains(index) ? index : nil
                 } ?? (self.currentIndex > 0 ? self.currentIndex - 1 : self.currentIndex)
@@ -929,7 +903,6 @@ extension PlayerService {
         let song = entry.song
         self.currentIndex = index
         self.progress = restoreClock?.progress ?? 0
-        self.currentTimeMs = Int((restoreClock?.progress ?? 0) * 1000)
         self.duration = if let restoreClock {
             restoreClock.duration > 0
                 ? restoreClock.duration
@@ -961,7 +934,7 @@ extension PlayerService {
 
     /// Commits a media-confirmed native WebView queue transition without forcing a page load.
     func advanceQueueStateForNativeNavigation(to index: Int) {
-        guard let song = self.queue[safe: index] else { return }
+        guard let song = self.queueEntries[safe: index]?.song else { return }
 
         self.beginPlaybackNavigation()
         let trackChanged = self.currentTrack?.videoId != song.videoId

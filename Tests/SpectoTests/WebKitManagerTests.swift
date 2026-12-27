@@ -20,12 +20,6 @@ struct WebKitManagerTests {
         #expect(self.webKitManager.dataStore.isPersistent == false)
     }
 
-    @Test("Test instance starts without loaded extensions")
-    func instanceStartsWithoutLoadedExtensions() {
-        #expect(self.webKitManager.isExtensionLoaded == false)
-        #expect(self.webKitManager.loadedExtensionCount == 0)
-    }
-
     @Test("Create WebView configuration")
     func createWebViewConfiguration() {
         let configuration = self.webKitManager.createWebViewConfiguration()
@@ -157,28 +151,15 @@ struct WebKitManagerTests {
         #expect(cookies.isEmpty)
     }
 
-    @Test("Cookie header for domain")
-    func cookieHeaderForDomain() async {
-        // May be nil if no cookies are set
-        // Just verify it doesn't crash
-        _ = await self.webKitManager.cookieHeader(for: "youtube.com")
-    }
-
-    @Test("Has auth cookies")
-    func hasAuthCookies() async {
-        let hasAuth = await self.webKitManager.hasAuthCookies()
-        #expect(hasAuth == false)
-    }
-
-    @Test("Authentication cookie clears coalesce while one is in flight")
-    func authenticationCookieClearsCoalesce() async {
+    @Test("A clear asked for while another runs shares its result")
+    func clearsCoalesce() async {
         let coordinator = AuthCookieClearCoordinator()
         let started = AsyncGate()
         let release = AsyncGate()
         let operationCount = LockedCounter()
 
         let first = Task { @MainActor in
-            await coordinator.run(scope: .authenticationCookies) {
+            await coordinator.run {
                 operationCount.increment()
                 await started.open()
                 await release.wait()
@@ -186,9 +167,10 @@ struct WebKitManagerTests {
             }
         }
         await started.wait()
+        #expect(coordinator.isBusy)
         let second = Task { @MainActor in
-            await coordinator.run(scope: .authenticationCookies) {
-                Issue.record("A coalesced authentication clear ran twice")
+            await coordinator.run {
+                Issue.record("A coalesced clear ran twice")
                 return false
             }
         }
@@ -201,44 +183,15 @@ struct WebKitManagerTests {
         #expect(!coordinator.isBusy)
     }
 
-    @Test("All-data clear waits for and escalates an authentication-only clear")
-    func allDataClearEscalatesAfterAuthenticationClear() async {
+    @Test("A clear asked for after the last one finished runs")
+    func laterClearRuns() async {
         let coordinator = AuthCookieClearCoordinator()
-        let started = AsyncGate()
-        let release = AsyncGate()
-        let authClearCount = LockedCounter()
-        let allDataClearCount = LockedCounter()
 
-        let authClear = Task { @MainActor in
-            await coordinator.run(scope: .authenticationCookies) {
-                authClearCount.increment()
-                await started.open()
-                await release.wait()
-                return true
-            }
-        }
-        await started.wait()
-        let allDataClear = Task { @MainActor in
-            await coordinator.run(scope: .allWebsiteData) {
-                allDataClearCount.increment()
-                return true
-            }
-        }
-        let secondAllDataClear = Task { @MainActor in
-            await coordinator.run(scope: .allWebsiteData) {
-                Issue.record("A queued all-data clear ran twice")
-                return false
-            }
-        }
-        await Task.yield()
-        #expect(allDataClearCount.isEmpty)
-        await release.open()
+        let first = await coordinator.run { true }
+        let second = await coordinator.run { false }
 
-        #expect(await authClear.value)
-        #expect(await allDataClear.value)
-        #expect(await secondAllDataClear.value)
-        #expect(authClearCount.count == 1)
-        #expect(allDataClearCount.count == 1)
+        #expect(first)
+        #expect(!second)
         #expect(!coordinator.isBusy)
     }
 
@@ -267,38 +220,6 @@ struct WebKitManagerTests {
         #expect(self.webKitManager.activeLoginCookieBackupTransaction?.matches(
             replacementTransaction
         ) == true)
-    }
-
-    @Test("Sticky auth-cookie deletion escalates to clearing the cookie data store")
-    func stickyAuthCookieDeletionEscalates() async throws {
-        let authCookie = try #require(HTTPCookie(properties: [
-            .name: "SAPISID",
-            .value: "mock-token",
-            .domain: ".youtube.com",
-            .path: "/",
-        ]))
-        var cookies = [authCookie]
-        var deleteCount = 0
-        var fallbackCount = 0
-
-        let result = await LiveAuthCookieStoreClearer.clear(
-            operations: LiveAuthCookieStoreClearer.Operations(
-                readCookies: { cookies },
-                deleteCookie: { _ in
-                    deleteCount += 1
-                    // Simulate a sticky or immediately recreated cookie.
-                },
-                removeAllCookies: {
-                    fallbackCount += 1
-                    cookies = []
-                }
-            )
-        )
-
-        #expect(result.didClear)
-        #expect(result.usedCookieStoreFallback)
-        #expect(deleteCount == 3)
-        #expect(fallbackCount == 1)
     }
 
     @Test("Cookie archive write coordinator skips duplicate pending saves and retries after failure")

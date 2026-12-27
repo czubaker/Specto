@@ -310,22 +310,11 @@ struct MusicSearchScreen: View {
                     self.playWithRadio(song)
                 }
             }
-            if self.continuation != nil {
-                if self.pagingFailed {
-                    Button(String(localized: "Load More")) {
-                        // The spinner comes back, and asks.
-                        self.pagingFailed = false
-                    }
-                    .buttonStyle(.glass)
-                    .frame(maxWidth: .infinity)
-                } else {
-                    ProgressView()
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .task(id: self.continuation) {
-                            await self.loadMore()
-                        }
+            if let page = self.continuation {
+                PagingFooter(page: page, hasFailed: self.$pagingFailed) {
+                    await self.loadMore()
                 }
+                .padding(.vertical, 8)
             }
         }
         .padding(.horizontal, 16)

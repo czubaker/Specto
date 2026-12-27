@@ -41,9 +41,7 @@ struct FeedVideoCard: View {
             }
         }
         .buttonStyle(.pressable)
-        .contextMenu {
-            VideoMenuItems(video: self.video, sendFeedback: self.sendFeedback, removal: self.removal)
-        }
+        .videoMenu(self.video, sendFeedback: self.sendFeedback, removal: self.removal)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
@@ -72,9 +70,7 @@ struct VideoRow: View {
             .contentShape(.rect)
         }
         .buttonStyle(.pressableRow)
-        .contextMenu {
-            VideoMenuItems(video: self.video, removal: self.removal)
-        }
+        .videoMenu(self.video, removal: self.removal)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
@@ -237,13 +233,50 @@ struct VideoCaption: View {
     }
 }
 
+// MARK: - VideoMenu
+
+/// A video's long-press menu, and the sheet its Download opens.
+private struct VideoMenu: ViewModifier {
+    let video: YouTubeVideo
+    let sendFeedback: ((YouTubeFeedbackAction) -> Void)?
+    let removal: VideoRemoval?
+
+    @State private var choosesDownloadQuality = false
+
+    func body(content: Content) -> some View {
+        content
+            .contextMenu {
+                VideoMenuItems(video: self.video, sendFeedback: self.sendFeedback, removal: self.removal) {
+                    self.choosesDownloadQuality = true
+                }
+            }
+            .sheet(isPresented: self.$choosesDownloadQuality) {
+                DownloadQualitySheet(video: self.video)
+            }
+    }
+}
+
+extension View {
+    /// - Parameters:
+    ///   - sendFeedback: sends "Not interested" and the like, on the pages that can take the
+    ///     video away.
+    ///   - removal: takes the video off the list it is in, where the account may.
+    func videoMenu(
+        _ video: YouTubeVideo,
+        sendFeedback: ((YouTubeFeedbackAction) -> Void)? = nil,
+        removal: VideoRemoval? = nil
+    ) -> some View {
+        self.modifier(VideoMenu(video: video, sendFeedback: sendFeedback, removal: removal))
+    }
+}
+
 // MARK: - VideoMenuItems
 
 /// What a long press on a video offers. As the Mac's card menu (`YouTubeVideoContextMenu`), Play
 /// Next and Add to Queue are there with nothing playing too, where they play the video, as long
 /// as it isn't a short. In a window with the Mac's player bar it also offers the rest of that
 /// menu: Add to Playlist, with a checkmark on the playlists that hold it, and Report on YouTube.
-struct VideoMenuItems: View {
+private struct VideoMenuItems: View {
     @Environment(AppRouter.self) private var router
     @Environment(YouTubePlayerService.self) private var player
     @Environment(AuthService.self) private var authService
@@ -253,6 +286,7 @@ struct VideoMenuItems: View {
     let video: YouTubeVideo
     var sendFeedback: ((YouTubeFeedbackAction) -> Void)?
     var removal: VideoRemoval?
+    let choosesDownloadQuality: () -> Void
 
     private var hasMacMenu: Bool {
         self.playerBarPlace.hasPlayerBar
@@ -275,6 +309,9 @@ struct VideoMenuItems: View {
             if self.hasMacMenu {
                 VideoAddToPlaylistMenu(video: self.video, player: self.player)
             }
+        }
+        if !self.video.isLive {
+            DownloadMenuItems(video: self.video, choosesQuality: self.choosesDownloadQuality)
         }
         if let channelId = self.video.channelId {
             Button(String(localized: "Channel"), systemImage: "person.crop.rectangle") {

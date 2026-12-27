@@ -19,7 +19,6 @@ struct LoadingError {
     let title: String
     let message: String
     let isRetryable: Bool
-    let underlyingError: (any Error)?
 
     /// Creates a LoadingError from any Error.
     init(from error: any Error) {
@@ -27,34 +26,15 @@ struct LoadingError {
             self.title = ytError.userFriendlyTitle
             self.message = ytError.userFriendlyMessage
             self.isRetryable = ytError.isRetryable
-            self.underlyingError = ytError
         } else if (error as NSError).domain == NSURLErrorDomain {
             self.title = "Connection Error"
             self.message = "Unable to connect. Please check your internet connection."
             self.isRetryable = true
-            self.underlyingError = error
         } else {
             self.title = "Error"
             self.message = error.localizedDescription
             self.isRetryable = true
-            self.underlyingError = error
         }
-    }
-
-    /// Creates a LoadingError with a simple message.
-    init(message: String, isRetryable: Bool = true) {
-        self.title = "Error"
-        self.message = message
-        self.isRetryable = isRetryable
-        self.underlyingError = nil
-    }
-
-    /// Creates a LoadingError with title and message.
-    init(title: String, message: String, isRetryable: Bool = true) {
-        self.title = title
-        self.message = message
-        self.isRetryable = isRetryable
-        self.underlyingError = nil
     }
 }
 

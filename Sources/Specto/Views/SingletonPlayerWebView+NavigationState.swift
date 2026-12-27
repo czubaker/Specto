@@ -22,6 +22,7 @@ extension SingletonPlayerWebView {
         self.activeDocumentNavigation = navigation
         self.activeDocumentNavigationID = self.pendingDocumentID
         self.isDocumentNavigationInProgress = true
+        self.drawPage()
         return true
     }
 

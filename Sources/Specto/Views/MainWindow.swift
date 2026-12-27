@@ -154,11 +154,6 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
         _historyViewModel = State(initialValue: HistoryViewModel(client: client))
     }
 
-    /// Access to the app delegate for persistent WebView.
-    private var appDelegate: AppDelegate? {
-        NSApplication.shared.delegate as? AppDelegate
-    }
-
     var body: some View {
         self.accountLifecycleContent
             // Above the pages and the player bar: where the video moves between them.
@@ -300,7 +295,7 @@ struct MainWindow: View { // swiftlint:disable:this type_body_length
                    holdsPlaybackPageUnloaded: self.playerService.holdsPlaybackPageUnloaded
                )
             {
-                PersistentPlayerView(videoId: self.playerService.pendingPlayVideoId, isExpanded: false)
+                PersistentPlayerView(videoId: self.playerService.pendingPlayVideoId)
                     .frame(width: 1, height: 1)
                     .opacity(0)
                     .allowsHitTesting(false)

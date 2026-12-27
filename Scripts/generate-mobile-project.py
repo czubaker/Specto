@@ -104,6 +104,9 @@ FOLDERS: list[Folder] = [
     # A SwiftPM module of its own for the Mac app and the API explorer; here it is compiled into
     # the app, so the shared files import it only where it exists (`#if canImport`).
     Folder("Sources/YouTubeAskCore", BOTH),
+    # How a video is downloaded (ADR-0086). A SwiftPM module too, for the API explorer and its
+    # tests on the Mac. It drives a web view, which the Watch doesn't have.
+    Folder("Sources/SpectoDownloadCore", (IOS,)),
     # The data layer.
     Folder(
         "Sources/Specto/Models",
@@ -260,10 +263,7 @@ LOOSE: list[Loose] = [
     Loose(f"{SERVICES}/YouTubeChannelPlaybackPreferences.swift", (IOS,)),
     # YouTube Music's pages of shelves, on the Mac's own models (Sources/SpectoMobile/Music/
     # MusicBrowseScreens.swift draws them).
-    Loose("Sources/Specto/ViewModels/ExploreViewModel.swift", (IOS,)),
-    Loose("Sources/Specto/ViewModels/ChartsViewModel.swift", (IOS,)),
-    Loose("Sources/Specto/ViewModels/NewReleasesViewModel.swift", (IOS,)),
-    Loose("Sources/Specto/ViewModels/MoodsAndGenresViewModel.swift", (IOS,)),
+    Loose("Sources/Specto/ViewModels/MusicSectionsViewModel.swift", (IOS,)),
     Loose("Sources/Specto/ViewModels/MoodCategoryViewModel.swift", (IOS,)),
     # Podcasts, on the Mac's model too (Sources/SpectoMobile/Music/PodcastScreens.swift). The
     # model names the service that hides the Mac's sidebar row where there are no podcasts.
@@ -400,6 +400,7 @@ PROJECT_DEBUG = {
 }
 
 PROJECT_RELEASE = {
+    "DEAD_CODE_STRIPPING": "YES",
     "DEBUG_INFORMATION_FORMAT": "dwarf-with-dsym",
     "ENABLE_NS_ASSERTIONS": "NO",
     "SWIFT_COMPILATION_MODE": "wholemodule",

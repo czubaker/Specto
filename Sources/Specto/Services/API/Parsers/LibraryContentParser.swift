@@ -11,10 +11,6 @@ enum LibraryContentParser {
         let nextPages: [String]
         let isRecognized: Bool
 
-        var nextPage: String? {
-            self.nextPages.first
-        }
-
         init(albums: [Album], nextPage: String?, isRecognized: Bool) {
             self.albums = albums
             self.nextPages = nextPage.map { [$0] } ?? []
@@ -102,15 +98,6 @@ enum LibraryContentParser {
 
     static func parseLibraryPlaylists(_ data: [String: Any]) -> [Playlist] {
         self.parseLibraryContent(data).playlists
-    }
-
-    /// Parses albums from the dedicated saved-albums browse response.
-    static func parseLibraryAlbums(_ data: [String: Any]) -> [Album] {
-        let pageAlbums = self.parseLibraryAlbumsPage(data).albums
-        return self.mergedLibraryAlbums(
-            dedicated: pageAlbums,
-            fallback: self.parseLibraryContent(data).albums
-        )
     }
 
     /// Parses the first saved-albums page and its continuation token.

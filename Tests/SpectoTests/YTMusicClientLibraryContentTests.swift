@@ -17,18 +17,6 @@ struct YTMusicClientLibraryRequestTests {
 
         MockURLProtocol.setRequestHandler(for: session) { request in
             let url = try #require(request.url)
-            if request.httpMethod == "GET" {
-                let response = try #require(
-                    HTTPURLResponse(
-                        url: url,
-                        statusCode: 200,
-                        httpVersion: nil,
-                        headerFields: ["Content-Type": "text/html"]
-                    )
-                )
-                return (response, Data(#"ytcfg.set({"INNERTUBE_API_KEY":"REDACTED"});"#.utf8))
-            }
-
             let bodyData = try LibraryRequestTestSupport.bodyData(from: request)
             let body = try #require(
                 JSONSerialization.jsonObject(with: bodyData) as? [String: Any]
@@ -107,8 +95,9 @@ struct YTMusicClientLibraryRequestTests {
             "albums-page-2",
             "albums-page-3",
         ])
-        #expect(recorder.browseIDs == [
-            "FEmusic_library_landing",
+        #expect(recorder.browseIDs.first == "FEmusic_library_landing")
+        #expect(recorder.browseIDs.count == 5)
+        #expect(Set(recorder.browseIDs.dropFirst()) == [
             "FEmusic_liked_playlists",
             "FEmusic_liked_albums",
             "FEmusic_library_corpus_artists",
@@ -124,18 +113,6 @@ struct YTMusicClientLibraryRequestTests {
 
         MockURLProtocol.setRequestHandler(for: session) { request in
             let url = try #require(request.url)
-            if request.httpMethod == "GET" {
-                let response = try #require(
-                    HTTPURLResponse(
-                        url: url,
-                        statusCode: 200,
-                        httpVersion: nil,
-                        headerFields: ["Content-Type": "text/html"]
-                    )
-                )
-                return (response, Data(#"ytcfg.set({"INNERTUBE_API_KEY":"REDACTED"});"#.utf8))
-            }
-
             let bodyData = try LibraryRequestTestSupport.bodyData(from: request)
             let body = try #require(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
             let payload: [String: Any] = switch body["browseId"] as? String {
@@ -182,18 +159,6 @@ struct YTMusicClientLibraryRequestTests {
 
         MockURLProtocol.setRequestHandler(for: session) { request in
             let url = try #require(request.url)
-            if request.httpMethod == "GET" {
-                let response = try #require(
-                    HTTPURLResponse(
-                        url: url,
-                        statusCode: 200,
-                        httpVersion: nil,
-                        headerFields: ["Content-Type": "text/html"]
-                    )
-                )
-                return (response, Data(#"ytcfg.set({"INNERTUBE_API_KEY":"REDACTED"});"#.utf8))
-            }
-
             let bodyData = try LibraryRequestTestSupport.bodyData(from: request)
             let body = try #require(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
             let payload: [String: Any] = if body["continuation"] as? String == "albums-page-2" {
@@ -238,18 +203,6 @@ struct YTMusicClientLibraryRequestTests {
 
         MockURLProtocol.setRequestHandler(for: session) { request in
             let url = try #require(request.url)
-            if request.httpMethod == "GET" {
-                let response = try #require(
-                    HTTPURLResponse(
-                        url: url,
-                        statusCode: 200,
-                        httpVersion: nil,
-                        headerFields: ["Content-Type": "text/html"]
-                    )
-                )
-                return (response, Data(#"ytcfg.set({"INNERTUBE_API_KEY":"REDACTED"});"#.utf8))
-            }
-
             let bodyData = try LibraryRequestTestSupport.bodyData(from: request)
             let body = try #require(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
             let payload: [String: Any] = switch body["continuation"] as? String {
@@ -303,18 +256,6 @@ struct YTMusicClientLibraryRequestTests {
 
         MockURLProtocol.setRequestHandler(for: session) { request in
             let url = try #require(request.url)
-            if request.httpMethod == "GET" {
-                let response = try #require(
-                    HTTPURLResponse(
-                        url: url,
-                        statusCode: 200,
-                        httpVersion: nil,
-                        headerFields: ["Content-Type": "text/html"]
-                    )
-                )
-                return (response, Data(#"ytcfg.set({"INNERTUBE_API_KEY":"REDACTED"});"#.utf8))
-            }
-
             let bodyData = try LibraryRequestTestSupport.bodyData(from: request)
             let body = try #require(
                 JSONSerialization.jsonObject(with: bodyData) as? [String: Any]
@@ -364,18 +305,6 @@ struct YTMusicClientLibraryRequestTests {
 
         MockURLProtocol.setRequestHandler(for: session) { request in
             let url = try #require(request.url)
-            if request.httpMethod == "GET" {
-                let response = try #require(
-                    HTTPURLResponse(
-                        url: url,
-                        statusCode: 200,
-                        httpVersion: nil,
-                        headerFields: ["Content-Type": "text/html"]
-                    )
-                )
-                return (response, Data(#"ytcfg.set({"INNERTUBE_API_KEY":"REDACTED"});"#.utf8))
-            }
-
             let bodyData = try LibraryRequestTestSupport.bodyData(from: request)
             let body = try #require(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
             let browseID = body["browseId"] as? String
@@ -418,18 +347,6 @@ struct YTMusicClientLibraryRequestTests {
 
         MockURLProtocol.setRequestHandler(for: session) { request in
             let url = try #require(request.url)
-            if request.httpMethod == "GET" {
-                let response = try #require(
-                    HTTPURLResponse(
-                        url: url,
-                        statusCode: 200,
-                        httpVersion: nil,
-                        headerFields: ["Content-Type": "text/html"]
-                    )
-                )
-                return (response, Data(#"ytcfg.set({"INNERTUBE_API_KEY":"REDACTED"});"#.utf8))
-            }
-
             let bodyData = try LibraryRequestTestSupport.bodyData(from: request)
             let body = try #require(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
             let payload: [String: Any]
@@ -484,18 +401,6 @@ struct YTMusicClientLibraryRequestTests {
 
         MockURLProtocol.setRequestHandler(for: session) { request in
             let url = try #require(request.url)
-            if request.httpMethod == "GET" {
-                let response = try #require(
-                    HTTPURLResponse(
-                        url: url,
-                        statusCode: 200,
-                        httpVersion: nil,
-                        headerFields: ["Content-Type": "text/html"]
-                    )
-                )
-                return (response, Data(#"ytcfg.set({"INNERTUBE_API_KEY":"REDACTED"});"#.utf8))
-            }
-
             let bodyData = try LibraryRequestTestSupport.bodyData(from: request)
             let body = try #require(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
             let payload: [String: Any]
@@ -551,18 +456,6 @@ struct YTMusicClientLibraryRequestTests {
 
         MockURLProtocol.setRequestHandler(for: session) { request in
             let url = try #require(request.url)
-            if request.httpMethod == "GET" {
-                let response = try #require(
-                    HTTPURLResponse(
-                        url: url,
-                        statusCode: 200,
-                        httpVersion: nil,
-                        headerFields: ["Content-Type": "text/html"]
-                    )
-                )
-                return (response, Data(#"ytcfg.set({"INNERTUBE_API_KEY":"REDACTED"});"#.utf8))
-            }
-
             let bodyData = try LibraryRequestTestSupport.bodyData(from: request)
             let body = try #require(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
             let payload: [String: Any]
@@ -636,16 +529,6 @@ struct YTMusicClientLibraryRequestTests {
 
         MockURLProtocol.setRequestHandler(for: session) { request in
             let url = try #require(request.url)
-            if request.httpMethod == "GET" {
-                let response = try #require(HTTPURLResponse(
-                    url: url,
-                    statusCode: 200,
-                    httpVersion: nil,
-                    headerFields: ["Content-Type": "text/html"]
-                ))
-                return (response, Data(#"ytcfg.set({"INNERTUBE_API_KEY":"REDACTED"});"#.utf8))
-            }
-
             let bodyData = try LibraryRequestTestSupport.bodyData(from: request)
             let body = try #require(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
             if body["browseId"] as? String == "FEmusic_liked_albums" {
@@ -675,16 +558,6 @@ struct YTMusicClientLibraryRequestTests {
 
         MockURLProtocol.setRequestHandler(for: session) { request in
             let url = try #require(request.url)
-            if request.httpMethod == "GET" {
-                let response = try #require(HTTPURLResponse(
-                    url: url,
-                    statusCode: 200,
-                    httpVersion: nil,
-                    headerFields: ["Content-Type": "text/html"]
-                ))
-                return (response, Data(#"ytcfg.set({"INNERTUBE_API_KEY":"REDACTED"});"#.utf8))
-            }
-
             let bodyData = try LibraryRequestTestSupport.bodyData(from: request)
             let body = try #require(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
             if body["continuation"] != nil {
@@ -718,85 +591,41 @@ struct YTMusicClientLibraryRequestTests {
 }
 
 extension YTMusicClientLibraryRequestTests {
-    @Test("A create says it's going out only once its API key is ready")
+    @Test("A create says it's going out only once its headers are ready")
     func createSaysWhenItGoesOut() async throws {
-        // The API key page times out: nothing goes out.
-        let offline = MockURLProtocol.makeMockSession()
-        let offlinePosts = LockedCounter()
-        MockURLProtocol.setRequestHandler(for: offline) { request in
-            if request.httpMethod != "GET" {
-                offlinePosts.increment()
-            }
-            throw URLError(.timedOut)
+        let session = MockURLProtocol.makeMockSession()
+        let requests = LockedCounter()
+        // A success answer that isn't JSON.
+        MockURLProtocol.setRequestHandler(for: session) { request in
+            requests.increment()
+            return try (Self.jsonResponse(for: request), Data("not json".utf8))
         }
-        defer { MockURLProtocol.reset(session: offline) }
-        // The key comes from the page, even when SPECTO_YTMUSIC_API_KEY is set.
-        let offlineClient = try await Self.makeAuthenticatedClient(
-            session: offline,
-            apiKeyResolver: YTMusicAPIKeyResolver(session: offline, environment: { _ in nil })
-        )
-        let offlineSends = LockedCounter()
-        await #expect(throws: (any Error).self) {
-            _ = try await offlineClient.createPlaylist(
-                title: "Road Trip",
-                description: nil,
-                privacyStatus: .private,
-                videoIds: ["old"],
-                willSend: { offlineSends.increment() }
-            )
-        }
-        #expect(offlineSends.isEmpty)
-        #expect(offlinePosts.isEmpty)
+        defer { MockURLProtocol.reset(session: session) }
 
-        // A success answer that isn't JSON: the create went out.
-        let online = MockURLProtocol.makeMockSession()
-        MockURLProtocol.setRequestHandler(for: online) { request in
-            let url = try #require(request.url)
-            let isPage = request.httpMethod == "GET"
-            let response = try #require(HTTPURLResponse(
-                url: url,
-                statusCode: 200,
-                httpVersion: nil,
-                headerFields: ["Content-Type": isPage ? "text/html" : "application/json"]
-            ))
-            return (response, Data((isPage ? #"ytcfg.set({"INNERTUBE_API_KEY":"REDACTED"});"# : "not json").utf8))
+        // Without the session's cookies there are no headers: nothing goes out.
+        for (hasCookies, expected) in [(false, 0), (true, 1)] {
+            let client = try await Self.makeAuthenticatedClient(session: session, hasCookies: hasCookies)
+            let sends = LockedCounter()
+            await #expect(throws: (any Error).self) {
+                _ = try await client.createPlaylist(
+                    title: "Road Trip",
+                    description: nil,
+                    privacyStatus: .private,
+                    videoIds: ["old"],
+                    willSend: { sends.increment() }
+                )
+            }
+            #expect(sends.count == expected)
+            #expect(requests.count == expected)
         }
-        defer { MockURLProtocol.reset(session: online) }
-        let onlineClient = try await Self.makeAuthenticatedClient(
-            session: online,
-            apiKeyResolver: YTMusicAPIKeyResolver(session: online, environment: { _ in nil })
-        )
-        let onlineSends = LockedCounter()
-        await #expect(throws: (any Error).self) {
-            _ = try await onlineClient.createPlaylist(
-                title: "Road Trip",
-                description: nil,
-                privacyStatus: .private,
-                videoIds: ["old"],
-                willSend: { onlineSends.increment() }
-            )
-        }
-        #expect(onlineSends.count == 1)
     }
 
-    @Test("Creating a playlist is sent once, even when its response is lost")
-    func createPlaylistIsNotRetried() async throws {
+    @Test("Creating a playlist and adding to one are sent once, even when the response is lost")
+    func playlistAdditionsAreNotRetried() async throws {
         let session = MockURLProtocol.makeMockSession()
-        let creates = LockedCounter()
-        MockURLProtocol.setRequestHandler(for: session) { request in
-            let url = try #require(request.url)
-            if request.httpMethod == "GET" {
-                let response = try #require(HTTPURLResponse(
-                    url: url,
-                    statusCode: 200,
-                    httpVersion: nil,
-                    headerFields: ["Content-Type": "text/html"]
-                ))
-                return (response, Data(#"ytcfg.set({"INNERTUBE_API_KEY":"REDACTED"});"#.utf8))
-            }
-            if url.path.hasSuffix("playlist/create") {
-                creates.increment()
-            }
+        let requests = LockedCounter()
+        MockURLProtocol.setRequestHandler(for: session) { _ in
+            requests.increment()
             throw URLError(.timedOut)
         }
         defer { MockURLProtocol.reset(session: session) }
@@ -805,32 +634,131 @@ extension YTMusicClientLibraryRequestTests {
         await #expect(throws: (any Error).self) {
             _ = try await client.createPlaylist(title: "Road Trip", description: nil, privacyStatus: .private, videoIds: ["old"])
         }
-        #expect(creates.count == 1)
+        #expect(requests.count == 1)
+
+        await #expect(throws: (any Error).self) {
+            try await client.addSongToPlaylist(videoId: "old", playlistId: "PLroadtrip")
+        }
+        #expect(requests.count == 2)
+    }
+
+    @Test("Following and leaving a podcast send its playlist ID")
+    func podcastRequestsSendPlaylistID() async throws {
+        let session = MockURLProtocol.makeMockSession()
+        nonisolated(unsafe) var sent: [String] = []
+        MockURLProtocol.setRequestHandler(for: session) { request in
+            let bodyData = try LibraryRequestTestSupport.bodyData(from: request)
+            let body = try #require(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
+            let target = try #require(body["target"] as? [String: String])
+            sent.append("\(request.url?.path ?? "") \(target["playlistId"] ?? "")")
+            return try (Self.jsonResponse(for: request), Data("{}".utf8))
+        }
+        defer { MockURLProtocol.reset(session: session) }
+
+        let client = try await Self.makeAuthenticatedClient(session: session)
+        try await client.subscribeToPodcast(showId: "MPSPPLXz2p9abc123")
+        try await client.unsubscribeFromPodcast(showId: "MPSPPLXz2p9abc123")
+
+        #expect(sent == [
+            "/youtubei/v1/like/like PLXz2p9abc123",
+            "/youtubei/v1/like/removelike PLXz2p9abc123",
+        ])
+    }
+
+    @Test("A podcast ID that has no playlist ID is refused before anything is sent", arguments: ["MPSPP", "MPSPPX123"])
+    func invalidPodcastIDIsNotSent(showId: String) async throws {
+        let session = MockURLProtocol.makeMockSession()
+        let requests = LockedCounter()
+        MockURLProtocol.setRequestHandler(for: session) { request in
+            requests.increment()
+            return try (Self.jsonResponse(for: request), Data("{}".utf8))
+        }
+        defer { MockURLProtocol.reset(session: session) }
+
+        let client = try await Self.makeAuthenticatedClient(session: session)
+        await #expect(throws: YTMusicError.self) {
+            try await client.subscribeToPodcast(showId: showId)
+        }
+        await #expect(throws: YTMusicError.self) {
+            try await client.unsubscribeFromPodcast(showId: showId)
+        }
+        #expect(requests.isEmpty)
+    }
+
+    @Test("An artist's song keeps its other details when its duration is filled in")
+    func artistSongKeepsDetailsWithDuration() async throws {
+        APICache.shared.invalidateAll()
+        let session = MockURLProtocol.makeMockSession()
+        MockURLProtocol.setRequestHandler(for: session) { request in
+            let isQueue = request.url?.path.hasSuffix("music/get_queue") == true
+            let payload = isQueue ? Self.queuePayload(videoId: "song", length: "3:05") : Self.artistPayload(videoId: "song")
+            return try (Self.jsonResponse(for: request), JSONSerialization.data(withJSONObject: payload))
+        }
+        defer { MockURLProtocol.reset(session: session) }
+
+        let client = try await Self.makeAuthenticatedClient(session: session)
+        let artist = try await client.getArtist(id: "UCartist")
+        let song = try #require(artist.songs.first)
+
+        #expect(song.duration == 185)
+        #expect(song.isExplicit == true)
+        #expect(!song.isPlayable)
     }
 }
 
 private extension YTMusicClientLibraryRequestTests {
     static func makeAuthenticatedClient(
         session: URLSession,
-        apiKeyResolver: YTMusicAPIKeyResolver? = nil
+        hasCookies: Bool = true
     ) async throws -> YTMusicClient {
         let webKitManager = WebKitManager.makeTestInstance()
-        let cookie = try #require(HTTPCookie(properties: [
-            .name: WebKitManager.fallbackAuthCookieName,
-            .value: "test-cookie",
-            .domain: ".youtube.com",
-            .path: "/",
-        ]))
-        await webKitManager.dataStore.httpCookieStore.setCookie(cookie)
+        if hasCookies {
+            let cookie = try #require(HTTPCookie(properties: [
+                .name: WebKitManager.fallbackAuthCookieName,
+                .value: "test-cookie",
+                .domain: ".youtube.com",
+                .path: "/",
+            ]))
+            await webKitManager.dataStore.httpCookieStore.setCookie(cookie)
+        }
 
         let authService = AuthService(webKitManager: webKitManager)
         authService.completeLogin(sapisid: "test-cookie")
         return YTMusicClient(
             authService: authService,
             webKitManager: webKitManager,
-            session: session,
-            apiKeyResolver: apiKeyResolver
+            session: session
         )
+    }
+
+    // swiftlint:disable:next modifier_order
+    private nonisolated static func jsonResponse(for request: URLRequest) throws -> HTTPURLResponse {
+        let url = try #require(request.url)
+        return try #require(HTTPURLResponse(
+            url: url,
+            statusCode: 200,
+            httpVersion: nil,
+            headerFields: ["Content-Type": "application/json"]
+        ))
+    }
+
+    // An artist page whose one song is explicit, greyed out, and has no duration.
+    // swiftlint:disable:next modifier_order
+    private nonisolated static func artistPayload(videoId: String) -> [String: Any] {
+        let song: [String: Any] = [
+            "playlistItemData": ["videoId": videoId],
+            "musicItemRendererDisplayPolicy": "MUSIC_ITEM_RENDERER_DISPLAY_POLICY_GREY_OUT",
+            "badges": [["musicInlineBadgeRenderer": ["icon": ["iconType": "MUSIC_EXPLICIT_BADGE"]]]],
+        ]
+        let shelf: [String: Any] = ["contents": [["musicResponsiveListItemRenderer": song]]]
+        let sections: [String: Any] = ["sectionListRenderer": ["contents": [["musicShelfRenderer": shelf]]]]
+        return ["contents": ["singleColumnBrowseResultsRenderer": ["tabs": [["tabRenderer": ["content": sections]]]]]]
+    }
+
+    // swiftlint:disable:next modifier_order
+    private nonisolated static func queuePayload(videoId: String, length: String) -> [String: Any] {
+        let renderer: [String: Any] = ["videoId": videoId, "lengthText": ["runs": [["text": length]]]]
+        return ["queueDatas": [["content": ["playlistPanelVideoRenderer": renderer]]]]
     }
 
     // swiftlint:disable:next modifier_order

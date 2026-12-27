@@ -141,8 +141,8 @@ goes through a WebView.
     sign-in if the session expires. Failed items are counted.
   - Creating a playlist is the one request that isn't idempotent, so it
     skips the client's automatic retry. The client says when the request
-    is about to go out, after its API key and headers are ready. An error
-    before that, such as the API key not loading, changed nothing: it
+    is about to go out, after its headers are ready. An error before that,
+    such as missing cookies, changed nothing: it
     counts as failed and the playlist can be sent again. After it, only a
     clear refusal does the same: a 4xx answer, an expired session, or no
     connection at all. Anything else leaves the outcome unknown, such as a

@@ -41,9 +41,6 @@ final class SearchViewModel {
     /// The query that produced the current results.
     private var lastSearchedQuery: String?
 
-    /// The filter that produced the current results.
-    private var lastSearchedFilter: SearchFilter?
-
     /// Search suggestions for autocomplete.
     private(set) var suggestions: [SearchSuggestion] = []
 
@@ -347,7 +344,7 @@ final class SearchViewModel {
                 return
             }
 
-            self.publishSearchResults(searchResults, query: currentQuery, filter: currentFilter)
+            self.publishSearchResults(searchResults, query: currentQuery)
             self.logger.info("Search complete: \(searchResults.allItems.count) results, hasMore: \(searchResults.hasMore)")
         } catch {
             // CancellationError is thrown when task is cancelled during URLSession request
@@ -388,10 +385,9 @@ final class SearchViewModel {
         !Task.isCancelled && self.query == query && self.selectedFilter == filter
     }
 
-    private func publishSearchResults(_ results: SearchResponse, query: String, filter: SearchFilter) {
+    private func publishSearchResults(_ results: SearchResponse, query: String) {
         self.results = results
         self.lastSearchedQuery = query
-        self.lastSearchedFilter = filter
         self.loadingState = .loaded
     }
 
@@ -492,10 +488,6 @@ final class SearchViewModel {
         }
     }
 
-    private static func isAuthenticationError(_ error: any Error) -> Bool {
-        self.authenticationError(error) != nil
-    }
-
     private static func authenticationError(_ error: (any Error)?) -> YTMusicError? {
         guard let ytError = error as? YTMusicError, ytError.requiresReauth else { return nil }
         return ytError
@@ -590,7 +582,6 @@ final class SearchViewModel {
         self.results = .empty
         self.suggestions = []
         self.lastSearchedQuery = nil
-        self.lastSearchedFilter = nil
         self.suppressedSuggestionsQuery = nil
         self.allSearchEnrichmentID = nil
         self.loadingState = .idle

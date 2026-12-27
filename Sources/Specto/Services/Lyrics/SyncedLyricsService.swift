@@ -4,11 +4,6 @@ import Observation
 @MainActor
 @Observable
 final class SyncedLyricsService {
-    private struct ResolvedLyrics {
-        let result: LyricResult
-        let activeProvider: String?
-    }
-
     private struct ProviderResult {
         let provider: String
         let providerIndex: Int
@@ -17,9 +12,6 @@ final class SyncedLyricsService {
 
     /// Current lyrics result.
     var currentLyrics: LyricResult = .unavailable
-
-    /// Which provider supplied the current lyrics.
-    var activeProvider: String?
 
     /// Loading state.
     var isLoading = false
@@ -50,20 +42,13 @@ final class SyncedLyricsService {
         let cached = self.cache[info.videoId]
 
         if let cached, case .synced = cached {
-            self.applyResolvedLyrics(
-                .init(
-                    result: cached,
-                    activeProvider: Self.cachedProviderName(for: cached)
-                ),
-                requestID: requestID
-            )
+            self.applyResolvedLyrics(cached, requestID: requestID)
             return
         }
 
         if let cached {
             self.currentBaseSyncedLyrics = nil
             self.currentLyrics = cached
-            self.activeProvider = Self.cachedProviderName(for: cached)
         }
 
         self.isLoading = true
@@ -118,11 +103,9 @@ final class SyncedLyricsService {
 
         if lyrics.isAvailable {
             self.currentLyrics = .plain(lyrics)
-            self.activeProvider = lyrics.source
             self.cache[videoId] = .plain(lyrics)
         } else {
             self.currentLyrics = .unavailable
-            self.activeProvider = nil
             self.cache[videoId] = .unavailable
         }
     }
@@ -196,55 +179,43 @@ final class SyncedLyricsService {
         best: ProviderResult?,
         cached: LyricResult?,
         videoId: String
-    ) -> ResolvedLyrics {
+    ) -> LyricResult {
         if let best {
             switch best.result {
             case .synced:
                 self.cache[videoId] = best.result
-                return .init(result: best.result, activeProvider: best.provider)
+                return best.result
             case .plain:
                 if case let .plain(cachedPlain)? = cached {
-                    return .init(result: .plain(cachedPlain), activeProvider: cachedPlain.source)
+                    return .plain(cachedPlain)
                 }
 
                 self.cache[videoId] = best.result
-                return .init(result: best.result, activeProvider: best.provider)
+                return best.result
             case .unavailable:
                 break
             }
         }
 
         if case let .plain(cachedPlain)? = cached {
-            return .init(result: .plain(cachedPlain), activeProvider: cachedPlain.source)
+            return .plain(cachedPlain)
         }
 
         self.cache[videoId] = .unavailable
-        return .init(result: .unavailable, activeProvider: nil)
+        return .unavailable
     }
 
-    private func applyResolvedLyrics(_ resolved: ResolvedLyrics, requestID: Int) {
+    private func applyResolvedLyrics(_ resolved: LyricResult, requestID: Int) {
         guard requestID == self.fetchGeneration else { return }
 
-        if case let .synced(synced) = resolved.result {
+        if case let .synced(synced) = resolved {
             self.currentBaseSyncedLyrics = synced
             self.currentLyrics = .synced(self.displayLyrics(from: synced))
         } else {
             self.currentBaseSyncedLyrics = nil
-            self.currentLyrics = resolved.result
+            self.currentLyrics = resolved
         }
 
-        self.activeProvider = resolved.activeProvider
         self.isLoading = false
-    }
-
-    private static func cachedProviderName(for result: LyricResult) -> String? {
-        switch result {
-        case let .synced(lyrics):
-            lyrics.source
-        case let .plain(lyrics):
-            lyrics.source
-        case .unavailable:
-            nil
-        }
     }
 }

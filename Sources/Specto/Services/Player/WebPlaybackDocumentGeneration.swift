@@ -310,16 +310,6 @@ struct WebPlaybackDocumentGeneration: Equatable {
         return UInt64(rawGeneration)
     }
 
-    static func request(_ request: URLRequest, belongsTo generation: UInt64) -> Bool {
-        let requestGeneration = Self.generation(from: request.url)
-        let mainDocumentGeneration = Self.generation(from: request.mainDocumentURL)
-        guard requestGeneration == nil
-            || mainDocumentGeneration == nil
-            || requestGeneration == mainDocumentGeneration
-        else { return false }
-        return (requestGeneration ?? mainDocumentGeneration) == generation
-    }
-
     /// Returns whether a main-frame navigation can host the expected playback
     /// bridge. Generation association alone is insufficient: redirects to
     /// consent, captive-portal, or error origins cannot run Specto's trusted
@@ -536,11 +526,6 @@ struct WebPlaybackDocumentGeneration: Equatable {
               let fragmentStart = decodedURL.firstIndex(of: "#")
         else { return nil }
         return String(decodedURL[decodedURL.index(after: fragmentStart)...])
-    }
-
-    static func acceptsMainFrameResponse(_ url: URL?, expectedHost: String) -> Bool {
-        guard !self.isInternalBlankNavigation(url) else { return false }
-        return self.isAllowedPlaybackNavigationURL(url, playbackHost: expectedHost)
     }
 
     static func acceptsMainFrameResponse(

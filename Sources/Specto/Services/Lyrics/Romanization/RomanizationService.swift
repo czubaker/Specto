@@ -25,10 +25,10 @@ final class RomanizationService {
         let result: String? = switch ScriptDetector.dominantScript(text) {
         case .japanese: JapaneseRomanizer.romanize(text)
         case .korean: KoreanRomanizer.romanize(text)
-        case .chinese: ChineseRomanizer.romanize(text)
-        case .thai: ThaiRomanizer.romanize(text)
-        case .bengali: BengaliRomanizer.romanize(text)
-        case .hindi: HindiRomanizer.romanize(text)
+        case .chinese: TokenizerRomanizer.romanize(text, language: "zh")
+        case .thai: TokenizerRomanizer.romanize(text, language: "th")
+        case .bengali: TokenizerRomanizer.romanize(text, language: "bn")
+        case .hindi: TokenizerRomanizer.romanize(text, language: "hi")
         default: nil
         }
 
@@ -48,10 +48,5 @@ final class RomanizationService {
             }
         }
         return results
-    }
-
-    /// Clears the romanization cache.
-    func clearCache() {
-        self.cache.removeAll()
     }
 }

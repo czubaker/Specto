@@ -150,7 +150,7 @@ struct WatchScreen: View {
     /// the iPhone as on the Mac: up to the video's length while it's the one playing, none
     /// otherwise.
     private var descriptionLinkDuration: TimeInterval? {
-        self.isCurrent ? self.player.duration : 0
+        self.player.timestampLinkDuration(for: self.video.videoId)
     }
 
     /// Whether the player is on this page's video (and not on one a newer page started).
@@ -360,7 +360,7 @@ struct WatchScreen: View {
     @ViewBuilder
     private var upNext: some View {
         if let videos = self.viewModel?.data.related.forFeed, !videos.isEmpty {
-            VStack(alignment: .leading, spacing: 14) {
+            LazyVStack(alignment: .leading, spacing: 14) {
                 HStack {
                     Text(String(localized: "Up Next"))
                         .font(.headline)

@@ -302,7 +302,7 @@ extension LibraryMutationSerialTests.LibraryMutationActionsTests {
         }
 
         await requestStarted.wait()
-        LibraryMutationActions.cancelPendingPlaylistMutations(for: self.libraryViewModel)
+        LibraryMutationActions.cancelAllPendingLibraryMutations()
         self.libraryViewModel.activateAccountScope("account-b")
         await releaseRequest.open()
 
@@ -331,7 +331,7 @@ extension LibraryMutationSerialTests.LibraryMutationActionsTests {
 
         #expect(await self.waitForCondition(applied.count == 1))
         #expect(self.libraryViewModel.isInLibrary(playlistId: playlist.id))
-        LibraryMutationActions.cancelPendingPlaylistMutations(for: self.libraryViewModel)
+        LibraryMutationActions.cancelAllPendingLibraryMutations()
         self.libraryViewModel.activateAccountScope("account-b")
 
         await #expect(throws: CancellationError.self) {
@@ -360,7 +360,7 @@ extension LibraryMutationSerialTests.LibraryMutationActionsTests {
 
         #expect(await self.waitForCondition(applied.count == 1))
         #expect(!self.libraryViewModel.isInLibrary(playlistId: playlist.id))
-        LibraryMutationActions.cancelPendingPlaylistMutations(for: self.libraryViewModel)
+        LibraryMutationActions.cancelAllPendingLibraryMutations()
         self.libraryViewModel.activateAccountScope("account-b")
         self.libraryViewModel.addToLibrary(playlist: playlist)
 
@@ -388,7 +388,7 @@ extension LibraryMutationSerialTests.LibraryMutationActionsTests {
         }
 
         #expect(await self.waitForCondition(self.mockClient.getLibraryContentCallCount == 1))
-        LibraryMutationActions.cancelPendingPlaylistMutations(for: self.libraryViewModel)
+        LibraryMutationActions.cancelAllPendingLibraryMutations()
         self.libraryViewModel.activateAccountScope("account-b")
         self.libraryViewModel.addToLibrary(playlist: nextPlaylist)
         self.mockClient.resumeNextLibraryContentResponse()
@@ -419,7 +419,7 @@ extension LibraryMutationSerialTests.LibraryMutationActionsTests {
         }
 
         #expect(await self.waitForCondition(self.mockClient.getLibraryContentCallCount == 1))
-        LibraryMutationActions.cancelPendingPlaylistMutations(for: self.libraryViewModel)
+        LibraryMutationActions.cancelAllPendingLibraryMutations()
         self.libraryViewModel.activateAccountScope("account-b")
         self.libraryViewModel.addToLibrary(playlist: nextPlaylist)
         self.mockClient.resumeNextLibraryContentResponse()
@@ -687,8 +687,8 @@ extension LibraryMutationSerialTests.LibraryMutationActionsTests {
         #expect(self.mockClient.unsubscribeFromPlaylistIds.isEmpty)
     }
 
-    @Test("Cancelling one owner preserves the shared playlist serialization tail")
-    func ownerCancellationPreservesSharedPlaylistSerializationTail() async throws {
+    @Test("Cancelling one queued change preserves the shared playlist serialization tail")
+    func queuedCancellationPreservesSharedPlaylistSerializationTail() async throws {
         let playlist = TestFixtures.makePlaylist(id: "VL-owner-tail", title: "Owner Tail")
         let firstLibraryViewModel = self.libraryViewModel
         let cancelledLibraryViewModel = LibraryViewModel(client: self.mockClient)
@@ -722,7 +722,7 @@ extension LibraryMutationSerialTests.LibraryMutationActionsTests {
         for _ in 0 ..< 10 {
             await Task.yield()
         }
-        LibraryMutationActions.cancelPendingPlaylistMutations(for: cancelledLibraryViewModel)
+        cancelledTask.cancel()
 
         let latestTask = Task {
             try await LibraryMutationActions.removePlaylistFromLibrary(
@@ -766,7 +766,7 @@ extension LibraryMutationSerialTests.LibraryMutationActionsTests {
         }
 
         await requestStarted.wait()
-        LibraryMutationActions.cancelPendingPlaylistMutations(for: self.libraryViewModel)
+        LibraryMutationActions.cancelAllPendingLibraryMutations()
         self.mockClient.shouldThrowError = URLError(.notConnectedToInternet)
         await releaseRequest.open()
 

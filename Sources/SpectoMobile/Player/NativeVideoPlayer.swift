@@ -46,10 +46,6 @@ final class NativeVideoPlayer: NSObject {
     private(set) var bufferedUntil: Double = 0
     private(set) var isPictureInPicturePossible = false
     private(set) var isPictureInPictureActive = false
-    /// The picture is on an AirPlay screen.
-    private(set) var isExternalPlaybackActive = false
-    /// The picture's own shape, once known; 16:9 until then.
-    private(set) var aspectRatio: CGFloat = 16 / 9
     /// Whether the picture is cropped to fill the screen (pinched out in full screen).
     var fillsScreen = false {
         didSet {
@@ -278,10 +274,6 @@ final class NativeVideoPlayer: NSObject {
             self.player.observe(\.timeControlStatus) { [weak self] _, _ in
                 Task { @MainActor in self?.playbackStatusChanged() }
             },
-            self.player.observe(\.isExternalPlaybackActive) { [weak self] player, _ in
-                let isActive = player.isExternalPlaybackActive
-                Task { @MainActor in self?.isExternalPlaybackActive = isActive }
-            },
         ]
         self.timeObserver = self.player.addPeriodicTimeObserver(
             forInterval: CMTime(seconds: 0.5, preferredTimescale: 600),
@@ -312,15 +304,6 @@ final class NativeVideoPlayer: NSObject {
                     let end = item.loadedTimeRanges.map(\.timeRangeValue.end.seconds).filter(\.isFinite).max() ?? 0
                     let start = self.liveWindow(of: item)?.start.seconds ?? 0
                     self.bufferedUntil = max(0, end - start)
-                }
-            },
-            item.observe(\.presentationSize) { [weak self, weak item] _, _ in
-                Task { @MainActor in
-                    guard let self, let item, self.player.currentItem === item else { return }
-                    let size = item.presentationSize
-                    if size.width > 0, size.height > 0 {
-                        self.aspectRatio = size.width / size.height
-                    }
                 }
             },
         ]

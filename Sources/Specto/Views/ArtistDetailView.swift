@@ -45,6 +45,21 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
         .musicPageRefreshable {
             await self.viewModel.refresh()
         }
+        .alert(
+            String(localized: "Subscription Error"),
+            isPresented: Binding(
+                get: { self.viewModel.subscriptionError != nil },
+                set: {
+                    if !$0 {
+                        self.viewModel.subscriptionError = nil
+                    }
+                }
+            )
+        ) {
+            Button(String(localized: "OK")) { self.viewModel.subscriptionError = nil }
+        } message: {
+            Text(self.viewModel.subscriptionError ?? String(localized: "An unknown error occurred"))
+        }
     }
 
     // MARK: - Views
@@ -282,8 +297,6 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                 // See all button - navigates to full top songs view
                 if self.viewModel.hasMoreSongs, let detail = viewModel.artistDetail {
                     NavigationLink(value: TopSongsDestination(
-                        artistId: detail.id,
-                        artistName: detail.name,
                         title: detail.songsSectionTitle ?? String(localized: "Top songs"),
                         songs: detail.songs,
                         songsBrowseId: detail.songsBrowseId,
@@ -415,7 +428,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
         ) {
             self.sectionHeader(title: title, shelfKind: shelfKind)
         } itemContent: { album in
-            NavigationLink(value: self.playlistFromAlbum(album)) {
+            NavigationLink(value: album.detailPlaylist()) {
                 self.albumCard(album)
             }
             .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
@@ -462,17 +475,6 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
                 ArtistContextMenu(artist: artist)
             }
         }
-    }
-
-    private func playlistFromAlbum(_ album: Album) -> Playlist {
-        Playlist(
-            id: album.id,
-            title: album.title,
-            description: nil,
-            thumbnailURL: album.thumbnailURL,
-            trackCount: album.trackCount,
-            author: Artist.inline(name: album.artistsDisplay, namespace: "album-artist")
-        )
     }
 
     // MARK: - Shelf Cards
@@ -623,19 +625,6 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
         }
     }
 
-    private func playAll(_ songs: [Song]) {
-        guard !songs.isEmpty else { return }
-        let intent = self.playerService.beginMusicPlaybackIntent()
-        Task {
-            await self.playerService.playQueue(
-                songs,
-                startingAt: 0,
-                deferringSmartShuffleFill: false,
-                intent: intent
-            )
-        }
-    }
-
     /// Fetches all artist songs and plays them shuffled.
     private func shuffleAllSongs(intent: MusicPlaybackIntent) async {
         let allSongs = await self.viewModel.getAllSongs()
@@ -739,7 +728,7 @@ struct ArtistDetailView: View { // swiftlint:disable:this type_body_length
         ) {
             self.sectionHeader(title: "Singles & EPs", shelfKind: .singles)
         } itemContent: { album in
-            NavigationLink(value: self.playlistFromAlbum(album)) {
+            NavigationLink(value: album.detailPlaylist()) {
                 self.albumCard(album)
             }
             .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))

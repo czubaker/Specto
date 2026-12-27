@@ -67,7 +67,7 @@ struct PlayerServiceDeferredQueueWorkTests {
         )
         await context.continuationStarted.wait()
 
-        await context.playerService.clearQueueEntirely()
+        await context.playerService.stopAndClearQueue()
         await context.releaseContinuation.open()
         await task.value
 

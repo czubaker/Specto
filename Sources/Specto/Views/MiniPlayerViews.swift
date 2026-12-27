@@ -1,4 +1,5 @@
 import AppKit
+import os
 import SwiftUI
 
 // MARK: - PersistentPlayerView
@@ -12,7 +13,6 @@ struct PersistentPlayerView: NSViewRepresentable {
     @Environment(AuthService.self) private var authService
 
     let videoId: String?
-    let isExpanded: Bool // Retained for compatibility; audio playback keeps this hidden.
 
     private let logger = DiagnosticsLogger.player
 
@@ -123,7 +123,7 @@ struct MiniPlayerWindow: View {
             if self.playerService.shouldHostPlaybackInMiniPlayer,
                !self.playerService.holdsPlaybackPageUnloaded
             {
-                PersistentPlayerView(videoId: self.playerService.pendingPlayVideoId, isExpanded: false)
+                PersistentPlayerView(videoId: self.playerService.pendingPlayVideoId)
                     .frame(width: 1, height: 1)
                     .opacity(0)
                     .allowsHitTesting(false)
@@ -731,9 +731,11 @@ struct MiniPlayerWindow: View {
     }
 
     private var queuePane: some View {
-        ScrollView {
+        let currentIndex = self.playerService.activePlaybackQueueIndex
+
+        return ScrollView {
             LazyVStack(alignment: .leading, spacing: 8) {
-                if self.playerService.queue.isEmpty {
+                if self.playerService.queueEntries.isEmpty {
                     ContentUnavailableView(
                         String(localized: "No Queue"),
                         systemImage: "list.bullet",
@@ -749,7 +751,7 @@ struct MiniPlayerWindow: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack(spacing: 4) {
                                     Text(song.title)
-                                        .font(.system(size: 9, weight: index == self.playerService.activePlaybackQueueIndex ? .semibold : .regular))
+                                        .font(.system(size: 9, weight: index == currentIndex ? .semibold : .regular))
                                         .lineLimit(1)
                                     if entry.source == .suggested {
                                         Image(systemName: "sparkles")
@@ -768,7 +770,7 @@ struct MiniPlayerWindow: View {
                         .foregroundStyle(.white.opacity(0.88))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 5)
-                        .background(index == self.playerService.activePlaybackQueueIndex ? Color.white.opacity(0.12) : Color.clear, in: .rect(cornerRadius: 10))
+                        .background(index == currentIndex ? Color.white.opacity(0.12) : Color.clear, in: .rect(cornerRadius: 10))
                     }
                 }
             }

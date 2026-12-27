@@ -43,12 +43,6 @@ final class NowPlayingTracklistProvider {
     private var parseGeneration = 0
     private var transientRetryAttempts = 0
 
-    /// Whether a tracklist parse is in flight for the current video. Consumers that would act on
-    /// "this is not a mix" (e.g. whole-track scrobbling) should wait until this settles.
-    var isParsing: Bool {
-        self.parseTask != nil || self.retryTask != nil
-    }
-
     init(
         parser: MixTracklistParser?,
         retryDelay: Duration = .seconds(1),
@@ -136,11 +130,6 @@ final class NowPlayingTracklistProvider {
             self.attemptedVideoId = nil
             self.update(track: track, duration: duration)
         }
-    }
-
-    /// The sub-track active at the given playback progress, or nil outside any entry / when not a mix.
-    func currentEntry(at progress: TimeInterval) -> MixTrackEntry? {
-        self.tracklist?.entry(at: progress)
     }
 
     private func reset(to videoId: String?) {

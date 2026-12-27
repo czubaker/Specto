@@ -762,7 +762,7 @@ struct PlayerServiceSmartShuffleTests {
         #expect(self.playerService.isCurrentQueueLoad(loadGeneration))
 
         // Removing a track is a user edit, not a new playback — the load stays current (#8).
-        self.playerService.removeFromQueue(at: 5)
+        self.playerService.removeFromQueue(entryIDs: [self.playerService.queueEntryIDs[5]])
         #expect(self.playerService.isCurrentQueueLoad(loadGeneration))
 
         // Starting a different playback supersedes it (#5).

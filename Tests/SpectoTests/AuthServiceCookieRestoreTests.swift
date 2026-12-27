@@ -143,7 +143,6 @@ struct AuthServiceCookieRestoreTests {
         #expect(authService.state == .loggedIn(sapisid: "mock-restored-session"))
         #expect(!authService.isCookieRestoreUnavailable)
         #expect(!manager.clearAllDataCalled)
-        #expect(!manager.clearAuthCookiesCalled)
     }
 
     @Test("A queued startup recheck yields to a newer account action", arguments: [true, false])

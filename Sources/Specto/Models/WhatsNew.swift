@@ -55,11 +55,6 @@ extension WhatsNew {
             self.suffix = suffix
         }
 
-        /// Returns the minor-release version (patch set to 0).
-        var minorRelease: Version {
-            Version(major: self.major, minor: self.minor, patch: 0)
-        }
-
         // MARK: Comparable
 
         static func < (lhs: Version, rhs: Version) -> Bool {

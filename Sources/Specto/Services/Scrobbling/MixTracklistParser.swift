@@ -580,16 +580,4 @@ final class MixTracklistParser {
         let result = lhs.addingReportingOverflow(rhs)
         return result.overflow ? nil : result.partialValue
     }
-
-    // MARK: - Cache Management
-
-    /// Clears the cache for a specific video, forcing a re-parse on next access.
-    func invalidate(videoId: String) {
-        self.cache.removeValue(forKey: videoId)
-    }
-
-    /// Clears all cached tracklists.
-    func invalidateAll() {
-        self.cache.removeAll()
-    }
 }

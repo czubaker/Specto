@@ -30,6 +30,8 @@ final class WatchLink: NSObject {
     @ObservationIgnored private let account: AccountService
     @ObservationIgnored private let session: WCSession?
     @ObservationIgnored private var pendingSync: Task<Void, Never>?
+    /// What went to the Watch at `lastSentAt`; nil for "signed out".
+    @ObservationIgnored private var lastSent: LinkedSession?
     @ObservationIgnored private let logger = DiagnosticsLogger.auth
 
     init(webKit: WebKitManager, auth: AuthService, account: AccountService) {
@@ -78,12 +80,15 @@ final class WatchLink: NSObject {
         self.pendingSync = Task { [weak self] in
             try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled else { return }
-            await self?.sendSession()
+            await self?.sendSession(onlyIfChanged: true)
         }
     }
 
     /// Hands the Watch the current session, or tells it the iPhone is signed out.
-    func sendSession() async {
+    ///
+    /// - Parameter onlyIfChanged: WebKit reports its cookies changed for every site's cookie, and
+    ///   most of those are not in the session: one equal to the last one sent stays here.
+    func sendSession(onlyIfChanged: Bool = false) async {
         // Before the saved sign-in has been read there is nothing to tell yet. "Signed out"
         // then would take the Watch's session away, and stop what it plays, every time the
         // iPhone app opens. The state changing sends the session (`observeChanges`).
@@ -92,8 +97,12 @@ final class WatchLink: NSObject {
         self.isWatchAppInstalled = session.isPaired && session.isWatchAppInstalled
         guard self.isWatchAppInstalled else { return }
         let linked = await self.currentSession()
+        if onlyIfChanged, self.lastSentAt != nil, linked == self.lastSent {
+            return
+        }
         do {
             try session.updateApplicationContext(SpectoLink.encode(linked))
+            self.lastSent = linked
             self.lastSentAt = Date()
         } catch {
             self.logger.error("Could not send the session to the Watch: \(error.localizedDescription)")

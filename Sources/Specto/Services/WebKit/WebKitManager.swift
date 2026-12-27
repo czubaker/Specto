@@ -49,7 +49,7 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
     /// Flag to prevent backups while one saved Google session replaces another (ADR-0070).
     var isSwitchingAuthSessions = false
 
-    /// Serializes and coalesces every auth-cookie/data clearing operation.
+    /// Runs one clear of the website data at a time.
     let authCookieClearCoordinator = AuthCookieClearCoordinator()
 
     /// Task for debouncing cookie change handling.
@@ -92,14 +92,11 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
 
     private var extensionContexts: [String: WKWebExtensionContext] = [:]
 
-    #if compiler(>=5.9)
-        @ObservationIgnored
-        @available(macOS 15.4, *)
-        private lazy var webExtensionHost = SpectoWebExtensionHost(
-            controller: self.webExtensionController,
-            logger: DiagnosticsLogger.extensions
-        )
-    #endif
+    @ObservationIgnored
+    private lazy var webExtensionHost = SpectoWebExtensionHost(
+        controller: self.webExtensionController,
+        logger: DiagnosticsLogger.extensions
+    )
 
     private init(
         dataStore: WKWebsiteDataStore,
@@ -123,46 +120,12 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
 
         self.logger.info("WebKitManager initialized with persistent data store")
 
-        #if compiler(>=5.9)
-            if #available(macOS 14.0, *) {
-                self.webExtensionController.delegate = self
-            }
-        #endif
+        self.webExtensionController.delegate = self
 
         if loadsExtensions {
             UnfinishedRuleListFiles.removeAtLaunch()
             Task { await self.loadExtensions() }
         }
-    }
-
-    /// Returns `true` if any web extension is currently loaded.
-    var isExtensionLoaded: Bool {
-        #if compiler(>=5.9)
-            if #available(macOS 14.0, *) {
-                return !self.webExtensionController.extensionContexts.isEmpty
-            }
-        #endif
-        return false
-    }
-
-    /// Number of currently loaded extensions.
-    var loadedExtensionCount: Int {
-        #if compiler(>=5.9)
-            if #available(macOS 14.0, *) {
-                return self.webExtensionController.extensionContexts.count
-            }
-        #endif
-        return 0
-    }
-
-    /// Returns the version string of the first loaded extension, if any.
-    var extensionVersion: String? {
-        #if compiler(>=5.9)
-            if #available(macOS 14.0, *) {
-                return self.webExtensionController.extensionContexts.first?.webExtension.version
-            }
-        #endif
-        return nil
     }
 
     /// Stops an extension that's running and deletes what it stored (its
@@ -186,20 +149,18 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
     }
 
     private func clearExtensionData(forExtensionIds ids: Set<String>) async {
-        if #available(macOS 15.4, *) {
-            let types: Set<WKWebExtension.DataType> = [.local, .session, .synchronized]
-            let controller = self.webExtensionController
-            let records = await withCheckedContinuation { continuation in
-                controller.fetchDataRecords(ofTypes: types) { records in
-                    continuation.resume(returning: records)
-                }
+        let types: Set<WKWebExtension.DataType> = [.local, .session, .synchronized]
+        let controller = self.webExtensionController
+        let records = await withCheckedContinuation { continuation in
+            controller.fetchDataRecords(ofTypes: types) { records in
+                continuation.resume(returning: records)
             }
-            let owned = records.filter { ids.contains($0.uniqueIdentifier) }
-            guard !owned.isEmpty else { return }
-            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-                controller.removeData(ofTypes: types, from: owned) {
-                    continuation.resume()
-                }
+        }
+        let owned = records.filter { ids.contains($0.uniqueIdentifier) }
+        guard !owned.isEmpty else { return }
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            controller.removeData(ofTypes: types, from: owned) {
+                continuation.resume()
             }
         }
     }
@@ -210,31 +171,26 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
         // A downloaded addon update takes its extension's place here, before the extension
         // loads; one that is already running keeps its files until the next launch.
         manager.applyStagedUpdates(skipping: Set(self.extensionContexts.keys))
-        #if compiler(>=5.9)
-            if #available(macOS 14.0, *) {
-                let resolvedURLs = manager.resolvedURLs()
-                guard !resolvedURLs.isEmpty else {
-                    self.logger.info("No enabled extensions to load")
-                    return
-                }
+        let resolvedURLs = manager.resolvedURLs()
+        guard !resolvedURLs.isEmpty else {
+            self.logger.info("No enabled extensions to load")
+            return
+        }
 
-                for (id, url) in resolvedURLs {
-                    await self.loadSingleExtension(at: url, id: id, manager: manager)
-                }
+        for (id, url) in resolvedURLs {
+            await self.loadSingleExtension(at: url, id: id, manager: manager)
+        }
 
-                self.logger.info("Loaded \(self.webExtensionController.extensionContexts.count) extension(s)")
-                #if os(iOS)
-                    // The window comes with the extensions, not the first player (ADR-0014).
-                    if !self.webExtensionController.extensionContexts.isEmpty {
-                        self.webExtensionHost.presentWindow()
-                    }
-                #endif
+        self.logger.info("Loaded \(self.webExtensionController.extensionContexts.count) extension(s)")
+        #if os(iOS)
+            // The window comes with the extensions, not the first player (ADR-0014).
+            if !self.webExtensionController.extensionContexts.isEmpty {
+                self.webExtensionHost.presentWindow()
             }
         #endif
     }
 
     /// Loads a single web extension from a directory URL.
-    @available(macOS 14.0, *)
     private func loadSingleExtension(at url: URL, id: String, manager: ExtensionsManager) async {
         do {
             let webExtension = try await WKWebExtension(resourceBaseURL: url)
@@ -264,10 +220,8 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
                 context.setPermissionStatus(.grantedExplicitly, for: matchPattern)
             }
 
-            if #available(macOS 15.4, *) {
-                for matchPattern in Self.contentScriptMatchPatterns(from: webExtension.manifest) {
-                    context.setPermissionStatus(.grantedExplicitly, for: matchPattern)
-                }
+            for matchPattern in Self.contentScriptMatchPatterns(from: webExtension.manifest) {
+                context.setPermissionStatus(.grantedExplicitly, for: matchPattern)
             }
 
             try self.webExtensionController.load(context)
@@ -285,11 +239,7 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = websiteDataStore ?? self.dataStore
 
-        #if compiler(>=5.9)
-            if #available(macOS 14.0, *) {
-                configuration.webExtensionController = self.webExtensionController
-            }
-        #endif
+        configuration.webExtensionController = self.webExtensionController
 
         configuration.preferences.isElementFullscreenEnabled = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
@@ -313,59 +263,31 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
     /// but content injection and tab-scoped APIs also require the app to expose a
     /// lightweight `WKWebExtensionTab`/`WKWebExtensionWindow` model.
     func registerExtensionHostWebView(_ webView: WKWebView, role: WebExtensionHostedWebViewRole) {
-        #if compiler(>=5.9)
-            if #available(macOS 15.4, *) {
-                self.webExtensionHost.register(webView: webView, role: role)
-            }
-        #endif
+        self.webExtensionHost.register(webView: webView, role: role)
     }
 
     func extensionHostWebViewWillNavigate(_ webView: WKWebView, to url: URL?) {
-        #if compiler(>=5.9)
-            if #available(macOS 15.4, *) {
-                self.webExtensionHost.noteNavigationStarted(for: webView, pendingURL: url)
-            }
-        #endif
+        self.webExtensionHost.noteNavigationStarted(for: webView, pendingURL: url)
     }
 
     func extensionHostWebViewDidStartNavigation(_ webView: WKWebView) {
-        #if compiler(>=5.9)
-            if #available(macOS 15.4, *) {
-                self.webExtensionHost.noteNavigationStarted(for: webView, pendingURL: nil)
-            }
-        #endif
+        self.webExtensionHost.noteNavigationStarted(for: webView, pendingURL: nil)
     }
 
     func extensionHostWebViewDidBecomeActive(_ webView: WKWebView) {
-        #if compiler(>=5.9)
-            if #available(macOS 15.4, *) {
-                self.webExtensionHost.noteBecameActive(webView: webView)
-            }
-        #endif
+        self.webExtensionHost.noteBecameActive(webView: webView)
     }
 
     func unregisterExtensionHostWebView(role: WebExtensionHostedWebViewRole) {
-        #if compiler(>=5.9)
-            if #available(macOS 15.4, *) {
-                self.webExtensionHost.unregister(role: role)
-            }
-        #endif
+        self.webExtensionHost.unregister(role: role)
     }
 
     func extensionHostWebViewDidFinishNavigation(_ webView: WKWebView) {
-        #if compiler(>=5.9)
-            if #available(macOS 15.4, *) {
-                self.webExtensionHost.noteNavigationFinished(for: webView)
-            }
-        #endif
+        self.webExtensionHost.noteNavigationFinished(for: webView)
     }
 
     func extensionHostWebViewDidFailNavigation(_ webView: WKWebView) {
-        #if compiler(>=5.9)
-            if #available(macOS 15.4, *) {
-                self.webExtensionHost.noteNavigationFailed(for: webView)
-            }
-        #endif
+        self.webExtensionHost.noteNavigationFailed(for: webView)
     }
 
     /// Creates the minimal WebView configuration used for the login sheet and
@@ -394,51 +316,21 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
 
     /// Resolves the options or popup page for a loaded extension.
     func extensionPage(forExtensionId id: String) -> ExtensionPage? {
-        #if compiler(>=5.9)
-            if #available(macOS 14.0, *) {
-                guard let context = self.extensionContexts[id] else { return nil }
-                guard let configuration = context.webViewConfiguration else { return nil }
+        guard let context = self.extensionContexts[id] else { return nil }
+        guard let configuration = context.webViewConfiguration else { return nil }
 
-                if let optionsURL = context.optionsPageURL {
-                    return ExtensionPage(id: id, url: optionsURL, configuration: configuration)
-                }
+        if let optionsURL = context.optionsPageURL {
+            return ExtensionPage(id: id, url: optionsURL, configuration: configuration)
+        }
 
-                guard let managedExt = ExtensionsManager.shared.extensions.first(where: { $0.id == id }),
-                      let relativePath = managedExt.optionsPath ?? managedExt.popupPath,
-                      let fallbackURL = Self.extensionResourceURL(relativePath: relativePath, baseURL: context.baseURL)
-                else {
-                    return nil
-                }
+        guard let managedExt = ExtensionsManager.shared.extensions.first(where: { $0.id == id }),
+              let relativePath = managedExt.optionsPath ?? managedExt.popupPath,
+              let fallbackURL = Self.extensionResourceURL(relativePath: relativePath, baseURL: context.baseURL)
+        else {
+            return nil
+        }
 
-                return ExtensionPage(id: id, url: fallbackURL, configuration: configuration)
-            }
-        #endif
-        return nil
-    }
-
-    /// Gets the options page URL for a loaded extension by its Specto internal ID.
-    func optionsPageURL(forExtensionId id: String) -> URL? {
-        self.extensionPage(forExtensionId: id)?.url
-    }
-
-    /// Gets the options page URL for a loaded extension by name (deprecated/fallback).
-    func optionsPageURL(forExtensionNamed name: String) -> URL? {
-        #if compiler(>=5.9)
-            if #available(macOS 14.0, *) {
-                self.logger.info("Looking for options page for extension: \(name)")
-                for context in self.webExtensionController.extensionContexts {
-                    let displayName = context.webExtension.displayName ?? ""
-                    self.logger.debug("Checking context: \(displayName)")
-                    if displayName == name {
-                        let url = context.optionsPageURL
-                        self.logger.info("Found options page URL: \(url?.absoluteString ?? "nil")")
-                        return url
-                    }
-                }
-                self.logger.warning("No extension found with display name: \(name)")
-            }
-        #endif
-        return nil
+        return ExtensionPage(id: id, url: fallbackURL, configuration: configuration)
     }
 
     static func extensionResourceURL(relativePath: String, baseURL: URL) -> URL? {
@@ -466,15 +358,6 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
     func getCookies(for domain: String) async -> [HTTPCookie] {
         let allCookies = await getAllCookies()
         return Self.cookies(allCookies, matching: domain)
-    }
-
-    /// Builds a Cookie header string for the given domain.
-    func cookieHeader(for domain: String) async -> String? {
-        let cookies = await getCookies(for: domain)
-        guard !cookies.isEmpty else { return nil }
-
-        let headerFields = HTTPCookie.requestHeaderFields(with: cookies)
-        return headerFields["Cookie"]
     }
 
     /// Retrieves the SAPISID cookie value used for authentication.
@@ -513,12 +396,6 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
         return nil
     }
 
-    /// Checks if the required authentication cookies exist.
-    func hasAuthCookies() async -> Bool {
-        let sapisid = await getSAPISID()
-        return sapisid != nil
-    }
-
     /// Logs all authentication-related cookies for debugging.
     /// Call this when troubleshooting login persistence issues.
     func logAuthCookies() async {
@@ -549,68 +426,29 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
         self.logger.info("==============================")
     }
 
-    /// Clears only authentication cookies, preserving public WebKit cache/data.
-    @discardableResult
-    func clearAuthCookies() async -> Bool {
-        await self.authCookieClearCoordinator.run(scope: .authenticationCookies) { [weak self] in
-            guard let self else { return false }
-            return await self.performAuthCookieClear()
-        }
-    }
-
-    private func performAuthCookieClear() async -> Bool {
-        self.logger.notice("Clearing WebKit auth cookies and the saved archive")
-        self.isClearingAuthCookies = true
-        defer { self.isClearingAuthCookies = false }
-
-        await self.fenceAuthCookieOperationsAndInvalidateBackup()
-
-        // Invalidate once more after the initial fence so no operation that was
-        // already queued before it can leave a durable stale snapshot. All live
-        // verification happens after this final persistence suspension.
-        let didInvalidatePersistedCookies = await self.cookieArchiveQueue.invalidateAndDelete()
-
-        let didClearLiveCookies = await self.deleteLiveLoginSessionCookies(allowsCookieStoreFallback: true)
-        let didClear = didClearLiveCookies && didInvalidatePersistedCookies
-        self.initialCookieRestoreResult = didClear ? .ready : .failed
-        self.loginCookieBackupSetupRequiresCleanup = !didClear
-        self.cookiesDidChange = Date()
-        return didClear
-    }
-
     /// Deletes live login-session cookies from WebKit without touching the
     /// persisted archive or its restore policy.
-    func deleteLiveLoginSessionCookies(allowsCookieStoreFallback: Bool) async -> Bool {
-        let result = await LiveAuthCookieStoreClearer.clear(
-            allowsCookieStoreFallback: allowsCookieStoreFallback,
+    func deleteLiveLoginSessionCookies() async -> Bool {
+        let didClear = await LiveAuthCookieStoreClearer.clear(
             operations: LiveAuthCookieStoreClearer.Operations(
                 readCookies: {
                     await self.dataStore.httpCookieStore.allCookies()
                 },
                 deleteCookie: { cookie in
                     await self.dataStore.httpCookieStore.deleteCookie(cookie)
-                },
-                removeAllCookies: {
-                    await self.dataStore.removeData(
-                        ofTypes: [WKWebsiteDataTypeCookies],
-                        modifiedSince: .distantPast
-                    )
                 }
             )
         )
-        if result.usedCookieStoreFallback {
-            self.logger.warning("Escalated authentication cleanup to the WebKit cookie data store")
-        }
-        if !result.didClear {
+        if !didClear {
             self.logger.error("Could not clear live authentication cookies")
         }
-        return result.didClear
+        return didClear
     }
 
     /// Clears all website data (cookies, cache, etc.).
     @discardableResult
     func clearAllData() async -> Bool {
-        await self.authCookieClearCoordinator.run(scope: .allWebsiteData) { [weak self] in
+        await self.authCookieClearCoordinator.run { [weak self] in
             guard let self else { return false }
             return await self.performAllWebsiteDataClear()
         }
@@ -661,33 +499,30 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
     }
 }
 
-#if compiler(>=5.9)
-    @available(macOS 14.0, *)
-    extension WebKitManager: WKWebExtensionControllerDelegate {
-        /// Runtime requests cannot expand the access approved in Settings.
-        func webExtensionController(_: WKWebExtensionController, promptForPermissions _: Set<WKWebExtension.Permission>, in _: (any WKWebExtensionTab)?, for _: WKWebExtensionContext) async -> (Set<WKWebExtension.Permission>, Date?) {
-            ([], nil)
-        }
+// MARK: WKWebExtensionControllerDelegate
 
-        func webExtensionController(_: WKWebExtensionController, promptForPermissionMatchPatterns _: Set<WKWebExtension.MatchPattern>, in _: (any WKWebExtensionTab)?, for _: WKWebExtensionContext) async -> (Set<WKWebExtension.MatchPattern>, Date?) {
-            ([], nil)
-        }
-
-        func webExtensionController(_: WKWebExtensionController, promptForPermissionToAccess _: Set<URL>, in _: (any WKWebExtensionTab)?, for _: WKWebExtensionContext) async -> (Set<URL>, Date?) {
-            ([], nil)
-        }
-
-        @available(macOS 15.4, *)
-        func webExtensionController(_: WKWebExtensionController, openWindowsFor _: WKWebExtensionContext) -> [any WKWebExtensionWindow] {
-            self.webExtensionHost.openWindows
-        }
-
-        @available(macOS 15.4, *)
-        func webExtensionController(_: WKWebExtensionController, focusedWindowFor _: WKWebExtensionContext) -> (any WKWebExtensionWindow)? {
-            self.webExtensionHost.focusedWindow
-        }
+extension WebKitManager: WKWebExtensionControllerDelegate {
+    /// Runtime requests cannot expand the access approved in Settings.
+    func webExtensionController(_: WKWebExtensionController, promptForPermissions _: Set<WKWebExtension.Permission>, in _: (any WKWebExtensionTab)?, for _: WKWebExtensionContext) async -> (Set<WKWebExtension.Permission>, Date?) {
+        ([], nil)
     }
-#endif
+
+    func webExtensionController(_: WKWebExtensionController, promptForPermissionMatchPatterns _: Set<WKWebExtension.MatchPattern>, in _: (any WKWebExtensionTab)?, for _: WKWebExtensionContext) async -> (Set<WKWebExtension.MatchPattern>, Date?) {
+        ([], nil)
+    }
+
+    func webExtensionController(_: WKWebExtensionController, promptForPermissionToAccess _: Set<URL>, in _: (any WKWebExtensionTab)?, for _: WKWebExtensionContext) async -> (Set<URL>, Date?) {
+        ([], nil)
+    }
+
+    func webExtensionController(_: WKWebExtensionController, openWindowsFor _: WKWebExtensionContext) -> [any WKWebExtensionWindow] {
+        self.webExtensionHost.openWindows
+    }
+
+    func webExtensionController(_: WKWebExtensionController, focusedWindowFor _: WKWebExtensionContext) -> (any WKWebExtensionWindow)? {
+        self.webExtensionHost.focusedWindow
+    }
+}
 
 // MARK: - SessionSwitchError
 

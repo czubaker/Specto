@@ -111,15 +111,7 @@ struct MoodCategoryDetailView: View {
                 .contextMenu { self.contextMenu(for: item) }
             }
         case let .album(album):
-            let playlist = Playlist(
-                id: album.id,
-                title: album.title,
-                description: nil,
-                thumbnailURL: album.thumbnailURL,
-                trackCount: album.trackCount,
-                author: Artist.inline(name: album.artistsDisplay, namespace: "album-artist")
-            )
-            NavigationLink(value: playlist) {
+            NavigationLink(value: album.detailPlaylist()) {
                 ItemCardContent(item: item)
             }
             .buttonStyle(.interactiveCard(showShadow: false, hoverScale: 1))
@@ -162,7 +154,7 @@ private struct ItemCardContent: View {
     private var thumbnail: some View {
         ZStack {
             if let url = self.item.thumbnailURL?.highQualityThumbnailURL {
-                CachedAsyncImage(url: url) { image in
+                CachedAsyncImage(url: url, targetSize: CGSize(width: Self.cardWidth, height: Self.cardHeight)) { image in
                     image
                         .resizable()
                         .scaledToFill()

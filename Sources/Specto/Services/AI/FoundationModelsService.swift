@@ -10,15 +10,10 @@ struct FoundationModelsPromptBudget: Equatable {
     let contextSize: Int
     let instructionsTokens: Int
     let promptTokens: Int
-    let toolsTokens: Int
     let schemaTokens: Int
 
     var totalTokens: Int {
-        self.instructionsTokens + self.promptTokens + self.toolsTokens + self.schemaTokens
-    }
-
-    var remainingTokens: Int {
-        max(0, self.contextSize - self.totalTokens)
+        self.instructionsTokens + self.promptTokens + self.schemaTokens
     }
 
     var utilizationPercent: Int {
@@ -45,7 +40,7 @@ struct FoundationModelsPromptBudget: Equatable {
 ///
 /// // Create a session for command parsing
 /// guard let session = FoundationModelsService.shared.createCommandSession(
-///     tools: [searchTool, queueTool]
+///     instructions: instructions
 /// ) else { return }
 ///
 /// // Use with guided generation
@@ -56,7 +51,6 @@ struct FoundationModelsPromptBudget: Equatable {
 ///
 /// - **Command sessions**: Optimized for parsing user intents with lower temperature
 /// - **Analysis sessions**: Optimized for creative content like lyrics explanation
-/// - **Conversational sessions**: For multi-turn dialogue (future use)
 ///
 /// ## Performance
 ///
@@ -83,8 +77,6 @@ final class FoundationModelsService {
     var isDisabledByUser: Bool = false {
         didSet {
             UserDefaults.standard.set(self.isDisabledByUser, forKey: Self.disabledKey)
-            // Notify UI to update immediately
-            NotificationCenter.default.post(name: .intelligenceAvailabilityChanged, object: nil)
         }
     }
 
@@ -138,16 +130,14 @@ final class FoundationModelsService {
 
     // MARK: - Specialized Session Factories
 
-    /// Creates a session optimized for command parsing with tools.
+    /// Creates a session optimized for command parsing.
     ///
     /// Uses lower temperature for predictable, structured intent parsing.
     /// Best for: natural language music commands like "play jazz" or "skip this song".
     ///
-    /// - Parameters:
-    ///   - instructions: System instructions for the session.
-    ///   - tools: Tools the model can use (e.g., MusicSearchTool, QueueTool).
+    /// - Parameter instructions: System instructions for the session.
     /// - Returns: A configured LanguageModelSession, or nil if unavailable.
-    func createCommandSession(instructions: String, tools: [any Tool]) -> LanguageModelSession? {
+    func createCommandSession(instructions: String) -> LanguageModelSession? {
         self.refreshAvailability()
 
         guard self.isAvailable else {
@@ -155,9 +145,8 @@ final class FoundationModelsService {
             return nil
         }
 
-        self.logger.debug("Creating command session with \(tools.count) tools")
+        self.logger.debug("Creating command session")
         return LanguageModelSession(
-            tools: tools,
             instructions: instructions
         )
     }
@@ -184,7 +173,7 @@ final class FoundationModelsService {
         session.prewarm(promptPrefix: Prompt(promptPrefix))
     }
 
-    /// Resolves a natural-language command into a `CommandBarParseResult` using a fresh tool-free session.
+    /// Resolves a natural-language command into a `CommandBarParseResult` using a fresh session.
     func resolveCommand(query: String, instructions: String) async throws -> CommandBarParseResult {
         self.refreshAvailability()
 
@@ -203,7 +192,7 @@ final class FoundationModelsService {
             generationSchema: CommandBarParseResult.generationSchema
         )
 
-        guard let session = self.createCommandSession(instructions: instructions, tools: []) else {
+        guard let session = self.createCommandSession(instructions: instructions) else {
             throw AIError.modelNotReady
         }
 
@@ -243,7 +232,7 @@ final class FoundationModelsService {
 
         for try await snapshot in stream {
             partial = snapshot.content
-            await onPartial(snapshot.content)
+            onPartial(snapshot.content)
         }
 
         guard let final = partial,
@@ -282,32 +271,11 @@ final class FoundationModelsService {
         )
     }
 
-    /// Creates a session for multi-turn conversational interactions.
-    ///
-    /// Uses balanced temperature for natural dialogue. The session maintains
-    /// context across multiple calls, allowing refinement like:
-    /// "Play jazz" → "Make it more upbeat" → "Add to queue instead"
-    ///
-    /// - Parameter instructions: System instructions for the session.
-    /// - Returns: A configured LanguageModelSession, or nil if unavailable.
-    func createConversationalSession(instructions: String) -> LanguageModelSession? {
-        guard self.isAvailable else {
-            self.logger.warning("Attempted to create conversational session but AI is not available")
-            return nil
-        }
-
-        self.logger.debug("Creating conversational session")
-        return LanguageModelSession(
-            instructions: instructions
-        )
-    }
-
     /// Logs a prompt budget snapshot when the 26.4 token-counting APIs are available.
     func logPromptBudget(
         context: String,
         instructions: String,
         prompt: String,
-        tools: [any Tool] = [],
         generationSchema: GenerationSchema? = nil
     ) async {
         #if compiler(>=6.3)
@@ -315,7 +283,6 @@ final class FoundationModelsService {
                 context: context,
                 instructions: instructions,
                 prompt: prompt,
-                tools: tools,
                 generationSchema: generationSchema
             ) else {
                 return
@@ -326,7 +293,6 @@ final class FoundationModelsService {
                 \(context, privacy: .public) prompt budget: \
                 instructions=\(budget.instructionsTokens, privacy: .public), \
                 prompt=\(budget.promptTokens, privacy: .public), \
-                tools=\(budget.toolsTokens, privacy: .public), \
                 schema=\(budget.schemaTokens, privacy: .public), \
                 total=\(budget.totalTokens, privacy: .public)/\(budget.contextSize, privacy: .public) \
                 (\(budget.utilizationPercent, privacy: .public)%)
@@ -336,7 +302,6 @@ final class FoundationModelsService {
             _ = context
             _ = instructions
             _ = prompt
-            _ = tools
             _ = generationSchema
         #endif
     }
@@ -378,7 +343,6 @@ final class FoundationModelsService {
         context: String,
         instructions: String,
         content: String,
-        tools: [any Tool] = [],
         generationSchema: GenerationSchema? = nil,
         reserveTokens: Int = 1024,
         truncationMarker: String = "\n...[truncated for on-device analysis]...\n",
@@ -392,7 +356,6 @@ final class FoundationModelsService {
                 context: context,
                 instructions: instructions,
                 prompt: fullPrompt,
-                tools: tools,
                 generationSchema: generationSchema
             ) else {
                 return content
@@ -404,7 +367,6 @@ final class FoundationModelsService {
                     context: context,
                     instructions: instructions,
                     prompt: fullPrompt,
-                    tools: tools,
                     generationSchema: generationSchema
                 )
                 return content
@@ -420,7 +382,6 @@ final class FoundationModelsService {
                     context: context,
                     instructions: instructions,
                     prompt: candidatePrompt,
-                    tools: tools,
                     generationSchema: generationSchema
                 ), budget.totalTokens <= tokenLimit {
                     return true
@@ -450,7 +411,6 @@ final class FoundationModelsService {
                 context: context,
                 instructions: instructions,
                 prompt: fittedPrompt,
-                tools: tools,
                 generationSchema: generationSchema
             )
 
@@ -458,7 +418,6 @@ final class FoundationModelsService {
         #else
             _ = context
             _ = instructions
-            _ = tools
             _ = generationSchema
             _ = reserveTokens
             _ = truncationMarker
@@ -499,7 +458,6 @@ final class FoundationModelsService {
         context: String,
         instructions: String,
         lines: [String],
-        tools: [any Tool] = [],
         generationSchema: GenerationSchema? = nil,
         reserveTokens: Int = 1024,
         promptBuilder: ([String]) -> String
@@ -512,7 +470,6 @@ final class FoundationModelsService {
                 context: context,
                 instructions: instructions,
                 prompt: fullPrompt,
-                tools: tools,
                 generationSchema: generationSchema
             ) else {
                 return lines.count
@@ -524,7 +481,6 @@ final class FoundationModelsService {
                     context: context,
                     instructions: instructions,
                     prompt: fullPrompt,
-                    tools: tools,
                     generationSchema: generationSchema
                 )
                 return lines.count
@@ -538,7 +494,6 @@ final class FoundationModelsService {
                     context: context,
                     instructions: instructions,
                     prompt: candidatePrompt,
-                    tools: tools,
                     generationSchema: generationSchema
                 ) else {
                     return false
@@ -566,7 +521,6 @@ final class FoundationModelsService {
                 context: context,
                 instructions: instructions,
                 prompt: promptBuilder(Array(lines.prefix(bestFit))),
-                tools: tools,
                 generationSchema: generationSchema
             )
 
@@ -574,7 +528,6 @@ final class FoundationModelsService {
         #else
             _ = context
             _ = instructions
-            _ = tools
             _ = generationSchema
             _ = reserveTokens
             _ = promptBuilder
@@ -588,7 +541,6 @@ final class FoundationModelsService {
         context: String,
         instructions: String,
         prompt: String,
-        tools: [any Tool],
         generationSchema: GenerationSchema?
     ) async -> FoundationModelsPromptBudget? {
         #if compiler(>=6.3)
@@ -599,11 +551,6 @@ final class FoundationModelsService {
             do {
                 let instructionsTokens = try await model.tokenCount(for: Instructions(instructions))
                 let promptTokens = try await model.tokenCount(for: prompt)
-                let toolsTokens = if tools.isEmpty {
-                    0
-                } else {
-                    try await model.tokenCount(for: tools)
-                }
                 let schemaTokens = if let generationSchema {
                     try await model.tokenCount(for: generationSchema)
                 } else {
@@ -614,7 +561,6 @@ final class FoundationModelsService {
                     contextSize: model.contextSize,
                     instructionsTokens: instructionsTokens,
                     promptTokens: promptTokens,
-                    toolsTokens: toolsTokens,
                     schemaTokens: schemaTokens
                 )
             } catch {
@@ -627,7 +573,6 @@ final class FoundationModelsService {
             _ = context
             _ = instructions
             _ = prompt
-            _ = tools
             _ = generationSchema
             return nil
         #endif

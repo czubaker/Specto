@@ -102,7 +102,8 @@ enum HomeResponseParser {
     static func parseHomeSection(_ data: [String: Any]) -> HomeSection? {
         // Try musicCarouselShelfRenderer (most common - horizontal carousels)
         if let carouselRenderer = data["musicCarouselShelfRenderer"] as? [String: Any] {
-            return self.parseMusicCarouselShelf(carouselRenderer)
+            let title = self.extractHeaderTitle("musicCarouselShelfBasicHeaderRenderer", from: carouselRenderer)
+            return self.makeSection(title: title ?? "Unknown Section", contents: carouselRenderer["contents"])
         }
 
         // Try musicShelfRenderer (vertical song lists)
@@ -112,17 +113,20 @@ enum HomeResponseParser {
 
         // Try musicCardShelfRenderer (large featured cards like mixes)
         if let cardShelfRenderer = data["musicCardShelfRenderer"] as? [String: Any] {
-            return self.parseMusicCardShelf(cardShelfRenderer)
+            let title = self.extractHeaderTitle("musicCardShelfHeaderBasicRenderer", from: cardShelfRenderer)
+            return self.makeSection(title: title ?? "Featured", contents: cardShelfRenderer["contents"])
         }
 
         // Try musicImmersiveCarouselShelfRenderer (immersive carousels with backgrounds)
         if let immersiveCarouselRenderer = data["musicImmersiveCarouselShelfRenderer"] as? [String: Any] {
-            return self.parseMusicImmersiveCarouselShelf(immersiveCarouselRenderer)
+            let title = self.extractHeaderTitle("musicCarouselShelfBasicHeaderRenderer", from: immersiveCarouselRenderer)
+            return self.makeSection(title: title ?? "Featured", contents: immersiveCarouselRenderer["contents"])
         }
 
         // Try gridRenderer (used for charts and grids)
         if let gridRenderer = data["gridRenderer"] as? [String: Any] {
-            return self.parseGridRenderer(gridRenderer)
+            let title = self.extractHeaderTitle("gridHeaderRenderer", from: gridRenderer)
+            return self.makeSection(title: title ?? "Charts", contents: gridRenderer["items"])
         }
 
         // Try itemSectionRenderer (wrapper for other renderers)
@@ -145,159 +149,24 @@ enum HomeResponseParser {
         return nil
     }
 
-    private static func parseMusicCarouselShelf(_ data: [String: Any]) -> HomeSection? {
-        let title = self.extractCarouselTitle(from: data) ?? "Unknown Section"
-
-        guard let contents = data["contents"] as? [[String: Any]] else {
-            return nil
-        }
-
-        var items: [HomeSectionItem] = []
-        items.reserveCapacity(contents.count)
-        for itemData in contents {
-            if let item = parseHomeSectionItem(itemData) {
-                items.append(item)
-            }
-        }
-
-        guard !items.isEmpty else { return nil }
-
-        // Generate stable ID from title and first item to avoid SwiftUI identity churn
-        let firstItemId = items.first.map { Self.extractItemId($0) } ?? ""
-        let stableId = ParsingHelpers.stableId(title: title, components: firstItemId)
-
-        return HomeSection(
-            id: stableId,
-            title: title,
-            items: items,
-            isChart: ParsingHelpers.isChartSection(title)
-        )
-    }
-
     private static func parseMusicShelf(_ data: [String: Any]) -> HomeSection? {
-        let title = ParsingHelpers.extractTitle(from: data) ?? "Unknown Section"
-
-        guard let contents = data["contents"] as? [[String: Any]] else {
-            return nil
-        }
-
-        var items: [HomeSectionItem] = []
-        items.reserveCapacity(contents.count)
-        for itemData in contents {
-            if let item = parseHomeSectionItem(itemData) {
-                items.append(item)
-            }
-        }
-
-        guard !items.isEmpty else { return nil }
-
-        // Generate stable ID from title and first item to avoid SwiftUI identity churn
-        let firstItemId = items.first.map { Self.extractItemId($0) } ?? ""
-        let stableId = ParsingHelpers.stableId(title: title, components: firstItemId)
-
-        return HomeSection(
-            id: stableId,
-            title: title,
-            items: items,
-            isChart: ParsingHelpers.isChartSection(title)
-        )
+        self.makeSection(title: ParsingHelpers.extractTitle(from: data) ?? "Unknown Section", contents: data["contents"])
     }
 
-    private static func parseMusicCardShelf(_ data: [String: Any]) -> HomeSection? {
-        let title: String = if let header = data["header"] as? [String: Any],
-                               let headerRenderer = header["musicCardShelfHeaderBasicRenderer"] as? [String: Any],
-                               let text = ParsingHelpers.extractTitle(from: headerRenderer)
-        {
-            text
-        } else {
-            "Featured"
-        }
+    private static func makeSection(title: String, contents: Any?) -> HomeSection? {
+        guard let contents = contents as? [[String: Any]] else { return nil }
 
-        guard let contents = data["contents"] as? [[String: Any]] else {
-            return nil
-        }
-
-        var items: [HomeSectionItem] = []
-        items.reserveCapacity(contents.count)
-        for itemData in contents {
-            if let item = parseHomeSectionItem(itemData) {
-                items.append(item)
-            }
-        }
-
-        guard !items.isEmpty else { return nil }
-
-        // Generate stable ID from title and first item to avoid SwiftUI identity churn
-        let firstItemId = items.first.map { Self.extractItemId($0) } ?? ""
-        let stableId = ParsingHelpers.stableId(title: title, components: firstItemId)
+        let items = contents.compactMap { self.parseHomeSectionItem($0) }
+        guard let firstItem = items.first else { return nil }
 
         return HomeSection(
-            id: stableId,
+            // Stable, from title and first item, to avoid SwiftUI identity churn
+            id: ParsingHelpers.stableId(title: title, components: Self.extractItemId(firstItem)),
             title: title,
             items: items,
+            // By title, not renderer type
             isChart: ParsingHelpers.isChartSection(title)
         )
-    }
-
-    private static func parseMusicImmersiveCarouselShelf(_ data: [String: Any]) -> HomeSection? {
-        let title = self.extractCarouselTitle(from: data) ?? "Featured"
-
-        guard let contents = data["contents"] as? [[String: Any]] else {
-            return nil
-        }
-
-        var items: [HomeSectionItem] = []
-        items.reserveCapacity(contents.count)
-        for itemData in contents {
-            if let item = parseHomeSectionItem(itemData) {
-                items.append(item)
-            }
-        }
-
-        guard !items.isEmpty else { return nil }
-
-        // Generate stable ID from title and first item to avoid SwiftUI identity churn
-        let firstItemId = items.first.map { Self.extractItemId($0) } ?? ""
-        let stableId = ParsingHelpers.stableId(title: title, components: firstItemId)
-
-        return HomeSection(
-            id: stableId,
-            title: title,
-            items: items,
-            isChart: ParsingHelpers.isChartSection(title)
-        )
-    }
-
-    private static func parseGridRenderer(_ data: [String: Any]) -> HomeSection? {
-        let title: String = if let header = data["header"] as? [String: Any],
-                               let headerRenderer = header["gridHeaderRenderer"] as? [String: Any],
-                               let text = ParsingHelpers.extractTitle(from: headerRenderer)
-        {
-            text
-        } else {
-            "Charts"
-        }
-
-        guard let items = data["items"] as? [[String: Any]] else {
-            return nil
-        }
-
-        var sectionItems: [HomeSectionItem] = []
-        sectionItems.reserveCapacity(items.count)
-        for itemData in items {
-            if let item = parseHomeSectionItem(itemData) {
-                sectionItems.append(item)
-            }
-        }
-
-        guard !sectionItems.isEmpty else { return nil }
-
-        // Generate stable ID from title and first item to avoid SwiftUI identity churn
-        let firstItemId = sectionItems.first.map { Self.extractItemId($0) } ?? ""
-        let stableId = ParsingHelpers.stableId(title: title, components: firstItemId)
-
-        // Check if this is a chart section based on title, not renderer type
-        return HomeSection(id: stableId, title: title, items: sectionItems, isChart: ParsingHelpers.isChartSection(title))
     }
 
     // MARK: - Item Parsing
@@ -343,7 +212,7 @@ enum HomeResponseParser {
         // but the actual content is a playlist. Create a unique ID using browseId + params
         // to avoid duplicate IDs when the same browseId appears in multiple sections.
         let params = browseEndpoint["params"] as? String
-        let uniqueId = params != nil ? "\(browseId)_\(params!)" : browseId
+        let uniqueId = params.map { "\(browseId)_\($0)" } ?? browseId
 
         // Try to extract thumbnail URL (some navigation buttons have iconImage)
         var thumbnailURL: URL?
@@ -517,13 +386,11 @@ enum HomeResponseParser {
         }
     }
 
-    private static func extractCarouselTitle(from data: [String: Any]) -> String? {
-        if let header = data["header"] as? [String: Any],
-           let headerRenderer = header["musicCarouselShelfBasicHeaderRenderer"] as? [String: Any]
-        {
-            return ParsingHelpers.extractTitle(from: headerRenderer)
-        }
-        return nil
+    private static func extractHeaderTitle(_ renderer: String, from data: [String: Any]) -> String? {
+        guard let header = data["header"] as? [String: Any],
+              let headerRenderer = header[renderer] as? [String: Any]
+        else { return nil }
+        return ParsingHelpers.extractTitle(from: headerRenderer)
     }
 
     private enum BrowseItemType {

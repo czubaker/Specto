@@ -224,7 +224,6 @@ struct SearchResponseTests {
         let videoItem = SearchResultItem.video(video)
         #expect(videoItem.resultType == "Video")
         #expect(videoItem.videoId == "video")
-        #expect(videoItem.songPayload == video)
 
         let profileItem = SearchResultItem.profile(profile)
         #expect(profileItem.resultType == "Profile")
@@ -233,7 +232,6 @@ struct SearchResponseTests {
         let episodeItem = SearchResultItem.podcastEpisode(episode)
         #expect(episodeItem.resultType == "Episode")
         #expect(episodeItem.videoId == "episode")
-        #expect(episodeItem.songPayload == episode.playbackSong)
         #expect(episodeItem.subtitle == "Jul 19, 2026 • Show")
     }
 

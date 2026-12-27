@@ -276,7 +276,7 @@ private struct SearchContent: View {
         // shows them among the others.
         let headsKinds = self.hasMacSearch && self.viewModel.selectedFilter == .all
         if !response.channels.isEmpty {
-            VStack(alignment: .leading, spacing: 0) {
+            LazyVStack(alignment: .leading, spacing: 0) {
                 if self.hasMacSearch {
                     self.heading(String(localized: "Channels"))
                 }
@@ -286,7 +286,7 @@ private struct SearchContent: View {
             }
         }
         if !response.playlists.isEmpty {
-            VStack(alignment: .leading, spacing: 14) {
+            LazyVStack(alignment: .leading, spacing: 14) {
                 if headsKinds {
                     self.heading(String(localized: "Playlists"))
                         .padding(.horizontal, -PageInset.side)

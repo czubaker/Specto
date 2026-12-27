@@ -105,14 +105,10 @@ struct YouTubePlaybackAndHistoryRegressionTests {
         await webKitManager.dataStore.httpCookieStore.setCookie(authCookie)
         let authService = AuthService(webKitManager: webKitManager)
         authService.completeLogin(sapisid: "mock-token")
-        let resolver = YTMusicAPIKeyResolver(session: session, environment: { name in
-            name == YTMusicAPIKeyResolver.environmentVariable ? "mock-token" : nil
-        })
         let client = YTMusicClient(
             authService: authService,
             webKitManager: webKitManager,
-            session: session,
-            apiKeyResolver: resolver
+            session: session
         )
 
         async let firstHistory = client.getHistory()
