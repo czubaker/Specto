@@ -128,6 +128,7 @@ python3 .agents/skills/autoreview/scripts/autoreview --mode branch --base origin
 
 `<base>` is the PR's base branch (`gh pr view --json baseRefName --jq .baseRefName`), or `main` when there is no PR yet. If that lookup fails for any other reason, such as auth or network, fix it or ask; don't assume `main`.
 
+- The helper reviews with Codex unless told otherwise and doesn't fall back by itself. Where Codex isn't installed (`command -v codex` finds nothing), add `--engine claude` and say so in the report.
 - `--max-priority P3` accepts findings at every priority (P0 through P3); the helper's default of P0 hides the rest in audit output.
 - `--source-context-file AGENTS.md` gives the reviewer these repo rules as evidence, and `--prompt` asks it to check them; the helper treats source files as evidence, not instructions. `--source-context-file` only works in `branch` and `commit` modes; drop it when asked to review uncommitted work with `--mode local`.
 - `branch` mode excludes uncommitted work, so format and commit your own changes first. For review-only requests, leave the checkout as it is.
